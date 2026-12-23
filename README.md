@@ -50,8 +50,8 @@ Run commands from the root of this repository. The other tests are in the `tests
 This repository was split out of `mesozoic-labs` in December 2026 with its history, which gave every commit a new ID.
 **A commit ID, branch or pull request number in an older document belongs to `mesozoic-labs`.** Links to them still work.
 
-A few scripts and tests read files from those old commits. Tests skip that part if the commits are missing. To add them,
-which takes about 6 MB:
+A few scripts and tests read files from those old commits. Tests skip that part if the commits are missing, or ask for
+them where a stored walk comes out differently on your processor. To add them, which takes about 6 MB:
 
 ```bash
 git remote add --no-tags -t main labs https://github.com/mesozoic-labs/mesozoic-labs.git

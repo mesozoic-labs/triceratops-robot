@@ -6,7 +6,6 @@ import dataclasses
 import hashlib
 import json
 import math
-import subprocess
 import sys
 from pathlib import Path
 
@@ -16,9 +15,10 @@ import pytest
 mujoco = pytest.importorskip("mujoco")
 
 SIM = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(SIM))
+sys.path[:0] = [str(SIM), str(SIM.parent)]
 
 import build_scaled_trike as B  # noqa: E402
+from old_code import old_result  # noqa: E402
 
 FF = B.FF
 
@@ -275,22 +275,6 @@ path, info = B.write_model(0.50, Path("."), "D0", "similar")
 print(json.dumps(B.trot_episode(str(path), info, 101, 0.50 / 0.60)))"""
 
 
-def stored_trot_on_this_machine(folder):
-    """The trot of seed 101 as the code that stored it computes it here."""
-    for name in TROT_FILES:
-        shown = subprocess.run(["git", "-C", str(SIM), "show", f"{STORED_BY}:hardware/triceratops_build/{name}"],
-                               capture_output=True)
-        if shown.returncode:
-            pytest.fail("The stored trot comes from another machine and differs here, and the old code to compare with "
-                        "is missing. Add the old commits as README.md describes, then run this again. "
-                        + shown.stderr.decode().strip())
-        (folder / name).parent.mkdir(parents=True, exist_ok=True)
-        (folder / name).write_bytes(shown.stdout)
-    ran = subprocess.run([sys.executable, "-c", OLD_TROT], cwd=folder, capture_output=True, text=True)
-    assert ran.returncode == 0, ran.stderr
-    return json.loads(ran.stdout.splitlines()[-1])
-
-
 def test_a_stored_episode_is_reproduced(tmp_path):
     """The stored 0.50 m results come from this builder and harness: the model rebuilt here has the stored sha256, and
     its trot on seed 101 and its stand on seed 102 give the stored figures exactly.
@@ -306,7 +290,7 @@ def test_a_stored_episode_is_reproduced(tmp_path):
     tr = B.trot_episode(str(path), info, 101, 0.50 / 0.60)
     stored = next(r for r in raw["trot"] if r["seed"] == 101)
     if (tr["rms_nm"], tr["peak_nm"]) != (stored["rms_nm"], stored["peak_nm"]):
-        stored = stored_trot_on_this_machine(tmp_path / "old")
+        stored = old_result(STORED_BY, TROT_FILES, OLD_TROT, tmp_path / "old")
     assert tr["rms_nm"] == stored["rms_nm"] and tr["peak_nm"] == stored["peak_nm"]
     st = B.stand_episode(str(path), info, 102)
     stored = next(r for r in raw["stand"] if r["seed"] == 102)

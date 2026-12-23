@@ -10,10 +10,11 @@ from pathlib import Path
 WALK = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WALK))
 
+import stored_walks  # noqa: E402
 import sweep_walk60 as SW  # noqa: E402
 
 
-def test_driver_reproduces_a_stored_terrain_episode():
+def test_driver_reproduces_a_stored_terrain_episode(tmp_path):
     """The driver's own path (controller built on the base env, pointed at a terrain env) reproduces the stored 3 cm
     step episode, seed 200000, exactly (the review found a controller compiled from the terrain env's round-tripped
     model drifts away chaotically)."""
@@ -22,6 +23,9 @@ def test_driver_reproduces_a_stored_terrain_episode():
     stored = next(e for e in res["points"][key]["episodes"] if e["seed"] == 200000)
     SW._init_worker(SW.env_config())
     _, rec = SW._task((key, SW.S.make_point(terrain=("step", 0.03)), 200000))
+    if rec["forward_speed_mps"] != stored["forward_speed_mps"]:
+        stored = stored_walks.here("""SW._init_worker(SW.env_config())
+r = SW._task(("", S.make_point(terrain=("step", 0.03)), 200000))[1]""", tmp_path)
     assert rec["fell"] == stored["fell"]
     assert rec["forward_speed_mps"] == stored["forward_speed_mps"]
     assert rec["sideways_drift_m"] == stored["sideways_drift_m"]

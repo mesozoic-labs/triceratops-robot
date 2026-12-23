@@ -18,6 +18,7 @@ sys.path.insert(0, str(WALK))
 
 import fore128_walk60 as F  # noqa: E402
 import judge_walk60 as JW  # noqa: E402
+import stored_walks  # noqa: E402
 import sweep_walk60 as SW  # noqa: E402
 
 S = F.S
@@ -74,7 +75,7 @@ def test_forward_axis():
     assert fams[0][3] == [f for f in S.FAMILIES if f[0] == "push"][0][3]
 
 
-def test_sweep_episode_reproduces_the_stored_one():
+def test_sweep_episode_reproduces_the_stored_one(tmp_path):
     """The driver's sweep path (sideways, the walk's own model) reproduces the stored +1.25 m/s push episode, seed
     200000, exactly, and adds the peak drive speed; the sideways worker leaves the sweep's lateral axis in place."""
     res = _stored_sweep()
@@ -83,6 +84,9 @@ def test_sweep_episode_reproduces_the_stored_one():
     F._init_worker(F.env_config(None), "sideways")
     assert S.lateral_axis is F._ORIG_LATERAL
     _, rec = SW._task((key, S.make_point(push_dv=1.25), 200000))
+    if rec["forward_speed_mps"] != stored["forward_speed_mps"]:
+        stored = stored_walks.here("""F._init_worker(F.env_config(None), "sideways")
+r = SW._task(("", S.make_point(push_dv=1.25), 200000))[1]""", tmp_path)
     for k in ("fell", "forward_speed_mps", "sideways_drift_m", "heading_change_deg", "heat", "at_nominal_limit"):
         assert rec[k] == stored[k], k
     assert rec["push"]["lateral_peak_m"] == stored["push"]["lateral_peak_m"]
@@ -126,7 +130,7 @@ def test_fore_aft_push_goes_along_the_body():
     assert S.lateral_axis is F._ORIG_LATERAL
 
 
-def test_judged_episode_reproduces_the_stored_one():
+def test_judged_episode_reproduces_the_stored_one(tmp_path):
     """The driver's judged path on the walk's own model reproduces the judged run's J1 episode, seed 101, exactly
     (results/walk60_2026-11-19/results.json); the contact-slip rerun has the same trajectory."""
     res = json.loads((WALK / "results" / "walk60_2026-11-19" / "results.json").read_text())
@@ -134,6 +138,8 @@ def test_judged_episode_reproduces_the_stored_one():
     lab, plant, imp = JW.JUDGED["J1"]
     _, contact, r = F.judged_episode(("J1", 101, plant, imp, JW.COMMAND, 10, False))
     assert contact is False
+    if r["speed_mps"] != stored["speed_mps"]:
+        stored = stored_walks.here('r = F.judged_episode(("J1", 101, plant, imp, JW.COMMAND, 10, False))[2]', tmp_path)
     assert r["speed_mps"] == stored["speed_mps"]
     for k in ("forward_speed_mps", "sideways_drift_m", "heading_change_deg", "slip_ratio", "power_w"):
         assert r["measures"][k] == stored["measures"][k], k
@@ -316,7 +322,7 @@ def test_slow_gait_push_points_and_groups():
     assert abs(g["pitch_10_20_mean_deg_slow_hot"] + 1.25) < 1e-9
 
 
-def test_slow_gait_episodes_are_the_stored_ones():
+def test_slow_gait_episodes_are_the_stored_ones(tmp_path):
     """fore128_slow_gait.py's episodes are the stored ones: a sweep-mode episode (fore-aft push -0.3 m/s, seed 200000)
     has the sweep's fall and 2-20 s speed, and a judged-mode episode (J1, seed 101) has the judged run's whole-episode
     and 2-20 s speeds, all on the adopted model."""
@@ -330,10 +336,16 @@ def test_slow_gait_episodes_are_the_stored_ones():
         r = SG._job((-0.3, 200000, {}))
     finally:
         F._init_worker(F.env_config(None), "sideways")
+    if r["forward_speed_mps"] != stored["forward_speed_mps"]:
+        stored = stored_walks.here("""F._init_worker(F.env_config(F.MODEL), "fore_aft")
+r = SW._task(("", S.make_point(push_dv=-0.3), 200000))[1]""", tmp_path / "sweep")
     assert r["fell"] == stored["fell"] and r["forward_speed_mps"] == stored["forward_speed_mps"]
     assert r["speed_10_20_mps"] is not None
     raw = F.read_gz(RESULTS / "judged_101-110.json.gz")
     st = next(e for e in raw["conditions"]["J1"]["episodes"] if e["seed"] == 101)
     lab, plant, imp = JW.JUDGED["J1"]
     rj = SG._judged_job(("J1", 101, {**plant, "model_path": str(F.GEN / F.MODEL)}, imp, JW.COMMAND, 10))
+    if rj["speed_mps"] != st["speed_mps"]:
+        st = stored_walks.here("""plant = {**plant, "model_path": str(F.GEN / F.MODEL)}
+r = F.judged_episode(("J1", 101, plant, imp, JW.COMMAND, 10, False))[2]""", tmp_path / "judged")
     assert rj["speed_mps"] == st["speed_mps"] and rj["forward_speed_mps"] == st["measures"]["forward_speed_mps"]
