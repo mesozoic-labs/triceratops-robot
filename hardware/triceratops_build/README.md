@@ -4,13 +4,18 @@ The working folder for the four-legged Triceratops demo robot, started 18 Nov 20
 then a walking controller in simulation, then a one-foreleg bench plan. **Nothing here is built, bought, quoted or
 measured.** Simulation results are labelled as simulation; targets and estimates are labelled as such.
 
+This folder holds the studies and decisions behind the robot. **The files for building it get their own folders at the
+top of the repository**, beginning with a simple motor rig and one hind leg (decisions D68 and D70), with a step-by-step
+guide in `docs/guide/`. They are being designed since 23 Dec 2026. So far there are the shared robot definition in
+[`robot/`](../../robot/README.md) and the drawing tools in `cad/common/`.
+
 For the 60 cm candidate, start with the [powered hold](validation60/HOLD.md) and the
 [build and motion review](validation60/README.md). These experiments keep the registered models intact.
 The [optional gesture trial](validation60/IDLE.md) uses the same standing controller.
 
 - **The robot (targets), decided 18 Nov 2026:** 60 cm to the top of the frill, 1.2 m long, about 12 kg, the T. rex's
   drive types (10 × X4 + 2 × X6) on a 48 V (12S) bus, walking at about 0.25-0.27 m/s (0.6 mph), with a full
-  expressive head and tail; budget $20k landed, all-in (decisions D2, D12-D14; `budget/SIZE_BUDGET_OPTIONS.md`). The
+  expressive head and tail; budget about $27k to $30k landed, all-in, through a first public demo (decisions D2, D12-D14, D71; `budget/SIZE_BUDGET_OPTIONS.md`). The
   work recorded here up to that decision used the earlier 75 cm design.
 - **Demo dates (the owner's):** simulation renders by 8 Dec 2026; public demos in Q3 2027.
 - **The T. rex** is paused and preserved, and stays the flagship for end 2027 / early 2028. This folder does not touch
@@ -126,5 +131,5 @@ python hardware/triceratops_build/pr669_review/stance_balance_check.py \
   stop is required (D15).
 - **PR #669:** paste the errata into the README of `hardware/triceratops_design_study/`. The study came here with the
   split of December 2026, so don't merge the pull request into `mesozoic-labs`.
-- **Still open:** compute (D3; the budget assumes the Jetson Orin Nano Super), the chassis (D5; its foot is decided, D19), and round 2 (D6
+- **Still open:** the chassis (D5; its foot is decided, D19), and round 2 (D6
   the T. rex milestone, D7 a PLEM pilot, D8 the pull-request triage) by 15 Jan 2027.

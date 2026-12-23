@@ -1,5 +1,7 @@
 # 128 or 160 mm upper forelegs for the 60 cm demonstrator?
 
+> **Not adopted.** The owner chose the 128 mm upper foreleg on 26 Nov 2026 ([decision D25](../../DECISION_LOG.md), confirmed by D41). The recommendation on this page is the study's own, from before that decision.
+
 **Build the first instrumented foreleg with the 160 mm upper link, the existing X4/X4/X6 drives, and the revised 1:1 linkage.** For the open-rib museum robot, the smaller impacts during turning and the more legible elbow are worth the extra elbow effort during the slow walk. Qualify repeated walking and turning on the bench before buying the remaining legs. Keep the 128 mm model available for its lower walking effort and closer fossil proportions.
 
 [Exhibit walk](media/walk.mp4) · [Right pivot](media/pivot-right.mp4) · [Six-command walk](media/six-headings.mp4) · [Full-size motor detail](media/detail.png)

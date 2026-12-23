@@ -147,8 +147,8 @@ def main(out_path=None):
            "(D19), the 128 mm upper foreleg (D25), adopted for building as the model `sim/generated/"
            "trike60_C_closed_capsule_fore128.xml` (D41); full expression (D14), fail-safe radio stop (D15), an "
            "automatic battery cut-off wired into the stop chain (D47), budget counted landed and all-in (D12). Adopting "
-           "the design orders nothing (D41). Open: compute (D3; the Jetson Orin Nano Super is assumed) and the rest of "
-           "the chassis (D5).", "",
+           "the design orders nothing (D41). Compute is a Jetson with a Teensy 4.1 (D3); the Jetson Orin Nano Super is "
+           "counted here. Open: the rest of the chassis (D5).", "",
            "## Mass budget", "",
            "| | Listed (derived) | Closed (10 % reserve): the adopted model |", "|---|---|---|"]
     cats = sorted(set(listed) | set(led["category_kg"]))
@@ -297,8 +297,7 @@ def main(out_path=None):
             "- **X6 variant.** The US store lists the X6 at 0.78 kg (the X6-50-L); the model uses the X6-60 catalog "
             "mass, 0.82 kg (F9). Question M4 asks which variant ships.",
             "- **TTL servos.** XC430 / XL430 are TTL-bus parts; keep the bus adapter in the head or add an RS-485 "
-            "converter for the neck run.",
-            "- **Compute** (D3) is assumed, not decided.", ""]
+            "converter for the neck run.", ""]
     out_path.write_text("\n".join(out))
     print(f"wrote {out_path.name}: {len(out)} lines; model {total_closed:.3f} kg closed ({sum(listed.values()):.3f} kg "
           f"listed, derived), +{extra_kg:.3f} kg listed / +{extra_closed_kg:.3f} kg closed not in the model; hardware total ${total:,.0f}; landed (Fremont, "

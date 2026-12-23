@@ -1,0 +1,205 @@
+# The one description of the robot. CAD, firmware, ROS 2 and the parts tables all read this file.
+#
+# Change a number here, run `python robot/generate.py`, and every generated file follows. CI fails if they drift apart.
+# Lengths are metres, masses kilograms, torques N·m, voltages V, times seconds. Angles are degrees where the key ends in
+# _deg and radians otherwise. "measured: false" means the value comes from a datasheet, the simulation or a hand
+# calculation, and has not been checked on hardware yet.
+schema: triceratops.robot/v1
+design_revision: 0.1.0            # bump on any change that needs new parts or a re-flash
+geometry_revision: fore128-r2     # the matching revision of the training model in mesozoic-labs
+status: design                    # design -> bench -> leg -> robot, as hardware proves it
+measured: false
+
+# x points forward, y to the robot's left, z up. The chassis origin is mid-wheelbase, on the centreline, this far above
+# the floor with every joint at zero.
+chassis:
+  origin_height: 0.320
+  wheelbase: 0.520
+  track: 0.280
+  mass_model: 12.751              # adopted simulation model, kg
+  mass_expected: 15.5             # the December review's estimate of the built robot, kg
+
+drives:
+  X4:
+    maker: MyActuator
+    sku: RMD-X4-P36-36-E-L
+    gear_ratio: 36.0
+    mass: 0.36
+    diameter: 0.055
+    length: 0.061                 # over the output hub
+    rated_voltage: 24.0           # the maker allows 20-55 V, but only up to rated speed above 24 V
+    max_voltage: 55.0
+    rated_speed_rpm: 83.0
+    no_load_speed_rpm: 111.0
+    peak_torque: 30.0
+    stall_torque: 36.0
+    # Torque that levels off below 100 °C after 90 minutes, by output speed in rpm (maker's test, open air).
+    continuous_torque_by_rpm: {0: 8.5, 10: 8.0, 30: 8.5, 83: 7.5}
+    torque_per_phase_arms: 1.8
+    line_resistance: 0.40
+    speed_limit_rpm: 83.0         # the controller never asks for more
+  X6:
+    maker: MyActuator
+    sku: RMD-X6-P20-60-E          # the US store may ship the X6-P20-50-E-L instead: check the label
+    gear_ratio: 19.612
+    mass: 0.82
+    diameter: 0.080
+    length: 0.0675
+    rated_voltage: 48.0
+    max_voltage: 55.0
+    rated_speed_rpm: 153.0
+    no_load_speed_rpm: 176.0
+    peak_torque: 60.0
+    stall_torque: 60.0            # 5 s in the maker's test; no higher figure is published
+    continuous_torque_by_rpm: {0: 12.0}   # borrowed from the X6-50-L: the X6-60 table is not published
+    torque_per_phase_arms: 2.1
+    line_resistance: 0.41
+    speed_limit_rpm: 107.8        # 0.70 x no-load speed at 42 V
+
+# Hip positions in the chassis frame, at the crossing of the roll and pitch axes. side: +1 left, -1 right.
+legs:
+  fl: {end: fore, side: 1, hip: [0.260, 0.076, -0.040]}
+  fr: {end: fore, side: -1, hip: [0.260, -0.076, -0.040]}
+  rl: {end: hind, side: 1, hip: [-0.260, 0.076, 0.000]}
+  rr: {end: hind, side: -1, hip: [-0.260, -0.076, 0.000]}
+
+# Leg geometry with every joint at zero. The leg plane lies leg_plane_offset outboard of the roll axis. Points are
+# (x, z) in that plane: knee from the pitch axis, ankle from the knee.
+geometry:
+  leg_plane_offset: 0.064
+  fore:
+    knee: [-0.0946259392, -0.0861970511]
+    ankle: [0.0946259392, -0.157802949]
+    upper_length: 0.128
+    lower_length: 0.184
+    crank_radius: 0.028
+    rod_length: 0.0815            # pin to pin; the drive axis sits this far from the elbow
+    drive_axis: [-0.0941178467, -0.0047025603]
+  hind:
+    knee: [0.120121, -0.14462]
+    ankle: [-0.120121, -0.13938]
+    upper_length: 0.188
+    lower_length: 0.184
+    crank_radius: 0.028
+    rod_length: 0.098
+    drive_axis: [0.0575049, -0.0692329]
+  foot:
+    sole_radius: 0.024
+    sole_straight: 0.040
+    sole_centre_below_ankle: 0.012
+    ankle_range_deg: [-22, 22]
+    ankle_stiffness: 2.032        # N·m/rad, from the simulation
+    ankle_damping: 0.02           # N·m·s/rad, the December review's advice (the model still has 0.0909)
+
+# One entry per powered joint. `axis` is in the parent part's frame with the right-hand rule, exactly as in the training
+# model, so a joint angle means the same thing in simulation, firmware and ROS 2.
+#   node            CAN ID of the drive. Unique on the whole robot, so a drive keeps its number if it moves bus.
+#   bus             0 front legs, 1 hind legs, 2 the four roll drives in the trunk: one CAN lead per leg.
+#   output_normal   direction the drive's output face points, in the parent part's frame. It sets the drive's sign.
+#   range_deg       travel in the training model.
+#   soft_deg        the firmware clamps every command to this.
+#   stop_deg        where the rubber stops first touch.
+#   hard_deg        where the stops are fully squashed. Nothing on a leg may collide before this, and no left foot may meet
+#                   the right one. That is why the inward roll stops sit closer than the training model's -18 degrees.
+joints:
+  - {name: fl_roll,    leg: fl, kind: roll,    drive: X4, node: 1,  bus: 2, axis: [1, 0, 0],  output_normal: [-1, 0, 0], range_deg: [-18, 24], soft_deg: [-14, 22], stop_deg: [-16, 24], hard_deg: [-19.5, 28], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: fl_pitch,   leg: fl, kind: pitch,   drive: X4, node: 2,  bus: 0, axis: [0, 1, 0],  output_normal: [0, 1, 0],  range_deg: [-38, 38], soft_deg: [-36, 36], stop_deg: [-38, 38], hard_deg: [-42, 42], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: fl_flexion, leg: fl, kind: flexion, drive: X6, node: 3,  bus: 0, axis: [0, -1, 0], output_normal: [0, -1, 0], range_deg: [-47, 36], soft_deg: [-45, 34], stop_deg: [-47, 36], hard_deg: [-51, 40], torque_limit: 37.8, torque_rms: 10.8}
+  - {name: fr_roll,    leg: fr, kind: roll,    drive: X4, node: 4,  bus: 2, axis: [-1, 0, 0], output_normal: [-1, 0, 0], range_deg: [-18, 24], soft_deg: [-14, 22], stop_deg: [-16, 24], hard_deg: [-19.5, 28], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: fr_pitch,   leg: fr, kind: pitch,   drive: X4, node: 5,  bus: 0, axis: [0, 1, 0],  output_normal: [0, -1, 0], range_deg: [-38, 38], soft_deg: [-36, 36], stop_deg: [-38, 38], hard_deg: [-42, 42], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: fr_flexion, leg: fr, kind: flexion, drive: X6, node: 6,  bus: 0, axis: [0, -1, 0], output_normal: [0, 1, 0],  range_deg: [-47, 36], soft_deg: [-45, 34], stop_deg: [-47, 36], hard_deg: [-51, 40], torque_limit: 37.8, torque_rms: 10.8}
+  - {name: rl_roll,    leg: rl, kind: roll,    drive: X4, node: 7,  bus: 2, axis: [1, 0, 0],  output_normal: [1, 0, 0],  range_deg: [-18, 24], soft_deg: [-11.5, 22], stop_deg: [-13.5, 24], hard_deg: [-17, 28], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: rl_pitch,   leg: rl, kind: pitch,   drive: X4, node: 8,  bus: 1, axis: [0, 1, 0],  output_normal: [0, 1, 0],  range_deg: [-38, 38], soft_deg: [-36, 36], stop_deg: [-38, 38], hard_deg: [-42, 42], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: rl_flexion, leg: rl, kind: flexion, drive: X4, node: 9,  bus: 1, axis: [0, 1, 0],  output_normal: [0, -1, 0], range_deg: [-47, 36], soft_deg: [-45, 34], stop_deg: [-47, 36], hard_deg: [-51, 40], torque_limit: 18.9, torque_rms: 6.75}
+  - {name: rr_roll,    leg: rr, kind: roll,    drive: X4, node: 10, bus: 2, axis: [-1, 0, 0], output_normal: [1, 0, 0],  range_deg: [-18, 24], soft_deg: [-11.5, 22], stop_deg: [-13.5, 24], hard_deg: [-17, 28], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: rr_pitch,   leg: rr, kind: pitch,   drive: X4, node: 11, bus: 1, axis: [0, 1, 0],  output_normal: [0, -1, 0], range_deg: [-38, 38], soft_deg: [-36, 36], stop_deg: [-38, 38], hard_deg: [-42, 42], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: rr_flexion, leg: rr, kind: flexion, drive: X4, node: 12, bus: 1, axis: [0, 1, 0],  output_normal: [0, 1, 0],  range_deg: [-47, 36], soft_deg: [-45, 34], stop_deg: [-47, 36], hard_deg: [-51, 40], torque_limit: 18.9, torque_rms: 6.75}
+
+# A front and a hind leg on one side can hit each other when one swings far back while the other swings far forward. The
+# firmware works out the distance between both lower legs, seen from the side: the line from knee to ankle of one to the
+# same line of the other. It refuses a command that would bring them closer than this, unless it moves them apart.
+# Everything on a lower leg, the foot included at any ankle angle, stays within 47.3 mm of its line, so 110 mm leave about
+# 15 mm of air. Walking never comes closer than about 219 mm. Checked by sampling in robot/tests/test_robot.py.
+leg_clash_guard:
+  min_distance: 0.110
+
+# What the firmware can be asked to run. A profile lists the drives that must answer before anything is enabled.
+#   bench  one drive under test and, for some tests, a second one as the load, on the motor test rig. Either may be an X4
+#          or an X6: the firmware reads the model from the drive and allows up to that drive's peak torque.
+#   leg    one hind leg on the leg stand, all three drives on one bus
+#   robot  all twelve
+profiles:
+  bench:
+    id: 1
+    slots:
+      - {name: dut,  node: 1, bus: 0, required: true}
+      - {name: load, node: 2, bus: 0, required: false}
+  leg:
+    id: 2
+    slots:
+      - {name: rl_roll,    node: 7, bus: 0, required: true}
+      - {name: rl_pitch,   node: 8, bus: 0, required: true}
+      - {name: rl_flexion, node: 9, bus: 0, required: true}
+  robot:
+    id: 3
+    slots: all_joints
+
+control:
+  loop_hz: 500                    # Teensy to drives; 250 is the fallback if a bus runs too full
+  host_hz: 100                    # Jetson to Teensy; the Teensy interpolates between commands
+  can_bitrate: 1000000
+  can_id_command: 0x140           # + node
+  can_id_reply: 0x240             # + node
+  can_id_motion_command: 0x400    # + node
+  can_id_motion_reply: 0x500      # + node
+  gains:                          # N·m/rad and N·m·s/rad at the joint
+    stand: {kp: 150, kd: 5}
+    walk: {kp: 500, kd: 5}
+    damp: {kp: 0, kd: 4}
+  gain_ramp_time: 0.5
+  host_timeout: 0.10              # no command for this long: sit down gently, then switch off
+  drive_timeout: 0.05             # each drive cuts its own output after this long without a command (0xB3)
+  drive_stale: 0.02               # a reply older than this counts as a lost drive
+  sit_time: 1.0
+  # New hardware starts here. The firmware opens the full limits only for drives with a complete calibration.
+  bringup_limits: {torque: 3.0, speed_rpm: 20}
+  # The manual gives two different scalings for the drives' position-damping mode. It stays locked until the bench has
+  # measured which one is true; the values below are only the manual's first reading.
+  motion_mode_nominal: {position_range: 12.566, velocity_range: 45.0, kp_max: 500, kd_max: 5}
+
+temperature_c: {warn: 75, limit: 85}      # the drive's own motor sensor
+bus_voltage: {min: 40.0, warn_low: 42.0, full: 49.2, clamp: 52.5, trip: 54.0}
+
+controller:
+  main: NVIDIA Jetson Orin Nano Super Developer Kit
+  realtime: Teensy 4.1
+  ros_distro: jazzy
+  # Teensy pin numbers. All inputs are 3.3 V only.
+  pins:
+    can0_tx: 22                   # CAN1
+    can0_rx: 23
+    can1_tx: 1                    # CAN2
+    can1_rx: 0
+    can2_tx: 31                   # CAN3
+    can2_rx: 30
+    stop_request_n: 2             # low = keep running; the stop relay's instant contact opens and it goes high
+    contactor_feedback_n: 3       # low = contactor closed (its auxiliary contact), so a broken wire reads as open
+    supervisor_heartbeat: 4       # square wave; the stop chain opens if it stops
+    contactor_permit: 5           # high = firmware agrees to power
+    fan_pwm: 6
+    status_red: 7
+    status_green: 8
+    bus_voltage: 14               # A0, 100 k over 5.1 k
+    bus_current: 15               # A1
+    imu_sda: 18
+    imu_scl: 19
+    thermistor_1: 24              # A10 to A13, bench only: 10 k NTC to ground, 10 k to 3.3 V
+    thermistor_2: 25
+    thermistor_3: 26
+    thermistor_4: 27
+    loadcell_cs: 10               # ADS1220, bench only
+    loadcell_mosi: 11
+    loadcell_miso: 12
+    loadcell_sck: 13
+    loadcell_drdy_n: 9
+  bus_voltage_divider: 20.6078    # (100000 + 5100) / 5100

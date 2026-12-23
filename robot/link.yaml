@@ -1,0 +1,304 @@
+# The messages between the computer (Jetson or any PC) and the Teensy, over USB serial.
+#
+# One description, three generated files: C++ for the firmware and the ROS 2 driver, Python for the bench tools, and the
+# table in firmware/LINK.md. Change it here, then run `python robot/generate.py`.
+#
+# On the wire:  COBS( header | payload | crc32 )  0x00
+#   All numbers are little-endian. crc32 is the usual one (zlib, IEEE 802.3) over header and payload.
+#   A packet that fails its length, version or checksum is dropped without a reply.
+schema: triceratops.link/v1
+version: 1
+
+header:
+  - {name: type, type: u8, doc: message number}
+  - {name: version, type: u8, doc: link version, must match}
+  - {name: sequence, type: u16, doc: "counts up in each direction, wraps at 65535"}
+  - {name: time_us, type: u32, doc: "the sender's clock, wraps after 71 minutes"}
+
+enums:
+  State:
+    doc: What the board is doing. Power reaches the drives only between OFF and SITTING.
+    values:
+      SETUP: [0, "No profile chosen. The board talks to the computer and to nothing else."]
+      "OFF": [1, "Profile chosen. The drives are limp and their angles are read, so a joint can be moved by hand."]
+      ARMING: [2, "Checks passed. Every joint holds where it is while the gains ramp up."]
+      ACTIVE: [3, "The board follows the computer's commands."]
+      SITTING: [4, "Stopping gently: no stiffness, only damping, for sit_time at most. Then OFF, or FAULT."]
+      FAULT: [5, "Drives limp. Stays here until the cause is gone and the computer clears it."]
+  Mode:
+    doc: How one drive is commanded. A profile other than bench accepts only IDLE and IMPEDANCE.
+    values:
+      IDLE: [0, "No torque"]
+      IMPEDANCE: [1, "torque = kp (position - actual) + kd (velocity - actual) + torque"]
+      TORQUE: [2, "Torque only"]
+      SPEED: [3, "The drive's own speed loop"]
+      POSITION: [4, "The drive's own position loop, moving at up to `velocity`"]
+  Action:
+    doc: What a Request asks for.
+    values:
+      ARM: [1, "OFF to ARMING, if every check passes"]
+      SIT: [2, "ARMING or ACTIVE to SITTING, then OFF"]
+      LIMP: [3, "Any state to OFF at once. The robot drops."]
+      CLEAR: [4, "FAULT to OFF, if the cause is gone"]
+      SAVE_CALIBRATION: [5, "Write the calibration to the board's memory. Only in OFF."]
+      ERASE_CALIBRATION: [6, "Forget the calibration of the slot in `argument`, or of every slot if it is 255. Only in OFF."]
+      TARE_LOADCELL: [7, "Take the present load-cell reading as zero. Bench only."]
+  Result:
+    doc: The answer in an Ack.
+    values:
+      OK: [0, "Done, or started"]
+      WRONG_STATE: [1, "Not allowed in this state"]
+      WRONG_CONFIG: [2, "Built from a different robot.yaml: flash the firmware that matches"]
+      BAD_ARGUMENT: [3, "Out of range"]
+      NOT_READY: [4, "A check failed: `detail` holds the fault bits that are in the way"]
+      NOT_CALIBRATED: [5, "`detail` holds a bit for each slot that still needs calibration"]
+      REFUSED: [6, "The board does not pass this drive command on"]
+      NO_REPLY: [7, "The drive did not answer"]
+      STORAGE_FAILED: [8, "The board's memory could not be written"]
+  Event:
+    doc: Things worth a line in a log.
+    values:
+      BOOT: [1, "The board started. value = reset cause"]
+      STATE_CHANGED: [2, "value = the new state"]
+      FAULT_SET: [3, "value = the fault's bit number"]
+      FAULT_CLEARED: [4, "value = the fault's bit number"]
+      WARNING_SET: [5, "value = the warning's bit number"]
+      DRIVE_ONLINE: [6, "A drive answered"]
+      DRIVE_LOST: [7, "A drive stopped answering. value = milliseconds since its last reply"]
+      DRIVE_ERROR: [8, "A drive reported an error. value = its error bits"]
+      STOP_REQUESTED: [9, "The stop input opened"]
+      CONTACTOR: [10, "value = 1 closed, 0 open"]
+      COMMAND_REJECTED: [11, "A command was out of range or not a number. value = slot"]
+      CALIBRATION_SAVED: [12, ""]
+      HOST_LOST: [13, "Commands stopped coming. value = milliseconds since the last"]
+
+flags:
+  Fault:
+    doc: Any of these ends ACTIVE. `sit` faults stop gently, `limp` faults cut the drives at once.
+    values:
+      STOP_REQUEST: [0, "sit. The stop circuit asked for a stop"]
+      HOST_TIMEOUT: [1, "sit. No command for host_timeout"]
+      DRIVE_LOST: [2, "sit. One drive stopped answering"]
+      DRIVES_LOST: [3, "limp. Two or more drives stopped answering"]
+      DRIVE_ERROR: [4, "sit. A drive reported an error"]
+      DRIVE_HOT: [5, "sit. A drive reached temperature_c.limit"]
+      BUS_OVERVOLTAGE: [6, "limp. Above bus_voltage.trip"]
+      BUS_UNDERVOLTAGE: [7, "sit. Below bus_voltage.min"]
+      POSITION_LIMIT: [8, "sit. A joint passed its stop_deg"]
+      OVERSPEED: [9, "limp. A joint turned faster than 1.5 x its speed limit"]
+      BAD_COMMAND: [10, "sit. A command was not a number, or jumped too far at arming"]
+      LOOP_LATE: [11, "limp. The control loop missed its slot several times"]
+      WRONG_DRIVE: [12, "sit. A drive's model or CAN ID is not what the profile says"]
+      CAN_ERROR: [13, "limp. A CAN controller is bus-off"]
+      CONTACTOR_OPEN: [14, "limp. The contactor opened"]
+      SENSOR_LOST: [15, "sit. A sensor that the profile needs stopped answering"]
+      INTERNAL: [16, "limp. A check inside the firmware failed"]
+  Warning:
+    doc: Worth knowing. Nothing stops.
+    values:
+      DRIVE_WARM: [0, "A drive is above temperature_c.warn"]
+      BUS_LOW: [1, "Below bus_voltage.warn_low"]
+      BUS_HIGH: [2, "Above bus_voltage.clamp: the brake resistor should be on"]
+      POSITION_CLAMPED: [3, "A target was outside soft_deg"]
+      TORQUE_CLAMPED: [4, "A torque was held at the limit"]
+      SPEED_CLAMPED: [5, "A target moved faster than the speed limit"]
+      LEG_GUARD: [6, "leg_clash_guard refused a target: a front and a hind leg would come too close"]
+      CAN_BUSY: [7, "A CAN bus is above 70 % load"]
+      REPLY_MISSED: [8, "A drive skipped a reply"]
+      LOW_LIMITS: [9, "At least one drive runs on bringup_limits"]
+  Input:
+    doc: The board's digital inputs and outputs.
+    values:
+      STOP_REQUESTED: [0, "The stop input is open"]
+      CONTACTOR_CLOSED: [1, "The mirror contact says closed"]
+      CONTACTOR_PERMITTED: [2, "The board allows power"]
+      HEARTBEAT: [3, "The heartbeat to the watchdog is running"]
+      LOADCELL_PRESENT: [4, ""]
+      IMU_PRESENT: [5, ""]
+  SlotFlag:
+    doc: One drive's condition.
+    values:
+      ONLINE: [0, "Answered within drive_stale"]
+      ZEROED: [1, "Its zero is known"]
+      DIRECTION_CONFIRMED: [2, "Its direction was checked"]
+      TORQUE_CONFIRMED: [3, "Its torque per amp was measured"]
+      MOTION_CONFIRMED: [4, "The scaling of its position-damping mode was measured, so that mode may be used"]
+      FULL_LIMITS: [5, "All of the above. Otherwise bringup_limits apply"]
+      MODEL_MATCHES: [6, "The drive's own model name is the expected one"]
+  DriveError:
+    doc: The drive's own error bits, passed on unchanged (manual V4.4, command 0x9A).
+    values:
+      STALL: [1, "Stalled. Latched"]
+      UNDERVOLTAGE: [2, ""]
+      OVERVOLTAGE: [3, ""]
+      OVERCURRENT: [4, "Latched"]
+      POWER_OVERRUN: [6, ""]
+      CALIBRATION_WRITE: [7, ""]
+      OVERSPEED: [8, ""]
+      BOARD_HOT: [11, "Drive electronics above 110 °C"]
+      MOTOR_HOT: [12, ""]
+      ENCODER_CALIBRATION: [13, ""]
+      ENCODER_DATA: [14, ""]
+
+structs:
+  SlotCommand:
+    doc: The target of one drive. Joint angles, zero at the zeroing pin, signs as in robot.yaml.
+    fields:
+      - {name: position, type: f32, unit: rad}
+      - {name: velocity, type: f32, unit: rad/s}
+      - {name: torque, type: f32, unit: N·m, doc: added to the position and velocity terms}
+      - {name: kp, type: f32, unit: N·m/rad}
+      - {name: kd, type: f32, unit: N·m·s/rad}
+      - {name: mode, type: u8, enum: Mode}
+      - {name: reserved, type: u8, count: 3}
+  SlotState:
+    doc: What one drive did.
+    fields:
+      - {name: position, type: f32, unit: rad}
+      - {name: velocity, type: f32, unit: rad/s}
+      - {name: torque, type: f32, unit: N·m, doc: "from the drive's current, not measured at the joint"}
+      - {name: current, type: f32, unit: A, doc: "phase current as the drive reports it, signed like the drive"}
+      - {name: target_position, type: f32, unit: rad, doc: "after interpolation and limits"}
+      - {name: target_torque, type: f32, unit: N·m, doc: after limits}
+      - {name: sent_us, type: u32, unit: µs, doc: "when the last command left, board clock"}
+      - {name: received_us, type: u32, unit: µs, doc: "when the last reply arrived, board clock"}
+      - {name: drive_errors, type: u16, flags: DriveError}
+      - {name: missed, type: u16, doc: "replies missed since the board started"}
+      - {name: temperature, type: i8, unit: °C, doc: "the drive's motor sensor"}
+      - {name: mode, type: u8, enum: Mode}
+      - {name: flags, type: u8, flags: SlotFlag}
+      - {name: reserved, type: u8}
+
+messages:
+  Hello:
+    id: 0x01
+    from: computer
+    doc: Asks who is there. Answered by Identity.
+    fields: []
+  SelectProfile:
+    id: 0x02
+    from: computer
+    doc: Chooses bench, leg or robot. Allowed in SETUP and OFF. Answered by Ack.
+    fields:
+      - {name: config_hash, type: u32, doc: "fingerprint of the computer's robot.yaml, must match the board's"}
+      - {name: profile, type: u8, doc: profile number from robot.yaml}
+      - {name: reserved, type: u8, count: 3}
+  Request:
+    id: 0x03
+    from: computer
+    doc: Asks for a change of state. Answered by Ack.
+    fields:
+      - {name: argument, type: u32}
+      - {name: action, type: u8, enum: Action}
+      - {name: reserved, type: u8, count: 3}
+  Command:
+    id: 0x04
+    from: computer
+    doc: Targets for every slot, sent at host_hz or faster. Not answered. Its absence for host_timeout is a fault.
+    fields:
+      - {name: slots, type: SlotCommand, count: 12}
+  Calibration:
+    id: 0x05
+    from: both
+    doc: >-
+      What was measured on one drive. The computer sends it to change it (only in OFF, answered by Ack) and the board
+      sends it in reply to ReadCalibration. joint angle = sign x direction x (drive angle - drive_zero), with sign from
+      robot.yaml.
+    fields:
+      - {name: slot, type: u8}
+      - {name: node, type: u8, doc: CAN ID it was measured with}
+      - {name: direction, type: i8, doc: "+1 if the drive counts up when its output turns anticlockwise, seen from the output side"}
+      - {name: flags, type: u8, flags: SlotFlag}
+      - {name: drive_zero, type: f32, unit: rad, doc: "the drive's own angle with the zeroing pin in"}
+      - {name: torque_per_amp, type: f32, unit: N·m/A, doc: "at the output, per amp as the drive reports it"}
+      - {name: motion_position_range, type: f32, unit: rad, doc: "full scale of the position-damping mode"}
+      - {name: motion_velocity_range, type: f32, unit: rad/s}
+      - {name: motion_torque_range, type: f32, unit: N·m}
+      - {name: motion_kp_max, type: f32, unit: N·m/rad}
+      - {name: motion_kd_max, type: f32, unit: N·m·s/rad}
+      - {name: date, type: u32, doc: "yyyymmdd"}
+      - {name: config_hash, type: u32, doc: robot.yaml it was measured with}
+  ReadCalibration:
+    id: 0x06
+    from: computer
+    doc: Answered by Calibration.
+    fields:
+      - {name: slot, type: u8}
+      - {name: reserved, type: u8, count: 3}
+  DriveAccess:
+    id: 0x07
+    from: computer
+    doc: >-
+      Passes one raw 8-byte command to a drive, for setting it up. Only in OFF, and only commands on the firmware's list.
+      Answered by DriveReply.
+    fields:
+      - {name: bus, type: u8}
+      - {name: node, type: u8, doc: "CAN ID, 1 to 32"}
+      - {name: reserved, type: u8, count: 2}
+      - {name: data, type: u8, count: 8}
+  Identity:
+    id: 0x81
+    from: board
+    doc: Sent after Hello and after every start.
+    fields:
+      - {name: config_hash, type: u32}
+      - {name: uptime_ms, type: u32, unit: ms}
+      - {name: design_revision, type: char, count: 16}
+      - {name: firmware, type: char, count: 32, doc: "git description of the build"}
+      - {name: profile, type: u8, doc: 0 before one is chosen}
+      - {name: slot_count, type: u8}
+      - {name: reset_cause, type: u8}
+      - {name: virtual_board, type: u8, doc: 1 if this is the simulator}
+  Status:
+    id: 0x82
+    from: board
+    doc: Sent once per control cycle.
+    fields:
+      - {name: loop_count, type: u32}
+      - {name: faults, type: u32, flags: Fault}
+      - {name: warnings, type: u32, flags: Warning}
+      - {name: state, type: u8, enum: State}
+      - {name: profile, type: u8}
+      - {name: slot_count, type: u8}
+      - {name: inputs, type: u8, flags: Input}
+      - {name: command_sequence, type: u16, doc: "header sequence of the last Command used"}
+      - {name: command_age_ms, type: u16, unit: ms}
+      - {name: loop_time_us, type: u16, unit: µs, doc: "how long the last cycle took"}
+      - {name: loop_late_us, type: u16, unit: µs, doc: "how late the last cycle began"}
+      - {name: bus_voltage, type: f32, unit: V}
+      - {name: bus_current, type: f32, unit: A, doc: "positive out of the supply"}
+      - {name: load_torque, type: f32, unit: N·m, doc: "bench load cell times its arm"}
+      - {name: case_temperature, type: f32, count: 4, unit: °C, doc: "bench thermistors, NaN if absent"}
+      - {name: orientation, type: f32, count: 4, doc: "w, x, y, z"}
+      - {name: angular_velocity, type: f32, count: 3, unit: rad/s}
+      - {name: linear_acceleration, type: f32, count: 3, unit: m/s²}
+      - {name: can_load, type: u8, count: 4, unit: "%", doc: "one per bus, the fourth is spare"}
+      - {name: slots, type: SlotState, count: 12}
+  Ack:
+    id: 0x83
+    from: board
+    fields:
+      - {name: detail, type: u32}
+      - {name: sequence, type: u16, doc: header sequence of the message it answers}
+      - {name: type, type: u8, doc: number of the message it answers}
+      - {name: result, type: u8, enum: Result}
+    doc: The answer to every message that changes something.
+  Notice:
+    id: 0x84
+    from: board
+    doc: One event, as it happens.
+    fields:
+      - {name: value, type: f32}
+      - {name: event, type: u8, enum: Event}
+      - {name: slot, type: u8, doc: 255 if no drive is meant}
+      - {name: reserved, type: u8, count: 2}
+  DriveReply:
+    id: 0x85
+    from: board
+    fields:
+      - {name: bus, type: u8}
+      - {name: node, type: u8}
+      - {name: result, type: u8, enum: Result}
+      - {name: reserved, type: u8}
+      - {name: data, type: u8, count: 8}
+    doc: A drive's raw answer to DriveAccess.

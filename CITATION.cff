@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you build this robot or use a part of it, please give this credit."
+type: software
+title: "Triceratops robot"
+abstract: "Design of an expressive walking Triceratops robot, 60 cm tall and 1.2 m long: parts, drawings, wiring, firmware and ROS 2 software."
+authors:
+  - given-names: Michael
+    family-names: Kudlaty
+    affiliation: "Mesozoic Labs"
+repository-code: "https://github.com/mesozoic-labs/triceratops-robot"
+license:
+  - Apache-2.0
+  - CERN-OHL-P-2.0

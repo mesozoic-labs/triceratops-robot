@@ -63,6 +63,8 @@ git fetch --filter=blob:none labs main claude/pensive-pasteur-o3bqtv pull/669/he
 `hardware/triceratops_build/rl/trike60_training.ipynb` repeats an old training run from its old commit. New training
 happens in `mesozoic-labs`.
 
-## License
+## License and credit
 
-[MIT](LICENSE)
+Triceratops robot by **Michael Kudlaty, Mesozoic Labs**. You may build, use, change and sell it, as long as you pass on
+that credit. The software is under Apache 2.0, everything that describes the machine under CERN-OHL-P 2.0. What that
+means for you is in [LICENSE.md](LICENSE.md).
