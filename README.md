@@ -26,6 +26,8 @@ Films of the walking simulations are on the [`clips`](../../tree/clips) branch, 
   studies here have their own simulation models, such as the candidate forelegs.
 - **In [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs):** the MuJoCo model that the robot is trained on
   (`triceratops_horridus/robot`), its training code and its Colab notebooks.
+- **In [mesozoic-skins](https://github.com/mesozoic-labs/mesozoic-skins):** Blender sources and detailed skins.
+- **In [website](https://github.com/mesozoic-labs/website):** the source of [mesozoiclabs.com](https://mesozoiclabs.com).
 
 Git skips `.zip`, `.npz` and `.pkl` files inside `hardware/triceratops_build/`, because the training scripts write them.
 

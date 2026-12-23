@@ -53,7 +53,7 @@ Three rules for the whole sheet (as before):
 ## 2. THE STEPS
 
   2.1  Open this address:
-         https://colab.research.google.com/github/kuds/mesozoic-labs/blob/<COMMIT>/hardware/triceratops_build/rl/trike60_training.ipynb
+         https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/<COMMIT>/hardware/triceratops_build/rl/trike60_training.ipynb
        Expect a notebook titled "Mesozoic Labs: Triceratops 60 cm, walking-policy training (simulation only)".
        Its first text names COLAB_STEPS.md and a 2 M-step pipeline test: that is from the first run; follow this
        sheet instead.

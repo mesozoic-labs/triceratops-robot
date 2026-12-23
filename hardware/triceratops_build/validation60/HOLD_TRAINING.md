@@ -27,7 +27,7 @@ in pitch and flexion. The 4 Hz action filter and servo delay remain active. Acce
 
 ### PPO options
 
-[PR #728](https://github.com/kuds/mesozoic-labs/pull/728) inspired two optional costs on the actor.
+[PR #728](https://github.com/mesozoic-labs/mesozoic-labs/pull/728) inspired two optional costs on the actor.
 They are added to the PPO minibatch loss before gradient clipping, separately from the simulation reward.
 The [implementation](../rl/hold_ppo.py) uses the pre-clip mean leg command μ on normalized observations.
 

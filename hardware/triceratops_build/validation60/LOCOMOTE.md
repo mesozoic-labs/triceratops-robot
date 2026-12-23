@@ -13,7 +13,7 @@ and measurements belong to the build experiment. They cannot be used as notebook
 
 The build branch calls the [recipe](../../../configs/triceratops_horridus/robot/locomotion.toml)
 `locomotion`. It matches the single-request command distribution of the robot's
-[locomote stage on main](https://github.com/kuds/mesozoic-labs/blob/d3ff4fbd/configs/triceratops_horridus/robot/locomote.toml).
+[locomote stage on main](https://github.com/mesozoic-labs/mesozoic-labs/blob/d3ff4fbd/configs/triceratops_horridus/robot/locomote.toml).
 Each episode asks for either a 20 s stand (15%) or 20 s at a fixed 0.075–0.15 m/s with an initial heading
 offset up to ±0.26 rad. The controller can correct yaw to stay on that heading. There is no mid-episode stop,
 new direction, terrain, push or expressive gesture. A smooth one-second onset eases the guide into motion.

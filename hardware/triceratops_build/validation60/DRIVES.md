@@ -74,7 +74,7 @@ Any measured overspeed in a trial invalidates the corresponding hardware claim.
   connector, prospective fault current, inrush and measured pulses. Do not assume a 100 A main fuse
   protects the proposed harness.
 * The ideal-diode supply isolates the packs from regeneration. Both drives specify **55 V maximum**.
-  The [earlier review, §5](https://github.com/kuds/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/docs/reviews/TRICERATOPS_60CM_BUILD_REVIEW_2026_12.md)
+  The [earlier review, §5](https://github.com/mesozoic-labs/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/docs/reviews/TRICERATOPS_60CM_BUILD_REVIEW_2026_12.md)
   estimates a 4 J, 550 W event. With only 13 mF starting at 49.2 V, √(49.2² + 2×4/0.013) =
   **55.10 V** before tolerances. Keep precharge and active dissipation on the drive side, including
   during disconnect. At the proposed 52.5 V clamp, 550 W would require about 10.5 A. Verify

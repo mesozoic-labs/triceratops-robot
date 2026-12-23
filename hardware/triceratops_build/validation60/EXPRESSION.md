@@ -26,16 +26,16 @@ The brief initialization at time zero precedes the gestures.
 
 ## What the anatomy supports
 
-The project's [adult reconstruction](https://github.com/kuds/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/docs/reviews/TRICERATOPS_HORRIDUS_ANATOMICAL_REFERENCE.md#L41-L56)
+The project's [adult reconstruction](https://github.com/mesozoic-labs/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/docs/reviews/TRICERATOPS_HORRIDUS_ANATOMICAL_REFERENCE.md#L41-L56)
 puts the shoulders below the hips and carries a large head on a short neck. The robot keeps its shoulder
-and hip pivots at 280 and 320 mm. The [adult walk](https://github.com/kuds/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/examples/triceratops_horridus/reference_walk.py#L1-L15)
+and hip pivots at 280 and 320 mm. The [adult walk](https://github.com/mesozoic-labs/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/examples/triceratops_horridus/reference_walk.py#L1-L15)
 uses a repeating left hind → left fore → right hind → right fore sequence. We checked for this order using
 actual returns above 5 N after at least 30 ms unloaded, counting four per cycle from any starting foot.
-The [reference authors](https://github.com/kuds/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/docs/reviews/TRICERATOPS_HORRIDUS_ANATOMICAL_REFERENCE.md#L101-L118)
+The [reference authors](https://github.com/mesozoic-labs/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/docs/reviews/TRICERATOPS_HORRIDUS_ANATOMICAL_REFERENCE.md#L101-L118)
 explain the uncertainties. Tracks help constrain where the feet go. The timing, glance, blink, chewing,
 tail gestures and colors are artistic choices.
 
-[The replay](expressive_replay.py) puts the project's [adult hide, digits and skull](https://github.com/kuds/mesozoic-labs/tree/40eb88fe869a47b7d39301950f62a261711564f3/environments/triceratops_horridus/anatomical/assets)
+[The replay](expressive_replay.py) puts the project's [adult hide, digits and skull](https://github.com/mesozoic-labs/mesozoic-labs/tree/40eb88fe869a47b7d39301950f62a261711564f3/environments/triceratops_horridus/anatomical/assets)
 over simulated joint positions. [The visual model](hide.py) adapts the contours to the compact chassis,
 uses one tail base, and enlarges the eyes slightly for legibility. This surface is decorative. Its toes,
 frill, horns, jaw and lids have no effect on the solved contacts. Apparent skin clearance, fabric folds and
