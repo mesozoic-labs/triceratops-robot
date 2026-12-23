@@ -118,6 +118,9 @@ Thank you.
 
 ### M4. The X6-80, the X6-60's heat data, and the US store's stock and terms (PARTS_PREMIUM.md section 8, items 3 and 13)
 
+*23 Dec 2026: send M5 first. It covers the first order, one X4 and one X6 for the motor rig (D70). M4 was written for
+the 75 cm plan; for the 60 cm robot its question (1) falls away and the whole order is 10 X4 and 2 X6 plus spares.*
+
 *Revised 18 Nov 2026 after the owner's information on duties: items in stock at the Fremont warehouse have cleared
 customs; factory-dispatched units pay about 41.5 % in tariffs plus brokerage. Questions (3) and (4) now ask about
 dispatch, the X6 variant and the educational discount. The owner has a contact address for MyActuator USA; it is not
@@ -141,6 +144,28 @@ the RMD-X6-P20-50-E-L (V4.1)?
 Thank you.
 ```
 
+### M5. The first order: one X4 and one X6 for the motor rig (added 23 Dec 2026, send this one first)
+
+The parts that bolt to the X6 are made for the RMD-X6-P20-60-E. Have them made only when the answer to (1) is in.
+
+```
+Subject: RMD-X4-P36-36-E-L and RMD-X6-P20-60: which version ships, stock, cables and motion mode
+
+Hello. I would like to order one RMD-X4-P36-36-E-L and one RMD-X6-P20-60 from myactuator.us, and more of both later.
+Before I have parts made that bolt to them:
+(1) The store listing "RMD-X6-P20-60" shows 0.78 kg and 50 N·m. Which unit ships today, the RMD-X6-P20-60-E (V4) or
+the RMD-X6-P20-50-E-L (V4.1)? Please send the 2D drawing of the unit that ships.
+(2) Is one of each in stock in Fremont, California, at what price, and when would they arrive?
+(3) Which cables come with each drive? I need the power and CAN lead with the XT30(2+2) plug.
+(4) Your data sheets give a moment of inertia: 0.82 kg·cm² for the RMD-X4-P36-36-E-L and 0.66 kg·cm² for the
+RMD-X6-P20-60-E. Is that the rotor alone at the motor shaft, or the whole drive at the output?
+(5) Motion mode over CAN (0x400 + ID, protocol V4.4): what are the exact ranges of position, speed, kp, kd and torque
+for these two drives? The manual gives two different ranges for position (12.566 and 12.5 rad), kp (500 and 1000) and
+kd (5 and 50).
+(6) The store advertises 20 % off for educational and research institutions. What are the conditions?
+Thank you.
+```
+
 ---
 
 ## What each answer unblocks
@@ -157,3 +182,7 @@ Thank you.
 | M4 (3) | Whether the build lands near $20k: no duty from Fremont stock, about +41.5 % from the factory |
 | M4 (4) | Which X6 the model and bench should use (bench question B2) |
 | M4 (5) | A possible -$0.85k on the drives |
+| M5 (1) | Whether the made parts for the X6 fit, before they are ordered |
+| M5 (2), (3), (6) | The price and date of the first order |
+| M5 (4) | Whether the X4's reflected inertia is 0.0106 or 0.1063 kg·m²; the rig measures it either way |
+| M5 (5) | The scale of the motion mode; the firmware keeps it locked until the rig has measured it |
