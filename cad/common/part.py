@@ -10,6 +10,8 @@ import math
 from dataclasses import dataclass
 
 import cadquery as cq
+from OCP.Bnd import Bnd_Box
+from OCP.BRepBndLib import BRepBndLib
 
 Vec = tuple[float, float, float]
 AXES: dict[str, Vec] = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0),
@@ -29,6 +31,13 @@ def vector(direction: str | Vec) -> Vec:
         return AXES[direction]
     length = math.sqrt(sum(c * c for c in direction))
     return tuple(c / length for c in direction)
+
+
+def bounds(shape: cq.Shape) -> cq.BoundBox:
+    """The size of a shape from its exact surfaces. Shape.BoundingBox() changes a little once the shape was meshed."""
+    box = Bnd_Box()
+    BRepBndLib.AddOptimal_s(shape.wrapped, box, False, False)
+    return cq.BoundBox(box)
 
 
 def number(x: float) -> str:
@@ -73,6 +82,8 @@ class Part:
                  finish: str = "", stock: str = "", notes: tuple[str, ...] = ()) -> None:
         if process not in ("mill", "turn", "print", "cut"):
             raise ValueError(f"{number}: process must be mill, turn, print or cut")
+        if material not in DENSITY:
+            raise ValueError(f"{number}: unknown material {material!r}. Use one of: {', '.join(DENSITY)}")
         self.number, self.name, self.solid = number, name, solid
         self.material, self.process, self.quantity = material, process, quantity
         self.finish, self.stock, self.notes = finish, stock, notes

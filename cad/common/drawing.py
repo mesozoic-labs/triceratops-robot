@@ -18,7 +18,7 @@ from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt  # noqa: E402
 from OCP.HLRAlgo import HLRAlgo_Projector  # noqa: E402
 from OCP.HLRBRep import HLRBRep_Algo, HLRBRep_HLRToShape  # noqa: E402
 
-from .part import Feature, Part, Vec, number
+from .part import Feature, Part, Vec, bounds, number
 
 # view name: direction from the part towards the eye, and what points up on the paper
 VIEWS: dict[str, tuple[Vec, Vec]] = {
@@ -74,7 +74,7 @@ def _label(index: int) -> str:
 
 def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] = ()) -> None:
     shape = part.solid.val() if len(part.solid.vals()) == 1 else cq.Compound.makeCompound(part.solid.vals())
-    box = shape.BoundingBox()
+    box = bounds(shape)
     by_view: dict[str, list[Feature]] = {}
     slanted = []
     for f in part.features:

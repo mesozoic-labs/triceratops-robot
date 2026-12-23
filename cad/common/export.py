@@ -2,8 +2,8 @@
 
 machine/<set>/  STEP and PDF drawing for each machined part, DXF too for flat ones
 print/<set>/    3MF and STL for each printed part
-A `manifest.json` in each folder lists every part with material, quantity, size, mass and a signature of its shape. Files
-are only written again when the signature changes, so a rebuild does not touch parts that stayed the same.
+A `manifest.json` in each folder lists every part with material, quantity, size, mass and a fingerprint of its shape and
+holes. Files are only written again when that changes, so a rebuild does not touch parts that stayed the same.
 """
 
 from __future__ import annotations
@@ -18,18 +18,29 @@ import cadquery as cq
 from robot.definition import ROOT, load
 
 from .drawing import draw
-from .part import Part
+from .part import Part, bounds
 
 
 def signature(part: Part) -> str:
-    """Changes when the shape, a hole, the material or the notes change."""
-    shape = part.solid.val() if len(part.solid.vals()) == 1 else cq.Compound.makeCompound(part.solid.vals())
-    box, centre = shape.BoundingBox(), shape.centerOfMass(shape)
-    figures = [shape.Volume(), shape.Area(), *(box.xmin, box.xmax, box.ymin, box.ymax, box.zmin, box.zmax), *centre.toTuple()]
-    text = json.dumps([[f"{x:.2f}" for x in figures], len(shape.Faces()), [f.text() for f in part.features],
-                       [[f"{c:.2f}" for c in (*f.at, *f.into)] for f in part.features], part.name, part.material,
+    """Changes when a hole's size, the material, the quantity or a note changes."""
+    text = json.dumps([len(part.solid.val().Faces()), [f.text() for f in part.features], part.name, part.material,
                        part.process, part.finish, part.stock, part.quantity, list(part.notes)])
     return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def shape_figures(part: Part) -> list[float]:
+    """Changes when the shape changes or a hole moves. Compared with a tolerance: computers differ in the last digits."""
+    shape = part.solid.val() if len(part.solid.vals()) == 1 else cq.Compound.makeCompound(part.solid.vals())
+    box, centre = bounds(shape), shape.centerOfMass(shape)
+    holes = [sum((i + 1) * f.at[k] for i, f in enumerate(part.features)) for k in range(3)]
+    return [round(x, 3) for x in (shape.Volume(), shape.Area(), box.xmin, box.xmax, box.ymin, box.ymax, box.zmin, box.zmax,
+                                  *centre.toTuple(), *holes)]
+
+
+def unchanged(old: dict, new: dict) -> bool:
+    a, b = old.get("shape", []), new["shape"]
+    return old.get("signature") == new["signature"] and len(a) == len(b) and all(
+        abs(x - y) <= 0.006 + 1e-6 * abs(x) for x, y in zip(a, b))
 
 
 def slug(part: Part) -> str:
@@ -45,7 +56,7 @@ def _step(part: Part, path: Path) -> None:
 
 def _dxf(part: Part, path: Path) -> None:
     """The outline and through holes of a flat part, seen from +z."""
-    box = part.solid.val().BoundingBox()
+    box = bounds(part.solid.val())
     middle = part.solid.section((box.zmin + box.zmax) / 2)
     cq.exporters.exportDXF(middle.translate((0, 0, -(box.zmin + box.zmax) / 2)), str(path))
 
@@ -65,18 +76,18 @@ def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset
         old = json.loads(manifest_path.read_text()) if manifest_path.exists() else {"parts": {}}
         new: dict = {"design_revision": revision, "parts": {}}
         for part in chosen:
-            sign = signature(part)
             files = [f"{slug(part)}.step", f"{slug(part)}.pdf"] + ([f"{slug(part)}.dxf"] if part.number in flat else [])
             if part.process == "print":
                 files = [f"{slug(part)}.3mf", f"{slug(part)}.stl", f"{slug(part)}.step"]
-            box = part.solid.val().BoundingBox()
+            box = bounds(part.solid.val())
             new["parts"][part.number] = {
                 "name": part.name, "material": part.material, "process": part.process, "quantity": part.quantity,
                 "finish": part.finish, "stock": part.stock, "notes": list(part.notes),
                 "size_mm": [round(box.xlen, 1), round(box.ylen, 1), round(box.zlen, 1)],
                 "volume_cm3": round(part.volume_cm3, 2), "mass_g": round(part.mass_kg * 1000, 1), "files": files,
-                "signature": sign}
-            current = old["parts"].get(part.number, {}).get("signature") == sign and all((target / f).exists() for f in files)
+                "signature": signature(part), "shape": shape_figures(part)}
+            current = unchanged(old["parts"].get(part.number, {}), new["parts"][part.number]) and all(
+                (target / f).exists() for f in files)
             if current and old.get("design_revision") == revision:
                 continue
             if check:
