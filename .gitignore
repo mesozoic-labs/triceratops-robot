@@ -1,75 +1,32 @@
-# macOS
-.DS_Store
-
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.egg-info/
-*.egg
-dist/
-build/
-*.so
-# Tool caches (mypy, ruff and pytest write these into the checkout).
+.venv/
+venv/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+.ipynb_checkpoints/
 
-# Virtual environments
-venv/
-.venv/
-env/
+# ROS 2 (colcon) output
+build/
+install/
+log/
 
-# uv writes this whenever anything resolves dependencies (`uv run`, `uv sync`),
-# so it reappears on any machine that runs the test suite. The repository has
-# never tracked it and pins reproducibility elsewhere -- `provenance.json`
-# records the repository commit, config hash and backend version for every run
-# -- so it is ignored rather than committed. Delete this line if the project
-# later wants the resolved dependency set under version control.
-uv.lock
+# Training output. Only here, so that zipped CAD files elsewhere are kept.
+/hardware/triceratops_build/**/*.zip
+/hardware/triceratops_build/**/*.npz
+/hardware/triceratops_build/**/*.pkl
+/hardware/triceratops_build/**/logs/
+/hardware/triceratops_build/**/tensorboard/
+MUJOCO_LOG.TXT
+*.mjb
 
-# IDE
+# Secrets, editors and macOS
+.env
+.env.local
 .vscode/
 .idea/
 *.swp
-*.swo
-
-# Training artifacts
-logs/
-models/
-# "models/" is unanchored, so it matches a directory of that name at ANY depth
-# — including the documentation tree, where it silently swallowed newly added
-# model pages. The existing pages there were unaffected because git never
-# ignores already-tracked files, so this only ever bit new files and did so
-# without any warning from `git add -A`.
-!website/docs/models/
-*.zip
-*.pkl
-# The cross-interpreter SB3 archive fixtures are committed on purpose (test_policy_loading.py).
-!environments/shared/tests/fixtures/sb3_archives/*.zip
-# So is the archive the phase-critic screen code wrote, with its sidecar (test_critic_phase_drop.py).
-!environments/shared/tests/fixtures/critic_phase/*.zip
-!environments/shared/tests/fixtures/critic_phase/*.pkl
-*.npz
-tensorboard/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Node / Docusaurus
-node_modules/
-website/build/
-website/.docusaurus/
-website/.cache-loader/
-
-# Environment
-.env
-.env.local
-
-# Coverage
-.coverage
-htmlcov/
-
-# MuJoCo
-*.mjb
-MUJOCO_LOG.TXT
+.DS_Store

@@ -1,0 +1,66 @@
+# Triceratops robot
+
+The build repository of the 60 cm Triceratops: a four-legged walking robot for education, interaction and entertainment.
+It is 60 cm tall at the top of the frill and 1.2 m long.
+
+**Nothing has been bought, built or measured yet.** Everything here is simulation, desk work and plans.
+
+Start with the [build overview](hardware/triceratops_build/README.md) and the
+[decision log](hardware/triceratops_build/DECISION_LOG.md).
+
+## What is here
+
+| Folder | What it holds |
+| --- | --- |
+| [`hardware/triceratops_build/`](hardware/triceratops_build/) | The build: decisions, parts, budget, bench plan, simulations, reviews and renders |
+| [`hardware/triceratops_kickoff/`](hardware/triceratops_kickoff/) | The first parts list and plan |
+| [`hardware/triceratops_design_study/`](hardware/triceratops_design_study/) | The 75 cm concept that came before |
+| `configs/triceratops_horridus/robot/` | The training settings that the build's tests read |
+| `hardware/trex_form_study/designlab/data/` | Motor data from the T. rex study, used by the design scripts |
+
+Films of the walking simulations are on the [`clips`](../../tree/clips) branch, which shares no history with `main`.
+
+## What goes where
+
+- **Here:** CAD, wiring, parts, bench data, firmware, ROS 2 packages and the setup of the onboard computer. The design
+  studies here have their own simulation models, such as the candidate forelegs.
+- **In [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs):** the MuJoCo model that the robot is trained on
+  (`triceratops_horridus/robot`), its training code and its Colab notebooks.
+
+Git skips `.zip`, `.npz` and `.pkl` files inside `hardware/triceratops_build/`, because the training scripts write them.
+
+## Run the simulations and tests
+
+You need Python 3.12 or 3.13. The code uses the `mesozoic-labs` package at the version in `requirements.txt`, so give it
+an environment of its own:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python -m pytest hardware/triceratops_build/sim/tests
+```
+
+Run commands from the root of this repository. The other tests are in the `tests` folders of `design/`, `walk/`, `rl/`,
+`rl/analytics/` and `rl/robustness/`, and in `validation60/`. GitHub runs all of them for each pull request.
+
+## Commit IDs from before December 2026
+
+This repository was split out of `mesozoic-labs` in December 2026 with its history, which gave every commit a new ID.
+**A commit ID, branch or pull request number in an older document belongs to `mesozoic-labs`.** Links to them still work.
+
+A few scripts and tests read files from those old commits. Tests skip that part if the commits are missing. To add them,
+which takes about 6 MB:
+
+```bash
+git remote add --no-tags -t main labs https://github.com/mesozoic-labs/mesozoic-labs.git
+git fetch --filter=blob:none labs main claude/pensive-pasteur-o3bqtv pull/669/head pull/697/head pull/728/head
+```
+
+`hardware/triceratops_build/rl/trike60_training.ipynb` repeats an old training run from its old commit. New training
+happens in `mesozoic-labs`.
+
+## License
+
+[MIT](LICENSE)
