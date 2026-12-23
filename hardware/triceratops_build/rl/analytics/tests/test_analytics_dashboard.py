@@ -2,6 +2,7 @@
 gait measures of rl/gait_metrics.py), tolerates bad lines, and marks the schedules a run record carries."""
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -108,13 +109,12 @@ def test_dashboards_render_both_formats(tmp_path):
         assert 10_000 < size < 500 * 1024
 
 
-PIPE1_FILE = Path("/root/.claude/projects/-home-user-mesozoic-labs/ccd22965-ed7a-50aa-9e57-30e96c9784a3/tool-results/"
-                  "mcp-Google_Drive-blob-1795062375513-wklqar.bin")
+PIPE1_FILE = os.environ.get("PIPE1_EVAL_FILE")  # the run's own file is not in the repository: give its path to check it
 
 
-@pytest.mark.skipif(not PIPE1_FILE.exists(), reason="pipe1's downloaded eval_during_training.jsonl is not on this machine")
+@pytest.mark.skipif(not PIPE1_FILE, reason="PIPE1_EVAL_FILE does not name pipe1's downloaded eval_during_training.jsonl")
 def test_the_real_pipe1_file_matches_runs_md():
-    p = td.parse_eval_file(PIPE1_FILE)
+    p = td.parse_eval_file(Path(PIPE1_FILE))
     s = td.series(p)
     assert p["format"] == "speeds only" and p["skipped"] == 0
     assert s["steps"][0] == 250000 and len(s["steps"]) == 8

@@ -83,8 +83,8 @@ H.264, 6.8 MB (data-branch commit 9c020943; the capsule-188 clip there is marked
     stride.
 - **How to show it:** as a trot developed and tested in simulation, not as a demonstration of the robot. It walks
   straight ahead on a flat floor only. Turning is the steering run's work (D20).
-- **Where it is:** on the data branch `claude/triceratops-build-clips`. Fetch it with
-  `git fetch origin claude/triceratops-build-clips`, then
+- **Where it is:** on the data branch `clips`. Fetch it with
+  `git fetch origin clips`, then
   `git show FETCH_HEAD:walk60_fore128_trot_0.25_1x.mp4 > clip.mp4`.
 
 **Reproduce** (mujoco 3.10.0, numpy 2.5.5, gymnasium 1.4.0, Pillow 13.0.0, imageio 2.38.2, ffmpeg 6.1.1):
@@ -158,8 +158,8 @@ H.264, 6.7 MB (data-branch commit 408d5c59; it replaces the first render, a7efa5
     - the front feet touch down 4.2 times per second against 1.4 strides per second. Each front foot rocks and
       touches down about three times per stride, so repeated touches after landing may be seen. That is more than
       on the roll-ankle variant (F17).
-- **Where it is:** on the data branch `claude/triceratops-build-clips`. Fetch it with
-  `git fetch origin claude/triceratops-build-clips`, then
+- **Where it is:** on the data branch `clips`. Fetch it with
+  `git fetch origin clips`, then
   `git show FETCH_HEAD:walk60_capsule_trot_0.25_1x.mp4 > clip.mp4`.
 - **How to show it:** as a trot developed and tested in simulation, not as a demonstration of the robot.
   - It has only walked straight ahead, on a flat floor: no turns yet. On the roll-ankle variant its weak side was
@@ -227,8 +227,8 @@ top left and another bottom right, so a crop around the robot keeps one. The flo
   - the report's two weak points are visible here too: the right fore pitch drive is at its torque limit in 2.4 %
     of steps (the flag is 1 %), and the front feet touch down 3.4 times per second against 1.4 strides per second, so a
     second touch after landing may be seen.
-- **Where it is:** on the data branch `claude/triceratops-build-clips` (the latest commit there replaces the first
-  render of 22 Nov). Fetch it with `git fetch origin claude/triceratops-build-clips`, then
+- **Where it is:** on the data branch `clips` (the latest commit there replaces the first
+  render of 22 Nov). Fetch it with `git fetch origin clips`, then
   `git show FETCH_HEAD:walk60_trot_0.25_1x.mp4 > clip.mp4`.
 - **How to show it:** as a trot developed and tested in simulation, not as a demonstration of the robot. What the
   conversation with a host will reach:
@@ -284,8 +284,8 @@ reconstruction stills here are still valid.
 `render_crawl_clip.py` makes a 20 s clip of the crawl at 2× speed (1280 × 720, H.264, 5.7 MB), labelled on every frame
 "SIMULATION", "design variant with passive roll ankles", "0.02 m/s", "shown at 2x speed", "Not hardware". Clips are
 over the repository's 500 KB limit, so, as the owner chose on 18 Nov 2026 (decision D11), they live on the
-never-merged data branch `claude/triceratops-build-clips`: `crawl_T20_ankleroll_2x.mp4` there. Fetch it with
-`git fetch origin claude/triceratops-build-clips` and then `git show FETCH_HEAD:crawl_T20_ankleroll_2x.mp4 > clip.mp4`
+never-merged data branch `clips`: `crawl_T20_ankleroll_2x.mp4` there. Fetch it with
+`git fetch origin clips` and then `git show FETCH_HEAD:crawl_T20_ankleroll_2x.mp4 > clip.mp4`
 (works in single-branch clones too).
 
 ### Reproduce

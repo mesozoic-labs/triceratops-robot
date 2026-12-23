@@ -1,0 +1,52 @@
+name: Simulation tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: design, walk and validation
+            folders: design/tests walk/tests validation60
+          - name: simulation
+            folders: sim/tests
+          - name: training
+            folders: rl/tests rl/analytics/tests rl/robustness/tests
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install the simulation package
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+      - name: Add the old mesozoic-labs commits that some tests read
+        run: |
+          git remote add --no-tags -t main labs https://github.com/mesozoic-labs/mesozoic-labs.git
+          git fetch --filter=blob:none labs main claude/pensive-pasteur-o3bqtv pull/697/head
+      - name: Run the tests
+        run: |
+          for folder in ${{ matrix.folders }}; do
+            echo "::group::$folder"
+            python -m pytest -q -rs "hardware/triceratops_build/$folder"
+            echo "::endgroup::"
+          done

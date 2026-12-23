@@ -1,0 +1,3 @@
+# The simulation and training package, at the last mesozoic-labs commit that this build was tested with.
+# To move to a newer one, change the commit ID and run every test.
+mesozoic-labs[train,test] @ git+https://github.com/mesozoic-labs/mesozoic-labs.git@9fa11736465a7cabe45058d8ff28ce63bc0caca6

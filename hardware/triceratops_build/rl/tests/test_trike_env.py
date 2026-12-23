@@ -17,6 +17,7 @@ from pathlib import Path
 import mujoco
 import numpy as np
 import pytest
+from old_env import old_env
 from trike_env import (
     CORNERS,
     LEG_ACTUATORS,
@@ -1597,36 +1598,47 @@ def test_terrain_boxes_are_solid_far_from_their_compiled_bounds(monkeypatch):
     assert info["ground_height"] == pytest.approx(top)
 
 
-def test_default_env_regression_digest():
-    """Guards bit-identity of the default env (every run-3 feature off) with the env before run 3 (83094f52): a
-    digest of 2 x 160 steps' observations, rewards and terminations (random actions, then hard alternating ones that
-    make the roll-ankle model's tail touch the floor, so one episode ends and resets), recorded from that commit's
-    trike_env.py with mujoco 3.10.0 on this container (Linux x86-64). It is skipped for another mujoco version; the
-    same version built for another platform may differ in the last bits and fail: re-record it there from
-    83094f52's trike_env.py before trusting a failure."""
+def _rollout_digest(envs_and_seeds):
+    """sha256 of 160 steps' observations, rewards and endings per environment (random, then hard alternating actions,
+    so that episodes end and reset), and how many episodes ended."""
     import hashlib
 
-    if mujoco.__version__ != "3.10.0":
-        pytest.skip("digest recorded with mujoco 3.10.0")
-    from trike_env import ANKLE_ROLL_MODEL
-
     h, ended = hashlib.sha256(), 0
-    for model in (TrikeEnvConfig().model_path, str(ANKLE_ROLL_MODEL)):
-        e = TrikeEnv(TrikeEnvConfig(model_path=model))
-        obs, _ = e.reset(seed=11)
+    for e, seed in envs_and_seeds:
+        obs, _ = e.reset(seed=seed)
         h.update(obs.tobytes())
-        rng, n = np.random.default_rng(11), 0
+        rng, n = np.random.default_rng(seed), 0
         for k in range(160):
             a = rng.uniform(-1, 1, 12) if k < 60 else np.full(12, 1.0 if (k // 10) % 2 else -1.0)
             obs, r, term, trunc, _ = e.step(a)
             h.update(obs.tobytes() + repr((r, term, trunc)).encode())
             if term or trunc:
                 n += 1
-                obs, _ = e.reset(seed=12 + n)
+                obs, _ = e.reset(seed=seed + 1 + n)
                 h.update(obs.tobytes())
         ended += n
+    return h.hexdigest(), ended
+
+
+def test_default_env_regression_digest():
+    """Guards bit-identity of the default env (every run-3 feature off) with the env before run 3 (83094f52): a
+    digest of 2 x 160 steps' observations, rewards and terminations (random actions, then hard alternating ones that
+    make the roll-ankle model's tail touch the floor, so one episode ends and resets), recorded from that commit's
+    trike_env.py with mujoco 3.10.0 on this container (Linux x86-64). It is skipped for another mujoco version. The
+    same version may differ in the last bits on another machine: then that commit's code runs here for comparison."""
+    if mujoco.__version__ != "3.10.0":
+        pytest.skip("digest recorded with mujoco 3.10.0")
+    from trike_env import ANKLE_ROLL_MODEL
+
+    def digest(env_cls, cfg_cls):
+        return _rollout_digest((env_cls(cfg_cls(model_path=m)), 11)
+                               for m in (TrikeEnvConfig().model_path, str(ANKLE_ROLL_MODEL)))
+
+    today, ended = digest(TrikeEnv, TrikeEnvConfig)
     assert ended >= 1  # the termination and reset path is covered
-    assert h.hexdigest() == DEFAULT_DIGEST
+    if today != DEFAULT_DIGEST:
+        old = old_env("83094f52")
+        assert today == digest(old.TrikeEnv, old.TrikeEnvConfig)[0]
 
 
 def test_sweep_and_evaluate_build_flat_envs_from_a_run3_record(tmp_path):
@@ -1873,32 +1885,22 @@ def test_run3_env_regression_digest():
     """Guards bit-identity of run 3's env (the capsule model with configs/run3_terrain.json) with the env at run 3's
     commit (efd1e1c7): a digest of 2 x 160 steps' observations, rewards and terminations (random, then hard
     alternating actions; episodes end and reset), recorded from that commit's trike_env.py with mujoco 3.10.0 on this
-    container (Linux x86-64). The steering work must leave it as it was. Skipped for another mujoco version; on
-    another platform re-record from efd1e1c7's trike_env.py before trusting a failure."""
-    import hashlib
-
+    container (Linux x86-64). The steering work must leave it as it was. Skipped for another mujoco version; where
+    another machine differs in the last bits, that commit's code runs here for comparison."""
     from trike_env import CAPSULE_MODEL
 
     if mujoco.__version__ != "3.10.0":
         pytest.skip("digest recorded with mujoco 3.10.0")
-    cfg = json.loads((RL_DIR / "configs" / "run3_terrain.json").read_text())
-    h, ended = hashlib.sha256(), 0
-    for seed in (11, 21):
-        e = TrikeEnv(TrikeEnvConfig.from_dict({**cfg, "model_path": str(CAPSULE_MODEL)}))
-        obs, _ = e.reset(seed=seed)
-        h.update(obs.tobytes())
-        rng, n = np.random.default_rng(seed), 0
-        for k in range(160):
-            a = rng.uniform(-1, 1, 12) if k < 60 else np.full(12, 1.0 if (k // 10) % 2 else -1.0)
-            obs, r, term, trunc, _ = e.step(a)
-            h.update(obs.tobytes() + repr((r, term, trunc)).encode())
-            if term or trunc:
-                n += 1
-                obs, _ = e.reset(seed=seed + 1 + n)
-                h.update(obs.tobytes())
-        ended += n
+    cfg = {**json.loads((RL_DIR / "configs" / "run3_terrain.json").read_text()), "model_path": str(CAPSULE_MODEL)}
+
+    def digest(env_cls, cfg_cls):
+        return _rollout_digest((env_cls(cfg_cls.from_dict(cfg)), seed) for seed in (11, 21))
+
+    today, ended = digest(TrikeEnv, TrikeEnvConfig)
     assert ended >= 1
-    assert h.hexdigest() == RUN3_DIGEST
+    if today != RUN3_DIGEST:
+        old = old_env("efd1e1c7")
+        assert today == digest(old.TrikeEnv, old.TrikeEnvConfig)[0]
 
 
 @pytest.fixture(scope="module")

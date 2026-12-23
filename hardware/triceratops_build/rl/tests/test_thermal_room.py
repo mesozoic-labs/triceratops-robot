@@ -156,8 +156,8 @@ def test_the_chart_keeps_another_room_in_frame_and_the_25c_chart_as_before(monke
     assert all(lo <= y <= hi for y in seen["labels"].values()) and seen["behind_legend"] == []
     if room == 35.0:  # the legend clears the traces on the 20 C bottom: no lowering needed
         assert 123.0 < max(temps) < 123.3 and (lo, hi) == (20.0, 130.0)
-    elif room == 15.0:
-        assert min(temps) == 15.0 and (lo, hi) == (5.0, 110.0)
+    elif room == 15.0:  # the bottom clears the legend, whose size in pixels differs a little between machines
+        assert min(temps) == 15.0 and lo in (0.0, 5.0) and hi == 110.0
     else:  # 26 C: on a 20 C bottom the roll trace (about 35 C) and its end label ran behind the legend
         assert min(temps) == 26.0 and (lo, hi) == (10.0, 110.0)
 

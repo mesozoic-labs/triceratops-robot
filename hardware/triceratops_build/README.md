@@ -63,17 +63,15 @@ results under `sim/results/`.
 
 Inputs, in `hardware/triceratops_kickoff/`: the checked parts list (`PARTS_PREMIUM.md`), the consolidation plan with the
 milestones and the open decisions (`CONSOLIDATION_PLAN.md`), the PLEM fit analysis (`PLEM_FIT.md`) and their reviews.
-PR #669's study folder, `hardware/triceratops_design_study/`, stays as its record once merged.
+PR #669's study folder, `hardware/triceratops_design_study/`, stays as its record.
 
 ## Reproducing the checks
 
 ```sh
 python -m pip install mujoco==3.10.0 numpy scipy
-git fetch origin pull/669/head:pr-669
-mkdir -p /tmp/pr669 && git archive pr-669 hardware/triceratops_design_study | tar -x -C /tmp/pr669
-(cd /tmp/pr669/hardware/triceratops_design_study/models && python check_models.py)
+(cd hardware/triceratops_design_study/models && python check_models.py)
 python hardware/triceratops_build/pr669_review/stance_balance_check.py \
-  /tmp/pr669/hardware/triceratops_design_study/models/robot.xml
+  hardware/triceratops_design_study/models/robot.xml
 ```
 
 ## Plan (from the kickoff prompt)
@@ -126,6 +124,7 @@ python hardware/triceratops_build/pr669_review/stance_balance_check.py \
   Agree the demo layout (a barrier at least 1 m outside the robot's path and turning circle, A6; who holds the radio
   stop) and ask what the host's risk assessment and insurer require, in particular whether a certified handheld
   stop is required (D15).
-- **PR #669:** paste the errata into its README and merge with a merge commit.
+- **PR #669:** paste the errata into the README of `hardware/triceratops_design_study/`. The study came here with the
+  split of December 2026, so don't merge the pull request into `mesozoic-labs`.
 - **Still open:** compute (D3; the budget assumes the Jetson Orin Nano Super), the chassis (D5; its foot is decided, D19), and round 2 (D6
   the T. rex milestone, D7 a PLEM pilot, D8 the pull-request triage) by 15 Jan 2027.
