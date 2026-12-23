@@ -4,7 +4,8 @@
 
 - With every flag at its default the environment is byte-identical to the code before ``obs_foot_loads``: the
   digests below, of seeded rollouts' observations, rewards, endings and complete infos, were recorded from
-  aa150f89's ``trike_env.py`` (the code without the flag; mujoco 3.10.0, this container, Linux x86-64). On the
+  aa150f89's ``trike_env.py`` (the code without the flag; mujoco 3.10.0, this container, Linux x86-64). On a machine
+  whose last bits differ, that code runs beside today's and gives the digest to compare with. On the
   default and D22 cases f84a6919's ``trike_env.py``, the commit the four fore128 runs trained at, gave the same
   observations, rewards and endings bit for bit and the same infos except the ``r_heat_peak`` key added since
   (0 there), compared step by step when the digests were recorded.
@@ -23,6 +24,7 @@ from pathlib import Path
 import mujoco
 import numpy as np
 import pytest
+from old_env import old_env
 from trike_env import TrikeEnv, TrikeEnvConfig
 
 RL_DIR = Path(__file__).resolve().parents[1]
@@ -122,15 +124,17 @@ def case_digest(env_cls, cfg_cls, name: str, **changes):
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_default_flags_leave_the_env_byte_identical(name):
     """The default env, the D22 fore128 setup (run 3's terrain preset on the 128 mm model) and the steering preset,
-    against the digests recorded from the code before obs_foot_loads. Skipped for another mujoco version; on another
-    platform re-record from aa150f89's trike_env.py before trusting a failure."""
+    against the digests recorded from the code before obs_foot_loads, or, where this machine's last bits differ,
+    against that code run here. Skipped for another mujoco version."""
     if mujoco.__version__ != "3.10.0":
         pytest.skip("digests recorded with mujoco 3.10.0")
     digest, cov = case_digest(TrikeEnv, TrikeEnvConfig, name)
     assert cov["terminations"] >= 1 and cov["resets"] >= 2  # the ending and reset path is in the digest
     if name != "default":
         assert cov["push_steps"] > 0  # so is a push
-    assert digest == DIGESTS[name]
+    if digest != DIGESTS[name]:
+        old = old_env("aa150f89")
+        assert digest == case_digest(old.TrikeEnv, old.TrikeEnvConfig, name)[0]
     assert case_digest(TrikeEnv, TrikeEnvConfig, name, obs_foot_loads=True)[0] == digest
 
 
