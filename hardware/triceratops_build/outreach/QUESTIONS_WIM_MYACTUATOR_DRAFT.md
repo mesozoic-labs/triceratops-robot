@@ -7,7 +7,8 @@ and `PARTS_PREMIUM.md` section 8 (the bench questions only the maker can answer)
 **Why now.** A PLEM bench pilot runs only if WIM's and MyActuator's answers clear three blockers (PLEM_FIT.md,
 recommendation C): PLEM does not support brakeless drives, it runs only on the Jetson AGX Orin, and one bus carries at
 most 8 axes. The owner decided on 23 Dec 2026 to plan a trial (D7). Whether it goes ahead is decided by the end of
-February 2027, when the answers are in, and it stays off the critical path. The MyActuator questions also feed the foreleg bench plan and the parts list whatever happens to PLEM.
+February 2027, when the answers are in, and it stays off the critical path. The MyActuator questions also feed the
+foreleg bench plan and the parts list whatever happens to PLEM.
 
 **How to send.**
 - WIM: privately, to the contact who pitched PLEM. PLEM's public repository has a "Drive support request" issue
@@ -26,7 +27,8 @@ February 2027, when the answers are in, and it stays off the critical path. The 
 ## To WIM Robotics (one message)
 
 *23 Dec 2026: do not send this one yet. It still describes the 75 cm robot and a T. rex for 2027. It is being rewritten
-for the trial (D7), the 60 cm robot (D2) and a T. rex that stays in simulation until the Triceratops demos are over (D6).*
+for the trial (D7), the 60 cm robot (D2) and a T. rex that stays in simulation until the Triceratops demos are over
+(D6).*
 
 ```
 Subject: PLEM on a slow demo quadruped: seven questions before a bench pilot
