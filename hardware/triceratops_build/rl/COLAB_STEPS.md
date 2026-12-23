@@ -48,7 +48,7 @@ Three rules for the whole sheet:
 ## 3. THE RUN, WITH THE STOP AND RESUME TESTS
 
   3.1  Open this address:
-         https://colab.research.google.com/github/kuds/mesozoic-labs/blob/<<C1>>/hardware/triceratops_build/rl/trike60_training.ipynb
+         https://colab.research.google.com/github/mesozoic-labs/mesozoic-labs/blob/<<C1>>/hardware/triceratops_build/rl/trike60_training.ipynb
        Expect: a notebook titled "Mesozoic Labs: Triceratops 60 cm, walking-policy training (simulation only)".
        Opening it runs nothing.
 

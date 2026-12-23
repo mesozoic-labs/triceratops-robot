@@ -17,7 +17,7 @@ the fastest safe gait would require further control development and measured act
 
 These manufacturers give maximum speeds. A normal walk, a diagonal trot and an all-out run have different
 contact patterns. The earlier simulations used forward speed targets chosen for the demo. The project's
-[PR #728 locomotion configuration](https://github.com/kuds/mesozoic-labs/blob/b69c4c043100799dd957b6c85650d016fa992d43/configs/triceratops_horridus/robot/locomote.toml)
+[PR #728 locomotion configuration](https://github.com/mesozoic-labs/mesozoic-labs/blob/b69c4c043100799dd957b6c85650d016fa992d43/configs/triceratops_horridus/robot/locomote.toml)
 trains at 0.075–0.15 m/s. The motion trials here use an independent scripted controller.
 
 * The 60 cm Triceratops has shoulder pivots 28 cm and rear hips 32 cm above the floor in the neutral drawing.

@@ -28,8 +28,8 @@ Use the [mechanical layout](LAYOUT.md) for dimensions, interferences and remaini
 
 ## What changed
 
-The source is the [adopted build at 24e79822](https://github.com/kuds/mesozoic-labs/tree/24e7982250b295fb9f54025e4cc5384035e289c6/hardware/triceratops_build).
-Its [original MJCF](../sim/generated/trike60_C_closed_capsule_fore128.xml) stays intact. The [earlier review](https://github.com/kuds/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/docs/reviews/TRICERATOPS_60CM_BUILD_REVIEW_2026_12.md)
+The source is the [adopted build at 24e79822](https://github.com/mesozoic-labs/mesozoic-labs/tree/24e7982250b295fb9f54025e4cc5384035e289c6/hardware/triceratops_build).
+Its [original MJCF](../sim/generated/trike60_C_closed_capsule_fore128.xml) stays intact. The [earlier review](https://github.com/mesozoic-labs/mesozoic-labs/blob/40eb88fe869a47b7d39301950f62a261711564f3/docs/reviews/TRICERATOPS_60CM_BUILD_REVIEW_2026_12.md)
 identified tapping during hold and uncertainties about build mass and rated loads. This study adds two candidate
 assemblies, an independent 100 Hz trajectory controller and repeatable tests. The project training and hardware
 decisions are unchanged.
@@ -123,12 +123,12 @@ correction cannot control absolute path error or stabilize a fall.
 
 ## What the research branch adds
 
-[PR #728](https://github.com/kuds/mesozoic-labs/pull/728) and
-[claude/practical-bell-2xiyi0](https://github.com/kuds/mesozoic-labs/tree/b69c4c043100799dd957b6c85650d016fa992d43)
-both resolved to `b69c4c04`. Its [research record, section 12](https://github.com/kuds/mesozoic-labs/blob/b69c4c043100799dd957b6c85650d016fa992d43/docs/TRICERATOPS_ROBOT_PORT_2026_11.md)
+[PR #728](https://github.com/mesozoic-labs/mesozoic-labs/pull/728) and
+[claude/practical-bell-2xiyi0](https://github.com/mesozoic-labs/mesozoic-labs/tree/b69c4c043100799dd957b6c85650d016fa992d43)
+both resolved to `b69c4c04`. Its [research record, section 12](https://github.com/mesozoic-labs/mesozoic-labs/blob/b69c4c043100799dd957b6c85650d016fa992d43/docs/TRICERATOPS_ROBOT_PORT_2026_11.md)
 reports the older training recipe tapped its feet and failed on seeds 42–44. A gain penalty of 8 and home pull
 of 80 improved the hold on exploratory seeds 42 and 43. They were used for tuning. The document lists 45 and
-46 as future confirmation seeds. Its [locomotion configuration](https://github.com/kuds/mesozoic-labs/blob/b69c4c043100799dd957b6c85650d016fa992d43/configs/triceratops_horridus/robot/locomote.toml)
+46 as future confirmation seeds. Its [locomotion configuration](https://github.com/mesozoic-labs/mesozoic-labs/blob/b69c4c043100799dd957b6c85650d016fa992d43/configs/triceratops_horridus/robot/locomote.toml)
 requests 0.075–0.15 m/s with a 600 s switch interval in 20 s episodes. It provides no evidence of trained turns
 or running.
 
