@@ -122,7 +122,10 @@ def test_fore_aft_push_goes_along_the_body():
         assert not rec["fell"]
         base = S.run_episode(env, None, None, 200000, S.make_point(), controller=ctrl.act)
         moved = np.asarray(rec["push"]["_lat_left"]) - np.asarray(base["push"]["_lat_left"])
-        assert moved[:30].min() > -1e-3 and moved[:30].max() > 0.005  # first 0.3 s: further along the push, m
+        # One value every 10 ms, m. The body goes further along the push for as long as the push lasts. Afterwards the
+        # walk swings it back, and how far depends on where it is in a step, so on the processor.
+        during = moved[: int(round(S.PUSH_S / 0.01)) + 1]
+        assert np.diff(during).min() > 0 and during[-1] > 0.005
         com_dv = rec["push"]["_com_v_left_after"] - base["push"]["_com_v_left_after"]
         assert 0.05 < com_dv < 0.5  # the centre of mass gains part of the 0.5 m/s free-body change, forward
     finally:
