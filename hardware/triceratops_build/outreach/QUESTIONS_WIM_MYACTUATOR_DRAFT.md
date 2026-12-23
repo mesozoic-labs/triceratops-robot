@@ -6,8 +6,8 @@ and `PARTS_PREMIUM.md` section 8 (the bench questions only the maker can answer)
 
 **Why now.** A PLEM bench pilot runs only if WIM's and MyActuator's answers clear three blockers (PLEM_FIT.md,
 recommendation C): PLEM does not support brakeless drives, it runs only on the Jetson AGX Orin, and one bus carries at
-most 8 axes. The pilot's go or no-go is the owner's, by end of February 2027 (decision D7), and it stays off the
-critical path. The MyActuator questions also feed the foreleg bench plan and the parts list whatever happens to PLEM.
+most 8 axes. The owner decided on 23 Dec 2026 to plan a trial (D7). Whether it goes ahead is decided by the end of
+February 2027, when the answers are in, and it stays off the critical path. The MyActuator questions also feed the foreleg bench plan and the parts list whatever happens to PLEM.
 
 **How to send.**
 - WIM: privately, to the contact who pitched PLEM. PLEM's public repository has a "Drive support request" issue
@@ -24,6 +24,9 @@ critical path. The MyActuator questions also feed the foreleg bench plan and the
 ---
 
 ## To WIM Robotics (one message)
+
+*23 Dec 2026: do not send this one yet. It still describes the 75 cm robot and a T. rex for 2027. It is being rewritten
+for the trial (D7), the 60 cm robot (D2) and a T. rex that stays in simulation until the Triceratops demos are over (D6).*
 
 ```
 Subject: PLEM on a slow demo quadruped: seven questions before a bench pilot
@@ -172,10 +175,10 @@ Thank you.
 
 | Question | Unblocks |
 |---|---|
-| WIM 2, 3, 4 | The three PLEM blockers; decision D7 (pilot go / no-go, by end Feb 2027) |
+| WIM 2, 3, 4 | The three PLEM blockers; whether the trial (D7) goes ahead, by end Feb 2027 |
 | WIM 5, M1, M2 | Whether EtherCAT beats the four-bus CAN path on delay; the bench plan's PLEM rows |
 | WIM 6, M2 | The stop chain: whether a drive fault or a lost master ends in a hold or damped sit, not a drop |
-| WIM 7 | Pilot cost (not in any total yet) |
+| WIM 7 | What the trial costs (D7; not in any total yet) |
 | M3 | Whether 0.30 m/s is the X4's walking limit on 12S (E1); also the T. rex's X4 swing speeds if it moves to 12S |
 | M4 (1) | Whether an X6-80 can replace the front X8: 0.52 kg lighter per front leg, about 1.0 kg for the pair (parts list, 2.5) |
 | M4 (2) | The hind-knee and roll heat check, now judged against the X6-50-L's table as a stand-in |
