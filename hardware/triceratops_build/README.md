@@ -130,5 +130,5 @@ python hardware/triceratops_build/pr669_review/stance_balance_check.py \
   stop is required (D15).
 - **PR #669:** paste the errata into the README of `hardware/triceratops_design_study/`. The study came here with the
   split of December 2026, so don't merge the pull request into `mesozoic-labs`.
-- **Still open:** compute (D3; the budget assumes the Jetson Orin Nano Super), the chassis (D5; its foot is decided, D19), and round 2 (D6
+- **Still open:** the chassis (D5; its foot is decided, D19), and round 2 (D6
   the T. rex milestone, D7 a PLEM pilot, D8 the pull-request triage) by 15 Jan 2027.
