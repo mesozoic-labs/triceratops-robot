@@ -6,6 +6,7 @@ import dataclasses
 import hashlib
 import json
 import math
+import subprocess
 import sys
 from pathlib import Path
 
@@ -262,9 +263,40 @@ def test_result_files_are_small():
         assert p.stat().st_size < 500_000, p.name
 
 
+STORED_BY = "901fa3b961bb80d88b44cb43ea4207cde1fb4213"  # the mesozoic-labs commit that stored the 0.50 m results
+TROT_FILES = ("sim/build_scaled_trike.py", "sim/data/drives.json", "sim/generated/trike60_C_closed_capsule_fore128.xml",
+              "sim/generated/mass_ledger_trike60_C_closed_capsule_fore128.json", "design/form_factor_study.py",
+              "rl/gait_metrics.py", "rl/trike_env.py", "walk/walk60.py")  # all that the trot reads
+OLD_TROT = """import json, sys
+from pathlib import Path
+sys.path.insert(0, "sim")
+import build_scaled_trike as B
+path, info = B.write_model(0.50, Path("."), "D0", "similar")
+print(json.dumps(B.trot_episode(str(path), info, 101, 0.50 / 0.60)))"""
+
+
+def stored_trot_on_this_machine(folder):
+    """The trot of seed 101 as the code that stored it computes it here."""
+    for name in TROT_FILES:
+        shown = subprocess.run(["git", "-C", str(SIM), "show", f"{STORED_BY}:hardware/triceratops_build/{name}"],
+                               capture_output=True)
+        if shown.returncode:
+            pytest.fail("The stored trot comes from another machine and differs here, and the old code to compare with "
+                        "is missing. Add the old commits as README.md describes, then run this again. "
+                        + shown.stderr.decode().strip())
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(shown.stdout)
+    ran = subprocess.run([sys.executable, "-c", OLD_TROT], cwd=folder, capture_output=True, text=True)
+    assert ran.returncode == 0, ran.stderr
+    return json.loads(ran.stdout.splitlines()[-1])
+
+
 def test_a_stored_episode_is_reproduced(tmp_path):
     """The stored 0.50 m results come from this builder and harness: the model rebuilt here has the stored sha256, and
-    its trot on seed 101 and its stand on seed 102 give the stored figures exactly."""
+    its trot on seed 101 and its stand on seed 102 give the stored figures exactly.
+
+    The trot is chaotic: a difference of 1e-13 can end in another gait 20 s later, and another processor makes such
+    differences. Where the stored trot differs, the code that stored it runs here too and must give the same figures."""
     raw_path = B.RESULTS / "scaled_raw_H0.50.json"
     if not raw_path.exists():
         pytest.skip("no stored results yet")
@@ -273,6 +305,8 @@ def test_a_stored_episode_is_reproduced(tmp_path):
     assert hashlib.sha256(path.read_bytes()).hexdigest() == raw["model"]["xml_sha256"]
     tr = B.trot_episode(str(path), info, 101, 0.50 / 0.60)
     stored = next(r for r in raw["trot"] if r["seed"] == 101)
+    if (tr["rms_nm"], tr["peak_nm"]) != (stored["rms_nm"], stored["peak_nm"]):
+        stored = stored_trot_on_this_machine(tmp_path / "old")
     assert tr["rms_nm"] == stored["rms_nm"] and tr["peak_nm"] == stored["peak_nm"]
     st = B.stand_episode(str(path), info, 102)
     stored = next(r for r in raw["stand"] if r["seed"] == 102)
