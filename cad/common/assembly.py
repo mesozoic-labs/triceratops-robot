@@ -10,7 +10,7 @@ import cadquery as cq
 
 from .drives import Drive, _place, _turn
 from .fasteners import Bought, Screw
-from .part import CLEARANCE, TAP_DRILL, Feature, Part, Vec
+from .part import CLEARANCE, PITCH, TAP_DRILL, Feature, Part, Vec
 
 
 def pointing(at: Vec, into: Vec) -> cq.Location:
@@ -89,6 +89,7 @@ class Assembly:
         """Every screw must pass through clearance holes and end in one thread, `grip` diameters deep or more.
 
         It compares the holes that the parts record, so a hole pattern that is mirrored, turned or left out shows up.
+        A locknut only holds when the screw comes out of it by at least one thread, past the nylon ring.
         """
         problems = []
         others = [(i, i.features()) for i in self.items if isinstance(i.thing, (Part, Drive))]
@@ -98,7 +99,7 @@ class Assembly:
                 continue
             screw = item.thing
             seat, into = _place(item.loc, (0, 0, 0)), _turn(item.loc, (0, 0, -1))
-            engaged, thread_owner = 0.0, ""
+            engaged, thread_owner, needed = 0.0, "", grip * screw.d
             for other, features in others:
                 crossing = _overlap(item.shape, other.shape)
                 for f in features:
@@ -116,22 +117,28 @@ class Assembly:
             for other in nuts:
                 offset = cq.Vector(*_place(other.loc, (0, 0, 0))) - cq.Vector(*seat)
                 along = offset.dot(cq.Vector(*into))
-                if (offset - cq.Vector(*into) * along).Length < 0.2 and 0 < along < screw.length:
-                    engaged, thread_owner = max(engaged, min(screw.length - along + 4.0, screw.d)), other.name
-            if engaged < grip * screw.d - 1e-6:
+                if (offset - cq.Vector(*into) * along).Length > 0.2:
+                    continue
+                reach = [(cq.Vector(*v.toTuple()) - cq.Vector(*seat)).dot(cq.Vector(*into)) for v in other.shape.Vertices()]
+                near, far = min(reach), max(reach)
+                if near < screw.length and far > 0:
+                    engaged, thread_owner = screw.length - near, other.name
+                    needed = far - near + PITCH[screw.size]
+            if engaged < needed - 1e-6:
                 problems.append(f"{item.name}: {screw.id} holds {engaged:.1f} mm of thread"
-                                f"{' in ' + thread_owner if thread_owner else ''}, needs {grip * screw.d:.1f}")
+                                f"{' in ' + thread_owner if thread_owner else ''}, needs {needed:.1f}")
         return problems
 
     def check_overlaps(self, *, allow: float = 0.5, skip: tuple[tuple[str, str], ...] = ()) -> list[str]:
-        """No two solids may share space, apart from a screw in its thread. `allow` is in mm3."""
+        """No two solids may share space. `allow` is in mm3. Screws in made parts and drives are left to check_screws."""
         problems = []
         boxes = [i.shape.BoundingBox() for i in self.items]
         for a in range(len(self.items)):
             for b in range(a + 1, len(self.items)):
                 one, two = self.items[a], self.items[b]
-                if isinstance(one.thing, Screw) or isinstance(two.thing, Screw):
-                    continue                            # check_screws covers these
+                kinds = {type(one.thing), type(two.thing)}
+                if Screw in kinds and kinds & {Part, Drive}:
+                    continue
                 if (one.name, two.name) in skip or (two.name, one.name) in skip or not _touch(boxes[a], boxes[b]):
                     continue
                 volume = _overlap(one.shape, two.shape)
