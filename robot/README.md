@@ -9,6 +9,7 @@ Every number that more than one part of the project needs stands here, once.
 | [`definition.py`](definition.py), [`link.py`](link.py) | Load both files and refuse values that cannot be true |
 | [`generate.py`](generate.py) | Writes the files that are derived from them |
 | [`generators/`](generators/) | One small program per derived file |
+| [`tests/`](tests/) | Refuse impossible values, and check that no two feet can meet inside the limits |
 
 ## Change something
 

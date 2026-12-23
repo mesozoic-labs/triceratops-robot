@@ -127,12 +127,15 @@ def render(d: dict) -> str:
         ("float", "kBusMin", f(v["min"])), ("float", "kBusWarnLow", f(v["warn_low"])), ("float", "kBusFull", f(v["full"])),
         ("float", "kBusClamp", f(v["clamp"])), ("float", "kBusTrip", f(v["trip"])),
         ("float", "kBusDivider", f(d["controller"]["bus_voltage_divider"])),
-        ("float", "kGuardForePitch", f(math.radians(k["fore_pitch_above_deg"]))),
-        ("float", "kGuardHindPitch", f(math.radians(k["hind_pitch_below_deg"]))),
-        ("float", "kGuardForeFlexion", f(math.radians(k["fore_flexion_below_deg"]))),
-        ("float", "kGuardHindFlexion", f(math.radians(k["hind_flexion_below_deg"]))),
     ]
     out += [f"inline constexpr {kind} {name} = {value};" for kind, name, value in constants]
+    out += ["",
+            "// leg_clash_guard in robot.yaml. For each side: the smallest distance, seen from the side (x-z plane), between the",
+            "// line from knee to ankle of the front leg and the same line of the hind leg, 0 if they cross. A target that would",
+            "// make it smaller than this is refused and both legs keep their previous targets, unless it moves them apart. If the",
+            "// measured pose comes closer than 15 mm below this, the robot sits down. It replaces four fixed angles, which let",
+            "// the feet overlap by up to 16 mm.",
+            f"inline constexpr float kClashMinDistance = {f(k['min_distance'])};"]
     out += ["", "namespace pin {"]
     for name, number in d["controller"]["pins"].items():
         camel = "k" + "".join(p.capitalize() for p in name.split("_"))

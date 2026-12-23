@@ -47,7 +47,7 @@ struct Profile {
   const Slot* slots;
 };
 
-inline constexpr uint32_t kConfigHash = 0x8372E639U;
+inline constexpr uint32_t kConfigHash = 0xA4BDC2D9U;
 inline constexpr char kDesignRevision[] = "0.1.0";
 inline constexpr std::size_t kMaxSlots = 12;
 inline constexpr uint8_t kAnyDrive = 255;
@@ -63,22 +63,22 @@ inline constexpr Slot kBenchSlots[2] = {
 };
 
 inline constexpr Slot kLegSlots[3] = {
-    {"rl_roll", Leg::RearLeft, Kind::Roll, 0, 7, 0, true, 1, {-0.20943951F, 0.383972435F}, {-0.244346095F, 0.41887902F}, {-0.305432619F, 0.488692191F}, 21.0F, 7.5F},
+    {"rl_roll", Leg::RearLeft, Kind::Roll, 0, 7, 0, true, 1, {-0.200712864F, 0.383972435F}, {-0.235619449F, 0.41887902F}, {-0.296705973F, 0.488692191F}, 21.0F, 7.5F},
     {"rl_pitch", Leg::RearLeft, Kind::Pitch, 0, 8, 0, true, 1, {-0.628318531F, 0.628318531F}, {-0.663225116F, 0.663225116F}, {-0.733038286F, 0.733038286F}, 21.0F, 7.5F},
     {"rl_flexion", Leg::RearLeft, Kind::Flexion, 0, 9, 0, true, -1, {-0.785398163F, 0.593411946F}, {-0.820304748F, 0.628318531F}, {-0.890117919F, 0.698131701F}, 18.9F, 6.75F},
 };
 
 inline constexpr Slot kRobotSlots[12] = {
-    {"fl_roll", Leg::FrontLeft, Kind::Roll, 0, 1, 2, true, -1, {-0.27925268F, 0.383972435F}, {-0.314159265F, 0.41887902F}, {-0.383972435F, 0.488692191F}, 21.0F, 7.5F},
+    {"fl_roll", Leg::FrontLeft, Kind::Roll, 0, 1, 2, true, -1, {-0.244346095F, 0.383972435F}, {-0.27925268F, 0.41887902F}, {-0.340339204F, 0.488692191F}, 21.0F, 7.5F},
     {"fl_pitch", Leg::FrontLeft, Kind::Pitch, 0, 2, 0, true, 1, {-0.628318531F, 0.628318531F}, {-0.663225116F, 0.663225116F}, {-0.733038286F, 0.733038286F}, 21.0F, 7.5F},
     {"fl_flexion", Leg::FrontLeft, Kind::Flexion, 1, 3, 0, true, 1, {-0.785398163F, 0.593411946F}, {-0.820304748F, 0.628318531F}, {-0.890117919F, 0.698131701F}, 37.8F, 10.8F},
-    {"fr_roll", Leg::FrontRight, Kind::Roll, 0, 4, 2, true, 1, {-0.27925268F, 0.383972435F}, {-0.314159265F, 0.41887902F}, {-0.383972435F, 0.488692191F}, 21.0F, 7.5F},
+    {"fr_roll", Leg::FrontRight, Kind::Roll, 0, 4, 2, true, 1, {-0.244346095F, 0.383972435F}, {-0.27925268F, 0.41887902F}, {-0.340339204F, 0.488692191F}, 21.0F, 7.5F},
     {"fr_pitch", Leg::FrontRight, Kind::Pitch, 0, 5, 0, true, -1, {-0.628318531F, 0.628318531F}, {-0.663225116F, 0.663225116F}, {-0.733038286F, 0.733038286F}, 21.0F, 7.5F},
     {"fr_flexion", Leg::FrontRight, Kind::Flexion, 1, 6, 0, true, -1, {-0.785398163F, 0.593411946F}, {-0.820304748F, 0.628318531F}, {-0.890117919F, 0.698131701F}, 37.8F, 10.8F},
-    {"rl_roll", Leg::RearLeft, Kind::Roll, 0, 7, 2, true, 1, {-0.20943951F, 0.383972435F}, {-0.244346095F, 0.41887902F}, {-0.305432619F, 0.488692191F}, 21.0F, 7.5F},
+    {"rl_roll", Leg::RearLeft, Kind::Roll, 0, 7, 2, true, 1, {-0.200712864F, 0.383972435F}, {-0.235619449F, 0.41887902F}, {-0.296705973F, 0.488692191F}, 21.0F, 7.5F},
     {"rl_pitch", Leg::RearLeft, Kind::Pitch, 0, 8, 1, true, 1, {-0.628318531F, 0.628318531F}, {-0.663225116F, 0.663225116F}, {-0.733038286F, 0.733038286F}, 21.0F, 7.5F},
     {"rl_flexion", Leg::RearLeft, Kind::Flexion, 0, 9, 1, true, -1, {-0.785398163F, 0.593411946F}, {-0.820304748F, 0.628318531F}, {-0.890117919F, 0.698131701F}, 18.9F, 6.75F},
-    {"rr_roll", Leg::RearRight, Kind::Roll, 0, 10, 2, true, -1, {-0.20943951F, 0.383972435F}, {-0.244346095F, 0.41887902F}, {-0.305432619F, 0.488692191F}, 21.0F, 7.5F},
+    {"rr_roll", Leg::RearRight, Kind::Roll, 0, 10, 2, true, -1, {-0.200712864F, 0.383972435F}, {-0.235619449F, 0.41887902F}, {-0.296705973F, 0.488692191F}, 21.0F, 7.5F},
     {"rr_pitch", Leg::RearRight, Kind::Pitch, 0, 11, 1, true, -1, {-0.628318531F, 0.628318531F}, {-0.663225116F, 0.663225116F}, {-0.733038286F, 0.733038286F}, 21.0F, 7.5F},
     {"rr_flexion", Leg::RearRight, Kind::Flexion, 0, 12, 1, true, 1, {-0.785398163F, 0.593411946F}, {-0.820304748F, 0.628318531F}, {-0.890117919F, 0.698131701F}, 18.9F, 6.75F},
 };
@@ -120,10 +120,13 @@ inline constexpr float kBusFull = 49.2F;
 inline constexpr float kBusClamp = 52.5F;
 inline constexpr float kBusTrip = 54.0F;
 inline constexpr float kBusDivider = 20.6078F;
-inline constexpr float kGuardForePitch = 0.165806279F;
-inline constexpr float kGuardHindPitch = -0.331612558F;
-inline constexpr float kGuardForeFlexion = 0.0855211333F;
-inline constexpr float kGuardHindFlexion = -0.0959931089F;
+
+// leg_clash_guard in robot.yaml. For each side: the smallest distance, seen from the side (x-z plane), between the
+// line from knee to ankle of the front leg and the same line of the hind leg, 0 if they cross. A target that would
+// make it smaller than this is refused and both legs keep their previous targets, unless it moves them apart. If the
+// measured pose comes closer than 15 mm below this, the robot sits down. It replaces four fixed angles, which let
+// the feet overlap by up to 16 mm.
+inline constexpr float kClashMinDistance = 0.11F;
 
 namespace pin {
 inline constexpr uint8_t kCan0Tx = 22;

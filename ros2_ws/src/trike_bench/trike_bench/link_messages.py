@@ -10,7 +10,7 @@ from enum import IntEnum, IntFlag
 VERSION = 1
 HEADER_SIZE = 8
 CRC_SIZE = 4
-CONFIG_HASH = 0x8372E639
+CONFIG_HASH = 0xA4BDC2D9
 LOOP_HZ = 500
 # profile name: (number, [(slot name, CAN ID, bus), ...])
 PROFILES = {
@@ -116,7 +116,7 @@ class Warning(IntFlag):
     POSITION_CLAMPED = 1 << 3  # A target was outside soft_deg
     TORQUE_CLAMPED = 1 << 4  # A torque was held at the limit
     SPEED_CLAMPED = 1 << 5  # A target moved faster than the speed limit
-    LEG_GUARD = 1 << 6  # leg_clash_guard is holding a pitch joint back
+    LEG_GUARD = 1 << 6  # leg_clash_guard refused a target: a front and a hind leg would come too close
     CAN_BUSY = 1 << 7  # A CAN bus is above 70 % load
     REPLY_MISSED = 1 << 8  # A drive skipped a reply
     LOW_LIMITS = 1 << 9  # At least one drive runs on bringup_limits

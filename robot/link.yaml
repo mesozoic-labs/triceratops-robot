@@ -102,7 +102,7 @@ flags:
       POSITION_CLAMPED: [3, "A target was outside soft_deg"]
       TORQUE_CLAMPED: [4, "A torque was held at the limit"]
       SPEED_CLAMPED: [5, "A target moved faster than the speed limit"]
-      LEG_GUARD: [6, "leg_clash_guard is holding a pitch joint back"]
+      LEG_GUARD: [6, "leg_clash_guard refused a target: a front and a hind leg would come too close"]
       CAN_BUSY: [7, "A CAN bus is above 70 % load"]
       REPLY_MISSED: [8, "A drive skipped a reply"]
       LOW_LIMITS: [9, "At least one drive runs on bringup_limits"]

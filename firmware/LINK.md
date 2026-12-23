@@ -351,7 +351,7 @@ Worth knowing. Nothing stops.
 | 3 | `POSITION_CLAMPED` | A target was outside soft_deg |
 | 4 | `TORQUE_CLAMPED` | A torque was held at the limit |
 | 5 | `SPEED_CLAMPED` | A target moved faster than the speed limit |
-| 6 | `LEG_GUARD` | leg_clash_guard is holding a pitch joint back |
+| 6 | `LEG_GUARD` | leg_clash_guard refused a target: a front and a hind leg would come too close |
 | 7 | `CAN_BUSY` | A CAN bus is above 70 % load |
 | 8 | `REPLY_MISSED` | A drive skipped a reply |
 | 9 | `LOW_LIMITS` | At least one drive runs on bringup_limits |

@@ -12,6 +12,8 @@ The [speed study](speed_study/README.md) compares both forelegs at higher exhibi
 
 ## Recommended configuration for the first build
 
+> **Not adopted.** The owner chose the 128 mm upper foreleg on 26 Nov 2026 ([decision D25](../DECISION_LOG.md), confirmed by D41). The recommendation below is this study's own, from before that decision.
+
 Select the **160 mm upper foreleg**, 184 mm lower foreleg, X4/X4/X6 drives and gentle steering within the same 600 mm open-rib envelope. Over twelve matched moving courses the greatest foot impact fell from 424 to 303 N with every requested heading acquired on both lengths. Across six pivots the peak fell from 302 to 224 N. The walk had essentially the same speed and support margin. The 160 mm elbow needed 24% more RMS torque during that walk, and its moving rod clears the guard by 3.30 mm in the ideal geometry. Build and instrument one leg before authorizing a full chassis. The existing 128 mm model is the baseline and thermal fallback.
 
 [Matched walking and turning films, motor close-up and build decision](mid160/README.md) · [160 mm dressed model](models/mid160/triceratops.xml) · [Updated foreleg bench plan](../bench/BENCH_PLAN_FORELEG.md)

@@ -99,29 +99,29 @@ geometry:
 #   range_deg       travel in the training model.
 #   soft_deg        the firmware clamps every command to this.
 #   stop_deg        where the rubber stops first touch.
-#   hard_deg        where the stops are fully squashed. Nothing may collide before this.
+#   hard_deg        where the stops are fully squashed. Nothing on a leg may collide before this, and no left foot may meet
+#                   the right one. That is why the inward roll stops sit closer than the training model's -18 degrees.
 joints:
-  - {name: fl_roll,    leg: fl, kind: roll,    drive: X4, node: 1,  bus: 2, axis: [1, 0, 0],  output_normal: [-1, 0, 0], range_deg: [-18, 24], soft_deg: [-16, 22], stop_deg: [-18, 24], hard_deg: [-22, 28], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: fl_roll,    leg: fl, kind: roll,    drive: X4, node: 1,  bus: 2, axis: [1, 0, 0],  output_normal: [-1, 0, 0], range_deg: [-18, 24], soft_deg: [-14, 22], stop_deg: [-16, 24], hard_deg: [-19.5, 28], torque_limit: 21.0, torque_rms: 7.5}
   - {name: fl_pitch,   leg: fl, kind: pitch,   drive: X4, node: 2,  bus: 0, axis: [0, 1, 0],  output_normal: [0, 1, 0],  range_deg: [-38, 38], soft_deg: [-36, 36], stop_deg: [-38, 38], hard_deg: [-42, 42], torque_limit: 21.0, torque_rms: 7.5}
   - {name: fl_flexion, leg: fl, kind: flexion, drive: X6, node: 3,  bus: 0, axis: [0, -1, 0], output_normal: [0, -1, 0], range_deg: [-47, 36], soft_deg: [-45, 34], stop_deg: [-47, 36], hard_deg: [-51, 40], torque_limit: 37.8, torque_rms: 10.8}
-  - {name: fr_roll,    leg: fr, kind: roll,    drive: X4, node: 4,  bus: 2, axis: [-1, 0, 0], output_normal: [-1, 0, 0], range_deg: [-18, 24], soft_deg: [-16, 22], stop_deg: [-18, 24], hard_deg: [-22, 28], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: fr_roll,    leg: fr, kind: roll,    drive: X4, node: 4,  bus: 2, axis: [-1, 0, 0], output_normal: [-1, 0, 0], range_deg: [-18, 24], soft_deg: [-14, 22], stop_deg: [-16, 24], hard_deg: [-19.5, 28], torque_limit: 21.0, torque_rms: 7.5}
   - {name: fr_pitch,   leg: fr, kind: pitch,   drive: X4, node: 5,  bus: 0, axis: [0, 1, 0],  output_normal: [0, -1, 0], range_deg: [-38, 38], soft_deg: [-36, 36], stop_deg: [-38, 38], hard_deg: [-42, 42], torque_limit: 21.0, torque_rms: 7.5}
   - {name: fr_flexion, leg: fr, kind: flexion, drive: X6, node: 6,  bus: 0, axis: [0, -1, 0], output_normal: [0, 1, 0],  range_deg: [-47, 36], soft_deg: [-45, 34], stop_deg: [-47, 36], hard_deg: [-51, 40], torque_limit: 37.8, torque_rms: 10.8}
-  # The hind roll stops sit 4 degrees earlier than the model's -18: the hind feet touch each other at -18.
-  - {name: rl_roll,    leg: rl, kind: roll,    drive: X4, node: 7,  bus: 2, axis: [1, 0, 0],  output_normal: [1, 0, 0],  range_deg: [-18, 24], soft_deg: [-12, 22], stop_deg: [-14, 24], hard_deg: [-17.5, 28], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: rl_roll,    leg: rl, kind: roll,    drive: X4, node: 7,  bus: 2, axis: [1, 0, 0],  output_normal: [1, 0, 0],  range_deg: [-18, 24], soft_deg: [-11.5, 22], stop_deg: [-13.5, 24], hard_deg: [-17, 28], torque_limit: 21.0, torque_rms: 7.5}
   - {name: rl_pitch,   leg: rl, kind: pitch,   drive: X4, node: 8,  bus: 1, axis: [0, 1, 0],  output_normal: [0, 1, 0],  range_deg: [-38, 38], soft_deg: [-36, 36], stop_deg: [-38, 38], hard_deg: [-42, 42], torque_limit: 21.0, torque_rms: 7.5}
   - {name: rl_flexion, leg: rl, kind: flexion, drive: X4, node: 9,  bus: 1, axis: [0, 1, 0],  output_normal: [0, -1, 0], range_deg: [-47, 36], soft_deg: [-45, 34], stop_deg: [-47, 36], hard_deg: [-51, 40], torque_limit: 18.9, torque_rms: 6.75}
-  - {name: rr_roll,    leg: rr, kind: roll,    drive: X4, node: 10, bus: 2, axis: [-1, 0, 0], output_normal: [1, 0, 0],  range_deg: [-18, 24], soft_deg: [-12, 22], stop_deg: [-14, 24], hard_deg: [-17.5, 28], torque_limit: 21.0, torque_rms: 7.5}
+  - {name: rr_roll,    leg: rr, kind: roll,    drive: X4, node: 10, bus: 2, axis: [-1, 0, 0], output_normal: [1, 0, 0],  range_deg: [-18, 24], soft_deg: [-11.5, 22], stop_deg: [-13.5, 24], hard_deg: [-17, 28], torque_limit: 21.0, torque_rms: 7.5}
   - {name: rr_pitch,   leg: rr, kind: pitch,   drive: X4, node: 11, bus: 1, axis: [0, 1, 0],  output_normal: [0, -1, 0], range_deg: [-38, 38], soft_deg: [-36, 36], stop_deg: [-38, 38], hard_deg: [-42, 42], torque_limit: 21.0, torque_rms: 7.5}
   - {name: rr_flexion, leg: rr, kind: flexion, drive: X4, node: 12, bus: 1, axis: [0, 1, 0],  output_normal: [0, 1, 0],  range_deg: [-47, 36], soft_deg: [-45, 34], stop_deg: [-47, 36], hard_deg: [-51, 40], torque_limit: 18.9, torque_rms: 6.75}
 
-# The front and hind foot on one side can meet when all four conditions hold. The firmware then holds both pitch joints
-# at these values instead of letting them go further.
+# A front and a hind leg on one side can hit each other when one swings far back while the other swings far forward. The
+# firmware works out the distance between both lower legs, seen from the side: the line from knee to ankle of one to the
+# same line of the other. It refuses a command that would bring them closer than this, unless it moves them apart.
+# Everything on a lower leg, the foot included at any ankle angle, stays within 47.3 mm of its line, so 110 mm leave about
+# 15 mm of air. Walking never comes closer than about 219 mm. Checked by sampling in robot/tests/test_robot.py.
 leg_clash_guard:
-  fore_pitch_above_deg: 9.5
-  hind_pitch_below_deg: -19.0
-  fore_flexion_below_deg: 4.9
-  hind_flexion_below_deg: -5.5
+  min_distance: 0.110
 
 # What the firmware can be asked to run. A profile lists the drives that must answer before anything is enabled.
 #   bench  one drive under test and, for some tests, a second one as the load, on the motor test rig. Either may be an X4
