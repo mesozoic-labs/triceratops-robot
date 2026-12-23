@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 import cadquery as cq
 
+from .part import Feature
+
 # head diameter, head height, hex key (ISO 4762 socket head, ISO 10642 flat head, ISO 7380 button head)
 SOCKET = {"M2.5": (4.5, 2.5, 2.0), "M3": (5.5, 3.0, 2.5), "M4": (7.0, 4.0, 3.0), "M5": (8.5, 5.0, 4.0),
           "M6": (10.0, 6.0, 5.0), "M8": (13.0, 8.0, 6.0), "M10": (16.0, 10.0, 8.0)}
@@ -27,6 +29,7 @@ class Bought:
     id: str
     text: str
     shape: cq.Workplane
+    holes: tuple[Feature, ...] = ()     # threads that a screw may end in: a slot nut, a load cell, an insulator
 
     def solid(self) -> cq.Workplane:
         return self.shape

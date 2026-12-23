@@ -3,7 +3,8 @@
 machine/<set>/  STEP and PDF drawing for each machined part, DXF too for flat ones
 print/<set>/    3MF and STL for each printed part
 A `manifest.json` in each folder lists every part with material, quantity, size, mass and a fingerprint of its shape and
-holes. Files are only written again when that changes, so a rebuild does not touch parts that stayed the same.
+holes. Files are only written again when that changes, or when this program writes them in a new way (FILES_VERSION), so
+a rebuild does not touch parts that stayed the same.
 Every file names its part, the author, the source and the license, so that the credit stays with a part that is passed on.
 """
 
@@ -24,6 +25,9 @@ from robot.definition import ROOT, load
 from .credit import AUTHOR, CREDIT, LICENSE, ORGANIZATION, SOURCE
 from .drawing import draw
 from .part import Part, bounds
+
+
+FILES_VERSION = 2                   # count up when the files of an unchanged part would look different
 
 
 def signature(part: Part) -> str:
@@ -69,11 +73,22 @@ def _step(part: Part, path: Path) -> None:
     path.write_text(text)
 
 
+def see_through(solid: cq.Workplane) -> cq.Workplane:
+    """The flat part as light sees it from +z: its outline, and only the openings that go right through.
+
+    A laser cuts every line of a DXF right through the sheet. A blind hole must not be in it, and of a hole with a
+    counterbore only the narrow part."""
+    box = bounds(solid.val())
+    faces = []
+    for share in (0.004, 0.25, 0.5, 0.75, 0.996):
+        z = box.zmin + share * box.zlen
+        faces += [face.translate(cq.Vector(0, 0, -z)) for face in solid.section(z).faces().vals()]
+    whole = faces[0].fuse(*faces[1:]).clean()
+    return cq.Workplane(obj=cq.Compound.makeCompound(whole.Faces()))
+
+
 def _dxf(part: Part, path: Path) -> None:
-    """The outline and through holes of a flat part, seen from +z."""
-    box = bounds(part.solid.val())
-    middle = part.solid.section((box.zmin + box.zmax) / 2)
-    cq.exporters.exportDXF(middle.translate((0, 0, -(box.zmin + box.zmax) / 2)), str(path))
+    cq.exporters.exportDXF(see_through(part.solid), str(path))
     drawing = ezdxf.readfile(path)
     for name, text in (("Part", f"{part.number} {part.name}"), ("Credit", CREDIT), ("Source", SOURCE), ("License", LICENSE)):
         drawing.header.custom_vars.append(name, text)
@@ -118,7 +133,7 @@ def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset
         target = ROOT / folder / group
         manifest_path = target / "manifest.json"
         old = json.loads(manifest_path.read_text()) if manifest_path.exists() else {"parts": {}}
-        new: dict = {"design_revision": revision, "parts": {}}
+        new: dict = {"design_revision": revision, "files_version": FILES_VERSION, "parts": {}}
         for part in chosen:
             files = [f"{slug(part)}.step", f"{slug(part)}.pdf"] + ([f"{slug(part)}.dxf"] if part.number in flat else [])
             if part.process == "print":
@@ -132,16 +147,19 @@ def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset
                 "signature": signature(part), "shape": shape_figures(part)}
             current = unchanged(old["parts"].get(part.number, {}), new["parts"][part.number]) and all(
                 (target / f).exists() for f in files)
-            if current and old.get("design_revision") == revision:
+            if current and old.get("design_revision") == revision and old.get("files_version") == FILES_VERSION:
                 continue
             if check:
                 stale.append(f"{folder}/{group}/{part.number}")
                 continue
             target.mkdir(parents=True, exist_ok=True)
+            for name in set(old["parts"].get(part.number, {}).get("files", ())) - set(files):       # its old name
+                (target / name).unlink(missing_ok=True)
             for name in files:
                 path = target / name
                 if name.endswith(".pdf"):
-                    draw(part, str(path), revision=revision, extra_views=(views or {}).get(part.number, ()))
+                    draw(part, str(path), revision=revision, extra_views=(views or {}).get(part.number, ()),
+                         flat=part.number in flat)
                 else:
                     {".step": _step, ".dxf": _dxf, ".3mf": _3mf, ".stl": _stl}[path.suffix](part, path)
         gone = set(old["parts"]) - set(new["parts"])

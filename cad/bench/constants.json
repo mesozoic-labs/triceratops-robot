@@ -1,0 +1,37 @@
+{
+  "note": "Calculated from the CAD model by cad/bench/calc.py, not measured. Units: m, kg, kg m2, N, N m, N m/rad.",
+  "lever": {
+    "X4": 0.11,
+    "X6": 0.18
+  },
+  "arm_weight_torque": {
+    "X4": 0.491,
+    "X6": 0.647
+  },
+  "inertia": {
+    "flange_X4": 0.0002355,
+    "disc_with_screws": 0.06247,
+    "arm_with_screws": 0.003248,
+    "flange_X6": 0.000239
+  },
+  "disc": {
+    "mass": 5.514,
+    "outer_diameter": 0.3,
+    "bore": 0.0163,
+    "inertia": 0.06222
+  },
+  "load_cell": {
+    "rated_load": 490.5,
+    "rated_output_mv_per_v": 2.0,
+    "safe_overload": 1.5
+  },
+  "load_line_stiffness": {
+    "X4, 110 mm lever": 15300.0,
+    "X4, 180 mm lever": 30900.0,
+    "X6, 180 mm lever": 30900.0
+  },
+  "shear_ring_breaks_at": [
+    21.5,
+    33.3
+  ]
+}

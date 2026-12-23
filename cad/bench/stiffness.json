@@ -1,0 +1,25 @@
+{
+ "note": "N·m/rad, calculated by cad/bench/stiffness.py. axis: about the drive axis. tilt: about an axis across it.",
+ "X4": {
+  "volume_mm3": 143593.7,
+  "aluminium": {
+   "axis": 774592,
+   "tilt": 20635
+  },
+  "nylon": {
+   "axis": 18621,
+   "tilt": 527
+  }
+ },
+ "X6": {
+  "volume_mm3": 135302.3,
+  "aluminium": {
+   "axis": 1957900,
+   "tilt": 36631
+  },
+  "nylon": {
+   "axis": 47014,
+   "tilt": 934
+  }
+ }
+}

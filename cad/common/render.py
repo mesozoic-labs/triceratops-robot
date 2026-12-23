@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 import cadquery as cq
@@ -10,7 +11,8 @@ import vtk
 from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
 
 # One colour per kind of thing. `new` marks what an assembly step adds.
-COLOURS = {"mill": "#b8c4d0", "turn": "#9aa7b4", "cut": "#c9d2da", "print": "#e0a15a", "drive": "#3c4450",
+COLOURS = {"mill": "#b8c4d0", "turn": "#9aa7b4", "cut": "#c9d2da", "rout": "#c9d2da", "print": "#e0a15a",
+           "drive": "#3c4450",
            "bought": "#d8d0b8", "screw": "#6f7780", "new": "#2f7fd1", "old": "#d5d9dd"}
 
 
@@ -34,8 +36,12 @@ def _rgb(colour: str) -> tuple[float, float, float]:
 def render(items: list[tuple[cq.Shape, str]], path: str | Path, *, eye: tuple[float, float, float] = (1, -1.4, 0.8),
            up: tuple[float, float, float] = (0, 0, 1), size: tuple[int, int] = (1600, 1200), zoom: float = 1.0,
            opacity: dict[int, float] | None = None, labels: list[tuple[str, tuple[float, float, float]]] = (),
-           tolerance: float = 0.15) -> None:
-    """items: (shape in place, colour name or #rrggbb). eye: direction from the object to the camera."""
+           tolerance: float = 0.15) -> Callable[[tuple[float, float, float]], tuple[float, float]]:
+    """items: (shape in place, colour name or #rrggbb). eye: direction from the object to the camera.
+
+    Returns a function that gives the pixel (right, down) where a point of the assembly is in the picture.
+    cad/common/callouts.py uses it.
+    """
     renderer = vtk.vtkRenderer()
     renderer.SetBackground(1, 1, 1)
     for n, (shape, colour) in enumerate(items):
@@ -104,3 +110,12 @@ def render(items: list[tuple[cq.Shape, str]], path: str | Path, *, eye: tuple[fl
     writer.SetFileName(str(path))
     writer.SetInputConnection(grab.GetOutputPort())
     writer.Write()
+    width, height = size
+    lens = camera.GetCompositeProjectionTransformMatrix(width / height, -1, 1)
+    matrix = np.array([[lens.GetElement(i, j) for j in range(4)] for i in range(4)])
+
+    def pixel(at: tuple[float, float, float]) -> tuple[float, float]:
+        x, y, _, w = matrix @ (*at, 1.0)
+        return (x / w + 1) / 2 * width, (1 - y / w) / 2 * height
+
+    return pixel

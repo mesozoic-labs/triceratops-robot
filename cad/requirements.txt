@@ -1,0 +1,11 @@
+# What the programs in cad/ need. Tested with Python 3.12 on Ubuntu 24.04. Install it into an environment of its own:
+# cad/README.md says how.
+cadquery==2.7.0                         # brings the geometry kernel (cadquery-ocp), vtk and ezdxf
+cadquery-ocp==7.8.1.1.post1
+manifold3d==4.0.0                       # distances between moving parts
+matplotlib==3.11.2                      # drawings
+numpy==2.5.5
+pillow==13.0.0                          # notes on the pictures
+PyYAML==6.0.5                           # reads robot/robot.yaml
+scipy==1.18.1
+pytest==9.2.0

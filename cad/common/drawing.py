@@ -53,7 +53,7 @@ def outline(shape: cq.Shape, eye: Vec, up: Vec) -> tuple[list, list]:
                 continue
             BRepLib.BuildCurves3d_s(compound)
             for edge in cq.Shape.cast(compound).Edges():
-                count = 2 if edge.geomType() == "LINE" else 40
+                count = 2 if edge.geomType() == "LINE" else 40 if edge.Length() < 12 else 120
                 out.append([(p.x, p.y) for p in edge.positions([i / (count - 1) for i in range(count)])])
         return out
 
@@ -73,7 +73,8 @@ def _label(index: int) -> str:
     return chr(ord("A") + index) if index < 26 else f"A{chr(ord('A') + index - 26)}"
 
 
-def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] = ()) -> None:
+def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] = (), flat: bool = False) -> None:
+    """flat: the part also has a DXF, and the sheet says what that file leaves out."""
     shape = part.solid.val() if len(part.solid.vals()) == 1 else cq.Compound.makeCompound(part.solid.vals())
     box = bounds(shape)
     by_view: dict[str, list[Feature]] = {}
@@ -85,7 +86,7 @@ def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] =
     for name in (*extra_views, "top (+z)", "front (-y)", "right (+x)"):
         if name not in order and len(order) < 3:
             order.append(name)
-    order = order[:4]
+    order, unseen = order[:4], order[4:]
 
     fig = plt.figure(figsize=(PAGE[0] / 25.4, PAGE[1] / 25.4))
     paper = fig.add_axes((0, 0, 1, 1))
@@ -131,8 +132,21 @@ def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] =
                 u = sum(a * b for a, b in zip(f.at, right))
                 v = sum(a * b for a, b in zip(f.at, top))
                 paper.plot(cx + scale * u, cy + scale * v, marker="+", color="tab:blue", ms=3.5, mew=0.5)
-                paper.text(cx + scale * u + 0.8, cy + scale * v + 0.8, f"{tag}{n}", fontsize=4.6, color="tab:blue")
+                radius = scale * f.cut_d / 2
+                aside = 0.71 * radius + 0.4 if radius < 6 else 0.8          # beside a small hole, not on it
+                paper.text(cx + scale * u + aside, cy + scale * v + aside, f"{tag}{n}", fontsize=4.6, color="tab:blue")
                 rows.append((f"{tag}{n}", number(u - u0), number(v - v0), text, name.split()[0]))
+
+    # The page has no room for a fifth view, but the table names its holes all the same.
+    for name in unseen:
+        right, top = _axes(*VIEWS[name])
+        corners = [(x, y, z) for x in (box.xmin, box.xmax) for y in (box.ymin, box.ymax) for z in (box.zmin, box.zmax)]
+        for f in by_view[name]:
+            x, y = (sum(a * b for a, b in zip(f.at, way)) - min(sum(a * b for a, b in zip(c, way)) for c in corners)
+                    for way in (right, top))
+            rows.append((f"{_label(label)}1", number(x), number(y), f"{f.text()}, seen from {name}, not drawn",
+                         name.split()[0]))
+            label += 1
 
     # Hole table on the right.
     x, y = 288.0, 282.0
@@ -162,7 +176,8 @@ def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] =
         (f"Finish: {part.finish or 'as machined, all edges broken 0.2 to 0.5 mm'}", 7, "normal"),
         ("Tolerance ISO 2768-mK unless the table gives a fit." + (" Fits: H7, H8 as in ISO 286." if fits else ""), 7, "normal"),
         *((note, 7, "normal") for note in part.notes),
-        ("The STEP file is the master for the shape. This sheet adds threads and fits.", 7, "normal"),
+        ("The STEP file is the master for the shape. This sheet adds threads and fits."
+         + (" The DXF shows only what goes right through." if flat else ""), 7, "normal"),
         (f"Quantity per assembly: {part.quantity}    Mass {part.mass_kg * 1000:.0f} g    Units mm    Design {revision}", 7, "normal"),
         (f"{CREDIT}. License {LICENSE}.", 6, "normal"),
         (SOURCE, 6, "normal"),

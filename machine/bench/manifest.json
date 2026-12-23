@@ -1,0 +1,529 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-B-101": {
+      "name": "Drive plate X4",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 2,
+      "finish": "as machined, not anodized, all edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "The face without counterbores carries the drive: flat within 0.1 mm."
+      ],
+      "size_mm": [
+        160.0,
+        160.0,
+        6.0
+      ],
+      "volume_cm3": 143.59,
+      "mass_g": 387.7,
+      "files": [
+        "TR-B-101_drive_plate_x4.step",
+        "TR-B-101_drive_plate_x4.pdf",
+        "TR-B-101_drive_plate_x4.dxf"
+      ],
+      "signature": "148739f6c9f3e094",
+      "shape": [
+        143593.669,
+        54685.956,
+        -80.0,
+        80.0,
+        -80.0,
+        80.0,
+        0.0,
+        6.0,
+        0.0,
+        0.011,
+        2.993,
+        616.971,
+        -994.971,
+        1518.0
+      ]
+    },
+    "TR-B-102": {
+      "name": "Drive plate X6",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "as machined, not anodized, all edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "The face without counterbores carries the drive: flat within 0.1 mm."
+      ],
+      "size_mm": [
+        160.0,
+        160.0,
+        6.0
+      ],
+      "volume_cm3": 135.3,
+      "mass_g": 365.3,
+      "files": [
+        "TR-B-102_drive_plate_x6.step",
+        "TR-B-102_drive_plate_x6.pdf",
+        "TR-B-102_drive_plate_x6.dxf"
+      ],
+      "signature": "ce19851e3a20f7a8",
+      "shape": [
+        135302.252,
+        52754.756,
+        -80.0,
+        80.0,
+        -80.0,
+        80.0,
+        0.0,
+        6.0,
+        0.0,
+        0.011,
+        2.989,
+        49.14,
+        -1453.588,
+        1956.0
+      ]
+    },
+    "TR-B-111": {
+      "name": "Output flange X4",
+      "material": "7075-T6 aluminium",
+      "process": "turn",
+      "quantity": 2,
+      "finish": "",
+      "stock": "80 mm round bar",
+      "notes": [
+        "Turned, then drilled and tapped from both ends. Spigot Ø16 h7.",
+        "Spigot, front face and rear face turned in one setting: runout 0.03 mm."
+      ],
+      "size_mm": [
+        80.0,
+        80.0,
+        35.2
+      ],
+      "volume_cm3": 106.92,
+      "mass_g": 300.5,
+      "files": [
+        "TR-B-111_output_flange_x4.step",
+        "TR-B-111_output_flange_x4.pdf"
+      ],
+      "signature": "fd5cc71ca268f0cf",
+      "shape": [
+        106922.171,
+        20903.488,
+        -40.0,
+        40.0,
+        -40.0,
+        40.0,
+        0.0,
+        35.2,
+        -0.0,
+        -0.0,
+        16.137,
+        -148.03,
+        -311.808,
+        3998.4
+      ]
+    },
+    "TR-B-112": {
+      "name": "Output flange X6",
+      "material": "7075-T6 aluminium",
+      "process": "turn",
+      "quantity": 1,
+      "finish": "",
+      "stock": "80 mm round bar",
+      "notes": [
+        "Turned, then drilled and tapped from both ends. Spigot Ø16 h7.",
+        "Spigot, front face and rear face turned in one setting: runout 0.03 mm."
+      ],
+      "size_mm": [
+        80.0,
+        80.0,
+        35.2
+      ],
+      "volume_cm3": 104.93,
+      "mass_g": 294.9,
+      "files": [
+        "TR-B-112_output_flange_x6.step",
+        "TR-B-112_output_flange_x6.pdf"
+      ],
+      "signature": "306fb95e604597df",
+      "shape": [
+        104929.537,
+        25195.155,
+        -40.0,
+        40.0,
+        -40.0,
+        40.0,
+        0.0,
+        35.2,
+        -0.0,
+        -0.0,
+        15.275,
+        5.017,
+        -707.772,
+        6283.2
+      ]
+    },
+    "TR-B-121": {
+      "name": "Lever arm",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "",
+      "stock": "12 mm plate",
+      "notes": [
+        "Lever lengths 110 and 180, each ±0.05 from the centre bore."
+      ],
+      "size_mm": [
+        235.0,
+        80.0,
+        12.0
+      ],
+      "volume_cm3": 148.27,
+      "mass_g": 400.3,
+      "files": [
+        "TR-B-121_lever_arm.step",
+        "TR-B-121_lever_arm.pdf",
+        "TR-B-121_lever_arm.dxf"
+      ],
+      "signature": "b7a9cebf200adec2",
+      "shape": [
+        148265.751,
+        33845.4,
+        -40.0,
+        195.0,
+        -40.0,
+        40.0,
+        0.0,
+        12.0,
+        62.487,
+        0.0,
+        6.0,
+        2404.0,
+        -166.277,
+        540.0
+      ]
+    },
+    "TR-B-122": {
+      "name": "Inertia disc",
+      "material": "S235 steel",
+      "process": "cut",
+      "quantity": 1,
+      "finish": "edges deburred, then zinc plated, oiled or painted thinly",
+      "stock": "10 mm hot-rolled plate",
+      "notes": [
+        "Laser cut. Outside diameter 300 ±0.2, centre hole 16.3 +0.2/0."
+      ],
+      "size_mm": [
+        300.0,
+        300.0,
+        10.0
+      ],
+      "volume_cm3": 702.46,
+      "mass_g": 5514.3,
+      "files": [
+        "TR-B-122_inertia_disc.step",
+        "TR-B-122_inertia_disc.pdf",
+        "TR-B-122_inertia_disc.dxf"
+      ],
+      "signature": "91498002e32c538e",
+      "shape": [
+        702462.552,
+        151748.837,
+        -150.0,
+        150.0,
+        -150.0,
+        150.0,
+        0.0,
+        10.0,
+        0.0,
+        -0.0,
+        5.0,
+        -96.0,
+        -166.277,
+        280.0
+      ]
+    },
+    "TR-B-131": {
+      "name": "Shear ring",
+      "material": "6061-T6 aluminium",
+      "process": "turn",
+      "quantity": 1,
+      "finish": "",
+      "stock": "80 mm round bar",
+      "notes": [
+        "The holes for the M3 shear screws keep sharp edges on the plain face: do not chamfer them."
+      ],
+      "size_mm": [
+        80.0,
+        80.0,
+        10.0
+      ],
+      "volume_cm3": 47.04,
+      "mass_g": 127.0,
+      "files": [
+        "TR-B-131_shear_ring.step",
+        "TR-B-131_shear_ring.pdf",
+        "TR-B-131_shear_ring.dxf"
+      ],
+      "signature": "43544ef9f5d9f15b",
+      "shape": [
+        47041.622,
+        13255.29,
+        -40.0,
+        40.0,
+        -40.0,
+        40.0,
+        0.0,
+        10.0,
+        -0.0,
+        -0.0,
+        4.982,
+        -151.426,
+        -151.426,
+        280.0
+      ]
+    },
+    "TR-B-141": {
+      "name": "Hood front wall",
+      "material": "polycarbonate",
+      "process": "rout",
+      "quantity": 1,
+      "finish": "edges deburred, protective film left on",
+      "stock": "4 mm clear polycarbonate sheet",
+      "notes": [
+        "Not acrylic: it shatters. A laser chars polycarbonate: rout or saw it."
+      ],
+      "size_mm": [
+        478.0,
+        364.0,
+        4.0
+      ],
+      "volume_cm3": 695.71,
+      "mass_g": 834.9,
+      "files": [
+        "TR-B-141_hood_front_wall.step",
+        "TR-B-141_hood_front_wall.pdf",
+        "TR-B-141_hood_front_wall.dxf"
+      ],
+      "signature": "ec17989d2c10c337",
+      "shape": [
+        695713.531,
+        354818.96,
+        -239.0,
+        239.0,
+        -39.0,
+        325.0,
+        0.0,
+        4.0,
+        -0.0,
+        142.993,
+        2.0,
+        888.0,
+        1918.0,
+        40.0
+      ]
+    },
+    "TR-B-142": {
+      "name": "Hood back wall",
+      "material": "polycarbonate",
+      "process": "rout",
+      "quantity": 1,
+      "finish": "edges deburred, protective film left on",
+      "stock": "4 mm clear polycarbonate sheet",
+      "notes": [
+        "Not acrylic: it shatters. A laser chars polycarbonate: rout or saw it.",
+        "Notches in the middle of the edges: top 360 × 18, bottom 160 × 18 deep. No deeper."
+      ],
+      "size_mm": [
+        478.0,
+        364.0,
+        4.0
+      ],
+      "volume_cm3": 658.27,
+      "mass_g": 789.9,
+      "files": [
+        "TR-B-142_hood_back_wall.step",
+        "TR-B-142_hood_back_wall.pdf",
+        "TR-B-142_hood_back_wall.dxf"
+      ],
+      "signature": "76466ee93ba584c9",
+      "shape": [
+        658273.531,
+        336386.96,
+        -239.0,
+        239.0,
+        -39.0,
+        325.0,
+        0.0,
+        4.0,
+        -0.0,
+        139.208,
+        2.0,
+        888.0,
+        1918.0,
+        40.0
+      ]
+    },
+    "TR-B-143": {
+      "name": "Hood side wall",
+      "material": "polycarbonate",
+      "process": "rout",
+      "quantity": 2,
+      "finish": "edges deburred, protective film left on",
+      "stock": "4 mm clear polycarbonate sheet",
+      "notes": [
+        "Not acrylic: it shatters. A laser chars polycarbonate: rout or saw it."
+      ],
+      "size_mm": [
+        314.0,
+        325.0,
+        4.0
+      ],
+      "volume_cm3": 407.56,
+      "mass_g": 489.1,
+      "files": [
+        "TR-B-143_hood_side_wall.step",
+        "TR-B-143_hood_side_wall.pdf",
+        "TR-B-143_hood_side_wall.dxf"
+      ],
+      "signature": "0c8c7da334e80678",
+      "shape": [
+        407563.827,
+        209459.4,
+        -157.0,
+        157.0,
+        0.0,
+        325.0,
+        0.0,
+        4.0,
+        0.004,
+        162.52,
+        2.0,
+        1042.0,
+        8700.0,
+        160.0
+      ]
+    },
+    "TR-B-144": {
+      "name": "Hood top",
+      "material": "polycarbonate",
+      "process": "rout",
+      "quantity": 1,
+      "finish": "edges deburred, protective film left on",
+      "stock": "4 mm clear polycarbonate sheet",
+      "notes": [
+        "Not acrylic: it shatters. A laser chars polycarbonate: rout or saw it."
+      ],
+      "size_mm": [
+        488.0,
+        314.0,
+        4.0
+      ],
+      "volume_cm3": 612.67,
+      "mass_g": 735.2,
+      "files": [
+        "TR-B-144_hood_top.step",
+        "TR-B-144_hood_top.pdf",
+        "TR-B-144_hood_top.dxf"
+      ],
+      "signature": "ba8929b584e9405e",
+      "shape": [
+        612673.531,
+        312978.96,
+        -244.0,
+        244.0,
+        -157.0,
+        157.0,
+        0.0,
+        4.0,
+        0.0,
+        0.0,
+        2.0,
+        888.0,
+        270.0,
+        40.0
+      ]
+    },
+    "TR-B-145": {
+      "name": "Stop button plate",
+      "material": "polycarbonate",
+      "process": "rout",
+      "quantity": 1,
+      "finish": "edges deburred, protective film left on",
+      "stock": "4 mm clear polycarbonate sheet",
+      "notes": [
+        "Not acrylic: it shatters. A laser chars polycarbonate: rout or saw it.",
+        "Drill the holes for your stop button's box by hand."
+      ],
+      "size_mm": [
+        120.0,
+        80.0,
+        4.0
+      ],
+      "volume_cm3": 38.0,
+      "mass_g": 45.6,
+      "files": [
+        "TR-B-145_stop_button_plate.step",
+        "TR-B-145_stop_button_plate.pdf",
+        "TR-B-145_stop_button_plate.dxf"
+      ],
+      "signature": "3c3f82846c380a17",
+      "shape": [
+        38002.694,
+        20726.019,
+        -60.0,
+        60.0,
+        -40.0,
+        40.0,
+        0.0,
+        4.0,
+        0.0,
+        -0.0,
+        2.0,
+        50.0,
+        0.0,
+        12.0
+      ]
+    },
+    "TR-B-146": {
+      "name": "Guard switch plate",
+      "material": "polycarbonate",
+      "process": "rout",
+      "quantity": 1,
+      "finish": "edges deburred, protective film left on",
+      "stock": "4 mm clear polycarbonate sheet",
+      "notes": [
+        "Not acrylic: it shatters. A laser chars polycarbonate: rout or saw it.",
+        "Two upright slots 5.5 × 80, 21 apart, 8 below the top edge: for M4 screws 20 to 22 mm apart."
+      ],
+      "size_mm": [
+        70.0,
+        136.0,
+        4.0
+      ],
+      "volume_cm3": 34.21,
+      "mass_g": 41.1,
+      "files": [
+        "TR-B-146_guard_switch_plate.step",
+        "TR-B-146_guard_switch_plate.pdf",
+        "TR-B-146_guard_switch_plate.dxf"
+      ],
+      "signature": "79776ff98034fb7f",
+      "shape": [
+        34214.627,
+        20210.216,
+        -35.0,
+        35.0,
+        -36.0,
+        100.0,
+        0.0,
+        4.0,
+        0.0,
+        30.389,
+        2.0,
+        25.0,
+        -60.0,
+        12.0
+      ]
+    }
+  }
+}

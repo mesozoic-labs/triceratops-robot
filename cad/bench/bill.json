@@ -1,0 +1,240 @@
+{
+  "made": {
+    "TR-B-101": 2,
+    "TR-B-102": 1,
+    "TR-B-103": 1,
+    "TR-B-104": 1,
+    "TR-B-111": 2,
+    "TR-B-112": 1,
+    "TR-B-121": 1,
+    "TR-B-122": 1,
+    "TR-B-131": 1,
+    "TR-B-132": 2,
+    "TR-B-141": 1,
+    "TR-B-142": 1,
+    "TR-B-143": 2,
+    "TR-B-144": 1,
+    "TR-B-145": 1,
+    "TR-B-146": 1,
+    "TR-B-151": 8,
+    "TR-B-152": 2,
+    "TR-B-153": 1
+  },
+  "bought": {
+    "BRACKET-S8-40": {
+      "quantity": 14,
+      "text": "Corner bracket 40 × 40 × 40 mm, die-cast, for 40 mm profile with slot 8 and M8 screws",
+      "where": "frame 6, back station 4, front station 4"
+    },
+    "CLAMP-F-120": {
+      "quantity": 2,
+      "text": "F-clamp or G-clamp that opens 120 mm or more and presses with 1 kN or more",
+      "where": "frame to table 2"
+    },
+    "DIN466-M6": {
+      "quantity": 2,
+      "text": "Knurled nut M6, high kind (DIN 466)",
+      "where": "hood 2"
+    },
+    "DIN6797-A-M6": {
+      "quantity": 2,
+      "text": "Toothed lock washer M6, outside teeth (DIN 6797 A)",
+      "where": "stop button, guard switch, earth 2"
+    },
+    "DIN985-M4-8": {
+      "quantity": 34,
+      "text": "Locknut M4, class 8",
+      "where": "hood 24, stop button, guard switch, earth 4, guard switch on its plate 2, stop button box on its plate 4"
+    },
+    "DIN985-M6-8": {
+      "quantity": 1,
+      "text": "Locknut M6, class 8",
+      "where": "lever arm and load cell 1"
+    },
+    "HANDLE-128-M4": {
+      "quantity": 2,
+      "text": "Furniture pull handle, screw holes 128 mm apart, M4",
+      "where": "hood 2"
+    },
+    "INSULATOR-25-M6": {
+      "quantity": 8,
+      "text": "Busbar insulator 25 mm high, M6 inserts at both ends (sold as SM-25), glass-filled polyester",
+      "where": "back station 4, front station 4"
+    },
+    "ISO4026-M6x16-45H": {
+      "quantity": 8,
+      "text": "Set screw M6 × 16, flat point, 45H",
+      "where": "back station 4, front station 4"
+    },
+    "ISO4026-M6x30-45H": {
+      "quantity": 2,
+      "text": "Set screw M6 × 30, flat point, 45H",
+      "where": "hood 2"
+    },
+    "ISO4035-M8-04": {
+      "quantity": 2,
+      "text": "Thin nut M8, used as a lock nut",
+      "where": "lever arm and load cell 2"
+    },
+    "ISO4762-M3x10-12.9": {
+      "quantity": 24,
+      "text": "Socket head screw M3 × 10, class 12.9",
+      "where": "X4 under test 12, X4 as load 12"
+    },
+    "ISO4762-M3x12-12.9": {
+      "quantity": 10,
+      "text": "Socket head screw M3 × 12, class 12.9",
+      "where": "X6 under test 10"
+    },
+    "ISO4762-M3x12-PA66": {
+      "quantity": 12,
+      "text": "Socket head screw M3 × 12, nylon (PA66), not glass-filled",
+      "where": "coupling 3, spare shear screws 9"
+    },
+    "ISO4762-M3x6-12.9": {
+      "quantity": 2,
+      "text": "Socket head screw M3 × 6, class 12.9",
+      "where": "temperature sensor on the drive plate 1, sensor on the load drive's plate 1"
+    },
+    "ISO4762-M4x10-12.9": {
+      "quantity": 12,
+      "text": "Socket head screw M4 × 10, class 12.9",
+      "where": "X6 under test 12"
+    },
+    "ISO4762-M4x10-8.8": {
+      "quantity": 4,
+      "text": "Socket head screw M4 × 10, class 8.8",
+      "where": "hood 4"
+    },
+    "ISO4762-M4x16-8.8": {
+      "quantity": 32,
+      "text": "Socket head screw M4 × 16, class 8.8",
+      "where": "hood 24, stop button, guard switch, earth 4, stop button box on its plate 4"
+    },
+    "ISO4762-M4x45-8.8": {
+      "quantity": 2,
+      "text": "Socket head screw M4 × 45, class 8.8",
+      "where": "guard switch on its plate 2"
+    },
+    "ISO4762-M6x16-8.8": {
+      "quantity": 17,
+      "text": "Socket head screw M6 × 16, class 8.8",
+      "where": "stop button, guard switch, earth 5, X4 under test 4, X6 under test 4, X4 as load 4"
+    },
+    "ISO4762-M6x20-8.8": {
+      "quantity": 6,
+      "text": "Socket head screw M6 × 20, class 8.8",
+      "where": "coupling 6"
+    },
+    "ISO4762-M6x25-8.8": {
+      "quantity": 12,
+      "text": "Socket head screw M6 × 25, class 8.8",
+      "where": "disc 6, lever arm and load cell 6"
+    },
+    "ISO4762-M8x16-8.8": {
+      "quantity": 28,
+      "text": "Socket head screw M8 × 16, class 8.8",
+      "where": "frame 12, back station 8, front station 8"
+    },
+    "ISO4762-M8x25-8.8": {
+      "quantity": 1,
+      "text": "Socket head screw M8 × 25, class 8.8",
+      "where": "lever arm and load cell 1"
+    },
+    "ISO7089-M3-200HV": {
+      "quantity": 22,
+      "text": "Washer M3, 200 HV",
+      "where": "X4 under test 6, X6 under test 10, X4 as load 6"
+    },
+    "ISO7089-M4-200HV": {
+      "quantity": 50,
+      "text": "Washer M4, 200 HV",
+      "where": "hood 28, stop button, guard switch, earth 10, guard switch on its plate 4, stop button box on its plate 8"
+    },
+    "ISO7089-M6-200HV": {
+      "quantity": 42,
+      "text": "Washer M6, 200 HV",
+      "where": "stop button, guard switch, earth 5, X4 under test 8, X6 under test 8, X4 as load 8, disc 6, lever arm and load cell 7"
+    },
+    "ISO7089-M8-200HV": {
+      "quantity": 3,
+      "text": "Washer M8, 200 HV",
+      "where": "lever arm and load cell 3"
+    },
+    "ISO7379-8x25-M6": {
+      "quantity": 1,
+      "text": "Shoulder screw, shoulder 8 × 25, thread M6",
+      "where": "lever arm and load cell 1"
+    },
+    "ISO8734-3x10": {
+      "quantity": 10,
+      "text": "Dowel pin 3 m6 × 10, hardened",
+      "where": "X4 under test 5, X4 as load 5"
+    },
+    "LOADCELL-S-50KG": {
+      "quantity": 1,
+      "text": "S-beam load cell, 50 kg, tension and compression, M8 × 1.25 threads, 72 to 83 mm high, 2 mV/V, error 0.05 % of full scale or better, safe overload 150 %",
+      "where": "lever arm and load cell 1"
+    },
+    "MAT-ANTISLIP-3": {
+      "quantity": 1,
+      "text": "Rubber anti-slip mat, 3 mm, two strips 40 × 600 mm",
+      "where": "under the side members 1"
+    },
+    "PROFILE-S8-40x40x200": {
+      "quantity": 4,
+      "text": "T-slot aluminium profile 40 × 40 mm, slot 8, light type, cut square to 200 ±0.5 mm",
+      "where": "back station 2, front station 2"
+    },
+    "PROFILE-S8-40x40x600": {
+      "quantity": 2,
+      "text": "T-slot aluminium profile 40 × 40 mm, slot 8, light type, cut square to 600 ±0.5 mm",
+      "where": "frame 2"
+    },
+    "PROFILE-S8-80x40x480": {
+      "quantity": 2,
+      "text": "T-slot aluminium profile 80 × 40 mm, slot 8, light type, cut square to 480 ±0.5 mm",
+      "where": "frame 2"
+    },
+    "RMD-X4-P36-36-E-L": {
+      "quantity": 3,
+      "text": "Drive MyActuator RMD-X4-P36-36-E-L",
+      "where": "X4 under test 1, X4 as load 1, third drive under test 1"
+    },
+    "RMD-X6-P20-60-E": {
+      "quantity": 1,
+      "text": "Drive MyActuator RMD-X6-P20-60-E",
+      "where": "X6 under test 1"
+    },
+    "ROD-END-M8-MALE": {
+      "quantity": 2,
+      "text": "Rod end, male M8 right-hand thread, bore 8 mm, PTFE-lined and free of play (size SA8T/K)",
+      "where": "lever arm and load cell 2"
+    },
+    "SLOTNUT-S8-M6": {
+      "quantity": 15,
+      "text": "Slot nut M6 for slot 8, steel, the kind that goes in from the front (drop-in)",
+      "where": "back station 4, front station 4, hood 2, stop button, guard switch, earth 5"
+    },
+    "SLOTNUT-S8-M8": {
+      "quantity": 29,
+      "text": "Slot nut M8 for slot 8, steel, the kind that goes in from the front (drop-in)",
+      "where": "frame 12, back station 8, front station 8, lever arm and load cell 1"
+    },
+    "SPACER-10x6.4x10": {
+      "quantity": 6,
+      "text": "Round spacer, 10 mm outside, 6.4 mm bore, 10 mm long, steel or aluminium",
+      "where": "coupling 6"
+    },
+    "TAPE-POLYIMIDE-12": {
+      "quantity": 1,
+      "text": "Polyimide tape, 12 mm wide or more, heat-proof",
+      "where": "temperature sensor on the drive 1"
+    },
+    "THREADLOCK-MEDIUM": {
+      "quantity": 1,
+      "text": "Threadlocker, medium strength (undone with hand tools), smallest bottle",
+      "where": "screws of the output flanges 1"
+    }
+  }
+}

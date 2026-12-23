@@ -1,0 +1,246 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-B-103": {
+      "name": "Drive plate X4, nylon",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed, bead blasted",
+      "stock": "",
+      "notes": [
+        "Drill the small pin holes to size by hand after printing."
+      ],
+      "size_mm": [
+        160.0,
+        160.0,
+        6.0
+      ],
+      "volume_cm3": 143.56,
+      "mass_g": 145.0,
+      "files": [
+        "TR-B-103_drive_plate_x4_nylon.3mf",
+        "TR-B-103_drive_plate_x4_nylon.stl",
+        "TR-B-103_drive_plate_x4_nylon.step"
+      ],
+      "signature": "fe2837858277ead4",
+      "shape": [
+        143560.895,
+        54770.473,
+        -80.0,
+        80.0,
+        -80.0,
+        80.0,
+        0.0,
+        6.0,
+        -0.0,
+        -0.004,
+        2.992,
+        616.971,
+        -994.971,
+        1518.0
+      ]
+    },
+    "TR-B-104": {
+      "name": "Drive plate X6, nylon",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed, bead blasted",
+      "stock": "",
+      "notes": [
+        "The face without counterbores carries the drive: flat within 0.1 mm."
+      ],
+      "size_mm": [
+        160.0,
+        160.0,
+        6.0
+      ],
+      "volume_cm3": 135.26,
+      "mass_g": 136.6,
+      "files": [
+        "TR-B-104_drive_plate_x6_nylon.3mf",
+        "TR-B-104_drive_plate_x6_nylon.stl",
+        "TR-B-104_drive_plate_x6_nylon.step"
+      ],
+      "signature": "a7b24d431f4ceb32",
+      "shape": [
+        135257.74,
+        52839.852,
+        -80.0,
+        80.0,
+        -80.0,
+        80.0,
+        0.0,
+        6.0,
+        -0.0,
+        -0.004,
+        2.989,
+        49.14,
+        -1453.588,
+        1956.0
+      ]
+    },
+    "TR-B-132": {
+      "name": "Coupling disc",
+      "material": "TPU (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Flexible TPU, Shore 85A to 95A. One is a spare."
+      ],
+      "size_mm": [
+        86.0,
+        78.0,
+        10.0
+      ],
+      "volume_cm3": 41.55,
+      "mass_g": 45.7,
+      "files": [
+        "TR-B-132_coupling_disc.3mf",
+        "TR-B-132_coupling_disc.stl",
+        "TR-B-132_coupling_disc.step"
+      ],
+      "signature": "9e6edfdeee37c95e",
+      "shape": [
+        41546.874,
+        13533.672,
+        -43.0,
+        43.0,
+        -39.0,
+        39.0,
+        -0.0,
+        10.0,
+        -0.002,
+        0.01,
+        4.997,
+        -96.0,
+        -166.277,
+        280.0
+      ]
+    },
+    "TR-B-151": {
+      "name": "Hood corner block",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 8,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Each six-sided pocket takes an M4 locknut."
+      ],
+      "size_mm": [
+        32.0,
+        32.0,
+        32.0
+      ],
+      "volume_cm3": 16.51,
+      "mass_g": 16.7,
+      "files": [
+        "TR-B-151_hood_corner_block.3mf",
+        "TR-B-151_hood_corner_block.stl",
+        "TR-B-151_hood_corner_block.step"
+      ],
+      "signature": "cd7c0fa570356d8d",
+      "shape": [
+        16512.539,
+        6492.456,
+        0.0,
+        32.0,
+        0.0,
+        32.0,
+        0.0,
+        32.0,
+        12.783,
+        12.773,
+        12.79,
+        54.0,
+        72.0,
+        90.0
+      ]
+    },
+    "TR-B-152": {
+      "name": "Hood foot",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Each six-sided pocket takes an M4 locknut."
+      ],
+      "size_mm": [
+        32.0,
+        64.0,
+        40.0
+      ],
+      "volume_cm3": 28.54,
+      "mass_g": 28.8,
+      "files": [
+        "TR-B-152_hood_foot.3mf",
+        "TR-B-152_hood_foot.stl",
+        "TR-B-152_hood_foot.step"
+      ],
+      "signature": "40a68122fabf7cab",
+      "shape": [
+        28538.95,
+        10565.433,
+        0.0,
+        32.0,
+        -32.0,
+        32.0,
+        0.0,
+        40.0,
+        12.832,
+        0.013,
+        11.214,
+        48.0,
+        24.0,
+        117.0
+      ]
+    },
+    "TR-B-153": {
+      "name": "Guard key arm",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "The two slots take M4 screws 22 to 38 mm apart: the key of the guard switch."
+      ],
+      "size_mm": [
+        54.0,
+        44.0,
+        52.4
+      ],
+      "volume_cm3": 30.16,
+      "mass_g": 30.5,
+      "files": [
+        "TR-B-153_guard_key_arm.3mf",
+        "TR-B-153_guard_key_arm.stl",
+        "TR-B-153_guard_key_arm.step"
+      ],
+      "signature": "e8ce8d729a253333",
+      "shape": [
+        30164.822,
+        19043.816,
+        -27.0,
+        27.0,
+        -22.0,
+        22.0,
+        0.0,
+        52.4,
+        -0.0,
+        -0.011,
+        25.95,
+        0.0,
+        14.0,
+        0.0
+      ]
+    }
+  }
+}
