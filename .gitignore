@@ -30,3 +30,6 @@ MUJOCO_LOG.TXT
 .idea/
 *.swp
 .DS_Store
+
+# The motor maker's own files, downloaded by cad/common/fetch_maker_files.py
+/cad/maker/

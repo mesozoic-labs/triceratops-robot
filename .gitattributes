@@ -6,3 +6,10 @@
 *.jpg binary
 *.jpeg binary
 *.svg text
+
+# Files for workshops and print services. STEP and DXF are text, but nobody reads their differences.
+*.stl binary
+*.3mf binary
+*.pdf binary
+*.step text eol=lf -diff linguist-generated
+*.dxf text eol=lf -diff linguist-generated
