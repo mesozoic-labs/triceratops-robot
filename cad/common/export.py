@@ -4,6 +4,7 @@ machine/<set>/  STEP and PDF drawing for each machined part, DXF too for flat on
 print/<set>/    3MF and STL for each printed part
 A `manifest.json` in each folder lists every part with material, quantity, size, mass and a fingerprint of its shape and
 holes. Files are only written again when that changes, so a rebuild does not touch parts that stayed the same.
+Every file names its part, the author, the source and the license, so that the credit stays with a part that is passed on.
 """
 
 from __future__ import annotations
@@ -11,12 +12,16 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import zipfile
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 import cadquery as cq
+import ezdxf
 
 from robot.definition import ROOT, load
 
+from .credit import AUTHOR, CREDIT, LICENSE, ORGANIZATION, SOURCE
 from .drawing import draw
 from .part import Part, bounds
 
@@ -50,8 +55,18 @@ def slug(part: Part) -> str:
 def _step(part: Part, path: Path) -> None:
     cq.exporters.export(part.solid, str(path))
     text = path.read_text()
-    text = re.sub(r"'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d'", "'2026-01-01T00:00:00'", text)       # no false changes in git
-    path.write_text(text.replace("Open CASCADE Shape Model", part.number))
+
+    def quoted(words: str) -> str:
+        return "'" + words.encode("ascii", "replace").decode().replace("'", "''") + "'"
+    header = (f"FILE_DESCRIPTION(({quoted(CREDIT)},\n  {quoted(SOURCE)},\n  {quoted('License ' + LICENSE)}),'2;1');\n"
+              f"FILE_NAME({quoted(part.number)},'2026-01-01T00:00:00',\n  ({quoted(AUTHOR)}),({quoted(ORGANIZATION)}),"
+              "'Open CASCADE','CadQuery','');\n")            # a fixed date: no false changes in git
+    text, changed = re.subn(r"FILE_DESCRIPTION\(.*?(?=FILE_SCHEMA)", lambda _: header, text, count=1, flags=re.S)
+    name = quoted(f"{part.number} {part.name}")
+    text, named = re.subn(r"'Open CASCADE STEP translator [^']*'", lambda _: name, text)
+    if changed != 1 or not named:
+        raise RuntimeError(f"{part.number}: the STEP writer has changed, the credit could not be put in")
+    path.write_text(text)
 
 
 def _dxf(part: Part, path: Path) -> None:
@@ -59,6 +74,35 @@ def _dxf(part: Part, path: Path) -> None:
     box = bounds(part.solid.val())
     middle = part.solid.section((box.zmin + box.zmax) / 2)
     cq.exporters.exportDXF(middle.translate((0, 0, -(box.zmin + box.zmax) / 2)), str(path))
+    drawing = ezdxf.readfile(path)
+    for name, text in (("Part", f"{part.number} {part.name}"), ("Credit", CREDIT), ("Source", SOURCE), ("License", LICENSE)):
+        drawing.header.custom_vars.append(name, text)
+    drawing.saveas(path)
+
+
+def _3mf(part: Part, path: Path) -> None:
+    cq.exporters.export(part.solid, str(path), tolerance=0.03, angularTolerance=0.1)
+    with zipfile.ZipFile(path) as archive:
+        files = {name: archive.read(name) for name in archive.namelist()}
+    model = files["3D/3dmodel.model"].decode()
+    facts = {"Title": f"{part.number} {part.name}", "Designer": f"{AUTHOR}, {ORGANIZATION}", "Copyright": f"{CREDIT}. {SOURCE}",
+             "LicenseTerms": LICENSE}
+    model = re.sub(r'<metadata name="CreationDate">[^<]*</metadata>', "".join(
+        f'<metadata name="{name}">{escape(text)}</metadata>' for name, text in facts.items()), model, count=1)
+    # CadQuery counts its objects from 0, the 3MF standard from 1.
+    model = re.sub(r'\b((?:object )?id|objectid)="(\d+)"', lambda m: f'{m[1]}="{int(m[2]) + 1}"', model)
+    if CREDIT not in model:
+        raise RuntimeError(f"{part.number}: the 3MF writer has changed, the credit could not be put in")
+    files["3D/3dmodel.model"] = model.encode()
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in files.items():
+            archive.writestr(zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
+
+
+def _stl(part: Part, path: Path) -> None:
+    cq.exporters.export(part.solid, str(path), tolerance=0.03, angularTolerance=0.1)
+    data = path.read_bytes()
+    path.write_bytes(f"{part.number} {CREDIT} {LICENSE}".encode()[:80].ljust(80, b" ") + data[80:])
 
 
 def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset[str] = frozenset(),
@@ -96,14 +140,10 @@ def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset
             target.mkdir(parents=True, exist_ok=True)
             for name in files:
                 path = target / name
-                if name.endswith(".step"):
-                    _step(part, path)
-                elif name.endswith(".pdf"):
+                if name.endswith(".pdf"):
                     draw(part, str(path), revision=revision, extra_views=(views or {}).get(part.number, ()))
-                elif name.endswith(".dxf"):
-                    _dxf(part, path)
                 else:
-                    cq.exporters.export(part.solid, str(path), tolerance=0.03, angularTolerance=0.1)
+                    {".step": _step, ".dxf": _dxf, ".3mf": _3mf, ".stl": _stl}[path.suffix](part, path)
         gone = set(old["parts"]) - set(new["parts"])
         if check:
             stale += [f"{folder}/{group}/{n} is no longer made" for n in gone]

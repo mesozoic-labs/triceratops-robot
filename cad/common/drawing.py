@@ -18,6 +18,7 @@ from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt  # noqa: E402
 from OCP.HLRAlgo import HLRAlgo_Projector  # noqa: E402
 from OCP.HLRBRep import HLRBRep_Algo, HLRBRep_HLRToShape  # noqa: E402
 
+from .credit import AUTHOR, CREDIT, LICENSE, ORGANIZATION, SOURCE
 from .part import Feature, Part, Vec, bounds, number
 
 # view name: direction from the part towards the eye, and what points up on the paper
@@ -152,7 +153,8 @@ def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] =
     # Title block.
     paper.plot([284, 412], [72, 72], "k", lw=0.8)
     paper.plot([284, 284], [8, 289], "k", lw=0.8)
-    made = {"mill": "CNC milled", "turn": "Turned", "print": "3D printed", "cut": "Laser or waterjet cut"}[part.process]
+    made = {"mill": "CNC milled", "turn": "Turned", "print": "3D printed", "cut": "Laser or waterjet cut",
+            "rout": "Routed, not laser cut"}[part.process]
     fits = any(f.fit for f in part.features)
     lines = [
         (f"{part.number}  {part.name}", 11, "bold"),
@@ -161,15 +163,18 @@ def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] =
         ("Tolerance ISO 2768-mK unless the table gives a fit." + (" Fits: H7, H8 as in ISO 286." if fits else ""), 7, "normal"),
         *((note, 7, "normal") for note in part.notes),
         ("The STEP file is the master for the shape. This sheet adds threads and fits.", 7, "normal"),
-        (f"Quantity per assembly: {part.quantity}    Mass {part.mass_kg * 1000:.0f} g    Units mm", 7, "normal"),
-        (f"Design {revision}    github.com/mesozoic-labs/triceratops-robot    MIT licence", 6, "normal"),
+        (f"Quantity per assembly: {part.quantity}    Mass {part.mass_kg * 1000:.0f} g    Units mm    Design {revision}", 7, "normal"),
+        (f"{CREDIT}. License {LICENSE}.", 6, "normal"),
+        (SOURCE, 6, "normal"),
     ]
     y = 68.0
     for text, points, weight in lines:
         for row in _wrap(text, 62 if points > 10 else 84):
             paper.text(288, y, row, fontsize=points, weight=weight, va="top")
             y -= points * 0.52
-    fig.savefig(path, metadata={"CreationDate": None, "ModDate": None, "Producer": None, "Creator": "cad/common/drawing.py"})
+    fig.savefig(path, metadata={
+        "Title": f"{part.number} {part.name}", "Author": f"{AUTHOR}, {ORGANIZATION}", "Subject": f"{CREDIT}. {SOURCE}. License {LICENSE}.",
+        "CreationDate": None, "ModDate": None, "Producer": None, "Creator": "cad/common/drawing.py"})
     plt.close(fig)
 
 

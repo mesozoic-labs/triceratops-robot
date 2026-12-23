@@ -1,0 +1,25 @@
+# Which license each file has. Rules further down win; a license line inside a file wins over all of them.
+# Check with:  pipx run reuse lint
+version = 1
+SPDX-PackageName = "Triceratops robot"
+SPDX-PackageSupplier = "Michael Kudlaty, Mesozoic Labs"
+SPDX-PackageDownloadLocation = "https://github.com/mesozoic-labs/triceratops-robot"
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2025-2026 Michael Kudlaty"
+SPDX-License-Identifier = "CERN-OHL-P-2.0"
+
+[[annotations]]
+path = [
+    "firmware/**", "ros2_ws/**", "robot/**", "calibration/**", "bench_data/**", "configs/**", ".github/**",
+    "hardware/**/*.py", "hardware/**/*.sh", "hardware/**/*.ipynb", "hardware/**/*.toml",
+    "requirements.txt", ".gitignore", ".gitattributes",
+]
+SPDX-FileCopyrightText = "2025-2026 Michael Kudlaty"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "hardware/triceratops_build/rl/hold_ppo.py"
+SPDX-FileCopyrightText = ["2025-2026 Michael Kudlaty", "2019 Antonin Raffin"]
+SPDX-License-Identifier = "Apache-2.0 AND MIT"
