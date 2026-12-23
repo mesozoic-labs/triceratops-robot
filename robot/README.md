@@ -15,14 +15,14 @@ Every number that more than one part of the project needs stands here, once.
 
 1. Edit `robot.yaml` or `link.yaml`.
 2. Run `python robot/generate.py` from the root of the repository. It needs Python 3.10 or newer and `pip install pyyaml`.
-3. Commit the YAML file and the generated files together. The checks on GitHub fail if they do not match.
+3. Commit the YAML file and the generated files together. `python robot/generate.py --check` says if they do not match.
 
 Both files together have a fingerprint. It is built into the firmware and into the ROS 2 driver, and the Teensy refuses
 to move anything if the two differ. **So after a change here, flash the Teensy again.** Only `status` and `measured` do not
 count.
 
 Values that belong to one built robot, such as joint zeros and serial numbers, do not belong here. They go in
-[`calibration/`](../calibration/).
+`calibration/`, a folder that comes with the tools that fill it.
 
 ## Where the numbers come from
 

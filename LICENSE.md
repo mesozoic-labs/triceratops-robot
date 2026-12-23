@@ -36,4 +36,4 @@ downloads them from the maker.
 
 ## Older copies
 
-Until 23 December 2026 everything here was under the MIT License. Copies from that time keep it.
+Everything here was under the MIT License at first. A copy that came with the MIT License keeps it.

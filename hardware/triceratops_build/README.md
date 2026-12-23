@@ -4,9 +4,10 @@ The working folder for the four-legged Triceratops demo robot, started 18 Nov 20
 then a walking controller in simulation, then a one-foreleg bench plan. **Nothing here is built, bought, quoted or
 measured.** Simulation results are labelled as simulation; targets and estimates are labelled as such.
 
-This folder holds the studies and decisions behind the robot. **To build it, start with the
-[build guide](../../docs/guide/README.md)**: since 23 Dec 2026 the parts, CAD, wiring, firmware and ROS 2 code have
-their own folders at the top of the repository, beginning with a motor test bench and one hind leg (decision D68).
+This folder holds the studies and decisions behind the robot. **The files for building it get their own folders at the
+top of the repository**, beginning with a simple motor rig and one hind leg (decisions D68 and D70), with a step-by-step
+guide in `docs/guide/`. They are being designed since 23 Dec 2026. So far there are the shared robot definition in
+[`robot/`](../../robot/README.md) and the drawing tools in `cad/common/`.
 
 For the 60 cm candidate, start with the [powered hold](validation60/HOLD.md) and the
 [build and motion review](validation60/README.md). These experiments keep the registered models intact.

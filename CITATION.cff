@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you build this robot or use a part of it, please give this credit."
 type: software
 title: "Triceratops robot"
-abstract: "An expressive walking Triceratops robot, 60 cm tall and 1.2 m long: parts, drawings, wiring, firmware and ROS 2 software."
+abstract: "Design of an expressive walking Triceratops robot, 60 cm tall and 1.2 m long: parts, drawings, wiring, firmware and ROS 2 software."
 authors:
   - given-names: Michael
     family-names: Kudlaty
