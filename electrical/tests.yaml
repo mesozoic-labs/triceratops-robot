@@ -1,0 +1,140 @@
+# What to measure, and what the meter must show. The tables of the guide are made from this file. electrical/meter.py works out
+# every value from wiring.yaml and boards.yaml, and check.py fails if a value lies outside the limits given here.
+#
+# from, to   the two probes. A list means: one after the other
+# ohm, volt  [lowest, highest]. null at the top: "OL" (no connection) or anything above the lowest
+# do         what to do first. The row after it starts from the normal state again
+# pressed    what is pressed or opened: S0 emergency stop, S1 second stop switch, S2 START, K1 and K2 by hand
+# without    a wire that is taken off for this test
+# pulled     relays or fuses that are taken out for this test
+# plugs      true: the plugs of the bench or the leg are in their sockets
+# relays     the relays that are on, KS is the stop relay
+# look       where the mistake is when the value is wrong
+# text       replaces the names of the probes, with "and" between them. by_hand: true means that the model cannot work it out
+
+# cold: before power. `box` is done in both setups, `bench` and `leg` come on top. The terminal blocks are pulled off the stop
+# relay meanwhile: nobody knows what a meter reads through its electronics. The model takes its contacts as open too.
+
+cold:
+  box:
+    - {id: C1, from: PE.a, to: [DOOR.stud, FRAME.stud, PS1.EARTH], do: "PS1: EARTH is still the loose end of wire 103", ohm: [0, 0.5],
+       look: "wires 103, 105, 137, toothed washers"}
+    - {id: C2, text: "PE stud and bare spots of the mounting plate, of each wall and of TR-E-103", ohm: [0, 0.5], by_hand: true,
+       look: "toothed washers, paint under them"}
+    - {id: C3, from: XD0.F, to: [PE.a, XD3.F, XD4.F, U2.IN-, U2.OUT-, C1.-, D1.-, X1.-, X2.-], ohm: [0, 0.5], look: "steps 02, 03, 05, 06"}
+    - {id: C4, from: XD0.F, to: [IO.0V, SUP.0V, U1.GND, U3.GND, U5.GND, X3.1], ohm: [0, 0.5], look: "steps 07, 08, 15, 16, 18"}
+    - {id: C5, from: XD0.F, to: PE.a, do: "Take wire 104 off the PE stud. Put it back after the test", without: [104], ohm: [100000, null],
+       look: "a 0 V wire touches metal, or an insulating washer is missing"}
+    - {id: C6, from: F1.1, to: [K1.1, D1.+], ohm: [0, 0.5], look: "step 01, fuse F1"}
+    - {id: C7, from: F1.1, to: XD0.F, do: "Red probe on F1", ohm: [50000, null], look: "D1 the wrong way round"}
+    - {id: C8, text: "XD0: F, red probe and K1: 1, black probe", do: "Set the meter to diode test", volt: [0.8, 1.3], by_hand: true, look: "D1, wires 129, 130"}
+    - {id: C9, from: K1.1, to: K1.6, ohm: [1000000, null], look: "K1 is stuck, or wires 106 to 109"}
+    - {id: C10, from: K2.1, to: K2.6, ohm: [1000000, null], look: "K2 is stuck, or wires 109 to 112, 119 to 122"}
+    - {id: C11, from: F1.1, to: [U2.IN+, XD1.F], do: "Push K1 in with a screwdriver, at the small slide in its front", pressed: [K1], ohm: [50000, null],
+       look: "a wire goes around K2: steps 01, 03, 04"}
+    - {id: C12, from: F1.1, to: [U2.IN+, XD1.F], do: "Let K1 go. Push K2 in", pressed: [K2], ohm: [50000, null], look: "a wire goes around K1: steps 01, 03, 04"}
+    - {id: C13, from: XD1.F, to: U2.IN+, do: "K2 still pushed in. Red probe on XD1. Wait until the number stands still", pressed: [K2], ohm: [1300, 2300],
+       look: "a wire goes around the clamp, which then never burns anything: steps 01, 03"}
+    - {id: C14, from: U2.IN+, to: XD0.F, do: "Red probe on U2. Wait until the number stands still", ohm: [450, 1100], look: "R3, steps 01, 05"}
+    - {id: C15, from: XD1.F, to: XD0.F, do: "Red probe on XD1. The number must climb for half a minute, while C1 fills", ohm: [900, 1100],
+       look: "C1 or the clamp the wrong way round, R4. No climbing: wires 127, 128"}
+    - {id: C16, from: XD1.F, to: [U2.OUT+, X1.+, X2.+], ohm: [0, 0.5], look: "wire 115, step 06, fuses F2, F3"}
+    - {id: C17, from: XD1.F, to: [X1.+, X2.+], do: "Take F1 to F4 out", pulled: [F1, F2, F3, F4], ohm: [1000000, null], look: "a wire goes around F2 or F3"}
+    - {id: C18, from: F1.1, to: K1.1, do: "F1 to F4 still out", pulled: [F1, F2, F3, F4], ohm: [1000000, null], look: "a wire goes around F1"}
+    - {id: C19, from: F4.1, to: XD2.F, do: "F1 to F4 still out. Put them back after this test", pulled: [F1, F2, F3, F4], ohm: [900, null], look: "a wire goes around F4"}
+    - {id: C20, from: U2.BR1, to: U2.BR2, ohm: [1.8, 2.4], look: "R2, step 03"}
+    - {id: C21, from: K5.24, to: K2.6, ohm: [20.5, 24], look: "R1, step 04"}
+    - {id: C22, from: K1.A1, to: K1.A2, ohm: [85, 130], look: "wires 215, 216"}
+    - {id: C23, from: K2.A1, to: K2.A2, ohm: [85, 130], look: "wires 220, 222, 229"}
+    - {id: C24, from: K5.A1, to: K5.A2, ohm: [500, 700], look: "K5 sits in its socket, wires 220, 221"}
+    - {id: C25, from: SUP.K3+, to: K3.A2, ohm: [120, 160], look: "K3 (12 V type) in its socket, TH1, wires 210, 211"}
+    - {id: C26, from: XS.1, to: XS.3, ohm: [0, 1], look: "step 19. Both stop switches must be closed"}
+    - {id: C27, from: XS.4, to: XS.6, ohm: [0, 1], look: "step 19"}
+    - {id: C28, from: XS.1, to: XS.3, do: "Press the emergency stop", pressed: [S0], ohm: [1000000, null], look: "S0: contact 11-12, wires 302, 303"}
+    - {id: C29, from: XS.4, to: XS.6, do: "Press the emergency stop", pressed: [S0], ohm: [1000000, null], look: "S0: contact 21-22, wires 309, 310"}
+    - {id: C30, from: XS.1, to: XS.3, do: "Release it. Open the second stop switch S1", pressed: [S1], ohm: [1000000, null],
+       look: "S1: contact 11-12, wires 304, 305"}
+    - {id: C31, from: XS.4, to: XS.6, do: "S1 still open", pressed: [S1], ohm: [1000000, null], look: "S1: contact 21-22, wires 311, 312"}
+    - {id: C32, from: XS.1, to: [XS.4, XD2.F, XD0.F], do: "Close S1 again", ohm: [1000000, null], look: "the two channels touch each other or something else"}
+    - {id: C33, from: XS.4, to: [XD2.F, XD0.F], ohm: [1000000, null], look: "as C32"}
+    - {id: C34, from: KS.S11, to: KS.S12, ohm: [1000000, null], look: "K3 11-14 is stuck, or a wire is on 12"}
+    - {id: C35, from: KS.S21, to: KS.S22, ohm: [1000000, null], look: "K3 21-24 is stuck, or a wire is on 22"}
+    - {id: C36, from: KS.S12, to: KS.S34, ohm: [1000000, null], look: "START is stuck"}
+    - {id: C37, from: KS.S12, to: KS.S34, do: "Hold START", pressed: [S2], ohm: [0, 1], look: "step 12: wires on 21-22 of K1 and K2, 41-42 of K5"}
+    - {id: C38, from: KS.S12, to: KS.S34, do: "Hold START and push K1 in", pressed: [S2, K1], ohm: [1000000, null], look: "wires 316, 317 are not on 21 and 22 of K1"}
+    - {id: C39, from: KS.S12, to: KS.S34, do: "Hold START and push K2 in", pressed: [S2, K2], ohm: [1000000, null], look: "wires 317, 318 are not on 21 and 22 of K2"}
+    - {id: C40, from: KS.S12, to: KS.S34, do: "Pull K5 out of its socket and hold START. Put K5 back", pressed: [S2], pulled: [K5], ohm: [1000000, null],
+       look: "wires 318 and 319 are not on 41 and 42 of K5"}
+    # every contact in the coil lines must really be in its line
+    - {id: C41, from: XD2.F, to: [K3.34, K3.44], ohm: [1000000, null], look: "K3 is stuck, or wires 213, 214, 217, 218"}
+    - {id: C42, from: K3.34, to: K1.A1, ohm: [1000000, null], look: "a wire goes around KS 37-38: wires 214, 215"}
+    - {id: C43, from: K3.44, to: [KS.23, K5.31], ohm: [1000000, null], look: "a wire goes around KS 47-48: wires 218, 219, 227"}
+    - {id: C44, from: KS.48, to: K2.A1, ohm: [1000000, null], look: "K5 is stuck, or the wires 219 and 228 are swapped"}
+    - {id: C45, from: KS.48, to: [KS.23, K5.31], ohm: [0, 0.5], look: "step 10, wires 219, 227"}
+    - {id: C46, from: KS.24, to: [K5.34, K2.A1, K5.A1], ohm: [0, 0.5], look: "step 10, wires 220, 228, 229"}
+    - {id: C47, from: KS.14, to: IO.STOP, ohm: [0, 0.5], look: "wires 321 and 324 are swapped"}
+    - {id: C48, from: K2.14, to: IO.FB, ohm: [0, 0.5], look: "wires 321 and 324 are swapped"}
+    - {id: C49, from: X3.4, to: X3.5, ohm: [115, 125], look: "switch on the CAN module, wires 418, 419"}
+    - {id: C50, from: XD0.F, to: [X3.4, X3.5], ohm: [5000, null], look: "a CAN wire is on G"}
+    - {id: C51, from: XD0.F, to: [XD2.F, XV.1], do: "Red probe on XD2 or XV. Wait until the number stands still", ohm: [100, null],
+       look: "a short: take half of the wires off XD2 or XV and measure again"}
+    - {id: C52, from: XD2.F, to: [F1.1, XD1.F, XV.1], ohm: [900, null], look: "24 V, 48 V and 5 V touch"}
+    - {id: C53, from: XV.1, to: [F1.1, XD1.F, U101.3V3a], ohm: [900, null], look: "5 V, 48 V and 3.3 V touch"}
+    - {id: C54, from: XD0.F, to: [U101.14, SUP.VBUS, SUP.VSUP], do: "Red probe on the second point", ohm: [4600, 5000],
+       look: "R5 is where R6, R7 or R8 belongs. 48 V would destroy the Teensy"}
+  bench:
+    - {id: B1, from: X3.4, to: X3.5, do: "Plug in the CAN lead C08. No drive on it", plugs: true, ohm: [57, 63], look: "R9 in the plug P12, step 22"}
+  leg:
+    - {id: H1, from: P23.+, to: [P17.VCC, P18.VCC, P19.VCC], ohm: [0, 0.5], look: "joint JP, solder in the plugs"}
+    - {id: H2, from: P23.-, to: [P17.GND, P18.GND, P19.GND], ohm: [0, 0.5], look: "joint JN, solder in the plugs"}
+    - {id: H3, from: P23.+, to: P23.-, ohm: [1000000, null], look: "a strand bridges the contacts of a plug"}
+    - {id: H4, from: P24.4, to: [P17.CANH, P18.CANH, P19.CANH], ohm: [0, 0.8], look: "splices of the white wires"}
+    - {id: H5, from: P24.5, to: [P17.CANL, P18.CANL, P19.CANL], ohm: [0, 0.8], look: "splices of the blue wires"}
+    - {id: H6, from: P24.4, to: P24.5, ohm: [115, 125], look: "R10 in the plug P19"}
+    - {id: H7, from: P24.4, to: [P23.+, P23.-], ohm: [1000000, null], look: "CAN touches power in a plug"}
+    - {id: H8, from: P24.5, to: [P23.+, P23.-], ohm: [1000000, null], look: "CAN touches power in a plug"}
+    - {id: H9, from: P24.1, to: [P23.+, P23.-, P24.4, P24.5], ohm: [1000000, null], look: "the shield touches a core: cut it back and shrink a tube over it"}
+    - {id: H10, from: X3.4, to: X3.5, do: "Plug P24 into the box. No drive on the harness", plugs: true, ohm: [57, 63], look: "one end resistor is missing or there are three"}
+
+live:
+  - id: A
+    title: 24 V alone
+    sources: {PS2.+: 24.0, U4.+Vout: 5.0, "TR-E-102:VREF": 2.495}
+    rows:
+      - {id: V1, from: XD2.F, to: XD3.F, volt: [23.3, 24.7], look: "adapter, F4, step 20"}
+      - {id: V2, from: KS.A1, to: KS.A2, volt: [23.3, 24.7], look: "wires 205, 206"}
+      - {id: V3, from: XV.1, to: XD4.F, volt: [4.9, 5.2], look: "U4: turn its screw, or it is overloaded"}
+      - {id: V4, from: U101.VIN, to: U101.GND1, volt: [4.8, 5.2], look: "wires 402, 407"}
+      - {id: V5, from: U101.GND1, to: [U101.2, U101.3, U101.14, U101.15, U101.24, U101.25, U101.26, U101.27, U101.3V3a], volt: [-0.3, 0.3],
+         look: "Do not put the Teensy in. A wire brings 5 or 24 V to its socket"}
+      - {id: V6, from: SUP.5V, to: SUP.0V, volt: [4.8, 5.2], look: "wires 403, 408"}
+      - {id: V7, from: SUP.24V, to: SUP.0V, volt: [23.0, 24.7], look: "wire 209"}
+      - {id: V8, from: U203.K, to: U203.A, volt: [2.47, 2.52], look: "the supervisor board. Do not go on"}
+      - {id: V9, from: U202.10, to: U202.12, volt: [0.85, 0.95], look: "the supervisor board. Do not go on"}
+      - {id: V10, from: K3.A1, to: K3.A2, volt: [-0.5, 0.5], look: "the supervisor board. K3 must be off without a Teensy"}
+      - {id: V11, from: FAN1.+, to: FAN1.-, volt: [4.8, 5.2], look: "wires 404, 409"}
+  - id: B
+    title: 48 V on, before START
+    relays: [K3]
+    sources: {PS2.+: 24.0, U4.+Vout: 5.0, "TR-E-102:VREF": 2.495, IO.3V3_CAN: 3.3, PS1.+: 48.0}
+    rows:
+      - {id: V21, from: K1.1, to: XD0.F, volt: [47.5, 48.5], look: "F1, step 01. About −2 V: 101 and 102 are swapped. Switch off, then swap them. D1 has protected the rest"}
+      - {id: V22, from: K1.6, to: XD0.F, volt: [-0.5, 1.0], look: "K1 is stuck. Switch off"}
+      - {id: V23, from: XD1.F, to: XD0.F, volt: [-0.5, 1.0], look: "K1 and K2 are bridged. Switch off"}
+      - {id: V24, from: SUP.VSUP, to: SUP.0V, volt: [2.19, 2.29], look: "R8, wires 435, 436"}
+      - {id: V25, text: "K3: A1 and K3: A2", volt: [10.5, 13.2], by_hand: true, look: "K3 must be the 12 V type. No voltage: heartbeat, permit, TH1"}
+  - id: C
+    title: 48 V on, after START
+    relays: [K3, K1, K2, K5, KS]
+    clamp: true
+    sources: {PS2.+: 24.0, U4.+Vout: 5.0, "TR-E-102:VREF": 2.495, IO.3V3_CAN: 3.3, PS1.+: 48.0, SUP.K2-: 1.0}
+    rows:
+      - {id: V31, from: XD1.F, to: XD0.F, volt: [47.3, 48.5], look: "step 01, the clamp's green lamp"}
+      - {id: V32, from: X1.+, to: X1.-, volt: [47.3, 48.5], look: "F2, step 06"}
+      - {id: V33, from: X2.+, to: X2.-, volt: [47.3, 48.5], look: "F3, step 06"}
+      - {id: V34, from: U101.14, to: U101.GND1, volt: [2.27, 2.39], look: "R6 and R105. Above 3 V: switch off at once"}
+      - {id: V35, from: SUP.VBUS, to: SUP.0V, volt: [2.19, 2.29], look: "R7, wires 433, 434"}
+      - {id: V36, from: K1.A1, to: K1.A2, volt: [23.0, 24.7], look: "wires 213 to 216"}
+      - {id: V37, from: K2.A1, to: K2.A2, volt: [21.5, 24.0], look: "wires 217 to 222, 227 to 229"}
+      - {id: V38, from: IO.STOP, to: XD4.F, volt: [23.0, 24.7], look: "wires 320, 321"}
+      - {id: V39, from: IO.FB, to: XD4.F, volt: [23.0, 24.7], look: "wires 322 to 324"}

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="462" viewBox="0 0 1000 462" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>CAN lines</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">CAN lines</text>
+<text x="8" y="58.4" font-size="12.5" fill="#1b1f24" font-weight="bold">Bench</text>
+<path d="M60 92L940 92" fill="none" stroke="#1d63c4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="70" width="104" height="44" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="60" y="90" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">U3</text>
+<text x="60" y="103.2" font-size="10" fill="#5b636d" text-anchor="middle">CAN Pal, switch on</text>
+<rect x="30" y="119" width="60" height="18" fill="#e3ecf9" stroke="#1d63c4" stroke-width="1.2" rx="3"/>
+<text x="60" y="131.7" font-size="10.5" fill="#1d63c4" text-anchor="middle" font-weight="bold">120 Ω</text>
+<rect x="301.3" y="70" width="104" height="44" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="353.3" y="90" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">X3 and P3</text>
+<text x="353.3" y="103.2" font-size="10" fill="#5b636d" text-anchor="middle">M12 at the box</text>
+<rect x="594.7" y="70" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="646.7" y="90" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">P11</text>
+<text x="646.7" y="103.2" font-size="10" fill="#5b636d" text-anchor="middle">drive under test</text>
+<rect x="888" y="70" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="940" y="90" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">P12</text>
+<text x="940" y="103.2" font-size="10" fill="#5b636d" text-anchor="middle">load drive</text>
+<rect x="910" y="119" width="60" height="18" fill="#e3ecf9" stroke="#1d63c4" stroke-width="1.2" rx="3"/>
+<text x="940" y="131.7" font-size="10.5" fill="#1d63c4" text-anchor="middle" font-weight="bold">120 Ω</text>
+<text x="206.7" y="83.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.3 m</text>
+<text x="500" y="83.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.4 m</text>
+<text x="793.3" y="83.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.5 m</text>
+<text x="8" y="166.4" font-size="12.5" fill="#1b1f24" font-weight="bold">Leg</text>
+<path d="M60 200L940 200" fill="none" stroke="#1d63c4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="178" width="104" height="44" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="60" y="197.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">U3</text>
+<text x="60" y="211.2" font-size="10" fill="#5b636d" text-anchor="middle">CAN Pal, switch on</text>
+<rect x="30" y="227" width="60" height="18" fill="#e3ecf9" stroke="#1d63c4" stroke-width="1.2" rx="3"/>
+<text x="60" y="239.7" font-size="10.5" fill="#1d63c4" text-anchor="middle" font-weight="bold">120 Ω</text>
+<rect x="228" y="178" width="104" height="44" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="280" y="197.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">X3 and P24</text>
+<text x="280" y="211.2" font-size="10" fill="#5b636d" text-anchor="middle">M12 at the box</text>
+<rect x="448" y="178" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="500" y="197.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">P17</text>
+<text x="500" y="211.2" font-size="10" fill="#5b636d" text-anchor="middle">roll drive</text>
+<rect x="668" y="178" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="720" y="197.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">P18</text>
+<text x="720" y="211.2" font-size="10" fill="#5b636d" text-anchor="middle">pitch drive</text>
+<rect x="888" y="178" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="940" y="197.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">P19</text>
+<text x="940" y="211.2" font-size="10" fill="#5b636d" text-anchor="middle">flexion drive</text>
+<rect x="910" y="227" width="60" height="18" fill="#e3ecf9" stroke="#1d63c4" stroke-width="1.2" rx="3"/>
+<text x="940" y="239.7" font-size="10.5" fill="#1d63c4" text-anchor="middle" font-weight="bold">120 Ω</text>
+<text x="170" y="191.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.3 m</text>
+<text x="390" y="191.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.85 m</text>
+<text x="610" y="191.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.35 m</text>
+<text x="830" y="191.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.4 m</text>
+<text x="8" y="274.4" font-size="12.5" fill="#1b1f24" font-weight="bold">Robot, bus 0 and bus 1 (plan)</text>
+<path d="M60 308L940 308" fill="none" stroke="#1d63c4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="286" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="60" y="305.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Flexion drive</text>
+<text x="60" y="319.2" font-size="10" fill="#5b636d" text-anchor="middle">right leg</text>
+<rect x="30" y="335" width="60" height="18" fill="#e3ecf9" stroke="#1d63c4" stroke-width="1.2" rx="3"/>
+<text x="60" y="347.7" font-size="10.5" fill="#1d63c4" text-anchor="middle" font-weight="bold">120 Ω</text>
+<rect x="154.7" y="286" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="206.7" y="305.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Pitch drive</text>
+<text x="206.7" y="319.2" font-size="10" fill="#5b636d" text-anchor="middle">right leg</text>
+<rect x="301.3" y="286" width="104" height="44" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="353.3" y="305.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">M12</text>
+<text x="353.3" y="319.2" font-size="10" fill="#5b636d" text-anchor="middle">at the hip</text>
+<rect x="448" y="286" width="104" height="44" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="500" y="305.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Transceiver</text>
+<text x="500" y="319.2" font-size="10" fill="#5b636d" text-anchor="middle">end resistor off</text>
+<rect x="594.7" y="286" width="104" height="44" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="646.7" y="305.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">M12</text>
+<text x="646.7" y="319.2" font-size="10" fill="#5b636d" text-anchor="middle">at the hip</text>
+<rect x="741.3" y="286" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="793.3" y="305.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Pitch drive</text>
+<text x="793.3" y="319.2" font-size="10" fill="#5b636d" text-anchor="middle">left leg</text>
+<rect x="888" y="286" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="940" y="305.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Flexion drive</text>
+<text x="940" y="319.2" font-size="10" fill="#5b636d" text-anchor="middle">left leg</text>
+<rect x="910" y="335" width="60" height="18" fill="#e3ecf9" stroke="#1d63c4" stroke-width="1.2" rx="3"/>
+<text x="940" y="347.7" font-size="10.5" fill="#1d63c4" text-anchor="middle" font-weight="bold">120 Ω</text>
+<text x="133.3" y="299.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="280" y="299.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="426.7" y="299.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="573.3" y="299.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="720" y="299.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="866.7" y="299.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="8" y="382.4" font-size="12.5" fill="#1b1f24" font-weight="bold">Robot, bus 2 in the trunk (plan)</text>
+<path d="M60 416L940 416" fill="none" stroke="#1d63c4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="394" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="60" y="413.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Roll drive</text>
+<text x="60" y="427.2" font-size="10" fill="#5b636d" text-anchor="middle">front right</text>
+<rect x="30" y="443" width="60" height="18" fill="#e3ecf9" stroke="#1d63c4" stroke-width="1.2" rx="3"/>
+<text x="60" y="455.7" font-size="10.5" fill="#1d63c4" text-anchor="middle" font-weight="bold">120 Ω</text>
+<rect x="228" y="394" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="280" y="413.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Roll drive</text>
+<text x="280" y="427.2" font-size="10" fill="#5b636d" text-anchor="middle">front left</text>
+<rect x="448" y="394" width="104" height="44" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="500" y="413.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Transceiver</text>
+<text x="500" y="427.2" font-size="10" fill="#5b636d" text-anchor="middle">end resistor off</text>
+<rect x="668" y="394" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="720" y="413.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Roll drive</text>
+<text x="720" y="427.2" font-size="10" fill="#5b636d" text-anchor="middle">hind left</text>
+<rect x="888" y="394" width="104" height="44" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="940" y="413.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Roll drive</text>
+<text x="940" y="427.2" font-size="10" fill="#5b636d" text-anchor="middle">hind right</text>
+<rect x="910" y="443" width="60" height="18" fill="#e3ecf9" stroke="#1d63c4" stroke-width="1.2" rx="3"/>
+<text x="940" y="455.7" font-size="10.5" fill="#1d63c4" text-anchor="middle" font-weight="bold">120 Ω</text>
+<text x="170" y="407.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="390" y="407.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="610" y="407.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+<text x="830" y="407.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,286 @@
+# The controller board TR-E-101 and the supervisor board TR-E-102: circuit, terminals, and a layout for wiring them by hand.
+# boards.py checks that the layout makes exactly the nets below and writes the netlist that the simulations use.
+#
+# A board maker will build both as printed circuit boards. `nets`, `parts`, `leads` and `about` are what those must keep. The
+# holes (`pins`, `wires`) belong to the hand-wired version only.
+#
+# That one uses solderable breadboards with the pattern of a normal breadboard. In each column the holes a to e are
+# joined, and the holes f to j are joined. A component stands across the gap between e and f. Along both edges run two
+# rails. T+ and T- are the top rails, B+ and B- the bottom rails. "T+" means any free hole of that rail near by.
+#
+# parts:   id, kind, value, bill (ID in bill.yaml), pins in the order the kind defines
+#          resistor and film or ceramic capacitor: either way round. electrolytic: plus first. diode: anode first, then
+#          the cathode, which is the end with the ring. IC: the hole of pin 1, which always sits at the lower left.
+#          stand: true means that the part stands upright on its first hole.
+# wires:   insulated wire, 24 AWG, from hole to hole
+# leads:   the board's terminals in wiring.yaml, with the hole of the hand-wired version. Each board has two leads for
+#          0 V that end on different blocks, so that one broken wire cannot leave a board without its 0 V.
+# nets:    the circuit diagram: every pin that belongs together. A pin that is in no net must stay unconnected.
+
+TR-E-101:
+  name: Controller board
+  terminals: IO                     # the device in wiring.yaml
+  columns: 58
+  rails: {T+: "3.3 V", T-: "0 V", B+: "3.3 V", B-: "0 V"}
+  parts:
+    # The Teensy sits in two socket strips with 24 holes, USB plug over the left edge.
+    - {id: U101, kind: teensy, value: Teensy 4.1, bill: TEENSY-4.1, pins: [c1]}
+    # stop request and contactor feedback, 24 V, through optocouplers
+    - {id: U102, kind: dip4, value: PC817, bill: PC817, pins: [f27]}
+    - {id: U103, kind: dip4, value: PC817, bill: PC817, pins: [f35]}
+    - {id: R101, kind: resistor, value: 1.8k, bill: R-1K8-0W6, pins: [h27, h31]}
+    - {id: R102, kind: resistor, value: 1.8k, bill: R-1K8-0W6, pins: [h35, h39]}
+    - {id: R103, kind: resistor, value: 10k, bill: R-10K, pins: [a27, T+], stand: true}
+    - {id: R104, kind: resistor, value: 10k, bill: R-10K, pins: [a35, T+], stand: true}
+    # bus voltage: the upper 100 k sits at the bus, inside the box wiring (R6 in wiring.yaml)
+    - {id: R105, kind: resistor, value: 5.1k, bill: R-5K1-0.1%, pins: [a34, T-], stand: true}
+    - {id: C101, kind: ceramic, value: 100n, bill: C-100N, pins: [d32, d34]}
+    - {id: D101, kind: diode, value: BAT85, bill: BAT85, pins: [c34, c38]}
+    # bus current
+    - {id: R106, kind: resistor, value: 1k, bill: R-1K, pins: [d26, d30]}
+    - {id: C102, kind: ceramic, value: 100n, bill: C-100N, pins: [c30, c32]}
+    # lamps and fan
+    - {id: U104, kind: dip18, value: ULN2803A, bill: ULN2803A, pins: [f40]}
+    - {id: R107, kind: resistor, value: 1k, bill: R-1K, pins: [a46, T+], stand: true}
+    # four thermistors
+    - {id: R111, kind: resistor, value: 10k, bill: R-10K, pins: [a50, T+], stand: true}
+    - {id: R112, kind: resistor, value: 10k, bill: R-10K, pins: [a52, T+], stand: true}
+    - {id: R113, kind: resistor, value: 10k, bill: R-10K, pins: [a54, T+], stand: true}
+    - {id: R114, kind: resistor, value: 10k, bill: R-10K, pins: [a56, T+], stand: true}
+    - {id: R121, kind: resistor, value: 22k, bill: R-22K, pins: [d50, g50]}
+    - {id: R122, kind: resistor, value: 22k, bill: R-22K, pins: [d52, g52]}
+    - {id: R123, kind: resistor, value: 22k, bill: R-22K, pins: [d54, g54]}
+    - {id: R124, kind: resistor, value: 22k, bill: R-22K, pins: [d56, g56]}
+    - {id: C111, kind: ceramic, value: 100n, bill: C-100N, pins: [i50, i51]}
+    - {id: C112, kind: ceramic, value: 100n, bill: C-100N, pins: [i52, i53]}
+    - {id: C113, kind: ceramic, value: 100n, bill: C-100N, pins: [i54, i55]}
+    - {id: C114, kind: ceramic, value: 100n, bill: C-100N, pins: [i56, i57]}
+    - {id: D111, kind: diode, value: BAT85, bill: BAT85, pins: [j50, B+]}
+    - {id: D112, kind: diode, value: BAT85, bill: BAT85, pins: [j52, B+]}
+    - {id: D113, kind: diode, value: BAT85, bill: BAT85, pins: [j54, B+]}
+    - {id: D114, kind: diode, value: BAT85, bill: BAT85, pins: [j56, B+]}
+  wires:
+    - [b2, T-]
+    - [b3, T+]
+    - [i1, B-]
+    - [a15, T-]
+    - [i15, B+]
+    - [T-58, B-58]
+    - [T+57, B+57]
+    - [a28, T-]
+    - [a36, T-]
+    - [a32, T-]
+    - [a38, T+]
+    - [i28, B-]
+    - [i36, B-]
+    - [i48, B-]
+    - [c27, i4]                     # stop request to pin 2
+    - [d35, i5]                     # contactor feedback to pin 3
+    - [b30, a12]                    # bus current to pin 15
+    - [e34, a13]                    # bus voltage to pin 14
+    - [i8, i46]                     # fan, pin 6
+    - [i9, i40]                     # red lamp, pin 7
+    - [i10, i42]                    # green lamp, pin 8
+    - [d46, g44]                    # the fan signal goes through the driver twice, so that high means on
+    - [h50, h16]                    # thermistors to pins 24 to 27
+    - [h52, h17]
+    - [h54, h18]
+    - [h56, h19]
+    - [j51, B-]
+    - [j53, B-]
+    - [j55, B-]
+    - [j57, B-]
+  leads: {5V: a1, 0V: B-2, 0V2: T-48, STOP: j31, FB: j39, VBUS: b34, IBUS: a26, T1: b50, T2: b52, T3: b54, T4: b56, LAMP_R: a40,
+          LAMP_G: a42, FAN: a44, HB: j6, PERMIT: j7, CAN_TX: a5, CAN_RX: a4, CS: j12, MOSI: j13, MISO: j14, SCK: a14,
+          DRDY: j11, 3V3_CAN: T+6, 0V_CAN: T-7, 3V3_ADC: B+17, 0V_ADC: B-18, 3V3_CUR: T+21, 0V_CUR: T-22}
+  about:                            # what each terminal carries, and the most it has to stand
+    5V: "in: 5 V, 0.3 A, for the Teensy and everything on 3.3 V"
+    0V: "0 V, first wire"
+    0V2: "0 V, second wire, from the other side of the box"
+    STOP: "in: 24 V while nobody asks for a stop, 13 mA"
+    FB: "in: 24 V while both contactors are closed, 13 mA"
+    VBUS: "in: bus voltage behind 100 kΩ that sit at the bus, 2.3 V at 48 V"
+    IBUS: "in: 0 to 3.3 V from the current sensor, 1.65 V at 0 A"
+    T1: "in: thermistor 1 against 0 V"
+    T2: "in: thermistor 2 against 0 V"
+    T3: "in: thermistor 3 against 0 V"
+    T4: "in: thermistor 4 against 0 V"
+    LAMP_R: "out: joins the red lamp's minus with 0 V, 24 V, 20 mA"
+    LAMP_G: "out: joins the green lamp's minus with 0 V, 24 V, 20 mA"
+    FAN: "out: fan speed, 25 kHz, joins the fan's input with 0 V. The fan itself pulls it up to 5 V"
+    HB: "out: 3.3 V, changes in every pass of the control loop"
+    PERMIT: "out: 3.3 V means power allowed"
+    CAN_TX: "out: 3.3 V, to the CAN module"
+    CAN_RX: "in: 3.3 V, from the CAN module"
+    CS: "out: 3.3 V, to the load-cell amplifier"
+    MOSI: "out: 3.3 V, to the load-cell amplifier"
+    MISO: "in: 3.3 V, from the load-cell amplifier"
+    SCK: "out: 3.3 V, to the load-cell amplifier"
+    DRDY: "in: 3.3 V, from the load-cell amplifier"
+    3V3_CAN: "out: 3.3 V, 0.1 A, feeds the CAN module"
+    0V_CAN: "0 V of the CAN module"
+    3V3_ADC: "out: 3.3 V, 20 mA, feeds amplifier and load cell"
+    0V_ADC: "0 V of amplifier and load cell"
+    3V3_CUR: "out: 3.3 V, 20 mA, feeds the current sensor"
+    0V_CUR: "0 V of the current sensor"
+  nets:
+    5V: [U101.VIN, lead.5V]
+    0V: [U101.GND1, U101.GND2, U101.GND3, U102.2, U102.3, U103.2, U103.3, R105.2, C101.1, C102.2, U104.9, C111.2, C112.2,
+         C113.2, C114.2, lead.0V, lead.0V2, lead.0V_CAN, lead.0V_ADC, lead.0V_CUR]
+    3V3: [U101.3V3a, U101.3V3b, R103.2, R104.2, D101.2, R107.2, R111.2, R112.2, R113.2, R114.2, D111.2, D112.2, D113.2,
+          D114.2, lead.3V3_CAN, lead.3V3_ADC, lead.3V3_CUR]
+    STOP: [lead.STOP, R101.2]
+    LED_STOP: [R101.1, U102.1]
+    P2: [U102.4, R103.1, U101.2]
+    FB: [lead.FB, R102.2]
+    LED_FB: [R102.1, U103.1]
+    P3: [U103.4, R104.1, U101.3]
+    VBUS: [lead.VBUS, R105.1, C101.2, D101.1, U101.14]
+    IBUS: [lead.IBUS, R106.1]
+    P15: [R106.2, C102.1, U101.15]
+    P7: [U101.7, U104.1]
+    P8: [U101.8, U104.3]
+    P6: [U101.6, U104.7]
+    FAN_N: [U104.12, U104.5, R107.1]
+    LAMP_R: [U104.18, lead.LAMP_R]
+    LAMP_G: [U104.16, lead.LAMP_G]
+    FAN: [U104.14, lead.FAN]
+    T1: [lead.T1, R111.1, R121.1]
+    T2: [lead.T2, R112.1, R122.1]
+    T3: [lead.T3, R113.1, R123.1]
+    T4: [lead.T4, R114.1, R124.1]
+    P24: [R121.2, C111.1, D111.1, U101.24]
+    P25: [R122.2, C112.1, D112.1, U101.25]
+    P26: [R123.2, C113.1, D113.1, U101.26]
+    P27: [R124.2, C114.1, D114.1, U101.27]
+    HB: [U101.4, lead.HB]
+    PERMIT: [U101.5, lead.PERMIT]
+    CAN_TX: [U101.22, lead.CAN_TX]
+    CAN_RX: [U101.23, lead.CAN_RX]
+    DRDY: [U101.9, lead.DRDY]
+    CS: [U101.10, lead.CS]
+    MOSI: [U101.11, lead.MOSI]
+    MISO: [U101.12, lead.MISO]
+    SCK: [U101.13, lead.SCK]
+
+TR-E-102:
+  name: Supervisor board
+  terminals: SUP
+  columns: 58
+  rails: {T+: "5 V", T-: "0 V", B+: "24 V", B-: "0 V"}
+  parts:
+    # driver: channels 1 and 2 pump the watchdog, channel 3 switches K2
+    - {id: U201, kind: dip16, value: L293D, bill: L293D, pins: [f8]}
+    - {id: C204, kind: ceramic, value: 100n, bill: C-100N, pins: [b8, b11]}
+    - {id: C205, kind: ceramic, value: 100n, bill: C-100N, pins: [B-17, B+17]}
+    - {id: C203, kind: electrolytic, value: 100u, bill: C-100U-63V, pins: [B+55, B-54]}
+    # heartbeat and permit
+    - {id: R201, kind: resistor, value: 1k, bill: R-1K, pins: [g5, g9]}
+    - {id: R202, kind: resistor, value: 10k, bill: R-10K, pins: [j9, B-], stand: true}
+    - {id: R203, kind: resistor, value: 2.2k, bill: R-2K2, pins: [i4, i8]}
+    - {id: R204, kind: resistor, value: 22k, bill: R-22K, pins: [j8, B-], stand: true}
+    # pump
+    - {id: R205, kind: resistor1w, value: 18, bill: R-18R-1W, pins: [i10, i17]}
+    - {id: R206, kind: resistor1w, value: 18, bill: R-18R-1W, pins: [g13, g17]}
+    - {id: C201, kind: electrolytic, value: 220u, bill: C-220U-63V, pins: [i20, i22]}
+    - {id: D201, kind: diode1a, value: 1N5819, bill: "1N5819", pins: [g29, g25]}
+    - {id: D202, kind: diode1a, value: 1N5819, bill: "1N5819", pins: [i25, i31]}
+    - {id: C202, kind: electrolytic, value: 100u, bill: C-100U-63V, pins: [i34, i36]}
+    - {id: R207, kind: resistor2w, value: 68, bill: R-68R-2W, pins: [c19, c28]}
+    - {id: D203, kind: diode1a, value: 1N4007, bill: "1N4007", pins: [d32, d28]}
+    # reference
+    - {id: U203, kind: to92, value: TL431B, bill: TL431B, pins: [e1, e2, e3]}
+    - {id: R208, kind: resistor, value: 1.5k, bill: R-1K5, pins: [a3, T+], stand: true}
+    - {id: R210, kind: resistor, value: 27k, bill: R-27K, pins: [c3, c7]}
+    - {id: R211, kind: resistor, value: 16k, bill: R-16K, pins: [a7, T-], stand: true}
+    - {id: R212, kind: resistor, value: 240k, bill: R-240K, pins: [d7, d13]}
+    # release of K2
+    - {id: R209, kind: resistor, value: 10k, bill: R-10K, pins: [a15, T+], stand: true}
+    - {id: C206, kind: ceramic, value: 1u, bill: C-1U, pins: [c15, c17]}
+    # comparators
+    - {id: U202, kind: dip14, value: LM339, bill: LM339N, pins: [f42]}
+    - {id: C207, kind: ceramic, value: 100n, bill: C-100N, pins: [c41, c44]}
+    - {id: C210, kind: ceramic, value: 100n, bill: C-100N, pins: [d44, d46]}
+    # supply sense
+    - {id: R213, kind: resistor, value: 1k, bill: R-1K0-0.1%, pins: [c52, c56]}
+    - {id: R214, kind: resistor, value: 3.9k, bill: R-3K9-0.1%, pins: [a56, T-], stand: true}
+    - {id: C209, kind: ceramic, value: 100n, bill: C-100N, pins: [b50, b52]}
+    # bus sense
+    - {id: R215, kind: resistor, value: 1k, bill: R-1K0-0.1%, pins: [g52, g56]}
+    - {id: R216, kind: resistor, value: 3.9k, bill: R-3K9-0.1%, pins: [j56, B-], stand: true}
+    - {id: C208, kind: ceramic, value: 100n, bill: C-100N, pins: [i50, i52]}
+  wires:
+    - [a8, T+]
+    - [a9, T-]
+    - [a11, T-]
+    - [a12, T-]
+    - [a14, T-]
+    - [a17, T-]
+    - [j11, B-]
+    - [j12, B-]
+    - [j15, B+]
+    - [h9, h14]                     # heartbeat to both pump channels
+    - [f17, f20]
+    - [f22, f25]
+    - [j29, B-]
+    - [f31, f34]
+    - [f36, f38]
+    - [j38, B-]
+    - [g31, e19]                    # reservoir to R207
+    - [a32, T-]
+    - [d1, d3]
+    - [a2, T-]
+    - [T-58, B-58]
+    - [a41, T+]
+    - [e41, f41]
+    - [g41, g44]
+    - [a44, T-]
+    - [h42, h43]
+    - [i42, h8]                     # over-voltage pulls the permit low
+    - [b42, b43]
+    - [a42, d15]                    # "not charged" and "supply missing" hold K2 off
+    - [b1, i46]                     # reference to the two trip comparators
+    - [h46, h48]
+    - [b7, b46]                     # 40 V reference
+    - [a50, T-]
+    - [d52, c45]                    # supply sense
+    - [e52, g47]
+    - [d56, b48]
+    - [j50, B-]
+    - [h52, i45]                    # bus sense
+    - [f52, c47]
+  leads: {24V: B+1, 0V: B-2, 0V2: T-54, 5V: T+1, HB: j5, PERMIT: j4, K3+: a28, K2-: a13, VSUP: a52, VBUS: j52}
+  about:
+    24V: "in: 24 V, 0.4 A, for the coils"
+    5V: "in: 5 V, 0.1 A, for driver and comparators"
+    0V: "0 V, first wire, 0.4 A"
+    0V2: "0 V, second wire, from the other side of the box"
+    HB: "in: heartbeat, 3.3 V, must stand 5 V"
+    PERMIT: "in: permit, 3.3 V"
+    K3+: "out: about 12 V, 0.1 A, for the coil of K3 through the thermal switch"
+    K2-: "out: joins the minus of K2's coil with 0 V, 24 V, 0.23 A"
+    VSUP: "in: supply voltage before the contactors, behind 100 kΩ, 2.2 V at 48 V"
+    VBUS: "in: bus voltage behind 100 kΩ, 2.2 V at 48 V"
+  nets:
+    24V: [lead.24V, U201.8, C203.1, C205.2]
+    5V: [lead.5V, U201.16, C204.1, R208.2, R209.2, U202.3, C207.1]
+    0V: [lead.0V, lead.0V2, U201.4, U201.5, U201.12, U201.13, U201.10, U201.15, C203.2, C204.2, C205.1, R202.2, R204.2, D201.1, C202.2,
+         D203.1, U203.A, R211.2, C206.2, U202.12, C207.2, C210.1, R214.2, C209.1, R216.2, C208.1]
+    HB: [lead.HB, R201.1]
+    1A: [R201.2, R202.1, U201.2, U201.7]
+    PERMIT: [lead.PERMIT, R203.1]
+    EN12: [R203.2, R204.1, U201.1, U202.1, U202.2]
+    1Y: [U201.3, R205.1]
+    2Y: [U201.6, R206.1]
+    PUMP_IN: [R205.2, R206.2, C201.1]
+    PUMP: [C201.2, D201.2, D202.1]
+    RES: [D202.2, C202.1, R207.1]
+    K3+: [R207.2, D203.2, lead.K3+]
+    K2-: [U201.11, lead.K2-, R212.2]
+    EN34: [U201.9, R209.1, C206.1, U202.13, U202.14]
+    VREF: [U203.REF, U203.K, R208.1, R210.1, U202.5, U202.7]
+    REF40: [R210.2, R211.1, R212.1, U202.10, C210.2]
+    SUP: [lead.VSUP, R213.1, C209.2, U202.6, U202.11]
+    SUP80: [R213.2, R214.1, U202.8]
+    BUS: [lead.VBUS, R215.1, C208.2, U202.4, U202.9]
+    BUS80: [R215.2, R216.1]

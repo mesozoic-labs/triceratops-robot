@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="930" viewBox="0 0 1000 930" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<title>Step 15: Current sensor</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="-573.5" y="-91.4" width="1577.1" height="1254.5" fill="#f7f8f9" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-559.1" y="78.8" width="580.6" height="125.4" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="401.4" y="78.8" width="408.6" height="125.4" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="-559.1" y="487.4" width="1190" height="125.4" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="-480.3" y="797.4" width="788.5" height="329.7" fill="#e6eaee" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-544.8" y="-320.8" width="638" height="150.5" fill="#eef4fb" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-544.8" y="16.1" width="35.8" height="250.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-526.9" y="134.7" font-size="11" fill="#5b636d" text-anchor="middle" font-weight="bold">F1</text>
+<text x="-526.9" y="146.5" font-size="9" fill="#5b636d" text-anchor="middle">Fuse 1</text>
+<text x="-526.9" y="157.7" font-size="9" fill="#5b636d" text-anchor="middle">(supply)</text>
+<rect x="28.7" y="818.9" width="114.7" height="114.7" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="86" y="874.7" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">D1</text>
+<text x="86" y="889" font-size="11" fill="#5b636d" text-anchor="middle">Diode bridge</text>
+<rect x="-480.3" y="1.7" width="161.3" height="279.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-399.6" y="140" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K1</text>
+<text x="-399.6" y="154.3" font-size="11" fill="#5b636d" text-anchor="middle">Contactor 1</text>
+<rect x="-293.9" y="1.7" width="161.3" height="279.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-213.3" y="140" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K2</text>
+<text x="-213.3" y="154.3" font-size="11" fill="#5b636d" text-anchor="middle">Contactor 2</text>
+<rect x="-107.5" y="5.3" width="107.5" height="272.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-53.8" y="140" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K5</text>
+<text x="-53.8" y="154.3" font-size="11" fill="#5b636d" text-anchor="middle">Precharge relay</text>
+<rect x="-458.8" y="998.2" width="265.2" height="107.5" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-326.2" y="1050.4" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R1</text>
+<text x="-326.2" y="1064.7" font-size="11" fill="#5b636d" text-anchor="middle">Precharge resistor 22 Ω</text>
+<rect x="150.5" y="51.9" width="236.6" height="179.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="268.8" y="140" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U2</text>
+<text x="268.8" y="154.3" font-size="11" fill="#5b636d" text-anchor="middle">Regen clamp</text>
+<rect x="-458.8" y="818.9" width="265.2" height="107.5" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-326.2" y="871.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R2</text>
+<text x="-326.2" y="885.4" font-size="11" fill="#5b636d" text-anchor="middle">Brake resistor 2 Ω</text>
+<rect x="-157.7" y="1001.7" width="186.4" height="100.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-64.5" y="1050.4" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R3</text>
+<text x="-64.5" y="1064.7" font-size="11" fill="#5b636d" text-anchor="middle">Input bleeder 1 kΩ</text>
+<rect x="86" y="1001.7" width="186.4" height="100.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="179.2" y="1050.4" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R4</text>
+<text x="179.2" y="1064.7" font-size="11" fill="#5b636d" text-anchor="middle">Bus bleeder 1 kΩ</text>
+<rect x="838.7" y="66.3" width="136.2" height="136.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="906.8" y="132.8" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">C1</text>
+<text x="906.8" y="147.1" font-size="11" fill="#5b636d" text-anchor="middle">Bus capacitor 4700 µF</text>
+<rect x="559.1" y="59.1" width="121.9" height="164.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="620.1" y="133.2" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD1</text>
+<text x="620.1" y="147.5" font-size="11" fill="#5b636d" text-anchor="middle">BUS + distribution</text>
+<text x="620.1" y="161" font-size="11" fill="#5b636d" text-anchor="middle">block</text>
+<rect x="415.8" y="59.1" width="121.9" height="164.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="476.7" y="140" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD0</text>
+<text x="476.7" y="154.3" font-size="11" fill="#5b636d" text-anchor="middle">0 V star point</text>
+<rect x="702.5" y="16.1" width="35.8" height="250.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="720.4" y="135.4" font-size="10" fill="#5b636d" text-anchor="middle" font-weight="bold">F2</text>
+<text x="720.4" y="145.9" font-size="8" fill="#5b636d" text-anchor="middle">Fuse 2</text>
+<text x="720.4" y="156" font-size="8" fill="#5b636d" text-anchor="middle">(OUT-A)</text>
+<rect x="752.7" y="16.1" width="35.8" height="250.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="770.6" y="135.4" font-size="10" fill="#5b636d" text-anchor="middle" font-weight="bold">F3</text>
+<text x="770.6" y="145.9" font-size="8" fill="#5b636d" text-anchor="middle">Fuse 3</text>
+<text x="770.6" y="156" font-size="8" fill="#5b636d" text-anchor="middle">(OUT-B)</text>
+<rect x="-186.4" y="424.7" width="35.8" height="250.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-168.5" y="536.4" font-size="12" fill="#5b636d" text-anchor="middle" font-weight="bold">F4</text>
+<text x="-168.5" y="549.4" font-size="10" fill="#5b636d" text-anchor="middle">Fuse</text>
+<text x="-168.5" y="561.8" font-size="10" fill="#5b636d" text-anchor="middle">4</text>
+<text x="-168.5" y="574.1" font-size="10" fill="#5b636d" text-anchor="middle">(24 V)</text>
+<rect x="-121.9" y="467.7" width="121.9" height="164.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-60.9" y="548.6" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD2</text>
+<text x="-60.9" y="562.9" font-size="11" fill="#5b636d" text-anchor="middle">24 V + block</text>
+<rect x="21.5" y="467.7" width="121.9" height="164.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="82.4" y="548.6" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD3</text>
+<text x="82.4" y="562.9" font-size="11" fill="#5b636d" text-anchor="middle">24 V − block</text>
+<rect x="-544.8" y="367.3" width="93.2" height="358.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-498.2" y="545" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">KS</text>
+<text x="-498.2" y="559.3" font-size="11" fill="#5b636d" text-anchor="middle">Stop relay</text>
+<rect x="-422.9" y="410.3" width="107.5" height="272.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-369.2" y="545" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K3</text>
+<text x="-369.2" y="559.3" font-size="11" fill="#5b636d" text-anchor="middle">Supervisor relay</text>
+<rect x="-150.5" y="826.1" width="50.2" height="78.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-125.4" y="850.5" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">TH1</text>
+<text x="-125.4" y="864.8" font-size="11" fill="#5b636d" text-anchor="middle">Thermal</text>
+<text x="-125.4" y="878.3" font-size="11" fill="#5b636d" text-anchor="middle">switch</text>
+<text x="-125.4" y="891.7" font-size="11" fill="#5b636d" text-anchor="middle">85 °C</text>
+<rect x="-523.3" y="-274.2" width="100.4" height="89.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-473.1" y="-231" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">S2</text>
+<text x="-473.1" y="-216.7" font-size="11" fill="#5b636d" text-anchor="middle">START button</text>
+<rect x="315.4" y="460.5" width="121.9" height="179.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="376.3" y="541.8" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XS</text>
+<text x="376.3" y="556.1" font-size="11" fill="#5b636d" text-anchor="middle">Terminals of the stop</text>
+<text x="376.3" y="569.6" font-size="11" fill="#5b636d" text-anchor="middle">cables</text>
+<rect x="-358.4" y="-274.2" width="100.4" height="89.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-308.2" y="-231" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">H1</text>
+<text x="-308.2" y="-216.7" font-size="11" fill="#5b636d" text-anchor="middle">Red lamp</text>
+<rect x="-193.5" y="-274.2" width="100.4" height="89.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-143.4" y="-231" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">H2</text>
+<text x="-143.4" y="-216.7" font-size="11" fill="#5b636d" text-anchor="middle">Green lamp</text>
+<rect x="-28.7" y="-274.2" width="100.4" height="89.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="21.5" y="-231" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">H3</text>
+<text x="21.5" y="-216.7" font-size="11" fill="#5b636d" text-anchor="middle">BUS LIVE lamp</text>
+<rect x="-286.7" y="388.8" width="71.7" height="322.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="-250.9" y="541.8" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U4</text>
+<text x="-250.9" y="556.1" font-size="11" fill="#5b636d" text-anchor="middle">24 V to 5 V</text>
+<text x="-250.9" y="569.6" font-size="11" fill="#5b636d" text-anchor="middle">converter</text>
+<rect x="164.9" y="707.8" width="114.7" height="71.7" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="222.2" y="742.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XV</text>
+<text x="222.2" y="756.4" font-size="11" fill="#5b636d" text-anchor="middle">5 V lever splice</text>
+<rect x="164.9" y="467.7" width="121.9" height="164.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="225.8" y="548.6" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD4</text>
+<text x="225.8" y="562.9" font-size="11" fill="#5b636d" text-anchor="middle">0 V logic block</text>
+<rect x="344.1" y="962.3" width="630.8" height="193.5" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="659.5" y="1057.5" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">SUP</text>
+<text x="659.5" y="1071.8" font-size="11" fill="#5b636d" text-anchor="middle">Supervisor board TR-E-102</text>
+<rect x="652.3" y="367.3" width="121.9" height="129" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="713.3" y="430.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U3</text>
+<text x="713.3" y="444.6" font-size="11" fill="#5b636d" text-anchor="middle">CAN transceiver</text>
+<rect x="838.7" y="353" width="136.2" height="143.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="906.8" y="423.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U5</text>
+<text x="906.8" y="437.4" font-size="11" fill="#5b636d" text-anchor="middle">Load-cell amplifier</text>
+<rect x="688.2" y="539.4" width="222.2" height="93.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="799.3" y="584.4" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U6</text>
+<text x="799.3" y="598.7" font-size="11" fill="#5b636d" text-anchor="middle">USB isolator</text>
+<rect x="458.8" y="460.5" width="157.7" height="179.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="537.6" y="541.8" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XM</text>
+<text x="537.6" y="556.1" font-size="11" fill="#5b636d" text-anchor="middle">Terminals of the measuring</text>
+<text x="537.6" y="569.6" font-size="11" fill="#5b636d" text-anchor="middle">cables</text>
+<path d="M585.3 711.4L585.3 657.8Q585.3 652.8 580.3 652.8L155.5 652.8Q150.5 652.8 150.5 647.8L150.5 244.3Q150.5 239.3 145.5 239.3L46.8 239.3Q41.8 239.3 41.8 234.3L41.8 224" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M585.3 711.4L585.3 657.8Q585.3 652.8 580.3 652.8L155.5 652.8Q150.5 652.8 150.5 647.8L150.5 244.3Q150.5 239.3 145.5 239.3L46.8 239.3Q41.8 239.3 41.8 234.3L41.8 224" fill="none" stroke="#ff79b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M622.4 711.4L622.4 253.3Q622.4 248.3 617.4 248.3L80.3 248.3Q75.3 248.3 75.3 243.3L75.3 224" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M622.4 711.4L622.4 253.3Q622.4 248.3 617.4 248.3L80.3 248.3Q75.3 248.3 75.3 243.3L75.3 224" fill="none" stroke="#8b9299" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M108.7 224L108.7 450.1Q108.7 455.1 113.7 455.1L638.4 455.1Q643.4 455.1 643.4 460.1L643.4 694.2Q643.4 699.2 648.4 699.2L654.5 699.2Q659.5 699.2 659.5 704.2L659.5 711.4" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M108.7 224L108.7 450.1Q108.7 455.1 113.7 455.1L638.4 455.1Q643.4 455.1 643.4 460.1L643.4 694.2Q643.4 699.2 648.4 699.2L654.5 699.2Q659.5 699.2 659.5 704.2L659.5 711.4" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="25.1" y="59.1" width="100.4" height="164.9" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="53.9" y="63.1" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 53.9 63.1)">IP+</text>
+<text x="104" y="63.1" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 104.0 63.1)">IP-</text>
+<text x="45.5" y="220" font-size="10.5" fill="#1b1f24" transform="rotate(-90 45.5 220.0)">VCC</text>
+<text x="45.5" y="192.6" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 45.5 192.6)">421</text>
+<text x="78.9" y="220" font-size="10.5" fill="#1b1f24" transform="rotate(-90 78.9 220.0)">GND</text>
+<text x="78.9" y="191.4" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 78.9 191.4)">422</text>
+<text x="112.4" y="220" font-size="10.5" fill="#1b1f24" transform="rotate(-90 112.4 220.0)">OUT</text>
+<text x="112.4" y="192.8" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 112.4 192.8)">423</text>
+<text x="75.3" y="140" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">U1</text>
+<text x="75.3" y="154.3" font-size="11" fill="#1b1f24" text-anchor="middle">Current sensor</text>
+<rect x="344.1" y="711.4" width="630.8" height="193.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="366.3" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 366.3 715.4)">5V</text>
+<text x="403.4" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 403.4 715.4)">CAN_RX</text>
+<text x="440.5" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 440.5 715.4)">CAN_TX</text>
+<text x="477.6" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 477.6 715.4)">SCK</text>
+<text x="514.7" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 514.7 715.4)">3V3_CAN</text>
+<text x="551.9" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 551.9 715.4)">0V_CAN</text>
+<text x="589" y="715.4" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 589.0 715.4)">3V3_CUR</text>
+<text x="589" y="768.1" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 589.0 768.1)">421</text>
+<text x="626.1" y="715.4" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 626.1 715.4)">0V_CUR</text>
+<text x="626.1" y="762.2" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 626.1 762.2)">422</text>
+<text x="663.2" y="715.4" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 663.2 715.4)">IBUS</text>
+<text x="663.2" y="745.2" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 663.2 745.2)">423</text>
+<text x="700.3" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 700.3 715.4)">VBUS</text>
+<text x="737.4" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 737.4 715.4)">LAMP_R</text>
+<text x="774.5" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 774.5 715.4)">LAMP_G</text>
+<text x="811.6" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 811.6 715.4)">FAN</text>
+<text x="848.7" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 848.7 715.4)">T1</text>
+<text x="885.8" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 885.8 715.4)">T2</text>
+<text x="922.9" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 922.9 715.4)">T3</text>
+<text x="960" y="715.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 960.0 715.4)">T4</text>
+<text x="374" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 374.0 901.0)">0V</text>
+<text x="426.6" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 426.6 901.0)">HB</text>
+<text x="479.2" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 479.2 901.0)">PERMIT</text>
+<text x="531.8" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 531.8 901.0)">DRDY</text>
+<text x="584.3" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 584.3 901.0)">CS</text>
+<text x="636.9" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 636.9 901.0)">MOSI</text>
+<text x="689.5" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 689.5 901.0)">MISO</text>
+<text x="742" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 742.0 901.0)">3V3_ADC</text>
+<text x="794.6" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 794.6 901.0)">0V_ADC</text>
+<text x="847.2" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 847.2 901.0)">STOP</text>
+<text x="899.7" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 899.7 901.0)">FB</text>
+<text x="952.3" y="901" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 952.3 901.0)">0V2</text>
+<text x="348.1" y="811.9" font-size="10.5" fill="#9aa2ab">USB</text>
+<text x="659.5" y="806.6" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">IO</text>
+<text x="659.5" y="820.9" font-size="11" fill="#1b1f24" text-anchor="middle">Controller board TR-E-101</text>
+<text x="294.2" y="809.6" font-size="9" fill="#5b636d" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">plate TR-E-103</text>
+<rect x="0" y="0" width="1000" height="32" fill="#ffffff"/>
+<text x="8" y="21.2" font-size="15" fill="#1b1f24" font-weight="bold">Step 15: Current sensor</text>
+</svg>
