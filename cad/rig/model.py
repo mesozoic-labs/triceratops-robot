@@ -57,6 +57,7 @@ PIN_HOLE = 3.4                          # for the 3 mm pins: a stop, not a fit
 BOLT_L = 70.0                           # center bolt
 
 ARM = {"X4": 110.0, "X6": 160.0}        # lever lengths
+ARM_END = 15.0                          # radius of the arm's outer end
 LEVER_HOLE = 8.4
 DISC_D = 320.0
 BRAKE = ARM["X4"]                       # the brake holds the disc at this radius, in line with the arm's inner hole
@@ -243,7 +244,7 @@ def ring(s: Stock = METRIC) -> Part:
 @made("plate")
 def arm(s: Stock = METRIC) -> Part:
     """Lever arm. Lies along +x, z = 0 touches the ring."""
-    t, far, r0, r1 = s.plate, ARM["X6"], FACE_D / 2, 15.0
+    t, far, r0, r1 = s.plate, ARM["X6"], FACE_D / 2, ARM_END
     lean = math.asin((r0 - r1) / far)
     sin, cos = math.sin(lean), math.cos(lean)
     edge = [(r0 * sin, r0 * cos), (far + r1 * sin, r1 * cos), (far + r1 * sin, -r1 * cos), (r0 * sin, -r0 * cos)]
@@ -577,7 +578,8 @@ EXTRA_BOUGHT = {
 }
 TEXT = {
     "LOADCELL-S-50KG": f"S-beam load cell, 50 kg, tension and compression, M8 × 1.25 threads, {b.CELLS[0]:g} to "
-                       f"{b.CELLS[1]:g} mm high, 2 mV/V, error 0.05 % of full scale or better, safe overload 150 %",
+                       f"{b.CELLS[1]:g} mm high, at most {b.CELL_MOST[0]:g} mm wide and {b.CELL_MOST[1]:g} mm thick, "
+                       "2 mV/V, error 0.1 % of full scale or better, safe overload 150 %",
     "RMD-X4-P36-36-E-L": "Drive MyActuator RMD-X4-P36-36-E-L",
     "RMD-X6-P20-60-E": "Drive MyActuator RMD-X6-P20-60-E",
     "PLYWOOD-18-610x610": "Plywood 18 mm (3/4 in), 610 × 610 mm (2 × 2 ft), birch or another flat kind",

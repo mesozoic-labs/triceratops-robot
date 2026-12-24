@@ -153,6 +153,13 @@ def plugs(items: list[Item]) -> list[Item]:
     return out
 
 
+def cap(plug: Item) -> Item:
+    """The cover over a plug."""
+    box = plug.shape.BoundingBox()
+    shape = cq.Workplane("XY").box(box.xlen + 5, box.ylen + 5, 15).translate((box.center.x, box.center.y, box.zmin + 3))
+    return Item("cap", Bought("cap", "", shape), cq.Location(), "cap", plug.step)
+
+
 class Tube:
     """A cable along some points, with round corners, as a net of triangles. A swept solid fails at tight corners."""
 
@@ -371,13 +378,15 @@ HOUSING_APART = {"drive": (0, 70, 0), "plate/housing": (0, -40, 0)} | {
 def step_04() -> None:
     items = pulled([i for i in m.setup("free").items if i.step == STEP["drive"]], HOUSING_APART)
     items += plugs(items)
+    items[-1] = cap(items[-1])
     shot("step-04", items, [
         ("X4: turn it so that one pair of plugs points up and the other one down", "plug 0"),
+        ("cap on the lower large plug: it carries 48 V as soon as the upper one does", "cap"),
         ("drive plate TR-R-101", (-80, 1, HIGH + 40)),
         ("six washers M3", "plate/housing/1/washer0"),
         ("six M3 × 12", "plate/housing/1/screw"),
         ("small hole for thermistor 2: below the drive", (0, -1, HIGH + m.SENSOR[1])),
-    ], new=lambda i: i.name not in ("drive", "plate", "plug 0", "plug 1"), eye=SIDE, size=(1080, 800))
+    ], new=lambda i: i.name not in ("drive", "plate", "plug 0"), eye=SIDE, size=(1080, 800))
 
 
 ADAPTER_APART = {"face plate/pin": (0, -20, 0), "spacer 0": (0, -46, 0), "spacer 1": (0, -60, 0),
@@ -422,9 +431,7 @@ def step_06b() -> None:
         elif i.name.startswith(("insulator", "plate", "drive")):
             items.append(i)
     items += plugs(items)
-    free = items.pop()                                          # the lower plug, and a cap over it
-    box = free.shape.BoundingBox()
-    cap = cq.Workplane("XY").box(box.xlen + 5, box.ylen + 5, 15).translate((box.center.x, box.center.y, box.zmin + 3))
+    items[-1] = cap(items[-1])                                  # the lower one
     y, r = m.HOUSING_Y + 14, DRIVES["X4"].body_d / 2
 
     def lug(lead: float) -> cq.Workplane:
@@ -445,7 +452,7 @@ def step_06b() -> None:
     in_air = lug(60).rotate((0, 0, 0), (0, 1, 0), 0).translate((-m.GUARD_X, m.GUARD_Y + 21, HIGH + 30))
     strip = cq.Workplane("XY").box(30, 1.0, 14).translate((-m.GUARD_X, m.GUARD_Y + 24, HIGH + 62))
     for name, shape in (("sensor 1", on_case(flat)), ("tape 1", on_case(tape)), ("sensor 3", in_air),
-                        ("strip 3", strip), ("cap", cap),
+                        ("strip 3", strip),
                         ("sensor 2", down.translate((m.SENSOR[0], m.HOUSING_Y, HIGH + m.SENSOR[1])))):
         items.append(Item(name, Bought(name, name, shape), cq.Location(), "sensors", STEP["on the posts"]))
     shot("step-06b", items, [
@@ -455,7 +462,7 @@ def step_06b() -> None:
         ("3: in the air. Tape its wires to a guard post, the ring hangs free", ("sensor 3", (0, 0, -26)), "right"),
         ("upper plug: takes the motor lead in chapter 5", "plug 0", "left"),
         ("cap on the lower plug: it carries 48 V as soon as the upper one does", "cap", "left"),
-    ], new=lambda i: i.group == "sensors", eye=(-0.34, 1.2, 0.44), zoom=1.35, size=(1080, 860))
+    ], new=lambda i: i.group in ("sensors", "cap"), eye=(-0.34, 1.2, 0.44), zoom=1.35, size=(1080, 860))
 
 
 @picture
@@ -476,7 +483,7 @@ def step_08() -> None:
         ("clamp on both front corners", ("clamp left", (0, 0, 40))),
         ("yellow tape on the left, the back and the right edge", (276, 100, -39)),
         ("electronics box of chapter 5: on this side, outside the tape", (-335, 60, -76)),
-        ("room for your hand between sheet and button", (m.STOP[0] - 40, -150, -40), "left"),
+        ("room for your hand between sheet and button", (m.STOP[0] - 80, (m.GUARD_Y + m.STOP[1]) / 2, -40), "left"),
     ], new=lambda i: i.step == STEP["stop button"] and i.name != "table", zoom=1.35)
 
 
@@ -614,8 +621,8 @@ def step_10b() -> None:
 def step_11() -> None:
     items = without(up_to(STEP["on the posts"], "C"), "guard")
     shot("step-11", items, [
-        ("cork ring, taped to the face plate", ("cork ring", (-36, 0, 34))),
-        ("the disc must not turn: no M6 screws here", (-20, -26, HIGH + 34)),
+        ("the disc must not turn: no M6 screws here. Behind it the cork ring sticks to the face plate",
+         (-20, -26, HIGH + 34)),
         ("nut on the center bolt sets the torque", "brake/nut"),
         ("the disc hangs on the load line", ("upper screw", (0, -6, 0))),
     ], new=lambda i: i.step == STEP["brake"], zoom=1.35)
@@ -651,7 +658,9 @@ def change_x6() -> None:
                    HOUSING_APART | ADAPTER_APART | {"plate/housing": (0, -34, 0)} | {
                        f"plate/housing/{n}/washer": (0, -22, 0) for n in range(10)})
     items += plugs(items)
+    items[-1] = cap(items[-1])
     shot("change-x6", items, [
+        ("the cap moves to the X6's lower large plug", "cap"),
         ("X6: its two own pins go through the plate", ("drive", (-30, 10, 0))),
         ("drive plate TR-R-102", (-80, 1, HIGH + 40)),
         ("ten M3 × 14 with washers", "plate/housing/3/screw"),

@@ -149,5 +149,7 @@ METRIC = Stock("metric", 6.0, 5.0, 18.0, (405.0, 4.0))
 INCH = Stock("inch", 6.35, 4.76, 18.3, (406.4, 4.76))       # 1/4, 3/16, 23/32 ("3/4 in" plywood), 16 × 16 × 3/16
 MIXED = Stock("6 mm with 3/16 in", 6.0, 4.76, 18.0, (405.0, 4.0))   # fits. 1/4 in with 5 mm does not: see the spacers
 CELLS = (60.0, 88.0)                    # the lowest and the highest load cell that fits
+CELL_MOST = (53.0, 18.0)                # and how wide and how thick it may be
+BRACKETS = (4.0, 8.0)                   # thickness of a bracket's leg that M8 × 16 fits. The model has 6 mm
 
 assert NUT["M8"][0] == HEX_HEAD["M8"][0]        # one 13 mm wrench turns every M8 nut and the head of the center bolt

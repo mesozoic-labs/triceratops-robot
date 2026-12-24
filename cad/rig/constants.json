@@ -1,5 +1,5 @@
 {
-  "note": "Calculated from the CAD model by cad/rig/calc.py, not measured. Units: m, kg, kg m2, N, N m, N m/rad.",
+  "note": "Calculated from the CAD model by cad/rig/calc.py, not measured. Units: m, kg, kg m2, N, N m, N m/rad, W/K.",
   "most_torque": {
     "X4": 21.0,
     "X6": 37.8
@@ -25,9 +25,23 @@
     "safe_overload": 1.5
   },
   "locked_stiffness": {
-    "X4, 110 mm lever": 9500.0,
-    "X6, 160 mm lever": 17500.0,
-    "X4, 160 mm lever": 17500.0
+    "X4, 110 mm lever": 6600.0,
+    "X6, 160 mm lever": 13200.0,
+    "X4, 160 mm lever": 13200.0
+  },
+  "mount_to_air": {
+    "rig": {
+      "X4": 0.681,
+      "X6": 0.66
+    },
+    "hip_pitch": {
+      "X4": 0.565,
+      "X6": 0.581
+    },
+    "hind_knee": {
+      "X4": 0.492,
+      "X6": 0.526
+    }
   },
   "sheet": {
     "metric": {

@@ -8,6 +8,7 @@ Everything here is calculated, nothing is measured. An assumption stands next to
 from __future__ import annotations
 
 import math
+import re
 import textwrap
 from dataclasses import dataclass
 from functools import lru_cache
@@ -20,7 +21,7 @@ from cad.common.assembly import Assembly, Item
 from cad.common.drives import DRIVES
 from cad.common.fasteners import SOCKET
 from cad.common.part import DENSITY, Part
-from robot.definition import RPM, load
+from robot.definition import LINK_SOURCE, RPM, load
 
 from . import bought as b
 from . import model as m
@@ -47,11 +48,14 @@ POLE_PAIRS = {"X4": 11, "X6": 10}       # maker: motor tables of both, data shee
 # Maker's radial load (N), and the pitch circle of the crossed rollers (mm). The X4's bearing is an XRBT 305: a slim
 # one of 30 × 41 × 5 by its name, so 35.5. The X6's is not named: 55 is estimated.
 BEARING = {"X4": (1300.0, 35.5), "X6": (2000.0, 55.0)}
+SUPPLY = 48.0                           # V
+# The controller switches a drive off that turns faster than this many times its speed limit.
+OVERSPEED = float(re.search(r"faster than (\S+) x its speed limit", LINK_SOURCE.read_text()).group(1))
 
 CELL_N = 50 * G                         # rated load of the load cell
 CELL_SAFE = 1.5                         # its safe overload, times rated (two makers' data sheets)
 CELL_DEFLECTION = 0.35                  # mm at rated load. Makers name 0.08 to 0.6: assumed
-CELL_ERROR = 0.0005                     # of full scale: non-linearity, hysteresis and repeatability together
+CELL_ERROR = 0.001                      # of full scale: non-linearity, hysteresis, repeatability, 25 g each (Phidgets)
 CELL_DRIFT = 0.0005                     # of full scale for 10 K: zero drift, assumed from typical data sheets
 CELL_CREEP = 0.05 * G                   # N that it reads wrong after an hour under load (Phidgets, 50 kg, class C3)
 BALL_FRICTION = 0.10                    # PTFE-lined rod end, high estimate
@@ -59,22 +63,31 @@ PLAY = 0.4                              # mm: how far the arm may sit off the ax
                                         # in their holes: M3 or M4 at the hub, M6 at the face plate, M8 at the rod end)
 MU = 0.15                               # friction between dry aluminium faces under a screw joint
 NUT_FACTOR = 0.2                        # preload = torque / (0.2 × diameter)
-TIGHTEN = {"M3": 1.2, "M4": 2.5, "M6": 6.0, "M8": 20.0}         # N·m, in metal
+# N·m, in metal. The M4 screws sit in the X6's output, whose threads are only 5 mm deep. If that is aluminium, they give
+# way at 4.2 to 5.2 kN. 2 N·m pull with 2.0 to 3.4 kN, depending on the friction.
+TIGHTEN = {"M3": 1.2, "M4": 2.0, "M6": 6.0, "M8": 20.0}
 TIGHTEN_INSULATOR = 10.0                # N·m, M8. Makers allow 27 (Tobins, SM-35)
 BY_HAND = 3.0                           # N·m that a hand puts on a smooth insulator of 28 mm, assumed
 # N·m, M8 through the board. The large washer presses with 8 MPa then: birch plywood takes about 10, softwood 5.
 TIGHTEN_WOOD = 5.0
-SLOT_NUT_N = 4000.0                     # permitted pull on one M8 slot nut (lowest value found in a shop's table)
+SLOT_NUT_N = 2500.0                     # permitted pull on the slot of a light profile 8 40 × 40 (item)
 INSULATOR_NM = 45.0                     # bending strength of a smaller insulator, 25 mm with M6: 400 inch-pounds
 ALUMINIUM_YIELD, CAST_YIELD, SCREW_YIELD = 240.0, 140.0, 640.0      # MPa: 6061-T6; die-cast bracket; class 8.8
 HARD_SCREW_YIELD = 1080.0               # MPa, class 12.9
 E_ALU, G_ALU, E_PLY = 69e3, 26e3, 6e3   # MPa. Plywood: 5 to 9 thousand, assumed
+PROFILE_TWIST = 1.36e4                  # mm4 against twisting, light profile 8 40 × 40 (item)
+M8_CORE = 6.47                          # mm, at the bottom of the thread
 
 # W/m2K that a plate gives off, assumed. Air that rises along it takes about 5 W, 25 K above the room. Radiation adds
-# about 5 W if the plate is painted or anodized, as on the leg (emissivity 0.8 to 0.95), but only 0.6 W if it is bare
-# (0.09). A little is taken off for the posts behind the plate.
-AIR, AIR_BARE = 9.0, 5.5
+# about 6 W if the plate is painted matte black (emissivity 0.95), 5 W if it is clear anodized like the leg's (0.77),
+# but only 0.6 W if it is bare (0.09). Up to 2 W are taken off for posts and neighbors that stand in the way.
+AIR, AIR_ANODIZED, AIR_BARE = 9.0, 8.0, 5.5
 CASE = 0.2                              # W/K that the drive's own case gives off (December 2026 review)
+# W/K from the foot of a drive through the leg's plates to the air, likely and at worst. Its own case is not counted.
+# leg_heat.py worked it out for the leg of 24 December 2026, with hip pitch and hind knee both warm.
+LEG = {"hip pitch": {"X4": (0.365, 0.323), "X6": (0.381, 0.331)},
+       "hind knee": {"X4": (0.292, 0.236), "X6": (0.326, 0.265)}}
+RISE = 71.0                             # K, from the room to the X4's own sensor after 90 minutes at 8.5 N·m (maker)
 K_ALU, K_STEEL, K_POLYESTER, K_CORK = 167.0, 50.0, 0.3, 0.07    # W/mK. The last two assumed
 
 # Cork on steel, dry. One table gives 0.35 for standing contact; the range is an estimate.
@@ -202,17 +215,14 @@ def strength() -> list[Row]:
             rows.append(Row("Spacers on the output, friction", name, torque, holds, "N·m",
                             f"{len(drive.hub_screws.angles)} × {size}"))
     name, torque, f = "X6", ROBOT["X6"], force("X6")
-    t, hole = METRIC.plate, 2 * m.W8 + m.BALL
-    bend = f * (m.ARM["X6"] - m.FACE_D / 2) / (t * 80.0 ** 2 / 6)           # the arm is 80 wide beside the ring
-    twist = 3 * f * (t / 2 + m.TOP_WASHERS * m.W8 + m.BALL / 2) / (60.0 * t ** 2)
-    core = math.pi / 32 * 6.65 ** 3                                          # M8 at the bottom of its thread
+    hole, core = 2 * m.W8 + m.BALL, math.pi / 32 * M8_CORE ** 3
     tilt = f * (m.POST_Y - m.line_ends(METRIC)[0])                          # N·mm: the line pulls in front of the posts
     up = f * (m.BALL / 2 + m.W8 + fr.BRACKET_LEG) / (fr.BRACKET_LEG - fr.BRACKET_HOLE)
     strip = 200.0 * METRIC.board ** 2 / 6
     rows += [
         Row("Arm or disc on the face plate, friction", name, torque,
             6 * preload("M6") * MU * m.FACE_CIRCLE / 2000, "N·m", "6 × M6"),
-        Row("Lever arm, bent and twisted", name, math.hypot(bend, math.sqrt(3) * twist), ALUMINIUM_YIELD, "MPa"),
+        Row("Lever arm, bent and twisted", name, arm_stress(f), ALUMINIUM_YIELD, "MPa", "worst beside the outer hole"),
         Row("Upper M8 screw, bending", name, f * (hole / 2 + 2 * m.W8) / core, SCREW_YIELD, "MPa",
             "as if the washers did not help"),
         Row("Rod end", name, f, fr.ROD_END["M8"]["static_n"], "N", "lowest static load found for this size"),
@@ -230,8 +240,29 @@ def strength() -> list[Row]:
         Row("Base board, bending between the rails", name, tilt / strip, 20.0, "MPa", "a strip 200 mm wide carries it"),
         Row("Face plate, bent by the brake's spring", name, face_bending(), ALUMINIUM_YIELD, "MPa",
             "setup C at 12 N·m with slippery cork", at_peak=0.0),
+        Row("Center bolt, bent by the load line and pulled by the spring", name, bolt_stress(), SCREW_YIELD, "MPa",
+            "the same", at_peak=0.0),
     ]
     return rows
+
+
+def arm_stress(line: float) -> float:
+    """MPa at the worst place of the lever arm. The load line bends it, and twists it because it pulls behind it."""
+    t, far, r0 = METRIC.plate, m.ARM["X6"], m.FACE_D / 2
+    lean, behind = math.asin((r0 - m.ARM_END) / far), t / 2 + m.TOP_WASHERS * m.W8 + m.BALL / 2
+    worst = 0.0
+    for x in range(round(r0), round(far - m.LEVER_HOLE)):
+        wide = 2 * (r0 - x * math.sin(lean)) / math.cos(lean)
+        bend, twist = 6 * line * (far - x) / (t * wide ** 2), 3 * line * behind / (wide * t ** 2)
+        worst = max(worst, math.hypot(bend, math.sqrt(3) * twist))
+    return worst
+
+
+def bolt_stress() -> float:
+    """MPa in the center bolt when the brake runs as in face_bending. The disc sits loose on it and pushes sideways."""
+    levels, run = m.levels(METRIC), brake("X6")
+    bent = run["line"] * ((levels.seat + levels.top) / 2 - levels.front)
+    return bent / (math.pi / 32 * M8_CORE ** 3) + run["high"] / (math.pi / 4 * M8_CORE ** 2)
 
 
 def after_a_slip(drive) -> float:
@@ -287,7 +318,7 @@ def uncertainty(drive: str, torque: float) -> dict[str, float]:
     lever = m.ARM[drive] / 1000
     friction = BALL_FRICTION * torque / lever * fr.ROD_END["M8"]["ball_d"] / 2000
     terms = {
-        "load cell, 0.05 % of its range": CELL_ERROR * CELL_N * lever,
+        "load cell, 0.1 % of its range": CELL_ERROR * CELL_N * lever,
         "its zero, 10 K warmer than when it was zeroed": CELL_DRIFT * CELL_N * lever,
         "calibration with known weights, 0.2 %": 0.002 * torque,
         f"lever length, {PLAY:g} mm of play in the screw holes": PLAY / m.ARM[drive] * torque,
@@ -335,12 +366,15 @@ def with_disc(rotor: float, drive: str) -> float:
     return rotor + inertias()[f"adapter {drive}"] + inertias()["disc with ring and screws"]
 
 
-def inertia_test(rotor: float, drive: str, torque: float = 3.0, rpm: float = 60.0, error: float = 0.01
-                 ) -> dict[str, float]:
-    """Two runs with the same torque, with and without the disc. error: relative error of each acceleration."""
+def inertia_test(rotor: float, drive: str, rpm: float = 60.0, error: float = 0.01) -> dict[str, float]:
+    """Two runs with the same torque, with and without the disc. error: relative error of each acceleration.
+
+    The torque is 3 N·m, or half of that if the drive alone would reach `rpm` in less than 40 ms. Delays and filters in
+    the drive take a few milliseconds, and the run has to be much longer than they are."""
     alone, loaded = rotor + inertias()[f"adapter {drive}"], with_disc(rotor, drive)
+    torque = 3.0 if rpm * RPM * alone / 3.0 > 0.04 else 1.5
     gain = loaded / inertias()["disc with ring and screws"]         # how much an error of the accelerations grows
-    return {"a1": torque / alone, "a2": torque / loaded, "t1": rpm * RPM * alone / torque,
+    return {"torque": torque, "a1": torque / alone, "a2": torque / loaded, "t1": rpm * RPM * alone / torque,
             "t2": rpm * RPM * loaded / torque, "gain": gain,
             "error": math.hypot(gain * error * math.sqrt(2), disc_error())}
 
@@ -349,6 +383,14 @@ def disc_error(mass_g: float = 10.0, diameter: float = 0.3, uneven: float = 0.00
     """Relative: scale ±10 g, diameter ±0.3 mm, and a plate whose thickness changes from the middle to the edge."""
     mass, _ = disc_formula()
     return math.sqrt((mass_g / 1000 / mass) ** 2 + (2 * diameter / m.DISC_D) ** 2 + uneven ** 2)
+
+
+def speeds(drive: str) -> dict[str, float]:
+    """rpm of the disc in setup B."""
+    data = DATA[drive]
+    return {"the controller's limit": data["speed_limit_rpm"],
+            "the controller switches the drive off": OVERSPEED * data["speed_limit_rpm"],
+            "nothing holds the drive back": data["no_load_speed_rpm"] * SUPPLY / data["rated_voltage"]}
 
 
 def energy(rotor: float, drive: str, rpm: float) -> float:
@@ -415,6 +457,19 @@ def settle(name: str, how: str = "painted") -> tuple[float, float]:
     return copper_loss(name, HOLD[name]) / away, store / away / 60
 
 
+def on_the_leg(joint: str, name: str) -> tuple[float, float, float]:
+    """What a drive holds on this joint of the leg, as a share of what it holds on the rig: likely, with the plates at
+    their worst, and with a drive as well that hands its heat to the plate without any resistance.
+
+    The heat flows from the winding to the plate, and from there to the air. The first part goes with the drive, and
+    setup A measures it. Until then it is estimated from the maker's end temperature."""
+    rig, likely, worst = (1 / (away + CASE) for away in (heat_paths()[f"drive plate {name}, painted"],
+                                                         *LEG[joint][name]))
+    inside = RISE / copper_loss(name, HOLD[name]) - rig
+    return tuple(math.sqrt((drive + rig) / (drive + leg)) for drive, leg in (
+        (inside, likely), (inside, worst), (0.0, worst)))
+
+
 # --- brake ------------------------------------------------------------------------------------------------------------
 
 def friction_radius() -> float:
@@ -463,11 +518,15 @@ def give(lever: float) -> dict[str, float]:
     out, inside = lever - m.RAIL_SCREW_X[0], m.RAIL_SCREW_X[1] - lever
     strip = 200.0 * METRIC.board ** 3 / 12                              # a strip of board 200 mm wide takes part
     apart = m.RAIL_Y[1] - m.RAIL_Y[0]
+    # The rails twist too: the front one where the bracket pulls, the back one at the feet of both posts.
+    left, right = (side * m.POST_X - m.RAIL_SCREW_X[0] for side in (-1, 1))
+    feet = (left * (lift - left) + right * (lift - right) + 2 * left * (lift - right)) / (4 * lift)
     return {
         "load cell": CELL_DEFLECTION / CELL_N,
         "base board, bent between the rails": offset * (offset + near) / 2 * apart / (E_PLY * strip),
         "posts, bent forward": offset ** 2 * m.axis() / (E_ALU * 2 * bar),
         "rails, bent": (out * inside) ** 2 / (3 * E_ALU * bar * lift) + lever ** 2 * lift / (12 * E_ALU * bar),
+        "rails, twisted": (near ** 2 * out * inside / lift + offset ** 2 * feet) / (G_ALU * PROFILE_TWIST),
         "insulators": lever ** 2 / (4 * 1.0e4 * 2 * m.RIM ** 2) + 1 / (4 * 1.0e4),      # 10 kN/mm each, estimated
         "lever arm": free ** 3 / (3 * E_ALU * t * 60.0 ** 3 / 12) + twist ** 2 * free / (G_ALU * 60.0 * t ** 3 / 3),
     }
@@ -536,13 +595,17 @@ def constants() -> dict:
     """What a test program must know about the rig. Written to cad/rig/constants.json by the build. SI units."""
     out = {
         "note": "Calculated from the CAD model by cad/rig/calc.py, not measured. "
-                "Units: m, kg, kg m2, N, N m, N m/rad.",
+                "Units: m, kg, kg m2, N, N m, N m/rad, W/K.",
         "most_torque": dict(ROBOT),     # up to here everything holds twice as much
         "most_jump": {"from": JUMP_FROM, **JUMP},
         "lever": {**{name: length / 1000 for name, length in m.ARM.items()}, "brake": m.BRAKE / 1000},
         "weight_torque": {case: round(weight_torque(case), 3) for case in (*m.ARM, "brake")},
         "load_cell": {"rated_load": round(CELL_N, 1), "rated_output_mv_per_v": 2.0, "safe_overload": CELL_SAFE},
         "locked_stiffness": {name: float(round(locked_stiffness(lever), -2)) for name, (_, lever) in LOCKED.items()},
+        "mount_to_air": {                                                       # the drive's own case included
+            "rig": {name: round(heat_paths()[f"drive plate {name}, painted"] + CASE, 3) for name in DRIVES},
+            **{joint.replace(" ", "_"): {name: round(likely + CASE, 3) for name, (likely, _) in cools.items()}
+               for joint, cools in LEG.items()}},
         "sheet": {},
     }
     for s in (METRIC, INCH):
@@ -589,21 +652,24 @@ def report() -> str:
     rows = []
     for name, rotor in candidates():
         r = inertia_test(rotor, name[:2])
-        rows.append((name, f"{rotor:.4f}", f"{r['a1']:.0f}", f"{r['a2']:.0f}",
+        rows.append((name, f"{rotor:.4f}", f"{r['torque']:g} N·m", f"{r['a1']:.0f}", f"{r['a2']:.0f}",
                      f"{1000 * r['t1']:.0f} and {1000 * r['t2']:.0f}", f"× {r['gain']:.1f}",
                      f"{100 * r['error']:.1f} %"))
-    out.append(table(("Rotor", "Inertia at the output (kg·m²)", "rad/s² without disc", "with disc", "ms to 60 rpm",
-                      "Errors of the accelerations count", "Error of the result"), rows))
-    out += ["", "Both runs with 3 N·m, each acceleration known to 1 % (assumed). With 3 % the error of the result is "
-            "three times as large. The maker's figure for the X4 can be read in two ways, as it stands or as a tenth "
-            "of it. This test decides even then."]
+    out.append(table(("Rotor", "Inertia at the output (kg·m²)", "Torque", "rad/s² without disc", "with disc",
+                      "ms to 60 rpm", "Errors of the accelerations count", "Error of the result"), rows))
+    out += ["", "Each acceleration is taken as known to 1 % (assumed). With 3 % the error of the result is three times "
+            "as large. The maker's figure for the X4 can be read in two ways, as it stands or as a tenth of it. This "
+            "test decides even then."]
     out += ["", "**The disc at speed, and after a stop**", ""]
-    out.append(table(("Drive and speed", "Energy (J)", "Turns on after a stop (s)"), [
-        (f"{n} at {rpm:g} rpm", f"{energy(rotor, n[:2], rpm):.1f}", f"{coast(rotor, n[:2], rpm):.1f}")
-        for n, rotor in candidates() for rpm in ((83, 111) if n.startswith("X4") else (108, 176))]))
-    edge = DATA["X6"]["no_load_speed_rpm"] * RPM * m.DISC_D / 2000
-    out += ["", f"The rim moves at {edge:.1f} m/s at most. After a stop only the drive's own friction brakes the disc "
-            f"({BACK_DRIVE['X4']:g} N·m in an X4, {BACK_DRIVE['X6']:g} N·m in an X6, maker)."]
+    out.append(table(("Rotor", "Speed", "How it gets there", "Energy (J)", "Turns on after a stop (s)"), [
+        (n, f"{rpm:.4g} rpm", why, f"{energy(rotor, n[:2], rpm):.1f}", f"{coast(rotor, n[:2], rpm):.1f}")
+        for n, rotor in candidates() for why, rpm in speeds(n[:2]).items()]))
+    trip, most = (max(speeds(name)[why] for name in DRIVES) * RPM * m.DISC_D / 2000
+                  for why in ("the controller switches the drive off", "nothing holds the drive back"))
+    out += ["", f"The rim moves at {trip:.1f} m/s when the controller switches off, and at {most:.1f} m/s if nothing "
+            f"holds the drive back. After a stop only the drive's own friction brakes the disc ({BACK_DRIVE['X4']:g} "
+            f"N·m in an X4, {BACK_DRIVE['X6']:g} N·m in an X6, maker). The last speed is calculated: the maker's speed "
+            f"without load times {SUPPLY:g} V over the drive's rated voltage."]
     out += ["", "**Tipping**", ""]
     six, four = (tipping(ROBOT[name], name) for name in ("X6", "X4"))
     out.append(f"The rig weighs about {rig_mass('X6'):.0f} kg with an X6, without disc and arm. Only a drive that "
@@ -615,13 +681,21 @@ def report() -> str:
     out.append(table(("Path away from the drive", "W/K"), [(k, f"{v:.2f}") for k, v in heat_paths().items()]))
     out.append("")
     out.append(f"Assumed: for each degree that it is warmer than the room, a square meter of painted plate gives off "
-               f"{AIR:g} W and one of bare metal {AIR_BARE:g} W. The spots that stay without paint count as painted, "
+               f"{AIR:g} W, one of clear anodized plate, as on the leg, {AIR_ANODIZED:g} W and one of bare metal "
+               f"{AIR_BARE:g} W. The spots that stay without paint count as painted, "
                f"which is 3 % too much at most. The drive's own case adds about {CASE:g} W/K.")
     out.append("")
     out.append(table(("Hold at 0 rpm", "Heat in the copper", "Plate warmer than the room", "63 % of that after",
                       "If the plate were bare"), [
         (f"{name}, {HOLD[name]:g} N·m", f"{copper_loss(name, HOLD[name]):.0f} W", f"{settle(name)[0]:.0f} K",
          f"{settle(name)[1]:.0f} min", f"{settle(name, 'if it were bare')[0]:.0f} K") for name in DRIVES]))
+    out += ["", "The same drive on the leg, as the leg was drawn on 24 December 2026:", ""]
+    rows = [("the rig", name, f"{heat_paths()[f'drive plate {name}, painted'] + CASE:.2f}", *3 * ("100 %",))
+            for name in DRIVES]
+    rows += [(joint, name, "{:.2f}, at worst {:.2f}".format(*(away + CASE for away in LEG[joint][name])),
+              *(f"{100 * share:.0f} %" for share in on_the_leg(joint, name))) for joint in LEG for name in DRIVES]
+    out.append(table(("Place", "Drive", "Mount to air, case included (W/K)", "Torque that it holds",
+                      "With the plates at their worst", "With no resistance in the drive as well"), rows))
     out += ["", "**Three positions in the hold test**", ""]
     rows = [(name, f"{arm:.2f}°", f"{rotor:.0f}°", f"{60 / POLE_PAIRS[name]:.1f}°", f"{100 * more:.0f} %",
              f"{50 * more:.0f} %") for name in DRIVES for arm, rotor, more in (rotor_steps(name),)]

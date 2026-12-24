@@ -164,6 +164,17 @@ def plugs(a: Assembly) -> list[str]:
             if i.name != "drive" and _overlap(room, i.shape) > 0.5]
 
 
+def cell_room(a: Assembly) -> list[str]:
+    """The largest load cell has room where the model has one of the usual size, with AIR all round. Not at its two
+    ends: the lock nuts sit there."""
+    wide, thick = (size + 2 * AIR for size in b.CELL_MOST)
+    room = cq.Workplane("XY").box(wide, thick, METRIC.cell - 0.2).val().moved(a["load cell"].loc)
+    box = _box(room)
+    return [f"no room for a wide or thick load cell: {i.name} is in the way" for i in a.items
+            if not i.name.startswith(("load cell", "rod end")) and _touch(box, _box(i.shape))
+            and _overlap(room, i.shape) > 0.5]
+
+
 class AsBefore:
     """Pairs of things that stand to each other as in a rig that has been checked already: they need no second look.
 
@@ -218,7 +229,8 @@ def setups(drive: str, s: Stock) -> list[str]:
         new = frozenset(i.name for i in a.items) - seen
         before = None if s is METRIC else m.setup(letter, drive, METRIC)
         found = one(a, s, new, before) + (plugs(a) if letter == "free" else [])
-        found += reach(a, new) if s is METRIC else []
+        if s is METRIC:
+            found += reach(a, new) + (cell_room(a) if letter in "AC" else [])
         problems += [f"setup {letter}, {drive}, {s.name} sheet: {text}" for text in found]
         if letter == "free":
             seen |= new
@@ -284,6 +296,11 @@ def numbers() -> list[str]:
             out.append(f"{s.name} sheet: the center bolt ends too close to the guard sheet")
         if b.HEX_HEAD["M8"][1] + 1 > 2 * s.spacer:
             out.append(f"{s.name} sheet: the head of the center bolt does not fit into the spacers")
+    first, last = fr.SLOT_NUT_THREAD
+    for thick in b.BRACKETS:
+        end = 16.0 - thick              # M8 × 16, measured from the surface of the profile
+        if end > fr.SLOT_FLOOR or min(end, last) - first < 6.0:
+            out.append(f"a bracket {thick:g} mm thick: its M8 × 16 ends {end:g} mm deep in the slot")
     most = b.SPRING_MOST * b.SPRING_RATE
     for name in calc.BRAKE:
         need = calc.brake(name)["high"]

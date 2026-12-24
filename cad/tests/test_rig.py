@@ -21,9 +21,10 @@ sys.path.insert(0, str(ROOT))
 from cad.common import frame as fr  # noqa: E402
 from cad.common.assembly import Assembly  # noqa: E402
 from cad.common.part import bounds  # noqa: E402
-from cad.rig import bought, build, calc, check, prices  # noqa: E402
+from cad.rig import bought, build, calc, check, leg_heat, prices  # noqa: E402
 from cad.rig import model as m  # noqa: E402
 from cad.rig.bought import INCH, METRIC, Stock  # noqa: E402
+from robot.definition import load  # noqa: E402
 
 README = ROOT / "cad/rig/README.md"
 # Chapters that other people write. A link to one of them may point to a file that is not there yet.
@@ -172,6 +173,8 @@ def plain(path: Path) -> str:
 def test_the_test_programs_get_the_right_numbers():
     data = json.loads((ROOT / "cad/rig/constants.json").read_text())
     assert data == json.loads(json.dumps(calc.constants()))
+    air = data["mount_to_air"]
+    assert all(air["hind_knee"][n] < air["hip_pitch"][n] < air["rig"][n] for n in m.ARM)
     assert data["lever"] == {"X4": 0.110, "X6": 0.160, "brake": 0.110}
     for name, most in data["most_torque"].items():      # the arm swings on after a jump, by as much again at most
         assert data["most_jump"]["from"] + 2 * data["most_jump"][name] <= most
@@ -184,6 +187,16 @@ def test_the_test_programs_get_the_right_numbers():
         ring = m.ring(s).mass_kg * (0.05 ** 2 + 0.028 ** 2) / 2
         whole = about_z + ring + 6 * 0.0065 * 0.040 ** 2
         assert sheet["added_inertia"]["disc_with_ring_and_screws"] == pytest.approx(whole, rel=0.005)
+
+
+FIRST = load()["control"]["bringup_limits"]
+SIZE_OF_CELL = "{:g} to {:g} mm high, at most {:g} mm wide and {:g} mm thick".format(*bought.CELLS, *bought.CELL_MOST)
+
+
+def slowest() -> float:
+    """s that the disc turns on after the controller has switched a drive off that was too fast."""
+    return max(calc.coast(rotor, name[:2], calc.speeds(name[:2])["the controller switches the drive off"])
+               for name, rotor in calc.candidates())
 
 
 def test_the_guide_names_the_sizes_of_the_model():
@@ -218,11 +231,18 @@ def test_the_guide_names_the_sizes_of_the_model():
         f"inner hole, {m.RING_BORE:.0f} mm": "cork ring",
         f"{m.DRIVES['X4'].body_d + 5:.0f} mm for the X4, {m.DRIVES['X6'].body_d + 5:.0f} mm for the X6": "bare spot",
         f"can press with up to {calc.PEAK['X6'] / m.ARM['X6'] * 1000:.0f} N": "force",
+        f"body is {SIZE_OF_CELL}, with a thread": "load cell",
+        f"{bought.BRACKETS[0]:g} to {bought.BRACKETS[1]:g} mm thick where the screws go through": "brackets",
+        f"circle of small holes, **{calc.TIGHTEN['M4']:g} N·m**": "output of the X6",
+        f"on turning for {slowest():.0f} seconds or longer": "disc after a stop",
+        f"it allows {FIRST['torque']:g} N·m and {FIRST['speed_rpm']} rpm": "before the calibration",
+        f"can be up to {load()['temperature_c']['limit']} °C hot": "hot drive",
     }
     missing = [f"{what}: {words!r}" for words, what in lengths.items() if words not in text]
     assert not missing, "\n".join(missing)
     low, high = map(float, re.search(r"\*\*(\S+) to (\S+) mm\*\* of it must stick out", text).groups())
     assert f"{low} to {high} mm of them must stick out behind the spacers" in text          # the same for the X6
+    assert f"laid on each other, are {20 - high:.1f} to {20 - low:.1f} mm thick" in text    # and measured before that
     for s in (METRIC, INCH, bought.MIXED):                  # the hub screws are 20 mm long; the X6's threads end at 5
         assert low < 20 - 2 * s.spacer - s.plate < high < 5
     assert 20 - 2 * METRIC.spacer - INCH.plate < low        # the pair that the README forbids
@@ -242,7 +262,43 @@ def test_the_readme_names_the_sizes_of_the_model():
     tip = m.ARM["X6"] + 15.0
     force = {n: calc.ROBOT[n] / m.ARM[n] * 1000 for n in m.ARM}
     holds = {f"{r.what}, {r.drive}": r.limit for r in calc.strength() if r.what.startswith("Spacers on the output")}
+    trip, free = ({n: calc.speeds(n)[why] for n in m.ARM} for why in ("the controller switches the drive off",
+                                                                      "nothing holds the drive back"))
+    joules = {why: max(calc.energy(r, n[:2], rpm[n[:2]]) for n, r in calc.candidates())
+              for why, rpm in (("trip", trip), ("free", free))}
+    swings = [calc.swing(drive, rotor, lever) for name, rotor in calc.candidates() for drive, lever in
+              calc.LOCKED.values() if drive == name[:2]]
+    late = f"{min(ms for _, ms in swings):.1f} to {max(ms for _, ms in swings):.1f} ms"
+    heavy = [calc.swing("X4", dict(calc.candidates())["X4, maker's figure"], lever)[0] for lever in (160.0, 110.0)]
+    hip, knee = ([100 - round(100 * min(share)) for share in zip(*(calc.on_the_leg(joint, n) for n in m.ARM))]
+                 for joint in ("hip pitch", "hind knee"))
+    limit, hot = ({n: calc.speeds(n)["the controller's limit"] for n in m.ARM}, load()["temperature_c"])
+    small = math.hypot(calc.CELL_ERROR, calc.CELL_DRIFT) * calc.CELL_N * m.ARM["X4"] / 1000
     numbers = {
+        f"it allows {FIRST['torque']:g} N·m and {FIRST['speed_rpm']} rpm": "before the calibration",
+        f"warns at {hot['warn']} °C and stops the drive at {hot['limit']} °C": "too hot",
+        f"take {hot['limit']} °C minus its warmest room: with 30 °C that is {hot['limit'] - 30} K, and "
+        f"{100 * (1 - math.sqrt((hot['limit'] - 30) / calc.RISE)):.0f} % less torque": "hold on the robot",
+        f"limit, {limit['X4']:g} rpm with an X4 and {limit['X6']:g} rpm with an X6": "braking",
+        f"errs by {small:.2f} N·m in the {m.ARM['X4']:.0f} mm hole": "small motors",
+        f"At {trip['X4']:g} rpm (X4) or {trip['X6']:g} rpm (X6) the controller": "speed at which it switches off",
+        f"moves at {max(trip.values()) * calc.RPM * m.DISC_D / 2000:.1f} m/s, and disc and rotor hold "
+        f"{joules['trip']:.0f} J": "disc at that speed",
+        f"an X4 could reach {free['X4']:.0f} rpm and {joules['free']:.0f} J": "disc without the controller",
+        f"turn on for {slowest():.0f} seconds": "disc after a stop",
+        f"swings at {min(hz for hz, _ in swings):.0f} to {max(hz for hz, _ in swings):.0f} Hz and delays the reading "
+        f"by {late}": "swing of the locked arm",
+        f"the rig adds {late}": "delay",
+        "the arm then swings at {:.0f} Hz and not at {:.0f}".format(*heavy): "longer lever for the heavy rotor",
+        f"a drive holds {hip[0]} % less torque there": "hip pitch",
+        f"a drive holds {knee[0]} % less torque there": "hind knee",
+        f"take {hip[0]} % off what the rig shows for a hip pitch and {knee[0]} % for a hind knee": "decision",
+        f"take {hip[0]} % off at a hip pitch and {knee[0]} % at a hind knee": "table of questions",
+        f"hardly moves, it is {hip[1]} % and {knee[1]} %": "the leg's plates at their worst",
+        f"without any resistance would lose {hip[2]} % and {knee[2]} %": "the same, and all heat reaches the plate",
+        f"the step from 7.5 to 5.9 N·m is {100 * (1 - 5.9 / 7.5):.0f} %": "the two cases of the review",
+        f"| {SIZE_OF_CELL}, M8 threads |": "load cell",
+        f"| {bought.BRACKETS[0]:g} to {bought.BRACKETS[1]:g} mm thick at the screw |": "brackets",
         f"{m.HOUSING_Y - z.top - sheet:.0f} mm in front of the disc": "sheet to disc",
         f"{m.HOUSING_Y - z.face - m.BOLT_L - sheet:.0f} mm in front of the center bolt": "sheet to bolt",
         f"stands {m.GUARD_Y - METRIC.guard[1] / 2 - m.STOP[1] - 34:.0f} mm in front of the sheet": "stop button",
@@ -326,9 +382,10 @@ def test_the_prices_stay_within_the_limits():
     text = plain(build.GUIDE)
     assert f"about ${round(found['mechanics'][1], -1):.0f} for everything" in text
     assert f"which cost about ${round(found['drives'][1], -2):.0f}" in text
-    # one shop's example, 4 x 2 in of 1/4 in aluminium: $7.23 as cut, $13.33 with its edges and holes finished
+    assert f"The brake of step 11 is an extra for about ${found['brake'][1]:.0f}" in text
+    # one shop's example, 4 x 2 in of 1/4 in aluminium: $7.23 as cut, about $13 with its edges and holes finished
     price = prices.laser_price(101.6, 50.8, 2 * (101.6 + 50.8), 6.35, "6061-T6 aluminium")
-    assert 7.23 < price < 13.33
+    assert 7.23 < price < 13
 
 
 def test_nothing_points_to_the_larger_bench():
@@ -339,6 +396,12 @@ def test_nothing_points_to_the_larger_bench():
 
 def test_everything_fits_turns_freely_and_is_strong_enough(long_check):
     assert long_check.result() == []
+
+
+def test_a_plate_on_a_grid_cools_like_the_formula_says():
+    """leg_heat.py is made for the leg, whose plates no formula can describe. On the rig's plate both must agree."""
+    for name in m.ARM:
+        assert leg_heat.rig(name) == pytest.approx(calc.heat_paths()[f"drive plate {name}, painted"], rel=0.02)
 
 
 def test_the_swing_of_the_locked_arm_by_hand():

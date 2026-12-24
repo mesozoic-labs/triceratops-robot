@@ -28,8 +28,9 @@ MECHANICS_MOST, BRAKE_MOST = 750.0, 40.0            # what the likely sums may b
 # No quote was asked for. The rates are chosen, not a shop's: 1/4 in plate at retail price ($37.69 for 12 × 12 in of
 # 6061 at zoro.com, about $20 assumed for steel), $5 to handle and deburr a piece, $8 for a meter of cut, $2 for a
 # thread.
-# A laser service shows one example of this kind, a plate of 4 × 2 in in 1/4 in aluminium: $7.23 as cut, $13.33 with its
-# edges deburred and its holes sunk (sendcutsend.com, seen on 24 Dec 2026). These rates give $10 for such a plate.
+# A laser service shows one example of this kind, a plate of 4 × 2 in from 1/4 in 5052 aluminium: $7.23 for metal and
+# cutting, about $13 with its edges deburred and two holes sunk (sendcutsend.com, in a search result of 24 Dec 2026).
+# These rates give $10 for such a plate.
 SHEET = {"6061-T6 aluminium": 0.041, "S235 steel": 0.022}       # $ per cm2, 6 mm thick
 PIECE, CUT, THREAD, MARGIN = 5.0, 0.008, 2.0, 10.0              # $, $ per mm, $; mm of sheet lost around a part
 SPREAD = (0.65, 1.0, 1.6)                                       # low, likely, high

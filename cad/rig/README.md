@@ -18,17 +18,19 @@ The guide and this page call the motor with its gear and electronics a **drive**
 
 ## What it answers
 
-The questions stand in the order in which their answers decide the robot.
+The questions stand in the order in which their answers decide the robot. **On the rig the order is another one: free,
+A, free again, B.** Only setup A shows how much torque an ampere makes and what the gains mean. Until the controller
+knows both, it allows 3 N·m and 20 rpm, too little for the test with the disc.
 
 | Question | Setup | What the rig does | How exact (calculated) | Enough to decide? |
 | --- | --- | --- | --- | --- |
 | 1. How heavy does the rotor feel at the output (reflected inertia)? | free, then B | The same torque steps in both directions, first with the bare face plate, then with the steel disc. The drive's own encoder gives the acceleration. | 1.8 to 4.5 % | Yes. The two ways to read the maker's figure for the X4 are a factor of ten apart. |
 | 2. Which way is positive? Does the zero survive a power cycle? | free | The face plate turns freely. A pencil line across it and the drive plate shows the zero. | about 0.5° (estimated) | Yes |
-| 2. What do the gains mean, and how much torque does one ampere make? | A | The arm presses on the load cell, in both directions, up to 21 N·m (X4) and 37.8 N·m (X6). | 0.4 to 1.0 % | Yes. The two scales in the manual differ by a factor of 2 for stiffness and of 10 for damping. |
-| 3. What torque does a drive hold for good at 0 rpm? | A | Locked arm for 60 to 90 minutes. Thermistors on the drive, on its plate and in the air. | torque 1 %, heat of the mount see [below](#what-is-less-exact-than-on-a-full-bench) | Yes for the X4, where 7.5 N·m and 5.9 N·m must be told apart. |
+| 2. What do the gains mean, and how much torque does one ampere make? | A | The arm presses on the load cell, in both directions, up to 21 N·m (X4) and 37.8 N·m (X6). | 0.4 to 1.1 % | Yes. The two scales in the manual differ by a factor of 2 for stiffness and of 10 for damping. |
+| 3. What torque does a drive hold for good at 0 rpm? | A | Locked arm for 60 to 90 minutes. Thermistors on the drive, on its plate and in the air. | torque 1 %, heat of the mount see [below](#what-is-less-exact-than-on-a-full-bench) | Yes. 7.5 N·m and 5.9 N·m must be told apart. The leg cools less well than the rig: take 4 % off at a hip pitch and 6 % at a hind knee. |
 | 3. And while it turns at 10 to 30 rpm? | C, an extra | The drive turns against a cork ring, and the load cell feels the torque. | each reading 1 %, but the torque wanders | Probably. How steadily cork rubs is not known. |
-| 4. How long from command to torque? | A | Torque steps, with the load cell read 1,000 times per second or faster. | the rig adds 0.4 to 1.5 ms, which you can subtract | Yes. The limit is 10 ms ([D9](../../hardware/triceratops_build/DECISION_LOG.md)). |
-| 5. What happens above 83 rpm at 48 V, and where does the braking energy go? | free, then B | The drive speeds the disc up and brakes it. The disc stores up to 13 J. | 2 to 5 %, like the inertia | Yes for one drive. Twelve drives that brake at once need a test of their own. |
+| 4. How long from command to torque? | A | Torque steps, with the load cell read 1,000 times per second or faster. | the rig adds 0.4 to 1.8 ms, which you can subtract | Yes. The limit is 10 ms ([D9](../../hardware/triceratops_build/DECISION_LOG.md)). |
+| 5. What happens above 83 rpm at 48 V, and where does the braking energy go? | free, then B | The drive speeds the disc up and brakes it, and the board reads the voltage. | 2 to 5 %, like the inertia | Braking: yes for one drive. Twelve that brake at once need a test of their own. Above 83 rpm: only with a [changed firmware](#speed-and-braking). |
 
 ## What the answers decide
 
@@ -43,8 +45,17 @@ short, for the six joints:
 | 0.039 kg·m² or less | about 5.9 N·m | X6 on the two hind knees, and mounts that lead the heat away better |
 | near 0.106 kg·m² | about 5.9 N·m | X6 on all six, or a robot that only crawls |
 
+The torque counts at a motor that is 71 K warmer than the room, as in the maker's tables:
+[this is how](#holding-torque-at-0-rpm). The leg's plates cool [less well](#heat) than the rig's: take 4 % off what the
+rig shows for a hip pitch and 6 % for a hind knee. Real numbers will lie between these cases. Then run the simulation
+again with them.
+
 Eight X6 in place of two add 2.8 kg and about $950 to the robot. The review counted on 12 N·m for the X6. That figure
 comes from another model of the maker's, so the X6's own hold in setup A matters as much as the X4's.
+
+**The same answers decide how the robot can show a mood.** In a bow or a lean the drives stand still under load, and
+[the plan for expression](../../docs/expression.md#what-the-legs-can-say) counts on the maker's figures when it says how
+long such a pose lasts. For slow movement there is [a test of its own](#slow-and-quiet-movement).
 
 ## The setups
 
@@ -73,19 +84,31 @@ in knowledge, all calculated or estimated:
 
 | Setup | This rig | The larger bench |
 | --- | --- | --- |
-| A, torque | 0.4 to 0.7 % (mean of loading and unloading). Plain screws hold the arm, so the lever length is only known to 0.4 mm. | 0.3 to 0.6 %, with a ground shoulder screw |
-| A, delay | The arm swings at 47 to 189 Hz and delays the reading by 0.4 to 1.5 ms. | 60 to 236 Hz, 0.3 to 1.2 ms |
+| A, torque | 0.4 to 0.9 % (mean of loading and unloading). Plain screws hold the arm, so the lever length is only known to 0.4 mm. | 0.3 to 0.6 %, with a ground shoulder screw |
+| A, delay | The arm swings at 39 to 164 Hz and delays the reading by 0.4 to 1.8 ms. | 60 to 236 Hz, 0.3 to 1.2 ms |
 | A, hold at 0 rpm | In the open air of the room: a draft changes the result. No test on a plastic mount. | Under a hood, in air that gets 14 K warmer. A second set of plates from nylon. |
 | B, inertia | 1.8 to 4.5 %, with 0.048 kg·m² on the output | 1.7 to 3.8 %, with 0.062 kg·m² |
 | C, torque while turning | Up to about 30 rpm. The cork may grab, fade and wear. The load cell measures the torque itself. | A second drive brakes at any speed, but without a torque sensor |
 | all | One drive of each kind. Nobody learns how much the next ones differ. | Three X4 |
 
-**The mount is the largest uncertainty in the hold test, not the reading.** The drive plate is one piece of 559 cm²
-(X4) or 525 cm² (X6). The yoke of the leg, as drawn in December 2026, has 671 cm² in five plates with screwed joints
-between them. The lever arm takes heat from the output as well, about a quarter of all at most, and so does the thigh of
-the leg. So rig and leg may cool a drive differently by about 20 % (estimated). The torque that a drive holds changes by
-half of that at most, about 10 %, because its heat grows with the square of the torque. The two cases for the X4, 7.5
-and 5.9 N·m, are 24 % apart. The [temperatures](#heat) let you work out any other mount.
+The larger bench was calculated more kindly: with a load cell twice as exact, and with rails that do not twist.
+
+**The mount is the largest uncertainty in the hold test, not the reading.** On the rig a drive sits on one plate of
+559 cm² (X4) or 525 cm² (X6). On the leg it sits on several plates with screwed joints between them. Calculated from the
+leg as it was drawn on 24 December 2026:
+
+- **Hip pitch:** its yoke has five plates with about 670 cm². It cools about 15 % less than the rig, and a drive holds
+  4 % less torque there.
+- **Hind knee:** the outer plate of the thigh has 330 cm² and meets the inner one only at four blocks. It cools about
+  25 % less than the rig, and a drive holds 6 % less torque there.
+
+If the joints conduct only a quarter of what is likely, and the air between the two plates of the thigh hardly moves, it
+is 6 % and 10 %. All this counts on the resistance inside the drive that the maker's test suggests. A drive that hands
+its heat to the plate without any resistance would lose 12 % and 20 %. Setup A shows which it is, with the measured
+[temperatures](#heat). For comparison: the step from 7.5 to 5.9 N·m is 21 %.
+
+Not counted: the lever arm takes heat from the output, a quarter of all at most. The thigh does the same below a hip
+pitch, the small crank of a hind knee does less. A skin over the leg would keep the heat in.
 
 ## How it is made, and why
 
@@ -95,17 +118,17 @@ and 5.9 N·m, are 24 % apart. The [temperatures](#heat) let you work out any oth
 - **Frame.** Six pieces of 40 mm T-slot profile with slot 8, which is sold all over the world, cut from two bars of 1 m.
   The force of the locked arm runs in a loop: arm, load cell, bracket, rails, posts, insulators, plate, drive. It never
   reaches the table.
-- **Drive plate.** 6 mm of aluminium with nearly as much surface as the leg's yoke, so that the rig does not flatter
-  the drive. It is painted matte black, because the leg's plates are anodized and radiate heat. A bare plate would get
-  about 35 % warmer. Where the drive and the screws press, the metal stays bare: heat has to cross there, and paint
-  under a screw gives way. Four plastic insulators keep the plate 35 mm away from the frame: they let 0.03 W/K through,
-  the plate gives off about 0.46.
+- **Drive plate.** 6 mm of aluminium, just large enough to cool a drive nearly like the leg's yoke will. More would
+  flatter it. The plate is painted matte black, because the leg's plates are anodized and radiate heat. A bare plate
+  would get about 35 % warmer. Where the drive and the screws press, the metal stays bare: heat has to cross there, and
+  paint under a screw gives way. Four plastic insulators keep the plate 35 mm away from the frame: they let 0.03 W/K
+  through, the plate gives off about 0.46.
 - **One plate for each drive.** A plate with a place for both would have twice the surface and cool each drive twice as
   well as the leg can.
 - **Spacers and face plate** stay on the drive in every test. Six M3 screws hold them on the X4 by friction up to
   23 N·m, and clean metal holds more than this low estimate. If they ever slip, by 0.4 mm at most, pins and screws stop
   them, and all together hold about 44 N·m. The screws are bent then and have to be replaced. On the X6 twelve M4 screws
-  hold 124 N·m by friction.
+  hold 99 N·m by friction.
 - **Lever arm.** Two holes: 110 mm for the X4, 160 mm for the X6. At the robot's limits they press with 191 N and
   236 N. The load cell takes 490 N.
 - **Load line.** The load cell hangs between two rod ends with a plastic liner and no play. Lock nuts hold it, so it
@@ -124,7 +147,7 @@ What can hurt you:
 
 | Danger | How bad | What protects |
 | --- | --- | --- |
-| Disc or face plate catches a finger, a sleeve or hair | At most 176 rpm, the rim moves at 2.9 m/s. 13 J at most: nothing breaks and flies. But a drive can break a finger. | Clear sheet in front, tape on the other three sides, stop button |
+| Disc or face plate catches a finger, a sleeve or hair | At 124.5 rpm (X4) or 161.7 rpm (X6) the controller switches off. Then the rim moves at 2.7 m/s, and disc and rotor hold 13 J. If the controller failed too, an X4 could reach 222 rpm and 42 J (calculated). Nothing breaks and flies even then. But a drive can break a finger. | Clear sheet in front, tape on the other three sides, stop button |
 | Arm and load line crush a finger | 191 to 236 N at the robot's limits, up to 375 N at the X6's peak | the same |
 | Disc falls on your foot | 3.8 kg | sturdy shoes, one hand on the disc |
 | Drive, plate and brake disc are hot after a long test | up to about 85 °C | wait half an hour |
@@ -162,7 +185,8 @@ The drawings are in millimeters. The DXF files are the same for metric and US sh
 | Disc | 6 mm steel | 1/4 in | Its inertia changes from 0.0483 to 0.0511 kg·m². You weigh it anyway. |
 | Board | 18 mm plywood | 3/4 in, really 18.3 mm | 17 to 18.5 mm |
 | Clear sheet | 405 × 405 × 4 mm | 16 × 16 × 3/16 in | Polycarbonate. Acrylic breaks into sharp pieces. |
-| Load cell | 60 to 88 mm high, M8 threads | | The insulators slide along the posts until the arm is level. |
+| Load cell | 60 to 88 mm high, at most 53 mm wide and 18 mm thick, M8 threads | | The insulators slide along the posts until the arm is level. A wider one touches the drive plate, a thicker one the arm. |
+| Corner brackets | 4 to 8 mm thick at the screw | | M8 × 16 fits then. Lay a washer under the head if yours are thinner. |
 
 [`check.py`](check.py) puts the rig together from each kind of sheet and looks at every screw: is it long enough, does
 it hit the bottom of its hole, does anything touch?
@@ -170,10 +194,27 @@ it hit the bottom of its hole, does anything touch?
 ## What the test programs need
 
 [`constants.json`](constants.json) holds the most torque, the largest jump, lever lengths, inertias, the arm's weight,
-load cell data and the stiffness of the locked arm, in SI units. The build program writes it from the model. `sheet` has
-one entry for metric and one for US sheet.
+load cell data, the stiffness of the locked arm, and how well rig and leg cool a drive (`mount_to_air`), in SI units.
+The build program writes it from the model. `sheet` has one entry for metric and one for US sheet.
 
 ### Inertia of the rotor
+
+Two things come first:
+
+- **Setup A,** because the drive's calibration comes from there. Without it the controller stays at 20 rpm. The board
+  forgets the calibration of a drive on the rig as soon as that drive has no power, so the program must send it again.
+- **[The first braking](../../electrical/rig/README.md#the-first-braking),** because this test brakes the drive at every
+  turn of the torque. If the clamp in the electronics box is dead, fast braking destroys the drive.
+
+Then:
+
+1. Turn the torque round each time the drive reaches 60 rpm, ten times or more. Use only the readings between 5 and
+   50 rpm, and none from the first 20 ms after a turn: delays and filters inside the drive spoil those.
+2. Start an X4 with 1.5 N·m and the bare face plate. If it needs about 50 ms from standstill to 60 rpm, its rotor is the
+   light one: stay at 1.5 N·m, because with more it gets too fast for a clean reading. If it needs about half a second,
+   the rotor is the heavy one: take 3 N·m, as for the X6.
+3. Run it with the bare face plate and with the disc, at the same torque and the same motor temperature.
+4. Do both again with another torque. The inertia must come out the same.
 
 Let a₁ be the acceleration with the bare face plate and a₂ the one with the disc, both with the same torque. Take each
 as the mean of speeding up and braking with that torque: then friction drops out.
@@ -196,21 +237,34 @@ Force = change of the reading in mV/V ÷ slope. Torque = force × lever length, 
 3. The arm and the upper half of the load line press on the load cell with their own weight: 0.37 N·m with the 110 mm
    hole, 0.48 N·m with the 160 mm hole. Subtract it.
 4. Take every torque twice, once coming from below and once from above. The mean is free of most of the friction in the
-   rod ends.
+   rod ends and in the drive's gear. Half the difference shows how large that friction is.
 5. Read the zero again after a long hold. The load cell creeps by up to 50 g an hour.
 
 **Most torque that a program may ask for:** 21 N·m from an X4 and 37.8 N·m from an X6. Up to there nothing slips, and
 every part holds twice as much before it bends or breaks. No question needs more. At the drives' own peak of 36 and
-60 N·m the plates on the X4's output may slip. Nothing should break, but the factor is down to 1.2.
+60 N·m the plates on the X4's output may slip. Nothing should break, but the factor is down to 1.2. Stay at the highest
+torques for a few seconds only: 21 N·m bring a cold X4 to 100 °C in 44 seconds (maker).
 
 **On the locked arm the torque must not jump to these values.** After a jump the arm swings on by nearly as much again.
 Let the torque rise over 0.2 s or longer, or jump by 8 N·m at most with an X4 and by 15 N·m with an X6.
 
 ### Holding torque at 0 rpm
 
-A motor that stands still heats its three windings unevenly, and the angle of its rotor decides how. So run the test in
-three positions and keep the hottest result: as built, then with the upper rod end one turn farther out, then one turn
-farther in than as built. To turn it:
+**How much torque.** Hold 7 N·m with an X4 and 10 N·m with an X6. Do not start with the maker's 8.5 N·m for the X4: in a
+room of 27 °C its motor reached 98 °C, and the controller warns at 75 °C and stops the drive at 85 °C. If it stops the
+run, let everything cool and start again with 1.5 N·m less. The run is over when the motor gets less than 1 K warmer in
+ten minutes, after 60 to 90 minutes. Then work out:
+
+torque for good = torque of the run × √(allowed rise ÷ measured rise)
+
+A rise is the motor's own temperature minus that of the room, thermistor 3. Take 71 K as the allowed rise to compare
+with the maker's figures and with the table [above](#what-the-answers-decide). For the robot take 85 °C minus its
+warmest room: with 30 °C that is 55 K, and 12 % less torque. If the allowed rise is more than 20 K above the measured
+one, take another 3 % off, because hot copper has more resistance.
+
+**Three positions.** A motor that stands still heats its three windings unevenly, and the angle of its rotor decides
+how. So run the test in three positions and keep the hottest result: as built, then with the upper rod end one turn
+farther out, then one turn farther in than as built. To turn it:
 
 1. Take the power off as before every change and lift the sheet out.
 2. Take the upper M8 × 40 out and swing the load line to the right.
@@ -232,7 +286,10 @@ amperes from the supply.
   mount. It is the number that nobody can calculate.
 - Mount to air: watts ÷ (thermistor 2 − thermistor 3). This belongs to the rig. About 0.7 W/K are expected with an X4,
   its own case included.
-- With both numbers you can work out what the same drive holds on any other mount.
+- With both numbers you can work out what the same drive holds on any other mount: multiply the torque by
+  √((A + B) ÷ (A + C)). A is winding to plate in K/W, B is 1 ÷ the W/K of the rig, C is 1 ÷ the W/K of the other mount.
+  The table under [Calculations](#calculations) has the W/K for two joints of the leg, and what comes out if A is as the
+  maker's test suggests.
 - To see what the arm takes away: when the hold is over, press the stop button, tape thermistor 3 to the arm and read it
   within a minute.
 
@@ -240,7 +297,31 @@ amperes from the supply.
 
 Start each step from about 2 N·m, so that all play is closed. Go up by 5 to 8 N·m with an X4 and by 10 to 15 N·m with
 an X6. The arm swings on the load cell after each step. Read the frequency f of that swing from the recording: the rig's
-own delay, until 10 % of the step have arrived, is 0.072 ÷ f. Subtract it. At 140 Hz that is 0.5 ms.
+own delay, until 10 % of the step have arrived, is 0.072 ÷ f. Subtract it. At 116 Hz that is 0.6 ms. If the X4's rotor
+is the heavy one, use the 160 mm hole for this test: the arm then swings at 56 Hz and not at 39.
+
+### Speed and braking
+
+Do this with the disc, as the last test of a drive.
+
+- **Braking.** Start with [the first braking](../../electrical/rig/README.md#the-first-braking), in small steps from
+  5 rpm on: it shows whether the clamp burns the energy. Only then brake from close to the controller's limit, 83 rpm
+  with an X4 and 107.8 rpm with an X6, with a little more torque each time, up to what the robot will use. Disc and
+  rotor hold 2 to 6 J. The drive turns a part of that into heat and sends the rest back into the 48 V line, whose
+  voltage the board reads. On the robot up to twelve drives do this at once.
+- **Above 83 rpm.** The controller keeps every X4 at 83 rpm or less. At a voltage above the drive's rated 24 V the maker
+  allows no more. To find out what happens beyond, you need firmware and computer programs that were both built with a
+  higher `speed_limit_rpm` in [`robot.yaml`](../../robot/robot.yaml), for this one test. They do not exist yet, and the
+  drive may break. Ask the maker first, go up by 10 rpm at a time, two seconds each, and stop at the first noise or
+  error.
+
+### Slow and quiet movement
+
+This robot has to show moods, not only walk. While it breathes, its joints turn by a few degrees per second
+([simulated](../../docs/expression.md#gestures)). A drive that jerks or whines there spoils it. The rig shows that for
+nothing: in the free setup let the drive creep at 3, 10 and 30 degrees per second in both directions, record angle and
+current, and listen from one meter away. If an X6 jerks or whines where an X4 does not, that counts in the choice as
+well. There is no program for this test yet.
 
 ### Brake
 
@@ -287,11 +368,12 @@ The owner's limit is $3,000 for the whole rig with 8 % sales tax and $200 for sh
 
 Ask the shop before you order the drives:
 
-- Which X6 does it ship? You need the X6-P20-60-E, not the X6-P20-50-E-L.
+- Which X6 does it ship? You need the X6-P20-60-E, not the X6-P20-50-E-L. Motor, data plug and adapter plate differ.
 - Which firmware do the drives have? Write the version down.
-- Are both EtherCAT cables of each drive in the box, and one RJ45 adapter plate for each kind of drive? EtherCAT is the
-  second, faster data line of the drives. The rig does not use it, but a later trial does. Bought later, these small
-  parts cost about $40.
+- Are both EtherCAT cables of each drive in the box, and one RJ45 adapter plate for each kind of drive? The X4 needs
+  V2.0, for a plug with 5 contacts. The X6-P20-60-E needs V1.0, for 4 contacts. EtherCAT is the second, faster data line
+  of the drives. The rig does not use it, but [a later trial](../../hardware/plem_trial/README.md) does. Bought later,
+  these small parts cost about $40.
 
 <!-- made by cad/rig/build.py: prices -->
 
@@ -313,75 +395,76 @@ Ask the shop before you order the drives:
 
 | Part | Order | Low | Likely | High | Price from | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| `PROFILE-S8-40x40x250`, `PROFILE-S8-40x40x320`, `PROFILE-S8-40x40x345` | 2 bars of 1 m, here 1 pack of 4 | 49.99 | 49.99 | 80.00 | [read, 2026-12-23](https://www.homedepot.com/p/335665143) | You cut the six pieces yourself. High: a profile shop that cuts to length, estimated. Two bars are left over |
+| `PROFILE-S8-40x40x250`, `PROFILE-S8-40x40x320`, `PROFILE-S8-40x40x345` | 2 bars of 1 m, here 1 pack of 4 | 49.99 | 49.99 | 80.00 | [read, 2026-12-23](https://www.homedepot.com/p/335665143) | The offer does not say how wide the slot is: ask, it must be 8 mm. You cut the six pieces yourself. Two bars are left over. High: a profile shop that cuts to length, estimated |
 | `BRACKET-S8-40` | 1 pack of 10 | 15.99 | 15.99 | 55.00 | [read, 2026-12-23](https://www.newegg.com/p/0ZD-02CT-01S53) | Without screws and nuts. High: CAD 76.13 at bearingscanada.com, with 20 slot nuts and 20 screws |
 | `SLOTNUT-S8-M8` | 1 pack of 25 | 11.99 | 11.99 | 37.45 | [read, 2026-12-24](https://www.walmart.com/ip/Uxcell-M8-Roll-in-Spring-T-Nut-with-Spring-Sheet-Carbon-Steel-for-3030-4040-Series-8mm-Slot-25-Pack/750063646) | High: five packs of 4 at $7.49, zoro.com G7572014. Try one nut in your profile before you open the rest |
 | `INSULATOR-35-M8` | 1 pack of 4, with screws | 17.69 | 17.69 | 23.99 | [read, 2026-12-23](https://www.walmart.com/c/kp/standoff-insulator) | Seen in a list of offers. 8 pieces for $23.99: https://www.walmart.com/ip/16136756869. The depth of the threads varies: 9 mm is needed |
-| `PLYWOOD-18-610x610` | 1 panel 2 × 2 ft, 3/4 in | 15.89 | 15.89 | 26.83 | [read, 2026-12-23](https://homedepot.com/p/Columbia-Forest-Products-3-4-in-x-2-ft-x-2-ft-PureBond-Birch-Plywood-Project-Panel-4582/311925829) |  |
-| `LUMBER-19x64x1300` | 1 board 1 × 3 in, 8 ft | 2.51 | 5.00 | 8.33 | estimated, 2026-12-24 | Seen only in packs: $25.08 for ten furring strips, $41.63 for five planed boards, homedepot.com |
+| `PLYWOOD-18-610x610` | 1 panel 2 × 2 ft, 3/4 in | 15.89 | 16.21 | 26.83 | [read, 2026-12-24](https://homedepot.com/p/Columbia-Forest-Products-3-4-in-x-2-ft-x-2-ft-PureBond-Birch-Plywood-Project-Panel-4582/311925829) |  |
+| `LUMBER-19x64x1300` | 1 board 1 × 3 in, 8 ft | 2.51 | 5.00 | 8.33 | estimated, 2026-12-24 | Seen only in packs: $25.08 and $28.17 for ten furring strips, $41.63 for five planed boards, homedepot.com |
 | `PAINT-MATTE-BLACK` | 1 can, 12 oz | 4.76 | 7.26 | 9.59 | [read, 2026-12-24](https://www.homedepot.com/p/202315061) | Rust-Oleum High Heat, flat black, 7778830. Low: another listing of the same can. High: acehardware.com |
-| `CLAMP-F-150` | 2 | 19.90 | 21.96 | 48.10 | [read, 2026-12-23](https://www.homedepot.com/p/DEWALT-6-in-600-lbs-Bar-Clamp-with-2-1-2-in-Throat-Depth-DWHT83827/303120291) | Do not buy them if you have two. Low: Yost F106 at penntoolco.com. High: Bessey TGJ2.506 |
-| `SHEET-PC-405x405x4` | 1 sheet 16 × 16 × 3/16 in | 12.79 | 12.79 | 30.00 | [read, 2026-12-23](https://www.zoro.com/zoro-select-colorless-polycarbonate-polycarbonate-sheet-16-l-x-16-w-x-316-thick-bulk-ps-pc-322/i/G7863543/) | High: a local shop that cuts it to size, estimated |
-| `LOADCELL-S-50KG` | 1 | 40.00 | 40.00 | 235.00 | [read, 2026-12-23](https://www.robotshop.com/products/phidgets-steel-s-type-load-cell-50kg-c3) | Phidgets, class C3, M8, overload 75 kg, 3 m of cable. Its height was not seen: ask before you order, 60 to 88 mm fit. High: Zemic H3-C3-50kg |
+| `CLAMP-F-150` | 2 | 18.07 | 21.96 | 48.10 | [read, 2026-12-24](https://www.homedepot.com/p/DEWALT-6-in-600-lbs-Bar-Clamp-with-2-1-2-in-Throat-Depth-DWHT83827/303120291) | Do not buy them if you have two. Low: a pack of two from WEN, homedepot.com 305967725. High: Bessey TGJ2.506 |
+| `SHEET-PC-405x405x4` | 1 sheet 16 × 16 × 3/16 in | 12.79 | 12.79 | 30.00 | [read, 2026-12-24](https://www.zoro.com/zoro-select-colorless-polycarbonate-polycarbonate-sheet-16-l-x-16-w-x-316-thick-bulk-ps-pc-322/i/G7863543/) | High: a local shop that cuts it to size, estimated |
+| `LOADCELL-S-50KG` | 1 | 40.00 | 40.00 | 235.00 | [read, 2026-12-23](https://www.robotshop.com/products/phidgets-steel-s-type-load-cell-50kg-c3) | Phidgets FRC4163, class C3, M8, overload 75 kg, 3 m of cable. Its size was not seen: ask before you order. 60 to 88 mm high, at most 53 mm wide and 18 mm thick fits. High: Zemic H3-C3-50kg, 76.2 × 50.8 × 12.7 mm by its data sheet |
 | `ROD-END-M8-MALE` | 2 | 14.32 | 14.32 | 40.00 | [read, 2026-12-23](https://123bearing.com/bearing-housing/rod-end/tsm/sa8-t-k) | SA8-T-K, $7.16 each. The T stands for a PTFE liner: without it the ball has play. High: a brand's part, estimated |
 | `ISO4762-M8x16-8.8` | 1 pack of 100 | 12.00 | 18.29 | 28.39 | [read, 2026-12-24](https://www.zoro.com/zoro-select-m8-125-cylindrical-socket-head-cap-screw-16-mm-l-100-pk-sc22080160-100p1/i/G1553876/) | Class 12.9, does as well. Low: two small packs, estimated. High: 50 pieces, zoro.com G202507281 |
-| `ISO4762-M8x30-8.8` | 6 | 4.00 | 7.00 | 12.00 | estimated, 2026-12-24 |  |
-| `ISO4762-M8x40-8.8` | 2 | 2.00 | 4.00 | 15.95 | estimated, 2026-12-24 | High: ten in stainless steel, zoro.com G1949818 |
+| `ISO4762-M8x30-8.8` | 3 packs of 4 | 4.00 | 11.25 | 15.69 | [read, 2026-12-24](https://zoro.com/midwest-fastener-m8-125-socket-head-cap-screw-black-oxide-steel-30-mm-length-4-pk-75984/i/G202508387) | This shop sells the pack only in threes. Low: six single ones, estimated. High: 100 pieces, zoro.com G0065838 |
+| `ISO4762-M8x40-8.8` | 10 pieces | 2.00 | 9.30 | 15.95 | [read, 2026-12-24](https://www.zoro.com/8020-m8-125-socket-head-cap-screw-black-oxide-steel-40-mm-length-11-8540/i/G0817341/) | This shop sells them in tens. Low: two single ones, estimated. High: ten in stainless steel, zoro.com G1949818 |
 | `TEENUT-M8` | 1 bag of 2 | 1.47 | 2.75 | 3.75 | [read, 2026-12-24](https://www.homedepot.com/b/Hardware-Fasteners-Nuts-T-Nuts/Everbilt/N-5yc1vZc2a4Z402) | Everbilt 803828: three listings, three prices. Ten with an 11 mm barrel: $8.19, zoro.com G700934060 |
-| `ISO4762-M6x20-8.8` | 6 | 2.00 | 4.00 | 8.00 | estimated, 2026-12-24 |  |
+| `ISO4762-M6x20-8.8` | 1 pack of 100 | 5.89 | 10.54 | 13.90 | [read, 2026-12-24](https://www.zoro.com/zoro-select-m6-100-socket-head-cap-screw-black-oxide-steel-20-mm-length-100-pk-m070000600020/i/G9464655/) | Class 12.9, does as well. Low: the same pack while it is on sale. High: two packs of 8, zoro.com G302507761 |
 | `ISO4762-M4x20-12.9` | 1 pack of 100 | 8.00 | 20.49 | 20.49 | [read, 2026-12-24](https://www.zoro.com/zoro-select-m4-070-socket-head-cap-screw-socket-black-oxide-alloy-steel-20-mm-length-100-pk-m4c20kcs/i/G1277272/) | Low: a pack of 25, estimated |
-| `ISO4762-M3x12-12.9` | 6 or a small pack | 4.00 | 7.00 | 10.00 | estimated, 2026-12-24 | About as much as M3 × 20 |
-| `ISO4762-M3x14-12.9` | 1 pack of 100 | 9.89 | 9.89 | 25.00 | [read, 2026-12-23](https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-socket-plain-18-8-stainless-steel-14-mm-length-100-pk-scx203014-100p1/i/G1742745) | Stainless steel A2: tighten these to 0.9 N·m. High: class 12.9, RS PRO 606-392, EUR 23.20 for 200 |
-| `ISO4762-M3x20-12.9` | 1 pack of 100 | 6.95 | 6.95 | 10.00 | [read, 2026-12-24](https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-black-oxide-steel-20-mm-length-100-pk-m070000300020/i/G9464585/) |  |
-| `ISO4017-M8x70-8.8` | 1 | 1.00 | 3.00 | 6.00 | estimated, 2026-12-24, [see](https://belmetric.com/m8x1-25-hex-bolt-steel-8-8-din-931-933/) | This shop sells single M8 bolts from $0.24. Ask for DIN 933, threaded up to the head: DIN 931 is wrong. A carton of 300 costs $119.57 at fastenersuperstore.com |
-| `ISO4026-M8x20-45H` | 4 | 2.00 | 4.00 | 7.00 | estimated, 2026-12-24 |  |
-| `ISO4035-M8-04` | 3 or a small pack | 2.00 | 4.00 | 6.00 | estimated, 2026-12-24 | In US shops: jam nut M8, DIN 439 |
+| `ISO4762-M3x12-12.9` | 1 pack of 100 | 6.65 | 6.65 | 10.00 | [read, 2026-12-24](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-black-oxide-steel-12-mm-length-100-pk-m070000300012/i/G2341586) | Its class was not seen. The same series is class 12.9 at 14 mm: ask |
+| `ISO4762-M3x14-12.9` | 1 pack of 100 | 3.39 | 3.39 | 25.00 | [read, 2026-12-24](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-black-oxide-steel-14-mm-length-100-pk-m070000300014/i/G2846645) | High: RS PRO 606-392, EUR 23.20 for 200 |
+| `ISO4762-M3x20-12.9` | 1 pack of 100 | 6.95 | 6.95 | 10.00 | [read, 2026-12-24](https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-black-oxide-steel-20-mm-length-100-pk-m070000300020/i/G9464585/) | As for M3 × 12: ask for the class |
+| `ISO4017-M8x70-8.8` | 1 | 1.00 | 3.00 | 20.59 | estimated, 2026-12-24, [see](https://belmetric.com/m8x1-25-hex-bolt-steel-8-8-din-931-933/) | This shop sells single M8 bolts from $0.24. Ask for DIN 933, threaded up to the head: DIN 931 is wrong. High: 100 pieces, DIN 933, zoro.com G1973128 |
+| `ISO4026-M8x20-45H` | 1 pack of 10 | 2.00 | 3.15 | 7.00 | [read, 2026-12-24](https://www.zoro.com/zoro-select-sckt-set-scrw-flat-m8x125mmx20mm-pk10-m512400800020/i/G0826865) | Stainless steel, does as well here. Low and high estimated |
+| `ISO4035-M8-04` | 3 or a small pack | 2.00 | 4.00 | 12.19 | estimated, 2026-12-24, [see](https://www.zoro.com/zoro-select-jam-nut-m8-125-316-stainless-steel-not-graded-plain-4-mm-ht-50-pk-jn9xx00800-050p1/i/G2457043) | In US shops: jam nut M8, DIN 439, 4 mm high. High: this pack of 50 |
 | `DIN985-M8-8`, `DIN985-M4-8` | 1 pack of 100 M8, one M4 | 3.00 | 9.50 | 12.00 | [read, 2026-12-24](https://www.zoro.com/i/G9009183/) | $9.15 for the M8, the rest is estimated. Low: four single nuts |
 | `ISO7089-M3-200HV`, `ISO7089-M4-200HV`, `ISO7089-M8-200HV`, `DIN6797-A-M8` | small packs | 4.00 | 9.00 | 16.00 | estimated, 2026-12-24 |  |
-| `DIN9021-M8` | 1 pack of 100 | 6.79 | 6.79 | 8.30 | [read, 2026-12-23](https://www.zoro.com/i/G2296341/) | High: two packs of 8 at $4.15, zoro.com G702519623 |
+| `DIN9021-M8` | 1 pack of 100 | 3.95 | 6.79 | 8.30 | [read, 2026-12-24](https://www.zoro.com/i/G2296341/) | Low: the same pack in another listing. High: two packs of 8 at $4.15, zoro.com G702519623 |
 | `ISO8734-3x20` | 1 pack of 10 | 9.89 | 9.89 | 12.00 | [read, 2026-12-24](https://www.zoro.com/zoro-select-dowel-pin-416ss-3-diax20mm-l-pk10-mdp15-8/i/G0341704/) | Hardened. The soft stainless ones for about half the price are not strong enough |
 | `WOODSCREW-4x30`, `WOODSCREW-4x16` | 2 small packs | 4.00 | 8.00 | 12.00 | estimated, 2026-12-24 |  |
 | `THREADLOCK-MEDIUM` | 1 tube, 6 ml | 5.94 | 6.39 | 10.99 | [read, 2026-12-24](https://www.homedepot.com/p/Loctite-0-2-fl-oz-Threadlocker-Blue-242-1773398/307999743) | Loctite 242. Low: heb.com. High: Loctite 243, walmart.com |
 | `TAPE-WARNING-50` | 1 roll, 54 ft | 10.97 | 10.97 | 20.01 | [read, 2026-12-24](https://homedepot.com/p/Empire-2-in-x-54-ft-Adhesive-Marking-Tape-76-0050/308810458) |  |
 | `TAPE-POLYIMIDE-12` | 1 roll, 1/2 in | 7.29 | 9.95 | 21.00 | [read, 2026-12-24](https://www.walmart.com/ip/JVCC-EGPF-01-Kapton-Polyimide-Film-Tape-1-2-in-x-36-yds-Amber-Transparent/173548636) | High: uline.com S-7595 |
-| together |  | 313.02 | 374.74 | 859.17 |  |  |
+| together |  | 308.39 | 383.45 | 889.54 |  |  |
 
 **Only for the brake, setup C (extra)**
 
 | Part | Order | Low | Likely | High | Price from | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 | `CORK-COASTER-100x6` | 1 pack of 6 | 6.00 | 9.00 | 15.00 | estimated, 2026-12-23, [see](https://www.widgetco.com/products/1-4-x-4-round-cork-coasters-6-pack) | Right kind and size, but no price was seen. Five are left as spares |
-| `F8-16M` | 1 | 10.49 | 10.49 | 16.50 | [read, 2026-12-23](https://www.zoro.com/ezo-thrust-bearing-8mmbore-dia-grooved-875lb-f8-16m/i/G2401546) | High: ten pieces at lily-bearing.com |
+| `F8-16M` | 1 | 5.99 | 10.49 | 16.50 | [read, 2026-12-24](https://www.zoro.com/ezo-thrust-bearing-8mmbore-dia-grooved-875lb-f8-16m/i/G2401546) | Low: one piece at walmart.com. High: ten pieces at lily-bearing.com |
 | `DIESPRING-20x10x25-RED` | 1 | 3.00 | 7.00 | 15.00 | estimated, 2026-12-23, [see](https://www.berger-tools.co.uk/Die_Springs/R_-_Red_Die_Spring_Iso10243_-_Heavy_Load/PartPage/R20-025/) | GBP 1.30 there. What a US shop asks for one spring was not seen |
 | `TAPE-DOUBLE-SIDED` | 1 roll | 4.00 | 6.00 | 10.00 | estimated, 2026-12-24 |  |
-| together |  | 23.49 | 32.49 | 56.50 |  |  |
+| together |  | 18.99 | 32.49 | 56.50 |  |  |
 
 **Drives**
 
 | Part | Order | Low | Likely | High | Price from | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 | `RMD-X4-P36-36-E-L` | 1 | 269.00 | 269.00 | 400.00 | records, 2026-11-18, [DECISION_LOG.md](../../hardware/triceratops_build/DECISION_LOG.md), F9 | Price of the maker's US shop. Other shops: $379 with duty at openelab.com, $400 at aifitlab.com (24 Dec 2026) |
-| `RMD-X6-P20-60-E` | 1 | 428.00 | 428.00 | 606.00 | records, 2026-11-18, [DECISION_LOG.md](../../hardware/triceratops_build/DECISION_LOG.md), F9 and E4 | Price of the maker's US shop. High: 41.5 % US duty on top, if it ships from China. The shop may send the X6-P20-50-E-L: ask first |
-| together |  | 697.00 | 697.00 | 1,006.00 |  |  |
+| `RMD-X6-P20-60-E` | 1 | 428.00 | 428.00 | 741.84 | records, 2026-11-18, [DECISION_LOG.md](../../hardware/triceratops_build/DECISION_LOG.md), F9 and E4 | Price of the maker's US shop. High: robotshop.com on 24 Dec 2026, US duty included. The maker's shop may send the X6-P20-50-E-L: ask first |
+| together |  | 697.00 | 697.00 | 1,141.84 |  |  |
 
 **The whole rig**
 
 |  | Low | Likely | High |
 | --- | --- | --- | --- |
-| mechanics | 436 | 563 | 1,161 |
-| brake, an extra | 23 | 32 | 56 |
-| drives | 697 | 697 | 1,006 |
+| mechanics | 431 | 572 | 1,191 |
+| brake, an extra | 19 | 32 | 56 |
+| drives | 697 | 697 | 1,142 |
 | electrics | 835 | 1,029 | 1,585 |
-| sum | 1,991 | 2,322 | 3,808 |
-| with 8 % sales tax and $200 for shipping | 2,350 | 2,708 | 4,313 |
+| sum | 1,982 | 2,331 | 3,974 |
+| with 8 % sales tax and $200 for shipping | 2,340 | 2,717 | 4,492 |
 
 <!-- end: prices -->
 
-The likely sum stays below $3,000. The high sum does not. It counts a dear load cell, dear laser parts and the X6 with
-41.5 % import duty all at once.
+The likely sum stays below $3,000. The high sum does not. It counts a dear load cell, dear laser parts and both drives
+from a shop that charges the import duty, all at once.
 
 If it gets too dear, save in this order: leave out the brake; borrow the two clamps; have the aluminium parts quoted by
-two shops. The X4, the load cell and the rod ends go on to the leg, and the X6 to the robot. They are not lost.
+two shops. The X4, the load cell and the rod ends go on to the leg, and the X6 to the robot. They are not lost. Two bars
+of profile and three brackets are left over. Keep them for the next stand, for example that of the head.
 
 ## Files
 
@@ -391,6 +474,7 @@ two shops. The X4, the load cell and the rod ends go on to the leg, and the X6 t
 | [`bought.py`](bought.py) | Shapes of bought parts that only the rig has, and the sheets that fit |
 | [`check.py`](check.py) | Do screws meet threads, does anything overlap or touch while it turns, can a laser cut it, is it strong enough? |
 | [`calc.py`](calc.py) | The calculations below |
+| [`leg_heat.py`](leg_heat.py) | How well the leg's plates cool a drive, to compare them with the rig's. Not part of the build |
 | [`prices.yaml`](prices.yaml), [`prices.py`](prices.py) | The price list and its sums |
 | [`pictures.py`](pictures.py) | The pictures for this page and for the guide |
 | [`build.py`](build.py) | Writes the files for the workshop, the bill and the tables |
@@ -401,6 +485,7 @@ python -m cad.rig.build                 # checks, then writes what has changed
 python -m cad.rig.build --check         # only says what is out of date
 python -m cad.rig.calc                  # prints the tables below
 python -m cad.rig.prices                # prints the price list
+python -m cad.rig.leg_heat              # one to three minutes: how well the leg cools its drives
 xvfb-run -a python -m cad.rig.pictures step-04          # one picture; without a name all of them
 python -m pytest cad/tests/test_rig.py  # about a minute
 ```
@@ -428,36 +513,37 @@ the drive itself can do for seconds (X4 36 N·m, X6 60 N·m) nothing may break.
 | Load cell, safe overload | X6 | 236 N | 736 N | 3.1 | 2.0 | at more it is spoiled |
 | Drive's output bearing | X6 | 401 N | 2,000 N | 5.0 | 3.1 | maker's radial load; side force and tilting together |
 | Drive on its plate, friction | X6 | 37.8 N·m | 109 N·m | 2.9 | 1.8 | 10 × M3 |
-| Spacers on the output, friction | X6 | 37.8 N·m | 124 N·m | 3.3 | 2.1 | 12 × M4 |
+| Spacers on the output, friction | X6 | 37.8 N·m | 99 N·m | 2.6 | 1.6 | 12 × M4 |
 | Arm or disc on the face plate, friction | X6 | 37.8 N·m | 180 N·m | 4.8 | 3.0 | 6 × M6 |
-| Lever arm, bent and twisted | X6 | 8.83 MPa | 240 MPa | 27.2 | 17.1 |  |
-| Upper M8 screw, bending | X6 | 88.4 MPa | 640 MPa | 7.2 | 4.6 | as if the washers did not help |
+| Lever arm, bent and twisted | X6 | 13.6 MPa | 240 MPa | 17.6 | 11.1 | worst beside the outer hole |
+| Upper M8 screw, bending | X6 | 96 MPa | 640 MPa | 6.7 | 4.2 | as if the washers did not help |
 | Rod end | X6 | 236 N | 8,200 N | 34.7 | 21.9 | lowest static load found for this size |
 | Lower bracket, bending | X6 | 38.8 MPa | 140 MPa | 3.6 | 2.3 | its ribs left out |
-| Slot nut of the lower bracket | X6 | 592 N | 4,000 N | 6.8 | 4.3 | the bracket tips over its heel |
+| Slot nut of the lower bracket | X6 | 592 N | 2,500 N | 4.2 | 2.7 | the bracket tips over its heel |
 | Insulator, bending | X6 | 5.27 N·m | 45 N·m | 8.5 | 5.4 | strength of a smaller kind; that of SM-35 was not found |
 | Insulators on their posts, friction | X6 | 150 N | 562 N | 3.7 | 2.4 | tightened by hand, 3 N·m assumed. The insulator and the slot nut both hold |
-| Slot nut under a post | X6 | 392 N | 4,000 N | 10.2 | 6.4 | two brackets on each post |
+| Slot nut under a post | X6 | 392 N | 2,500 N | 6.4 | 4.0 | two brackets on each post |
 | Rail screw in the board | X6 | 544 N | 3,125 N | 5.7 | 3.6 | against its preload at 5 N·m |
 | Base board, bending between the rails | X6 | 1.51 MPa | 20 MPa | 13.2 | 8.3 | a strip 200 mm wide carries it |
 | Face plate, bent by the brake's spring | X6 | 120 MPa | 240 MPa | 2.0 | does not count | setup C at 12 N·m with slippery cork |
+| Center bolt, bent by the load line and pulled by the spring | X6 | 73.4 MPa | 640 MPa | 8.7 | does not count | the same |
 
 **Error of the torque reading** (N·m)
 
 | Source | X4 at 8.5 N·m | X4 at 21 N·m | X6 at 12 N·m | X6 at 37.8 N·m |
 | --- | --- | --- | --- | --- |
-| load cell, 0.05 % of its range | 0.027 | 0.027 | 0.039 | 0.039 |
+| load cell, 0.1 % of its range | 0.054 | 0.054 | 0.078 | 0.078 |
 | its zero, 10 K warmer than when it was zeroed | 0.027 | 0.027 | 0.039 | 0.039 |
 | calibration with known weights, 0.2 % | 0.017 | 0.042 | 0.024 | 0.076 |
 | lever length, 0.4 mm of play in the screw holes | 0.031 | 0.076 | 0.030 | 0.095 |
 | load line 2° out of square | 0.005 | 0.013 | 0.007 | 0.023 |
 | weight of the arm, corrected to 5 % | 0.018 | 0.018 | 0.024 | 0.024 |
 | friction in the upper rod end | 0.061 | 0.152 | 0.060 | 0.188 |
-| all together, one reading | 0.083 | 0.180 | 0.093 | 0.232 |
-| all together, mean of loading and unloading | 0.057 | 0.105 | 0.074 | 0.145 |
+| all together, one reading | 0.095 | 0.186 | 0.116 | 0.242 |
+| all together, mean of loading and unloading | 0.074 | 0.115 | 0.100 | 0.160 |
 
-One reading is good to 1.0 % (X4, 8.5 N·m), 0.9 % (X4, 21 N·m), 0.8 % (X6, 12 N·m), 0.6 % (X6, 37.8 N·m). The mean of
-loading and unloading is good to 0.7 %, 0.5 %, 0.6 %, 0.4 %.
+One reading is good to 1.1 % (X4, 8.5 N·m), 0.9 % (X4, 21 N·m), 1.0 % (X6, 12 N·m), 0.6 % (X6, 37.8 N·m). The mean of
+loading and unloading is good to 0.9 %, 0.5 %, 0.8 %, 0.4 %.
 
 In the long hold the load cell creeps as well, by up to 50 g an hour (maker). That adds 0.05 N·m with an X4 and 0.08 N·m
 with an X6. Read the zero again after the hold: the difference shows it.
@@ -474,29 +560,32 @@ with an X6. Read the zero again after the hold: the difference shows it.
 
 With your own scale and tape measure the disc's inertia is good to 0.4 %.
 
-| Rotor | Inertia at the output (kg·m²) | rad/s² without disc | with disc | ms to 60 rpm | Errors of the accelerations count | Error of the result |
-| --- | --- | --- | --- | --- | --- | --- |
-| X4, a tenth of the maker's figure | 0.0106 | 278 | 50 | 23 and 124 | × 1.2 | 1.8 % |
-| X4, maker's figure | 0.1063 | 28 | 19 | 223 and 325 | × 3.2 | 4.5 % |
-| X6, maker's figure | 0.0254 | 117 | 40 | 54 and 155 | × 1.5 | 2.2 % |
+| Rotor | Inertia at the output (kg·m²) | Torque | rad/s² without disc | with disc | ms to 60 rpm | Errors of the accelerations count | Error of the result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| X4, a tenth of the maker's figure | 0.0106 | 1.5 N·m | 139 | 25 | 45 and 249 | × 1.2 | 1.8 % |
+| X4, maker's figure | 0.1063 | 3 N·m | 28 | 19 | 223 and 325 | × 3.2 | 4.5 % |
+| X6, maker's figure | 0.0254 | 3 N·m | 117 | 40 | 54 and 155 | × 1.5 | 2.2 % |
 
-Both runs with 3 N·m, each acceleration known to 1 % (assumed). With 3 % the error of the result is three times as
-large. The maker's figure for the X4 can be read in two ways, as it stands or as a tenth of it. This test decides even
-then.
+Each acceleration is taken as known to 1 % (assumed). With 3 % the error of the result is three times as large. The
+maker's figure for the X4 can be read in two ways, as it stands or as a tenth of it. This test decides even then.
 
 **The disc at speed, and after a stop**
 
-| Drive and speed | Energy (J) | Turns on after a stop (s) |
-| --- | --- | --- |
-| X4, a tenth of the maker's figure at 83 rpm | 2.2 | 2.6 |
-| X4, a tenth of the maker's figure at 111 rpm | 4.0 | 3.5 |
-| X4, maker's figure at 83 rpm | 5.9 | 6.7 |
-| X4, maker's figure at 111 rpm | 10.5 | 9.0 |
-| X6, maker's figure at 108 rpm | 4.7 | 0.5 |
-| X6, maker's figure at 176 rpm | 12.6 | 0.9 |
+| Rotor | Speed | How it gets there | Energy (J) | Turns on after a stop (s) |
+| --- | --- | --- | --- | --- |
+| X4, a tenth of the maker's figure | 83 rpm | the controller's limit | 2.2 | 2.6 |
+| X4, a tenth of the maker's figure | 124.5 rpm | the controller switches the drive off | 5.1 | 3.9 |
+| X4, a tenth of the maker's figure | 222 rpm | nothing holds the drive back | 16.1 | 6.9 |
+| X4, maker's figure | 83 rpm | the controller's limit | 5.9 | 6.7 |
+| X4, maker's figure | 124.5 rpm | the controller switches the drive off | 13.2 | 10.1 |
+| X4, maker's figure | 222 rpm | nothing holds the drive back | 41.9 | 18.0 |
+| X6, maker's figure | 107.8 rpm | the controller's limit | 4.7 | 0.5 |
+| X6, maker's figure | 161.7 rpm | the controller switches the drive off | 10.6 | 0.8 |
+| X6, maker's figure | 176 rpm | nothing holds the drive back | 12.6 | 0.9 |
 
-The rim moves at 2.9 m/s at most. After a stop only the drive's own friction brakes the disc (0.2 N·m in an X4, 1.6 N·m
-in an X6, maker).
+The rim moves at 2.7 m/s when the controller switches off, and at 3.7 m/s if nothing holds the drive back. After a stop
+only the drive's own friction brakes the disc (0.2 N·m in an X4, 1.6 N·m in an X6, maker). The last speed is calculated:
+the maker's speed without load times 48 V over the drive's rated voltage.
 
 **Tipping**
 
@@ -515,14 +604,25 @@ N at 21 N·m with an X4). At the X6's peak of 60 N·m it would be 153 N.
 | four insulators together | 0.03 |
 | face plate, ring and arm, bare, if they were as warm as the drive | 0.26 |
 
-Assumed: for each degree that it is warmer than the room, a square meter of painted plate gives off 9 W and one of bare
-metal 5.5 W. The spots that stay without paint count as painted, which is 3 % too much at most. The drive's own case
-adds about 0.2 W/K.
+Assumed: for each degree that it is warmer than the room, a square meter of painted plate gives off 9 W, one of clear
+anodized plate, as on the leg, 8 W and one of bare metal 5.5 W. The spots that stay without paint count as painted,
+which is 3 % too much at most. The drive's own case adds about 0.2 W/K.
 
 | Hold at 0 rpm | Heat in the copper | Plate warmer than the room | 63 % of that after | If the plate were bare |
 | --- | --- | --- | --- | --- |
 | X4, 8.5 N·m | 17 W | 26 K | 14 min | 35 K |
 | X6, 12 N·m | 26 W | 40 K | 19 min | 54 K |
+
+The same drive on the leg, as the leg was drawn on 24 December 2026:
+
+| Place | Drive | Mount to air, case included (W/K) | Torque that it holds | With the plates at their worst | With no resistance in the drive as well |
+| --- | --- | --- | --- | --- | --- |
+| the rig | X4 | 0.68 | 100 % | 100 % | 100 % |
+| the rig | X6 | 0.66 | 100 % | 100 % | 100 % |
+| hip pitch | X4 | 0.56, at worst 0.52 | 97 % | 95 % | 88 % |
+| hip pitch | X6 | 0.58, at worst 0.53 | 96 % | 94 % | 90 % |
+| hind knee | X4 | 0.49, at worst 0.44 | 94 % | 91 % | 80 % |
+| hind knee | X6 | 0.53, at worst 0.47 | 94 % | 90 % | 84 % |
 
 **Three positions in the hold test**
 
@@ -554,18 +654,19 @@ the brake's heat. Spring and thrust bearing carry 1,620 N and 3,000 N.
 | base board, bent between the rails | 0.23 | 0.23 | 0.23 |
 | posts, bent forward | 0.07 | 0.07 | 0.07 |
 | rails, bent | 0.09 | 0.11 | 0.11 |
+| rails, twisted | 0.56 | 0.48 | 0.48 |
 | insulators | 0.06 | 0.10 | 0.10 |
 | lever arm | 0.11 | 0.25 | 0.25 |
-| all together | 1.27 | 1.47 | 1.47 |
-| as stiffness at the output (kN·m/rad) | 10 | 17 | 17 |
+| all together | 1.84 | 1.95 | 1.95 |
+| as stiffness at the output (kN·m/rad) | 7 | 13 | 13 |
 
 | Rotor on the locked arm | Lever | Swings at (Hz) | 10 % of a step reaches the cell after (ms) |
 | --- | --- | --- | --- |
-| X4, a tenth of the maker's figure | 110 mm | 140 | 0.5 |
-| X4, a tenth of the maker's figure | 160 mm | 189 | 0.4 |
-| X4, maker's figure | 110 mm | 47 | 1.5 |
-| X4, maker's figure | 160 mm | 64 | 1.1 |
-| X6, maker's figure | 160 mm | 128 | 0.6 |
+| X4, a tenth of the maker's figure | 110 mm | 116 | 0.6 |
+| X4, a tenth of the maker's figure | 160 mm | 164 | 0.4 |
+| X4, maker's figure | 110 mm | 39 | 1.8 |
+| X4, maker's figure | 160 mm | 56 | 1.3 |
+| X6, maker's figure | 160 mm | 111 | 0.6 |
 
 <!-- end: calculations -->
 
@@ -575,9 +676,10 @@ the brake's heat. Spring and thrust bearing carry 1,620 N and 3,000 N.
   that turns.
 - **One X4 and one X6.** How much two drives of the same kind differ stays unknown until the leg's drives arrive.
 - **No test on a plastic mount.** Work it out from the temperatures.
-- **The rig's own delay** is up to 1.5 ms. Differences of less than about 0.3 ms cannot be seen (estimated).
+- **The rig's own delay** is up to 1.8 ms. Differences of less than about 0.3 ms cannot be seen (estimated).
 - **Shocks** are not covered: no drop tests, no hammering, no running into a hard stop.
-- **The stop button cuts the power, it does not brake.** With an X4 the disc may turn for another 9 seconds.
+- **The stop button cuts the power, it does not brake.** With an X4 the disc may turn on for 10 seconds, and for 18 if
+  the controller had let it run away.
 
 ## Open points
 
@@ -591,26 +693,31 @@ Check these on the real parts, before or while you build.
 2. **Bearings of the drives.** The maker gives a radial load, 1.3 kN for the X4 and 2 kN for the X6, but no limit for
    tilting. The factors of 3.3 and 5.0 rest on the size of the roller circle: 35.5 mm for the X4, from the bearing's
    type name, and 55 mm for the X6, estimated.
-3. **Load cell.** The one in the price list was not seen with its height. Ask before you order: 60 to 88 mm fit, and its
-   threads must be at least 12 mm deep. How far it bends is assumed, 0.35 mm at its rated load, and that decides the
-   delay of the locked arm.
+3. **Load cell.** The one in the price list was not seen with its size. Ask before you order: 60 to 88 mm high, at most
+   53 mm wide and 18 mm thick, threads at least 12 mm deep. How far it bends is assumed, 0.35 mm at its rated load, and
+   that makes up over a third of the arm's give.
 4. **Insulators.** Two makers give threads 10 and 11 mm deep. The rig needs 9. How strong this size is was not found:
    the factor of 8.5 uses the strength of a smaller kind.
 5. **Cork.** Friction of 0.25 to 0.5, wear, smell and grabbing are guesses. One table gives 0.35 for cork on iron. Try
    the brake with an X4 and 3 N·m first.
 6. **Holes from a laser** may be up to a few tenths of a millimeter off or tapered. Not checked with a shop. Try each
    screw and pin by hand before you put the parts together.
-7. **Heat.** 9 W/m²K for a painted plate and 5.5 for a bare one come from the usual formulas for still air and from
-   tables of emissivity. The hold test measures the real value.
+7. **Heat.** 9 W/m²K for a painted plate, 8 for an anodized one and 5.5 for a bare one come from the usual formulas for
+   still air and from tables of emissivity. The hold test measures the first of them.
 8. **Slot joints and screws** are taken as rigid. The real frame is softer, so the arm swings more slowly than
-   calculated. The delay test measures that too.
+   calculated. A second calculation with all beams in space gave 10 to 30 % more give. The delay test measures it.
+9. **Profile.** The shop in the price list does not say how wide the slot is. It must be 8 mm.
+10. **The leg's plates.** How well they cool is known only from [`leg_heat.py`](leg_heat.py) and the leg as it was on
+    24 December 2026. Run it again when its plates change, and write the result into `LEG` in [`calc.py`](calc.py).
+    On the finished leg the drive's own sensor will show whether it is right.
+11. **Speed.** What an X4 does above 83 rpm at 48 V stays open until somebody decides to risk one drive for it.
 
 ## Other motors on this rig
 
 The face plate has six M6 threads on a circle of 80 mm. The insulators hold any plate with four 9 mm holes in a square
 of 130 mm. So one new plate and one new pair of spacers bring another motor onto the rig, for example a servo for the
 head or the tail of the robot ([`robot/expression.yaml`](../../robot/expression.yaml)). Those make 2 N·m at most. Take a
-smaller load cell for them, for example 5 kg: the one of 50 kg errs by 0.03 N·m in the 110 mm hole.
+smaller load cell for them, for example 5 kg: the one of 50 kg errs by 0.06 N·m in the 110 mm hole.
 
 ## Sources
 
@@ -619,7 +726,10 @@ smaller load cell for them, for example 5 kg: the one of 50 kg errs by 0.03 N·m
   of 3 September 2026. Both give the moment of inertia without saying on which side of the gear.
 - **Load cell:** [Phidgets' guide](https://phidgets.com/docs/Load_Cell_Guide) and
   [a shop's page](https://www.active-robots.com/steel-s-type-load-cell-50kg-c3.html) for creep, overload and cable.
-  [Transcell BSA](https://www.transcell.com/wp-content/uploads/BSA-V18.7.pdf) for another one that fits.
+  [Transcell BSA](https://www.transcell.com/wp-content/uploads/BSA-V18.7.pdf) and
+  [Zemic H3](https://www.zemiceurope.com/media/Documentation/H3_Datasheet.pdf) for others that fit.
+- **Profile:** [item, profile 8 40 × 40 light](https://www.item24.com/en-us/profile-8-40x40-light-natural-2633) for its
+  stiffness against twisting and for the pull that its slot takes.
 - **Insulators:** sizes from [Baoan](https://baoanjsc.com.vn/products/standoff-busbar-insulator-china-sm-series-SM-35_524828_en.aspx)
   and [Tobins](https://www.tobins.com.au/TechInfo/SM_Busbar_Insulators.pdf), which also gives 27 N·m for the M8 screws.
 - **Friction of cork:** [table at Engineers Edge](https://engineersedge.com/coeffients_of_friction.htm).

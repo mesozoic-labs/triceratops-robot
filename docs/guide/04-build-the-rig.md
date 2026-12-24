@@ -11,8 +11,9 @@ a load cell, or a brake: steps 9 to 11. Then the X6 takes the place of the X4.
 A **drive** is a motor with its gear and its electronics in one housing. The X4 and the X6 are the two drives that this
 rig compares.
 
-**Cost:** about $560 for everything in this chapter except the two drives, which cost about $700. Tax and shipping come
-on top. [The price list](../../cad/rig/README.md#prices) says which prices were read and which are estimated.
+**Cost:** about $570 for everything in steps 1 to 10 except the two drives, which cost about $700. The brake of step 11
+is an extra for about $32. Tax and shipping come on top. [The price list](../../cad/rig/README.md#prices) says which
+prices were read and which are estimated.
 
 **Time:** about five hours up to the last check, and one more if you saw the profiles yourself (estimated). The paint
 dries overnight in between.
@@ -53,7 +54,7 @@ dries overnight in between.
 3. No hand goes past the yellow tape.
 4. **Before you reach behind the sheet:** press the stop button. Wait until everything stands still and the voltmeter in
    the door of the electronics box is dark. Then switch OUTPUT off at the supply. The button stays pressed until the
-   sheet is back in its slots. With an X4 the disc can go on turning for 9 seconds.
+   sheet is back in its slots. With an X4 the disc can go on turning for 10 seconds or longer.
 5. Sleeves are rolled up and long hair is tied back. No gloves, no scarf, no loose cable near the disc.
 6. Nobody leaves the rig while a drive has power, also not during the long hold.
 7. After a long test the drive and its plate can be up to 85 °C hot. Let them cool for half an hour.
@@ -73,7 +74,7 @@ dries overnight in between.
 | Calipers | 150 mm | insulators, load cell, sheets |
 | Scale | reads 10 g, for 5 kg or more | the disc |
 | Multimeter | with a continuity beeper | stop button, earth |
-| Flat file, fine emery cloth, sharp knife, pencil, paint pen, masking tape, rubbing alcohol | | |
+| Flat file, fine emery cloth, emery paper 120 grit, sharp knife, pencil, paint pen, masking tape, rubbing alcohol, a little grease | | |
 | Tap M6 with its wrench | | only if the shop left the six threads of the face plate to you |
 
 You need a sturdy table, at least 1.6 × 0.7 m (63 × 28 in). The board takes 0.6 m at its right end. The electronics box
@@ -88,7 +89,7 @@ clamps fit.
 | --- | --- | --- | --- |
 | M3 × 12, M3 × 14 | drive to its plate | 2.5 mm | 1.2 N·m |
 | M3 × 20 | face plate to the X4 | 2.5 mm | 1.2 N·m |
-| M4 × 20 | face plate to the X6 | 3 mm | 2.5 N·m |
+| M4 × 20 | face plate to the X6 | 3 mm | 2 N·m |
 | M4 × 20 | thermistor on the plate | 3 mm and 7 mm wrench | by hand, until the lug no longer turns |
 | M6 × 20 | arm or disc to the face plate | 5 mm | 6 N·m |
 | Set screw M8 × 20 | insulators to the posts | 4 mm | by hand: 9 mm must stick out |
@@ -101,8 +102,8 @@ clamps fit.
 
 <!-- end: tightening -->
 
-Tighten screws that belong together crosswise, first to half the value, then to the full one. The small screws of the
-drives need a torque tool: they hold by friction alone, and too much ruins the threads in the drive.
+Tighten screws that belong together crosswise, first lightly, then to the full value. The small screws of the drives
+need a torque tool: they hold by friction alone, and too much ruins the threads in the drive.
 
 **Slot nuts.** Lay the nut into the slot with its long side along the slot, press it in and tilt it until it sits behind
 the lips. Or turn it onto its screw by two turns and slide it in from the end of the profile. Turn each screw in by hand
@@ -117,10 +118,11 @@ Check these first. A wrong part costs a day if you find it in step 5.
 | X4 | Label `RMD-X4-P36-36-E-L`. Six threads M3 on a circle of 48 mm. In its output six threads M3 and three smooth holes of 3 mm, all on a circle of 26 mm. | Ask the shop. No other type fits these plates. |
 | X6 | Label `RMD-X6-P20-60-E`. Ten threads M3 and two steel pins on a circle of 72.5 mm. In its output twelve threads M4 on a circle of 44 mm. | The shop may have sent the X6-P20-50-E-L. By the maker's 3D model it fits the same plates, but it is another motor. Ask for the right one: all numbers in this repository are for the P20-60. |
 | Plates | 6 mm or 1/4 in thick, all alike. | |
-| Spacers | 5 mm or 3/16 in thick. **With 1/4 in plates only 3/16 in.** | Order new spacers. Longer screws would hit the bottom in the drives. |
+| Spacers | 5 mm or 3/16 in thick. **With 1/4 in plates only 3/16 in.** The face plate and two spacers, laid on each other, are 15.2 to 16.3 mm thick. | Order new spacers. Longer screws would hit the bottom in the drives. |
 | Face plate | An M6 × 20 turns through each of the six outer threads by hand. | Cut the threads: 5.0 mm drill, M6 tap, a drop of oil. |
 | Holes in all plates | Each screw goes through by hand. | Open the hole with a drill of the size on the drawing. |
-| Load cell | Its body is 60 to 88 mm high, with a thread M8 at both ends that is 12 mm deep or more. | Another load cell |
+| Load cell | Its body is 60 to 88 mm high, at most 53 mm wide and 18 mm thick, with a thread M8 at both ends that is 12 mm deep or more. | Another load cell |
+| Corner brackets | 4 to 8 mm thick where the screws go through. | Thinner: put a washer M8 under the head of each M8 × 16. Thicker: use M8 × 20. |
 | Insulators | An M8 screw goes in for 9 mm or more, at both ends. | 8 mm will do: let the set screws in step 3 stick out by 8 mm, and use two washers in step 6. |
 
 To measure a circle of holes, set the calipers to the outer edge of one hole and the inner edge of the hole opposite.
@@ -148,8 +150,8 @@ file it, or cut a new one from a spare bar.
 ## The day before: paint the drive plates
 
 The leg's plates will be anodized, and an anodized plate gives off heat as radiation. A bare one hardly does. On a bare
-plate a drive would get about 35 % warmer, and it would look about 10 % weaker than it is. Matte black paint cools like
-the anodized plate. Skip this if your shop has anodized the plates, in any color.
+plate a drive would get about 35 % warmer, and it would look about 10 % weaker than it is. Matte black paint cools
+nearly like the anodized plate. Skip this if your shop has anodized the plates, in any color.
 
 Spray outdoors or with the window open, and keep flames away.
 
@@ -306,8 +308,8 @@ Start with the X4. Write down the type and the serial number of the drive first:
    contacts, for power and for CAN, the drives' data line. The small one beside it stays empty. Turn the drive until its
    six threads lie behind the six holes, one pair of plugs points to the upper edge of the plate and the other one to
    the lower edge. Two smooth holes next to the threads stay empty.
-3. Put a washer M3 on each M3 × 12 and turn all six in by hand for three turns. Tighten crosswise to 0.6 N·m, then to
-   **1.2 N·m**. No threadlocker here.
+3. Put a washer M3 on each M3 × 12 and turn all six in by hand for three turns. Tighten crosswise, first lightly, then
+   to **1.2 N·m**. No threadlocker here.
 4. Draw a line with the paint pen across each screw and its washer. A broken line will show you a screw that came loose.
 5. **Cover the large plug that points down** with the cap `XT30-CAP` from the electronics, or wrap insulating tape
    around it. By the maker's drawing both large plugs are joined inside: as soon as the upper one gets 48 V, the lower
@@ -338,27 +340,29 @@ carries the spring of the brake.
 
 <!-- end: parts for step 5 -->
 
-First on the table, because no wrench gets to the thin nut later:
+First on the table, away from the drive. No wrench gets to the thin nut later.
 
-1. Push the M8 × 70 through the middle of the face plate and turn the thin nut onto it from the other side, loosely. The
-   side with the head is the back.
-2. Lay both spacers on the back, so that the head sits in their six-sided holes. Push the three pins through spacers and
+1. Only friction holds these plates on the output, so make them rough. Lay the emery paper flat on the table. Rub both
+   faces of both spacers and one face of the face plate on it, ten strokes in one direction and ten across.
+2. The rough face of the face plate is its back. Push the M8 × 70 through the middle hole from the back and turn the
+   thin nut onto it from the front, loosely.
+3. Lay both spacers on the back, so that the head sits in their six-sided holes. Push the three pins through spacers and
    face plate. Now all holes lie in line.
-3. Push an M3 × 20 through all three plates, from the front. **3.7 to 4.8 mm** of it must stick out at the back. If it
+4. Push an M3 × 20 through all three plates, from the front. **3.7 to 4.8 mm** of it must stick out at the back. If it
    is more or less, the plates have the wrong thickness: see [Before you start](#before-you-start).
-4. Tighten the thin nut with the 13 mm wrench, 10 N·m or firmly by hand. Take out screw and pins, take off the spacers.
+5. Tighten the thin nut with the 13 mm wrench, 10 N·m or firmly by hand. Take out screw and pins, take off the spacers.
 
 Then on the drive, which still stands on the table with its output up:
 
-5. Wipe the output, both spacers and the back of the face plate with rubbing alcohol. Here too friction must hold.
-6. Put the three pins into the three smooth holes in the output, by hand. They go 3 mm deep, 17 mm stick out. If a pin
+6. Wipe the output, both spacers and the back of the face plate with rubbing alcohol.
+7. Put the three pins into the three smooth holes in the output, by hand. They go 3 mm deep, 17 mm stick out. If a pin
    is tight, rub it thinner with fine emery cloth.
-7. Put one spacer over the pins, then the other one, then the face plate. The head of the bolt drops into the six-sided
+8. Put one spacer over the pins, then the other one, then the face plate. The head of the bolt drops into the six-sided
    holes. The six holes next to the pins lie over the six threads of the output.
-8. Put a small drop of threadlocker on the tip of each M3 × 20 and turn all six in by hand. Hold the face plate with one
-   hand and tighten crosswise to 0.6 N·m, then to **1.2 N·m**.
-9. The pins stand out of the face plate by about 1 mm. Stick a strip of the polyimide tape of step 6 over each one, so
-   that it cannot wander out.
+9. Put a small drop of threadlocker on the tip of each M3 × 20 and turn all six in by hand. Hold the face plate with one
+   hand and tighten crosswise, first lightly, then to **1.2 N·m**.
+10. The pins stand out of the face plate by about 1 mm. Stick a strip of the polyimide tape of step 6 over each one, so
+    that it cannot wander out.
 
 **Right when** no gap is left between output, spacers and face plate, and the face plate turns by hand without touching
 the drive plate. Hold a pencil tip still in front of its rim and turn it once: the gap to the tip changes by 0.3 mm at
@@ -517,7 +521,12 @@ Next: [chapter 5, wire the rig](05-wire-the-rig.md).
 ## Change the setup for a test
 
 [Chapter 9](09-test-the-motors.md) says which setup a test needs. What stands now is the free setup: nothing sits on the
-face plate. Before every change:
+face plate.
+
+**The lever arm of step 10 comes before the disc of step 9.** Only the arm shows how much torque an ampere makes. Until
+the controller knows that, it allows 3 N·m and 20 rpm, too little for the test with the disc.
+
+Before every change:
 
 1. Press the stop button. Wait until everything stands still and the voltmeter is dark. A voltmeter that was never lit
    proves nothing.
@@ -549,9 +558,10 @@ the reference, so weigh and measure it.
 2. Write down mass m, D and d. The disc's moment of inertia is m × (D² + d²) / 8, in kilograms and meters. The drawing
    gives 3.77 kg, 0.320 m and 0.0084 m, which makes 0.0483 kg·m². With 1/4 in steel it is 3.99 kg and 0.0511 kg·m². Your
    own numbers count.
-3. Put the ring on the face plate, then the disc. Both go over the bolt, which carries the disc while you start the
-   screws. Turn in six M6 × 20 without washers.
-4. Hold the disc by its rim and tighten crosswise to **6 N·m**.
+3. Push two M6 × 20 from the front through opposite holes of the disc and hang the ring on their tips, behind the disc.
+   Nothing else would hold it. Put the middle hole of the disc over the bolt, which then carries the weight, and turn
+   these two screws in by hand.
+4. Turn in the other four, all without washers. Hold the disc by its rim and tighten crosswise to **6 N·m**.
 
 **Right when** the disc turns freely in front of the rails and its rim runs true to 2 mm. **If it wobbles more,** look
 for dirt or a burr between disc, ring and face plate.
@@ -575,7 +585,7 @@ Calibrate the load cell once, before you fit it: [this is how](../../cad/rig/REA
 | 1 | `TR-R-121` | Lever arm |
 | 6 | `ISO4762-M6x20-8.8` | Socket head screw M6 × 20, class 8.8 |
 | 2 | `ROD-END-M8-MALE` | Rod end, male M8 right-hand thread, bore 8 mm, PTFE-lined and free of play (size SA8T/K) |
-| 1 | `LOADCELL-S-50KG` | S-beam load cell, 50 kg, tension and compression, M8 × 1.25 threads, 60 to 88 mm high, 2 mV/V, error 0.05 % of full scale or better, safe overload 150 % |
+| 1 | `LOADCELL-S-50KG` | S-beam load cell, 50 kg, tension and compression, M8 × 1.25 threads, 60 to 88 mm high, at most 53 mm wide and 18 mm thick, 2 mV/V, error 0.1 % of full scale or better, safe overload 150 % |
 | 2 | `ISO4035-M8-04` | Thin nut M8, used as a lock nut |
 | 8 | `ISO7089-M8-200HV` | Washer M8, 200 HV |
 | 2 | `ISO4762-M8x40-8.8` | Socket head screw M8 × 40, class 8.8 |
@@ -600,8 +610,8 @@ First the load line, on the table. Later there is no room for the wrenches.
 
 Then on the rig:
 
-5. Put the ring on the face plate, then the arm, pointing to the right. Hold the arm and tighten six M6 × 20 crosswise
-   to **6 N·m**.
+5. Hang the ring behind the arm on the tips of two M6 × 20, as with the disc in step 9. Put the arm over the bolt,
+   pointing to the right, and turn all six M6 × 20 in. Hold the arm and tighten them crosswise to **6 N·m**.
 6. Put an M8 × 16 into the foot of the bracket and turn a slot nut onto it, two turns. Slide it into the upper slot of
    the front rail from the right end, the load cell in front of the bracket.
 7. Choose the hole in the arm: **110 mm** for an X4, **160 mm** for an X6. Set the middle of the bracket below it: 85 mm
@@ -641,7 +651,7 @@ spring presses it on a ring of cork that turns with the drive.
 | 1 | `DIESPRING-20x10x25-RED` | Die spring, red (heavy load, ISO 10243), for a 20 mm hole and a 10 mm rod, 25 mm long, about 216 N per mm |
 | 3 | `DIN985-M8-8` | Locknut M8, class 8 |
 | 2 | `ROD-END-M8-MALE` | Rod end, male M8 right-hand thread, bore 8 mm, PTFE-lined and free of play (size SA8T/K) |
-| 1 | `LOADCELL-S-50KG` | S-beam load cell, 50 kg, tension and compression, M8 × 1.25 threads, 60 to 88 mm high, 2 mV/V, error 0.05 % of full scale or better, safe overload 150 % |
+| 1 | `LOADCELL-S-50KG` | S-beam load cell, 50 kg, tension and compression, M8 × 1.25 threads, 60 to 88 mm high, at most 53 mm wide and 18 mm thick, 2 mV/V, error 0.1 % of full scale or better, safe overload 150 % |
 | 2 | `ISO4035-M8-04` | Thin nut M8, used as a lock nut |
 | 8 | `ISO7089-M8-200HV` | Washer M8, 200 HV |
 | 2 | `ISO4762-M8x40-8.8` | Socket head screw M8 × 40, class 8.8 |
@@ -655,7 +665,8 @@ spring presses it on a ring of cork that turns with the drive.
 1. Lay the ring `TR-R-114` on the cork coaster as a pattern. Trace its inner hole, 56 mm, and cut it out with the knife.
 2. Take disc, arm and ring off the face plate. Stick the cork ring onto the face plate with double-sided tape, level
    with its rim. It covers the six M6 threads: **no M6 screw goes in here.**
-3. Wipe oil off the disc with rubbing alcohol. Put the disc on the bolt, its single hole to the right.
+3. Wipe oil off the disc with rubbing alcohol. Put a little grease on the bolt where the disc will sit, because the bolt
+   turns in it. Keep the grease away from the cork. Put the disc on the bolt, its single hole to the right.
 4. Fit the load line of step 10, but through the single hole of the disc in place of the arm: washer and M8 × 40 from
    the front, behind the disc three washers, the ball, one washer, the locknut.
 5. Put on the bolt, in this order: large washer, thrust bearing, large washer, spring, large washer, locknut.
@@ -678,11 +689,11 @@ falling,** the cork wears or gets hot: let it cool, then tighten by a quarter tu
 2. Take the six M3 × 20 out of the face plate and pull it off the X4 with its bolt. The threadlocker gives way with a
    firm turn of the key. Keep pins and spacers with the X4.
 3. Wipe the X6 (0.82 kg) and its plate `TR-R-102` as in step 4, and screw them together. Only one face fits, the one
-   marked "drive". The drive's own two pins go through the two 5.6 mm holes. Ten **M3 × 14** with washers, **1.2 N·m**,
-   or 0.9 N·m if they are stainless steel. **Never put an M3 × 14 into the X4:** it would hit the bottom of the thread.
-4. Wipe the output, the two spacers `TR-R-112` and the face plate as in step 5, and put them on. The X6 needs no loose
-   pins. Twelve **M4 × 20** with threadlocker go through the outer circle of small holes, **2.5 N·m**. As in step 5, 3.7
-   to 4.8 mm of them must stick out behind the spacers before you put them on.
+   marked "drive". The drive's own two pins go through the two 5.6 mm holes. Ten **M3 × 14** with washers, **1.2 N·m**.
+   **Never put an M3 × 14 into the X4:** it would hit the bottom of the thread.
+4. Rub the two spacers `TR-R-112` on the emery paper and wipe everything as in step 5, then put spacers and face plate
+   on. The X6 needs no loose pins. Twelve **M4 × 20** with threadlocker go through the outer circle of small holes,
+   **2 N·m**. As in step 5, 3.7 to 4.8 mm of them must stick out behind the spacers before you put them on.
 5. Cover the large plug that points down, as in step 4. Move sensors 1 and 2 to the new drive and plate, as in step 6.
    Hang the plate on the four insulators, **10 N·m**. If an insulator has turned with its screw, tighten it again by
    hand first. Plug the motor lead in at the top.

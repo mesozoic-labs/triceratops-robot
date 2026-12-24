@@ -143,7 +143,7 @@
     },
     "LOADCELL-S-50KG": {
       "quantity": 1,
-      "text": "S-beam load cell, 50 kg, tension and compression, M8 × 1.25 threads, 60 to 88 mm high, 2 mV/V, error 0.05 % of full scale or better, safe overload 150 %",
+      "text": "S-beam load cell, 50 kg, tension and compression, M8 × 1.25 threads, 60 to 88 mm high, at most 53 mm wide and 18 mm thick, 2 mV/V, error 0.1 % of full scale or better, safe overload 150 %",
       "where": "arm and load line 1, setup C (extra) 1",
       "again": "leg"
     },

@@ -20,18 +20,18 @@ drives:
      source: "hardware/triceratops_build/DECISION_LOG.md, F9",
      note: "Price of the maker's US shop. Other shops: $379 with duty at openelab.com, $400 at aifitlab.com
             (24 Dec 2026)"}
-  - {parts: [RMD-X6-P20-60-E], buy: "1", pieces: 1, low: 428, price: 428, high: 606, basis: records, date: 2026-11-18,
-     source: "hardware/triceratops_build/DECISION_LOG.md, F9 and E4",
-     note: "Price of the maker's US shop. High: 41.5 % US duty on top, if it ships from China. The shop may send the
-            X6-P20-50-E-L: ask first"}
+  - {parts: [RMD-X6-P20-60-E], buy: "1", pieces: 1, low: 428, price: 428, high: 741.84, basis: records,
+     date: 2026-11-18, source: "hardware/triceratops_build/DECISION_LOG.md, F9 and E4",
+     note: "Price of the maker's US shop. High: robotshop.com on 24 Dec 2026, US duty included. The maker's shop may
+            send the X6-P20-50-E-L: ask first"}
 
 mechanics:
   # --- frame ---
   - {parts: [PROFILE-S8-40x40x250, PROFILE-S8-40x40x320, PROFILE-S8-40x40x345], buy: "2 bars of 1 m, here 1 pack of 4",
      low: 49.99, price: 49.99, high: 80, basis: read, date: 2026-12-23,
      source: "https://www.homedepot.com/p/335665143",
-     note: "You cut the six pieces yourself. High: a profile shop that cuts to length, estimated. Two bars are left
-            over"}
+     note: "The offer does not say how wide the slot is: ask, it must be 8 mm. You cut the six pieces yourself. Two bars
+            are left over. High: a profile shop that cuts to length, estimated"}
   - {parts: [BRACKET-S8-40], buy: "1 pack of 10", pieces: 10, low: 15.99, price: 15.99, high: 55, basis: read,
      date: 2026-12-23, source: "https://www.newegg.com/p/0ZD-02CT-01S53",
      note: "Without screws and nuts. High: CAD 76.13 at bearingscanada.com, with 20 slot nuts and 20 screws"}
@@ -43,28 +43,31 @@ mechanics:
      basis: read, date: 2026-12-23, source: "https://www.walmart.com/c/kp/standoff-insulator",
      note: "Seen in a list of offers. 8 pieces for $23.99: https://www.walmart.com/ip/16136756869. The depth of the
             threads varies: 9 mm is needed"}
-  - {parts: [PLYWOOD-18-610x610], buy: "1 panel 2 × 2 ft, 3/4 in", pieces: 1, low: 15.89, price: 15.89, high: 26.83,
-     basis: read, date: 2026-12-23,
+  - {parts: [PLYWOOD-18-610x610], buy: "1 panel 2 × 2 ft, 3/4 in", pieces: 1, low: 15.89, price: 16.21, high: 26.83,
+     basis: read, date: 2026-12-24,
      source: "https://homedepot.com/p/Columbia-Forest-Products-3-4-in-x-2-ft-x-2-ft-PureBond-Birch-Plywood-Project-Panel-4582/311925829",
      note: ""}
   - {parts: [LUMBER-19x64x1300], buy: "1 board 1 × 3 in, 8 ft", pieces: 1, low: 2.51, price: 5, high: 8.33,
      basis: estimated, date: 2026-12-24, source: "",
-     note: "Seen only in packs: $25.08 for ten furring strips, $41.63 for five planed boards, homedepot.com"}
+     note: "Seen only in packs: $25.08 and $28.17 for ten furring strips, $41.63 for five planed boards,
+            homedepot.com"}
   - {parts: [PAINT-MATTE-BLACK], buy: "1 can, 12 oz", pieces: 1, low: 4.76, price: 7.26, high: 9.59, basis: read,
      date: 2026-12-24, source: "https://www.homedepot.com/p/202315061",
      note: "Rust-Oleum High Heat, flat black, 7778830. Low: another listing of the same can. High: acehardware.com"}
-  - {parts: [CLAMP-F-150], buy: "2", pieces: 2, low: 19.90, price: 21.96, high: 48.10, basis: read, date: 2026-12-23,
+  - {parts: [CLAMP-F-150], buy: "2", pieces: 2, low: 18.07, price: 21.96, high: 48.10, basis: read, date: 2026-12-24,
      source: "https://www.homedepot.com/p/DEWALT-6-in-600-lbs-Bar-Clamp-with-2-1-2-in-Throat-Depth-DWHT83827/303120291",
-     note: "Do not buy them if you have two. Low: Yost F106 at penntoolco.com. High: Bessey TGJ2.506"}
+     note: "Do not buy them if you have two. Low: a pack of two from WEN, homedepot.com 305967725. High: Bessey
+            TGJ2.506"}
   - {parts: [SHEET-PC-405x405x4], buy: "1 sheet 16 × 16 × 3/16 in", pieces: 1, low: 12.79, price: 12.79, high: 30,
-     basis: read, date: 2026-12-23,
+     basis: read, date: 2026-12-24,
      source: "https://www.zoro.com/zoro-select-colorless-polycarbonate-polycarbonate-sheet-16-l-x-16-w-x-316-thick-bulk-ps-pc-322/i/G7863543/",
      note: "High: a local shop that cuts it to size, estimated"}
   # --- load line ---
   - {parts: [LOADCELL-S-50KG], buy: "1", pieces: 1, low: 40, price: 40, high: 235, basis: read, date: 2026-12-23,
      source: "https://www.robotshop.com/products/phidgets-steel-s-type-load-cell-50kg-c3",
-     note: "Phidgets, class C3, M8, overload 75 kg, 3 m of cable. Its height was not seen: ask before you order, 60 to
-            88 mm fit. High: Zemic H3-C3-50kg"}
+     note: "Phidgets FRC4163, class C3, M8, overload 75 kg, 3 m of cable. Its size was not seen: ask before you order.
+            60 to 88 mm high, at most 53 mm wide and 18 mm thick fits. High: Zemic H3-C3-50kg, 76.2 × 50.8 × 12.7 mm
+            by its data sheet"}
   - {parts: [ROD-END-M8-MALE], buy: "2", pieces: 2, low: 14.32, price: 14.32, high: 40, basis: read, date: 2026-12-23,
      source: "https://123bearing.com/bearing-housing/rod-end/tsm/sa8-t-k",
      note: "SA8-T-K, $7.16 each. The T stands for a PTFE liner: without it the ball has play. High: a brand's part,
@@ -74,49 +77,60 @@ mechanics:
      date: 2026-12-24,
      source: "https://www.zoro.com/zoro-select-m8-125-cylindrical-socket-head-cap-screw-16-mm-l-100-pk-sc22080160-100p1/i/G1553876/",
      note: "Class 12.9, does as well. Low: two small packs, estimated. High: 50 pieces, zoro.com G202507281"}
-  - {parts: [ISO4762-M8x30-8.8], buy: "6", pieces: 6, low: 4, price: 7, high: 12,
-     basis: estimated, date: 2026-12-24, source: "",
-     note: ""}
-  - {parts: [ISO4762-M8x40-8.8], buy: "2", pieces: 2, low: 2, price: 4, high: 15.95, basis: estimated, date: 2026-12-24,
-     source: "", note: "High: ten in stainless steel, zoro.com G1949818"}
+  - {parts: [ISO4762-M8x30-8.8], buy: "3 packs of 4", pieces: 12, low: 4, price: 11.25, high: 15.69, basis: read,
+     date: 2026-12-24,
+     source: "https://zoro.com/midwest-fastener-m8-125-socket-head-cap-screw-black-oxide-steel-30-mm-length-4-pk-75984/i/G202508387",
+     note: "This shop sells the pack only in threes. Low: six single ones, estimated. High: 100 pieces, zoro.com
+            G0065838"}
+  - {parts: [ISO4762-M8x40-8.8], buy: "10 pieces", pieces: 10, low: 2, price: 9.30, high: 15.95, basis: read,
+     date: 2026-12-24,
+     source: "https://www.zoro.com/8020-m8-125-socket-head-cap-screw-black-oxide-steel-40-mm-length-11-8540/i/G0817341/",
+     note: "This shop sells them in tens. Low: two single ones, estimated. High: ten in stainless steel, zoro.com
+            G1949818"}
   - {parts: [TEENUT-M8], buy: "1 bag of 2", pieces: 2, low: 1.47, price: 2.75, high: 3.75, basis: read,
      date: 2026-12-24, source: "https://www.homedepot.com/b/Hardware-Fasteners-Nuts-T-Nuts/Everbilt/N-5yc1vZc2a4Z402",
      note: "Everbilt 803828: three listings, three prices. Ten with an 11 mm barrel: $8.19, zoro.com G700934060"}
-  - {parts: [ISO4762-M6x20-8.8], buy: "6", pieces: 6, low: 2, price: 4, high: 8,
-     basis: estimated, date: 2026-12-24, source: "",
-     note: ""}
+  - {parts: [ISO4762-M6x20-8.8], buy: "1 pack of 100", pieces: 100, low: 5.89, price: 10.54, high: 13.90, basis: read,
+     date: 2026-12-24,
+     source: "https://www.zoro.com/zoro-select-m6-100-socket-head-cap-screw-black-oxide-steel-20-mm-length-100-pk-m070000600020/i/G9464655/",
+     note: "Class 12.9, does as well. Low: the same pack while it is on sale. High: two packs of 8, zoro.com
+            G302507761"}
   - {parts: [ISO4762-M4x20-12.9], buy: "1 pack of 100", pieces: 100, low: 8, price: 20.49, high: 20.49, basis: read,
      date: 2026-12-24,
      source: "https://www.zoro.com/zoro-select-m4-070-socket-head-cap-screw-socket-black-oxide-alloy-steel-20-mm-length-100-pk-m4c20kcs/i/G1277272/",
      note: "Low: a pack of 25, estimated"}
-  - {parts: [ISO4762-M3x12-12.9], buy: "6 or a small pack", pieces: 6, low: 4, price: 7, high: 10, basis: estimated,
-     date: 2026-12-24, source: "", note: "About as much as M3 × 20"}
-  - {parts: [ISO4762-M3x14-12.9], buy: "1 pack of 100", pieces: 100, low: 9.89, price: 9.89, high: 25,
-     basis: read, date: 2026-12-23,
-     source: "https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-socket-plain-18-8-stainless-steel-14-mm-length-100-pk-scx203014-100p1/i/G1742745",
-     note: "Stainless steel A2: tighten these to 0.9 N·m. High: class 12.9, RS PRO 606-392, EUR 23.20 for 200"}
+  - {parts: [ISO4762-M3x12-12.9], buy: "1 pack of 100", pieces: 100, low: 6.65, price: 6.65, high: 10, basis: read,
+     date: 2026-12-24,
+     source: "https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-black-oxide-steel-12-mm-length-100-pk-m070000300012/i/G2341586",
+     note: "Its class was not seen. The same series is class 12.9 at 14 mm: ask"}
+  - {parts: [ISO4762-M3x14-12.9], buy: "1 pack of 100", pieces: 100, low: 3.39, price: 3.39, high: 25,
+     basis: read, date: 2026-12-24,
+     source: "https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-black-oxide-steel-14-mm-length-100-pk-m070000300014/i/G2846645",
+     note: "High: RS PRO 606-392, EUR 23.20 for 200"}
   - {parts: [ISO4762-M3x20-12.9], buy: "1 pack of 100", pieces: 100, low: 6.95, price: 6.95, high: 10,
      basis: read, date: 2026-12-24,
      source: "https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-black-oxide-steel-20-mm-length-100-pk-m070000300020/i/G9464585/",
-     note: ""}
-  - {parts: [ISO4017-M8x70-8.8], buy: "1", pieces: 1, low: 1, price: 3, high: 6, basis: estimated, date: 2026-12-24,
-     source: "https://belmetric.com/m8x1-25-hex-bolt-steel-8-8-din-931-933/",
-     note: "This shop sells single M8 bolts from $0.24. Ask for DIN 933, threaded up to the head: DIN 931 is wrong. A
-            carton of 300 costs $119.57 at fastenersuperstore.com"}
-  - {parts: [ISO4026-M8x20-45H], buy: "4", pieces: 4, low: 2, price: 4, high: 7,
-     basis: estimated, date: 2026-12-24, source: "",
-     note: ""}
-  - {parts: [ISO4035-M8-04], buy: "3 or a small pack", pieces: 3, low: 2, price: 4, high: 6,
+     note: "As for M3 × 12: ask for the class"}
+  - {parts: [ISO4017-M8x70-8.8], buy: "1", pieces: 1, low: 1, price: 3, high: 20.59, basis: estimated,
+     date: 2026-12-24, source: "https://belmetric.com/m8x1-25-hex-bolt-steel-8-8-din-931-933/",
+     note: "This shop sells single M8 bolts from $0.24. Ask for DIN 933, threaded up to the head: DIN 931 is wrong.
+            High: 100 pieces, DIN 933, zoro.com G1973128"}
+  - {parts: [ISO4026-M8x20-45H], buy: "1 pack of 10", pieces: 10, low: 2, price: 3.15, high: 7, basis: read,
+     date: 2026-12-24, source: "https://www.zoro.com/zoro-select-sckt-set-scrw-flat-m8x125mmx20mm-pk10-m512400800020/i/G0826865",
+     note: "Stainless steel, does as well here. Low and high estimated"}
+  - {parts: [ISO4035-M8-04], buy: "3 or a small pack", pieces: 3, low: 2, price: 4, high: 12.19,
      basis: estimated, date: 2026-12-24,
-     source: "", note: "In US shops: jam nut M8, DIN 439"}
+     source: "https://www.zoro.com/zoro-select-jam-nut-m8-125-316-stainless-steel-not-graded-plain-4-mm-ht-50-pk-jn9xx00800-050p1/i/G2457043",
+     note: "In US shops: jam nut M8, DIN 439, 4 mm high. High: this pack of 50"}
   - {parts: [DIN985-M8-8, DIN985-M4-8], buy: "1 pack of 100 M8, one M4", low: 3, price: 9.50, high: 12, basis: read,
      date: 2026-12-24, source: "https://www.zoro.com/i/G9009183/",
      note: "$9.15 for the M8, the rest is estimated. Low: four single nuts"}
   - {parts: [ISO7089-M3-200HV, ISO7089-M4-200HV, ISO7089-M8-200HV, DIN6797-A-M8], buy: "small packs", low: 4, price: 9,
      high: 16, basis: estimated, date: 2026-12-24, source: "", note: ""}
-  - {parts: [DIN9021-M8], buy: "1 pack of 100", pieces: 100, low: 6.79, price: 6.79, high: 8.30,
-     basis: read, date: 2026-12-23,
-     source: "https://www.zoro.com/i/G2296341/", note: "High: two packs of 8 at $4.15, zoro.com G702519623"}
+  - {parts: [DIN9021-M8], buy: "1 pack of 100", pieces: 100, low: 3.95, price: 6.79, high: 8.30,
+     basis: read, date: 2026-12-24,
+     source: "https://www.zoro.com/i/G2296341/", note: "Low: the same pack in another listing. High: two packs of 8
+            at $4.15, zoro.com G702519623"}
   - {parts: [ISO8734-3x20], buy: "1 pack of 10", pieces: 10, low: 9.89, price: 9.89, high: 12,
      basis: read, date: 2026-12-24,
      source: "https://www.zoro.com/zoro-select-dowel-pin-416ss-3-diax20mm-l-pk10-mdp15-8/i/G0341704/",
@@ -141,9 +155,9 @@ brake:                                  # setup C, an extra. Its cost stands by 
      basis: estimated, date: 2026-12-23,
      source: "https://www.widgetco.com/products/1-4-x-4-round-cork-coasters-6-pack",
      note: "Right kind and size, but no price was seen. Five are left as spares"}
-  - {parts: [F8-16M], buy: "1", pieces: 1, low: 10.49, price: 10.49, high: 16.50, basis: read, date: 2026-12-23,
+  - {parts: [F8-16M], buy: "1", pieces: 1, low: 5.99, price: 10.49, high: 16.50, basis: read, date: 2026-12-24,
      source: "https://www.zoro.com/ezo-thrust-bearing-8mmbore-dia-grooved-875lb-f8-16m/i/G2401546",
-     note: "High: ten pieces at lily-bearing.com"}
+     note: "Low: one piece at walmart.com. High: ten pieces at lily-bearing.com"}
   - {parts: [DIESPRING-20x10x25-RED], buy: "1", pieces: 1, low: 3, price: 7, high: 15,
      basis: estimated, date: 2026-12-23,
      source: "https://www.berger-tools.co.uk/Die_Springs/R_-_Red_Die_Spring_Iso10243_-_Heavy_Load/PartPage/R20-025/",
