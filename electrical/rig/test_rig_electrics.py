@@ -16,6 +16,7 @@ import re
 import signal
 import subprocess
 import sys
+import time
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
@@ -206,12 +207,12 @@ class Model:
                           float(cell) if isinstance(cell, int) else math.nan, m.answers, m.faults)
 
     def wait(self, seconds, until=lambda s: False) -> bool:
-        if not self.m.usb:
+        if not self.m.talks:
             raise watch.Wrong(watch.GONE)
         return until(self.now)
 
     def choose(self, profile: str) -> None:
-        if not self.m.usb:
+        if not self.m.talks:
             raise watch.Wrong(watch.GONE)
         moving = lambda: {x for x in self.m.moved if x == "K1" or x.startswith("KR")}                     # noqa: E731
         before = moving()
@@ -327,15 +328,16 @@ def test_the_program_points_at_a_test_that_is_wrong():
 
 
 class Cable(Computer):
-    """The computer's end of the USB cable. At the other end sits a board that sees what the model of the rig shows. Its
-    clock runs as fast as the test can."""
+    """The computer's end of the USB cable. At the other end sits a board that sees what the model of the rig shows, and
+    that takes its permit back when it hears nothing. Its clock runs as fast as the test can."""
 
     model: Model
     fingerprint: int
     plan: list                      # (seconds, what happens then)
 
     def __init__(self, port: str) -> None:
-        self.time, self.due, self.other = 0.0, b"", framing.Decoder()
+        self.time, self.due, self.other, self.heard = 0.0, b"", framing.Decoder(), 0.0
+        self.patience = CONTROL["host_gone"]
         super().__init__()
 
     def now(self) -> float:
@@ -346,6 +348,8 @@ class Cable(Computer):
 
     def write(self, data: bytes) -> None:
         for p in self.other.feed(data) if self.model.m.usb else ():
+            self.heard = self.time
+            orders.away(self.model.m, "computer", False)
             if isinstance(p.message, msg.Hello):
                 self.send_back(msg.Identity(config_hash=self.fingerprint))
                 continue
@@ -353,6 +357,7 @@ class Cable(Computer):
             if isinstance(p.message, msg.SelectProfile) and self.model.m.mode == "FAULT":
                 result = msg.Result.WRONG_STATE
             elif isinstance(p.message, msg.SelectProfile):
+                self.patience = min(0.1 * p.message.silence or math.inf, CONTROL["host_gone"])
                 self.model.choose("bench" if p.message.profile else "")
             elif isinstance(p.message, msg.Request) and p.message.action == msg.Action.CLEAR:
                 result = msg.Result.NOT_READY if self.model.m.clear().mode == "FAULT" else msg.Result.OK
@@ -362,6 +367,8 @@ class Cable(Computer):
         self.time += 0.1
         while self.plan and self.time > self.plan[0][0]:
             self.plan.pop(0)[1](self.model.m)
+        if self.time - self.heard > self.patience:
+            orders.away(self.model.m, "computer", True)
         s = self.model.now
         if self.model.m.usb:
             status = msg.Status(state=msg.State[s.state], profile=s.state != "SETUP", bus_voltage=s.bus,
@@ -386,7 +393,7 @@ def program(monkeypatch, capsys):
 
     def run(*words: str, failure: Failure = Failure(), fingerprint: int = msg.CONFIG_HASH, plan=()):
         Cable.model, Cable.fingerprint, Cable.plan = Model(failure), fingerprint, list(plan)
-        for name, value in (("SerialPort", Cable), ("WindowsPort", Cable), ("Person", lambda: Cable.model)):
+        for name, value in (("SerialPort", Cable), ("WindowsPort", Cable), ("Person", lambda board: Cable.model)):
             monkeypatch.setattr(watch, name, value)
         monkeypatch.setattr(sys, "argv", ["watch.py", *words, "port"])
         return watch.main(), capsys.readouterr().out
@@ -470,6 +477,33 @@ def test_no_permit_stays_behind(program, end):
     code, said = program("permit", plan=[(2.0, lambda m: m.start()), (4.0, lambda m: signal.raise_signal(end))])
     assert code == 0 and "contactor CLOSED" in said and "taken its permit back" in said
     assert Cable.model.m.mode == "SETUP" and not Cable.model.m.closed
+
+
+def test_the_board_hears_from_the_program_as_long_as_it_runs(program, monkeypatch):
+    """Without a sign of life the board takes its permit back. The contactor then waits for START."""
+    plan = [(2.0, lambda m: m.start()), (30.0, lambda m: m.switch(True)), (60.0, ends)]
+    code, said = program("permit", plan=plan)
+    assert code == 0 and re.search(r"contactor CLOSED +permit yes +48\.0 V[^\n]*\n\s*The board has taken", said)
+    monkeypatch.setattr(Computer, "sign_of_life", lambda self: None)
+    code, said = program("permit", plan=plan)
+    assert code == 0
+    assert re.search(r"OFF +stop no +contactor open +permit no +0\.0 V[^\n]*\n\s*The board has taken", said)
+
+
+def test_a_person_may_take_a_while(monkeypatch):
+    """The program waits for Enter, and the board goes on hearing from it. After that only wait() talks."""
+    class Ear:
+        heard = 0
+
+        def sign_of_life(self) -> None:
+            self.heard += 1
+
+    ear = Ear()
+    monkeypatch.setattr("builtins.input", lambda text: time.sleep(1.0) or "Y ")
+    assert watch.Person(ear).sees("Is it dark?") and ear.heard >= 2
+    before = ear.heard
+    time.sleep(0.5)
+    assert ear.heard == before
 
 
 def test_the_watch_program_needs_no_packages():
@@ -570,6 +604,9 @@ NUMBERS = [
     (README, r"protection\*\* is set to ([\d.]+) V", sizing.OVP),
     (README, r"the rig limits it to ([\d.]+) A", sizing.LIMIT),
     (README, r"The supply can give ([\d.]+) A", check.SUPPLY_MOST),
+    (README, r"after ([\d.]+) s while no motor works", watch.FORGIVEN),
+    (README, r"The ([\d.]+) s are what `watch.py` asks for", watch.FORGIVEN),
+    (README, r"A program that asks for nothing gets ([\d.]+) s", CONTROL["host_gone"]),
     (README, r"never above ([\d.]+) V", MOST),
     (README, r"lift the bus from 48 V to ([\d.]+) V", MOST),
     (README, r"dead, ([\d.]+) J lift the bus", round(sizing.energy_to_limit(), 1)),
@@ -591,6 +628,8 @@ NUMBERS = [
     (README, r"for the neck and ([\d.]+) A for the tail", SERVOS["ports"]["tail"]["fuse"]),
     (CHAPTER, r"bus rises above ([\d.]+) V", calc.BUS["trip"]),
     (CHAPTER, r"hears nothing for ([\d.]+) seconds", CONTROL["drive_timeout"]),
+    (CHAPTER, r"after ([\d.]+) seconds if no motor works", watch.FORGIVEN),
+    (CHAPTER, r"takes its permit back ([\d.]+) seconds later", watch.FORGIVEN),
     (CHAPTER, r"current limit of \*\*([\d.]+) A\*\*", sizing.FIRST_LIMIT),
     (CHAPTER, r"of the supply to \*\*([\d.]+) A\*\*", sizing.LIMIT),
     (CHAPTER, r"over-voltage protection of \*\*([\d.]+) V\*\*", sizing.OVP),
@@ -647,7 +686,10 @@ def test_the_firmware_does_what_the_texts_say():
     assert opens == 2.0 and "Two seconds after the stop" in CHAPTER.read_text()
     permit = float(re.search(r"kPermitOpens = ([\d.]+)F", source.read_text())[1])
     assert float(re.search(r"or ([\d.]+) s after the permit is gone", README.read_text())[1]) == permit
-    assert "outputs_.permit = has_opened_ &&" in source.read_text()      # machine.py: no permit before K1 was open once
+    # machine.py: no permit before K1 was open once, and none for a silent computer
+    assert "outputs_.permit = has_opened_ && !alone_ &&" in source.read_text()
+    said = re.findall(r"For ([\d.]+) s nothing\. Then the board takes its permit back", README.read_text())
+    assert len(said) == 1 and float(said[0]) == watch.FORGIVEN
 
 
 def test_the_mechanical_half_has_the_same_sizes():

@@ -63,7 +63,9 @@ def render(_robot: dict) -> str:
         out.append(f"namespace {''.join('_' + c.lower() if c.isupper() else c for c in name).lstrip('_')} {{")
         out += [f"inline constexpr uint32_t {camel(k)} = 1U << {bit};{comment(doc)}"
                 for k, (bit, doc) in item["values"].items()]
-        out += ["}", ""]
+        out += ["constexpr const char* name(unsigned bit) {", "  switch (bit) {"]
+        out += [f"    case {bit}: return \"{k}\";" for k, (bit, _) in item["values"].items()]
+        out += ["  }", "  return \"?\";", "}", "}", ""]
     out += struct(link, "Header", "Goes before every payload.", link["header"])
     for name, item in link["structs"].items():
         out += struct(link, name, item["doc"], item["fields"])

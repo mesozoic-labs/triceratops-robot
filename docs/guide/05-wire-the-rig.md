@@ -39,8 +39,9 @@ of the two needs anything from this chapter. Do them before part E.
    directly. No chip and no program is involved. The second one opens the coil once more through relay 1, and it tells
    the Teensy to stop the motor.
 2. **The Teensy's permit.** K1 stays closed only while the Teensy agrees. K1 opens when the USB cable is pulled, when
-   the bus rises above 54 V, and about one second after the Teensy's own program hangs. After each start the Teensy
-   agrees only once it has seen K1 open. **K1 does not open when only the computer freezes** while no motor works.
+   the bus rises above 54 V, and about one second after the Teensy's own program hangs. When the computer freezes, K1
+   opens too: after about one second if a motor works, **after 2 seconds if no motor works.** After each start the
+   Teensy agrees only once it has seen K1 open.
 3. **The motor itself.** When it hears nothing for 0.05 seconds, it lets go. No real motor has shown us this yet:
    chapter 9 tests it.
 4. **Your hand.** The OUTPUT button of the 48 V supply and the switch of the power strip work even when everything
@@ -932,7 +933,8 @@ python3 electrical/rig/watch.py permit
 ```
 
 One relay clicks. The permit lasts until you end this program with Ctrl+C. Closing its window ends it too (tried on
-Linux only). **If the computer freezes, the permit stays** and K1 stays closed. The red button works all the same.
+Linux only). If the computer freezes, or something kills the program, the board takes its permit back 2 seconds later.
+The red button works all the time.
 
 <!-- table: live-3 -->
 | Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |

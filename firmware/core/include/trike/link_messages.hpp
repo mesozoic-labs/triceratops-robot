@@ -9,16 +9,16 @@ namespace trike::link {
 inline constexpr uint8_t kVersion = 1;
 inline constexpr std::size_t kHeaderSize = 8;
 inline constexpr std::size_t kCrcSize = 4;
-inline constexpr std::size_t kMaxPayload = 576;
+inline constexpr std::size_t kMaxPayload = 596;
 
 // What the board is doing. Power reaches the drives only between OFF and SITTING.
 enum class State : uint8_t {
   kSetup = 0,  // No profile chosen. The board talks to the computer and to nothing else.
-  kOff = 1,  // Profile chosen. The drives are limp and their angles are read, so a joint can be moved by hand.
+  kOff = 1,  // Profile chosen. The drives are limp and their angles are read, so a joint can be moved by hand. The board gives its permit, but takes it back when it has heard nothing from the computer for host_gone, or for the time that SelectProfile asks for.
   kArming = 2,  // Checks passed. Every joint holds where it is while the gains ramp up.
   kActive = 3,  // The board follows the computer's commands.
   kSitting = 4,  // Stopping gently: no stiffness, only damping, for sit_time at most. Then OFF, or FAULT.
-  kFault = 5,  // Drives limp. Stays here until the cause is gone and the computer clears it.
+  kFault = 5,  // Drives limp and the permit withdrawn, so the contactor opens. Stays here until the computer clears it.
 };
 constexpr const char* name(State value) {
   switch (value) {
@@ -37,8 +37,8 @@ enum class Mode : uint8_t {
   kIdle = 0,  // No torque
   kImpedance = 1,  // torque = kp (position - actual) + kd (velocity - actual) + torque
   kTorque = 2,  // Torque only
-  kSpeed = 3,  // The drive's own speed loop
-  kPosition = 4,  // The drive's own position loop, moving at up to `velocity`
+  kSpeed = 3,  // The drive's own speed loop, at `velocity`, with at most `torque` (0: the slot's limit)
+  kPosition = 4,  // The drive's own position loop, to `position` at up to `velocity` (at least 1 degree/s), with at most `torque` (0: the slot's limit)
 };
 constexpr const char* name(Mode value) {
   switch (value) {
@@ -55,11 +55,12 @@ constexpr const char* name(Mode value) {
 enum class Action : uint8_t {
   kArm = 1,  // OFF to ARMING, if every check passes
   kSit = 2,  // ARMING or ACTIVE to SITTING, then OFF
-  kLimp = 3,  // Any state to OFF at once. The robot drops.
-  kClear = 4,  // FAULT to OFF, if the cause is gone
+  kLimp = 3,  // Cuts the drives at once: to OFF, or to FAULT if there is a fault. The robot drops.
+  kClear = 4,  // FAULT to OFF, if the bus voltage is below the trip level, the CAN controllers work, and a contactor that was stuck has opened. All other causes, a stop that is still pressed among them, refuse ARM instead
   kSaveCalibration = 5,  // Write the calibration to the board's memory. Only in OFF.
   kEraseCalibration = 6,  // Forget the calibration of the slot in `argument`, or of every slot if it is 255. Only in OFF.
-  kTareLoadcell = 7,  // Take the present load-cell reading as zero. Bench only.
+  kTareLoadcell = 7,  // Take the present load-cell reading as zero, until the board restarts
+  kTestTimeout = 8,  // Bench only, in ACTIVE, while the slot in `argument` presses with a torque against a lock or holds a speed. Says nothing to that drive for 4 x drive_timeout and sees whether it switches itself off. The answer is the event TIMEOUT_TESTED. Then SITTING.
 };
 constexpr const char* name(Action value) {
   switch (value) {
@@ -70,6 +71,7 @@ constexpr const char* name(Action value) {
     case Action::kSaveCalibration: return "SAVE_CALIBRATION";
     case Action::kEraseCalibration: return "ERASE_CALIBRATION";
     case Action::kTareLoadcell: return "TARE_LOADCELL";
+    case Action::kTestTimeout: return "TEST_TIMEOUT";
   }
   return "?";
 }
@@ -78,13 +80,15 @@ constexpr const char* name(Action value) {
 enum class Result : uint8_t {
   kOk = 0,  // Done, or started
   kWrongState = 1,  // Not allowed in this state
-  kWrongConfig = 2,  // Built from a different robot.yaml: flash the firmware that matches
+  kWrongConfig = 2,  // Built from a different robot.yaml or link.yaml: flash the firmware that matches
   kBadArgument = 3,  // Out of range
   kNotReady = 4,  // A check failed: `detail` holds the fault bits that are in the way
   kNotCalibrated = 5,  // `detail` holds a bit for each slot that still needs calibration
   kRefused = 6,  // The board does not pass this drive command on
-  kNoReply = 7,  // The drive did not answer
+  kNoReply = 7,  // The drive did not answer. After ARM, `detail` holds a bit for each slot that is silent
   kStorageFailed = 8,  // The board's memory could not be written
+  kTimeoutUnproven = 9,  // `detail` holds a bit for each drive that did not confirm its communication timeout. Run TEST_TIMEOUT on the bench
+  kAnglesDisagree = 10,  // `detail` holds a bit for each drive whose angle differs between its two ways of reporting it, or whose own zero is almost two turns from the joint's
 };
 constexpr const char* name(Result value) {
   switch (value) {
@@ -97,13 +101,32 @@ constexpr const char* name(Result value) {
     case Result::kRefused: return "REFUSED";
     case Result::kNoReply: return "NO_REPLY";
     case Result::kStorageFailed: return "STORAGE_FAILED";
+    case Result::kTimeoutUnproven: return "TIMEOUT_UNPROVEN";
+    case Result::kAnglesDisagree: return "ANGLES_DISAGREE";
+  }
+  return "?";
+}
+
+// Why the board last started.
+enum class ResetCause : uint8_t {
+  kPower = 0,  // Power on, the reset button, or a new program
+  kWatchdog = 1,  // The control loop hung and the chip's watchdog restarted it
+  kCrash = 2,  // The program crashed and restarted itself
+  kOther = 3,  // None of these
+};
+constexpr const char* name(ResetCause value) {
+  switch (value) {
+    case ResetCause::kPower: return "POWER";
+    case ResetCause::kWatchdog: return "WATCHDOG";
+    case ResetCause::kCrash: return "CRASH";
+    case ResetCause::kOther: return "OTHER";
   }
   return "?";
 }
 
 // Things worth a line in a log.
 enum class Event : uint8_t {
-  kBoot = 1,  // The board started. value = reset cause
+  kBoot = 1,  // The board started. value = ResetCause
   kStateChanged = 2,  // value = the new state
   kFaultSet = 3,  // value = the fault's bit number
   kFaultCleared = 4,  // value = the fault's bit number
@@ -115,7 +138,9 @@ enum class Event : uint8_t {
   kContactor = 10,  // value = 1 closed, 0 open
   kCommandRejected = 11,  // A command was out of range or not a number. value = slot
   kCalibrationSaved = 12,
-  kHostLost = 13,  // Commands stopped coming. value = milliseconds since the last
+  kHostLost = 13,  // The computer fell silent. value = milliseconds since its last Command. In OFF the board has taken its permit back: value = milliseconds since the last message of any kind, told then and again when the computer is back
+  kTimeoutTested = 14,  // value = 1 if the drive switched itself off when the board fell silent, 0 if it kept going
+  kCalibrationDamaged = 15,  // A stored calibration failed its checksum, or another version of the firmware wrote it, and is not used. value = CAN ID
 };
 constexpr const char* name(Event value) {
   switch (value) {
@@ -132,6 +157,8 @@ constexpr const char* name(Event value) {
     case Event::kCommandRejected: return "COMMAND_REJECTED";
     case Event::kCalibrationSaved: return "CALIBRATION_SAVED";
     case Event::kHostLost: return "HOST_LOST";
+    case Event::kTimeoutTested: return "TIMEOUT_TESTED";
+    case Event::kCalibrationDamaged: return "CALIBRATION_DAMAGED";
   }
   return "?";
 }
@@ -146,7 +173,7 @@ inline constexpr uint32_t kDriveError = 1U << 4;  // sit. A drive reported an er
 inline constexpr uint32_t kDriveHot = 1U << 5;  // sit. A drive reached temperature_c.limit
 inline constexpr uint32_t kBusOvervoltage = 1U << 6;  // limp. Above bus_voltage.trip
 inline constexpr uint32_t kBusUndervoltage = 1U << 7;  // sit. Below bus_voltage.min
-inline constexpr uint32_t kPositionLimit = 1U << 8;  // sit. A joint passed its stop_deg
+inline constexpr uint32_t kPositionLimit = 1U << 8;  // sit. A joint passed its stop_deg, or a front and a hind leg came closer than leg_clash_guard allows
 inline constexpr uint32_t kOverspeed = 1U << 9;  // limp. A joint turned faster than 1.5 x its speed limit
 inline constexpr uint32_t kBadCommand = 1U << 10;  // sit. A command was not a number, or jumped too far at arming
 inline constexpr uint32_t kLoopLate = 1U << 11;  // limp. The control loop missed its slot several times
@@ -155,6 +182,30 @@ inline constexpr uint32_t kCanError = 1U << 13;  // limp. A CAN controller is bu
 inline constexpr uint32_t kContactorOpen = 1U << 14;  // limp. The contactor opened
 inline constexpr uint32_t kSensorLost = 1U << 15;  // sit. A sensor that the profile needs stopped answering
 inline constexpr uint32_t kInternal = 1U << 16;  // limp. A check inside the firmware failed
+inline constexpr uint32_t kContactorStuck = 1U << 17;  // limp. 0.3 s after the board has started or withdrawn its permit, or 2 s after a stop, the contactor still reads as closed. On the motor rig, whose line reads closed without its 24 V too, there must also be more than bus_voltage.min behind it. The contacts are welded, the stop circuit does not obey, or the feedback is broken. The board stops its heartbeat as well, the second way to open it. CLEAR is refused until the contactor reads as open
+constexpr const char* name(unsigned bit) {
+  switch (bit) {
+    case 0: return "STOP_REQUEST";
+    case 1: return "HOST_TIMEOUT";
+    case 2: return "DRIVE_LOST";
+    case 3: return "DRIVES_LOST";
+    case 4: return "DRIVE_ERROR";
+    case 5: return "DRIVE_HOT";
+    case 6: return "BUS_OVERVOLTAGE";
+    case 7: return "BUS_UNDERVOLTAGE";
+    case 8: return "POSITION_LIMIT";
+    case 9: return "OVERSPEED";
+    case 10: return "BAD_COMMAND";
+    case 11: return "LOOP_LATE";
+    case 12: return "WRONG_DRIVE";
+    case 13: return "CAN_ERROR";
+    case 14: return "CONTACTOR_OPEN";
+    case 15: return "SENSOR_LOST";
+    case 16: return "INTERNAL";
+    case 17: return "CONTACTOR_STUCK";
+  }
+  return "?";
+}
 }
 
 // Worth knowing. Nothing stops.
@@ -165,10 +216,27 @@ inline constexpr uint32_t kBusHigh = 1U << 2;  // Above bus_voltage.clamp: the b
 inline constexpr uint32_t kPositionClamped = 1U << 3;  // A target was outside soft_deg
 inline constexpr uint32_t kTorqueClamped = 1U << 4;  // A torque was held at the limit
 inline constexpr uint32_t kSpeedClamped = 1U << 5;  // A target moved faster than the speed limit
-inline constexpr uint32_t kLegGuard = 1U << 6;  // leg_clash_guard refused a target: a front and a hind leg would come too close
+inline constexpr uint32_t kLegGuard = 1U << 6;  // leg_clash_guard held targets back or braked: a front and a hind leg were about to come too close
 inline constexpr uint32_t kCanBusy = 1U << 7;  // A CAN bus is above 70 % load
 inline constexpr uint32_t kReplyMissed = 1U << 8;  // A drive skipped a reply
 inline constexpr uint32_t kLowLimits = 1U << 9;  // At least one drive runs on bringup_limits
+inline constexpr uint32_t kGainsClamped = 1U << 10;  // A command's kp or kd was held at the highest value the board allows. Without MOTION_CONFIRMED that is much lower: firmware/README.md
+constexpr const char* name(unsigned bit) {
+  switch (bit) {
+    case 0: return "DRIVE_WARM";
+    case 1: return "BUS_LOW";
+    case 2: return "BUS_HIGH";
+    case 3: return "POSITION_CLAMPED";
+    case 4: return "TORQUE_CLAMPED";
+    case 5: return "SPEED_CLAMPED";
+    case 6: return "LEG_GUARD";
+    case 7: return "CAN_BUSY";
+    case 8: return "REPLY_MISSED";
+    case 9: return "LOW_LIMITS";
+    case 10: return "GAINS_CLAMPED";
+  }
+  return "?";
+}
 }
 
 // The board's digital inputs and outputs.
@@ -176,9 +244,20 @@ namespace input {
 inline constexpr uint32_t kStopRequested = 1U << 0;  // The stop input is open
 inline constexpr uint32_t kContactorClosed = 1U << 1;  // The mirror contact says closed
 inline constexpr uint32_t kContactorPermitted = 1U << 2;  // The board allows power
-inline constexpr uint32_t kHeartbeat = 1U << 3;  // The heartbeat to the watchdog is running
+inline constexpr uint32_t kHeartbeat = 1U << 3;  // The heartbeat to the watchdog is running. It stands still as long as the contactor does not open (CONTACTOR_STUCK)
 inline constexpr uint32_t kLoadcellPresent = 1U << 4;
 inline constexpr uint32_t kImuPresent = 1U << 5;
+constexpr const char* name(unsigned bit) {
+  switch (bit) {
+    case 0: return "STOP_REQUESTED";
+    case 1: return "CONTACTOR_CLOSED";
+    case 2: return "CONTACTOR_PERMITTED";
+    case 3: return "HEARTBEAT";
+    case 4: return "LOADCELL_PRESENT";
+    case 5: return "IMU_PRESENT";
+  }
+  return "?";
+}
 }
 
 // One drive's condition.
@@ -188,8 +267,22 @@ inline constexpr uint32_t kZeroed = 1U << 1;  // Its zero is known
 inline constexpr uint32_t kDirectionConfirmed = 1U << 2;  // Its direction was checked
 inline constexpr uint32_t kTorqueConfirmed = 1U << 3;  // Its torque per amp was measured
 inline constexpr uint32_t kMotionConfirmed = 1U << 4;  // The scaling of its position-damping mode was measured, so that mode may be used
-inline constexpr uint32_t kFullLimits = 1U << 5;  // All of the above. Otherwise bringup_limits apply
-inline constexpr uint32_t kModelMatches = 1U << 6;  // The drive's own model name is the expected one
+inline constexpr uint32_t kFullLimits = 1U << 5;  // Bits 1 to 4 are all set. Otherwise bringup_limits apply
+inline constexpr uint32_t kModelMatches = 1U << 6;  // The drive's own model name is the expected one. In a Calibration: a person read the label, for a drive that does not tell its name or tells one the firmware does not know
+inline constexpr uint32_t kTimeoutConfirmed = 1U << 7;  // It was seen to switch itself off when commands stopped (TEST_TIMEOUT)
+constexpr const char* name(unsigned bit) {
+  switch (bit) {
+    case 0: return "ONLINE";
+    case 1: return "ZEROED";
+    case 2: return "DIRECTION_CONFIRMED";
+    case 3: return "TORQUE_CONFIRMED";
+    case 4: return "MOTION_CONFIRMED";
+    case 5: return "FULL_LIMITS";
+    case 6: return "MODEL_MATCHES";
+    case 7: return "TIMEOUT_CONFIRMED";
+  }
+  return "?";
+}
 }
 
 // The drive's own error bits, passed on unchanged (manual V4.4, command 0x9A).
@@ -205,12 +298,28 @@ inline constexpr uint32_t kBoardHot = 1U << 11;  // Drive electronics above 110 
 inline constexpr uint32_t kMotorHot = 1U << 12;
 inline constexpr uint32_t kEncoderCalibration = 1U << 13;
 inline constexpr uint32_t kEncoderData = 1U << 14;
+constexpr const char* name(unsigned bit) {
+  switch (bit) {
+    case 1: return "STALL";
+    case 2: return "UNDERVOLTAGE";
+    case 3: return "OVERVOLTAGE";
+    case 4: return "OVERCURRENT";
+    case 6: return "POWER_OVERRUN";
+    case 7: return "CALIBRATION_WRITE";
+    case 8: return "OVERSPEED";
+    case 11: return "BOARD_HOT";
+    case 12: return "MOTOR_HOT";
+    case 13: return "ENCODER_CALIBRATION";
+    case 14: return "ENCODER_DATA";
+  }
+  return "?";
+}
 }
 
 // Goes before every payload.
 struct Header {
   uint8_t type;  // message number
-  uint8_t version;  // link version
+  uint8_t version;  // link version, must match
   uint16_t sequence;  // counts up in each direction, wraps at 65535
   uint32_t time_us;  // the sender's clock, wraps after 71 minutes
 };
@@ -230,14 +339,14 @@ static_assert(sizeof(SlotCommand) == 24, "SlotCommand must have no padding");
 
 // What one drive did.
 struct SlotState {
-  float position;  // rad
+  float position;  // rad, NaN while the drive is silent
   float velocity;  // rad/s
   float torque;  // N·m, from the drive's current, not measured at the joint
   float current;  // A, phase current as the drive reports it, signed like the drive
   float target_position;  // rad, after interpolation and limits
   float target_torque;  // N·m, after limits
   uint32_t sent_us;  // µs, when the last command left, board clock
-  uint32_t received_us;  // µs, when the last reply arrived, board clock
+  uint32_t received_us;  // µs, when the last reply arrived, board clock. It answers the command in the Status before: compare with that one's `sent_us`
   uint16_t drive_errors;  // DriveError
   uint16_t missed;  // replies missed since the board started
   int8_t temperature;  // °C, the drive's motor sensor
@@ -247,11 +356,12 @@ struct SlotState {
 };
 static_assert(sizeof(SlotState) == 40, "SlotState must have no padding");
 
-// Chooses bench, leg or robot. Allowed in SETUP and OFF. Answered by Ack.
+// Chooses bench, leg or robot, or 0 for none (back to SETUP). Allowed in SETUP and OFF. Answered by Ack.
 struct SelectProfile {
-  uint32_t config_hash;  // fingerprint of the computer's robot.yaml, must match the board's
+  uint32_t config_hash;  // fingerprint of the computer's robot.yaml and link.yaml, must match the board's
   uint8_t profile;  // profile number from robot.yaml
-  uint8_t reserved[3];
+  uint8_t silence;  // 0.1 s, in OFF the board takes its permit back when it has heard nothing from the computer for this long. 0 or more than host_gone = host_gone
+  uint8_t reserved[2];
 };
 static_assert(sizeof(SelectProfile) == 8, "SelectProfile must have no padding");
 
@@ -283,7 +393,7 @@ struct Calibration {
   float motion_kp_max;  // N·m/rad
   float motion_kd_max;  // N·m·s/rad
   uint32_t date;  // yyyymmdd
-  uint32_t config_hash;  // robot.yaml it was measured with
+  uint32_t config_hash;  // fingerprint of the files it was measured with. For the record only
 };
 static_assert(sizeof(Calibration) == 40, "Calibration must have no padding");
 
@@ -294,7 +404,7 @@ struct ReadCalibration {
 };
 static_assert(sizeof(ReadCalibration) == 4, "ReadCalibration must have no padding");
 
-// Passes one raw 8-byte command to a drive, for setting it up. Only in OFF, and only commands on the firmware's list. Answered by DriveReply.
+// Passes one raw 8-byte command to a drive, for setting it up. Only in OFF, and only commands on the firmware's list. Answered by DriveReply. A command that moves the drive's own zero, or gives the CAN ID of a stored calibration to another drive, makes that calibration worthless. The board forgets it first, in its memory too, and then sends the command. The answer then takes up to a second.
 struct DriveAccess {
   uint8_t bus;
   uint8_t node;  // CAN ID, 1 to 32
@@ -311,7 +421,7 @@ struct Identity {
   char firmware[32];  // git description of the build
   uint8_t profile;  // 0 before one is chosen
   uint8_t slot_count;
-  uint8_t reset_cause;
+  uint8_t reset_cause;  // ResetCause
   uint8_t virtual_board;  // 1 if this is the simulator
 };
 static_assert(sizeof(Identity) == 60, "Identity must have no padding");
@@ -330,16 +440,18 @@ struct Status {
   uint16_t loop_time_us;  // µs, how long the last cycle took
   uint16_t loop_late_us;  // µs, how late the last cycle began
   float bus_voltage;  // V
-  float bus_current;  // A, positive out of the supply
-  float load_torque;  // N·m, bench load cell times its arm
-  float case_temperature[4];  // °C, bench thermistors, NaN if absent
+  float bus_current;  // A, positive out of the supply, NaN without a sensor
+  float load_cell[4];  // mV/V, load cell of the motor rig or the leg's stand: the samples since the last Status, oldest first, then NaN. Force = value x capacity / rated output
+  uint32_t load_cell_us;  // µs, when the newest of them was taken, board clock
+  float load_cell_period_us;  // µs, time from one sample to the next
+  float case_temperature[4];  // °C, thermistors of the motor rig or the leg, NaN if absent
   float orientation[4];  // w, x, y, z
   float angular_velocity[3];  // rad/s
   float linear_acceleration[3];  // m/s²
   uint8_t can_load[4];  // %, one per bus, the fourth is spare
   SlotState slots[12];
 };
-static_assert(sizeof(Status) == 576, "Status must have no padding");
+static_assert(sizeof(Status) == 596, "Status must have no padding");
 
 // The answer to every message that changes something.
 struct Ack {

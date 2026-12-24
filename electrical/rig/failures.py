@@ -63,6 +63,7 @@ def list_of_failures(w: Rig) -> Iterator[Failure]:
             continue                                    # the USB cable: see below
         yield Failure(f"{x.id}", cut=(x.id,), group="wire")
     yield Failure("USB cable pulled, or the computer is off", off=("USB",), group="part")
+    yield Failure("The computer freezes, or its program is killed", off=("computer",), group="part")
     for c in w.contacts():
         pair = (c.a, c.b)
         if pair in MAINS:                               # one that welds holds the other two: "K1 stays closed" below

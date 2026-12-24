@@ -1,4 +1,4 @@
-# Checks what a builder uses, on a clean computer: definition, wiring, prices, parts.
+# Checks what a builder uses, on a clean computer: definition, wiring, prices, firmware, parts.
 # The older simulation studies have their own checks in tests.yml.
 name: Robot build files
 
@@ -40,11 +40,48 @@ jobs:
           python -m electrical.check
           python -m electrical.generate --check
           python -m pytest -q electrical --ignore=electrical/rig
-      # Its tests, and those of the PLEM trial, use a program of the firmware. They join when the firmware is in here.
       - name: Wiring and failures of the motor rig
         run: |
           python -m electrical.rig.check
           python -m electrical.rig.generate --check
+          python -m pytest -q electrical/rig
+      - name: Programs of the PLEM trial, without PLEM
+        run: python -m pytest -q hardware/plem_trial/software/test_software.py
+
+  firmware:
+    name: Firmware (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: virtual board and tests, preset: host}
+          - {name: the same with memory checks, preset: sanitize}
+          - {name: image for the Teensy, preset: teensy}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the compilers and an emulator for the chip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+          python -m pip install pyyaml==6.0.5 unicorn==2.1.4
+      - name: Build and test. No test may be skipped
+        working-directory: firmware
+        shell: bash                     # stops when cmake fails, although tee does not
+        run: |
+          cmake --workflow --preset ${{ matrix.preset }} | tee "$RUNNER_TEMP/log.txt"
+          ! grep -F "(Skipped)" "$RUNNER_TEMP/log.txt"
+      - name: Offer the finished file for download
+        if: matrix.preset == 'teensy'
+        uses: actions/upload-artifact@v7
+        with:
+          name: trike-hex
+          path: firmware/build/teensy/trike.hex
+          if-no-files-found: error
 
   cad:
     name: Parts (${{ matrix.name }})

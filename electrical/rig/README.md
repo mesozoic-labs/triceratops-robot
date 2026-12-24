@@ -48,6 +48,10 @@ other. Each of them alone opens K1:
 - **The Teensy sees whether K1 is really open.** Contact 21-22 of K1 is a mirror contact: it cannot close while one of
   the three main contacts is welded (maker). Relay 2 passes this on to pin 3. A wire that breaks before relay 2 reads as
   "closed". One that breaks behind it reads as "open", and then the board refuses to let a motor work.
+- **A silent computer gets no permit.** Every program for the rig says something to the board twice a second. If the
+  computer freezes or the program is killed, the board takes the permit back: after 2 s while no motor works, after
+  about 1 s while one works. The 2 s are what `watch.py` asks for. A program that asks for nothing gets 10 s. When the
+  computer is back, so is the permit, but K1 waits for START.
 - **R18, 4.7 kΩ, stands before these two watching contacts.** If one of their wires touches the coil's line, it brings
   about 5 mA. The coil needs 224 mA.
 - **These two contacts carry little current:** 1.1 to 1.5 mA (calculated). For contact 21-22 of K1 the maker names 5 mA
@@ -266,7 +270,7 @@ Where a failure shows first:
 <!-- table: found -->
 | First shown by | Failures |
 | --- | --- |
-| Test of the day, step 1: switch on | 113 |
+| Test of the day, step 1: switch on | 114 |
 | Test of the day, step 2: START without permit | 3 |
 | Test of the day, step 3: permit | 16 |
 | Test of the day, step 4: START | 38 |
@@ -274,7 +278,7 @@ Where a failure shows first:
 | Test of the day, step 8: emergency stop | 13 |
 | Only the tests without power | 81 |
 | No test | 10 |
-| **All** | **329** |
+| **All** | **330** |
 <!-- end -->
 
 **What the test of the day cannot see,** but your safety needs, is in the monthly list of
@@ -307,6 +311,7 @@ so each one covers for the other. They carry only the braking current. 475 is th
 | What fails | While a motor works | Emergency stop | Comes back by itself | Found by |
 | --- | --- | --- | --- | --- |
 | USB cable pulled, or the computer is off | power goes off | works |  | test of the day, step 1 |
+| The computer freezes, or its program is killed | power goes off | works |  | test of the day, step 1 |
 | K1 1 to 2 does not close | power goes off | works |  | test of the day, step 7 |
 | K1 3 to 4 does not close | power goes off | works |  | test of the day, step 7 |
 | K1 5 to 6 does not close | power goes off | works |  | test of the day, step 7 |
@@ -464,7 +469,7 @@ which the motor has power while the red button is pressed, without the permit, o
 | START while the emergency stop is pressed | Nothing happens | Turn the red button back first |
 | The emergency stop turned back, OUTPUT still on | Nothing starts. 48 V wait in front of the contactor | OUTPUT off, then START, then OUTPUT on |
 | The USB plug pulled, or the computer asleep, while a motor works | The contactor opens. The motor runs out by itself | Switch off the computer's sleep. Then begin again with OUTPUT off |
-| The computer freezes, or the program is killed, while no motor works | The permit stays, and K1 stays closed. The motor has 48 V, but no torque | Press the red button, then OUTPUT off |
+| The computer freezes, or the program is killed, while no motor works | For 2 s nothing. Then the board takes its permit back, and the contactor opens | OUTPUT off. Start the program again, then START, then OUTPUT on |
 | The 24 V adapter pulled while a motor works | The contactor opens. It stays open when 24 V come back | OUTPUT off, then begin again |
 | The power strip off and on again, or a power cut | Nothing starts. But a supply in its mode OPN comes back with OUTPUT on | OUTPUT off before START. Part F shows how to leave that mode |
 | The program gives the permit while the strip is still off | Nothing starts. The board waits with its permit until it has seen the contactor open. For that it needs the 24 V | Strip on first. Then START |

@@ -12,10 +12,12 @@ each of them finds. T1 to T65 and V1 to V32 are the tests in docs/guide/05-wire-
 
 from __future__ import annotations
 
+import contextlib
 import math
 import os
 import signal
 import sys
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,6 +33,7 @@ EMPTIES = 60.0                      # s until the bus is dark, at most. Without 
 PATIENCE = 60.0                     # s that the program waits for a hand
 SILENT = 0.5                        # s without a word from the board
 SITS = 3.0                          # s that the board gets to stop a motor whose program has gone. It needs about 1.1
+FORGIVEN = 2.0                      # s without a word from this program, after which the board takes its permit back
 ROOM = (5.0, 45.0)                  # °C, what a thermistor can show before anything was warm
 STUCK = """
 
@@ -147,26 +150,50 @@ class Board:
         except (OSError, AssertionError):
             raise Wrong(GONE) from None
 
+    def sign_of_life(self) -> None:
+        """For the time in which nobody calls wait() or answer(), which do it too. See FORGIVEN."""
+        with contextlib.suppress(OSError):              # wait() will say that the board has gone
+            self.port.sign_of_life()
+
     def choose(self, profile: str) -> None:
         """`bench` makes the board give its permit, "" takes it back. Both only work while no motor is armed."""
         number_ = msg.PROFILES[profile][0] if profile else 0
-        result = self.answer(msg.SelectProfile(config_hash=msg.CONFIG_HASH, profile=number_))
+        result = self.answer(msg.SelectProfile(config_hash=msg.CONFIG_HASH, profile=number_,
+                                               silence=round(FORGIVEN / 0.1)))
         if result != msg.Result.OK:
             raise Wrong(f"The board does not change its profile: {result.name}.")
 
 
 class Person:
-    """Whoever sits at the rig."""
+    """Whoever sits at the rig, and may need a while for an answer."""
+
+    def __init__(self, board: Board) -> None:
+        self.board = board
+
+    def typed(self, text: str) -> str:
+        answered = threading.Event()
+
+        def talk() -> None:
+            while not answered.wait(0.2):
+                self.board.sign_of_life()
+
+        talking = threading.Thread(target=talk, daemon=True)
+        talking.start()
+        try:
+            return input(text)
+        finally:
+            answered.set()
+            talking.join()
 
     def do(self, text: str) -> None:
         print(f"\n   {text}")
 
     def ready(self, text: str, end: str = "Then press Enter.") -> None:
-        input(f"\n   {text} {end} ")
+        self.typed(f"\n   {text} {end} ")
 
     def sees(self, text: str) -> bool:
         while True:
-            answer = input(f"\n   {text} (y or n) ").strip().lower()
+            answer = self.typed(f"\n   {text} (y or n) ").strip().lower()
             if answer in ("y", "yes", "n", "no"):
                 return answer[0] == "y"
 
@@ -347,7 +374,7 @@ def main() -> int:
     try:
         b.begin()
         if mode == "test":
-            step = test(b, Person())
+            step = test(b, Person(b))
             failed = f"the step \"{step}\" is not right" if step else ""
         else:
             if mode:

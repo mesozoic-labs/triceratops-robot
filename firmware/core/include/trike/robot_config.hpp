@@ -18,6 +18,10 @@ struct DriveModel {
   float speed_limit;         // rad/s at the output
   float torque_per_amp_rms;  // N·m per A rms of phase current
   float torque_range;        // N·m, full scale of the drive's motion-mode torque field (nominal)
+  float stall_torque;        // N·m, for seconds
+  float rated_voltage;       // V
+  float no_load_speed;       // rad/s at the output, at the rated voltage
+  float line_resistance;     // ohm, between two phases
 };
 
 enum class Kind : uint8_t { Roll, Pitch, Flexion, Bench };
@@ -40,6 +44,19 @@ struct Slot {
   float torque_rms;
 };
 
+// A leg with every joint at zero, in meters: x forward, y left, z up. The leg moves in a plane beside the hip, and
+// points in that plane are (x, z).
+struct LegGeometry {
+  float hip[3];        // where the roll and pitch axes cross, in the chassis frame
+  float side;          // +1 left, -1 right
+  float plane_offset;  // the leg plane lies this far outboard of the roll axis
+  float knee[2];       // from the pitch axis
+  float ankle[2];      // from the knee
+  float roll_axis;     // +1 or -1: the joint turns about +x or -x, right-hand rule
+  float pitch_axis;    // about +y or -y
+  float flexion_axis;  // about +y or -y
+};
+
 struct Profile {
   const char* name;
   uint8_t id;
@@ -47,14 +64,14 @@ struct Profile {
   const Slot* slots;
 };
 
-inline constexpr uint32_t kConfigHash = 0xA4BDC2D9U;
+inline constexpr uint32_t kConfigHash = 0xECE5D682U;
 inline constexpr char kDesignRevision[] = "0.1.0";
 inline constexpr std::size_t kMaxSlots = 12;
 inline constexpr uint8_t kAnyDrive = 255;
 
 inline constexpr DriveModel kDrives[2] = {
-    {"RMD-X4-P36-36-E-L", 36.0F, 30.0F, 8.69173967F, 1.8F, 30.0F},
-    {"RMD-X6-P20-60-E", 19.612F, 60.0F, 11.2887896F, 2.1F, 60.0F},
+    {"RMD-X4-P36-36-E-L", 36.0F, 30.0F, 8.69173967F, 1.8F, 30.0F, 36.0F, 24.0F, 11.6238928F, 0.4F},
+    {"RMD-X6-P20-60-E", 19.612F, 60.0F, 11.2887896F, 2.1F, 60.0F, 60.0F, 48.0F, 18.4306769F, 0.41F},
 };
 
 inline constexpr Slot kBenchSlots[2] = {
@@ -83,6 +100,13 @@ inline constexpr Slot kRobotSlots[12] = {
     {"rr_flexion", Leg::RearRight, Kind::Flexion, 0, 12, 1, true, 1, {-0.785398163F, 0.593411946F}, {-0.820304748F, 0.628318531F}, {-0.890117919F, 0.698131701F}, 18.9F, 6.75F},
 };
 
+inline constexpr LegGeometry kLegs[4] = {  // in the order of Leg
+    {{0.26F, 0.076F, -0.04F}, 1.0F, 0.064F, {-0.0946259392F, -0.0861970511F}, {0.0946259392F, -0.157802949F}, 1.0F, 1.0F, -1.0F},
+    {{0.26F, -0.076F, -0.04F}, -1.0F, 0.064F, {-0.0946259392F, -0.0861970511F}, {0.0946259392F, -0.157802949F}, -1.0F, 1.0F, -1.0F},
+    {{-0.26F, 0.076F, 0.0F}, 1.0F, 0.064F, {0.120121F, -0.14462F}, {-0.120121F, -0.13938F}, 1.0F, 1.0F, 1.0F},
+    {{-0.26F, -0.076F, 0.0F}, -1.0F, 0.064F, {0.120121F, -0.14462F}, {-0.120121F, -0.13938F}, -1.0F, 1.0F, 1.0F},
+};
+
 inline constexpr Profile kProfiles[3] = {
     {"bench", 1, 2, kBenchSlots},
     {"leg", 2, 3, kLegSlots},
@@ -103,6 +127,7 @@ inline constexpr float kWalkKd = 5.0F;
 inline constexpr float kDampKd = 4.0F;
 inline constexpr float kGainRampTime = 0.5F;
 inline constexpr float kHostTimeout = 0.1F;
+inline constexpr float kHostGone = 10.0F;
 inline constexpr float kDriveTimeout = 0.05F;
 inline constexpr float kDriveStale = 0.02F;
 inline constexpr float kSitTime = 1.0F;
@@ -120,12 +145,21 @@ inline constexpr float kBusFull = 49.2F;
 inline constexpr float kBusClamp = 52.5F;
 inline constexpr float kBusTrip = 54.0F;
 inline constexpr float kBusDivider = 20.6078F;
+inline constexpr float kCurrentZero = 1.65F;
+inline constexpr float kCurrentScale = 0.045F;
+inline constexpr float kThermistorR25 = 10000.0F;
+inline constexpr float kThermistorBeta = 3984.0F;
+inline constexpr float kThermistorPullUp = 10000.0F;
+
+// With every joint at zero the ground lies this far below the ankles, and this far below the chassis origin, m.
+inline constexpr float kGroundBelowAnkle = 0.036F;
+inline constexpr float kGroundBelowOrigin = 0.32F;
 
 // leg_clash_guard in robot.yaml. For each side: the smallest distance, seen from the side (x-z plane), between the
-// line from knee to ankle of the front leg and the same line of the hind leg, 0 if they cross. A target that would
-// make it smaller than this is refused and both legs keep their previous targets, unless it moves them apart. If the
-// measured pose comes closer than 15 mm below this, the robot sits down. It replaces four fixed angles, which let
-// the feet overlap by up to 16 mm.
+// line from knee to ankle of the front leg and the same line of the hind leg, 0 if they cross. Targets never bring
+// the legs closer than this, and approach it only as fast as the legs can still brake. If the measured pose comes
+// closer than 15 mm below it, the robot sits down. It replaces four fixed angles, which let the feet overlap by up
+// to 16 mm.
 inline constexpr float kClashMinDistance = 0.11F;
 
 namespace pin {

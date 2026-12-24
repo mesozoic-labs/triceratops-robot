@@ -18,7 +18,7 @@ class LinkError(ValueError):
 
 
 def load(path: Path = SOURCE) -> dict:
-    link = yaml.safe_load(Path(path).read_text())
+    link = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     check(link)
     return link
 

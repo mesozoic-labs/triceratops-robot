@@ -31,6 +31,7 @@ def motor(m: Machine, plug: bool) -> Machine:
 
 ACTIONS: dict[str, Callable[[Machine], Machine]] = {
     "USB in": lambda m: away(m, "USB", False), "USB out": lambda m: away(m, "USB", True),
+    "computer back": lambda m: away(m, "computer", False), "computer frozen": lambda m: away(m, "computer", True),
     "24 V on": lambda m: away(m, "PS2", False), "24 V off": lambda m: away(m, "PS2", True),
     "48 V supply on": lambda m: away(m, "PS1", False), "48 V supply off": lambda m: away(m, "PS1", True),
     "OUTPUT on": lambda m: m.switch(True), "OUTPUT off": lambda m: m.switch(False),

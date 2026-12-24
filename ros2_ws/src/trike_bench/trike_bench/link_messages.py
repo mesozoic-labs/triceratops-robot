@@ -10,7 +10,7 @@ from enum import IntEnum, IntFlag
 VERSION = 1
 HEADER_SIZE = 8
 CRC_SIZE = 4
-CONFIG_HASH = 0xA4BDC2D9
+CONFIG_HASH = 0xECE5D682
 LOOP_HZ = 500
 # profile name: (number, [(slot name, CAN ID, bus), ...])
 PROFILES = {
@@ -24,11 +24,11 @@ class State(IntEnum):
     """What the board is doing. Power reaches the drives only between OFF and SITTING."""
 
     SETUP = 0  # No profile chosen. The board talks to the computer and to nothing else.
-    OFF = 1  # Profile chosen. The drives are limp and their angles are read, so a joint can be moved by hand.
+    OFF = 1  # Profile chosen. The drives are limp and their angles are read, so a joint can be moved by hand. The board gives its permit, but takes it back when it has heard nothing from the computer for host_gone, or for the time that SelectProfile asks for.
     ARMING = 2  # Checks passed. Every joint holds where it is while the gains ramp up.
     ACTIVE = 3  # The board follows the computer's commands.
     SITTING = 4  # Stopping gently: no stiffness, only damping, for sit_time at most. Then OFF, or FAULT.
-    FAULT = 5  # Drives limp. Stays here until the cause is gone and the computer clears it.
+    FAULT = 5  # Drives limp and the permit withdrawn, so the contactor opens. Stays here until the computer clears it.
 
 
 class Mode(IntEnum):
@@ -37,8 +37,8 @@ class Mode(IntEnum):
     IDLE = 0  # No torque
     IMPEDANCE = 1  # torque = kp (position - actual) + kd (velocity - actual) + torque
     TORQUE = 2  # Torque only
-    SPEED = 3  # The drive's own speed loop
-    POSITION = 4  # The drive's own position loop, moving at up to `velocity`
+    SPEED = 3  # The drive's own speed loop, at `velocity`, with at most `torque` (0: the slot's limit)
+    POSITION = 4  # The drive's own position loop, to `position` at up to `velocity` (at least 1 degree/s), with at most `torque` (0: the slot's limit)
 
 
 class Action(IntEnum):
@@ -46,11 +46,12 @@ class Action(IntEnum):
 
     ARM = 1  # OFF to ARMING, if every check passes
     SIT = 2  # ARMING or ACTIVE to SITTING, then OFF
-    LIMP = 3  # Any state to OFF at once. The robot drops.
-    CLEAR = 4  # FAULT to OFF, if the cause is gone
+    LIMP = 3  # Cuts the drives at once: to OFF, or to FAULT if there is a fault. The robot drops.
+    CLEAR = 4  # FAULT to OFF, if the bus voltage is below the trip level, the CAN controllers work, and a contactor that was stuck has opened. All other causes, a stop that is still pressed among them, refuse ARM instead
     SAVE_CALIBRATION = 5  # Write the calibration to the board's memory. Only in OFF.
     ERASE_CALIBRATION = 6  # Forget the calibration of the slot in `argument`, or of every slot if it is 255. Only in OFF.
-    TARE_LOADCELL = 7  # Take the present load-cell reading as zero. Bench only.
+    TARE_LOADCELL = 7  # Take the present load-cell reading as zero, until the board restarts
+    TEST_TIMEOUT = 8  # Bench only, in ACTIVE, while the slot in `argument` presses with a torque against a lock or holds a speed. Says nothing to that drive for 4 x drive_timeout and sees whether it switches itself off. The answer is the event TIMEOUT_TESTED. Then SITTING.
 
 
 class Result(IntEnum):
@@ -58,19 +59,30 @@ class Result(IntEnum):
 
     OK = 0  # Done, or started
     WRONG_STATE = 1  # Not allowed in this state
-    WRONG_CONFIG = 2  # Built from a different robot.yaml: flash the firmware that matches
+    WRONG_CONFIG = 2  # Built from a different robot.yaml or link.yaml: flash the firmware that matches
     BAD_ARGUMENT = 3  # Out of range
     NOT_READY = 4  # A check failed: `detail` holds the fault bits that are in the way
     NOT_CALIBRATED = 5  # `detail` holds a bit for each slot that still needs calibration
     REFUSED = 6  # The board does not pass this drive command on
-    NO_REPLY = 7  # The drive did not answer
+    NO_REPLY = 7  # The drive did not answer. After ARM, `detail` holds a bit for each slot that is silent
     STORAGE_FAILED = 8  # The board's memory could not be written
+    TIMEOUT_UNPROVEN = 9  # `detail` holds a bit for each drive that did not confirm its communication timeout. Run TEST_TIMEOUT on the bench
+    ANGLES_DISAGREE = 10  # `detail` holds a bit for each drive whose angle differs between its two ways of reporting it, or whose own zero is almost two turns from the joint's
+
+
+class ResetCause(IntEnum):
+    """Why the board last started."""
+
+    POWER = 0  # Power on, the reset button, or a new program
+    WATCHDOG = 1  # The control loop hung and the chip's watchdog restarted it
+    CRASH = 2  # The program crashed and restarted itself
+    OTHER = 3  # None of these
 
 
 class Event(IntEnum):
     """Things worth a line in a log."""
 
-    BOOT = 1  # The board started. value = reset cause
+    BOOT = 1  # The board started. value = ResetCause
     STATE_CHANGED = 2  # value = the new state
     FAULT_SET = 3  # value = the fault's bit number
     FAULT_CLEARED = 4  # value = the fault's bit number
@@ -82,7 +94,9 @@ class Event(IntEnum):
     CONTACTOR = 10  # value = 1 closed, 0 open
     COMMAND_REJECTED = 11  # A command was out of range or not a number. value = slot
     CALIBRATION_SAVED = 12
-    HOST_LOST = 13  # Commands stopped coming. value = milliseconds since the last
+    HOST_LOST = 13  # The computer fell silent. value = milliseconds since its last Command. In OFF the board has taken its permit back: value = milliseconds since the last message of any kind, told then and again when the computer is back
+    TIMEOUT_TESTED = 14  # value = 1 if the drive switched itself off when the board fell silent, 0 if it kept going
+    CALIBRATION_DAMAGED = 15  # A stored calibration failed its checksum, or another version of the firmware wrote it, and is not used. value = CAN ID
 
 
 class Fault(IntFlag):
@@ -96,7 +110,7 @@ class Fault(IntFlag):
     DRIVE_HOT = 1 << 5  # sit. A drive reached temperature_c.limit
     BUS_OVERVOLTAGE = 1 << 6  # limp. Above bus_voltage.trip
     BUS_UNDERVOLTAGE = 1 << 7  # sit. Below bus_voltage.min
-    POSITION_LIMIT = 1 << 8  # sit. A joint passed its stop_deg
+    POSITION_LIMIT = 1 << 8  # sit. A joint passed its stop_deg, or a front and a hind leg came closer than leg_clash_guard allows
     OVERSPEED = 1 << 9  # limp. A joint turned faster than 1.5 x its speed limit
     BAD_COMMAND = 1 << 10  # sit. A command was not a number, or jumped too far at arming
     LOOP_LATE = 1 << 11  # limp. The control loop missed its slot several times
@@ -105,6 +119,7 @@ class Fault(IntFlag):
     CONTACTOR_OPEN = 1 << 14  # limp. The contactor opened
     SENSOR_LOST = 1 << 15  # sit. A sensor that the profile needs stopped answering
     INTERNAL = 1 << 16  # limp. A check inside the firmware failed
+    CONTACTOR_STUCK = 1 << 17  # limp. 0.3 s after the board has started or withdrawn its permit, or 2 s after a stop, the contactor still reads as closed. On the motor rig, whose line reads closed without its 24 V too, there must also be more than bus_voltage.min behind it. The contacts are welded, the stop circuit does not obey, or the feedback is broken. The board stops its heartbeat as well, the second way to open it. CLEAR is refused until the contactor reads as open
 
 
 class Warning(IntFlag):
@@ -116,10 +131,11 @@ class Warning(IntFlag):
     POSITION_CLAMPED = 1 << 3  # A target was outside soft_deg
     TORQUE_CLAMPED = 1 << 4  # A torque was held at the limit
     SPEED_CLAMPED = 1 << 5  # A target moved faster than the speed limit
-    LEG_GUARD = 1 << 6  # leg_clash_guard refused a target: a front and a hind leg would come too close
+    LEG_GUARD = 1 << 6  # leg_clash_guard held targets back or braked: a front and a hind leg were about to come too close
     CAN_BUSY = 1 << 7  # A CAN bus is above 70 % load
     REPLY_MISSED = 1 << 8  # A drive skipped a reply
     LOW_LIMITS = 1 << 9  # At least one drive runs on bringup_limits
+    GAINS_CLAMPED = 1 << 10  # A command's kp or kd was held at the highest value the board allows. Without MOTION_CONFIRMED that is much lower: firmware/README.md
 
 
 class Input(IntFlag):
@@ -128,7 +144,7 @@ class Input(IntFlag):
     STOP_REQUESTED = 1 << 0  # The stop input is open
     CONTACTOR_CLOSED = 1 << 1  # The mirror contact says closed
     CONTACTOR_PERMITTED = 1 << 2  # The board allows power
-    HEARTBEAT = 1 << 3  # The heartbeat to the watchdog is running
+    HEARTBEAT = 1 << 3  # The heartbeat to the watchdog is running. It stands still as long as the contactor does not open (CONTACTOR_STUCK)
     LOADCELL_PRESENT = 1 << 4
     IMU_PRESENT = 1 << 5
 
@@ -141,8 +157,9 @@ class SlotFlag(IntFlag):
     DIRECTION_CONFIRMED = 1 << 2  # Its direction was checked
     TORQUE_CONFIRMED = 1 << 3  # Its torque per amp was measured
     MOTION_CONFIRMED = 1 << 4  # The scaling of its position-damping mode was measured, so that mode may be used
-    FULL_LIMITS = 1 << 5  # All of the above. Otherwise bringup_limits apply
-    MODEL_MATCHES = 1 << 6  # The drive's own model name is the expected one
+    FULL_LIMITS = 1 << 5  # Bits 1 to 4 are all set. Otherwise bringup_limits apply
+    MODEL_MATCHES = 1 << 6  # The drive's own model name is the expected one. In a Calibration: a person read the label, for a drive that does not tell its name or tells one the firmware does not know
+    TIMEOUT_CONFIRMED = 1 << 7  # It was seen to switch itself off when commands stopped (TEST_TIMEOUT)
 
 
 class DriveError(IntFlag):
@@ -167,7 +184,7 @@ class Header(LittleEndianStructure):
     _pack_ = 1
     _fields_ = [
         ("type", ctypes.c_uint8),  # message number
-        ("version", ctypes.c_uint8),  # link version
+        ("version", ctypes.c_uint8),  # link version, must match
         ("sequence", ctypes.c_uint16),  # counts up in each direction, wraps at 65535
         ("time_us", ctypes.c_uint32),  # the sender's clock, wraps after 71 minutes
     ]
@@ -199,14 +216,14 @@ class SlotState(LittleEndianStructure):
 
     _pack_ = 1
     _fields_ = [
-        ("position", ctypes.c_float),  # rad
+        ("position", ctypes.c_float),  # rad, NaN while the drive is silent
         ("velocity", ctypes.c_float),  # rad/s
         ("torque", ctypes.c_float),  # N·m, from the drive's current, not measured at the joint
         ("current", ctypes.c_float),  # A, phase current as the drive reports it, signed like the drive
         ("target_position", ctypes.c_float),  # rad, after interpolation and limits
         ("target_torque", ctypes.c_float),  # N·m, after limits
         ("sent_us", ctypes.c_uint32),  # µs, when the last command left, board clock
-        ("received_us", ctypes.c_uint32),  # µs, when the last reply arrived, board clock
+        ("received_us", ctypes.c_uint32),  # µs, when the last reply arrived, board clock. It answers the command in the Status before: compare with that one's `sent_us`
         ("drive_errors", ctypes.c_uint16),  # DriveError
         ("missed", ctypes.c_uint16),  # replies missed since the board started
         ("temperature", ctypes.c_int8),  # °C, the drive's motor sensor
@@ -220,7 +237,7 @@ assert ctypes.sizeof(SlotState) == 40
 
 
 class Hello(LittleEndianStructure):
-    """Asks who is there. Answered by Identity."""
+    """Asks who is there. Answered by Identity. Also the sign of life of a program that has nothing else to say."""
 
     _pack_ = 1
     _fields_ = [
@@ -231,13 +248,14 @@ assert ctypes.sizeof(Hello) == 0
 
 
 class SelectProfile(LittleEndianStructure):
-    """Chooses bench, leg or robot. Allowed in SETUP and OFF. Answered by Ack."""
+    """Chooses bench, leg or robot, or 0 for none (back to SETUP). Allowed in SETUP and OFF. Answered by Ack."""
 
     _pack_ = 1
     _fields_ = [
-        ("config_hash", ctypes.c_uint32),  # fingerprint of the computer's robot.yaml, must match the board's
+        ("config_hash", ctypes.c_uint32),  # fingerprint of the computer's robot.yaml and link.yaml, must match the board's
         ("profile", ctypes.c_uint8),  # profile number from robot.yaml
-        ("reserved", ctypes.c_uint8 * 3),
+        ("silence", ctypes.c_uint8),  # 0.1 s, in OFF the board takes its permit back when it has heard nothing from the computer for this long. 0 or more than host_gone = host_gone
+        ("reserved", ctypes.c_uint8 * 2),
     ]
 
 
@@ -287,7 +305,7 @@ class Calibration(LittleEndianStructure):
         ("motion_kp_max", ctypes.c_float),  # N·m/rad
         ("motion_kd_max", ctypes.c_float),  # N·m·s/rad
         ("date", ctypes.c_uint32),  # yyyymmdd
-        ("config_hash", ctypes.c_uint32),  # robot.yaml it was measured with
+        ("config_hash", ctypes.c_uint32),  # fingerprint of the files it was measured with. For the record only
     ]
 
 
@@ -308,7 +326,7 @@ assert ctypes.sizeof(ReadCalibration) == 4
 
 
 class DriveAccess(LittleEndianStructure):
-    """Passes one raw 8-byte command to a drive, for setting it up. Only in OFF, and only commands on the firmware's list. Answered by DriveReply."""
+    """Passes one raw 8-byte command to a drive, for setting it up. Only in OFF, and only commands on the firmware's list. Answered by DriveReply. A command that moves the drive's own zero, or gives the CAN ID of a stored calibration to another drive, makes that calibration worthless. The board forgets it first, in its memory too, and then sends the command. The answer then takes up to a second."""
 
     _pack_ = 1
     _fields_ = [
@@ -333,7 +351,7 @@ class Identity(LittleEndianStructure):
         ("firmware", ctypes.c_char * 32),  # git description of the build
         ("profile", ctypes.c_uint8),  # 0 before one is chosen
         ("slot_count", ctypes.c_uint8),
-        ("reset_cause", ctypes.c_uint8),
+        ("reset_cause", ctypes.c_uint8),  # ResetCause
         ("virtual_board", ctypes.c_uint8),  # 1 if this is the simulator
     ]
 
@@ -358,9 +376,11 @@ class Status(LittleEndianStructure):
         ("loop_time_us", ctypes.c_uint16),  # µs, how long the last cycle took
         ("loop_late_us", ctypes.c_uint16),  # µs, how late the last cycle began
         ("bus_voltage", ctypes.c_float),  # V
-        ("bus_current", ctypes.c_float),  # A, positive out of the supply
-        ("load_torque", ctypes.c_float),  # N·m, bench load cell times its arm
-        ("case_temperature", ctypes.c_float * 4),  # °C, bench thermistors, NaN if absent
+        ("bus_current", ctypes.c_float),  # A, positive out of the supply, NaN without a sensor
+        ("load_cell", ctypes.c_float * 4),  # mV/V, load cell of the motor rig or the leg's stand: the samples since the last Status, oldest first, then NaN. Force = value x capacity / rated output
+        ("load_cell_us", ctypes.c_uint32),  # µs, when the newest of them was taken, board clock
+        ("load_cell_period_us", ctypes.c_float),  # µs, time from one sample to the next
+        ("case_temperature", ctypes.c_float * 4),  # °C, thermistors of the motor rig or the leg, NaN if absent
         ("orientation", ctypes.c_float * 4),  # w, x, y, z
         ("angular_velocity", ctypes.c_float * 3),  # rad/s
         ("linear_acceleration", ctypes.c_float * 3),  # m/s²
@@ -369,7 +389,7 @@ class Status(LittleEndianStructure):
     ]
 
 
-assert ctypes.sizeof(Status) == 576
+assert ctypes.sizeof(Status) == 596
 
 
 class Ack(LittleEndianStructure):

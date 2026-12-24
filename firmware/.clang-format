@@ -1,0 +1,13 @@
+# clang-format 18, as in Ubuntu 24.04:  clang-format -i <the files you changed>
+# Not for robot_config.hpp and link_messages.hpp: robot/generate.py writes them.
+BasedOnStyle: Google
+Language: Cpp
+ColumnLimit: 120
+DerivePointerAlignment: false
+AllowShortFunctionsOnASingleLine: All
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortLoopsOnASingleLine: true
+ReflowComments: false
+SortIncludes: Never
+IncludeBlocks: Preserve

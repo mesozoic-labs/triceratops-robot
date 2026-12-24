@@ -62,8 +62,8 @@ orders:
      worst: "Nothing starts. 48 V wait in front of the contactor", do: "OUTPUT off, then START, then OUTPUT on"}
   - {id: usb-out, what: "The USB plug pulled, or the computer asleep, while a motor works", acts: [permit, START, OUTPUT on, arm, USB out], power: false, found: [],
      worst: "The contactor opens. The motor runs out by itself", do: "Switch off the computer's sleep. Then begin again with OUTPUT off"}
-  - {id: computer-frozen, what: "The computer freezes, or the program is killed, while no motor works", acts: [permit, START, OUTPUT on], power: true, found: [],
-     worst: "The permit stays, and K1 stays closed. The motor has 48 V, but no torque", do: "Press the red button, then OUTPUT off"}
+  - {id: computer-frozen, what: "The computer freezes, or the program is killed, while no motor works", acts: [permit, START, OUTPUT on, computer frozen], power: false, found: [],
+     worst: "For 2 s nothing. Then the board takes its permit back, and the contactor opens", do: "OUTPUT off. Start the program again, then START, then OUTPUT on"}
   - {id: adapter-out, what: "The 24 V adapter pulled while a motor works", acts: [permit, START, OUTPUT on, arm, 24 V out], power: false, found: [],
      worst: "The contactor opens. It stays open when 24 V come back", do: "OUTPUT off, then begin again"}
   - {id: strip-off, what: "The power strip off and on again, or a power cut", acts: [permit, START, OUTPUT on, arm, strip off, strip on], power: false, found: [],

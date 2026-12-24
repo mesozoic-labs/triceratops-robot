@@ -158,6 +158,8 @@ control:
     damp: {kp: 0, kd: 4}
   gain_ramp_time: 0.5
   host_timeout: 0.10              # no command for this long: sit down gently, then switch off
+  host_gone: 10.0                 # no message at all for this long while no motor works: the contactor opens. A
+                                  # program can ask for less: `silence` in link.yaml
   drive_timeout: 0.05             # each drive cuts its own output after this long without a command (0xB3)
   drive_stale: 0.02               # a reply older than this counts as a lost drive
   sit_time: 1.0
@@ -193,13 +195,17 @@ controller:
     bus_current: 15               # A1
     imu_sda: 18
     imu_scl: 19
-    thermistor_1: 24              # A10 to A13, bench only: 10 k NTC to ground, 10 k to 3.3 V
+    thermistor_1: 24              # A10 to A13, bench and leg: 10 k NTC to ground, 10 k to 3.3 V
     thermistor_2: 25
     thermistor_3: 26
     thermistor_4: 27
-    loadcell_cs: 10               # ADS1220, bench only
+    loadcell_cs: 10               # ADS1220, bench and leg
     loadcell_mosi: 11
     loadcell_miso: 12
     loadcell_sck: 13
     loadcell_drdy_n: 9
   bus_voltage_divider: 20.6078    # (100000 + 5100) / 5100
+  # Pololu 2453 (ACS711EX, 31 A) at 3.3 V: half the supply at zero current (maker).
+  bus_current_sensor: {zero_volts: 1.65, volts_per_amp: 0.045}
+  # Ohm at 25 degrees C, K, and ohm to 3.3 V. The beta is not confirmed for the type in electrical/bill.yaml.
+  thermistor: {r25: 10000, beta: 3984, pull_up: 10000}

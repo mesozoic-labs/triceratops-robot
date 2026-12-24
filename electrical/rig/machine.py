@@ -44,7 +44,7 @@ class Failure:
     blown: tuple[str, ...] = ()                         # fuses
     supply: float = solve.SUPPLY
     parts: tuple[Part, ...] = ()
-    off: tuple[str, ...] = ()                           # PS1, PS2 or USB: gives nothing
+    off: tuple[str, ...] = ()                           # PS1, PS2 or USB: gives nothing. computer: says nothing
     stuck: bool | None = None                           # level at which the Teensy's permit pin is stuck
     group: str = ""                                     # wire, contact, part, core, neighbor
     shown: str = ""                                     # what shows it if none of the tests does
@@ -108,23 +108,23 @@ class Machine:
 
     def select(self) -> Machine:
         """The computer names the profile. Only then does the board give its permit, unless there is power already."""
-        if self.mode == "SETUP":
+        if self.mode == "SETUP" and self.talks:
             self.mode, self.faults = ("FAULT", "CONTACTOR_STUCK") if self.jammed else ("OFF", "")
         return self.settle()
 
     def deselect(self) -> Machine:
         """The computer chooses no profile. The board takes its permit back."""
-        if self.mode == "OFF":
+        if self.mode == "OFF" and self.talks:
             self.mode = "SETUP"
         return self.settle()
 
     def clear(self) -> Machine:
-        if self.mode == "FAULT" and self.bus <= BUS["trip"] and not self.jammed:
+        if self.mode == "FAULT" and self.talks and self.bus <= BUS["trip"] and not self.jammed:
             self.mode, self.faults = "OFF", ""
         return self.settle()
 
     def arm(self) -> Machine:
-        if self.mode == "OFF" and self.opened and not self.stop and self.closed \
+        if self.mode == "OFF" and self.talks and self.opened and not self.stop and self.closed \
                 and BUS["min"] <= self.bus <= BUS["clamp"]:
             self.mode = "ACTIVE"
         return self.settle()
@@ -137,9 +137,14 @@ class Machine:
         return self.board and "USB" not in self.failure.off and "board off" not in self.moved
 
     @property
+    def talks(self) -> bool:
+        """The board hears from the computer: twice a second, whatever its program does. A frozen one says nothing."""
+        return self.usb and "computer" not in self.failure.off
+
+    @property
     def agrees(self) -> bool:
-        """What the firmware wants at its permit pin."""
-        return self.opened and self.mode not in ("SETUP", "FAULT")
+        """What the firmware wants at its permit pin. In controller.cpp `alone_` means that the computer is silent."""
+        return self.opened and self.mode not in ("SETUP", "FAULT") and (self.talks or self.mode != "OFF")
 
     @property
     def permit(self) -> bool | None:
@@ -220,7 +225,7 @@ class Machine:
     def seen(self) -> tuple:
         """What a person can see and hear without opening anything: the computer's screen, the voltmeter, the click."""
         said = ("no answer",)
-        if self.usb:
+        if self.talks:
             said = self.stop, self.closed, round(self.bus / 3), *self.sensors, self.answers
         return (*said, self.voltmeter > LIT and round(self.voltmeter / 3), "K1" in self.moved, self.chatters,
                 "PS1" in self.net.limited)
@@ -315,6 +320,7 @@ class Machine:
         self.jammed = self.closed and (self.jammed or self.live and (self.stop or not self.agrees))
         works = self.mode == "ACTIVE"
         reasons = {"BUS_OVERVOLTAGE": self.bus > BUS["trip"], "CONTACTOR_STUCK": self.jammed,
+                   "HOST_TIMEOUT": works and not self.talks,
                    "STOP_REQUEST": works and self.stop, "CONTACTOR_OPEN": works and not self.closed,
                    "BUS_UNDERVOLTAGE": works and self.bus < BUS["min"]}
         if self.mode != "SETUP" and any(reasons.values()):

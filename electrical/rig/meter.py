@@ -97,6 +97,7 @@ ACTS = {"permit": Machine.select, "START": Machine.start, "START held": lambda m
         "OUTPUT on": lambda m: m.switch(True), "OUTPUT off": lambda m: m.switch(False), "S0": lambda m: m.press("S0"),
         "S0 back": lambda m: m.release("S0"), "arm": Machine.arm, "60 V": lambda m: m.breaks(Failure(supply=60.0)),
         "USB out": lambda m: m.breaks(Failure(off=("USB",))), "24 V out": lambda m: m.breaks(Failure(off=("PS2",))),
+        "computer frozen": lambda m: m.breaks(Failure(off=("computer",))),
         "strip off": lambda m: m.breaks(Failure(off=("PS1", "PS2"))), "strip on": lambda m: m.breaks(Failure()),
         "board starts": lambda m: m.breaks(m.failure.without((*m.failure.off, "USB"))).breaks(m.failure)}
 

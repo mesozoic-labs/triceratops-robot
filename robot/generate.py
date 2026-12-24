@@ -28,14 +28,14 @@ def main() -> int:
         module = importlib.import_module(f"generators.{source.stem}")
         target = ROOT / module.OUTPUT
         text = module.render(definition)
-        if target.exists() and target.read_text() == text:
+        if target.exists() and target.read_text(encoding="utf-8") == text:
             print(f"up to date  {module.OUTPUT}")
         elif args.check:
             stale.append(module.OUTPUT)
             print(f"OUT OF DATE {module.OUTPUT}")
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text)
+            target.write_text(text, encoding="utf-8")
             print(f"wrote       {module.OUTPUT}")
     if stale:
         print("\nRun `python robot/generate.py` and commit the result.")

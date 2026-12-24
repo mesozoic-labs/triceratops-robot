@@ -20,7 +20,7 @@ class DefinitionError(ValueError):
 
 
 def load(path: Path = SOURCE) -> dict:
-    data = yaml.safe_load(Path(path).read_text())
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     check(data)
     return data
 
@@ -30,7 +30,7 @@ def config_hash(data: dict) -> int:
 
     Comments and the two progress markers do not count, so writing "measured: true" needs no new firmware.
     """
-    link = yaml.safe_load(LINK_SOURCE.read_text())
+    link = yaml.safe_load(LINK_SOURCE.read_text(encoding="utf-8"))
     counted = {k: v for k, v in data.items() if k not in ("status", "measured")}
     text = json.dumps([counted, link], sort_keys=True, separators=(",", ":"))
     return int.from_bytes(hashlib.sha256(text.encode()).digest()[:4], "big")
@@ -103,6 +103,7 @@ def check(d: dict) -> None:
     volts = d["bus_voltage"]
     need(volts["min"] < volts["warn_low"] < volts["full"] < volts["clamp"] < volts["trip"]
          <= min(x["max_voltage"] for x in d["drives"].values()), "bus voltages must rise in order and stay below 55 V")
+    need(d["control"]["host_gone"] >= 3, "host_gone: at least 3 s, because a busy computer is silent now and then")
     pins = list(d["controller"]["pins"].values())
     need(len(set(pins)) == len(pins), "a Teensy pin is used twice")
 

@@ -41,6 +41,10 @@ def render(d: dict) -> str:
         "  float speed_limit;         // rad/s at the output",
         "  float torque_per_amp_rms;  // N·m per A rms of phase current",
         "  float torque_range;        // N·m, full scale of the drive's motion-mode torque field (nominal)",
+        "  float stall_torque;        // N·m, for seconds",
+        "  float rated_voltage;       // V",
+        "  float no_load_speed;       // rad/s at the output, at the rated voltage",
+        "  float line_resistance;     // ohm, between two phases",
         "};",
         "",
         "enum class Kind : uint8_t { Roll, Pitch, Flexion, Bench };",
@@ -63,6 +67,19 @@ def render(d: dict) -> str:
         "  float torque_rms;",
         "};",
         "",
+        "// A leg with every joint at zero, in meters: x forward, y left, z up. The leg moves in a plane beside the hip, and",
+        "// points in that plane are (x, z).",
+        "struct LegGeometry {",
+        "  float hip[3];        // where the roll and pitch axes cross, in the chassis frame",
+        "  float side;          // +1 left, -1 right",
+        "  float plane_offset;  // the leg plane lies this far outboard of the roll axis",
+        "  float knee[2];       // from the pitch axis",
+        "  float ankle[2];      // from the knee",
+        "  float roll_axis;     // +1 or -1: the joint turns about +x or -x, right-hand rule",
+        "  float pitch_axis;    // about +y or -y",
+        "  float flexion_axis;  // about +y or -y",
+        "};",
+        "",
         "struct Profile {",
         "  const char* name;",
         "  uint8_t id;",
@@ -81,7 +98,8 @@ def render(d: dict) -> str:
     for name in drives:
         m = d["drives"][name]
         out.append(f'    {{"{m["sku"]}", {f(m["gear_ratio"])}, {f(m["peak_torque"])}, {f(m["speed_limit_rpm"] * RPM)}, '
-                   f'{f(m["torque_per_phase_arms"])}, {f(m["peak_torque"])}}},')
+                   f'{f(m["torque_per_phase_arms"])}, {f(m["peak_torque"])}, {f(m["stall_torque"])}, '
+                   f'{f(m["rated_voltage"])}, {f(m["no_load_speed_rpm"] * RPM)}, {f(m["line_resistance"])}}},')
     out += ["};", ""]
     legs = {"fl": "FrontLeft", "fr": "FrontRight", "rl": "RearLeft", "rr": "RearRight"}
     for name, profile in d["profiles"].items():
@@ -100,6 +118,14 @@ def render(d: dict) -> str:
                        f'{drive_sign(j)}, {limits(j["soft_deg"])}, {limits(j["stop_deg"])}, {limits(j["hard_deg"])}, '
                        f'{f(j["torque_limit"])}, {f(j["torque_rms"])}}},')
         out += ["};", ""]
+    out.append(f"inline constexpr LegGeometry kLegs[{len(legs)}] = {{  // in the order of Leg")
+    for leg in legs:
+        hip, geo = d["legs"][leg], d["geometry"][d["legs"][leg]["end"]]
+        axis = {j["kind"]: f(sum(j["axis"])) for j in d["joints"] if j["leg"] == leg}
+        point = lambda p: "{" + ", ".join(f(x) for x in p) + "}"
+        out.append(f'    {{{point(hip["hip"])}, {f(hip["side"])}, {f(d["geometry"]["leg_plane_offset"])}, '
+                   f'{point(geo["knee"])}, {point(geo["ankle"])}, {axis["roll"]}, {axis["pitch"]}, {axis["flexion"]}}},')
+    out += ["};", ""]
     out.append(f"inline constexpr Profile kProfiles[{len(d['profiles'])}] = {{")
     for name, profile in d["profiles"].items():
         out.append(f'    {{"{name}", {profile["id"]}, {len(profile_slots(d, name))}, k{name.capitalize()}Slots}},')
@@ -107,6 +133,8 @@ def render(d: dict) -> str:
     k = d["leg_clash_guard"]
     m = c["motion_mode_nominal"]
     v, t = d["bus_voltage"], d["temperature_c"]
+    current, thermistor = d["controller"]["bus_current_sensor"], d["controller"]["thermistor"]
+    foot = d["geometry"]["foot"]
     constants = [
         ("uint32_t", "kLoopHz", f'{c["loop_hz"]}'), ("uint32_t", "kHostHz", f'{c["host_hz"]}'),
         ("uint32_t", "kCanBitrate", f'{c["can_bitrate"]}'),
@@ -116,7 +144,8 @@ def render(d: dict) -> str:
         ("float", "kStandKp", f(g["stand"]["kp"])), ("float", "kStandKd", f(g["stand"]["kd"])),
         ("float", "kWalkKp", f(g["walk"]["kp"])), ("float", "kWalkKd", f(g["walk"]["kd"])),
         ("float", "kDampKd", f(g["damp"]["kd"])), ("float", "kGainRampTime", f(c["gain_ramp_time"])),
-        ("float", "kHostTimeout", f(c["host_timeout"])), ("float", "kDriveTimeout", f(c["drive_timeout"])),
+        ("float", "kHostTimeout", f(c["host_timeout"])), ("float", "kHostGone", f(c["host_gone"])),
+        ("float", "kDriveTimeout", f(c["drive_timeout"])),
         ("float", "kDriveStale", f(c["drive_stale"])), ("float", "kSitTime", f(c["sit_time"])),
         ("float", "kBringupTorque", f(c["bringup_limits"]["torque"])),
         ("float", "kBringupSpeed", f(c["bringup_limits"]["speed_rpm"] * RPM)),
@@ -127,14 +156,21 @@ def render(d: dict) -> str:
         ("float", "kBusMin", f(v["min"])), ("float", "kBusWarnLow", f(v["warn_low"])), ("float", "kBusFull", f(v["full"])),
         ("float", "kBusClamp", f(v["clamp"])), ("float", "kBusTrip", f(v["trip"])),
         ("float", "kBusDivider", f(d["controller"]["bus_voltage_divider"])),
+        ("float", "kCurrentZero", f(current["zero_volts"])), ("float", "kCurrentScale", f(current["volts_per_amp"])),
+        ("float", "kThermistorR25", f(thermistor["r25"])), ("float", "kThermistorBeta", f(thermistor["beta"])),
+        ("float", "kThermistorPullUp", f(thermistor["pull_up"])),
     ]
     out += [f"inline constexpr {kind} {name} = {value};" for kind, name, value in constants]
     out += ["",
+            "// With every joint at zero the ground lies this far below the ankles, and this far below the chassis origin, m.",
+            f"inline constexpr float kGroundBelowAnkle = {f(foot['sole_centre_below_ankle'] + foot['sole_radius'])};",
+            f"inline constexpr float kGroundBelowOrigin = {f(d['chassis']['origin_height'])};"]
+    out += ["",
             "// leg_clash_guard in robot.yaml. For each side: the smallest distance, seen from the side (x-z plane), between the",
-            "// line from knee to ankle of the front leg and the same line of the hind leg, 0 if they cross. A target that would",
-            "// make it smaller than this is refused and both legs keep their previous targets, unless it moves them apart. If the",
-            "// measured pose comes closer than 15 mm below this, the robot sits down. It replaces four fixed angles, which let",
-            "// the feet overlap by up to 16 mm.",
+            "// line from knee to ankle of the front leg and the same line of the hind leg, 0 if they cross. Targets never bring",
+            "// the legs closer than this, and approach it only as fast as the legs can still brake. If the measured pose comes",
+            "// closer than 15 mm below it, the robot sits down. It replaces four fixed angles, which let the feet overlap by up",
+            "// to 16 mm.",
             f"inline constexpr float kClashMinDistance = {f(k['min_distance'])};"]
     out += ["", "namespace pin {"]
     for name, number in d["controller"]["pins"].items():
