@@ -240,10 +240,10 @@ on: U1 after step 15, U5 after step 18.
 <!-- table: step-01 -->
 | Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
 | --- | --- | --- | --- | --- | --- |
-| 106 | F1: 2 | K1: 1 | 14 AWG red | 250 mm | K1: 1 also takes 129 |
+| 106 | F1: 2 | K1: 1 | 14 AWG red | 250 mm |  |
 | 107 | K1: 2 | K1: 3 | 14 AWG red | 200 mm |  |
 | 108 | K1: 4 | K1: 5 | 14 AWG red | 200 mm |  |
-| 109 | K1: 6 | K2: 1 | 14 AWG red | 250 mm | K1: 6 also takes 119 |
+| 109 | K1: 6 | K2: 1 | 14 AWG red | 250 mm | K1: 6 also takes 119, K2: 1 also takes 129 |
 | 110 | K2: 2 | K2: 3 | 14 AWG red | 200 mm |  |
 | 111 | K2: 4 | K2: 5 | 14 AWG red | 200 mm |  |
 | 112 | K2: 6 | U1: IP+ | 14 AWG red | 250 mm | U1: solder, K2: 6 also takes 122 |
@@ -251,6 +251,9 @@ on: U1 after step 15, U5 after step 18.
 | 115 | U2: OUT+ | XD1: F | 14 AWG red | 200 mm |  |
 <!-- end -->
 
+- **Wire 106 gets a second skin:** a 6 mm heat-shrink tube over its whole length, up to both terminals. Wires 101 and
+  106 are the only ones in the box that carry 48 V before START. If one of them touches a 24 V wire, nothing in the box
+  ends that ([why](../../electrical/boards.md#when-48-v-touch-the-24-v-side)). So lay both apart from all other wires.
 - The wire goes through all three contacts of each contactor, one after the other. Three short arcs go out sooner than
   one.
 - **IN and OUT of the clamp must not be swapped,** nor plus and minus. It does not survive that.
@@ -319,13 +322,14 @@ on: U1 after step 15, U5 after step 18.
 | 124 | R3: 2 | R4: 2 | 16 AWG black | 200 mm | R3: solder, R4: solder |
 | 125 | R4: 2 | XD0: 8 | 16 AWG black | 450 mm | R4: solder |
 | 126 | XD1: 4 | R4: 1 | 14 AWG red | 650 mm | R4: solder |
-| 129 | K1: 1 | D1: + | 14 AWG red | 550 mm | D1: blade 6.3 mm, K1: 1 also takes 106 |
+| 129 | K2: 1 | D1: + | 14 AWG red | 500 mm | D1: blade 6.3 mm, K2: 1 also takes 109 |
 | 130 | D1: - | XD0: 4 | 14 AWG black | 500 mm | D1: blade 6.3 mm |
 <!-- end -->
 
 - D1 has four blades. The corner with the cut edge is **+**, the opposite one is **−**. The two marked **~** stay
   empty: put a piece of heat-shrink tube over them.
-- D1 protects against a swapped supply. The wrong way round it is a short circuit. Tests C7 and C8 find that.
+- D1 protects against a swapped supply. It hangs behind K1, on K2: 1. The wrong way round it is a short circuit. Tests
+  C7 and C8 find that.
 
 ### Step 06. Outputs
 
@@ -404,6 +408,8 @@ on: U1 after step 15, U5 after step 18.
 <!-- end -->
 
 - On many contactors the terminal A2 exists twice, above and below. They are the same. Use the one that lies better.
+- **Wire 215 must never reach K1: 1,** where 48 V stand before START. Tie it to wire 216 close to the contactor. Then
+  it stays away, even when it slips out of K1: A1.
 - TH1: solder, and put a tube over each leg.
 
 ### Step 10. Coil line B
@@ -659,8 +665,10 @@ on the cores. C01 and C10 are loose wires: shrink 50 mm of tube around all of th
 
 1. If the supply has a metal bridge between its minus and its earth terminal, take it off. 0 V meets earth in the box
    already.
-2. The frame of the leg stand gets the earth wire 105: ring lug, a toothed washer on each side, screw M6, tight.
-3. Measure from the PE stud to the frame: less than 0.5 Ω.
+2. **Wire 101 gets a second skin inside the box,** as wire 106 has in step 01: a 6 mm heat-shrink tube from the gland up
+   to F1. No other wire crosses it or is tied to it.
+3. The frame of the leg stand gets the earth wire 105: ring lug, a toothed washer on each side, screw M6, tight.
+4. Measure from the PE stud to the frame: less than 0.5 Ω.
 
 ### Step 21. Load cell and thermistors
 
@@ -730,11 +738,11 @@ why no measurement notices when one of them is missing. See that each is there, 
 | C3 |  | XD0: F | PE: a, XD3: F, XD4: F, U2: IN-, U2: OUT-, C1: -, D1: -, X1: -, X2: - | below 0.5 Ω | steps 02, 03, 05, 06 |
 | C4 |  | XD0: F | IO: 0V, SUP: 0V, U1: GND, U5: GND, X3: 1 | below 0.5 Ω | steps 07, 08, 15, 16, 18 |
 | C5 | Take wire 104 off the PE stud. Put it back after the test | XD0: F | PE: a | OL or above 100 kΩ | a 0 V wire touches metal, or an insulating washer is missing |
-| C6 |  | F1: 1 | K1: 1, D1: + | below 0.5 Ω | step 01, fuse F1 |
-| C7 | Red probe on F1 | F1: 1 | XD0: F | OL or above 50 kΩ | D1 the wrong way round |
-| C8 | Set the meter to diode test | XD0: F, red probe | K1: 1, black probe | 0.8 to 1.3 V | D1, wires 129, 130 |
+| C6 |  | F1: 1 | K1: 1 | below 0.5 Ω | step 01, fuse F1 |
+| C7 | Red probe on K2 | K2: 1 | XD0: F | OL or above 50 kΩ | D1 the wrong way round |
+| C8 | Set the meter to diode test | XD0: F, red probe | K2: 1, black probe | 0.8 to 1.3 V | D1, wires 129, 130 |
 | C9 |  | K1: 1 | K1: 6 | OL or above 1 MΩ | K1 is stuck, or wires 106 to 109 |
-| C10 |  | K2: 1 | K2: 6 | OL or above 1 MΩ | K2 is stuck, or wires 109 to 112, 119 to 122 |
+| C10 |  | K2: 1 | K2: 6 | OL or above 50 kΩ | K2 is stuck, or wires 109 to 112, 119 to 122 |
 | C11 | Push K1 in with a screwdriver, at the small slide in its front | F1: 1 | U2: IN+, XD1: F | OL or above 50 kΩ | a wire goes around K2: steps 01, 03, 04 |
 | C12 | Let K1 go. Push K2 in | F1: 1 | U2: IN+, XD1: F | OL or above 50 kΩ | a wire goes around K1: steps 01, 03, 04 |
 | C13 | K2 still pushed in. Red probe on XD1. Wait until the number stands still | XD1: F | U2: IN+ | 1.3 to 2.3 kΩ | a wire goes around the clamp, which then never burns anything: steps 01, 03 |
@@ -776,9 +784,10 @@ why no measurement notices when one of them is missing. See that each is there, 
 | C49 |  | X3: 4 | X3: 5 | 118 to 140 Ω | S101: the switch beside 0, wires 418, 419 |
 | C50 |  | XD0: F | X3: 4, X3: 5 | OL or above 5 kΩ | a CAN wire is on G |
 | C51 | Red probe on XD2 or XV. Wait until the number stands still | XD0: F | XD2: F, XV: 1 | OL or above 100 Ω | a short: take half of the wires off XD2 or XV and measure again |
-| C52 |  | XD2: F | F1: 1, XD1: F, XV: 1 | OL or above 900 Ω | 24 V, 48 V and 5 V touch |
-| C53 |  | XV: 1 | F1: 1, XD1: F, Teensy socket: 3V3a | OL or above 900 Ω | 5 V, 48 V and 3.3 V touch |
-| C54 | Red probe on the second point | XD0: F | IO: VBUS, SUP: VBUS, SUP: VSUP | 4.6 to 5 kΩ | R5 is where R6, R7 or R8 belongs. 48 V would destroy the Teensy |
+| C52 |  | XD2: F | K2: 1, XD1: F, XV: 1 | OL or above 900 Ω | 24 V, 48 V and 5 V touch |
+| C53 |  | XV: 1 | K2: 1, XD1: F, Teensy socket: 3V3a | OL or above 900 Ω | 5 V, 48 V and 3.3 V touch |
+| C54 | Red probe on the second point. Choose the range by hand: 20 to 60 kΩ | XD0: F | IO: VBUS, SUP: VBUS, SUP: VSUP | 4.2 to 5 kΩ | R5 is where R6, R7 or R8 belongs: do not switch 48 V on |
+| C55 |  | F1: 1 | XD2: F, XV: 1, XD0: F, PE: a, K2: 1 | OL or above 1 MΩ | wire 101 or 106 touches something. Do not go on: nothing in the box ends this short |
 <!-- end -->
 
 **If a value is wrong,** do not go on. The last column says where to look. When you have found it, start again with
@@ -870,10 +879,10 @@ Look, listen and smell. If anything gets hot, smells or crackles: pull both main
 <!-- table: live-B -->
 | Test | One probe on | Other probe on, one after the other | Right | If not, look at |
 | --- | --- | --- | --- | --- |
-| V21 | K1: 1 | XD0: F | 47.5 to 48.5 V | F1, step 01. About −2 V: 101 and 102 are swapped. Switch off, then swap them. D1 has protected the rest |
+| V21 | K1: 1 | XD0: F | 47.5 to 48.5 V | F1, step 01. About −48 V: 101 and 102 are swapped. Switch off, then swap them. K1 has kept it away from the rest |
 | V22 | K1: 6 | XD0: F | below 1 V | K1 is stuck. Switch off |
 | V23 | XD1: F | XD0: F | below 1 V | K1 and K2 are bridged. Switch off |
-| V24 | SUP: VSUP | SUP: 0V | 2.19 to 2.29 V | R8, wires 435, 436 |
+| V24 | SUP: VSUP | SUP: 0V | below 0.1 V | wire 129 is on K1: 1 instead of K2: 1, or K1 is stuck. Switch off |
 | V25 | K3: A1 | K3: A2 | 10.5 to 13.2 V | K3 must be the 12 V type. No voltage: heartbeat, permit, TH1 |
 <!-- end -->
 
@@ -894,14 +903,15 @@ Look, listen and smell. If anything gets hot, smells or crackles: pull both main
 | V37 | K2: A1 | K2: A2 | 21.5 to 24 V | wires 217 to 222, 227 to 229 |
 | V38 | IO: STOP | XD4: F | 23 to 24.7 V | wires 320, 321 |
 | V39 | IO: FB | XD4: F | 23 to 24.7 V | wires 322 to 324 |
+| V40 | SUP: VSUP | SUP: 0V | 2.19 to 2.29 V | R8, wires 129, 435, 436 |
 <!-- end -->
 
 6. Read the line of the program that is still running: `stop line closed`, `contactor CLOSED`, `bus` 47 to 49 V. If the
    stop line reads open, look at V38. If the contactor reads open, look at V39. If these two wires are swapped, nothing
    shows it here, because both carry 24 V now. Tests C47 and C48 of part D tell them apart.
 
-**If you hear only one click,** the bus does not fill. Press the stop button at once: R1 gets hot otherwise. Look for
-a short on the bus, and at wires 119 to 122 and 221.
+**If you hear only one click,** the bus does not fill, or the board does not see the supply. Press the stop button at
+once: R1 gets hot otherwise. Look for a short on the bus, and at R8 and the wires 119 to 122, 129, 221, 435 and 436.
 
 **If the lamp 24V on the circuit board goes dark while the 48 V supply runs into its limit,** pull both mains plugs at
 once. 48 V have touched the 24 V side somewhere. The board has then joined 24 V with 0 V, so that every relay lets go,
@@ -1089,7 +1099,7 @@ their zero position. Then the power goes off 1.1 to 1.3 s after the button.
 
 | Check | Pass |
 | --- | --- |
-| Rows C1 to C54, V1 to V39 and H1 to H10 | every value written down and inside its limits |
+| Rows C1 to C55, V1 to V40 and H1 to H10 | every value written down and inside its limits |
 | Each stop button, ten times | In1 and In2 dark at once, contactors open within 1.8 s, no restart by itself |
 | START without a profile | nothing happens |
 | Heartbeat held at 5 V | K3 stays off |

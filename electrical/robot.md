@@ -39,6 +39,7 @@ to 45 minutes of walking, if four fifths of it are used (calculated from 280 and
 | Stop button | on the robot's back, two contacts | for the person beside it |
 | Radio stop | a receiver that opens two contacts when its signal is lost | for the person at a distance. Decided in the record: D15 |
 | Converters in front of the contactors | 24 V isolated for the stop circuit and the Teensy, 12 V for the computer, 5 V for sound and light | these must live through a stop: to record why it happened, and to show it |
+| A fuse for each converter in front of the contactors | 3 A for the one that makes 24 V, 5 A at most for the others. Made for at least 58 V DC, at the battery's end of the wire | if 48 V ever touch the 24 V side, the supervisor board shorts it so that every coil drops, and only this fuse ends that current. [Why](boards.md#when-48-v-touch-the-24-v-side) |
 | Converters behind the contactors | servos of head, neck, jaw and tail | a stop must also take the power of everything that can pinch |
 
 ## Never above 55 V

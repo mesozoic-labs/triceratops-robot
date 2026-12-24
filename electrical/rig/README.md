@@ -301,7 +301,7 @@ year. A dead clamp shows in [the first braking](#the-first-braking).
 | --- | --- | --- |
 | power goes off | 101, 102, 106 to 108, 115, 201, 202, 204, 302, 303, 309, 310, 406, 431, 701, 711 to 714, 720 to 726, 729 to 734, 743, 744, 751 to 755, 764 to 767, 771 to 776 | the test of the day |
 | nothing, it goes on working | 114, 116, 475 | no test |
-| nothing, it goes on working | 103 to 105, 117, 118, 129, 130, 137, 471 to 474, 715, 756, 757, 761 to 763, 768, 777 to 781, 794, 797, 803 to 805, 821 | only the tests before power |
+| nothing, it goes on working | 103 to 105, 117, 118, 130, 137, 471 to 474, 704, 715, 756, 757, 761 to 763, 768, 777 to 781, 794, 797, 803 to 805, 821 | only the tests before power |
 | nothing, it goes on working | 461 to 466, 702, 703, 727, 728, 741, 742, 791 to 793, 795, 796, 798 to 802, 811 to 820 | the test of the day |
 <!-- end -->
 
@@ -598,8 +598,8 @@ The box, its rails and its holes are those of the leg. The parts sit where the l
 number below 700 has the same number and the same two ends there.
 
 <!-- table: wires-that-stay -->
-Wires 101 to 108, 114 to 118, 129, 130, 137, 201, 202, 204, 302, 303, 309, 310, 406, 425, 431, 461 to 466, 471 to 475:
-37 of 117. The others go.
+Wires 101 to 108, 114 to 118, 130, 137, 201, 202, 204, 302, 303, 309, 310, 406, 425, 431, 461 to 466, 471 to 475: 36
+of 117. The others go.
 <!-- end -->
 
 <!-- table: moves -->

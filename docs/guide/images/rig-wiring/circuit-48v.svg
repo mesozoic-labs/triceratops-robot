@@ -117,7 +117,7 @@
 <text x="234" y="232" font-size="8.5" fill="#5b636d" text-anchor="end">+</text>
 <text x="234" y="278" font-size="8.5" fill="#5b636d" text-anchor="end">-</text>
 <path d="M262 120L238 120L238 230" fill="none" stroke="#1b1f24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="251" y="179.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">129</text>
+<text x="251" y="179.3" font-size="9.5" fill="#1d63c4" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">704</text>
 <circle cx="238" cy="120" r="3" fill="#1b1f24"/>
 <circle cx="134" cy="420" r="3" fill="#1b1f24"/>
 <circle cx="238" cy="420" r="3" fill="#1b1f24"/>

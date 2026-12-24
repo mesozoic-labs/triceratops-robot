@@ -225,7 +225,7 @@ wires:
     - {id: 126, from: XD1.4, to: R4.1, awg: 14, color: red, mm: 0, amps: 0.1, for: bleeder at the bus}
     - {id: 127, from: XD1.1, to: C1.+, awg: 14, color: red, mm: 0, amps: 5, for: bus capacitor}
     - {id: 128, from: C1.-, to: XD0.5, awg: 14, color: black, mm: 0, amps: 5, for: bus capacitor}
-    - {id: 129, from: K1.1, to: D1.+, awg: 14, color: red, mm: 0, amps: 0, for: protection against a swapped supply}
+    - {id: 129, from: K2.1, to: D1.+, awg: 14, color: red, mm: 0, amps: 0, for: "protection against a swapped supply, behind K1"}
     - {id: 130, from: D1.-, to: XD0.4, awg: 14, color: black, mm: 0, amps: 0, for: protection against a swapped supply}
     - {id: 131, from: XD1.2, to: F2.1, awg: 14, color: red, mm: 0, amps: 15, for: bus to fuse 2}
     - {id: 132, from: XD1.3, to: F3.1, awg: 14, color: red, mm: 0, amps: 15, for: bus to fuse 3}

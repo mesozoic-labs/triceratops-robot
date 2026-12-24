@@ -202,7 +202,7 @@
 <text x="203.9" y="411.8" font-size="8" fill="#1b1f24" text-anchor="middle">(48 V)</text>
 <rect x="206.8" y="931.1" width="93.2" height="93.2" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
 <text x="233.8" y="935.1" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 233.8 935.1)">+</text>
-<text x="233.8" y="946" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 233.8 946.0)">129</text>
+<text x="233.8" y="946" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 233.8 946.0)">704</text>
 <text x="280.4" y="935.1" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 280.4 935.1)">-</text>
 <text x="280.4" y="943.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 280.4 943.7)">130</text>
 <text x="253.4" y="981.6" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">D1</text>
@@ -212,7 +212,7 @@
 <text x="256.4" y="282.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 256.4 282.7)">A1</text>
 <text x="256.4" y="300.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 256.4 300.6)">729</text>
 <text x="278.2" y="282.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 278.2 282.7)">1</text>
-<text x="278.2" y="293.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 278.2 293.6)">106 129</text>
+<text x="278.2" y="293.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 278.2 293.6)">106 704</text>
 <text x="300" y="282.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 300.0 282.7)">3</text>
 <text x="300" y="293.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 300.0 293.6)">107</text>
 <text x="321.9" y="282.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 321.9 282.7)">5</text>

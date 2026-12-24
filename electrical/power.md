@@ -121,9 +121,16 @@ sheets.
 
 ## A swapped supply lead
 
-The clamp and the drives do not survive swapped polarity. The bridge rectifier D1 sits across the input behind F1. If
-plus and minus are swapped, it carries the supply's current, the supply goes into its current limit at about 2 V, and
-nothing else sees a wrong voltage. This works only if the current limit is set to 15 A or less.
+The clamp and the drives do not survive swapped polarity. If plus and minus are swapped, −48 V stand at F1 and at the
+first terminal of K1, and go no further: K1 is open until START. The first measurement of the 48 V (V21) shows it. If
+somebody presses START all the same, the bridge rectifier D1 behind K1 carries the supply's current, the supply goes
+into its current limit at about 2 V, and nothing else sees a wrong voltage. This works only if the current limit is set
+to 15 A or less.
+
+**Only two wires carry 48 V before START:** 101 from the supply to F1, and 106 from F1 to K1. Nothing in the box ends a
+contact between one of them and a 24 V wire: the supply holds its limit of 15 A, and F1 does not open at 15 A
+([more](boards.md#when-48-v-touch-the-24-v-side)). So D1 and the sense wire of the supply hang behind K1, and these two
+wires get a second insulation.
 
 ## Where 0 V and earth meet
 

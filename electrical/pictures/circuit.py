@@ -323,7 +323,7 @@ def main_circuit(w: Wiring, title: str) -> WireCircuit:
     c.wire("K5.14", "K5.21")
     c.wire("K5.24", "R1.1")
     c.wire("R1.2", "K2.6")
-    for x, yy in ((378, y), (608, y), (608, 80), (194, y), (194, 246)):
+    for x, yy in ((378, y), (608, y), (608, 80), (396, y), (396, 246)):
         c.dot(x, yy)
 
     # 0 V star point
@@ -331,16 +331,16 @@ def main_circuit(w: Wiring, title: str) -> WireCircuit:
     s.text(420, zero - 13, "XD0: 0 V star point", 11, INK, bold=True)
     c.pin("XD0.F", 110, zero)
     c.wire("PS1.-", "XD0.F")
-    for end, x in (("XD0.4", 194), ("XD0.8", 690), ("XD0.2", 792), ("XD0.3", 824), ("XD0.5", 912), ("XD0.1", 150),
+    for end, x in (("XD0.4", 396), ("XD0.8", 690), ("XD0.2", 792), ("XD0.3", 824), ("XD0.5", 912), ("XD0.1", 150),
                    ("XD0.6", 300), ("XD0.7", 276)):
         c.pin(end, x, zero)
-    c.part("D1.+", "D1.-", 194, 246, down=True, kind="diode_back", note="against a swapped supply")
-    c.wire("K1.1", "D1.+")
+    c.part("D1.+", "D1.-", 396, 246, down=True, kind="diode_back", note="against a swapped supply")
+    c.wire("K2.1", "D1.+", (396, y))
     c.wire("D1.-", "XD0.4")
-    c.part("R8.1", "R8.2", 230, 246, name="R8 100 kΩ")
+    c.part("R8.1", "R8.2", 432, 246, name="R8 100 kΩ")
     c.wire("D1.+", "R8.1")
-    c.pin("SUP.VSUP", 312, 246)
-    c.tag(312, 246, "SUP VSUP")
+    c.pin("SUP.VSUP", 514, 246)
+    c.tag(514, 246, "SUP VSUP")
     c.wire("R8.2", "SUP.VSUP")
     c.wire("U2.IN-", "XD0.2", label=(779, 372))
     c.wire("U2.OUT-", "XD0.3", label=(837, 372))

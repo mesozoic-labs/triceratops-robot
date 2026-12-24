@@ -337,7 +337,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 <!-- table: step-03 -->
 | Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
 | --- | --- | --- | --- | --- | --- |
-| 129 | K1: 1 | D1: + | 14 AWG red | 400 mm | D1: blade receptacle 6.3 mm |
+| 704 | K1: 1 | D1: + | 14 AWG red | 400 mm | D1: blade receptacle 6.3 mm |
 | 130 | D1: - | XD0: 4 | 14 AWG black | 700 mm | D1: blade receptacle 6.3 mm |
 | 117 | U2: BR1 | R2: 1 | 14 AWG red | 650 mm | R2: see below |
 | 118 | U2: BR2 | R2: 2 | 14 AWG red | 600 mm | R2: see below |
@@ -696,10 +696,10 @@ This is the part that finds mistakes for free. Do every row, in this order, and 
 <!-- table: cold-2 -->
 | Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
 | --- | --- | --- | --- | --- | --- |
-| T5 | PS1: + is still the loose end of wire 101 | PS1: + | K1: 1; D1: + | below 0.5 Ω | wires 101, 106, 129, fuse F1 |
+| T5 | PS1: + is still the loose end of wire 101 | PS1: + | K1: 1; D1: + | below 0.5 Ω | wires 101, 106, 704, fuse F1 |
 | T6 | Take F1 out. Put it back after the test | PS1: + | K1: 1 | OL or above 1 MΩ | a wire goes around F1 |
 | T7 | Red probe on K1 | K1: 1 | XD0: F | OL or above 50 kΩ | D1 the wrong way round |
-| T8 | Set the meter to diode test. Red probe on XD0, the black one on K1 | XD0: F | K1: 1 | 0.8 to 1.3 V | D1, wires 129, 130 |
+| T8 | Set the meter to diode test. Red probe on XD0, the black one on K1 | XD0: F | K1: 1 | 0.8 to 1.3 V | D1, wires 130, 704 |
 | T9 |  | these pairs | K1: 1 and K1: 2; K1: 3 and K1: 4; K1: 5 and K1: 6 | OL or above 1 MΩ | K1 is stuck, or a strand of wire bridges it |
 | T10 |  | these pairs | K1: 2 and K1: 3; K1: 4 and K1: 5; K1: 6 and U2: IN+ | below 0.5 Ω | wires 107, 108, 701 |
 | T11 | Push K1 in with a screwdriver, at the small slide in its front | K1: 1 | U2: IN+ | below 0.5 Ω | wires 107, 108, 701 |

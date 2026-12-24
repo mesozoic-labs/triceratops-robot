@@ -114,7 +114,7 @@ setups:
 steps:
   - {id: "01", title: 48 V main path, view: plate, wires: [106, 107, 108, 701, 115]}
   - {id: "02", title: 0 V star point and earth, view: plate, wires: [104, 114, 116, 137, 204, 406]}
-  - {id: "03", title: "Diode, brake resistor and voltmeter", view: plate, wires: [129, 130, 117, 118, 702, 703]}
+  - {id: "03", title: "Diode, brake resistor and voltmeter", view: plate, wires: [704, 130, 117, 118, 702, 703]}
   - {id: "04", title: 24 V for the relay module, view: plate, wires: [720, 743, 744]}
   - {id: "05", title: "The coil's line: 24 V + to the contactor, and from its coil back to 24 V −", view: plate, wires: [721, 722, 723, 724, 725, 726, 734]}
   - {id: "06", title: START and the self-holding contact, view: plate, wires: [727, 728, 729]}
@@ -146,7 +146,7 @@ wires:
     - {id: 116, from: U2.OUT-, to: XD0.3, awg: 14, color: black, mm: 0, amps: 10, for: clamp output side to 0 V}
     - {id: 117, from: U2.BR1, to: R2.1, awg: 14, color: red, mm: 0, amps: 5, for: brake resistor}
     - {id: 118, from: U2.BR2, to: R2.2, awg: 14, color: red, mm: 0, amps: 5, for: brake resistor}
-    - {id: 129, from: K1.1, to: D1.+, awg: 14, color: red, mm: 0, amps: 0, for: protection against a swapped supply}
+    - {id: 704, from: K1.1, to: D1.+, awg: 14, color: red, mm: 0, amps: 0, for: protection against a swapped supply}
     - {id: 130, from: D1.-, to: XD0.4, awg: 14, color: black, mm: 0, amps: 0, for: protection against a swapped supply}
     - {id: 702, from: XD1.5, to: H3.+, awg: 14, color: red, mm: 1200, amps: 0.1, for: "voltmeter, plus"}
     - {id: 703, from: XD0.5, to: H3.-, awg: 14, color: black, mm: 1200, amps: 0.1, for: "voltmeter, minus"}
