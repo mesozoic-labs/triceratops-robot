@@ -607,21 +607,21 @@ of 117. The others go.
 | Part | What it is | In the list | When the leg is wired |
 | --- | --- | --- | --- |
 | **PS1** | 48 V supply | `PSU-60V-15A` | is used again |
-| **F1** | Fuse 1 (48 V) | `FUSE-FKS-10A` | stays with the rig. The leg has `FUSE-FKS-15A` there |
+| **F1** | Fuse 1 (48 V) | `FUSE-FKS-10A` | stays with the rig. The leg has `FUSE-80V-15A` there |
 | **D1** | Diode against a swapped supply | `KBPC3510` | moves onto the small plate TR-E-103 |
 | **K1** | Contactor | `LC1D09BD` | stays where it is |
 | **U2** | Regen clamp | `ODRIVE-REGEN-CLAMP` | stays where it is |
 | **R2** | Brake resistor 2 Ω | `ODRIVE-REGEN-CLAMP` | moves onto the small plate TR-E-103 |
 | **XD0** | 0 V star point | `PTFIX-BU` | stays where it is |
 | **XD1** | BUS + block | `PTFIX-RD` | stays where it is |
-| **H3** | Voltmeter | `VOLTMETER-22` | stays with the rig. The leg has `LED-5MM-BEZEL` there |
+| **H3** | Voltmeter | `VOLTMETER-22` | stays with the rig. The leg has `VOLTMETER-22` there |
 | **PE** | Earth stud of the box | `EARTH-STUD-M6` | stays where it is |
 | **PS2** | 24 V adapter | `ADAPTER-24V-60W` | is used again |
-| **F4** | Fuse 4 (24 V) | `FUSE-ATO-1A` | stays with the rig. The leg has `FUSE-FKS-3A` there |
+| **F4** | Fuse 4 (24 V) | `FUSE-ATO-1A` | stays with the rig. The leg has `FUSE-ATO-3A` there |
 | **XD2** | 24 V + block | `PTFIX-RD` | stays where it is |
 | **XD3** | 24 V − block | `PTFIX-BU` | stays where it is |
 | **KR** | Relay module | `RELAY-4DPDT-24V` | stays with the rig |
-| **TH1** | Thermal switch 85 °C | `KSD301-85C` | stays with the rig. The leg has `F20A-85C` there |
+| **TH1** | Thermal switch 85 °C | `KSD301-85C` | stays with the rig. The leg has `KSD301-85C` there |
 | **S0** | Emergency stop | `XALK178F` | is used again |
 | **S2** | START button | `XB5AA31` | stays where it is |
 | **XS** | Terminals of the stop cable | `PT-2.5` | stays where it is |
@@ -636,7 +636,7 @@ of 117. The others go.
 | **WL** | Lever connector, CAN low | `WAGO-221-415` | spare |
 | **WV** | Lever connector, bus voltage | `WAGO-221-415` | spare |
 | **XP** | Lever connector, 3.3 V | `WAGO-221-415` | spare |
-| **XA** | Lever connector, 3.3 V | `WAGO-221-415` | spare |
+| **XA** | Lever connector, 3.3 V | `WAGO-221-415` | moves to another place on the plate |
 | **RT1** | Thermistor 1 | `NTC-10K-LUG` | is used again |
 | **RT2** | Thermistor 2 | `NTC-10K-LUG` | is used again |
 | **RT3** | Thermistor 3 | `NTC-10K-LUG` | is used again |

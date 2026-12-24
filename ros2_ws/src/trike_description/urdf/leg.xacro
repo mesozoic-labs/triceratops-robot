@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- One hind leg on its stand, with its drives. leg.urdf and control.xacro come from robot/generate.py. -->
+<robot name="triceratops_leg" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="port" default=""/>
+  <xacro:arg name="gains" default="stand"/>
+  <xacro:include filename="leg.urdf"/>
+  <xacro:include filename="control.xacro"/>
+  <xacro:leg_control port="$(arg port)" gains="$(arg gains)"/>
+</robot>

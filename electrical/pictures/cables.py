@@ -174,26 +174,16 @@ def pin_to_pin(w: Wiring, title: str, wires: Sequence[Wire], gap: float = 330) -
     return CablePicture(w, title, columns, rows, gap).draw()
 
 
-# Where the plugs of the two harnesses stand: device -> column, and device, wires, first row. Two cores that share a
+# The leg's harness. Where its plugs stand: device -> column, and device, wires, first row. Two cores that share a
 # contact of a plug get a row each.
-LEADS = {
-    "bench": ({"P1": 0, "P3": 0, "P2": 0, "P11": 1, "P12": 2, "R9": 3},
-              [("P1", (501, 502), 0), ("P3", (505, 506), 3), ("P2", (503, 504), 6), ("P11", (501, 502), 0),
-               ("P11", (505, 506), 3),
-               ("P11", (507, 508), 3), ("P12", (507, 508), 3), ("P12", (503, 504), 6), ("P12", (509, 510), 3),
-               ("R9", (509, 510), 3)]),
-    "leg": ({"P24": 0, "P23": 0, "JP": 1, "JN": 1, "P17": 2, "P18": 2, "P19": 2, "R10": 3},
-            [("P24", (619, 620), 0), ("P17", (619, 620), 0), ("P23", (611, 612), 6), ("JP", (613, 615, 617), 4),
-             ("JP", (611,), 5),
-             ("JN", (614, 616, 618), 8.5), ("JN", (612,), 9.5), ("P17", (613, 614), 2), ("P17", (621, 622), 2),
-             ("P18", (615, 616), 7), ("P18", (622, 621, 623, 624), 6), ("P19", (617, 618), 13),
-             ("P19", (624, 623, 625, 626), 12),
-             ("R10", (625, 626), 14)]),
-}
+COLUMNS = {"P24": 0, "P23": 0, "JP": 1, "JN": 1, "P17": 2, "P18": 2, "P19": 2, "R10": 3}
+ROWS = [("P24", (619, 620), 0), ("P17", (619, 620), 0), ("P23", (611, 612), 6), ("JP", (613, 615, 617), 4),
+        ("JP", (611,), 5), ("JN", (614, 616, 618), 8.5), ("JN", (612,), 9.5), ("P17", (613, 614), 2),
+        ("P17", (621, 622), 2), ("P18", (615, 616), 7), ("P18", (622, 621, 623, 624), 6), ("P19", (617, 618), 13),
+        ("P19", (624, 623, 625, 626), 12), ("R10", (625, 626), 14)]
 
 
-def leads(w: Wiring, title: str, setup: str) -> str:
-    """The leads to the drives of the bench or the leg, with every splice."""
-    columns, blocks = LEADS[setup]
-    rows = {(d, i): first + k for d, wires, first in blocks for k, i in enumerate(wires)}
-    return CablePicture(w, title, columns, rows, gap=150, box=126).draw()
+def harness(w: Wiring, title: str) -> str:
+    """The leads to the drives of the leg, with every splice."""
+    rows = {(d, i): first + k for d, wires, first in ROWS for k, i in enumerate(wires)}
+    return CablePicture(w, title, COLUMNS, rows, gap=150, box=126).draw()

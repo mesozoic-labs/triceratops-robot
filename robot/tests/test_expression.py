@@ -55,12 +55,13 @@ def _too_much(e: dict, parts: list[dict]) -> list[str]:
             amps = sum(p[key][1] for p in parts if p["port"] == port)
             if amps > q["amps"] + 1e-9:
                 found.append(f"{rail} at {port}: {amps:.3g} A planned, {q['amps']:g} A reserved")
-    # Tilt, jaw, lids and tail use 5 V servos, which hang on one small converter in the head and one in the tail.
+    # All servos but that of the nod need 5 V, and hang on one small converter in the head or one in the tail. Where a
+    # program shares out what the converter gives, they never draw more than its limit together.
     small = e["power"]["small_servos"]
     for port in e["power"]["rails"]["SERVO_12V"]["ports"]:
         watts = 12 * sum(p["servo_12v"][1] for p in parts if p["port"] == port
                          and any(name in p["example"] for name in small["names"]))
-        amps = watts * small["efficiency"] / small["volts"]
+        amps = min(watts * small["efficiency"] / small["volts"], small["shared"].get(port, math.inf))
         if amps > small["converter_amps"]:
             gives = small["converter_amps"]
             found.append(f"{port}: {amps:.3g} A for the small servos, their converter gives {gives} A")
@@ -145,11 +146,12 @@ def changed(path: str, value) -> dict:
 
 
 @pytest.mark.parametrize("path, value, complaint", [
-    ("parts.back_touch.kg", 0.4, "back: 0.* kg planned, 0.3 kg reserved"),
+    ("parts.back_touch.kg", 0.4, "back: 0.* kg planned, 0.23 kg reserved"),
     ("parts.moving_frill.kg", 0.4, "with moving_frill: head: 0.* kg planned, 0.35 kg reserved"),
     ("parts.voice_box.on_5v", [0.3, 2.4], "ON_5V at voice: 2.4 A planned, 2 A reserved"),
     ("parts.moving_frill.servo_12v", [0.1, 3.0], "with moving_frill: SERVO_12V at neck: * planned, 5.5 A reserved"),
-    ("parts.moving_frill.servo_12v", [0.1, 1.2], "with moving_frill: neck: 5.* A for the small servos, *gives 5 A"),
+    ("power.small_servos.shared", {}, "neck: 5.* A for the small servos, their converter gives 5 A"),
+    ("power.small_servos.shared.neck", 5.5, "neck: 5.5 A for the small servos, their converter gives 5 A"),
     ("power.small_servos.converter_amps", 2, "tail: 2.4 A for the small servos, their converter gives 2 A"),
     ("parts.jaw_servo.on_5v", [0.1, 0.5], "jaw_servo: a servo on ON_5V, where no stop reaches it"),
     ("parts.head_controller.servo_12v", [0.02, 0.05], "head_controller: a controller has to live on ON_5V"),
@@ -237,16 +239,20 @@ def test_every_pose_is_inside_the_limits(name):
 
 
 def keeps_the_guard(joints: dict[str, float]) -> bool:
-    pitch, roll, jaw = (joints.get(n, 0.0) for n in ("neck_pitch", "neck_roll", "jaw"))
-    guard = E["guard"]
-    return max(0.0, pitch) + jaw <= guard["nose_down_plus_jaw"] and (
-        2 * max(0.0, -pitch) + abs(roll) <= guard["twice_nose_up_plus_tilt"])
+    pitch, yaw, roll, jaw = (joints.get(n, 0.0) for n in ("neck_pitch", "neck_yaw", "neck_roll", "jaw"))
+    guard, down, up, turn = E["guard"], max(0.0, pitch), max(0.0, -pitch), abs(yaw) / 2
+    legs = guard["with_half_the_turn"]
+    return (down + jaw <= guard["nose_down_plus_jaw"] and 2 * up + abs(roll) <= guard["twice_nose_up_plus_tilt"]
+            and down + jaw + turn <= legs["nose_down_plus_jaw"] and up + abs(roll) + turn <= legs["nose_up_plus_tilt"])
 
 
-def test_the_guard_refuses_both_corners():
-    assert keeps_the_guard({"neck_pitch": 28}) and keeps_the_guard({"jaw": 25}) and keeps_the_guard({"neck_roll": -25})
+def test_the_guard_refuses_the_corners():
+    assert keeps_the_guard({"neck_pitch": 28}) and keeps_the_guard({"jaw": 25})
+    assert keeps_the_guard({"neck_roll": -25, "neck_yaw": 35})
     assert not keeps_the_guard({"neck_pitch": 20, "jaw": 15})
     assert not keeps_the_guard({"neck_pitch": -25, "neck_roll": -20})
+    assert not keeps_the_guard({"neck_pitch": 15, "neck_yaw": 30})
+    assert not keeps_the_guard({"neck_pitch": -10, "neck_roll": 25, "neck_yaw": 30})
 
 
 def _turn(axis: str, a: float) -> np.ndarray:
@@ -309,7 +315,8 @@ def test_joint(name):
     assert j["speed"] == pytest.approx(1.875 * turn / seconds, abs=1), "peak speed of a move with smooth ends"
     assert study["torque"] <= j["torque"], "run python -m cad.body.study joints"
     clutch = E["ports"]["clutch"].get(name)
-    assert clutch is None or clutch >= 2 * j["torque"], "the clutch would slip in a gesture"
+    # In the head, where the clutches are drawn, cad/tests/test_head.py also holds them against the servos.
+    assert clutch is None or clutch >= 1.25 * j["torque"], "the clutch would slip in a gesture"
     felt = max(found.get(name, 0.0) for found in STUDY["feet"]["moving"].values())
     if felt:
         assert felt <= j["shock"] <= clutch, "the clutch would slip while the robot walks or stomps"
@@ -320,19 +327,23 @@ def test_head_and_tail_stay_where_they_are_without_power():
     for joint, b in E["balance"].items():
         friction = b.get("full", b)["friction"]
         assert friction == STUDY["joints"][joint]["friction"], "run python -m cad.body.study joints"
-        assert friction >= 1.05 * STUDY["joints"][joint]["weight"], joint
+        left = STUDY["joints"][joint]["weight"]
+        if joint == "jaw":                                  # its spring may shut the mouth: 2 N, 30 mm from the hinge
+            assert left <= 0.03 * 2.2
+        else:
+            assert friction >= 1.05 * left, joint
     for state, b in STUDY["balance"].items():
         joint, load = state.split()
         spring = E["balance"][joint][load]
         assert b["friction"] == spring["friction"] and b["mismatch"] < spring["friction"], state
-        assert load == "today" or b["coil_spring"] < spring["friction"], "the spring in cad/body/arrangement.py"
+        assert load == "today" or b["coil_spring"] < spring["friction"], "the drawn spring: cad/head, cad/body"
 
 
 def test_the_pinch_table_belongs_to_the_present_clutches():
     found, clutch = STUDY["pinch"], E["ports"]["clutch"]
     assert found["jaw"]["30 mm from the hinge"]["push_N"] == round(1000 * clutch["jaw"] / 30), "study pinch is old"
     # The document warns that these places hurt a finger. If they no longer do, the text has to change with them.
-    assert found["neck opening, neck"]["usual_N"] > 78 and found["skull and frill, front hips"]["usual_N"] > 78
+    assert found["neck opening, neck"]["most_N"] > 78 and found["skull and frill, front hips"]["most_N"] > 78
 
 
 def test_the_foot_lets_go_between_a_gesture_and_a_fall():

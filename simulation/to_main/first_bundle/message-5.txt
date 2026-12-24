@@ -1,0 +1,11 @@
+Take over a new version of the Triceratops robot with one command
+
+`refresh_robot.py` derives the model from the robot's repository and then writes
+everything here that follows from it: the numbers that recipes and tests hold
+about this robot, both plant manifests, the species catalog, its golden rollouts
+and the digest snapshot. It stops when the robot falls while it only stands, when
+one of these numbers has moved to another place, and when the digest of another
+model moves. The counters are still raised by hand, once for each pull request.
+
+`derive_robot_model.py --check` now also says when the robot in the clone has
+changed since.

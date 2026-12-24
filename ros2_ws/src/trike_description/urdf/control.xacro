@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<!-- Written by robot/generate.py from robot.yaml. Do not edit. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- One drive. A command that nobody gives (NaN) means: stay here, with the gains of `gains`. -->
+  <xacro:macro name="drive" params="name">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <command_interface name="velocity"/>
+      <command_interface name="effort"/>
+      <command_interface name="kp"/>
+      <command_interface name="kd"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="leg_control" params="port gains">
+    <ros2_control name="trike" type="system">
+      <hardware>
+        <plugin>trike_hardware/TrikeSystem</plugin>
+        <param name="profile">leg</param>
+        <param name="port">${port}</param>
+        <param name="gains">${gains}</param>
+      </hardware>
+      <xacro:drive name="rl_roll"/>
+      <xacro:drive name="rl_pitch"/>
+      <xacro:drive name="rl_flexion"/>
+      <sensor name="power">
+        <state_interface name="voltage"/>
+        <state_interface name="current"/>
+      </sensor>
+      <sensor name="temperature">
+        <state_interface name="rl_roll"/>
+        <state_interface name="rl_pitch"/>
+        <state_interface name="rl_flexion"/>
+        <state_interface name="case_1"/>
+        <state_interface name="case_2"/>
+        <state_interface name="case_3"/>
+        <state_interface name="case_4"/>
+      </sensor>
+    </ros2_control>
+  </xacro:macro>
+
+  <xacro:macro name="robot_control" params="port gains">
+    <ros2_control name="trike" type="system">
+      <hardware>
+        <plugin>trike_hardware/TrikeSystem</plugin>
+        <param name="profile">robot</param>
+        <param name="port">${port}</param>
+        <param name="gains">${gains}</param>
+      </hardware>
+      <xacro:drive name="fl_roll"/>
+      <xacro:drive name="fl_pitch"/>
+      <xacro:drive name="fl_flexion"/>
+      <xacro:drive name="fr_roll"/>
+      <xacro:drive name="fr_pitch"/>
+      <xacro:drive name="fr_flexion"/>
+      <xacro:drive name="rl_roll"/>
+      <xacro:drive name="rl_pitch"/>
+      <xacro:drive name="rl_flexion"/>
+      <xacro:drive name="rr_roll"/>
+      <xacro:drive name="rr_pitch"/>
+      <xacro:drive name="rr_flexion"/>
+      <sensor name="imu">
+        <state_interface name="orientation.x"/>
+        <state_interface name="orientation.y"/>
+        <state_interface name="orientation.z"/>
+        <state_interface name="orientation.w"/>
+        <state_interface name="angular_velocity.x"/>
+        <state_interface name="angular_velocity.y"/>
+        <state_interface name="angular_velocity.z"/>
+        <state_interface name="linear_acceleration.x"/>
+        <state_interface name="linear_acceleration.y"/>
+        <state_interface name="linear_acceleration.z"/>
+      </sensor>
+      <sensor name="power">
+        <state_interface name="voltage"/>
+        <state_interface name="current"/>
+      </sensor>
+      <sensor name="temperature">
+        <state_interface name="fl_roll"/>
+        <state_interface name="fl_pitch"/>
+        <state_interface name="fl_flexion"/>
+        <state_interface name="fr_roll"/>
+        <state_interface name="fr_pitch"/>
+        <state_interface name="fr_flexion"/>
+        <state_interface name="rl_roll"/>
+        <state_interface name="rl_pitch"/>
+        <state_interface name="rl_flexion"/>
+        <state_interface name="rr_roll"/>
+        <state_interface name="rr_pitch"/>
+        <state_interface name="rr_flexion"/>
+        <state_interface name="case_1"/>
+        <state_interface name="case_2"/>
+        <state_interface name="case_3"/>
+        <state_interface name="case_4"/>
+      </sensor>
+    </ros2_control>
+  </xacro:macro>
+</robot>

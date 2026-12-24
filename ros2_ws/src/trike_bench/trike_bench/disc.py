@@ -1,0 +1,407 @@
+"""first-braking, inertia and speed: the tests that let the motor run fast, bare and with the disc."""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from . import link_messages as msg
+from . import rig
+from .arm import newest
+from .board import Stopped, Trouble
+from .book import Book, today
+from .log import Run
+from .person import between
+from .robot import DRIVES, RIG
+from .session import RPM, Session, limits, speed, torque
+
+BRAKE = 2.0                 # N·m. Harder braking burns more in the windings and hides a dead clamp at first
+MOST_RISE = 3.0             # V. A clamp that works stays below that. See electrical/rig/README.md, the first braking
+CREEP = 0.8                 # rad/s. Below this the motor is stopped by its own speed loop
+FULL_FIRST = ("The board still holds this motor to 20 rpm, because it is not calibrated. Do setup A first: "
+              "torque-constant, scaling, torque-constant.")
+
+
+def need_full(s: Session) -> None:
+    if not s.full:
+        raise Trouble(FULL_FIRST)
+
+
+def velocity(s: Session) -> float:
+    return s.board.status.slots[0].velocity
+
+
+def spin(s: Session, rpm: float, seconds: float, most: float = BRAKE) -> None:
+    """Up to this speed with at most this torque, and stays there."""
+    s.move(seconds, lambda t: speed(rpm * RPM, most))
+
+
+def brake(s: Session, value: float, name: str, **settings) -> None:
+    """Brakes with this torque down to a creep, and stops."""
+    way = math.copysign(1.0, velocity(s))
+    # Every 2 ms, because a light rotor changes its speed by 4 rpm in that time
+    rig.piece(s, name, 6.0, lambda t: torque(-way * value) if way * velocity(s) > CREEP else speed(0.0, value),
+              until=lambda: way * velocity(s) < CREEP, every=0.0, torque=value, **settings)
+    s.move(0.5, lambda t: speed(0.0, value))
+
+
+class Peak:
+    """The highest bus voltage. Two readings in a row, so that one wrong one does not count."""
+
+    def __init__(self, s: Session) -> None:
+        self.board, self.last, self.volts = s.board, 0.0, 0.0
+        self.board.listeners.append(self)
+
+    def __call__(self, status: msg.Status, _: int) -> None:
+        self.volts = max(self.volts, min(self.last, status.bus_voltage))
+        self.last = status.bus_voltage
+
+    def close(self) -> None:
+        self.board.listeners.remove(self)
+
+
+# --- first-braking ----------------------------------------------------------------------------------------------------
+
+def braking_options(parser) -> None:
+    parser.add_argument("--button", action="store_true", help="the second row: you press the red button at each speed")
+    parser.add_argument("--to", type=between(5, 200), help="rpm of the last step. Without it, the motor's limit")
+
+
+def steps(top: float) -> list[float]:
+    """5 rpm and each time a quarter faster."""
+    found, rpm = [], 5.0
+    while rpm < top / 1.02:
+        found.append(rpm)
+        rpm *= 1.25
+    return [*found, top]
+
+
+def rest_voltage(s: Session) -> float:
+    values: list[float] = []
+    listen = lambda status, _: values.append(status.bus_voltage)      # noqa: E731
+    s.board.listeners.append(listen)
+    s.board.run(0.5)
+    s.board.listeners.remove(listen)
+    return float(np.mean(values))
+
+
+def measure_braking(s: Session, o) -> None:
+    setup = rig.begin(s, "free", "B")
+    need_full(s)
+    kind = rig.model(s)
+    top = min(o.to or 1e9, DRIVES[kind]["speed_limit_rpm"] * 0.98)
+    rows = steps(top)
+    s.person.confirm(f"The motor turns with 5 rpm and brakes with {BRAKE:g} N·m, then each time a quarter faster, up "
+                     f"to {top:.0f} rpm, {len(rows)} times. " + (
+                         "This time YOU stop it, each time with the red button." if o.button else
+                         "The bus voltage shows whether the clamp burns what the motor gives back. The program stops "
+                         f"when it rises by more than {MOST_RISE:g} V."))
+    s.record(setup, button=bool(o.button), brake_torque=BRAKE, most_rise=MOST_RISE)
+    for rpm in rows:
+        rest = rest_voltage(s)
+        rise = press_button(s, rpm, rest) if o.button else brake_from(s, rpm, rest)
+        s.mark("STEP", f"rpm={rpm:.2f} rest={rest:.3f} rise={rise:.3f}")
+        s.person.tell(f"{rpm:5.1f} rpm: {rest:.1f} V at rest, {rise:+.1f} V while braking")
+        if rise > MOST_RISE:
+            s.person.tell("STOP. The bus rises too far: the clamp does not burn the energy.")
+            return
+
+
+def brake_from(s: Session, rpm: float, rest: float) -> float:
+    with s.armed():
+        spin(s, rpm, 1.5)
+        peak = Peak(s)
+        brake(s, BRAKE, "BRAKE", rpm=rpm)
+        s.move(0.3, lambda t: speed(0.0, BRAKE))
+        peak.close()
+    return peak.volts - rest
+
+
+def press_button(s: Session, rpm: float, rest: float) -> float:
+    board, peak = s.board, Peak(s)
+    try:
+        with s.armed():
+            spin(s, rpm, 1.5)
+            s.person.tell(f"The motor turns with {rpm:.0f} rpm. PRESS THE RED BUTTON.")
+            if s.move(120.0, lambda t: speed(rpm * RPM, BRAKE), until=lambda: board.sees(msg.Input.STOP_REQUESTED)):
+                raise Stopped
+            raise Trouble("Nobody pressed the button for two minutes.")
+    except Stopped:
+        board.run(1.5)
+    finally:
+        peak.close()
+    s.recover()
+    return peak.volts - rest
+
+
+def analyze_braking(run: Run) -> dict:
+    rows = [{k: float(v) for k, v in (word.split("=") for word in details.split())}
+            for _, details in run.marks("STEP")]
+    if not rows:
+        raise Trouble(f"{run.folder} is not complete. Take the test again.")
+    most = max(r["rise"] for r in rows)
+    dead = most > run.about["settings"]["most_rise"]
+    seen = most >= 2.0
+    return {"good": not dead, "why": ["the bus rose too far: the clamp does not work"] if dead else [],
+            "button": run.about["settings"]["button"], "setup": run.about["setup"], "steps": rows,
+            "highest_rise_V": most,
+            "clamp": "dead" if dead else "works" if seen else "not needed yet", "to_rpm": rows[-1]["rpm"]}
+
+
+def say_braking(r: dict) -> list[str]:
+    lines = [f"Up to {r['to_rpm']:.0f} rpm the bus rose by {r['highest_rise_V']:.1f} V at most."]
+    lines.append({
+        "dead": "THE CLAMP DOES NOT BURN THE ENERGY. Do not let this motor run faster. Check the clamp: F1 to F4 in "
+                "chapter 5. A dead clamp can destroy the motor.",
+        "works": "The clamp works: it held the bus below 3 V more than at rest.",
+        "not needed yet": "That proves nothing yet: the motor gave back too little. With the disc it will be more. "
+                          "Take this test again there, before anything else.",
+    }[r["clamp"]])
+    if r["clamp"] == "works" and not r["button"]:
+        lines.append("Now the same row with the red button: add --button.")
+    return lines
+
+
+# --- inertia ----------------------------------------------------------------------------------------------------------
+
+TURN_AT = 60.0 * RPM        # there the torque turns round
+USE = (5.0 * RPM, 50.0 * RPM)
+SETTLE = 0.020              # s after each turn that nobody uses: delays and filters in the drive
+RING = 0.00032              # kg·m², ring, screws and small holes of the disc (cad/rig/README.md)
+
+
+def inertia_options(parser) -> None:
+    parser.add_argument("--torque", type=between(0.5, RIG["most_jump"]["X4"]), action="append", help="N·m, once or "
+                        "more. Without it the program chooses two that suit the rotor")
+
+
+def disc(s: Session) -> float:
+    """kg·m² of the disc with its ring and screws, from what the person measured on it."""
+    known = s.book.content.get("disc")
+    if not known or not s.person.yes(f"Is it still the disc of {known['mass']:g} kg and {known['outside_mm']:g} mm?"):
+        known = {"mass": s.person.number("What does the steel disc weigh, in kg? Weigh it without the ring.", 1.0, 8.0),
+                 "outside_mm": s.person.number("How many mm is it wide? Measure it twice, crosswise.", 200.0, 400.0),
+                 "hole_mm": s.person.number("How wide is the hole in its middle, in mm?", 0.0, 60.0), "date": today()}
+        s.book.content["disc"] = known
+        s.book.save()
+    return known["mass"] * (known["outside_mm"] ** 2 + known["hole_mm"] ** 2) * 1e-6 / 8.0 + RING
+
+
+def swing(s: Session, value: float, turns: int) -> None:
+    """Up to +60 rpm and down to -60 rpm with the same torque, again and again."""
+    state = {"way": 1.0, "turns": 0}
+
+    def target(t: float) -> msg.SlotCommand:
+        if state["way"] * velocity(s) > TURN_AT:
+            state["way"], state["turns"] = -state["way"], state["turns"] + 1
+        return torque(state["way"] * value)
+
+    if not rig.piece(s, "SWING", 60.0, target, until=lambda: state["turns"] >= turns, every=0.0, torque=value):
+        raise Trouble(f"With {value:g} N·m the motor does not come to 60 rpm. Is something else on the face plate?")
+    brake(s, BRAKE, "BRAKE")
+
+
+def measure_inertia(s: Session, o) -> None:
+    setup = rig.begin(s, "free", "B")
+    need_full(s)
+    kind = rig.model(s)
+    checked = [r for r in newest(s.log_folder, "first-braking", s.serial) if r.result.get("good")]
+    if setup == "B" and not any(r.result["setup"] == "B" and r.result["clamp"] == "works" for r in checked):
+        raise Trouble("First the first braking with the disc: python -m trike_bench first-braking. This test brakes at "
+                      "every turn of the torque, and with a dead clamp that destroys the motor.")
+    added = disc(s) if setup == "B" else 0.0
+    before = newest(s.log_folder, "inertia", s.serial)
+    chosen = o.torque or next(([p["torque"] for p in r.result["parts"]] for r in reversed(before)
+                               if setup == "B" and r.about["setup"] == "free" and r.result.get("good")), None)
+    s.person.confirm("The motor swings " + ("the disc" if setup == "B" else "the bare face plate") + " to and fro, up "
+                     f"to 60 rpm each way, twelve times with each of two torques (1 to {max(chosen or [5]):g} N·m).")
+    # Its share of the face plate and spacers, which are not on the robot. The virtual motor has none.
+    plate = 0.0 if s.board.virtual else RIG["sheet"]["metric"]["added_inertia"][f"adapter_{kind}"]
+    s.record(setup, added_inertia=added, face_plate_inertia=plate, turn_at_rpm=60.0,
+             torque_per_amp=s.book.drive(s.serial)["torque_per_amp"]["value"])
+    with s.armed():
+        if not chosen:
+            begin = s.board.port.now()
+            first = 1.5 if kind == "X4" else 3.0
+            s.move(3.0, lambda t: torque(first), until=lambda: velocity(s) > 0.8 * TURN_AT, every=0.0)
+            heavy = s.board.port.now() - begin > 0.2
+            brake(s, BRAKE, "BRAKE")
+            chosen = [3.0, 4.5] if heavy or kind == "X6" else [1.5, 1.2]
+        for value in chosen:
+            swing(s, value, 12)
+            s.move(1.0, lambda t: speed(0.0, BRAKE))
+
+
+def accelerations(d: dict, value: float) -> dict:
+    """The mean of speeding up and of braking with the same torque: then friction drops out."""
+    way = np.sign(d["cmd_torque_Nm"])
+    turns = np.flatnonzero(np.diff(way)) + 1
+    found: dict[str, list] = {"up": [], "down": [], "amps": []}
+    for a, b in zip(np.r_[0, turns], np.r_[turns, len(way)]):
+        t, v = d["t"][a:b], d["actual_speed_rad_s"][a:b] * way[a]
+        # The board gives less along the motion near its speed limit. Only the full torque counts.
+        whole = (t - t[0] > SETTLE) & (np.abs(d["cmd_torque_Nm"][a:b]) > 0.99 * value)
+        for name, part in (("up", (v > USE[0]) & (v < USE[1])), ("down", (v < -USE[0]) & (v > -USE[1]))):
+            use = whole & part
+            if use.sum() >= 5 and np.ptp(v[use]) > 10.0 * RPM:
+                found[name].append(np.polyfit(t[use], v[use], 1)[0])
+                found["amps"].append(np.abs(d["current_A"][a:b][use]).mean())
+    return found
+
+
+def analyze_inertia(run: Run) -> dict:
+    k, why, rows = run.about["settings"], [], []
+    for settings, d in rig.parts(run, "SWING"):
+        found = accelerations(d, settings["torque"])
+        if min(len(found["up"]), len(found["down"])) < 5:
+            why.append(f"with {settings['torque']:g} N·m only {len(found['up'])} and {len(found['down'])} swings could "
+                       "be read. Take less torque (--torque)")
+            continue
+        up, down, amps = (float(np.mean(found[n])) for n in ("up", "down", "amps"))
+        spread = math.hypot(np.std(found["up"]) / math.sqrt(len(found["up"])),
+                            np.std(found["down"]) / math.sqrt(len(found["down"]))) / (up + down)
+        push = amps * k["torque_per_amp"]
+        rows.append({"torque": settings["torque"], "acceleration": 0.5 * (up + down), "error": 2.0 * spread,
+                     "current_A": amps, "motor_torque": push, "friction": 0.5 * (down - up) * 2.0 * push / (up + down),
+                     "inertia_with_everything": 2.0 * push / (up + down),
+                     "motor_C": float(np.nanmean(d["drive_temp_C"]))})
+    result = {"setup": run.about["setup"], "parts": rows, "good": bool(rows) and not why, "why": why}
+    if rows:
+        whole = float(np.mean([r["inertia_with_everything"] for r in rows]))
+        result["rotor"] = whole - k["added_inertia"] - k["face_plate_inertia"]
+    return result
+
+
+def with_the_disc(result: dict, runs: list[Run]) -> dict:
+    """Bare plate and disc together give the inertia without knowing the torque, and the torque as a check."""
+    if not result["good"]:
+        return result
+    this = "B" if result["setup"] == "B" else "free"
+    others = [r for r in runs if r.result.get("good") and r.about["setup"] != this]
+    if not others:
+        return result
+    other = others[-1]
+    bare, loaded = (other.result, result) if this == "B" else (result, other.result)
+    added = next(r for r in runs if (r.about["setup"] == "B")
+                 and r.result.get("parts") == loaded["parts"]).about["settings"]
+    rows = []
+    for light in bare["parts"]:
+        heavy = min(loaded["parts"], key=lambda p: abs(p["torque"] - light["torque"]))
+        a1, a2 = light["acceleration"], heavy["acceleration"] * light["current_A"] / heavy["current_A"]
+        rows.append({"torque": light["torque"], "inertia": added["added_inertia"] * a2 / (a1 - a2),
+                     "motor_torque": added["added_inertia"] * a1 * a2 / (a1 - a2),
+                     "torque_by_ampere": light["motor_torque"],
+                     "warmer_by": abs(light["motor_C"] - heavy["motor_C"])})
+    plate = added["face_plate_inertia"]
+    values = [r["inertia"] - plate for r in rows]
+    agree = max(abs(r["motor_torque"] / r["torque_by_ampere"] - 1.0) for r in rows)
+    return result | {"other_run": other.folder.name, "pairs": rows, "rotor": float(np.mean(values)),
+                     "rotor_error": 0.5 * float(np.ptp(values)) + 0.03 * float(np.mean(values)),
+                     "torques_differ_percent": 100.0 * agree}
+
+
+def say_inertia(r: dict) -> list[str]:
+    if "rotor" not in r:
+        return ["No result."]
+    needed = RIG["needed"]
+    heavy = r["rotor"] > needed["light_rotor"]["inertia"]
+    lines = [f"With {p['torque']:g} N·m the speed changes by {p['acceleration']:.1f} rad/s². Friction: "
+             f"{p['friction']:.2f} N·m." for p in r["parts"]]
+    if "pairs" not in r:
+        return [*lines, f"From the torque per ampere, the rotor feels like {r['rotor']:.4f} kg·m² at the output. Now "
+                "the same with " + ("the disc" if r["setup"] == "free" else "the bare face plate") + ". Both together "
+                "are the result."]
+    lines.append(f"The rotor feels like {r['rotor']:.4f} kg·m² at the output, give or take {r['rotor_error']:.4f}. The "
+                 f"torque that follows differs by {r['torques_differ_percent']:.1f} % from the one by torque-constant. "
+                 "Up to 5 % is fine.")
+    lines.append("In the table of decisions this is a " + ("HEAVY" if heavy else "LIGHT") + " rotor "
+                 f"(limit: {needed['light_rotor']['inertia']} kg·m²).")
+    return lines
+
+
+def keep_inertia(book: Book, run: Run, r: dict) -> None:
+    if "pairs" in r:
+        book.note(run.about["drive"]["serial"], "rotor_inertia", {"value": r["rotor"], "error": r["rotor_error"]},
+                  run.folder)
+
+
+# --- speed ------------------------------------------------------------------------------------------------------------
+
+def speed_options(parser) -> None:
+    parser.add_argument("--to", type=between(20, 200), help="rpm of the last step. Without it, the motor's limit in "
+                        "robot.yaml")
+    parser.add_argument("--brake", type=between(3, 50), help="N·m of the hardest braking. Without it, 80 %% of the "
+                        "rig's limit")
+
+
+def measure_speed(s: Session, o) -> None:
+    rig.begin(s, "B")
+    need_full(s)
+    kind = rig.model(s)
+    checked = [r for r in newest(s.log_folder, "first-braking", s.serial) if r.result.get("good")]
+    if not any(r.result["setup"] == "B" and r.result["clamp"] == "works" for r in checked):
+        raise Trouble("First the first braking with the disc: python -m trike_bench first-braking.")
+    limit, rated = DRIVES[kind]["speed_limit_rpm"], DRIVES[kind]["rated_speed_rpm"]
+    top = o.to or 0.98 * limit
+    if top > limit:
+        raise Trouble(f"The board lets an {kind} turn with {limit:g} rpm at most. No program raises that. How to do it "
+                      "for one single test stands in chapter 9 of docs/guide, at the very end.")
+    most, _ = limits(kind, True)
+    hardest = min(o.brake or 0.8 * most, most)
+    beyond = top > rated
+    plan = [r for r in (20.0, 40.0, 60.0) if r < 0.9 * min(top, rated)] + [min(top, 0.98 * rated)]
+    while plan[-1] < top:
+        plan.append(min(plan[-1] + 10.0, top))
+    brakes = [b for b in (3.0, 5.0, 8.0, 12.0, 17.0, 23.0, 30.0, 40.0) if b < hardest] + [hardest]
+    if beyond and not s.person.yes(f"The maker allows {rated:g} rpm, not more. Above that the motor may break. Did you "
+                                   "ask the maker, and is this the last test of this motor?"):
+        raise Trouble("Nothing has moved.")
+    rotor = s.book.drive(s.serial).get("rotor_inertia", {}).get("value") or RIG["needed"]["heavy_rotor"]["inertia"]
+    energy = 0.5 * (RIG["sheet"]["metric"]["added_inertia"]["disc_with_ring_and_screws"] + rotor) * (top * RPM) ** 2
+    s.person.confirm(f"The disc turns with up to {top:.0f} rpm, " + (
+                         f"two seconds at each of {len(plan)} speeds. After each it slows down gently." if beyond else
+                         f"three seconds at each of {len(plan)} speeds, and then brakes harder and harder, up to "
+                         f"{hardest:.0f} N·m.") + f"\nRotor and disc then hold {energy:.0f} J: enough to break a "
+                     "finger. Press the red button at the first strange noise.")
+    s.record("B", to=top, hardest=hardest)
+    with s.armed():
+        rest = rest_voltage(s)
+        for rpm in plan:
+            for way in (1.0, -1.0) if not beyond else (1.0,):
+                spin(s, way * rpm, 1.5, 5.0)
+                rig.piece(s, "SPEED", 2.0 if beyond else 3.0, lambda t, v=way * rpm: speed(v * RPM, 5.0),
+                          wanted=way * rpm)
+                brake(s, BRAKE, "SLOW_DOWN", rpm=rpm)
+            if beyond and rpm > rated:
+                s.person.tell(f"{rpm:.0f} rpm: done.")
+        for value in brakes if not beyond else []:
+            spin(s, top, 2.5, 5.0)
+            peak = Peak(s)
+            brake(s, value, "BRAKE", rpm=top)
+            peak.close()
+            s.mark("STEP", f"torque={value:g} rise={peak.volts - rest:.3f}")
+            s.person.tell(f"Braked with {value:g} N·m: the bus rose by {peak.volts - rest:.1f} V.")
+            if peak.volts - rest > MOST_RISE + 1.0:
+                s.person.tell("That is too much for the clamp. No harder braking.")
+                break
+
+
+def analyze_speed(run: Run) -> dict:
+    rows = [{"wanted_rpm": k["wanted"], "rpm": float(d["actual_speed_rad_s"].mean() / RPM),
+             "ripple_rpm": float(d["actual_speed_rad_s"].std() / RPM), "current_A": float(d["current_A"].mean()),
+             "bus_V": float(d["bus_V"].mean()), "motor_C": float(d["drive_temp_C"][-1])}
+            for k, d in rig.parts(run, "SPEED")]
+    braked = [{k: float(v) for k, v in (w.split("=") for w in details.split())} for _, details in run.marks("STEP")]
+    why = [f"asked for {r['wanted_rpm']:.0f} rpm, it turned with {r['rpm']:.0f}" for r in rows
+           if abs(r["rpm"] - r["wanted_rpm"]) > 0.05 * abs(r["wanted_rpm"])]
+    if not rows:
+        why.append("it did not finish")
+    return {"good": not why, "why": why, "speeds": rows, "braking": braked,
+            "highest_rpm": max((r["rpm"] for r in rows), default=0.0)}
+
+
+def say_speed(r: dict) -> list[str]:
+    return ([f"{x['wanted_rpm']:+5.0f} rpm: {x['rpm']:+.1f} rpm, {x['current_A']:+.2f} A, bus {x['bus_V']:.1f} V, "
+             f"motor {x['motor_C']:.0f} °C" for x in r["speeds"]]
+            + [f"Braked with {b['torque']:g} N·m: the bus rose by {b['rise']:.1f} V" for b in r["braking"]])

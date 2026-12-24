@@ -1,268 +1,225 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="730" height="917" viewBox="0 0 730 917" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="718" height="950" viewBox="0 0 718 950" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
 <title>Step 18: Load-cell amplifier and thermistor terminals</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<rect x="-885.7" y="-342.7" width="1584" height="1260" fill="#f7f8f9" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<rect x="-871.3" y="-171.7" width="583.2" height="126" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
-<rect x="93.5" y="-171.7" width="410.4" height="126" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
-<rect x="-871.3" y="238.7" width="1195.2" height="126" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
-<rect x="-792.1" y="550.1" width="792" height="331.2" fill="#e6eaee" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<rect x="-856.9" y="-573.1" width="640.8" height="151.2" fill="#eef4fb" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<rect x="-856.9" y="-234.7" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-838.9" y="-115.6" font-size="11" fill="#5b636d" text-anchor="middle" font-weight="bold">F1</text>
-<text x="-838.9" y="-103.8" font-size="9" fill="#5b636d" text-anchor="middle">Fuse 1</text>
-<text x="-838.9" y="-92.6" font-size="9" fill="#5b636d" text-anchor="middle">(supply)</text>
-<rect x="-280.9" y="571.7" width="115.2" height="115.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-223.3" y="627.7" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">D1</text>
-<text x="-223.3" y="642" font-size="11" fill="#5b636d" text-anchor="middle">Diode bridge</text>
-<rect x="-792.1" y="-249.1" width="162" height="280.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-711.1" y="-110.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K1</text>
-<text x="-711.1" y="-96" font-size="11" fill="#5b636d" text-anchor="middle">Contactor 1</text>
-<rect x="-604.9" y="-249.1" width="162" height="280.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-523.9" y="-110.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K2</text>
-<text x="-523.9" y="-96" font-size="11" fill="#5b636d" text-anchor="middle">Contactor 2</text>
-<rect x="-417.7" y="-245.5" width="108" height="273.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-363.7" y="-110.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K5</text>
-<text x="-363.7" y="-96" font-size="11" fill="#5b636d" text-anchor="middle">Precharge relay</text>
-<rect x="-770.5" y="751.7" width="266.4" height="108" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-637.3" y="804.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R1</text>
-<text x="-637.3" y="818.4" font-size="11" fill="#5b636d" text-anchor="middle">Precharge resistor 22 Ω</text>
-<rect x="-284.5" y="-191.5" width="100.8" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-234.1" y="-110.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U1</text>
-<text x="-234.1" y="-96" font-size="11" fill="#5b636d" text-anchor="middle">Current sensor</text>
-<rect x="-158.5" y="-198.7" width="237.6" height="180" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-39.7" y="-110.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U2</text>
-<text x="-39.7" y="-96" font-size="11" fill="#5b636d" text-anchor="middle">Regen clamp</text>
-<rect x="-770.5" y="571.7" width="266.4" height="108" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-637.3" y="624.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R2</text>
-<text x="-637.3" y="638.4" font-size="11" fill="#5b636d" text-anchor="middle">Brake resistor 2 Ω</text>
-<rect x="-468.1" y="755.3" width="187.2" height="100.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-374.5" y="804.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R3</text>
-<text x="-374.5" y="818.4" font-size="11" fill="#5b636d" text-anchor="middle">Input bleeder 1 kΩ</text>
-<rect x="-223.3" y="755.3" width="187.2" height="100.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-129.7" y="804.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">R4</text>
-<text x="-129.7" y="818.4" font-size="11" fill="#5b636d" text-anchor="middle">Bus bleeder 1 kΩ</text>
-<rect x="532.7" y="-184.3" width="136.8" height="136.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="601.1" y="-117.5" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">C1</text>
-<text x="601.1" y="-103.2" font-size="11" fill="#5b636d" text-anchor="middle">Bus capacitor 4700 µF</text>
-<rect x="251.9" y="-191.5" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="313.1" y="-117" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD1</text>
-<text x="313.1" y="-102.7" font-size="11" fill="#5b636d" text-anchor="middle">BUS + distribution</text>
-<text x="313.1" y="-89.3" font-size="11" fill="#5b636d" text-anchor="middle">block</text>
-<rect x="107.9" y="-191.5" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="169.1" y="-110.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD0</text>
-<text x="169.1" y="-96" font-size="11" fill="#5b636d" text-anchor="middle">0 V star point</text>
-<rect x="395.9" y="-234.7" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="413.9" y="-114.8" font-size="10" fill="#5b636d" text-anchor="middle" font-weight="bold">F2</text>
-<text x="413.9" y="-104.3" font-size="8" fill="#5b636d" text-anchor="middle">Fuse 2</text>
-<text x="413.9" y="-94.2" font-size="8" fill="#5b636d" text-anchor="middle">(OUT-A)</text>
-<rect x="446.3" y="-234.7" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="464.3" y="-114.8" font-size="10" fill="#5b636d" text-anchor="middle" font-weight="bold">F3</text>
-<text x="464.3" y="-104.3" font-size="8" fill="#5b636d" text-anchor="middle">Fuse 3</text>
-<text x="464.3" y="-94.2" font-size="8" fill="#5b636d" text-anchor="middle">(OUT-B)</text>
-<rect x="-496.9" y="175.7" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-478.9" y="288" font-size="12" fill="#5b636d" text-anchor="middle" font-weight="bold">F4</text>
-<text x="-478.9" y="301" font-size="10" fill="#5b636d" text-anchor="middle">Fuse</text>
-<text x="-478.9" y="313.3" font-size="10" fill="#5b636d" text-anchor="middle">4</text>
-<text x="-478.9" y="325.7" font-size="10" fill="#5b636d" text-anchor="middle">(24 V)</text>
-<rect x="-432.1" y="218.9" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-370.9" y="300.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD2</text>
-<text x="-370.9" y="314.4" font-size="11" fill="#5b636d" text-anchor="middle">24 V + block</text>
-<rect x="-288.1" y="218.9" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-226.9" y="300.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD3</text>
-<text x="-226.9" y="314.4" font-size="11" fill="#5b636d" text-anchor="middle">24 V − block</text>
-<rect x="-856.9" y="118.1" width="93.6" height="360" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-810.1" y="296.5" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">KS</text>
-<text x="-810.1" y="310.8" font-size="11" fill="#5b636d" text-anchor="middle">Stop relay</text>
-<rect x="-734.5" y="161.3" width="108" height="273.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-680.5" y="296.5" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">K3</text>
-<text x="-680.5" y="310.8" font-size="11" fill="#5b636d" text-anchor="middle">Supervisor relay</text>
-<rect x="-460.9" y="578.9" width="50.4" height="79.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-435.7" y="603.5" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">TH1</text>
-<text x="-435.7" y="617.8" font-size="11" fill="#5b636d" text-anchor="middle">Thermal</text>
-<text x="-435.7" y="631.2" font-size="11" fill="#5b636d" text-anchor="middle">switch</text>
-<text x="-435.7" y="644.7" font-size="11" fill="#5b636d" text-anchor="middle">85 °C</text>
-<rect x="-835.3" y="-526.3" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-784.9" y="-482.9" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">S2</text>
-<text x="-784.9" y="-468.6" font-size="11" fill="#5b636d" text-anchor="middle">START button</text>
-<rect x="7.1" y="211.7" width="122.4" height="180" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="68.3" y="293.4" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XS</text>
-<text x="68.3" y="307.7" font-size="11" fill="#5b636d" text-anchor="middle">Terminals of the stop</text>
-<text x="68.3" y="321.1" font-size="11" fill="#5b636d" text-anchor="middle">cables</text>
-<rect x="-669.7" y="-526.3" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-619.3" y="-482.9" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">H1</text>
-<text x="-619.3" y="-468.6" font-size="11" fill="#5b636d" text-anchor="middle">Red lamp</text>
-<rect x="-504.1" y="-526.3" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-453.7" y="-482.9" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">H2</text>
-<text x="-453.7" y="-468.6" font-size="11" fill="#5b636d" text-anchor="middle">Green lamp</text>
-<rect x="-338.5" y="-526.3" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-288.1" y="-482.9" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">H3</text>
-<text x="-288.1" y="-468.6" font-size="11" fill="#5b636d" text-anchor="middle">BUS LIVE lamp</text>
-<rect x="-597.7" y="139.7" width="72" height="324" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-561.7" y="293.4" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U4</text>
-<text x="-561.7" y="307.7" font-size="11" fill="#5b636d" text-anchor="middle">24 V to 5 V</text>
-<text x="-561.7" y="321.1" font-size="11" fill="#5b636d" text-anchor="middle">converter</text>
-<rect x="-144.1" y="460.1" width="115.2" height="72" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-86.5" y="494.5" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XV</text>
-<text x="-86.5" y="508.8" font-size="11" fill="#5b636d" text-anchor="middle">5 V lever splice</text>
-<rect x="-144.1" y="218.9" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="-82.9" y="300.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD4</text>
-<text x="-82.9" y="314.4" font-size="11" fill="#5b636d" text-anchor="middle">0 V logic block</text>
-<rect x="35.9" y="499.7" width="180" height="374.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="125.9" y="685.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">SUP</text>
-<text x="125.9" y="699.6" font-size="11" fill="#5b636d" text-anchor="middle">Supervisor half TR-E-102</text>
-<rect x="381.5" y="290.9" width="223.2" height="93.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="493.1" y="336.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U6</text>
-<text x="493.1" y="350.4" font-size="11" fill="#5b636d" text-anchor="middle">USB isolator</text>
-<path d="M535.3 499.7L535.3 398.9Q535.3 393.9 540.3 393.9L609.1 393.9Q614.1 393.9 614.1 388.9L614.1 281.3Q614.1 276.3 609.1 276.3L547.4 276.3Q542.4 276.3 542.4 271.3L542.4 247.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M535.3 499.7L535.3 398.9Q535.3 393.9 540.3 393.9L609.1 393.9Q614.1 393.9 614.1 388.9L614.1 281.3Q614.1 276.3 609.1 276.3L547.4 276.3Q542.4 276.3 542.4 271.3L542.4 247.7" fill="none" stroke="#ff79b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M510.9 499.7L510.9 408Q510.9 403 515.9 403L627.3 403Q632.3 403 632.3 398L632.3 290.4Q632.3 285.4 627.3 285.4L567 285.4Q562 285.4 562 280.4L562 247.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M510.9 499.7L510.9 408Q510.9 403 515.9 403L627.3 403Q632.3 403 632.3 398L632.3 290.4Q632.3 285.4 627.3 285.4L567 285.4Q562 285.4 562 280.4L562 247.7" fill="none" stroke="#8b9299" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M486.5 499.7L486.5 417Q486.5 412 491.5 412L663.5 412Q668.5 412 668.5 407L668.5 272.3Q668.5 267.3 663.5 267.3L586.5 267.3Q581.5 267.3 581.5 262.3L581.5 247.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M486.5 499.7L486.5 417Q486.5 412 491.5 412L663.5 412Q668.5 412 668.5 407L668.5 272.3Q668.5 267.3 663.5 267.3L586.5 267.3Q581.5 267.3 581.5 262.3L581.5 247.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M462.1 499.7L462.1 426Q462.1 421 467.1 421L647.4 421Q652.4 421 652.4 416L652.4 299.4Q652.4 294.4 647.4 294.4L619.1 294.4Q614.1 294.4 614.1 289.9L614.1 289.9Q614.1 285.4 609.1 285.4L606.1 285.4Q601.1 285.4 601.1 280.4L601.1 247.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M462.1 499.7L462.1 426Q462.1 421 467.1 421L647.4 421Q652.4 421 652.4 416L652.4 299.4Q652.4 294.4 647.4 294.4L619.1 294.4Q614.1 294.4 614.1 289.9L614.1 289.9Q614.1 285.4 609.1 285.4L606.1 285.4Q601.1 285.4 601.1 280.4L601.1 247.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M437.7 499.7L437.7 435.1Q437.7 430.1 442.7 430.1L672.6 430.1Q677.6 430.1 677.6 425.1L677.6 281.3Q677.6 276.3 672.6 276.3L625.6 276.3Q620.6 276.3 620.6 271.3L620.6 247.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M437.7 499.7L437.7 435.1Q437.7 430.1 442.7 430.1L672.6 430.1Q677.6 430.1 677.6 425.1L677.6 281.3Q677.6 276.3 672.6 276.3L625.6 276.3Q620.6 276.3 620.6 271.3L620.6 247.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M413.3 499.7L413.3 444.1Q413.3 439.1 418.3 439.1L681.6 439.1Q686.6 439.1 686.6 434.1L686.6 290.4Q686.6 285.4 681.6 285.4L657.4 285.4Q652.4 285.4 652.4 280.8L652.4 280.8Q652.4 276.3 647.4 276.3L645.2 276.3Q640.2 276.3 640.2 271.3L640.2 247.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M413.3 499.7L413.3 444.1Q413.3 439.1 418.3 439.1L681.6 439.1Q686.6 439.1 686.6 434.1L686.6 290.4Q686.6 285.4 681.6 285.4L657.4 285.4Q652.4 285.4 652.4 280.8L652.4 280.8Q652.4 276.3 647.4 276.3L645.2 276.3Q640.2 276.3 640.2 271.3L640.2 247.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M388.9 499.7L388.9 453.2Q388.9 448.2 393.9 448.2L690.7 448.2Q695.7 448.2 695.7 443.2L695.7 264.9Q695.7 259.9 690.7 259.9L664.7 259.9Q659.7 259.9 659.7 254.9L659.7 247.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M388.9 499.7L388.9 453.2Q388.9 448.2 393.9 448.2L690.7 448.2Q695.7 448.2 695.7 443.2L695.7 264.9Q695.7 259.9 690.7 259.9L664.7 259.9Q659.7 259.9 659.7 254.9L659.7 247.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M387.1 874.1L387.1 878.2Q387.1 882.4 382.1 882.4L225.4 882.4Q220.4 882.4 220.4 877.4L220.4 408Q220.4 403 215.4 403L148 403Q143 403 143 398L143 204.5Q143 199.5 148 199.5L156 199.5Q161 199.5 161 204.5L161 211.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M387.1 874.1L387.1 878.2Q387.1 882.4 382.1 882.4L225.4 882.4Q220.4 882.4 220.4 877.4L220.4 408Q220.4 403 215.4 403L148 403Q143 403 143 398L143 204.5Q143 199.5 148 199.5L156 199.5Q161 199.5 161 204.5L161 211.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M408 874.1L408 886.4Q408 891.4 403 891.4L30.2 891.4Q25.2 891.4 25.2 886.4L25.2 408Q25.2 403 30.2 403L128.9 403Q133.9 403 133.9 398L133.9 190.8Q133.9 185.8 138.9 185.8L175.8 185.8Q180.8 185.8 180.8 190.8L180.8 211.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M408 874.1L408 886.4Q408 891.4 403 891.4L30.2 891.4Q25.2 891.4 25.2 886.4L25.2 408Q25.2 403 30.2 403L128.9 403Q133.9 403 133.9 398L133.9 190.8Q133.9 185.8 138.9 185.8L175.8 185.8Q180.8 185.8 180.8 190.8L180.8 211.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M429 874.1L429 886.4Q429 891.4 434 891.4L699.8 891.4Q704.8 891.4 704.8 886.4L704.8 64.2Q704.8 59.2 699.8 59.2L205.6 59.2Q200.6 59.2 200.6 64.2L200.6 211.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M429 874.1L429 886.4Q429 891.4 434 891.4L699.8 891.4Q704.8 891.4 704.8 886.4L704.8 64.2Q704.8 59.2 699.8 59.2L205.6 59.2Q200.6 59.2 200.6 64.2L200.6 211.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M449.9 874.1L449.9 878.2Q449.9 882.4 454.9 882.4L672.6 882.4Q677.6 882.4 677.6 877.4L677.6 462.2Q677.6 457.2 672.6 457.2L320.1 457.2Q315.1 457.2 315.1 452.2L315.1 204.5Q315.1 199.5 310.1 199.5L225.4 199.5Q220.4 199.5 220.4 204.5L220.4 211.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M449.9 874.1L449.9 878.2Q449.9 882.4 454.9 882.4L672.6 882.4Q677.6 882.4 677.6 877.4L677.6 462.2Q677.6 457.2 672.6 457.2L320.1 457.2Q315.1 457.2 315.1 452.2L315.1 204.5Q315.1 199.5 310.1 199.5L225.4 199.5Q220.4 199.5 220.4 204.5L220.4 211.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M549.8 103.7L549.8 99.5Q549.8 95.4 544.8 95.4L245.2 95.4Q240.2 95.4 240.2 100.4L240.2 211.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M549.8 103.7L549.8 99.5Q549.8 95.4 544.8 95.4L245.2 95.4Q240.2 95.4 240.2 100.4L240.2 211.7" fill="none" stroke="#ff79b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M584 103.7L584 91.3Q584 86.3 579 86.3L265 86.3Q260 86.3 260 91.3L260 211.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M584 103.7L584 91.3Q584 86.3 579 86.3L265 86.3Q260 86.3 260 91.3L260 211.7" fill="none" stroke="#8b9299" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M618.2 103.7L618.2 82.3Q618.2 77.3 613.2 77.3L284.8 77.3Q279.8 77.3 279.8 82.3L279.8 211.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M618.2 103.7L618.2 82.3Q618.2 77.3 613.2 77.3L284.8 77.3Q279.8 77.3 279.8 82.3L279.8 211.7" fill="none" stroke="#1f9a48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M652.4 103.7L652.4 73.2Q652.4 68.2 647.4 68.2L304.6 68.2Q299.6 68.2 299.6 73.2L299.6 211.7" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M652.4 103.7L652.4 73.2Q652.4 68.2 647.4 68.2L304.6 68.2Q299.6 68.2 299.6 73.2L299.6 211.7" fill="none" stroke="#1b1f24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M652.4 103.7L652.4 73.2Q652.4 68.2 647.4 68.2L304.6 68.2Q299.6 68.2 299.6 73.2L299.6 211.7" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="230.3" y="499.7" width="439.2" height="374.4" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
-<text x="246.2" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 246.2 503.7)">FB</text>
-<text x="270.6" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 270.6 503.7)">0V2</text>
-<text x="295" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 295.0 503.7)">STOP</text>
-<text x="319.4" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 319.4 503.7)">0V</text>
-<text x="343.8" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 343.8 503.7)">5V</text>
-<text x="368.2" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 368.2 503.7)">USB</text>
-<text x="392.6" y="503.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 392.6 503.7)">DRDY</text>
-<text x="392.6" y="538.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 392.6 538.7)">447</text>
-<text x="417" y="503.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 417.0 503.7)">SCK</text>
-<text x="417" y="530.4" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 417.0 530.4)">446</text>
-<text x="441.4" y="503.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 441.4 503.7)">MISO</text>
-<text x="441.4" y="536.2" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 441.4 536.2)">445</text>
-<text x="465.8" y="503.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 465.8 503.7)">MOSI</text>
-<text x="465.8" y="536.2" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 465.8 536.2)">444</text>
-<text x="490.2" y="503.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 490.2 503.7)">CS</text>
-<text x="490.2" y="523.4" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 490.2 523.4)">443</text>
-<text x="514.6" y="503.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 514.6 503.7)">0V_ADC</text>
-<text x="514.6" y="549.9" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 514.6 549.9)">442</text>
-<text x="539" y="503.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 539.0 503.7)">3V3_ADC</text>
-<text x="539" y="555.7" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 539.0 555.7)">441</text>
-<text x="563.4" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 563.4 503.7)">VBUS</text>
-<text x="587.8" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 587.8 503.7)">0V_VBUS</text>
-<text x="612.2" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 612.2 503.7)">IBUS</text>
-<text x="636.6" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 636.6 503.7)">0V_CUR</text>
-<text x="661" y="503.7" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 661.0 503.7)">3V3_CUR</text>
-<text x="244.4" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 244.4 870.1)">HB</text>
-<text x="265.3" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 265.3 870.1)">0V_HB</text>
-<text x="286.2" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 286.2 870.1)">PERMIT</text>
-<text x="307.2" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 307.2 870.1)">LAMP_R</text>
-<text x="328.1" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 328.1 870.1)">LAMP_G</text>
-<text x="349" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 349.0 870.1)">FAN</text>
-<text x="369.9" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 369.9 870.1)">0V_T</text>
-<text x="390.8" y="870.1" font-size="10.5" fill="#1b1f24" transform="rotate(-90 390.8 870.1)">T1</text>
-<text x="390.8" y="852.9" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 390.8 852.9)">451</text>
-<text x="411.7" y="870.1" font-size="10.5" fill="#1b1f24" transform="rotate(-90 411.7 870.1)">T2</text>
-<text x="411.7" y="852.9" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 411.7 852.9)">452</text>
-<text x="432.6" y="870.1" font-size="10.5" fill="#1b1f24" transform="rotate(-90 432.6 870.1)">T3</text>
-<text x="432.6" y="852.9" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 432.6 852.9)">453</text>
-<text x="453.6" y="870.1" font-size="10.5" fill="#1b1f24" transform="rotate(-90 453.6 870.1)">T4</text>
-<text x="453.6" y="852.9" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 453.6 852.9)">454</text>
-<text x="474.5" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 474.5 870.1)">NECK_1</text>
-<text x="495.4" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 495.4 870.1)">NECK_2</text>
-<text x="516.3" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 516.3 870.1)">NECK_3</text>
-<text x="537.2" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 537.2 870.1)">TAIL_1</text>
-<text x="558.1" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 558.1 870.1)">TAIL_2</text>
-<text x="579" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 579.0 870.1)">TAIL_3</text>
-<text x="600" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 600.0 870.1)">BACK_1</text>
-<text x="620.9" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 620.9 870.1)">BACK_2</text>
-<text x="641.8" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 641.8 870.1)">BACK_3</text>
-<text x="662.7" y="870.1" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 662.7 870.1)">0V_SPARE</text>
-<text x="665.5" y="517.8" font-size="10.5" fill="#9aa2ab" text-anchor="end">CAN0_H</text>
-<text x="665.5" y="546.6" font-size="10.5" fill="#9aa2ab" text-anchor="end">CAN0_L</text>
-<text x="665.5" y="575.4" font-size="10.5" fill="#9aa2ab" text-anchor="end">CAN0_0V</text>
-<text x="665.5" y="604.2" font-size="10.5" fill="#9aa2ab" text-anchor="end">CAN1_H</text>
-<text x="665.5" y="633" font-size="10.5" fill="#9aa2ab" text-anchor="end">CAN1_L</text>
-<text x="665.5" y="661.8" font-size="10.5" fill="#9aa2ab" text-anchor="end">CAN1_0V</text>
-<text x="665.5" y="690.6" font-size="10.5" fill="#9aa2ab" text-anchor="end">CAN2_H</text>
-<text x="665.5" y="719.4" font-size="10.5" fill="#9aa2ab" text-anchor="end">CAN2_L</text>
-<text x="665.5" y="748.2" font-size="10.5" fill="#9aa2ab" text-anchor="end">CAN2_0V</text>
-<text x="665.5" y="777" font-size="10.5" fill="#9aa2ab" text-anchor="end">0V_LIGHT</text>
-<text x="665.5" y="805.8" font-size="10.5" fill="#9aa2ab" text-anchor="end">LIGHT_5V</text>
-<text x="665.5" y="834.6" font-size="10.5" fill="#9aa2ab" text-anchor="end">0V_EN</text>
-<text x="665.5" y="863.4" font-size="10.5" fill="#9aa2ab" text-anchor="end">SERVO_EN</text>
-<text x="449.9" y="685.3" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">IO</text>
-<text x="449.9" y="699.6" font-size="11" fill="#1b1f24" text-anchor="middle">Controller half TR-E-101</text>
-<rect x="532.7" y="103.7" width="136.8" height="144" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
-<text x="553.5" y="107.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 553.5 107.7)">E+</text>
-<text x="553.5" y="125.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 553.5 125.6)">455</text>
-<text x="587.7" y="107.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 587.7 107.7)">E-</text>
-<text x="587.7" y="123.3" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 587.7 123.3)">456</text>
-<text x="621.9" y="107.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 621.9 107.7)">A+</text>
-<text x="621.9" y="125.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 621.9 125.6)">457</text>
-<text x="656.1" y="107.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 656.1 107.7)">A-</text>
-<text x="656.1" y="123.3" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 656.1 123.3)">458</text>
-<text x="546.1" y="243.7" font-size="10.5" fill="#1b1f24" transform="rotate(-90 546.1 243.7)">VDD</text>
-<text x="546.1" y="216.3" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 546.1 216.3)">441</text>
-<text x="565.7" y="243.7" font-size="10.5" fill="#1b1f24" transform="rotate(-90 565.7 243.7)">GND</text>
-<text x="565.7" y="215.2" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 565.7 215.2)">442</text>
-<text x="585.2" y="243.7" font-size="10.5" fill="#1b1f24" transform="rotate(-90 585.2 243.7)">CS</text>
-<text x="585.2" y="224" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 585.2 224.0)">443</text>
-<text x="604.8" y="243.7" font-size="10.5" fill="#1b1f24" transform="rotate(-90 604.8 243.7)">MOSI</text>
-<text x="604.8" y="211.2" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 604.8 211.2)">444</text>
-<text x="624.3" y="243.7" font-size="10.5" fill="#1b1f24" transform="rotate(-90 624.3 243.7)">MISO</text>
-<text x="624.3" y="211.2" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 624.3 211.2)">445</text>
-<text x="643.8" y="243.7" font-size="10.5" fill="#1b1f24" transform="rotate(-90 643.8 243.7)">SCLK</text>
-<text x="643.8" y="210.7" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 643.8 210.7)">446</text>
-<text x="663.4" y="243.7" font-size="10.5" fill="#1b1f24" transform="rotate(-90 663.4 243.7)">DRDY</text>
-<text x="663.4" y="208.7" font-size="10.5" fill="#1b1f24" font-weight="bold" transform="rotate(-90 663.4 208.7)">447</text>
-<text x="601.1" y="174.1" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">U5</text>
-<text x="601.1" y="188.4" font-size="11" fill="#1b1f24" text-anchor="middle">Load-cell amplifier</text>
-<rect x="151.1" y="211.7" width="158.4" height="180" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
-<text x="164.7" y="215.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 164.7 215.7)">1</text>
-<text x="164.7" y="226.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 164.7 226.6)">451</text>
-<text x="184.5" y="215.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 184.5 215.7)">2</text>
-<text x="184.5" y="226.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 184.5 226.6)">452</text>
-<text x="204.3" y="215.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 204.3 215.7)">3</text>
-<text x="204.3" y="226.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 204.3 226.6)">453</text>
-<text x="224.1" y="215.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 224.1 215.7)">4</text>
-<text x="224.1" y="226.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 224.1 226.6)">454</text>
-<text x="243.9" y="215.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 243.9 215.7)">5</text>
-<text x="243.9" y="226.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 243.9 226.6)">455</text>
-<text x="263.7" y="215.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 263.7 215.7)">6</text>
-<text x="263.7" y="226.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 263.7 226.6)">456</text>
-<text x="283.5" y="215.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 283.5 215.7)">7</text>
-<text x="283.5" y="226.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 283.5 226.6)">457</text>
-<text x="303.3" y="215.7" font-size="10.5" fill="#1b1f24" text-anchor="end" transform="rotate(-90 303.3 215.7)">8</text>
-<text x="303.3" y="226.6" font-size="10.5" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 303.3 226.6)">458</text>
-<text x="164.7" y="387.7" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 164.7 387.7)">1</text>
-<text x="184.5" y="387.7" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 184.5 387.7)">2</text>
-<text x="204.3" y="387.7" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 204.3 387.7)">3</text>
-<text x="224.1" y="387.7" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 224.1 387.7)">4</text>
-<text x="243.9" y="387.7" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 243.9 387.7)">5</text>
-<text x="263.7" y="387.7" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 263.7 387.7)">6</text>
-<text x="283.5" y="387.7" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 283.5 387.7)">7</text>
-<text x="303.3" y="387.7" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 303.3 387.7)">8</text>
-<text x="230.3" y="293.4" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">XM</text>
-<text x="230.3" y="307.7" font-size="11" fill="#1b1f24" text-anchor="middle">Terminals of the measuring</text>
-<text x="230.3" y="321.1" font-size="11" fill="#1b1f24" text-anchor="middle">cables</text>
-<rect x="0" y="0" width="730" height="32" fill="#ffffff"/>
+<rect x="-885.6" y="-310" width="1584" height="1260" fill="#f7f8f9" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-871.2" y="-139" width="583.2" height="126" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="93.6" y="-139" width="410.4" height="126" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="-871.2" y="271.4" width="1195.2" height="126" fill="#e9ecef" stroke="#d3d8dd" stroke-width="1"/>
+<rect x="-792" y="582.8" width="792" height="331.2" fill="#e6eaee" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-856.8" y="-540.4" width="475.2" height="151.2" fill="#eef4fb" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-864" y="993.2" width="828" height="165.6" fill="#eef4fb" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-856.8" y="-202" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-280.8" y="604.4" width="115.2" height="115.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-792" y="-216.4" width="162" height="280.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-604.8" y="-216.4" width="162" height="280.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-417.6" y="-212.8" width="108" height="273.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-770.4" y="784.4" width="266.4" height="108" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-284.4" y="-158.8" width="100.8" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-158.4" y="-166" width="237.6" height="180" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-770.4" y="604.4" width="266.4" height="108" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-468" y="788" width="187.2" height="100.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-223.2" y="788" width="187.2" height="100.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="532.8" y="-151.6" width="136.8" height="136.8" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="252" y="-158.8" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="108" y="-158.8" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="396" y="-202" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-496.8" y="208.4" width="36" height="252" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-432" y="251.6" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-288" y="251.6" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-856.8" y="150.8" width="93.6" height="360" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-734.4" y="194" width="108" height="273.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-482.4" y="604.4" width="86.4" height="108" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-835.2" y="-493.6" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="7.2" y="244.4" width="122.4" height="180" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="68.4" y="326.1" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XS</text>
+<text x="68.4" y="340.4" font-size="11" fill="#5b636d" text-anchor="middle">Terminals of the stop</text>
+<text x="68.4" y="353.9" font-size="11" fill="#5b636d" text-anchor="middle">cables</text>
+<rect x="-669.6" y="-493.6" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-504" y="-493.6" width="100.8" height="90" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-597.6" y="172.4" width="72" height="324" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-144" y="492.8" width="115.2" height="72" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="-144" y="251.6" width="122.4" height="165.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="36" y="532.4" width="180" height="374.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="126" y="718" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">SUP</text>
+<text x="126" y="732.3" font-size="11" fill="#5b636d" text-anchor="middle">Supervisor half TR-E-102</text>
+<rect x="381.6" y="323.6" width="223.2" height="93.6" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="493.2" y="368.8" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U6</text>
+<text x="493.2" y="383.1" font-size="11" fill="#5b636d" text-anchor="middle">USB isolator</text>
+<path d="M535.4 532.4L535.4 487.9Q535.4 482.9 530.4 482.9L354.9 482.9Q349.9 482.9 349.9 477.9L349.9 150Q349.9 145 354.9 145L367.2 145Q372.2 145 372.2 140L372.2 132.8" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M535.4 532.4L535.4 487.9Q535.4 482.9 530.4 482.9L354.9 482.9Q349.9 482.9 349.9 477.9L349.9 150Q349.9 145 354.9 145L367.2 145Q372.2 145 372.2 140L372.2 132.8" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M535.4 532.4L535.4 487.9Q535.4 482.9 530.4 482.9L354.9 482.9Q349.9 482.9 349.9 477.9L349.9 150Q349.9 145 354.9 145L367.2 145Q372.2 145 372.2 140L372.2 132.8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M445.6 132.8L445.6 171.4Q445.6 176.4 440.6 176.4L245.3 176.4Q240.3 176.4 240.3 181.4L240.3 244.4" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M445.6 132.8L445.6 171.4Q445.6 176.4 440.6 176.4L245.3 176.4Q240.3 176.4 240.3 181.4L240.3 244.4" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M445.6 132.8L445.6 171.4Q445.6 176.4 440.6 176.4L245.3 176.4Q240.3 176.4 240.3 181.4L240.3 244.4" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M511 532.4L511 451.8Q511 446.8 506 446.8L377.2 446.8Q372.2 446.8 372.2 441.8L372.2 233.6" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M511 532.4L511 451.8Q511 446.8 506 446.8L377.2 446.8Q372.2 446.8 372.2 441.8L372.2 233.6" fill="none" stroke="#1b1b1b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M470.1 233.6L470.1 236.6Q470.1 239.5 465.1 239.5L265.1 239.5Q260.1 239.5 260.1 242L260.1 244.4" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M470.1 233.6L470.1 236.6Q470.1 239.5 465.1 239.5L265.1 239.5Q260.1 239.5 260.1 242L260.1 244.4" fill="none" stroke="#1b1b1b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M387.2 906.8L387.2 911.2Q387.2 915.6 382.2 915.6L225.5 915.6Q220.5 915.6 220.5 910.6L220.5 433.8Q220.5 428.8 215.5 428.8L147.5 428.8Q142.5 428.8 142.5 423.8L142.5 237.2Q142.5 232.2 147.5 232.2L156.1 232.2Q161.1 232.2 161.1 237.2L161.1 244.4" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M387.2 906.8L387.2 911.2Q387.2 915.6 382.2 915.6L225.5 915.6Q220.5 915.6 220.5 910.6L220.5 433.8Q220.5 428.8 215.5 428.8L147.5 428.8Q142.5 428.8 142.5 423.8L142.5 237.2Q142.5 232.2 147.5 232.2L156.1 232.2Q161.1 232.2 161.1 237.2L161.1 244.4" fill="none" stroke="#1f9a48" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M408.1 906.8L408.1 919.6Q408.1 924.6 403.1 924.6L30.2 924.6Q25.2 924.6 25.2 919.6L25.2 442.8Q25.2 437.8 30.2 437.8L317.9 437.8Q322.9 437.8 322.9 432.8L322.9 226.5Q322.9 221.5 317.9 221.5L185.9 221.5Q180.9 221.5 180.9 226.5L180.9 244.4" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M408.1 906.8L408.1 919.6Q408.1 924.6 403.1 924.6L30.2 924.6Q25.2 924.6 25.2 919.6L25.2 442.8Q25.2 437.8 30.2 437.8L317.9 437.8Q322.9 437.8 322.9 432.8L322.9 226.5Q322.9 221.5 317.9 221.5L185.9 221.5Q180.9 221.5 180.9 226.5L180.9 244.4" fill="none" stroke="#1f9a48" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M429 906.8L429 919.6Q429 924.6 434 924.6L687.7 924.6Q692.7 924.6 692.7 919.6L692.7 64.2Q692.7 59.2 687.7 59.2L205.7 59.2Q200.7 59.2 200.7 64.2L200.7 244.4" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M429 906.8L429 919.6Q429 924.6 434 924.6L687.7 924.6Q692.7 924.6 692.7 919.6L692.7 64.2Q692.7 59.2 687.7 59.2L205.7 59.2Q200.7 59.2 200.7 64.2L200.7 244.4" fill="none" stroke="#1f9a48" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 906.8L450 911.2Q450 915.6 455 915.6L678.6 915.6Q683.6 915.6 683.6 910.6L683.6 496.9Q683.6 491.9 678.6 491.9L336.9 491.9Q331.9 491.9 331.9 486.9L331.9 217.4Q331.9 212.4 326.9 212.4L225.5 212.4Q220.5 212.4 220.5 217.4L220.5 244.4" fill="none" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 906.8L450 911.2Q450 915.6 455 915.6L678.6 915.6Q683.6 915.6 683.6 910.6L683.6 496.9Q683.6 491.9 678.6 491.9L336.9 491.9Q331.9 491.9 331.9 486.9L331.9 217.4Q331.9 212.4 326.9 212.4L225.5 212.4Q220.5 212.4 220.5 217.4L220.5 244.4" fill="none" stroke="#1f9a48" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M396.7 132.8L396.7 162.4Q396.7 167.4 401.7 167.4L506 167.4Q511 167.4 511 172.4L511 306.6Q511 311.6 516 311.6L544.4 311.6Q549.4 311.6 549.4 306.6L549.4 280.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M396.7 132.8L396.7 162.4Q396.7 167.4 401.7 167.4L506 167.4Q511 167.4 511 172.4L511 306.6Q511 311.6 516 311.6L544.4 311.6Q549.4 311.6 549.4 306.6L549.4 280.4" fill="none" stroke="#1b1f24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M396.7 132.8L396.7 162.4Q396.7 167.4 401.7 167.4L506 167.4Q511 167.4 511 172.4L511 306.6Q511 311.6 516 311.6L544.4 311.6Q549.4 311.6 549.4 306.6L549.4 280.4" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M421.2 132.8L421.2 144.3Q421.2 149.3 426.2 149.3L506 149.3Q511 149.3 511 144.3L511 118.3Q511 113.3 516 113.3L575.5 113.3Q580.5 113.3 580.5 118.3L580.5 129.2" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M421.2 132.8L421.2 144.3Q421.2 149.3 426.2 149.3L506 149.3Q511 149.3 511 144.3L511 118.3Q511 113.3 516 113.3L575.5 113.3Q580.5 113.3 580.5 118.3L580.5 129.2" fill="none" stroke="#1b1f24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M421.2 132.8L421.2 144.3Q421.2 149.3 426.2 149.3L506 149.3Q511 149.3 511 144.3L511 118.3Q511 113.3 516 113.3L575.5 113.3Q580.5 113.3 580.5 118.3L580.5 129.2" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M396.7 233.6L396.7 287.6Q396.7 292.6 401.7 292.6L523.7 292.6Q528.7 292.6 528.7 287.6L528.7 280.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M396.7 233.6L396.7 287.6Q396.7 292.6 401.7 292.6L523.7 292.6Q528.7 292.6 528.7 287.6L528.7 280.4" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M421.2 233.6L421.2 252.5Q421.2 257.5 426.2 257.5L489.2 257.5Q494.2 257.5 494.2 252.5L494.2 127.3Q494.2 122.3 499.2 122.3L534.1 122.3Q539.1 122.3 539.1 125.8L539.1 129.2" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M421.2 233.6L421.2 252.5Q421.2 257.5 426.2 257.5L489.2 257.5Q494.2 257.5 494.2 252.5L494.2 127.3Q494.2 122.3 499.2 122.3L534.1 122.3Q539.1 122.3 539.1 125.8L539.1 129.2" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M445.6 233.6L445.6 297.6Q445.6 302.6 450.6 302.6L565.1 302.6Q570.1 302.6 570.1 297.6L570.1 280.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M445.6 233.6L445.6 297.6Q445.6 302.6 450.6 302.6L565.1 302.6Q570.1 302.6 570.1 297.6L570.1 280.4" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M486.6 532.4L486.6 433.8Q486.6 428.8 491.6 428.8L606.5 428.8Q611.5 428.8 611.5 423.8L611.5 307.6Q611.5 302.6 606.5 302.6L595.8 302.6Q590.8 302.6 590.8 297.6L590.8 280.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M486.6 532.4L486.6 433.8Q486.6 428.8 491.6 428.8L606.5 428.8Q611.5 428.8 611.5 423.8L611.5 307.6Q611.5 302.6 606.5 302.6L595.8 302.6Q590.8 302.6 590.8 297.6L590.8 280.4" fill="none" stroke="#1f9a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M462.2 532.4L462.2 442.8Q462.2 437.8 467.2 437.8L627.2 437.8Q632.2 437.8 632.2 432.8L632.2 280.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M462.2 532.4L462.2 442.8Q462.2 437.8 467.2 437.8L627.2 437.8Q632.2 437.8 632.2 432.8L632.2 280.4" fill="none" stroke="#1f9a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M437.8 532.4L437.8 469.9Q437.8 464.9 442.8 464.9L647.9 464.9Q652.9 464.9 652.9 459.9L652.9 280.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M437.8 532.4L437.8 469.9Q437.8 464.9 442.8 464.9L647.9 464.9Q652.9 464.9 652.9 459.9L652.9 280.4" fill="none" stroke="#1f9a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M413.4 532.4L413.4 460.8Q413.4 455.8 418.4 455.8L616.9 455.8Q621.9 455.8 621.9 450.8L621.9 297.6Q621.9 292.6 616.9 292.6L616.5 292.6Q611.5 292.6 611.5 287.6L611.5 280.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M413.4 532.4L413.4 460.8Q413.4 455.8 418.4 455.8L616.9 455.8Q621.9 455.8 621.9 450.8L621.9 297.6Q621.9 292.6 616.9 292.6L616.5 292.6Q611.5 292.6 611.5 287.6L611.5 280.4" fill="none" stroke="#1f9a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M389 532.4L389 478.9Q389 473.9 394 473.9L668.6 473.9Q673.6 473.9 673.6 468.9L673.6 280.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M389 532.4L389 478.9Q389 473.9 394 473.9L668.6 473.9Q673.6 473.9 673.6 468.9L673.6 280.4" fill="none" stroke="#1f9a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M621.9 129.2L621.9 82.2Q621.9 77.2 616.9 77.2L284.9 77.2Q279.9 77.2 279.9 82.2L279.9 244.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M621.9 129.2L621.9 82.2Q621.9 77.2 616.9 77.2L284.9 77.2Q279.9 77.2 279.9 82.2L279.9 244.4" fill="none" stroke="#1f9a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M663.3 129.2L663.3 73.2Q663.3 68.2 658.3 68.2L304.7 68.2Q299.7 68.2 299.7 73.2L299.7 244.4" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M663.3 129.2L663.3 73.2Q663.3 68.2 658.3 68.2L304.7 68.2Q299.7 68.2 299.7 73.2L299.7 244.4" fill="none" stroke="#1f9a48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="230.4" y="532.4" width="439.2" height="374.4" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="393.2" y="536.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 393.2 536.4)">DRDY</text>
+<text x="393.2" y="575.7" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 393.2 575.7)">447</text>
+<text x="417.6" y="536.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 417.6 536.4)">SCK</text>
+<text x="417.6" y="566.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 417.6 566.2)">446</text>
+<text x="442" y="536.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 442.0 536.4)">MISO</text>
+<text x="442" y="572.8" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 442.0 572.8)">445</text>
+<text x="466.4" y="536.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 466.4 536.4)">MOSI</text>
+<text x="466.4" y="572.8" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 466.4 572.8)">444</text>
+<text x="490.8" y="536.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 490.8 536.4)">CS</text>
+<text x="490.8" y="558.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 490.8 558.2)">443</text>
+<text x="515.2" y="536.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 515.2 536.4)">0V_ADC</text>
+<text x="515.2" y="588.4" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 515.2 588.4)">442</text>
+<text x="539.6" y="536.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 539.6 536.4)">3V3_ADC</text>
+<text x="539.6" y="595.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 539.6 595.2)">441</text>
+<text x="246.2" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 246.2 536.4)">FB</text>
+<text x="270.6" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 270.6 536.4)">0V2</text>
+<text x="295" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 295.0 536.4)">STOP</text>
+<text x="319.4" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 319.4 536.4)">0V</text>
+<text x="343.8" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 343.8 536.4)">5V</text>
+<text x="368.2" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 368.2 536.4)">USB</text>
+<text x="563.4" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 563.4 536.4)">VBUS</text>
+<text x="587.8" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 587.8 536.4)">0V_VBUS</text>
+<text x="612.2" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 612.2 536.4)">IBUS</text>
+<text x="636.6" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 636.6 536.4)">0V_CUR</text>
+<text x="661" y="536.4" font-size="10.5" fill="#9aa2ab" text-anchor="end" transform="rotate(-90 661.0 536.4)">3V3_CUR</text>
+<text x="391.4" y="902.8" font-size="12" fill="#1b1f24" transform="rotate(-90 391.4 902.8)">T1</text>
+<text x="391.4" y="883.9" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 391.4 883.9)">451</text>
+<text x="412.3" y="902.8" font-size="12" fill="#1b1f24" transform="rotate(-90 412.3 902.8)">T2</text>
+<text x="412.3" y="883.9" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 412.3 883.9)">452</text>
+<text x="433.2" y="902.8" font-size="12" fill="#1b1f24" transform="rotate(-90 433.2 902.8)">T3</text>
+<text x="433.2" y="883.9" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 433.2 883.9)">453</text>
+<text x="454.2" y="902.8" font-size="12" fill="#1b1f24" transform="rotate(-90 454.2 902.8)">T4</text>
+<text x="454.2" y="883.9" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 454.2 883.9)">454</text>
+<text x="244.5" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 244.5 902.8)">HB</text>
+<text x="265.4" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 265.4 902.8)">0V_HB</text>
+<text x="286.3" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 286.3 902.8)">PERMIT</text>
+<text x="307.2" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 307.2 902.8)">LAMP_R</text>
+<text x="328.1" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 328.1 902.8)">LAMP_G</text>
+<text x="349.1" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 349.1 902.8)">FAN</text>
+<text x="370" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 370.0 902.8)">0V_T</text>
+<text x="474.5" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 474.5 902.8)">NECK_1</text>
+<text x="495.5" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 495.5 902.8)">NECK_2</text>
+<text x="516.4" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 516.4 902.8)">NECK_3</text>
+<text x="537.3" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 537.3 902.8)">TAIL_1</text>
+<text x="558.2" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 558.2 902.8)">TAIL_2</text>
+<text x="579.1" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 579.1 902.8)">TAIL_3</text>
+<text x="600" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 600.0 902.8)">BACK_1</text>
+<text x="620.9" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 620.9 902.8)">BACK_2</text>
+<text x="641.9" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 641.9 902.8)">BACK_3</text>
+<text x="662.8" y="902.8" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 662.8 902.8)">0V_SPARE</text>
+<text x="450" y="718" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">IO</text>
+<text x="450" y="732.3" font-size="11" fill="#1b1f24" text-anchor="middle">Controller half TR-E-101</text>
+<rect x="518.4" y="129.2" width="165.6" height="151.2" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="543.3" y="133.2" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 543.3 133.2)">AGND</text>
+<text x="543.3" y="173.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 543.3 173.1)">459</text>
+<text x="584.7" y="133.2" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 584.7 133.2)">AVDD</text>
+<text x="584.7" y="171.8" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 584.7 171.8)">449</text>
+<text x="626.1" y="133.2" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 626.1 133.2)">AIN0</text>
+<text x="626.1" y="165.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 626.1 165.2)">457</text>
+<text x="667.5" y="133.2" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 667.5 133.2)">AIN1</text>
+<text x="667.5" y="165.2" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 667.5 165.2)">458</text>
+<text x="532.9" y="276.4" font-size="12" fill="#1b1f24" transform="rotate(-90 532.9 276.4)">DGND</text>
+<text x="532.9" y="235.8" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 532.9 235.8)">450</text>
+<text x="553.6" y="276.4" font-size="12" fill="#1b1f24" transform="rotate(-90 553.6 276.4)">DVDD</text>
+<text x="553.6" y="237.1" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 553.6 237.1)">448</text>
+<text x="574.3" y="276.4" font-size="12" fill="#1b1f24" transform="rotate(-90 574.3 276.4)">CLK</text>
+<text x="574.3" y="247.4" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 574.3 247.4)">460</text>
+<text x="595" y="276.4" font-size="12" fill="#1b1f24" transform="rotate(-90 595.0 276.4)">CS</text>
+<text x="595" y="254.6" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 595.0 254.6)">443</text>
+<text x="615.7" y="276.4" font-size="12" fill="#1b1f24" transform="rotate(-90 615.7 276.4)">SCLK</text>
+<text x="615.7" y="239.4" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 615.7 239.4)">446</text>
+<text x="636.4" y="276.4" font-size="12" fill="#1b1f24" transform="rotate(-90 636.4 276.4)">MOSI</text>
+<text x="636.4" y="240" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 636.4 240.0)">444</text>
+<text x="657.1" y="276.4" font-size="12" fill="#1b1f24" transform="rotate(-90 657.1 276.4)">MISO</text>
+<text x="657.1" y="240" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 657.1 240.0)">445</text>
+<text x="677.8" y="276.4" font-size="12" fill="#1b1f24" transform="rotate(-90 677.8 276.4)">DRDY</text>
+<text x="677.8" y="237.1" font-size="12" fill="#1b1f24" font-weight="bold" transform="rotate(-90 677.8 237.1)">447</text>
+<text x="621" y="203.7" font-size="10" fill="#1b1f24" text-anchor="middle" font-weight="bold">U5</text>
+<text x="621" y="214.3" font-size="8" fill="#1b1f24" text-anchor="middle">Load-cell amplifier</text>
+<rect x="360" y="86" width="122.4" height="46.8" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="375.7" y="128.8" font-size="10.1" fill="#1b1f24" transform="rotate(-90 375.7 128.8)">1</text>
+<text x="375.7" y="118.2" font-size="10.1" fill="#1b1f24" font-weight="bold" transform="rotate(-90 375.7 118.2)">441</text>
+<text x="400.2" y="128.8" font-size="10.1" fill="#1b1f24" transform="rotate(-90 400.2 128.8)">2</text>
+<text x="400.2" y="118.2" font-size="10.1" fill="#1b1f24" font-weight="bold" transform="rotate(-90 400.2 118.2)">448</text>
+<text x="424.7" y="128.8" font-size="10.1" fill="#1b1f24" transform="rotate(-90 424.7 128.8)">3</text>
+<text x="424.7" y="118.2" font-size="10.1" fill="#1b1f24" font-weight="bold" transform="rotate(-90 424.7 118.2)">449</text>
+<text x="449.2" y="128.8" font-size="10.1" fill="#1b1f24" transform="rotate(-90 449.2 128.8)">4</text>
+<text x="449.2" y="118.2" font-size="10.1" fill="#1b1f24" font-weight="bold" transform="rotate(-90 449.2 118.2)">455</text>
+<path d="M470.1 131.8L470.1 127.8" fill="none" stroke="#9aa2ab" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="462.7" y="114" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">XA</text>
+<rect x="360" y="186.8" width="122.4" height="46.8" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="375.7" y="229.6" font-size="10.1" fill="#1b1f24" transform="rotate(-90 375.7 229.6)">1</text>
+<text x="375.7" y="219" font-size="10.1" fill="#1b1f24" font-weight="bold" transform="rotate(-90 375.7 219.0)">442</text>
+<text x="400.2" y="229.6" font-size="10.1" fill="#1b1f24" transform="rotate(-90 400.2 229.6)">2</text>
+<text x="400.2" y="219" font-size="10.1" fill="#1b1f24" font-weight="bold" transform="rotate(-90 400.2 219.0)">450</text>
+<text x="424.7" y="229.6" font-size="10.1" fill="#1b1f24" transform="rotate(-90 424.7 229.6)">3</text>
+<text x="424.7" y="219" font-size="10.1" fill="#1b1f24" font-weight="bold" transform="rotate(-90 424.7 219.0)">459</text>
+<text x="449.2" y="229.6" font-size="10.1" fill="#1b1f24" transform="rotate(-90 449.2 229.6)">4</text>
+<text x="449.2" y="219" font-size="10.1" fill="#1b1f24" font-weight="bold" transform="rotate(-90 449.2 219.0)">460</text>
+<text x="473.7" y="229.6" font-size="10.1" fill="#1b1f24" transform="rotate(-90 473.7 229.6)">5</text>
+<text x="473.7" y="219" font-size="10.1" fill="#1b1f24" font-weight="bold" transform="rotate(-90 473.7 219.0)">456</text>
+<text x="421.2" y="196.7" font-size="11" fill="#1b1f24" text-anchor="middle" font-weight="bold">XG</text>
+<rect x="151.2" y="244.4" width="158.4" height="180" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="165.3" y="248.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 165.3 248.4)">1</text>
+<text x="165.3" y="260.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 165.3 260.1)">451</text>
+<text x="185.1" y="248.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 185.1 248.4)">2</text>
+<text x="185.1" y="260.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 185.1 260.1)">452</text>
+<text x="204.9" y="248.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 204.9 248.4)">3</text>
+<text x="204.9" y="260.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 204.9 260.1)">453</text>
+<text x="224.7" y="248.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 224.7 248.4)">4</text>
+<text x="224.7" y="260.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 224.7 260.1)">454</text>
+<text x="244.5" y="248.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 244.5 248.4)">5</text>
+<text x="244.5" y="260.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 244.5 260.1)">455</text>
+<text x="264.3" y="248.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 264.3 248.4)">6</text>
+<text x="264.3" y="260.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 264.3 260.1)">456</text>
+<text x="284.1" y="248.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 284.1 248.4)">7</text>
+<text x="284.1" y="260.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 284.1 260.1)">457</text>
+<text x="303.9" y="248.4" font-size="12" fill="#1b1f24" text-anchor="end" transform="rotate(-90 303.9 248.4)">8</text>
+<text x="303.9" y="260.1" font-size="12" fill="#1b1f24" text-anchor="end" font-weight="bold" transform="rotate(-90 303.9 260.1)">458</text>
+<text x="164.7" y="420.4" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 164.7 420.4)">1</text>
+<text x="184.5" y="420.4" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 184.5 420.4)">2</text>
+<text x="204.3" y="420.4" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 204.3 420.4)">3</text>
+<text x="224.1" y="420.4" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 224.1 420.4)">4</text>
+<text x="243.9" y="420.4" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 243.9 420.4)">5</text>
+<text x="263.7" y="420.4" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 263.7 420.4)">6</text>
+<text x="283.5" y="420.4" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 283.5 420.4)">7</text>
+<text x="303.3" y="420.4" font-size="10.5" fill="#9aa2ab" transform="rotate(-90 303.3 420.4)">8</text>
+<text x="230.4" y="326.1" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">XM</text>
+<text x="230.4" y="340.4" font-size="11" fill="#1b1f24" text-anchor="middle">Terminals of the measuring</text>
+<text x="230.4" y="353.9" font-size="11" fill="#1b1f24" text-anchor="middle">cables</text>
+<rect x="0" y="0" width="718" height="32" fill="#ffffff"/>
 <text x="8" y="21.2" font-size="15" fill="#1b1f24" font-weight="bold">Step 18: Load-cell amplifier and thermistor terminals</text>
 </svg>

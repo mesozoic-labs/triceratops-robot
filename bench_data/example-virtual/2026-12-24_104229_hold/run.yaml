@@ -1,0 +1,35 @@
+schema: triceratops.bench-run/v1
+command: hold
+setup: A
+synthetic: true
+date: '2026-12-24T10:42:29'
+who: ''
+note: An example. The virtual board warms its motor 60 times faster than a real one gets warm
+robot: example-virtual
+profile: bench
+drive:
+  serial: V1
+  model: X4
+  name: X4-P36-36-E-L
+  version: null
+firmware: virtual board
+config_hash: '0xECE5D682'
+design_revision: 0.1.0
+computer: Linux 6.18.44-fc-v5705, Python 3.13.18
+settings:
+  cell_zero_mV_per_V: 0.0
+  newton_per_mV_per_V: 245.25
+  lever_m: 0.11
+  arm_weight_torque_Nm: 0.0
+  load_cell_calibrated: false
+  torque: 7.0
+  position: built
+  window_minutes: 0.16666666666666666
+  idle_A: 0.05
+  rotor_inertia: null
+  friction: 0.236935438
+empty_columns:
+  feedback_sample_us: the drives do not tell when they took a reading. It is no older than tx_us of the row before and no
+    younger than rx_us
+  bus_signed_A: the motor rig has no current sensor
+ended: complete

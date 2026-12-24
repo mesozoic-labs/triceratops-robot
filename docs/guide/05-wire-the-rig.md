@@ -205,19 +205,19 @@ and the voltmeter needs about 60 mm behind the closed door. Measure the thread o
 usual ones.
 
 <!-- table: holes -->
-| Hole | In | Size | Along the mounting plate | In front of it | For |
-| --- | --- | --- | --- | --- | --- |
-| A | left wall | 20.5 mm | 60 mm below the upper edge | 60 mm | M20 gland, supply lead |
-| B | left wall | 6.5 mm | 116 mm below the upper edge | 40 mm | M6 earth stud |
-| C | left wall | 12.5 mm | 160 mm below the upper edge | 60 mm | M12 gland, 24 V adapter |
-| D | left wall | 12.5 mm | 195 mm below the upper edge | 60 mm | M12 gland, wire to the frame |
-| F | right wall | 20.5 mm | 47 mm below the upper edge | 60 mm | M20 gland, motor lead |
-| J | right wall | 20 mm | 178 mm below the upper edge | 60 mm | rubber grommet, USB |
-| K | right wall | 16.5 mm | 213 mm below the upper edge | 45 mm | M16 gland, emergency stop |
-| M | right wall | 16.5 mm | 213 mm below the upper edge | 109 mm | M16 gland, load cell |
-| N | right wall | 16.5 mm | 213 mm below the upper edge | 141 mm | M16 gland, thermistors |
-| P | upper wall | 22.3 mm | 28 mm from the left edge | 130 mm | START button |
-| S | door | 22.3 mm | 140 mm from the left edge, 60 mm below the upper edge |  | voltmeter |
+| Hole | For | Where, how large | Along the mounting plate | In front of the plate |
+| --- | --- | --- | --- | --- |
+| A | M20 gland, supply lead | left wall, 20.5 mm | 60 mm below the upper edge | 60 mm |
+| B | M6 earth stud | left wall, 6.5 mm | 116 mm below the upper edge | 40 mm |
+| C | M12 gland, 24 V adapter | left wall, 12.5 mm | 160 mm below the upper edge | 60 mm |
+| D | M12 gland, wire to the frame | left wall, 12.5 mm | 195 mm below the upper edge | 60 mm |
+| F | M20 gland, motor lead | right wall, 20.5 mm | 47 mm below the upper edge | 60 mm |
+| J | rubber grommet, USB | right wall, 20 mm | 178 mm below the upper edge | 60 mm |
+| K | M16 gland, emergency stop | right wall, 16.5 mm | 213 mm below the upper edge | 45 mm |
+| M | M16 gland, load cell | right wall, 16.5 mm | 213 mm below the upper edge | 109 mm |
+| N | M16 gland, thermistors | right wall, 16.5 mm | 213 mm below the upper edge | 141 mm |
+| P | START button | upper wall, 22.3 mm | 28 mm from the left edge | 130 mm |
+| S | voltmeter | door, 22.3 mm | 140 mm from the left edge, 60 mm below the upper edge |  |
 <!-- end -->
 
 The step drill makes all of the big ones: 20.5 mm is right for J too, and 22.5 mm for P and S.
@@ -298,13 +298,13 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 01](images/rig-wiring/step-01.svg)
 
 <!-- table: step-01 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 106 | F1: 2 | K1: 1 | 14 AWG red | 250 mm |  |
-| 107 | K1: 2 | K1: 3 | 14 AWG red | 200 mm |  |
-| 108 | K1: 4 | K1: 5 | 14 AWG red | 200 mm |  |
-| 701 | K1: 6 | U2: IN+ | 14 AWG red | 350 mm |  |
-| 115 | U2: OUT+ | XD1: F | 14 AWG red | 200 mm |  |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 106 | F1: 2 | K1: 1 | 14 AWG red, 250 mm |  |
+| 107 | K1: 2 | K1: 3 | 14 AWG red, 200 mm |  |
+| 108 | K1: 4 | K1: 5 | 14 AWG red, 200 mm |  |
+| 701 | K1: 6 | U2: IN+ | 14 AWG red, 350 mm |  |
+| 115 | U2: OUT+ | XD1: F | 14 AWG red, 200 mm |  |
 <!-- end -->
 
 - The wire goes through all three contacts of K1, one after the other. Three short arcs go out sooner than one.
@@ -316,14 +316,14 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 02](images/rig-wiring/step-02.svg)
 
 <!-- table: step-02 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 104 | PE: b | XD0: 1 | 14 AWG green-yellow | 350 mm | PE: ring lug M6 |
-| 114 | U2: IN- | XD0: 2 | 14 AWG black | 250 mm |  |
-| 116 | U2: OUT- | XD0: 3 | 14 AWG black | 200 mm |  |
-| 137 | PE: d | DOOR: stud | 14 AWG green-yellow | 700 mm | PE: ring lug M6, DOOR: ring lug M6 |
-| 204 | XD3: 1 | XD0: 9 | 14 AWG black | 350 mm |  |
-| 406 | XD4: 1 | XD0: 10 | 14 AWG black | 300 mm |  |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 104 | PE: b | XD0: 1 | 14 AWG green-yellow, 350 mm | PE: ring lug M6 |
+| 114 | U2: IN- | XD0: 2 | 14 AWG black, 250 mm |  |
+| 116 | U2: OUT- | XD0: 3 | 14 AWG black, 200 mm |  |
+| 137 | PE: d | DOOR: stud | 14 AWG green-yellow, 700 mm | PE: ring lug M6, DOOR: ring lug M6 |
+| 204 | XD3: 1 | XD0: 9 | 14 AWG black, 350 mm |  |
+| 406 | XD4: 1 | XD0: 10 | 14 AWG black, 300 mm |  |
 <!-- end -->
 
 - Wire 104 is the only joint between 0 V and earth. There must be no other one.
@@ -335,14 +335,14 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 03](images/rig-wiring/step-03.svg)
 
 <!-- table: step-03 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 704 | K1: 1 | D1: + | 14 AWG red | 400 mm | D1: blade receptacle 6.3 mm |
-| 130 | D1: - | XD0: 4 | 14 AWG black | 700 mm | D1: blade receptacle 6.3 mm |
-| 117 | U2: BR1 | R2: 1 | 14 AWG red | 650 mm | R2: see below |
-| 118 | U2: BR2 | R2: 2 | 14 AWG red | 600 mm | R2: see below |
-| 702 | XD1: 5 | H3: + | 14 AWG red | 1200 mm |  |
-| 703 | XD0: 5 | H3: - | 14 AWG black | 1200 mm |  |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 704 | K1: 1 | D1: + | 14 AWG red, 400 mm | D1: blade receptacle 6.3 mm |
+| 130 | D1: - | XD0: 4 | 14 AWG black, 700 mm | D1: blade receptacle 6.3 mm |
+| 117 | U2: BR1 | R2: 1 | 14 AWG red, 650 mm | R2: see below |
+| 118 | U2: BR2 | R2: 2 | 14 AWG red, 600 mm | R2: see below |
+| 702 | XD1: 5 | H3: + | 14 AWG red, 1200 mm |  |
+| 703 | XD0: 5 | H3: - | 14 AWG black, 1200 mm |  |
 <!-- end -->
 
 - D1 has four blades. The corner with the cut edge is **+**, the opposite one is **−**. The two marked **~** stay
@@ -361,11 +361,11 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 04](images/rig-wiring/step-04.svg)
 
 <!-- table: step-04 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 720 | F4: 2 | XD2: F | 20 AWG yellow | 200 mm |  |
-| 743 | XD2: 4 | KR: V+ | 20 AWG yellow | 350 mm |  |
-| 744 | XD3: 2 | KR: GND | 20 AWG blue | 350 mm |  |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 720 | F4: 2 | XD2: F | 20 AWG yellow, 200 mm |  |
+| 743 | XD2: 4 | KR: V+ | 20 AWG yellow, 350 mm |  |
+| 744 | XD3: 2 | KR: GND | 20 AWG blue, 350 mm |  |
 <!-- end -->
 
 - **V+ carries 24 V. A strand from it to a neighboring input can kill the Teensy.** Look at this terminal from all
@@ -376,15 +376,15 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 05](images/rig-wiring/step-05.svg)
 
 <!-- table: step-05 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 721 | XD2: 1 | XS: 1 | 20 AWG yellow | 250 mm |  |
-| 722 | XS: 2 | TH1: 1 | 20 AWG yellow | 500 mm | TH1: blade receptacle 6.3 mm |
-| 723 | TH1: 2 | KR: 3A-C | 20 AWG yellow | 450 mm | TH1: blade receptacle 6.3 mm |
-| 724 | KR: 3A-NO | K1: 13 | 20 AWG yellow | 300 mm |  |
-| 725 | K1: A2 | KR: 1B-C | 20 AWG blue | 150 mm |  |
-| 726 | KR: 1B-NO | KR: 3B-C | 20 AWG blue | 100 mm |  |
-| 734 | KR: 3B-NO | XD3: 5 | 20 AWG blue | 250 mm |  |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 721 | XD2: 1 | XS: 1 | 20 AWG yellow, 250 mm |  |
+| 722 | XS: 2 | TH1: 1 | 20 AWG yellow, 500 mm | TH1: blade receptacle 6.3 mm |
+| 723 | TH1: 2 | KR: 3A-C | 20 AWG yellow, 450 mm | TH1: blade receptacle 6.3 mm |
+| 724 | KR: 3A-NO | K1: 13 | 20 AWG yellow, 300 mm |  |
+| 725 | K1: A2 | KR: 1B-C | 20 AWG blue, 150 mm |  |
+| 726 | KR: 1B-NO | KR: 3B-C | 20 AWG blue, 100 mm |  |
+| 734 | KR: 3B-NO | XD3: 5 | 20 AWG blue, 250 mm |  |
 <!-- end -->
 
 - This line runs from 24 V + through the red button, the thermal switch, relay 3 and START to the coil. From the coil it
@@ -396,11 +396,11 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 06](images/rig-wiring/step-06.svg)
 
 <!-- table: step-06 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 727 | K1: 13 | S2: 3 | 20 AWG yellow | 350 mm |  |
-| 728 | S2: 4 | K1: 14 | 20 AWG yellow | 450 mm |  |
-| 729 | K1: 14 | K1: A1 | 20 AWG yellow | 250 mm |  |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 727 | K1: 13 | S2: 3 | 20 AWG yellow, 350 mm |  |
+| 728 | S2: 4 | K1: 14 | 20 AWG yellow, 450 mm |  |
+| 729 | K1: 14 | K1: A1 | 20 AWG yellow, 250 mm |  |
 <!-- end -->
 
 - START bridges the contact 13-14 of K1. When K1 has closed, this contact takes over.
@@ -410,21 +410,21 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 07](images/rig-wiring/step-07.svg)
 
 <!-- table: step-07 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 730 | XD2: 2 | R18: 1 | leg of R18 | 20 mm | tube over the bare part |
-| 731 | R18: 2 | XR: 1 | leg of R18 | 25 mm | tube over the bare part |
-| 733 | XR: 5 | XS: 4 | 20 AWG yellow | 250 mm | XR: bare, 11 mm |
-| 732 | XS: 5 | KR: IN1 | 20 AWG yellow | 500 mm |  |
-| 741 | XR: 2 | K1: 21 | 20 AWG yellow | 300 mm | XR: bare, 11 mm |
-| 742 | K1: 22 | KR: IN2 | 20 AWG yellow | 300 mm |  |
-| 751 | KR: 1A-NO | TA: 2 | 20 AWG green | 400 mm |  |
-| 752 | XD4: 3 | KR: 1A-C | 20 AWG black | 400 mm |  |
-| 753 | KR: 1A-C | KR: 2A-C | 20 AWG black | 150 mm |  |
-| 754 | KR: 2A-NC | TA: 3 | 20 AWG green | 350 mm |  |
-| 755 | TA: 5 | KR: IN3 | 20 AWG green | 400 mm |  |
-| 756 | KR: IN3 | R11: 1 | leg of R11 | 15 mm | tube over the bare part |
-| 757 | R11: 2 | KR: GND | leg of R11 | 25 mm | tube over the bare part |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 730 | XD2: 2 | R18: 1 | leg of R18, 20 mm | tube over the bare part |
+| 731 | R18: 2 | XR: 1 | leg of R18, 25 mm | tube over the bare part |
+| 733 | XR: 5 | XS: 4 | 20 AWG yellow, 250 mm | XR: bare, 11 mm |
+| 732 | XS: 5 | KR: IN1 | 20 AWG yellow, 500 mm |  |
+| 741 | XR: 2 | K1: 21 | 20 AWG yellow, 300 mm | XR: bare, 11 mm |
+| 742 | K1: 22 | KR: IN2 | 20 AWG yellow, 300 mm |  |
+| 751 | KR: 1A-NO | TA: 2 | 20 AWG green, 400 mm |  |
+| 752 | XD4: 3 | KR: 1A-C | 20 AWG black, 400 mm |  |
+| 753 | KR: 1A-C | KR: 2A-C | 20 AWG black, 150 mm |  |
+| 754 | KR: 2A-NC | TA: 3 | 20 AWG green, 350 mm |  |
+| 755 | TA: 5 | KR: IN3 | 20 AWG green, 400 mm |  |
+| 756 | KR: IN3 | R11: 1 | leg of R11, 15 mm | tube over the bare part |
+| 757 | R11: 2 | KR: GND | leg of R11, 25 mm | tube over the bare part |
 <!-- end -->
 
 - One leg of R18 goes into XD2, the other one into the lever connector XR.
@@ -438,17 +438,17 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 08](images/rig-wiring/step-08.svg)
 
 <!-- table: step-08 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 761 | TA: GND1 | XD4: 2 | 20 AWG black | 300 mm |  |
-| 762 | TA: GND3 | XD4: 4 | 20 AWG black | 350 mm |  |
-| 763 | TA: GND2 | XD4: F | 20 AWG black | 400 mm |  |
-| 768 | TA: 15 | TA: GND1 | 20 AWG black | 300 mm |  |
-| 431 | XD1: 6 | R6: 1 | leg of R6 | 30 mm | tube over the bare part |
-| 764 | R6: 2 | WV: 1 | leg of R6 | 25 mm | tube over the bare part |
-| 765 | WV: 2 | TA: 14 | 20 AWG green | 700 mm | WV: bare, 11 mm |
-| 766 | TA: 14 | R14: 1 | leg of R14 | 15 mm | tube over the bare part |
-| 767 | R14: 2 | TA: GND3 | leg of R14 | 15 mm | tube over the bare part |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 761 | TA: GND1 | XD4: 2 | 20 AWG black, 300 mm |  |
+| 762 | TA: GND3 | XD4: 4 | 20 AWG black, 350 mm |  |
+| 763 | TA: GND2 | XD4: F | 20 AWG black, 400 mm |  |
+| 768 | TA: 15 | TA: GND1 | 20 AWG black, 300 mm |  |
+| 431 | XD1: 6 | R6: 1 | leg of R6, 30 mm | tube over the bare part |
+| 764 | R6: 2 | WV: 1 | leg of R6, 25 mm | tube over the bare part |
+| 765 | WV: 2 | TA: 14 | 20 AWG green, 700 mm | WV: bare, 11 mm |
+| 766 | TA: 14 | R14: 1 | leg of R14, 15 mm | tube over the bare part |
+| 767 | R14: 2 | TA: GND3 | leg of R14, 15 mm | tube over the bare part |
 <!-- end -->
 
 - **R6 stands between 48 V and the Teensy.** Tube over its whole leg at XD1. Nothing may go around it.
@@ -459,16 +459,16 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 09](images/rig-wiring/step-09.svg)
 
 <!-- table: step-09 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 771 | TA: VIN | U3: 5V | C22, red | 200 mm | TA: its own pin, U3: plug |
-| 772 | TA: 22 | U3: TX | C22, yellow | 200 mm | TA: its own pin, U3: plug |
-| 773 | TA: 23 | U3: RX | C22, white | 200 mm | TA: its own pin, U3: plug |
-| 774 | TA: GND2 | U3: GND | C22, black | 200 mm | TA: its own pin, U3: plug |
-| 775 | U3: H | WH: 2 | 20 AWG white | 500 mm | WH: bare, 11 mm |
-| 776 | U3: L | WL: 2 | 20 AWG blue | 450 mm | WL: bare, 11 mm |
-| 777 | U3: G | XD0: 8 | 20 AWG black | 550 mm |  |
-| 831 | TA: USB | U6: device | USB cable | 300 mm | TA: plug, U6: plug |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 771 | TA: VIN | U3: 5V | C22, red, 200 mm | TA: its own pin, U3: plug |
+| 772 | TA: 22 | U3: TX | C22, yellow, 200 mm | TA: its own pin, U3: plug |
+| 773 | TA: 23 | U3: RX | C22, white, 200 mm | TA: its own pin, U3: plug |
+| 774 | TA: GND2 | U3: GND | C22, black, 200 mm | TA: its own pin, U3: plug |
+| 775 | U3: H | WH: 2 | 20 AWG white, 500 mm | WH: bare, 11 mm |
+| 776 | U3: L | WL: 2 | 20 AWG blue, 450 mm | WL: bare, 11 mm |
+| 777 | U3: G | XD0: 8 | 20 AWG black, 550 mm |  |
+| 831 | TA: USB | U6: device | USB cable, 300 mm | TA: plug, U6: plug |
 <!-- end -->
 
 - Cable C22 has a white plug for the module and four pins for the adapter. **Count the contacts from the side that is
@@ -483,23 +483,23 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 10](images/rig-wiring/step-10.svg)
 
 <!-- table: step-10 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 791 | TA: 3V3b | XA: 1 | 20 AWG white | 350 mm | XA: bare, 11 mm |
-| 792 | XA: 2 | U5: DVDD | C25, white | 300 mm | XA: its own pin, U5: socket |
-| 793 | XA: 3 | U5: AVDD | C25, white | 300 mm | XA: its own pin, U5: socket |
-| 794 | XA: 4 | XM: 5 | 20 AWG white | 250 mm | XA: bare, 11 mm |
-| 795 | XD4: 8 | U5: DGND | C25, black | 300 mm | XD4: its own pin, U5: socket |
-| 796 | XD4: 10 | U5: AGND | C25, black | 300 mm | XD4: its own pin, U5: socket |
-| 797 | XD4: 11 | U5: CLK | C25, black | 300 mm | XD4: its own pin, U5: socket |
-| 798 | TA: 10 | U5: CS | C25, green | 300 mm | TA: its own pin, U5: socket |
-| 799 | TA: 11 | U5: MOSI | C25, green | 300 mm | TA: its own pin, U5: socket |
-| 800 | TA: 12 | U5: MISO | C25, green | 300 mm | TA: its own pin, U5: socket |
-| 801 | TA: 13 | U5: SCLK | C25, green | 300 mm | TA: its own pin, U5: socket |
-| 802 | TA: 9 | U5: DRDY | C25, grey | 300 mm | TA: its own pin, U5: socket |
-| 803 | XM: 7 | U5: AIN0 | C25, grey | 300 mm | XM: its own pin, U5: socket |
-| 804 | XM: 8 | U5: AIN1 | C25, grey | 300 mm | XM: its own pin, U5: socket |
-| 805 | XD4: 12 | XM: 6 | 20 AWG black | 250 mm |  |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 791 | TA: 3V3b | XA: 1 | 20 AWG white, 350 mm | XA: bare, 11 mm |
+| 792 | XA: 2 | U5: DVDD | C25, white, 300 mm | XA: its own pin, U5: socket |
+| 793 | XA: 3 | U5: AVDD | C25, white, 300 mm | XA: its own pin, U5: socket |
+| 794 | XA: 4 | XM: 5 | 20 AWG white, 250 mm | XA: bare, 11 mm |
+| 795 | XD4: 8 | U5: DGND | C25, black, 300 mm | XD4: its own pin, U5: socket |
+| 796 | XD4: 10 | U5: AGND | C25, black, 300 mm | XD4: its own pin, U5: socket |
+| 797 | XD4: 11 | U5: CLK | C25, black, 300 mm | XD4: its own pin, U5: socket |
+| 798 | TA: 10 | U5: CS | C25, green, 300 mm | TA: its own pin, U5: socket |
+| 799 | TA: 11 | U5: MOSI | C25, green, 300 mm | TA: its own pin, U5: socket |
+| 800 | TA: 12 | U5: MISO | C25, green, 300 mm | TA: its own pin, U5: socket |
+| 801 | TA: 13 | U5: SCLK | C25, green, 300 mm | TA: its own pin, U5: socket |
+| 802 | TA: 9 | U5: DRDY | C25, grey, 300 mm | TA: its own pin, U5: socket |
+| 803 | XM: 7 | U5: AIN0 | C25, grey, 300 mm | XM: its own pin, U5: socket |
+| 804 | XM: 8 | U5: AIN1 | C25, grey, 300 mm | XM: its own pin, U5: socket |
+| 805 | XD4: 12 | XM: 6 | 20 AWG black, 250 mm |  |
 <!-- end -->
 
 - The jumper wires have a socket for the amplifier's pins and a pin for the terminals. Their own colors do not matter,
@@ -512,19 +512,19 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 ![Step 11](images/rig-wiring/step-11.svg)
 
 <!-- table: step-11 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 811 | XM: 1 | TA: 24 | 20 AWG green | 350 mm |  |
-| 812 | XM: 2 | TA: 25 | 20 AWG green | 400 mm |  |
-| 813 | XM: 3 | TA: 26 | 20 AWG green | 400 mm |  |
-| 814 | TA: 3V3a | XP: 5 | 20 AWG white | 150 mm | XP: bare, 11 mm |
-| 815 | TA: 24 | R15: 1 | leg of R15 | 15 mm | tube over the bare part |
-| 816 | R15: 2 | XP: 4 | leg of R15 | 20 mm | tube over the bare part |
-| 817 | TA: 25 | R16: 1 | leg of R16 | 15 mm | tube over the bare part |
-| 818 | R16: 2 | XP: 3 | leg of R16 | 20 mm | tube over the bare part |
-| 819 | TA: 26 | R17: 1 | leg of R17 | 15 mm | tube over the bare part |
-| 820 | R17: 2 | XP: 2 | leg of R17 | 20 mm | tube over the bare part |
-| 821 | XP: 1 | TA: 27 | 20 AWG white | 150 mm | XP: bare, 11 mm |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 811 | XM: 1 | TA: 24 | 20 AWG green, 350 mm |  |
+| 812 | XM: 2 | TA: 25 | 20 AWG green, 400 mm |  |
+| 813 | XM: 3 | TA: 26 | 20 AWG green, 400 mm |  |
+| 814 | TA: 3V3a | XP: 5 | 20 AWG white, 150 mm | XP: bare, 11 mm |
+| 815 | TA: 24 | R15: 1 | leg of R15, 15 mm | tube over the bare part |
+| 816 | R15: 2 | XP: 4 | leg of R15, 20 mm | tube over the bare part |
+| 817 | TA: 25 | R16: 1 | leg of R16, 15 mm | tube over the bare part |
+| 818 | R16: 2 | XP: 3 | leg of R16, 20 mm | tube over the bare part |
+| 819 | TA: 26 | R17: 1 | leg of R17, 15 mm | tube over the bare part |
+| 820 | R17: 2 | XP: 2 | leg of R17, 20 mm | tube over the bare part |
+| 821 | XP: 1 | TA: 27 | 20 AWG white, 150 mm | XP: bare, 11 mm |
 <!-- end -->
 
 - Wire 821 ties the unused fourth input to 3.3 V. The program then knows that no sensor is there.
@@ -569,12 +569,12 @@ on the cores. Loose wires get a turn of tape where the gland grips. Tug at each 
 ![Step 12](images/rig-wiring/step-12.svg)
 
 <!-- table: step-12 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 302 | XS: 1 | S0: 11 | C03, brown | 3000 mm |  |
-| 303 | S0: 12 | XS: 2 | C03, blue | 3000 mm |  |
-| 309 | XS: 4 | S0: 21 | C03, black | 3000 mm |  |
-| 310 | S0: 22 | XS: 5 | C03, grey | 3000 mm |  |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 302 | XS: 1 | S0: 11 | C03, brown, 3000 mm |  |
+| 303 | S0: 12 | XS: 2 | C03, blue, 3000 mm |  |
+| 309 | XS: 4 | S0: 21 | C03, black, 3000 mm |  |
+| 310 | S0: 22 | XS: 5 | C03, grey, 3000 mm |  |
 <!-- end -->
 
 1. Open the yellow box on the board of the rig. The cable goes in through an M20 gland, so that a pull never reaches
@@ -588,19 +588,19 @@ on the cores. Loose wires get a turn of tape where the gland grips. Tug at each 
 ![Step 13](images/rig-wiring/step-13.svg)
 
 <!-- table: step-13 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 471 | XM: 5 | BT1: E+ | C09, red | 2000 mm | BT1: own cable |
-| 472 | XM: 6 | BT1: E- | C09, black | 2000 mm | BT1: own cable |
-| 473 | XM: 7 | BT1: S+ | C09, green | 2000 mm | BT1: own cable |
-| 474 | XM: 8 | BT1: S- | C09, white | 2000 mm | BT1: own cable |
-| 475 | XD4: 9 | BT1: SH | C09, grey | 2000 mm | BT1: own cable |
-| 461 | XM: 1 | RT1: 1 | C10, green | 2000 mm | RT1: own lead |
-| 462 | XD4: 5 | RT1: 2 | C10, grey | 2000 mm | RT1: own lead |
-| 463 | XM: 2 | RT2: 1 | C10, green | 2000 mm | RT2: own lead |
-| 464 | XD4: 6 | RT2: 2 | C10, grey | 2000 mm | RT2: own lead |
-| 465 | XM: 3 | RT3: 1 | C10, green | 2000 mm | RT3: own lead |
-| 466 | XD4: 7 | RT3: 2 | C10, grey | 2000 mm | RT3: own lead |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 471 | XM: 5 | BT1: E+ | C09, red, 2000 mm | BT1: own cable |
+| 472 | XM: 6 | BT1: E- | C09, black, 2000 mm | BT1: own cable |
+| 473 | XM: 7 | BT1: S+ | C09, green, 2000 mm | BT1: own cable |
+| 474 | XM: 8 | BT1: S- | C09, white, 2000 mm | BT1: own cable |
+| 475 | XD4: 9 | BT1: SH | C09, grey, 2000 mm | BT1: own cable |
+| 461 | XM: 1 | RT1: 1 | C10, green, 2000 mm | RT1: own lead |
+| 462 | XD4: 5 | RT1: 2 | C10, grey, 2000 mm | RT1: own lead |
+| 463 | XM: 2 | RT2: 1 | C10, green, 2000 mm | RT2: own lead |
+| 464 | XD4: 6 | RT2: 2 | C10, grey, 2000 mm | RT2: own lead |
+| 465 | XM: 3 | RT3: 1 | C10, green, 2000 mm | RT3: own lead |
+| 466 | XD4: 7 | RT3: 2 | C10, grey, 2000 mm | RT3: own lead |
 <!-- end -->
 
 1. **Load cell:** the table has the usual colors. Go by its own sheet. It lies on the table until a test needs it
@@ -614,17 +614,17 @@ on the cores. Loose wires get a turn of tape where the gland grips. Tug at each 
 ![Step 14](images/rig-wiring/step-14.svg)
 
 <!-- table: step-14 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 711 | XD1: 2 | P11: VCC | C21, red | 3000 mm | P11: molded plug |
-| 712 | XD0: 6 | P11: GND | C21, black | 3000 mm | P11: molded plug |
-| 713 | WH: 1 | P11: CANH | C21, white | 3000 mm | WH: bare, 11 mm, P11: molded plug |
-| 714 | WL: 1 | P11: CANL | C21, blue | 3000 mm | WL: bare, 11 mm, P11: molded plug |
-| 715 | XD0: 7 | P11: SH | C21, black | 3000 mm | P11: molded plug |
-| 778 | WH: 3 | R12: 1 | leg of R12 | 20 mm | tube over the bare part |
-| 779 | R12: 2 | WL: 3 | leg of R12 | 25 mm | tube over the bare part |
-| 780 | WH: 4 | R13: 1 | leg of R13 | 20 mm | tube over the bare part |
-| 781 | R13: 2 | WL: 4 | leg of R13 | 25 mm | tube over the bare part |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 711 | XD1: 2 | P11: VCC | C21, red, 3000 mm | P11: molded plug |
+| 712 | XD0: 6 | P11: GND | C21, black, 3000 mm | P11: molded plug |
+| 713 | WH: 1 | P11: CANH | C21, white, 3000 mm | WH: bare, 11 mm, P11: molded plug |
+| 714 | WL: 1 | P11: CANL | C21, blue, 3000 mm | WL: bare, 11 mm, P11: molded plug |
+| 715 | XD0: 7 | P11: SH | C21, black, 3000 mm | P11: molded plug |
+| 778 | WH: 3 | R12: 1 | leg of R12, 20 mm | tube over the bare part |
+| 779 | R12: 2 | WL: 3 | leg of R12, 25 mm | tube over the bare part |
+| 780 | WH: 4 | R13: 1 | leg of R13, 20 mm | tube over the bare part |
+| 781 | R13: 2 | WL: 4 | leg of R13, 25 mm | tube over the bare part |
 <!-- end -->
 
 1. Go by the marks that you made in A5. The two thick cores are power, the two thin ones CAN.
@@ -640,12 +640,12 @@ longer and has an open end, it may take the place of this lead.
 ![Step 15](images/rig-wiring/step-15.svg)
 
 <!-- table: step-15 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 101 | PS1: + | F1: 1 | 14 AWG red | 1500 mm | PS1: to fit the supply |
-| 102 | PS1: - | XD0: F | 14 AWG black | 1500 mm | PS1: to fit the supply |
-| 103 | PS1: EARTH | PE: a | 14 AWG green-yellow | 1500 mm | PS1: to fit the supply, PE: ring lug M6 |
-| 105 | PE: c | FRAME: stud | 14 AWG green-yellow | 2500 mm | PE: ring lug M6, FRAME: ring lug M8 |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 101 | PS1: + | F1: 1 | 14 AWG red, 1500 mm | PS1: to fit the supply |
+| 102 | PS1: - | XD0: F | 14 AWG black, 1500 mm | PS1: to fit the supply |
+| 103 | PS1: EARTH | PE: a | 14 AWG green-yellow, 1500 mm | PS1: to fit the supply, PE: ring lug M6 |
+| 105 | PE: c | FRAME: stud | 14 AWG green-yellow, 2500 mm | PE: ring lug M6, FRAME: ring lug M8 |
 <!-- end -->
 
 1. **The three ends at the supply stay loose until part F.** Tape each one. They will go to the big terminals at its
@@ -683,115 +683,115 @@ This is the part that finds mistakes for free. Do every row, in this order, and 
 ### Earth and 0 V
 
 <!-- table: cold-1 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| T1 | PS1: EARTH is still the loose end of wire 103 | PE: a | PS1: EARTH; DOOR: stud; FRAME: stud | below 0.5 Ω | wires 103, 105, 137, toothed washers |
-| T2 |  | PE | a bare spot of the mounting plate, of each wall and of the door | below 0.5 Ω | toothed washers, paint under them |
-| T3 | PS1: − is still the loose end of wire 102 | XD0: F | PE: a; PS1: -; XD3: F; XD4: F; U2: IN-, OUT-; D1: -; H3: - | below 0.5 Ω | steps 02, 03, wire 102 |
-| T4 | Take wire 104 off the PE stud. Put it back after the test | XD0: F | PE: a | OL or above 100 kΩ | 0 V touches metal somewhere |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| T1 | **PS1: EARTH is still the loose end of wire 103.**<br>PE: a | PS1: EARTH; DOOR: stud; FRAME: stud | below 0.5 Ω | wires 103, 105, 137, toothed washers |
+| T2 | PE | a bare spot of the mounting plate, of each wall and of the door | below 0.5 Ω | toothed washers, paint under them |
+| T3 | **Take wire 104 off the PE stud.**<br>XD0: F | PE: a | OL or above 100 kΩ | 0 V touches metal somewhere |
+| T4 | **Put wire 104 back on the PE stud and tighten its nut. PS1: − is still the loose end of wire 102.**<br>XD0: F | PE: a; PS1: -; XD3: F; XD4: F; U2: IN-, OUT-; D1: -; H3: - | below 0.5 Ω | PE a: wire 104 is not back. The others: steps 02, 03, wire 102 |
 <!-- end -->
 
 ### 48 V path
 
 <!-- table: cold-2 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| T5 | PS1: + is still the loose end of wire 101 | PS1: + | K1: 1; D1: + | below 0.5 Ω | wires 101, 106, 704, fuse F1 |
-| T6 | Take F1 out. Put it back after the test | PS1: + | K1: 1 | OL or above 1 MΩ | a wire goes around F1 |
-| T7 | Red probe on K1 | K1: 1 | XD0: F | OL or above 50 kΩ | D1 the wrong way round |
-| T8 | Set the meter to diode test. Red probe on XD0, the black one on K1 | XD0: F | K1: 1 | 0.8 to 1.3 V | D1, wires 130, 704 |
-| T9 |  | these pairs | K1: 1 and K1: 2; K1: 3 and K1: 4; K1: 5 and K1: 6 | OL or above 1 MΩ | K1 is stuck, or a strand of wire bridges it |
-| T10 |  | these pairs | K1: 2 and K1: 3; K1: 4 and K1: 5; K1: 6 and U2: IN+ | below 0.5 Ω | wires 107, 108, 701 |
-| T11 | Push K1 in with a screwdriver, at the small slide in its front | K1: 1 | U2: IN+ | below 0.5 Ω | wires 107, 108, 701 |
-| T12 | Keep K1 pushed in. Red probe on K1 | K1: 1 | XD0: F | OL or above 1 kΩ | plus and minus are swapped at the clamp |
-| T13 | Red probe on XD1. Wait until the number stands still | XD1: F | U2: IN+ | OL or above 1 kΩ | a wire goes around the clamp, or IN and OUT are swapped |
-| T14 |  | XD1: F | U2: OUT+; H3: +; P11: VCC | below 0.5 Ω | wires 115, 702, 711 |
-| T15 |  | XD0: F | P11: GND | below 0.5 Ω | wire 712 |
-| T16 | Red probe on XD1. The number climbs while the clamp's capacitors fill | XD1: F | XD0: F | OL or above 1 kΩ | a short on the 48 V side: take 115, 702, 711 off one after the other |
-| T17 |  | U2: BR1 | U2: BR2 | 1.8 to 2.4 Ω | R2, wires 117, 118 |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| T5 | **PS1: + is still the loose end of wire 101.**<br>PS1: + | K1: 1; D1: + | below 0.5 Ω | wires 101, 106, 704, fuse F1 |
+| T6 | **Take F1 out. Put it back after the test.**<br>PS1: + | K1: 1 | OL or above 1 MΩ | a wire goes around F1 |
+| T7 | **Red probe on K1.**<br>K1: 1 | XD0: F | OL or above 50 kΩ | D1 the wrong way round |
+| T8 | **Set the meter to diode test. Red probe on XD0, the black one on K1.**<br>XD0: F | K1: 1 | 0.8 to 1.3 V | D1, wires 130, 704 |
+| T9 | these pairs | K1: 1 and K1: 2; K1: 3 and K1: 4; K1: 5 and K1: 6 | OL or above 1 MΩ | K1 is stuck, or a strand of wire bridges it |
+| T10 | these pairs | K1: 2 and K1: 3; K1: 4 and K1: 5; K1: 6 and U2: IN+ | below 0.5 Ω | wires 107, 108, 701 |
+| T11 | **Push K1 in with a screwdriver, at the small slide in its front.**<br>K1: 1 | U2: IN+ | below 0.5 Ω | wires 107, 108, 701 |
+| T12 | **Keep K1 pushed in. Red probe on K1.**<br>K1: 1 | XD0: F | OL or above 1 kΩ | plus and minus are swapped at the clamp |
+| T13 | **Red probe on XD1. Wait until the number stands still.**<br>XD1: F | U2: IN+ | OL or above 1 kΩ | a wire goes around the clamp, or IN and OUT are swapped |
+| T14 | XD1: F | U2: OUT+; H3: +; P11: VCC | below 0.5 Ω | wires 115, 702, 711 |
+| T15 | XD0: F | P11: GND | below 0.5 Ω | wire 712 |
+| T16 | **Red probe on XD1. The number climbs while the clamp's capacitors fill.**<br>XD1: F | XD0: F | OL or above 1 kΩ | a short on the 48 V side: take 115, 702, 711 off one after the other |
+| T17 | U2: BR1 | U2: BR2 | 1.8 to 2.4 Ω | R2, wires 117, 118 |
 <!-- end -->
 
 ### The coil's line
 
 <!-- table: cold-3 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| T18 | F4: 1 is still without wire 201 | F4: 1 | XD2: F; XS: 1; KR: V+ | below 0.5 Ω | wires 720, 721, 743, fuse F4 |
-| T19 |  | XD3: F | KR: GND, 3B-NO | below 0.5 Ω | wires 744, 734 |
-| T20 | Red probe on XD2 | XD2: F | XD3: F | OL or above 1 kΩ | a short on the 24 V side |
-| T21 |  | XS: 1 | XS: 2 | below 1 Ω | wires 302, 303, turn the emergency stop to release it |
-| T22 | Press the emergency stop | XS: 1 | XS: 2; KR: 3A-C; K1: 13, A1 | OL or above 1 MΩ | 302 and 303 are not on 11 and 12, or 24 V reaches the line behind the button |
-| T23 |  | XS: 2 | KR: 3A-C | below 0.5 Ω | TH1, wires 722, 723 |
-| T24 |  | KR: 3A-C | KR: 3A-NO | OL or above 1 MΩ | you found NC instead of NO |
-| T25 |  | KR: 3A-NO | K1: 13 | below 0.5 Ω | wire 724 |
-| T26 |  | K1: 13 | K1: 14 | OL or above 1 MΩ | START is stuck, or K1 |
-| T27 | Hold START | K1: 13 | K1: 14 | below 1 Ω | wires 727, 728 |
-| T28 | Push K1 in | K1: 13 | K1: 14 | below 1 Ω | the wires are not on 13 and 14 |
-| T29 |  | K1: 14 | K1: A2 | 85 to 130 Ω | wire 729, the coil |
-| T30 |  | K1: A2 | KR: 1B-C | below 0.5 Ω | wire 725 |
-| T31 |  | KR: 1B-C | KR: 1B-NO, 3B-NO; XD0: F | OL or above 1 MΩ | 1B: you found NC instead of NO. The others: a strand of wire, or the coil's minus side touches 0 V |
-| T32 |  | KR: 1B-NO | KR: 3B-C | below 0.5 Ω | wire 726 |
-| T33 |  | KR: 3B-C | KR: 3B-NO | OL or above 1 MΩ | you found NC instead of NO |
-| T34 |  | these pairs | KR: 1A-NO and KR: 1B-NO; KR: 1A-NO and KR: 3A-NO; KR: 3A-C and KR: 1B-C; KR: 3A-C and KR: 1B-NO; KR: 3A-NO and KR: 1B-NO; KR: 3A-NO and XD0: F | OL or above 1 kΩ | a strand of wire joins two terminals of the relay module |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| T18 | **F4: 1 is still without wire 201.**<br>F4: 1 | XD2: F; XS: 1; KR: V+ | below 0.5 Ω | wires 720, 721, 743, fuse F4 |
+| T19 | XD3: F | KR: GND, 3B-NO | below 0.5 Ω | wires 744, 734 |
+| T20 | **Red probe on XD2.**<br>XD2: F | XD3: F | OL or above 1 kΩ | a short on the 24 V side |
+| T21 | XS: 1 | XS: 2 | below 1 Ω | the red button is still pressed. Then wires 302, 303 |
+| T22 | **Press the red button.**<br>XS: 1 | XS: 2; KR: 3A-C; K1: 13, A1 | OL or above 1 MΩ | 302 and 303 are not on 11 and 12, or 24 V reaches the line behind the button |
+| T23 | **Turn the red button back.**<br>XS: 2 | KR: 3A-C | below 0.5 Ω | TH1, wires 722, 723 |
+| T24 | KR: 3A-C | KR: 3A-NO | OL or above 1 MΩ | you found NC instead of NO |
+| T25 | KR: 3A-NO | K1: 13 | below 0.5 Ω | wire 724 |
+| T26 | K1: 13 | K1: 14 | OL or above 1 MΩ | START is stuck, or K1 |
+| T27 | **Hold START.**<br>K1: 13 | K1: 14 | below 1 Ω | wires 727, 728 |
+| T28 | **Push K1 in.**<br>K1: 13 | K1: 14 | below 1 Ω | the wires are not on 13 and 14 |
+| T29 | K1: 14 | K1: A2 | 85 to 130 Ω | wire 729, the coil |
+| T30 | K1: A2 | KR: 1B-C | below 0.5 Ω | wire 725 |
+| T31 | KR: 1B-C | KR: 1B-NO, 3B-NO; XD0: F | OL or above 1 MΩ | 1B: you found NC instead of NO. The others: a strand of wire, or the coil's minus side touches 0 V |
+| T32 | KR: 1B-NO | KR: 3B-C | below 0.5 Ω | wire 726 |
+| T33 | KR: 3B-C | KR: 3B-NO | OL or above 1 MΩ | you found NC instead of NO |
+| T34 | these pairs | KR: 1A-NO and KR: 1B-NO; KR: 1A-NO and KR: 3A-NO; KR: 3A-C and KR: 1B-C; KR: 3A-C and KR: 1B-NO; KR: 3A-NO and KR: 1B-NO; KR: 3A-NO and XD0: F | OL or above 1 kΩ | a strand of wire joins two terminals of the relay module |
 <!-- end -->
 
 ### Watching contacts
 
 <!-- table: cold-4 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| T35 |  | these pairs | K1: 21 and K1: 13; K1: 21 and K1: 14; K1: 21 and K1: 5; K1: 1 and K1: A1; K1: 2 and K1: A2; K1: 5 and K1: 13; K1: 6 and K1: 14 | OL or above 20 kΩ | a strand of wire joins two terminals of K1. That would bring 48 V into the 24 V side |
-| T36 |  | XD2: F | XS: 4; K1: 21 | 4.5 to 4.9 kΩ | R18, wires 730, 731, 733, 741 |
-| T37 |  | XS: 4 | KR: IN1 | below 1 Ω | wires 309, 310, 732 |
-| T38 | Press the emergency stop | XS: 4 | KR: IN1 | OL or above 20 kΩ | 309 and 310 are not on 21 and 22 |
-| T39 |  | K1: 21 | KR: IN2 | below 1 Ω | wire 742 |
-| T40 | Push K1 in | K1: 21 | KR: IN2 | OL or above 20 kΩ | the wires are not on 21 and 22 |
-| T41 | Press the emergency stop | XS: 2 | XD2: F; XS: 4, 5 | OL or above 20 kΩ | two cores of the stop cable touch |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| T35 | these pairs | K1: 21 and K1: 13; K1: 21 and K1: 14; K1: 21 and K1: 5; K1: 1 and K1: A1; K1: 2 and K1: A2; K1: 5 and K1: 13; K1: 6 and K1: 14 | OL or above 20 kΩ | a strand of wire joins two terminals of K1. That would bring 48 V into the 24 V side |
+| T36 | XD2: F | XS: 4; K1: 21 | 4.5 to 4.9 kΩ | R18, wires 730, 731, 733, 741 |
+| T37 | XS: 4 | KR: IN1 | below 1 Ω | wires 309, 310, 732 |
+| T38 | **Press the red button.**<br>XS: 4 | KR: IN1 | OL or above 20 kΩ | 309 and 310 are not on 21 and 22 |
+| T39 | **Turn the red button back.**<br>K1: 21 | KR: IN2 | below 1 Ω | wire 742 |
+| T40 | **Push K1 in.**<br>K1: 21 | KR: IN2 | OL or above 20 kΩ | the wires are not on 21 and 22 |
+| T41 | **Press the red button.**<br>XS: 2 | XD2: F; XS: 4, 5 | OL or above 20 kΩ | two cores of the stop cable touch |
 <!-- end -->
 
 ### Terminals of the Teensy
 
 <!-- table: cold-5 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| T42 |  | XD0: F | TA: 15, GND1, GND2, GND3; KR: 1A-C, 2A-C | below 0.5 Ω | wires 761 to 763, 768, 752, 753 |
-| T43 |  | TA: 2 | XD0: F; KR: 1B-C, 3A-C | OL or above 1 MΩ | 0 V: wire 751 is on NC. The others: a strand of wire at the relay module |
-| T44 |  | TA: 2 | KR: 1A-NO | below 0.5 Ω | wire 751 |
-| T45 |  | TA: 3 | XD0: F | below 1 Ω | wire 754 is on NO, or 753 |
-| T46 |  | TA: 5 | XD0: F | 950 to 1050 Ω | R11, wire 755 |
-| T47 |  | TA: 14 | XD0: F | 4.9 to 5.2 kΩ | R14 |
-| T48 | Red probe on XD1. Wait until the number stands still | TA: 14 | XD1: F | 90 to 106 kΩ | R6, wires 431, 764, 765 |
-| T49 | Red probe on XD1 | XD1: F | TA: 2, 5, 22, 24, VIN, 3V3a | OL or above 1 kΩ | 48 V touches a wire of the Teensy |
-| T50 | Red probe on XD2 | XD2: F | TA: 2, 3, 5, 22, 24, VIN, 3V3a | OL or above 1 kΩ | 24 V touches a wire of the Teensy |
-| T51 | Neighbors at the Teensy's adapter that both carry a wire | these pairs | TA: 3V3a and TA: 12; TA: 12 and TA: 11; TA: 11 and TA: 10; TA: 10 and TA: 9; TA: GND3 and TA: 13; TA: 13 and TA: 14; TA: 14 and TA: 15; TA: 22 and TA: 23; TA: 23 and TA: 3V3b; TA: GND2 and TA: VIN | OL or above 1 kΩ | a strand of wire joins two terminals |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| T42 | **Turn the red button back.**<br>XD0: F | TA: 15, GND1, GND2, GND3; KR: 1A-C, 2A-C | below 0.5 Ω | wires 761 to 763, 768, 752, 753 |
+| T43 | TA: 2 | XD0: F; KR: 1B-C, 3A-C | OL or above 1 MΩ | 0 V: wire 751 is on NC. The others: a strand of wire at the relay module |
+| T44 | TA: 2 | KR: 1A-NO | below 0.5 Ω | wire 751 |
+| T45 | TA: 3 | XD0: F | below 1 Ω | wire 754 is on NO, or 753 |
+| T46 | TA: 5 | XD0: F | 950 to 1050 Ω | R11, wire 755 |
+| T47 | TA: 14 | XD0: F | 4.9 to 5.2 kΩ | R14 |
+| T48 | **Red probe on XD1. Wait until the number stands still.**<br>TA: 14 | XD1: F | 90 to 106 kΩ | R6, wires 431, 764, 765 |
+| T49 | **Red probe on XD1.**<br>XD1: F | TA: 2, 5, 22, 24, VIN, 3V3a | OL or above 1 kΩ | 48 V touches a wire of the Teensy |
+| T50 | **Red probe on XD2.**<br>XD2: F | TA: 2, 3, 5, 22, 24, VIN, 3V3a | OL or above 1 kΩ | 24 V touches a wire of the Teensy |
+| T51 | **Neighbors at the Teensy's adapter that both carry a wire.**<br>these pairs | TA: 3V3a and TA: 12; TA: 12 and TA: 11; TA: 11 and TA: 10; TA: 10 and TA: 9; TA: GND3 and TA: 13; TA: 13 and TA: 14; TA: 14 and TA: 15; TA: 22 and TA: 23; TA: 23 and TA: 3V3b; TA: GND2 and TA: VIN | OL or above 1 kΩ | a strand of wire joins two terminals |
 <!-- end -->
 
 ### CAN and motor lead
 
 <!-- table: cold-6 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| T52 |  | P11: CANH | P11: CANL | 57 to 63 Ω | 120: one resistor is missing. OL: wires 713, 714, 778 to 781 |
-| T53 |  | these pairs | P11: CANH and U3: H; P11: CANL and U3: L | below 1 Ω | CAN high and low are swapped: wires 713, 714, 775, 776 |
-| T54 | Red probe on CAN high | P11: CANH | P11: VCC, GND | OL or above 10 kΩ | a core of the motor lead is in a wrong terminal |
-| T55 | Pull the plug out of the CAN module and probe its contacts. Put it back after the test | these pairs | U3: GND and XD0: F; U3: 5V and TA: VIN; U3: TX and TA: 22; U3: RX and TA: 23 | below 1 Ω | wires 771 to 774: count the contacts from the GND side |
-| T56 |  | XD0: F | P11: SH; U3: G | below 0.5 Ω | wires 715, 777. A lead whose shield ends in the plug shows OL: that is right |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| T52 | P11: CANH | P11: CANL | 57 to 63 Ω | 120: one resistor is missing. OL: wires 713, 714, 778 to 781 |
+| T53 | these pairs | P11: CANH and U3: H; P11: CANL and U3: L | below 1 Ω | CAN high and low are swapped: wires 713, 714, 775, 776 |
+| T54 | **Red probe on CAN high.**<br>P11: CANH | P11: VCC, GND | OL or above 10 kΩ | a core of the motor lead is in a wrong terminal |
+| T55 | **Pull the plug out of the CAN module and probe its contacts. Put it back after the test.**<br>these pairs | U3: GND and XD0: F; U3: 5V and TA: VIN; U3: TX and TA: 22; U3: RX and TA: 23 | below 1 Ω | wires 771 to 774: count the contacts from the GND side |
+| T56 | XD0: F | P11: SH; U3: G | below 0.5 Ω | wires 715, 777. A lead whose shield ends in the plug shows OL: that is right |
 <!-- end -->
 
 ### Load cell and thermistors
 
 <!-- table: cold-7 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| T57 |  | XM: 5 | XM: 6 | 300 to 1200 Ω | load cell: its red and black cores |
-| T58 |  | XM: 7 | XM: 8 | 300 to 1200 Ω | load cell: its green and white cores |
-| T59 |  | XM: 5 | TA: 3V3b; U5: DVDD, AVDD | below 0.5 Ω | wires 791 to 794 |
-| T60 |  | XM: 6 | XD4: F; U5: DGND, AGND, CLK | below 0.5 Ω | wires 795, 796, 797, 805 |
-| T61 |  | these pairs | XM: 7 and U5: AIN0; XM: 8 and U5: AIN1 | below 0.5 Ω | wires 803, 804 |
-| T62 |  | these pairs | TA: 10 and U5: CS; TA: 11 and U5: MOSI; TA: 12 and U5: MISO; TA: 13 and U5: SCLK; TA: 9 and U5: DRDY | below 0.5 Ω | wires 798 to 802 |
-| T63 | At 15 to 30 °C | XD4: F | TA: 24 to 26 | 5 to 10.5 kΩ | that thermistor, its two leads, its resistor |
-| T64 | At 15 to 30 °C | TA: 3V3a | TA: 24 to 26 | 5 to 10.5 kΩ | that thermistor, its resistor, wire 814 |
-| T65 |  | TA: 27 | TA: 3V3a | below 0.5 Ω | wires 814, 821 |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| T57 | XM: 5 | XM: 6 | 300 to 1200 Ω | load cell: its red and black cores |
+| T58 | XM: 7 | XM: 8 | 300 to 1200 Ω | load cell: its green and white cores |
+| T59 | XM: 5 | TA: 3V3b; U5: DVDD, AVDD | below 0.5 Ω | wires 791 to 794 |
+| T60 | XM: 6 | XD4: F; U5: DGND, AGND, CLK | below 0.5 Ω | wires 795, 796, 797, 805 |
+| T61 | these pairs | XM: 7 and U5: AIN0; XM: 8 and U5: AIN1 | below 0.5 Ω | wires 803, 804 |
+| T62 | these pairs | TA: 10 and U5: CS; TA: 11 and U5: MOSI; TA: 12 and U5: MISO; TA: 13 and U5: SCLK; TA: 9 and U5: DRDY | below 0.5 Ω | wires 798 to 802 |
+| T63 | **At 15 to 30 °C.**<br>XD4: F | TA: 24 to 26 | 5 to 10.5 kΩ | that thermistor, its two leads, its resistor |
+| T64 | **At 15 to 30 °C.**<br>TA: 3V3a | TA: 24 to 26 | 5 to 10.5 kΩ | that thermistor, its resistor, wire 814 |
+| T65 | TA: 27 | TA: 3V3a | below 0.5 Ω | wires 814, 821 |
 <!-- end -->
 
 **If a value is wrong,** do not go on. The last column says where to look. The circuit diagrams help: [48
@@ -814,11 +814,11 @@ The box stands at its place, its door is open.
 ![Step 16](images/rig-wiring/step-16.svg)
 
 <!-- table: step-16 -->
-| Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
-| --- | --- | --- | --- | --- | --- |
-| 201 | PS2: + | F4: 1 | C02, yellow | 1200 mm | PS2: own cable |
-| 202 | PS2: - | XD3: F | C02, blue | 1200 mm | PS2: own cable |
-| 425 | U6: host | PC: USB | USB cable | 2000 mm | U6: plug, PC: plug |
+| Wire | From | To | What to cut | Ends, if not a plain ferrule |
+| --- | --- | --- | --- | --- |
+| 201 | PS2: + | F4: 1 | C02, yellow, 1200 mm | PS2: own cable |
+| 202 | PS2: - | XD3: F | C02, blue, 1200 mm | PS2: own cable |
+| 425 | U6: host | PC: USB | USB cable, 2000 mm | U6: plug, PC: plug |
 <!-- end -->
 
 4. The socket of the USB extension goes through hole J and onto the plug of U6. Then slit the grommet, lay it around the
@@ -830,19 +830,19 @@ The box stands at its place, its door is open.
 because the red button is released and K1 is open.
 
 <!-- table: live-1 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| V1 | Before step 16, with the two ends held apart | the adapter's wire marked yellow, red probe | the one marked blue, black probe | 23 to 25.5 V | minus sign: change the marks. No voltage: mains plug, adapter |
-| V2 |  | XD2: F | XD3: F | 23 to 25.5 V | fuse F4, wires 201, 202, 720 |
-| V3 |  | KR: V+ | KR: GND | 23 to 25.5 V | wires 743, 744 |
-| V4 |  | KR: IN1 | KR: GND | 10 to 24 V | R18, wires 730 to 733, 309, 310 |
-| V5 | Press the emergency stop: one relay clicks | KR: IN1 | KR: GND | below 0.5 V | 309 and 310 are not on 21 and 22 |
-| V6 |  | KR: IN2 | KR: GND | 10 to 24 V | wires 741, 742 |
-| V7 | Push K1 in: one relay clicks | KR: IN2 | KR: GND | below 0.5 V | 741 and 742 are not on 21 and 22 |
-| V8 |  | KR: IN3 | KR: GND | below 0.1 V | R11, wires 755 to 757 |
-| V9 |  | KR: 3A-C | XD3: F | 23 to 25.5 V | wires 721, 302, 303, 722, 723, TH1 |
-| V10 | Press the emergency stop | KR: 3A-C | XD3: F | below 0.5 V | 302 and 303 are not on 11 and 12 |
-| V11 |  | TA: 2, 3, 5, 9 to 14, 22 to 27, 3V3a, 3V3b, VIN | TA: GND1 | below 0.05 V | 24 V reaches the Teensy's terminals: do not put it in |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| V1 | **Before step 16, with the two ends held apart.**<br>the adapter's wire marked yellow, red probe | the one marked blue, black probe | 23 to 25.5 V | minus sign: change the marks. No voltage: mains plug, adapter |
+| V2 | XD2: F | XD3: F | 23 to 25.5 V | fuse F4, wires 201, 202, 720 |
+| V3 | KR: V+ | KR: GND | 23 to 25.5 V | wires 743, 744 |
+| V4 | KR: IN1 | KR: GND | 10 to 24 V | R18, wires 730 to 733, 309, 310 |
+| V5 | **Press the red button: one relay clicks.**<br>KR: IN1 | KR: GND | below 0.5 V | 309 and 310 are not on 21 and 22 |
+| V6 | **Turn the red button back.**<br>KR: IN2 | KR: GND | 10 to 24 V | wires 741, 742 |
+| V7 | **Push K1 in: one relay clicks.**<br>KR: IN2 | KR: GND | below 0.5 V | 741 and 742 are not on 21 and 22 |
+| V8 | KR: IN3 | KR: GND | below 0.1 V | R11, wires 755 to 757 |
+| V9 | KR: 3A-C | XD3: F | 23 to 25.5 V | wires 721, 302, 303, 722, 723, TH1 |
+| V10 | **Press the red button.**<br>KR: 3A-C | XD3: F | below 0.5 V | 302 and 303 are not on 11 and 12 |
+| V11 | **Turn the red button back.**<br>TA: 2, 3, 5, 9 to 14, 22 to 27, 3V3a, 3V3b, VIN | TA: GND1 | below 0.05 V | 24 V reaches the Teensy's terminals: do not put it in |
 <!-- end -->
 
 **V11 decides whether the Teensy lives.** Do not put it in before every value in this row is right.
@@ -856,19 +856,19 @@ because the red button is released and K1 is open.
    lights up: it has power.
 
 <!-- table: live-2 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| V12 |  | TA: VIN | TA: GND1 | 4.5 to 5.3 V | USB isolator, both USB cables. Under 4.5: the isolator is too weak |
-| V13 |  | TA: 27, 3V3a, 3V3b | TA: GND1 | 3.2 to 3.4 V | a short at a 3.3 V wire: pull the USB plug at once |
-| V14 |  | TA: 2 | TA: GND1 | below 0.4 V | wires 751, 752 |
-| V15 | Press the emergency stop | TA: 2 | TA: GND1 | 2.9 to 3.4 V | 751 is on NC |
-| V16 |  | TA: 3 | TA: GND1 | 2.9 to 3.4 V | 754 is on NO, or it touches 0 V |
-| V17 | Push K1 in | TA: 3 | TA: GND1 | below 0.4 V | wires 753, 754 |
-| V18 |  | TA: 5 | TA: GND1 | below 0.1 V | a program that is not ours drives this pin: chapter 7 |
-| V19 | At 15 to 30 °C | TA: 24 to 26 | TA: GND1 | 1.3 to 2.1 V | that thermistor and its resistor |
-| V20 |  | TA: 14 | TA: GND1 | below 0.02 V | wire 765, R14 |
-| V21 |  | XM: 5 | XM: 6 | 3.2 to 3.4 V | wires 791, 794, 805 |
-| V22 |  | XM: 7, 8 | XM: 6 | 1.5 to 1.8 V | the load cell's green and white cores |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| V12 | TA: VIN | TA: GND1 | 4.5 to 5.3 V | USB isolator, both USB cables. Under 4.5: the isolator is too weak |
+| V13 | TA: 27, 3V3a, 3V3b | TA: GND1 | 3.2 to 3.4 V | a short at a 3.3 V wire: pull the USB plug at once |
+| V14 | TA: 2 | TA: GND1 | below 0.4 V | wires 751, 752 |
+| V15 | **Press the red button.**<br>TA: 2 | TA: GND1 | 2.9 to 3.4 V | 751 is on NC |
+| V16 | **Turn the red button back.**<br>TA: 3 | TA: GND1 | 2.9 to 3.4 V | 754 is on NO, or it touches 0 V |
+| V17 | **Push K1 in.**<br>TA: 3 | TA: GND1 | below 0.4 V | wires 753, 754 |
+| V18 | TA: 5 | TA: GND1 | below 0.1 V | a program that is not ours drives this pin: chapter 7 |
+| V19 | **At 15 to 30 °C.**<br>TA: 24 to 26 | TA: GND1 | 1.3 to 2.1 V | that thermistor and its resistor |
+| V20 | TA: 14 | TA: GND1 | below 0.02 V | wire 765, R14 |
+| V21 | XM: 5 | XM: 6 | 3.2 to 3.4 V | wires 791, 794, 805 |
+| V22 | XM: 7, 8 | XM: 6 | 1.5 to 1.8 V | the load cell's green and white cores |
 <!-- end -->
 
 **If V13 shows less than 3.2 V,** pull the USB plug at once. A 3.3 V wire has a short.
@@ -942,16 +942,16 @@ Linux only). If the computer freezes, or something kills the program, the board 
 The red button works all the time.
 
 <!-- table: live-3 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| V23 | Before you screw wires 101 and 102 to it. OUTPUT on, then off again | the supply's own terminals: +, red probe | −, black probe | 47.9 to 48.1 V | set it again |
-| V24 | OUTPUT on, START not pressed. Then OUTPUT off again | K1: 1 | XD0: F | 47.5 to 48.5 V | 0 to 2 V and the lamp CC: 101 and 102 are swapped. 0 V: fuse F1 |
-| V25 | The board gives its permit: `watch.py permit`. OUTPUT stays off | KR: IN3 | KR: GND | 2.9 to 3.4 V | 0 V: wires 755 to 757. 3 V and no click: the relay module |
-| V26 | START, then OUTPUT on | XD1: F | XD0: F | 47 to 48.5 V | wires 107, 108, 701, 115 |
-| V27 | At the plug of the motor lead | P11: VCC | P11: GND | 47 to 48.5 V | minus sign: 711 and 712 are swapped. Never plug a motor in |
-| V28 | At the plug of the motor lead | P11: CANH, CANL | P11: GND | below 5 V | 48 V on a CAN core: never plug a motor in |
-| V29 |  | TA: 14 | TA: GND1 | 2.27 to 2.39 V | R6, R14: other values |
-| V30 | Press the emergency stop, OUTPUT stays on. Wait until the voltmeter is dark: some seconds, a minute at most | XD1: F | XD0: F | below 6 V | K1 did not open: OUTPUT off, power strip off, look for the reason |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| V23 | **Before you screw wires 101 and 102 to it. OUTPUT on, then off again.**<br>the supply's own terminals: +, red probe | −, black probe | 47.9 to 48.1 V | set it again |
+| V24 | **OUTPUT on, START not pressed. Then OUTPUT off again.**<br>K1: 1 | XD0: F | 47.5 to 48.5 V | 0 to 2 V and the lamp CC: 101 and 102 are swapped. 0 V: fuse F1 |
+| V25 | **The board gives its permit: `watch.py permit`. OUTPUT stays off.**<br>KR: IN3 | KR: GND | 2.9 to 3.4 V | 0 V: wires 755 to 757. 3 V and no click: the relay module |
+| V26 | **START, then OUTPUT on.**<br>XD1: F | XD0: F | 47 to 48.5 V | wires 107, 108, 701, 115 |
+| V27 | **At the plug of the motor lead.**<br>P11: VCC | P11: GND | 47 to 48.5 V | minus sign: 711 and 712 are swapped. Never plug a motor in |
+| V28 | **At the plug of the motor lead.**<br>P11: CANH, CANL | P11: GND | below 5 V | 48 V on a CAN core: never plug a motor in |
+| V29 | TA: 14 | TA: GND1 | 2.27 to 2.39 V | R6, R14: other values |
+| V30 | **Press the red button, OUTPUT stays on. Wait until the voltmeter is dark: some seconds, a minute at most.**<br>XD1: F | XD0: F | below 6 V | K1 did not open: OUTPUT off, power strip off, look for the reason |
 <!-- end -->
 
 **V27 and V28 decide whether a motor lives.** Tape over the plug of the motor lead again.
@@ -986,8 +986,8 @@ It says what to do and checks what the board sees. Answer "n" when it asks for a
 | 5 | The program takes the permit back | The contactor opens |
 | 6 | Press START again | The contactor closes |
 | 7 | Switch OUTPUT on | Voltmeter and board show 48 V |
-| 8 | Press the red button | The contactor opens, the voltmeter goes dark, stop: yes |
-| 9 | Turn it back | Nothing starts, stop: no |
+| 8 | Press the red button. OUTPUT stays on | The contactor opens, the voltmeter goes dark, stop: yes |
+| 9 | Turn it back. OUTPUT stays on, here and nowhere else: this step proves that nothing comes back by itself | Nothing starts, stop: no |
 <!-- end -->
 
 **Right when** it ends with "All nine steps were right". If a step is wrong, it names the tests of this chapter that
@@ -1034,10 +1034,10 @@ The motor is on the rig, with nothing but the face plate at its output, and the 
    upper one does. Then plug the lead into the upper one.
 
 <!-- table: live-4 -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
-| --- | --- | --- | --- | --- | --- |
-| V31 | Everything off, 10 seconds after the voltmeter went dark. Then plug in the motor | WH: 2 | WL: 2 | 57 to 63 Ω | 38 to 42: the motor has its own resistor. Take R13 out, then it is 57 to 63. 118 to 122: R12 or R13 is loose |
-| V32 | START, then OUTPUT on | XD1: F | XD0: F | 47 to 48.5 V | lamp CC on the supply: OUTPUT off, pull the motor's plug, test again without it |
+| Test | One probe on | Other probe on, one after the other | Right | If not, look at |
+| --- | --- | --- | --- | --- |
+| V31 | **Everything off, 10 seconds after the voltmeter went dark. Then plug in the motor.**<br>WH: 2 | WL: 2 | 57 to 63 Ω | 38 to 42: the motor has its own resistor. Take R13 out, then it is 57 to 63. 118 to 122: R12 or R13 is loose |
+| V32 | **START, then OUTPUT on.**<br>XD1: F | XD0: F | 47 to 48.5 V | lamp CC on the supply: OUTPUT off, pull the motor's plug, test again without it |
 <!-- end -->
 
 5. Do V31. Then strip on, and turn the red button back.
@@ -1078,17 +1078,17 @@ would come back at once.
 they find. Everything off, voltmeter dark, motor unplugged:
 
 <!-- table: monthly -->
-| Test | Do first | One probe on | Other probe on, one after the other | Right | If not |
-| --- | --- | --- | --- | --- | --- |
-| T1 |  | PE: a | PS1: EARTH; DOOR: stud; FRAME: stud | below 0.5 Ω | The earth wire of the supply, the door or the frame is off |
-| T3 |  | XD0: F | PE: a; PS1: -; XD3: F; XD4: F; U2: IN-, OUT-; D1: -; H3: - | below 0.5 Ω | 0 V has lost its joint with earth, wire 104 |
-| T13 | Red probe on XD1. Wait until the number stands still | XD1: F | U2: IN+ | OL or above 1 kΩ | The clamp lets braking energy back into the supply |
-| T17 |  | U2: BR1 | U2: BR2 | 1.8 to 2.4 Ω | The brake resistor is broken or loose. Then nothing burns the braking energy |
-| T22 | Press the emergency stop | XS: 1 | XS: 2; KR: 3A-C; K1: 13, A1 | OL or above 1 MΩ | Contact 11-12 of the emergency stop does not open any more |
-| T24 |  | KR: 3A-C | KR: 3A-NO | OL or above 1 MΩ | Relay 3 is stuck: the permit does not open the plus side of the coil any more |
-| T31 |  | KR: 1B-C | KR: 1B-NO, 3B-NO; XD0: F | OL or above 1 MΩ | Relay 1 is stuck: contact 21-22 of the emergency stop does not open the minus side any more |
-| T33 |  | KR: 3B-C | KR: 3B-NO | OL or above 1 MΩ | Relay 3 is stuck: the permit does not open the minus side any more |
-| T46 |  | TA: 5 | XD0: F | 950 to 1050 Ω | Resistor R11 is loose. A broken wire could then count as a permit |
+| Test | One probe on | Other probe on, one after the other | Right | If not |
+| --- | --- | --- | --- | --- |
+| T1 | PE: a | PS1: EARTH; DOOR: stud; FRAME: stud | below 0.5 Ω | The earth wire of the supply, the door or the frame is off |
+| T4 | XD0: F | PE: a; PS1: -; XD3: F; XD4: F; U2: IN-, OUT-; D1: -; H3: - | below 0.5 Ω | 0 V has lost its joint with earth, wire 104 |
+| T13 | **Red probe on XD1. Wait until the number stands still.**<br>XD1: F | U2: IN+ | OL or above 1 kΩ | The clamp lets braking energy back into the supply |
+| T17 | U2: BR1 | U2: BR2 | 1.8 to 2.4 Ω | The brake resistor is broken or loose. Then nothing burns the braking energy |
+| T22 | **Press the red button.**<br>XS: 1 | XS: 2; KR: 3A-C; K1: 13, A1 | OL or above 1 MΩ | Contact 11-12 of the red button does not open any more |
+| T24 | **Turn the red button back.**<br>KR: 3A-C | KR: 3A-NO | OL or above 1 MΩ | Relay 3 is stuck: the permit does not open the plus side of the coil any more |
+| T31 | KR: 1B-C | KR: 1B-NO, 3B-NO; XD0: F | OL or above 1 MΩ | Relay 1 is stuck: contact 21-22 of the red button does not open the minus side any more |
+| T33 | KR: 3B-C | KR: 3B-NO | OL or above 1 MΩ | Relay 3 is stuck: the permit does not open the minus side any more |
+| T46 | TA: 5 | XD0: F | 950 to 1050 Ω | Resistor R11 is loose. A broken wire could then count as a permit |
 <!-- end -->
 
 **Once a year** take TH1 out and test it in boiling water, as in A5. No other test shows when it stays closed.

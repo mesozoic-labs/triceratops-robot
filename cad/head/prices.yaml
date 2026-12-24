@@ -1,0 +1,112 @@
+# What the bought parts of the head's skeleton and of its stand cost. Nothing here is approved for purchase.
+#
+# parts              IDs in bill.json that this line covers
+# buy                what to order: shops sell most small parts only in packs
+# pieces             how many pieces you get, for lines with one ID. A test compares it with bill.json
+# low, price, high   US dollars for the whole line, without tax and shipping: the best offer seen, what to expect, a dear
+#                    shop or a dear kind
+# basis              where `price` comes from:
+#                    read        a shop's price in a search result on `date`
+#                    records     from this project's own notes, named in `source`
+#                    estimated   no price seen: what such a part usually costs
+# date, source       The shops' own pages could not be opened from where this was written. Check price, stock and size
+#                    before you order
+# note               what is not certain, and what fits instead
+#
+# Made parts are not in this list: prices.py estimates them from their size.
+
+drives:
+  - {parts: [XC430-W240-T], buy: "1", pieces: 1, low: 119.90, price: 138, high: 160, basis: records, date: 2026-12-24,
+     source: "robot/expression.yaml, neck_servos",
+     note: "nod. Low: robotshop.com, out of stock on that day. An XL430-W250-T does not replace it: it bears 12.0 V and no more (maker)"}
+  - {parts: [XC330-M288-T], buy: "2", pieces: 2, low: 206.78, price: 206.78, high: 240, basis: read, date: 2026-12-24,
+     source: "https://www.robotshop.com/products/robotis-dynamixel-xc330-m288-t-smart-servo-actuator",
+     note: "turn and tilt. Metal gears, two bearings at the horn. An XL330-M288-T has the same case and plug: see the cheaper version"}
+  - {parts: [XL330-M288-T], buy: "3", pieces: 3, low: 82.47, price: 84, high: 105, basis: records, date: 2026-12-24,
+     source: "robot/expression.yaml, jaw_servo", note: "jaw and two brows. Low: $27.49 each at robotis.us, the price of its sister below"}
+  - {parts: [XL330-M077-T], buy: "2", pieces: 2, low: 54.98, price: 54.98, high: 108.38, basis: read, date: 2026-12-24,
+     source: "https://www.robotis.us/dynamixel-xl330-m077-t",
+     note: "lids. Sold out there on that day. High: $54.19 each from a dealer on ebay.com. With an XL330-M288-T a lid needs 0.4 s to shut instead of 0.2 s (calculated)"}
+
+eyes:
+  - {parts: [half-ball-38], buy: "1 pack of 2", pieces: 2, low: 8, price: 23.34, high: 30, basis: read, date: 2026-12-24,
+     source: "https://www.ebay.com/itm/201609963243",
+     note: "Plasticraft Products. Clear cast acrylic, solid, 1 1/2 inch, polished. Low: older list price of another shop, not verified"}
+  - {parts: [waveshare-1.28-lcd], buy: "2", pieces: 2, low: 25.06, price: 29.98, high: 34.18, basis: read, date: 2026-12-24,
+     source: "https://www.switch-science.com/products/7347",
+     note: "Waveshare 1.28inch LCD Module, the one without touch. Boards of other makers with the same chip have other outlines and do not fit the ring.
+            Low: lcsc.com. High: walmart.com"}
+  - {parts: [display-glue-uv], buy: "1 tube of 5 ml, TP-2500 or like it", pieces: 1, low: 5.59, price: 7.58, high: 15, basis: read, date: 2026-12-24,
+     source: "https://www.walmart.com/ip/18797422945", note: "With $1.99 for shipping. It cures in sunlight or under a UV lamp"}
+
+skeleton:
+  - {parts: [ISO4762-M3x10-12.9], buy: "1 pack of 100", pieces: 100, low: 6.19, price: 6.19, high: 20.79, basis: read, date: 2026-12-24,
+     source: "https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-socket-black-oxide-steel-10-mm-length-100-pk-m070000300010/i/G1830011/",
+     note: "Any strength from 8.8 up will do for all M3 and M4"}
+  - {parts: [ISO4762-M3x12-12.9], buy: "1 pack of 100", pieces: 100, low: 6.65, price: 6.65, high: 10, basis: records, date: 2026-12-24,
+     source: "cad/rig/prices.yaml, ISO4762-M3x12-12.9", note: ""}
+  - {parts: [ISO4762-M3x16-12.9, ISO10642-M3x10-10.9], buy: "small packs", low: 6, price: 13, high: 25, basis: estimated, date: 2026-12-24,
+     source: "", note: "100 flat ones of M3 × 8 cost $5.79 at zoro.com, G2650466"}
+  - {parts: [ISO4762-M4x10-12.9, ISO4762-M4x20-12.9, ISO4762-M4x35-12.9, ISO4026-M4x6-45H], buy: "packs of 4 to 10", low: 10, price: 20, high: 32,
+     basis: estimated, date: 2026-12-24, source: "", note: "Ten M4 × 12 cost $7.89 at zoro.com, G702508580"}
+  - {parts: [ISO7379-6-M5x12-12.9], buy: "1 pack of 5", pieces: 5, low: 2.69, price: 13.45, high: 20, basis: read, date: 2026-12-24,
+     source: "https://www.zoro.com/zoro-select-shoulder-screw-m5-080-thr-sz-95-mm-thr-lg-12-mm-shoulder-lg-alloy-steel-5-pk-m071110600012/i/G0830304",
+     note: "Shoulder screw, ground shoulder of 6 mm. The page shows $2.69; whether for one or for five is not clear, here for one"}
+  - {parts: [ISO7379-8-M6x25-12.9], buy: "2, not sold singly", pieces: 2, low: 5.79, price: 12.98, high: 22.29, basis: read, date: 2026-12-24,
+     source: "https://www.zoro.com/ampg-shoulder-screw-m6-x-1-thr-sz-11mm-thr-lg-25-mm-shoulder-lg-alloy-steel-str700m8x25/i/G0749255", note: ""}
+  - {parts: [PT-M2x6], buy: "1 pack of 100", pieces: 100, low: 5, price: 9.99, high: 12, basis: read, date: 2026-12-24,
+     source: "https://www.walmart.com/ip/48414508", note: "Self-tapping, pan head. Each servo comes with some of them (maker), too few for all"}
+  - {parts: [PT-M2x12, PT-M2.6x5], buy: "small packs", low: 6, price: 14, high: 22, basis: estimated, date: 2026-12-24, source: "",
+     note: "Self-tapping, pan head"}
+  - {parts: [ISO4032-M3-8, ISO4032-M4-8, ISO4032-M5-8, ISO4032-M6-8, ISO4035-M5-04], buy: "1 pack of 100 M3, small packs of the others", low: 10,
+     price: 18, high: 32, basis: estimated, date: 2026-12-24, source: "",
+     note: "100 nuts M3 cost $3.39 at zoro.com, G6083515. The two thin M5 are jam nuts, DIN 439. They come only in packs"}
+  - {parts: [ISO7089-M3-200HV, ISO7089-M5-200HV, ISO7093-M3-200HV, DIN988-8x14x1], buy: "small packs", low: 8, price: 15, high: 25,
+     basis: estimated, date: 2026-12-24, source: "", note: "ISO 7093 is the large washer, 9 mm across. DIN 988 is a shim ring"}
+  - {parts: [DIN2093-8x3.2x0.3], buy: "3 packs of 12", pieces: 36, low: 15, price: 27, high: 50, basis: estimated, date: 2026-12-24,
+     source: "https://www.mcmaster.com/metric-belleville-springs",
+     note: "Seen there without a price: 3.2 inside, 8 outside, 0.3 thick, 0.55 high, 12 in a pack. Take them for the size, not for the word Belleville"}
+  - {parts: [DIN2093-8x3.2x0.2], buy: "1 pack of 25", pieces: 25, low: 12.65, price: 12.65, high: 25, basis: read, date: 2026-12-24,
+     source: "https://www.zoro.com/spec-disc-spring-steel-id-0126-in-pk10-bd0080200032/i/G2978967/", note: ""}
+  - {parts: [693ZZ], buy: "1 pack of 10", pieces: 10, low: 4.80, price: 12.45, high: 23, basis: read, date: 2026-12-24,
+     source: "https://www.ebay.com/itm/375528098228", note: ""}
+  - {parts: [F686ZZ], buy: "1 pack of 10", pieces: 10, low: 13.04, price: 13.49, high: 21.38, basis: read, date: 2026-12-24,
+     source: "https://www.walmart.com/ip/173193341", note: "Two are needed. High: two from EZO at zoro.com"}
+  - {parts: [688ZZ], buy: "1 pack of 10", pieces: 10, low: 4.50, price: 4.50, high: 29.99, basis: read, date: 2026-12-24,
+     source: "https://dfrobot.com/product-807.html", note: "Two are needed"}
+  - {parts: [6704-2RS], buy: "2", pieces: 2, low: 11.98, price: 11.98, high: 29, basis: read, date: 2026-12-24,
+     source: "https://vxb.com/products/mr6704-2rs-ball-bearing-double-sealed-bore-dia-20m", note: "20 × 27 × 4, sold for bicycles"}
+  - {parts: [pot-magnet-16], buy: "4", pieces: 4, low: 11, price: 11, high: 20.79, basis: read, date: 2026-12-24,
+     source: "https://kjmagnetics.com/mm-a-16-neodymium-countersunk-mounting-magnet",
+     note: "16 × 5, 11 lb. Its hole is meant for a small countersunk screw; that M3 fits was not verified. High: 16 pieces for M3 at totalelement.com"}
+  - {parts: [spring-8-51-1], buy: "1 pack of 3", pieces: 3, low: 11.85, price: 11.85, high: 15, basis: read, date: 2026-12-24,
+     source: "https://www.zoro.com/midwest-fastener-516-x-0041-x-2-18-8-stainless-steel-extension-springs-3pk-38813/i/G902516873",
+     note: "Midwest Fastener 38813. Its ends were not shown: it needs a hook or a loop at both"}
+  - {parts: [spring-5-22-0.4], buy: "1 box of small tension springs", pieces: 1, low: 5, price: 9, high: 15, basis: estimated, date: 2026-12-24,
+     source: "https://www.homedepot.com/p/327599350",
+     note: "Not critical: any one of about 5 × 22 with a wire of 0.4 that pulls 0.5 to 2 N. That box of 84 costs $5.97, its sizes are not stated"}
+  - {parts: [foam-tape-10x1, cable-tie-2.5x100, cord-2, cord-shock-3], buy: "1 roll, 1 pack, 1 m each", low: 8, price: 16, high: 28,
+     basis: estimated, date: 2026-12-24, source: "", note: ""}
+
+stand:
+  - {parts: [ISO4762-M5x20-12.9], buy: "1 pack of 100", pieces: 100, low: 12.25, price: 12.25, high: 19.29, basis: read, date: 2026-12-24,
+     source: "https://www.zoro.com/i/G0690383/", note: "Take 12.9: one of them is the stop pin of the nod"}
+  - {parts: [ISO10642-M5x20-10.9, ISO7380-M5x10-10.9], buy: "1 pack each", low: 9, price: 13, high: 20, basis: estimated, date: 2026-12-24,
+     source: "https://zoro.com/zoro-select-m5-080-socket-head-cap-screw-black-oxide-steel-20-mm-length-100-pk-m074000500020/i/G1816827",
+     note: "100 of the first cost $5.95 there. Four of the second hold the foot plate, on the stand or on the robot"}
+  - {parts: [YW1B-V4E02R], buy: "1", pieces: 1, low: 11.68, price: 16, high: 27.78, basis: estimated, date: 2026-12-24,
+     source: "https://uk.rs-online.com/web/p/emergency-stop-push-buttons/1682546", note: "Low: octopart.com, currency not stated. £12.61 at RS in Britain"}
+  - {parts: [YW1B-M1E10G], buy: "1", pieces: 1, low: 6.40, price: 10, high: 20, basis: estimated, date: 2026-12-24,
+     source: "https://octopart.com/part/idec/YW1B-M1E10G", note: "Low: octopart.com, currency not stated. €9.17 with tax at buerklin.com in Germany"}
+  - {parts: [DMA45-4], buy: "1", pieces: 1, low: 19.95, price: 19.95, high: 25, basis: read, date: 2026-12-24,
+     source: "https://www.parts-express.com/Dayton-Audio-DMA45-4-1-1-2-Dual-Magnet-Aluminum-Cone-Full-Range-Driver-4-Ohm-295-580", note: ""}
+  - {parts: [respeaker-lite], buy: "1", pieces: 1, low: 24.90, price: 24.90, high: 29.12, basis: read, date: 2026-12-24,
+     source: "https://www.seeedstudio.com/ReSpeaker-Lite-p-5928.html", note: "The kind without the XIAO controller is enough"}
+  - {parts: [usb-hub], buy: "1", pieces: 1, low: 6.39, price: 9.99, high: 31.40, basis: read, date: 2026-12-24,
+     source: "https://www.walmart.com/ip/1840320867", note: "Any small one with three free sockets"}
+  - {parts: [rubber-foot-22x10], buy: "1 pack", pieces: 4, low: 5, price: 10, high: 17, basis: estimated, date: 2026-12-24,
+     source: "https://uk.rs-online.com/web/p/anti-slip-pads/0236470", note: "Self-adhesive, about 22 × 10. Six cost £9.60 at RS in Britain"}
+
+# In the bill because they are in the drawing, priced where they are made
+elsewhere:
+  - {parts: [TR-H-703, TR-H-713], source: "electrical/head"}

@@ -1,0 +1,68 @@
+# What a calibration file looks like. All numbers here are INVENTED: they show the form and belong to no motor.
+# You do not have to copy this file. The tools make one for you: python -m trike_bench setup-drive --robot NAME
+schema: triceratops.calibration/v1
+robot: template                 # the name of the file without .yaml
+who: Your name or a nickname    # it goes into every log. The file is public as soon as you publish it
+notes: Anything that you want to remember. The tools keep it. They throw away comments like this one.
+synthetic: true                 # true: made with the virtual board. Such a file is refused on a real rig or robot
+on_rig: '000000000001'          # the motor that is on the rig now, from `setup-drive`
+load_cell:                      # the rig's load cell, from `load-cell`
+  newton_per_mV_per_V: 245.0
+  zero: 0.012                   # mV/V with nothing on it
+  date: '2027-01-01'
+  run: 2027-01-01_090000_load-cell
+  zero_date: '2027-01-02'       # when its zero was read again, from `load-cell --zero`
+disc:                           # the steel disc of the rig, weighed and measured by you, from `inertia`
+  mass: 3.76                    # kg, without its ring
+  outside_mm: 320.0
+  hole_mm: 8.4
+  date: '2027-01-01'
+foot_plate:                     # the load cell under the foot, from `foot-plate`
+  newton_per_mV_per_V: 247.0
+  date: '2027-01-21'
+drives:                         # what belongs to a motor. It goes with the motor from the rig into the robot
+  '000000000001':               # serial number, as on its label
+    model: X4                   # X4 or X6, the name in robot/robot.yaml
+    name: X4-P36-36E            # what the motor calls itself
+    version: 2025010101         # date of the maker's program inside it
+    can_id: 8                   # the number that it answers to
+    seen: '2027-01-01'
+    label_read: true            # only if the motor does not tell its model: a person has read the label
+    as_delivered:               # its settings before we changed anything: question and answer, in hex
+      30 01: 30 01 00 00 00 00 80 3f
+    for: rl_pitch               # the joint for which it got its number, from `setup-drive --for`
+    first_motion:               # it tells its angle, it lets go, and it switches itself off after so many ms of silence
+      ms: 50
+      date: '2027-01-01'
+      run: 2027-01-01_100500_first-motion
+    direction: {value: 1, date: '2027-01-01', run: 2027-01-01_103000_direction}
+    torque_per_amp:             # from `torque-constant`
+      value: 1.79               # N·m for each ampere
+      error: 0.02
+      most: 21.0                # N·m, the highest torque of that test
+      friction: 0.3             # N·m
+      date: '2027-01-02'
+      run: 2027-01-02_090000_torque-constant
+    motion:                     # what the numbers in the drive's motion command mean, from `scaling`
+      position_range: 12.5      # rad
+      velocity_range: 45.0      # rad/s
+      torque_range: 30.0        # N·m
+      kp_max: 500.0             # N·m/rad
+      kd_max: 5.0               # N·m·s/rad
+      decided: [position_range, velocity_range, torque_range, kp_max, kd_max]     # the others are the maker's word
+      date: '2027-01-02'
+      run: 2027-01-02_100000_scaling
+    quiet: {even: true, quiet: true, worst_ripple_percent: 4.0, date: '2027-01-02', run: 2027-01-02_110000_quiet}
+    rotor_inertia: {value: 0.05, error: 0.002, date: '2027-01-03', run: 2027-01-03_100000_inertia}
+    hold:                       # the torque that it holds for good
+      for_good: 8.2             # N·m, the weakest of the three positions
+      positions: {built: 8.4, out: 8.2, in: 8.5}
+      date: '2027-01-04'
+      run: 2027-01-04_140000_hold
+joints:                         # what belongs to a place in the robot. Take it again after every change of a motor
+  rl_pitch:
+    drive: '000000000001'
+    can_id: 8
+    zero: 0.7312                # rad, what the drive says while the joint stands at zero
+    date: '2027-01-20'
+    run: 2027-01-20_150000_zero

@@ -24,8 +24,8 @@ Nothing has been built or measured yet. The checks compare models with models.
 | [`leg/`](leg/) | One hind leg |
 | [`rig/`](rig/) | The motor rig: one drive at a time on a table, for the tests that decide the motors |
 | [`stand/`](stand/) | The stand for one leg. It is made from the motor rig when the rig's tests are over. |
-| [`body/`](body/), [`head/`](head/), [`tail/`](tail/) | The room that is kept for head, tail, voice and light, with one example of how to fill it. [`docs/expression.md`](../docs/expression.md) explains it. |
-| [`bench/`](bench/) | The full motor bench: a finished design to learn from. The project starts with a smaller rig. |
+| [`head/`](head/) | The head: neck, skull, jaw, eyes and brows, and a stand for the desk. Only its author has checked it, and it has no skin yet. It rests until the robot walks. |
+| [`body/`](body/), [`tail/`](tail/) | The room that is kept for head, tail, voice and light, with one example of how to fill it. [`docs/expression.md`](../docs/expression.md) explains it. |
 | [`tests/`](tests/) | Tests of all the above |
 | `maker/` | The motor maker's own files, once you have downloaded them. Not in git, because the maker has not allowed copies. |
 | [`../machine/`](../machine/), [`../print/`](../print/) | What the programs write: STEP, DXF and PDF for the machine shop, 3MF, STL and STEP for the printer. **Never edit these by hand.** |

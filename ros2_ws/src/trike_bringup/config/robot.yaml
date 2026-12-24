@@ -1,0 +1,50 @@
+# Controllers for the whole robot (profile `robot`).
+/**:
+  controller_manager:
+    ros__parameters:
+      update_rate: 100          # Hz. The board wants host_hz of robot/robot.yaml, more brings nothing
+      joint_state_broadcaster: {type: joint_state_broadcaster/JointStateBroadcaster}
+      imu_broadcaster: {type: imu_sensor_broadcaster/IMUSensorBroadcaster}
+      leg_controller: {type: joint_trajectory_controller/JointTrajectoryController}
+      hardware_components_initial_state:
+        inactive: [trike]       # connected and limp. /trike/arm starts the drives
+
+  joint_state_broadcaster:
+    ros__parameters:
+      # Shown at zero: nothing measures the ankles, and head and tail have no driver yet. A joint leaves this list when
+      # its driver comes.
+      extra_joints: [fl_ankle, fr_ankle, rl_ankle, rr_ankle, neck_pitch, neck_yaw, neck_roll, jaw, left_lid, right_lid,
+        left_brow, right_brow, tail_yaw, tail_pitch]
+
+  imu_broadcaster:
+    ros__parameters:
+      sensor_name: imu
+      frame_id: imu_link
+
+  leg_controller:
+    ros__parameters:
+      joints: [fl_roll, fl_pitch, fl_flexion, fr_roll, fr_pitch, fr_flexion, rl_roll, rl_pitch, rl_flexion, rr_roll,
+        rr_pitch, rr_flexion]
+      command_interfaces: [position, velocity]
+      state_interfaces: [position, velocity]
+      allow_partial_joints_goal: true
+      # A new motion begins at the angle that a joint is told to hold, not where its load has pulled it.
+      interpolate_from_desired_state: true
+      # A joint this far (rad) from where it should be has hit something, or its motor is too weak for the load. Then
+      # the controller gives the motion up and holds. A knee may be further off than the others: under the
+      # extra weight on the leg's stand it gives way by 0.08 (calculated).
+      constraints:
+        goal_time: 1.0
+        stopped_velocity_tolerance: 0.2
+        fl_roll: {trajectory: 0.25, goal: 0.08}
+        fl_pitch: {trajectory: 0.25, goal: 0.08}
+        fl_flexion: {trajectory: 0.25, goal: 0.12}
+        fr_roll: {trajectory: 0.25, goal: 0.08}
+        fr_pitch: {trajectory: 0.25, goal: 0.08}
+        fr_flexion: {trajectory: 0.25, goal: 0.12}
+        rl_roll: {trajectory: 0.25, goal: 0.08}
+        rl_pitch: {trajectory: 0.25, goal: 0.08}
+        rl_flexion: {trajectory: 0.25, goal: 0.12}
+        rr_roll: {trajectory: 0.25, goal: 0.08}
+        rr_pitch: {trajectory: 0.25, goal: 0.08}
+        rr_flexion: {trajectory: 0.25, goal: 0.12}

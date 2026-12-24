@@ -1,0 +1,312 @@
+# The messages between a computer and the head, over its USB cable (a serial port to the computer).
+#
+# One description. `python3 -m firmware.head.generate` writes from it the C++ side for the firmware, the Python side for
+# head_player and ROS 2, and the document LINK.md. Change it here, then run that again.
+#
+# On the wire:  COBS( header | payload | crc32 )  0x00       the same frame as the legs' link, robot/link.yaml
+#   All numbers are little-endian. crc32 is the usual one (zlib, IEEE 802.3) over header and payload.
+#   A packet that fails its length, version or checksum is dropped without a reply.
+#
+# ANGLES ARE DEGREES HERE, as in robot/expression.yaml, from which the joints and their limits come. Counts in capital
+# letters (JOINTS, LIGHTS, PADS) are set by the generator from expression.yaml and head.yaml. The generator adds padding
+# where a field would not sit on its natural boundary.
+schema: triceratops.head-link/v1
+
+# The legs' board (robot/link.yaml) speaks over the same frame, with the same message numbers for other things: its
+# SelectProfile has the number and the length of the Request here, and its first byte would be read as the action. So a
+# packet of one must never pass for a packet of the other. The legs count their versions 1, 2, 3 and so on, the head
+# from 101.
+version: 101
+
+header:
+  - {name: type, type: u8, doc: message number}
+  - {name: version, type: u8, doc: "link version, must match"}
+  - {name: sequence, type: u16, doc: "counts up in each direction, wraps at 65535"}
+  - {name: time_us, type: u32, doc: "the sender's clock, wraps after 71 minutes"}
+
+enums:
+  State:
+    doc: What the head is doing. Eyes and lights live in every state.
+    values:
+      "OFF": [0, "The servos have no power and no joint is driven. On the stand the next press of START leads to
+              CHECKING, on the robot only the computer's WAKE does."]
+      CHECKING: [1, "Servo power is on. Every servo is asked who it is, how it is set and where it stands. Nothing
+                 moves."]
+      WAKING: [2, "Every joint first holds where it is. Then, one after the other, the joints feel for a hard stop,
+               slowly and with little force, and learn their angle from it. On the robot FIND_STOPS leads here
+               too, if it is about a joint of the neck. Then nothing lets go meanwhile."]
+      LIVING: [3, "The head lives by itself: it breathes, blinks, looks around and answers to touch and noise. On the
+               robot it does so only while the computer keeps sending."]
+      FOLLOWING: [4, "The head follows the computer's Move messages."]
+      SETTLING: [5, "Going gently to the resting pose."]
+      RESTING: [6, "Holds the resting pose with little force."]
+      NUMBERING: [7, "New servos get their numbers, one after the other, or two of them swap theirs. No joint is
+                  driven."]
+      FAULT: [8, "Something is wrong, the servos have no power. The eyes show what it is. On the stand STOP and START
+              try again, on the robot CLEAR and WAKE."]
+  Place:
+    doc: Where the head sits. It reads this from a resistor in the stand.
+    values:
+      ROBOT: [0, "On the robot, or not known: it moves only for the computer"]
+      STAND: [1, "On its stand: START makes it live"]
+  Action:
+    doc: What a Request asks for.
+    values:
+      WAKE: [1, "Follow me. From OFF through the checks, from LIVING, SETTLING and RESTING at once. A Move must follow
+             within the watchdog time. On the stand it is refused after a fault, LIMP, NUMBERING or a restart of the
+             controller: PRESS_START."]
+      LIVE: [2, "Live by yourself. From OFF through the checks, from FOLLOWING, SETTLING and RESTING at once."]
+      REST: [3, "Settle gently and hold the resting pose. With argument 1: then let go and switch the servos off."]
+      LIMP: [4, "Switch the servos off at once. The spring and the friction of the neck hold the head or let it sink
+             slowly. On the stand only STOP and START wake it after that."]
+      CLEAR: [5, "FAULT to OFF, once the servos have been without power for a moment"]
+      FIND_STOPS: [6, "Let the joints in the bit mask `argument` (0: all that need it) feel for their hard stops again.
+                   In LIVING, FOLLOWING and RESTING. On the robot a joint of the neck does it in WAKING, and then the
+                   head goes on with what it did. Look first: the head passes all places where a finger can be
+                   pinched."]
+      NUMBER_SERVOS: [7, "OFF to NUMBERING. `argument` is the joint to begin with. On the stand the servos get power
+                      only after a new press on START. LIMP ends it."]
+      GET_SETTINGS: [8, "Answer with a Settings message"]
+      SAVE: [9, "Keep the settings and the angles of the stops when the power is off. Only while no joint moves: OFF,
+             RESTING"]
+      FORGET: [10, "Forget what was saved, settings and stops. Only in OFF"]
+      LOADER: [11, "Restart as a USB drive that takes a new firmware file. Only in OFF"]
+      SWAP_SERVOS: [12, "OFF to NUMBERING. Two servos of the same type get each other's number, for a builder who has
+                    mixed them up. `argument` holds their joints as bits. Waits for START like NUMBER_SERVOS."]
+  Result:
+    doc: The answer in an Ack.
+    values:
+      OK: [0, "Done, or started"]
+      WRONG_STATE: [1, "Not allowed in this state"]
+      WRONG_CONFIG: [2, "No Hello yet, or its fingerprint differs: head and program were built from different files"]
+      BAD_ARGUMENT: [3, "Out of range"]
+      NO_POWER: [4, "There is no servo power. On the stand press START, on the robot the emergency stop is active"]
+      NOT_READY: [5, "`detail` holds the fault bits that are in the way. 0: the servos lose their power at this moment,
+                  ask again"]
+      STORAGE_FAILED: [6, "The memory could not be written"]
+      PRESS_START: [7, "On the stand no program brings the servos back after a fault, LIMP, NUMBERING or a restart of
+                    the controller. Somebody has to look, press STOP, release it and press START"]
+  Mood:
+    doc: What the face shows. The poses behind the names stand in head.yaml.
+    values:
+      CALM: [0, "Content. Slow breath"]
+      CURIOUS: [1, "Something is new. One brow up, head tilted"]
+      WORRIED: [2, "It is afraid. Brows up at the front, lids half down, large pupils"]
+      GRUMPY: [3, "It wants to be left alone. Brows down at the front, small pupils"]
+      SURPRISED: [4, "A fright. Brows up, lids wide open, mouth open"]
+      HAPPY: [5, "It wants to play. Brows a little up, lids a little raised, quick breath"]
+      SLEEPY: [6, "Tired. Lids heavy, head low"]
+      ASLEEP: [7, "Asleep. Lids shut, head on its side, very slow breath"]
+  Event:
+    doc: Things worth a line in a log.
+    values:
+      BOOT: [1, "The head's controller started. value = ResetCause"]
+      STATE_CHANGED: [2, "value = the new state"]
+      FAULT_SET: [3, "value = the fault's bit number, joint = the joint or 255"]
+      WARNING_SET: [4, "value = the warning's bit number, joint = the joint or 255"]
+      SERVO_POWER: [5, "value = 1: servo power came, 0: it went"]
+      TOUCHED: [6, "value = the pad"]
+      RELEASED: [7, "value = the pad, detail = how long it was touched, in ms"]
+      NOISE: [8, "A sudden noise. value = dB above the usual level"]
+      STOP_FOUND: [9, "joint found its hard stop. value = by how many tenths of a degree its angle was wrong"]
+      SLIPPED: [10, "The clutch of joint has slipped or its horn was moved. value = by how many tenths of a degree"]
+      SERVO_NUMBERED: [11, "A servo got the number `value` for joint"]
+      SERVO_WANTED: [12, "NUMBERING waits for the servo of joint"]
+      COMPUTER_LOST: [13, "No Move for the watchdog time. value = ms since the last"]
+      YIELDED: [14, "Something holds joint. It gives way and tries again later"]
+      SAVED: [15, ""]
+  ResetCause:
+    doc: Why the controller last started.
+    values:
+      POWER: [0, "Power on, or a new program"]
+      WATCHDOG: [1, "The program hung and the chip's watchdog restarted it"]
+      OTHER: [2, "None of these"]
+
+flags:
+  Fault:
+    doc: Any of these takes the power from the servos.
+    values:
+      SERVO_MISSING: [0, "A servo does not answer in CHECKING"]
+      SERVO_LOST: [1, "A servo stopped answering while the head was awake"]
+      WRONG_SERVO: [2, "A servo with this number is of another model than the joint needs"]
+      SERVO_ERROR: [3, "A servo reports a fault of its own: overload, heat, supply voltage or shock"]
+      SERVO_HOT: [4, "A servo is close to the temperature at which it switches itself off"]
+      SETTING_FAILED: [5, "A servo did not take a setting that keeps people safe"]
+      STOP_NOT_FOUND: [6, "A joint did not meet its hard stop where it should be: a rod is off, something is in the
+                       way, or the wrong servo sits there"]
+      BEYOND_STOP: [7, "A joint stands further out than its hard stops allow"]
+      POWER_LOW: [8, "A servo rail, or one servo, has too little voltage: a fuse, a plug or the 5 V converter"]
+      POWER_HIGH: [9, "The servo rail has more than 14 V, or a servo reads more than it may have: a wrong supply"]
+      POWER_STUCK: [10, "There is voltage on the small servos' rail although the controller has switched it off"]
+      DATA_DISTURBED: [11, "Broken answers on a data wire: two servos with the same number, a loose plug or a bad
+                       cable"]
+      LOOP_LATE: [12, "The program missed its time several times"]
+      INTERNAL: [13, "A check inside the firmware failed"]
+      SERVO_DISOBEYS: [14, "A servo does not do what it is told: it lets go by itself, uses more force than it may,
+                       neither follows nor pushes, or its numbers stand still or cannot be true"]
+  Warning:
+    doc: Worth knowing. The head goes on.
+    values:
+      TARGET_CLAMPED: [0, "A target was outside a joint's range"]
+      GUARD: [1, "The guard held a target of the computer back: nose down with open jaw, nose up with tilted head, or
+              on the robot either of them with a turned head"]
+      SPEED_LIMITED: [2, "A target moved faster than the joint may"]
+      YIELDING: [3, "Something holds a joint. It gives way"]
+      SERVO_WARM: [4, "A servo is 15 °C or less below its limit. The head moves less until it has cooled"]
+      DRIVE_ASSUMED: [5, "The angles of rods and levers are assumptions: cad/head/drive.yaml is missing"]
+      NOT_SAVED: [6, "Settings or stops have changed since the last SAVE"]
+      NO_TOUCH: [7, "The touch chip does not answer"]
+      NO_EAR: [8, "The microphone gives nothing"]
+      NEW_SERVO: [9, "A servo with the number 1 is there: it has not been set up"]
+      REPLY_MISSED: [10, "A servo skipped a reply"]
+      STOPS_NEEDED: [11, "A blow may have made a clutch slip. That joint stays where it is until FIND_STOPS, or STOP
+                     and START"]
+  JointFlag:
+    doc: One joint's condition.
+    values:
+      ONLINE: [0, "The servo answers"]
+      STOP_KNOWN: [1, "Its angle was found at a hard stop since the power came"]
+      DRIVEN: [2, "Torque is on"]
+      YIELDING: [3, "Something holds it"]
+      AT_LIMIT: [4, "Its target was clamped"]
+  MoveFlag:
+    doc: What the head adds by itself to the computer's Move.
+    values:
+      BLINK: [0, "The head blinks by itself. The lids of the Move are the open lids"]
+      BREATHE: [1, "The head adds its breath to neck and lights"]
+      GAZE: [2, "The head moves its eyes by itself. gaze_side and gaze_up are ignored"]
+      LIGHTS: [3, "The head chooses the lights by itself. Without this flag the last Lights message counts"]
+
+messages:
+  Hello:
+    id: 0x01
+    from: computer
+    doc: >
+      Sent first. The head answers with its Identity and accepts WAKE, LIVE and Move only if the fingerprint is its own.
+    fields:
+      - {name: config, type: u32, doc: "fingerprint of the files the program was made from"}
+  Request:
+    id: 0x02
+    from: computer
+    doc: Asks for a change of state or a service. The head answers with an Ack that carries the same token.
+    fields:
+      - {name: action, type: u8, enum: Action}
+      - {name: argument, type: u16}
+      - {name: token, type: u32, doc: "any number, it comes back in the Ack"}
+  Move:
+    id: 0x03
+    from: computer
+    doc: >
+      Where the head shall be now. Send it 20 to 100 times a second, also while nothing changes: after the watchdog time
+      without a Move the head settles. The firmware limits every target to range, guard, speed and force.
+    fields:
+      - {name: joints, type: u16, doc: "bit per joint: which positions count. The others stay where they are"}
+      - {name: flags, type: u16, flags: MoveFlag}
+      - {name: position, type: f32, count: JOINTS, unit: deg, doc: "in the order of the joint table"}
+      - {name: gaze_side, type: f32, unit: deg, doc: "where the pupils look: above zero to the head's left"}
+      - {name: gaze_up, type: f32, unit: deg}
+      - {name: pupil, type: f32, doc: "0 smallest, 1 widest"}
+  Lights:
+    id: 0x04
+    from: computer
+    doc: >
+      The lights along the edge of the frill, first one at the lower left end. The firmware dims them if their current
+      would pass its limit.
+    fields:
+      - {name: rgb, type: u8, count: "3 * LIGHTS", doc: "red, green, blue of each light"}
+  SetMood:
+    id: 0x05
+    from: computer
+    doc: Changes the mood in LIVING. In FOLLOWING it sets breath, blinking and lights if the Move asks for them.
+    fields:
+      - {name: mood, type: u8, enum: Mood}
+      - {name: strength, type: f32, doc: "0 none, 1 full"}
+      - {name: hold, type: f32, unit: s, doc: "after this time the head goes back to CALM. 0: stays"}
+  Settings:
+    id: 0x06
+    from: both
+    doc: >
+      What the owner may choose. The head uses it at once and forgets it with the power, unless SAVE follows.
+      It answers GET_SETTINGS with the same message.
+    fields:
+      - {name: light, type: f32, doc: "brightness of the frill, 0 to 1"}
+      - {name: screen, type: f32, doc: "brightness of the eyes, 0.05 to 1"}
+      - {name: liveliness, type: f32, doc: "how much and how often it moves by itself, 0 to 1"}
+      - {name: touch, type: f32, doc: "sensitivity of the touch pads, 0 off, 1 highest"}
+      - {name: ear, type: f32, doc: "sensitivity to noise, 0 off, 1 highest"}
+      - {name: sleep_after, type: f32, unit: min, doc: "falls asleep after so long without touch and noise. 0: never"}
+      - {name: eye_turn, type: u8, count: 2, doc: "how the left and the right display are mounted, in quarter turns"}
+  Identity:
+    id: 0x81
+    from: head
+    doc: Answers Hello.
+    fields:
+      - {name: config, type: u32, doc: "fingerprint of the files the firmware was made from"}
+      - {name: build, type: char, count: 16, doc: "name of the build, ends with zeros"}
+      - {name: serial, type: u8, count: 8, doc: "the controller chip's own number"}
+      - {name: joints, type: u8, doc: "number of joints"}
+      - {name: lights, type: u8}
+      - {name: pads, type: u8}
+      - {name: reset_cause, type: u8, enum: ResetCause}
+  Status:
+    id: 0x82
+    from: head
+    doc: 50 times a second.
+    fields:
+      - {name: state, type: u8, enum: State}
+      - {name: place, type: u8, enum: Place}
+      - {name: mood, type: u8, enum: Mood}
+      - {name: servo_power, type: u8, doc: "1: the rail behind STOP has its voltage"}
+      - {name: faults, type: u32, flags: Fault}
+      - {name: fault_joint, type: u8, doc: "the joint of the first fault, 255: none"}
+      - {name: warnings, type: u32, flags: Warning}
+      - {name: position, type: f32, count: JOINTS, unit: deg}
+      - {name: target, type: f32, count: JOINTS, unit: deg, doc: "after range, guard, speed and force"}
+      - {name: load, type: f32, count: JOINTS, doc: "share of the force that the joint may use, -1 to 1"}
+      - {name: temperature, type: u8, count: JOINTS, unit: "°C"}
+      - {name: joint, type: u8, count: JOINTS, flags: JointFlag}
+      - {name: servo_12v, type: f32, unit: V}
+      - {name: servo_5v, type: f32, unit: V}
+      - {name: gaze_side, type: f32, unit: deg}
+      - {name: gaze_up, type: f32, unit: deg}
+      - {name: pupil, type: f32}
+      - {name: lid_closed, type: f32, count: 2, doc: "left, right: 0 wide open, 1 shut"}
+      - {name: noise, type: f32, unit: dB, doc: "above the usual level of the room"}
+      - {name: touch, type: f32, count: PADS, doc: "0 nobody, 1 a firm hand"}
+      - {name: pictures, type: f32, unit: 1/s, doc: "new pictures per second in each eye"}
+      - {name: loop_us, type: u32, unit: µs, doc: "longest run of the control loop in the last second, with all
+         messages to and from servos and computer"}
+  Ack:
+    id: 0x83
+    from: head
+    doc: The answer to a Request.
+    fields:
+      - {name: action, type: u8, enum: Action}
+      - {name: result, type: u8, enum: Result}
+      - {name: token, type: u32}
+      - {name: detail, type: u32}
+  EventNote:
+    id: 0x84
+    from: head
+    doc: Something happened. The head keeps the last 32 of these until a program listens.
+    fields:
+      - {name: event, type: u8, enum: Event}
+      - {name: joint, type: u8, doc: "255: none"}
+      - {name: value, type: i32}
+      - {name: detail, type: u32}
+  Servo:
+    id: 0x85
+    from: head
+    doc: What the head knows about one servo. One joint every 0.2 s, in turn.
+    fields:
+      - {name: joint, type: u8}
+      - {name: id, type: u8, doc: "its number on the bus"}
+      - {name: model, type: u16, doc: "its model number, 0: no answer"}
+      - {name: firmware, type: u8, doc: "version of its own firmware"}
+      - {name: error, type: u8, doc: "its hardware error bits"}
+      - {name: volts, type: f32, unit: V}
+      - {name: temperature_limit, type: u8, unit: "°C"}
+      - {name: middle, type: f32, unit: deg, doc: "turn of the servo at which the joint stands at zero"}
+      - {name: travel, type: f32, unit: deg, doc: "how far the servo turned between both hard stops, 0: it never visited
+         both"}
+      - {name: replies_missed, type: u32}

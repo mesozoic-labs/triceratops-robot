@@ -117,9 +117,9 @@ def holes(w: Rig) -> str:
         (a, b), left, up = h["at"], "from the left edge", "below the upper edge"
         along = {"top": f"{a} mm {left}", "door": f"{a} mm {left}, {b} mm {up}"}.get(h["wall"], f"{a} mm {up}")
         wall = {"top": "upper wall", "door": "door"}.get(h["wall"], f"{h['wall']} wall")
-        rows.append([h["letter"], wall, f"{h['size']:g} mm", along, "" if h["wall"] == "door" else f"{b} mm",
-                     h["text"]])
-    return table(["Hole", "In", "Size", "Along the mounting plate", "In front of it", "For"], rows)
+        rows.append([h["letter"], h["text"], f"{wall}, {h['size']:g} mm", along,
+                     "" if h["wall"] == "door" else f"{b} mm"])
+    return table(["Hole", "For", "Where, how large", "Along the mounting plate", "In front of the plate"], rows)
 
 
 def cables(w: Rig) -> str:
@@ -164,30 +164,37 @@ def step(w: Rig, number: str) -> str:
         x = w.wires[i]
         own = leg_of(w, x)
         if own:
-            rows.append([i, point(x.start), point(x.end), f"leg of {own}", f"{x.mm} mm", "tube over the bare part"])
+            rows.append([i, point(x.start), point(x.end), f"leg of {own}, {x.mm} mm", "tube over the bare part"])
             continue
         loose = x.cable in ("", "C01")
         kind = "USB cable" if x.awg == 28 else f"{x.awg} AWG {x.color}" if loose else f"{x.cable}, {x.color}"
         notes = list(dict.fromkeys(f"{split(e)[0]}: {text}" for e in (x.start, x.end) if (text := ending(w, x, e))))
-        rows.append([i, point(x.start), point(x.end), kind, f"{w.length(x)} mm", ", ".join(notes)])
-    return table(["Wire", "From", "To", "Type", "Cut to", "Ends, if not a plain ferrule"], rows)
+        rows.append([i, point(x.start), point(x.end), f"{kind}, {w.length(x)} mm", ", ".join(notes)])
+    return table(["Wire", "From", "To", "What to cut", "Ends, if not a plain ferrule"], rows)
+
+
+def first(before: dict, row: dict, do: str) -> str:
+    """What to do before the probes go on, in bold above the place for the first one. The red button stays in when
+    somebody has pressed it, so the row after that one says that it has to come out again."""
+    back = "S0" in before.get("pressed", ()) and "S0" not in row.get("pressed", ())
+    text = [t.removesuffix(".") for t in ("Turn the red button back" if back else "", do) if t]
+    return f"**{'. '.join(text)}.**<br>" if text else ""
 
 
 def tests(block: dict) -> str:
-    rows, shows = block["rows"], any("do" in r for r in block["rows"])
-    out = []
-    for r in rows:
+    out, every = [], [{}, *(r for kind in ("cold", "live") for b in meter.tests()[kind] for r in b["rows"])]
+    before = {r["id"]: was for was, r in zip(every, every[1:])}
+    for r in block["rows"]:
         if "text" in r:
-            first, *second = [part.strip() for part in r["text"].split(" and ", 1)] if "probe" not in r["text"] else \
+            one, *other = [part.strip() for part in r["text"].split(" and ", 1)] if "probe" not in r["text"] else \
                 [part.strip() for part in r["text"].split(", and ", 1)] if ", and " in r["text"] else [r["text"], ""]
-            second = second or [""]
+            other = other or [""]
         elif "pairs" in r:
-            first, second = "these pairs", ["; ".join(f"{point(a)} and {point(b)}" for a, b in r["pairs"])]
+            one, other = "these pairs", ["; ".join(f"{point(a)} and {point(b)}" for a, b in r["pairs"])]
         else:
-            first, second = points(meter.many(r["from"])), [points(meter.many(r["to"]))]
-        out.append([r["id"], *([r.get("do", "")] if shows else []), first, *second, limits(r), r["look"]])
-    return table(["Test", *(["Do first"] if shows else []), "One probe on", "Other probe on, one after the other",
-                  "Right", "If not, look at"], out)
+            one, other = points(meter.many(r["from"])), [points(meter.many(r["to"]))]
+        out.append([r["id"], first(before[r["id"]], r, r.get("do", "")) + one, *other, limits(r), r["look"]])
+    return table(["Test", "One probe on", "Other probe on, one after the other", "Right", "If not, look at"], out)
 
 
 def day(w: Rig) -> str:
@@ -195,7 +202,9 @@ def day(w: Rig) -> str:
     says = {"switch on": "Everything off except the power strip", "START without permit": "Press START",
             "permit": "The program lets the board give its permit", "START": "Press START",
             "permit taken back": "The program takes the permit back", "permit and START again": "Press START again",
-            "OUTPUT on": "Switch OUTPUT on", "emergency stop": "Press the red button", "release it": "Turn it back"}
+            "OUTPUT on": "Switch OUTPUT on", "emergency stop": "Press the red button. OUTPUT stays on",
+            "release it": "Turn it back. OUTPUT stays on, here and nowhere else: this step proves that nothing comes "
+                          "back by itself"}
     return table(["Step", "What happens", "Right"],
                  [[i, says[name], right[0].upper() + right[1:]] for i, (name, _, right) in enumerate(failures.DAY, 1)])
 
@@ -213,12 +222,13 @@ def found(w: Rig) -> str:
 def monthly(w: Rig) -> str:
     """The tests to repeat, because the test of the day is blind to what they find."""
     rows = {r["id"]: r for b in meter.tests()["cold"] for r in b["rows"]}
-    out = []
+    out, before = [], {}
     for one in meter.tests()["monthly"]:
         r = rows[one["id"]]
-        out.append([one["id"], one.get("do", r.get("do", "")), points(meter.many(r["from"])),
+        out.append([one["id"], first(before, r, one.get("do", r.get("do", ""))) + points(meter.many(r["from"])),
                     points(meter.many(r["to"])), limits(r), one["finds"][0].upper() + one["finds"][1:]])
-    return table(["Test", "Do first", "One probe on", "Other probe on, one after the other", "Right", "If not"], out)
+        before = r
+    return table(["Test", "One probe on", "Other probe on, one after the other", "Right", "If not"], out)
 
 
 # --- for README.md ---------------------------------------------------------------------------------------------------

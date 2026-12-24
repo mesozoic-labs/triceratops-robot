@@ -1,0 +1,23 @@
+# How far and in which direction each servo turns when its joint turns. The firmware's generator reads this file.
+#
+# Servo angles are degrees from the servo's middle position, counterclockwise positive when one looks at its horn.
+# Joint angles as in robot/expression.yaml. `python -m cad.head.calc` compares the tables with the drawing.
+#   ratio      servo degrees per joint degree, where the drive is even
+#   table      [joint degrees, servo degrees], where a lever or a ball in a fork makes it uneven
+#   clutch_nm  N·m at the joint at which its slip clutch lets go
+#   home       the hard stop where the joint looks for its angle
+schema: triceratops.head-drive/v1
+joints:
+  neck_pitch: {servo: XC430-W240-T, ratio: -1.0, clutch_nm: 1.5}
+  neck_yaw: {servo: XC330-M288-T, ratio: 1.0, clutch_nm: 1.0, home: low}
+  neck_roll: {servo: XC330-M288-T, ratio: 1.0, clutch_nm: 0.7}
+  # The clutch of the jaw sits on the servo's horn and is set to 0.25 N·m there. At the joint that is 0.33 N·m with the
+  # mouth shut and 0.56 N·m where the lever is steepest. The generator compares at the steepest place.
+  jaw: {servo: XL330-M288-T, clutch_nm: 0.56,
+        table: [[-2, 2.71], [0, 0], [5, -6.55], [10, -12.83], [15, -19.05], [20, -25.6], [25, -33.38], [28, -40.08]]}
+  left_lid: {servo: XL330-M077-T, ratio: 1.0, home: high}
+  right_lid: {servo: XL330-M077-T, ratio: -1.0, home: high}
+  left_brow: {servo: XL330-M288-T, clutch_nm: 0.25, home: high,
+              table: [[-25, -18.2], [-22, -15.77], [-11, -7.59], [0, 0], [11, 7.56], [22, 15.67], [25, 18.06]]}
+  right_brow: {servo: XL330-M288-T, clutch_nm: 0.25, home: high,
+               table: [[-25, 18.2], [-22, 15.77], [-11, 7.59], [0, 0], [11, -7.56], [22, -15.67], [25, -18.06]]}

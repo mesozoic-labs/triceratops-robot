@@ -1,0 +1,46 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Floor
+      Cell Size: 0.1
+      Plane: XY
+      Plane Cell Count: 40
+      Color: 165; 170; 175
+      Offset: {X: 0, Y: 0, Z: -0.32}
+      Enabled: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: Robot
+      Description Source: Topic
+      Description Topic: {Value: /robot_description, Durability Policy: Transient Local, Reliability Policy: Reliable,
+        History Policy: Keep Last, Depth: 1}
+      Visual Enabled: true
+      Collision Enabled: false
+      Enabled: true
+    - Class: rviz_default_plugins/TF
+      Name: Frames
+      Marker Scale: 0.2
+      Show Names: false
+      Enabled: false
+  Global Options:
+    Background Color: 222; 225; 227
+    Fixed Frame: base_link
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Distance: 0.95
+      Focal Point: {X: -0.26, Y: 0.12, Z: -0.1}
+      Pitch: 0.35
+      Yaw: 0.9
+      Target Frame: base_link
+Window Geometry:
+  Height: 900
+  Width: 1400

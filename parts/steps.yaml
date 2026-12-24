@@ -1,0 +1,358 @@
+# The robot in nine steps, each paid by itself: what every step brings, what it costs, what it has to wait for.
+# `python -m parts.steps` makes the tables of docs/steps.md from this file. Nothing has been ordered, and no shop has
+# made an offer.
+#
+# Every amount stands in one place only. What another list of this repository has, is taken from there with `take`. So
+# another program that wants today's costs asks `python -m parts.steps --json`.
+#
+# told       what the owner was told on 24 December 2026, in US dollars (decision D82). Leave it as it is
+# moved      why the step costs more or less today. steps.py asks for it when the difference is above $100
+# stop       what you have if you stop after this step
+# payments   what is paid at once. Two steps have two payments
+#   shipping   US dollars, for all parcels of the payment. Sales tax comes on top of every line
+#   months     from the order until everything has arrived, is built and has passed its tests (estimated)
+#   after      what has to be done before the order: a payment or something that the robot reaches, and how many months
+#              later. A minus means so many months earlier
+# reached    what the robot can do then
+# lines
+#   text                a short name, because the table has to fit on a phone
+#   take                how many of what. The names: python -m parts.steps --names
+#   low, likely, high   US dollars for the whole line: the best offer seen, what to expect, a dear shop or a dear kind.
+#                       Written here they win over what `take` finds
+#   basis               read       a shop's price on `date`, mostly from a search result: most shops' own pages could
+#                                  not be opened
+#                       estimated  nobody has seen a price for just this
+#   source              where the price stands
+#   note                whole sentences for the list under the table. {NAME} in it becomes the price of that part
+
+tax: 0.08               # sales tax in the United States, on every line
+reserve: 0.07           # for what breaks and what was forgotten
+at_once: 4400           # metal and printed parts of all four legs if one order brought them as two pairs, without tax
+                        # (estimated). The page says how much more they cost one after the other, in steps 2 to 4
+
+steps:
+  - number: 0
+    name: Look at it on your computer
+    brings: A simulated robot that bows for you, and a virtual motor that you have stopped yourself
+    state: works today
+    told: 0
+
+  - number: 1
+    name: Motor rig
+    brings: One motor after the other on a table, measured. You know which ones the robot needs
+    state: designed and checked. Files and chapters are here
+    stop: A test stand for both kinds of motors, and numbers about them that stand in no data sheet
+    told: 2800
+    payments:
+      - name: Motor rig
+        shipping: 200
+        months: 2
+        lines:
+          - {text: "Frame, lever, disc, clear sheet, load cell", take: {"rig: mechanics": 1}, basis: read,
+             source: "cad/rig/README.md#prices", note: "The plates from the laser shop are estimated."}
+          - {text: "Brake for one more test, an extra", take: {"rig: brake, an extra": 1}, basis: read,
+             source: "cad/rig/README.md#prices"}
+          - {text: "Two motors, an X4 and an X6", take: {"rig: drives": 1}, basis: read, date: 2026-12-24,
+             source: "cad/rig/README.md#prices", note: "The maker's shop in the United States. High: other shops."}
+          - {text: "Electronics box with supplies and cables", take: {"rig: electrics": 1}, basis: read,
+             source: "cad/rig/README.md#prices"}
+
+  - number: 2
+    name: First hind leg with its control box
+    brings: One leg that steps, presses and gestures on a stand
+    state: "in design: the leg is being made lighter"
+    stop: "A leg on its stand that you can teach to move. Not for visitors: it breaks hands"
+    told: 4100
+    payments:
+      - name: Control box
+        shipping: 90
+        months: 1
+        after: {Motor rig: -0.5}
+        lines:
+          - {text: "More parts for the box, cables along the leg", take: {leg electrics: 1, TR-E-101-102: -1},
+             basis: read, source: "electrical/bill.yaml",
+             note: "What the leg needs besides the electronics of the rig. The safety relay alone is {PNOZ-S5} of it."}
+          - {text: "Two circuit boards, made and fitted", take: {TR-E-101-102: 1}, basis: estimated,
+             source: "electrical/pcb/README.md#price", note: "One is the spare. It goes into the body in step 5."}
+          - {text: "Duty on these boards, 37.5 %", take: {TR-E-101-102: 0.375}, basis: estimated,
+             source: "electrical/pcb/README.md#shipping-and-duty",
+             note: "In the United States, on boards from China. It changes often."}
+      - name: First hind leg and its stand
+        shipping: 120
+        months: 2
+        after: {Motor rig: 0}
+        lines:
+          - {text: "Two motors X4", take: {RMD-X4-P36-36-E-L: 2}, basis: read, date: 2026-12-24,
+             source: "cad/rig/README.md#prices", note: "The third one comes from the rig."}
+          - {text: "Metal and printed parts of the leg", low: 890, likely: 1610, high: 2910, basis: estimated,
+             note: "Calculated from the shapes of the lighter leg, which is still being drawn."}
+          - {text: "Bearings, rod ends, springs, pins, screws", low: 200, likely: 300, high: 450, basis: estimated,
+             note: "About 40 kinds, many sold only in packs."}
+          - {text: "The stand, on top of the rig's frame", take: {leg stand: 1}, basis: read,
+             source: "cad/stand/README.md"}
+
+  - number: 3
+    name: First front leg
+    brings: The other leg design, tested before you buy its copy
+    state: not designed yet
+    told: 2600
+    moved: >-
+      A leg needs its own cables and plugs, which were counted with the body before. And the stand has to get stronger
+      for a front leg.
+    payments:
+      - name: First front leg
+        shipping: 100
+        months: 1.75
+        after: {First hind leg and its stand: 0}
+        lines:
+          - {text: "Two motors X4", take: {RMD-X4-P36-36-E-L: 2}, basis: read, date: 2026-12-24,
+             source: "cad/rig/README.md#prices", note: "The X6 for the knee comes from the rig."}
+          - {text: "Metal and printed parts of the leg", low: 890, likely: 1610, high: 2910, basis: estimated,
+             note: "The same as for the hind leg, until this one is drawn."}
+          - {text: "Bearings, rod ends, springs, pins, screws", low: 100, likely: 170, high: 260, basis: estimated,
+             note: "Less than the first time, because packs are left."}
+          - {text: "Cables and plugs along the leg", take: &harness {XT60-M: 1, XT30-2P2-F: 3, XT30-CAP: 2,
+             M12-LEAD-2M: 1, NTC-10K-LUG: 4, WIRE-16AWG-SET: 1, WIRE-24AWG-SET: 1, SLEEVE-12: 0.5, SMALL-LEG: 0.5},
+             basis: read, source: "electrical/bill.yaml", note: "The same as along the hind leg."}
+          - {text: "Changes to the stand", low: 20, likely: 60, high: 150, basis: estimated,
+             source: "cad/stand/README.md#the-frame-under-load",
+             note: "As it is, a stumble with a front leg is too much for it. The change is not designed yet."}
+
+  - number: 4
+    name: The other two legs
+    brings: All four legs
+    state: follows from 2 and 3
+    told: 5200
+    moved: Cables and plugs along two legs were counted with the body before.
+    payments:
+      - name: Motors for two legs
+        shipping: 40
+        months: 0.75
+        after: {First front leg: 0}
+        lines:
+          - {text: "Five motors X4", take: {RMD-X4-P36-36-E-L: 5}, basis: read, date: 2026-12-24,
+             source: "cad/rig/README.md#prices"}
+          - {text: "One motor X6", take: {RMD-X6-P20-60-E: 1}, basis: read, date: 2026-12-24,
+             source: "cad/rig/README.md#prices"}
+      - name: Metal parts for two legs
+        shipping: 120
+        months: 1.25
+        after: {First front leg: 0}
+        lines:
+          - {text: "Metal and printed parts of two legs", low: 1500, likely: 2700, high: 4800, basis: estimated,
+             note: "One hind and one front leg. They cost less than two first legs, because their parts are the same or
+                    mirrored, and perhaps half of them fit front and hind legs."}
+          - {text: "Bearings, rod ends, springs, pins, screws", low: 160, likely: 220, high: 380, basis: estimated}
+          - {text: "Cables and plugs along two legs", take: *harness, times: 2, basis: read,
+             source: "electrical/bill.yaml"}
+
+  - number: 5
+    name: Body with computer
+    brings: A robot that stands, bows, breathes and walks on a power cable
+    state: not designed yet, comes next
+    stop: A robot that walks on a cable, with weights in place of head and tail
+    told: 3700
+    payments:
+      - name: Body with computer
+        shipping: 150
+        months: 1.5
+        after: {First front leg: 0}
+        lines:
+          - {text: "Frame of aluminium sheet, skid under the belly", low: 390, likely: 680, high: 1350,
+             basis: estimated}
+          - {text: "Computer Jetson Orin Nano Super, disk of 500 GB", low: 479, likely: 519, high: 688, basis: read,
+             date: 2026-12-24,
+             source: "https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/",
+             note: "The computer costs $399 since July 2026, $249 before. The disk is $80 to $140."}
+          - {text: "Safety relay and two stop buttons", take: {PNOZ-S5: 1, ESTOP-22MM: 1, XALK178F: 1}, basis: read,
+             source: "electrical/bill.yaml", note: "One button on the back, one at the cable."}
+          - {text: "Contactors, clamp, capacitors, fuses, lamps",
+             take: {CONTACTOR-48V: 2, ODRIVE-REGEN-CLAMP: 1, CAP-4700U-100V: 2, CAP-CLAMP: 2, HS50-22R: 1,
+                    FINDER-55.34-24V: 1, FINDER-55.34-12V: 1, FINDER-94.04: 2, FUSE-HOLDER-ST4: 9, FUSE-80V-15A: 9,
+                    PTFIX-RD: 2, PTFIX-BU: 2, XB5AA31: 1, LAMP-22-GREEN: 1, LAMP-22-RED: 1, VOLTMETER-22: 1},
+             basis: read, source: "electrical/robot.md#what-has-to-be-settled-before-anyone-buys",
+             note: "With nine fuses and the prices of the parts in the leg's box. Which types the robot gets is open."}
+          - {text: "Converters from 48 V to 24 V and to 12 V", low: 93, likely: 94, high: 150, basis: read,
+             date: 2026-12-24,
+             source: "https://www.jameco.com/z/DDR-60L-24-MEAN-WELL-60W-DIN-Rail-Type-DC-DC-Converter-18-75VDC-Input-L-Series-24V-2-5A-Output_2276279.html",
+             note: "The one for 24 V costs $34 and takes 14 to 20 weeks. The one for 12 V costs {DCDC-12V} at Pololu,
+                    where it is often sold out."}
+          - {text: "Plugs, sockets and wires in the body", low: 120, likely: 170, high: 300, basis: estimated,
+             note: "For four legs and the power cable. A data socket alone is {M12-SOCKET-5F}, and the body has four."}
+          - {text: "Small controller and plugs for the circuit board", take: {TEENSY-4.1: 1, BOARD-PLUGS: 1},
+             basis: read, source: "electrical/bill.yaml", note: "The board itself is the spare one of step 2."}
+          - {text: "Motion sensor BNO085", low: 24.95, likely: 29.50, high: 35, basis: read, date: 2026-12-24,
+             source: "https://www.adafruit.com/products/4754"}
+          - {text: "Second small controller", low: 30, likely: 45, high: 100, basis: estimated,
+             source: "electrical/robot.md#a-stop",
+             note: "It cuts the power when a joint runs too fast. Not designed yet."}
+          - {text: "Fans, air ducts, filters", low: 40, likely: 90, high: 180, basis: estimated,
+             source: "hardware/triceratops_build/design/PARTS_60CM.md"}
+          - {text: "48 V supply for the cable", take: {TETHER-48V: 1}, high: 308.09, basis: read, date: 2026-12-24,
+             source: "https://bravoelectro.com/rsp-1000-48.html",
+             note: "It takes 12 to 21 weeks when it is sold out. The rig's supply may do, but nobody has checked it."}
+          - {text: "Its case and switch, 10 m of cable", low: 40, likely: 90, high: 150, basis: estimated}
+          - {text: "Crane or frame on wheels, with a strap", low: 200, likely: 400, high: 1100, basis: read,
+             date: 2026-12-24,
+             source: "https://www.homedepot.com/b/Automotive-Shop-Equipment-Engine-Hoists/N-5yc1vZclaz",
+             note: "It catches the robot when it falls. Folding workshop cranes are $306 to $534 at Home Depot,
+                    elsewhere from $200. A frame on wheels is $870 to $1,100. Whether the robot can walk under one,
+                    nobody has checked."}
+          - {text: "Weights in place of head, tail, skin, battery", low: 20, likely: 40, high: 80, basis: estimated}
+    reached:
+      name: The robot walks on a cable
+      after: {Motors for two legs: 1, Metal parts for two legs: 1, Body with computer: 1}
+
+  - number: 6
+    name: Battery and wireless stop button
+    brings: It walks without the cable
+    state: not designed yet
+    stop: The same robot without the cable. It walks wherever the floor is flat
+    told: 1500
+    payments:
+      - name: Battery and wireless stop button
+        shipping: 80
+        months: 0.75
+        after: {The robot walks on a cable: 0}
+        lines:
+          - {text: "Two battery packs with six cells each", take: {BATTERY-6S-3300: 2}, high: 300, basis: read,
+             date: 2026-12-24, source: "electrical/bill.yaml", note: "One pack is up to $150 in other shops."}
+          - {text: "Battery guard", take: {BMS-12S: 1}, low: 405, high: 656, basis: read, date: 2026-12-24,
+             source: "https://www.orionbms.com/?p=2882",
+             note: "It watches every cell and can switch the battery off. Orion BMS Jr 2, the maker's list price.
+                    High: a dealer."}
+          - {text: "Current sensor of the guard", low: 95, likely: 100, high: 160, basis: read, date: 2026-12-24,
+             source: "https://reach.dog/shop/ev-source/products/orion-bms-02-current-sensor",
+             note: "Sold for the larger guard of the same maker. Whether it fits this one is not verified."}
+          - {text: "Charger", low: 174.99, likely: 179.99, high: 448, basis: read, date: 2026-12-24,
+             source: "https://www.buddyrc.com/products/icharger-x12",
+             note: "It takes its power from the rig's 48 V supply. High: with a supply of its own."}
+          - {text: "Steel box for charging and storing", low: 57, likely: 70, high: 124, basis: read, date: 2026-12-24,
+             source: "https://store.flitetest.com/bat-safe-lipo-charging-box"}
+          - {text: "Radio stop", low: 150, likely: 250, high: 500, basis: estimated,
+             source: "electrical/robot.md#what-has-to-be-settled-before-anyone-buys",
+             note: "A button in the hand, and a receiver that lets go when the signal is lost. No type is chosen, and no
+                    price was found."}
+          - {text: "Main fuse, diodes, relay, small parts", low: 30, likely: 60, high: 120, basis: estimated,
+             note: "The diodes keep battery and cable apart."}
+    reached:
+      name: The robot walks without a cable
+      after: {The robot walks on a cable: 0.5, Battery and wireless stop button: 0.5}
+
+  - number: 7
+    name: Head
+    brings: The face and its moods
+    state: bones and electronics are drawn, then a pause until the robot walks
+    told: 1800
+    payments:
+      - name: Head
+        shipping: 60
+        months: 1
+        after: {The robot walks on a cable: 0}
+        lines:
+          - {text: "Head and neck", take: {"expression: neck": 1}, low: 1090, high: 2520, basis: estimated,
+             source: "docs/expression.md",
+             note: "Skull, jaw, eyes, lids, brows, skin, lights, touch, controller:
+                    [the head's list of parts](../cad/head/PARTS.md). About half of the amount are servos and
+                    electronics with prices from shops."}
+          - {text: "Its converters, fuses and USB hub in the body", take: {"expression: trunk": 1}, low: 80, high: 160,
+             basis: estimated, source: "docs/expression.md", note: "Tail and voice use them too."}
+
+  - number: 8
+    name: Tail, voice, lights, skin
+    brings: The finished animal
+    state: room, weight and plugs are kept for them
+    told: 2700
+    moved: >-
+      The amount for the skin in the old parts record covers the head too, whose skin is already in step 7. And
+      loudspeaker, touch pads and lights cost less than was thought.
+    payments:
+      - name: Tail, voice, lights, skin
+        shipping: 120
+        months: 1.25
+        after: {The robot walks on a cable: 0}
+        lines:
+          - {text: "Tail with two servos", take: {"expression: tail": 1}, low: 350, high: 650, basis: estimated,
+             source: "docs/expression.md"}
+          - {text: "Loudspeaker, amplifier, two microphones", take: {"expression: voice": 1}, low: 40, high: 120,
+             basis: estimated, source: "docs/expression.md"}
+          - {text: "Touch pads on the back, light along the spine", take: {"expression: back": 1}, low: 25, high: 70,
+             basis: estimated, source: "docs/expression.md"}
+          - {text: "Depth camera, two distance sensors, cables", low: 329, likely: 349, high: 610, basis: read,
+             date: 2026-12-24, source: "https://shop.luxonis.com/products/oak-d-lite-1",
+             note: "The camera OAK-D Lite is $269, a sensor VL53L8CX $25. The cables are estimated. High: a camera for
+                    dark halls, $529 in our notes."}
+          - {text: "Skin of body, legs and tail, soft parts, paint", low: 700, likely: 1190, high: 2300,
+             basis: estimated, source: "hardware/triceratops_build/design/PARTS_60CM.md",
+             note: "You paint it yourself."}
+
+  - number: 9
+    name: Spares, road case, barriers
+    brings: The first public demo
+    state: not planned in detail
+    told: 2600
+    payments:
+      - name: Spares, road case, barriers
+        shipping: 120
+        months: 0.5
+        after: {The robot walks on a cable: 0}
+        lines:
+          - {text: "One spare X4, one spare X6", take: {RMD-X4-P36-36-E-L: 1, RMD-X6-P20-60-E: 1}, basis: read,
+             date: 2026-12-24, source: "cad/rig/README.md#prices"}
+          - {text: "Small spares", low: 100, likely: 160, high: 300, basis: estimated,
+             source: "hardware/triceratops_build/design/PARTS_60CM.md", note: "Rod ends, fuses, plugs, springs."}
+          - {text: "Road case with foam", low: 550, likely: 800, high: 1500, basis: read, date: 2026-12-24,
+             source: "https://www.sweetwater.com/store/detail/UTL243036W",
+             note: "A case of 36 × 30 × 24 in is $729 at Sweetwater, elsewhere $480 to $810. It is large enough only if
+                    head and tail come off. One of 48 in is $1,150 to $1,330. The foam is estimated."}
+          - {text: "Sixteen posts with belts", low: 220, likely: 356, high: 412, basis: read, date: 2026-12-24,
+             source: "https://homedepot.com/p/p/330459957",
+             note: "For a ring of up to 32 m. Eight cost $178 at Home Depot, elsewhere $110 to $206. The host may have
+                    some."}
+          - {text: "Liability insurance for one event", low: 75, likely: 280, high: 1000, basis: estimated,
+             source: "https://www.insureon.com/small-business-insurance/special-event/cost", date: 2026-12-24,
+             note: "An ordinary stand pays $49 to $278 for a day. No insurer was asked about a walking robot."}
+    reached:
+      name: First public demo
+      after: {The robot walks without a cable: 1, Head: 0.75, "Tail, voice, lights, skin": 0.5,
+              "Spares, road case, barriers": 0}
+
+# Parts that work again in a later step.
+again:
+  - {text: "Motor X4 of the rig", take: {RMD-X4-P36-36-E-L: 1}, from: 1, to: "2, in the first hind leg"}
+  - {text: "Motor X6 of the rig", take: {RMD-X6-P20-60-E: 1}, from: 1, to: "3, in the knee of the first front leg"}
+  - {text: "Supplies, contactor, clamp, stop button, small controller, box, terminals", take: {rig in leg box: 1},
+     from: 1, to: "2, in the control box of the leg"}
+  - {text: "Profiles, brackets, clear sheet, load cell, board", take: {rig in leg stand: 1}, from: 1,
+     to: "2, in the stand of the leg"}
+  - {text: "The spare circuit board", take: {TR-E-101-102: 0.5}, from: 2, to: "5, in the body"}
+  - {text: "*Not counted:* safety relay and stop button of the leg's box", take: {PNOZ-S5: 1, XALK178F: 1}, from: 2,
+     to: "5, in the body. But then no leg can go back on its stand"}
+
+# What the sums leave out.
+left_out:
+  - {text: "Tools for the rig", take: {rig tools: 1}, source: "docs/guide/01-before-you-start.md#tools",
+     note: "If you own none. Borrow what you can"}
+  - {text: "Tools for the leg's box", take: {leg tools: 1}, source: "docs/guide/12-wire-the-leg.md#tools",
+     note: "Lab supply with two outputs, soldering iron, thermometer. Borrow the supply, you need it for one afternoon"}
+  - {text: "A second battery", take: {BATTERY-6S-3300: 2}, note: "For a demo of more than half an hour"}
+  - {text: "A radio stop with a certificate", likely: 1900, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md",
+     note: "If a host asks for one. Perhaps $800 more for its receiver"}
+  - {text: "Three extras", take: {"expression: options": 1}, source: "docs/expression.md",
+     note: "A frill that swings forward, a camera in the snout, a purr that a hand can feel"}
+  - {text: "Travel, freight to a demo, your own time", note: "Nobody has counted them"}
+
+# How much somebody puts aside in a month, for the table of dates. The last one means: money is no question.
+pace: [2000, 3000, 100000]
+slower: 1.25            # and if everything takes a quarter longer
+
+# Numbers that docs/steps.md repeats in its own words. --check says when their page no longer has them. Keep them short,
+# so that a page can change its sentences without a complaint.
+quotes:
+  docs/guide/09-test-the-motors.md: ["3 times out of 3", "99 of 100 jumps", "within 10 ms"]
+  docs/guide/13-zero-and-test-the-leg.md: ["20 of 20 for each red button", "10 of 10 while the leg stands",
+    "20 to 91 N", "within 15 %", "at least 90 %", "up to 1.0 m/s", "up to 1.5 m/s"]
+  docs/expression.md: ["7 ± 1.5 N·m", "160 N"]
+  electrical/robot.md: ["150 to 280 W", "25 to 45 minutes", "1.5 s delay"]
+  cad/rig/README.md: ["8.5 N·m at rest", "18.5 kg", "75 °C, where its controller warns"]
+  SAFETY.md: ["20 to 21 kg"]

@@ -8,7 +8,7 @@ You may build, use, change, share and sell the robot, its parts and its software
 
 | What | Where | License |
 |---|---|---|
-| Software: firmware, ROS 2, shared definition, tools | `firmware/`, `ros2_ws/`, `robot/`, `calibration/`, `bench_data/`, `configs/`, `.github/`, scripts in `hardware/` | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
+| Software: firmware, ROS 2, shared definition, simulation, tools | `firmware/`, `ros2_ws/`, `robot/`, `simulation/`, `calibration/`, `bench_data/`, `configs/`, `.github/`, scripts in `hardware/` | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
 | The machine: models, drawings, wiring, parts lists, building guide, studies | `cad/`, `electrical/`, `machine/`, `print/`, `parts/`, `docs/`, the rest of `hardware/`, the documents in this folder | [CERN Open Hardware Licence 2, Permissive](LICENSES/CERN-OHL-P-2.0.txt) |
 
 [REUSE.toml](REUSE.toml) says it file by file. A license line inside a file counts more than this table.
@@ -17,7 +17,9 @@ You may build, use, change, share and sell the robot, its parts and its software
 
 The credit line is:
 
-> Based on the Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+> Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+
+If you have changed or added something, put "Based on the" in front of it.
 
 - **You share files, changed or not.** Leave the credit and license lines in them, put [NOTICE](NOTICE) next to them,
   and say what you changed. This also holds when you take over only one part, one drawing or one source file.

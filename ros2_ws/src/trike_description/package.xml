@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>trike_description</name>
+  <version>0.1.0</version>
+  <description>The robot and its single leg as URDF, made from robot.yaml, expression.yaml and bodies.yaml</description>
+  <!-- An address is compulsory here, this one leads nowhere. Ask at the website below. -->
+  <maintainer email="noreply@example.org">Mesozoic Labs</maintainer>
+  <license>Apache-2.0</license>
+  <url type="website">https://github.com/mesozoic-labs/triceratops-robot</url>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>joint_state_publisher_gui</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>liburdfdom-tools</test_depend>
+  <test_depend>python3-numpy</test_depend>
+  <test_depend>python3-yaml</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

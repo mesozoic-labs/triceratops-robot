@@ -187,10 +187,9 @@ class Controller {
   std::array<uint8_t, config::kMaxSlots> mismatch_count_{};
   struct Turning {  // whether the angle of a drive changes as its speed says
     uint64_t at = 0;
-    uint64_t began = 0;
-    float from = 0.0F;     // the angle when it began, rad
-    float turned = 0.0F;   // what the speed adds up to since then, rad
-    float fastest = 0.0F;  // rad/s
+    float angle = 0.0F;   // the last one, rad
+    float moved = 0.0F;   // how far it turned, by its angle, rad
+    float turned = 0.0F;  // and by its speed
   };
   std::array<Turning, config::kMaxSlots> turning_{};
   uint32_t twins_ = 0;  // a bit for each CAN ID that two drives have, once the computer knows it

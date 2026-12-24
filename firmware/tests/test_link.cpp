@@ -69,6 +69,18 @@ TEST_SUITE("link") {
     CHECK(decoder.dropped() >= 3000);
   }
 
+  // The byte that is missing still lies in the memory, from the packet before.
+  TEST_CASE("a packet that lost its last byte is dropped, also right after the same packet") {
+    std::vector<uint8_t> data = pack(link::Command{}, 1);
+    link::Decoder decoder;
+    bool arrived = false;
+    for (const uint8_t byte : data) arrived = decoder.feed(byte);
+    REQUIRE(arrived);
+    data.erase(data.end() - 2);
+    for (const uint8_t byte : data) CHECK_FALSE(decoder.feed(byte));
+    CHECK(decoder.dropped() == 1);
+  }
+
   TEST_CASE("noise without end does not overflow") {
     std::mt19937 random(3);
     link::Decoder decoder;

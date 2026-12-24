@@ -39,8 +39,6 @@ from check_board import Computer, framing, msg, which  # noqa: E402   watch.py h
 GONE = None
 CHAPTER, README = (ROOT / p for p in generate.DOCUMENTS)
 TESTS = [r["id"] for kind in ("cold", "live") for b in meter.tests()[kind] for r in b["rows"]]
-# Chapters that other people write. A link to one that does not exist yet is not an error.
-LATER = {"02-order-the-rig.md", "06-set-up-the-computer.md", "08-set-up-the-drives.md"}
 CONTROL = calc.ROBOT["control"]
 MOST = min(d["max_voltage"] for d in calc.ROBOT["drives"].values())
 
@@ -601,8 +599,6 @@ def test_every_link_leads_somewhere(path):
             continue
         file, _, anchor = link.partition("#")
         target = (path.parent / file).resolve() if file else path
-        if target.name in LATER and not target.exists():
-            continue
         if not target.exists() or anchor and anchor not in anchors(target):
             wrong.append(link)
     assert wrong == []

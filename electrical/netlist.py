@@ -16,6 +16,7 @@ from pathlib import Path
 import yaml
 
 SOURCE = Path(__file__).with_name("wiring.yaml")
+RIG = Path(__file__).parent / "rig" / "wiring.yaml"
 SIDES = ("top", "bottom", "left", "right")
 
 # What is inside a device: (terminal, terminal, what joins them). A pair counts only if the device has both terminals.
@@ -28,15 +29,13 @@ CONTACTOR = [("1", "2", "no"), ("3", "4", "no"), ("5", "6", "no"), ("13", "14", 
 RELAY4 = [*((f"{n}1", f"{n}4", "no") for n in "1234"), *((f"{n}1", f"{n}2", "nc") for n in "1234"),
           ("A1", "A2", "coil")]
 KINDS: dict[str, list[tuple[str, str, str]]] = {
-    "source48": [], "source24": [], "strip": [], "connector": [], "capacitor": [], "lamp": [], "led": [], "dcdc": [],
-    "bar": [],
-    "usb_isolator": [], "fan": [], "computer": [], "drive": [],
+    "source48": [], "source24": [], "strip": [], "connector": [], "capacitor": [], "lamp": [], "voltmeter": [],
+    "dcdc": [], "bar": [], "usb_isolator": [], "fan": [], "computer": [], "drive": [], "amplifier": [],
     "thermistor": [], "load_cell": [],
     "board_io": [("0V", t, "link") for t in ("0V2", "0V_ADC", "0V_CUR", "0V_VBUS", "0V_HB", "0V_T", "0V_EN",
                                              "0V_LIGHT", "0V_SPARE")]
     + [("CAN0_0V", t, "link") for t in ("CAN1_0V", "CAN2_0V")] + [("3V3_ADC", "3V3_CUR", "link")],
     "board_sup": [("0V", "0V2", "link")],
-    "adc": [("VDD", "E+", "link"), ("GND", "E-", "link")],
     "fuse": [("1", "2", "fuse")],
     "bridge": [("-", "+", "reverse")],
     "contactor": CONTACTOR,
@@ -104,7 +103,7 @@ class Wiring:
     # --- setups ------------------------------------------------------------------------------------------------------
 
     def of(self, setup: str) -> list[Wire]:
-        """The wires of `bench` or `leg`."""
+        """The wires of a setup. This file has one, `leg`. The motor rig has a file of its own."""
         groups = self.data["setups"][setup]
         return [w for w in self.wires.values() if w.group in groups]
 
@@ -148,7 +147,9 @@ class Wiring:
         for side in SIDES:
             names = [str(t) for t in d.get(side, [])]
             if terminal in names:
-                share = (names.index(terminal) + 0.5) / len(names)
+                share, inset = (names.index(terminal) + 0.5) / len(names), d.get("inset", 0)
+                if side in ("left", "right"):
+                    share = inset + (1 - 2 * inset) * share
                 return {"top": (x + share * w, y, side), "bottom": (x + share * w, y + h, side),
                         "left": (x, y + share * h, side), "right": (x + w, y + share * h, side)}[side]
         raise WiringError(f"{end}: no such terminal")
@@ -168,6 +169,32 @@ class Wiring:
 @lru_cache
 def load_wiring() -> Wiring:
     return Wiring(yaml.safe_load(SOURCE.read_text()))
+
+
+@lru_cache
+def load_rig() -> Wiring:
+    """The motor rig, only to compare: the leg's box begins as the box of the rig."""
+    return Wiring(yaml.safe_load(RIG.read_text()))
+
+
+def stays(w: Wiring) -> dict[int, int]:
+    """The wires that are in the box already when it comes from the rig: number here -> number there. Both ends, gauge
+    and color are the same, and it is long enough. The color of a jumper wire says nothing."""
+    there = {frozenset((x.start, x.end)): x for x in load_rig().wires.values()}
+    out = {}
+    for x in w.wires.values():
+        y = there.get(frozenset((x.start, x.end)))
+        if y and (x.awg, x.cable) == (y.awg, y.cable) and (x.color == y.color or x.cable == "C25") \
+                and load_rig().length(y) >= w.length(x):
+            out[x.id] = y.id
+    return out
+
+
+def at_home(w: Wiring, device: str) -> bool:
+    """Does this device sit in the box of the motor rig already, at the same place? For a fuse that means its holder."""
+    here, there = w.devices[device], load_rig().devices.get(device)
+    return there is not None and all(here.get(k) == there.get(k) for k in ("kind", "place", "box")) \
+        and (here["bill"] == there["bill"] or here["kind"] == "fuse")
 
 
 def neighbors(edges: Iterable[tuple[str, str]]) -> dict[str, set[str]]:

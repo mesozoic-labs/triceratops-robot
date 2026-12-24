@@ -1,0 +1,24 @@
+synthetic: true
+good: true
+why: []
+position: built
+torque: 6.76441
+motor_C: 74.0
+plate_C: 42.8587
+room_C: 25.0
+rise_K: 49.0
+for_good: 7.89829
+minutes: 0.896667
+current_A: 5.78
+watts: 28.776
+winding_to_plate_K_per_W: 1.0822
+mount_to_air_W_per_K: 1.61132
+positions:
+  built: 7.89829
+missing:
+- out
+- in
+worst_for_good: 7.89829
+verdict: 'With a light rotor the table says: X4 on all six, but the robot has to rest in between, or weigh less (it asks
+  for 8.0 N·m, 7.2 at the very least). With a heavy rotor the table says: X6 on the two hind knees (it asks for 8.8 N·m,
+  7.9 at the very least).'

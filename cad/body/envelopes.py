@@ -68,15 +68,14 @@ def _arc(points: list[list[float]], out: float) -> list[tuple[float, float]]:
 
 def shell() -> cq.Shape:
     """The body's skin over the ribs of the training model, open below, with holes for bay and stop button."""
-    data = json.loads(room.FILES["trunk"].read_text())
-    ribs, r = data["ribs"], 4.8                                 # half the thickness of a rib in the model
+    ribs, r = room.ribs(), 4.8                                  # half the thickness of a rib in the model
 
     def loft(out: float, down: float) -> cq.Shape:
         wires = []
         for x, points in ribs.items():
             arc = _arc(points, out)
             arc = [(arc[0][0], arc[0][1] - down), *arc, (arc[-1][0], arc[-1][1] - down)] if down else arc
-            wires.append(cq.Wire.makePolygon([cq.Vector(float(x), y, z) for y, z in arc], close=True))
+            wires.append(cq.Wire.makePolygon([cq.Vector(x, y, z) for y, z in arc], close=True))
         return cq.Solid.makeLoft(wires, True)
     skin = loft(r, 0.0).cut(loft(r - WALL, 20.0))
     (bx, by, _), (sx, sy, _) = (room.ROOM[n]["box"] for n in ("back_bay", "stop_button"))
@@ -128,7 +127,7 @@ def foot(name: str, place: str) -> cq.Shape:
 
 def axis(joint: str, half: float) -> cq.Shape:
     j = E["joints"][joint]
-    at, along = cq.Vector(*j["at"]), cq.Vector(*map(abs, j["axis"]))
+    at, along = cq.Vector(*j["at"]), cq.Vector(*j["axis"])
     return cq.Solid.makeCylinder(1.0, 2 * half, at - along * half, along)
 
 
@@ -139,7 +138,7 @@ def body() -> list[Item]:
                          ("name plate, engraved in name_plate.stl", name_plate(False).solid.val(), "mark")]
     items += [(f"port {place}", port(place), "port") for place in PLACES]
     ports = {p["room"] for p in PLACES.values()}
-    in_others = {"neck_base", "neck_column", "neck_link", "tail_base", "tail_servo", "tail_pivot"}    # head and tail
+    in_others = {"neck_base", "neck_column", "neck_pivot", "tail_base", "tail_servo", "tail_pivot"}   # head and tail
     skip = ports | in_others
     items += [(f"keep free: {n}", block(r["box"]), "keep") for n, r in room.ROOM.items()
               if r["with"] == "trunk" and n not in skip]
@@ -147,16 +146,19 @@ def body() -> list[Item]:
 
 
 def head() -> list[Item]:
-    holes = [block(room.ROOM[n]["box"]) for n in ("neck_opening", "cable_notch")]
+    hole = block(room.ROOM["neck_opening"]["box"])
     items: list[Item] = []
     for name, piece in _pieces("head").items():
         shape = solid_of(piece)
-        items.append((name, shape.cut(*holes) if name in ("skull", "frill") else shape, "skin"))
+        items.append((name, shape.cut(hole) if name in ("skull", "frill") else shape, "skin"))
     items += [("keep free: neck_base", foot("neck_base", "neck"), "keep")]
-    items += [(f"keep free: {n}", block(room.ROOM[n]["box"]), "keep") for n in ("neck_column", "neck_link")]
-    items += [(f"room in the head: {n}", block(room.ROOM[n]["box"]), "keep") for n in ("roll_drive", "head_board")]
+    items += [(f"keep free: {n}", block(room.ROOM[n]["box"]), "keep") for n in ("neck_column", "neck_pivot")]
     items += [(f"axis {j}", axis(j, half), "axis") for j, half in (
-        ("neck_pitch", 90), ("neck_yaw", 80), ("neck_roll", 130), ("jaw", 50), ("left_lid", 25), ("right_lid", 25))]
+        ("neck_pitch", 90), ("neck_yaw", 80), ("neck_roll", 130), ("jaw", 90), ("left_lid", 25), ("right_lid", 25),
+        ("left_brow", 25), ("right_brow", 25))]
+    for name, m in E["mass"]["neck_port"].items():
+        ball = cq.Solid.makeSphere(4.0, cq.Vector(), cq.Vector(0, 0, 1), -90, 90, 360).translate(cq.Vector(*m["at"]))
+        items.append((f"center of mass of the head {name.replace('_', ' ')}, {m['kg']:g} kg", ball, "axis"))
     return items
 
 
@@ -169,12 +171,12 @@ def tail() -> list[Item]:
 
 
 FILES = {"body": body, "head": head, "tail": tail}
-VERSION = 1                             # count up when this program draws something differently
+VERSION = 3                             # count up when this program draws something differently
 
 
 def made_from() -> str:
     """A fingerprint of all numbers behind the three files. test_placeholders.py compares it with the files."""
-    text = json.dumps([VERSION, E["room"], E["ports"]["hole"], E["ports"]["opening"], PLACES,
+    text = json.dumps([VERSION, E["room"], E["ports"]["hole"], E["ports"]["opening"], PLACES, E["mass"]["neck_port"],
                        {n: [j["at"], j["axis"]] for n, j in E["joints"].items()},
                        [json.loads(f.read_text()) for f in room.FILES.values()]], sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()[:16]

@@ -3,7 +3,7 @@
 The robot's own way is computer, USB, Teensy, CAN, drive. PLEM's way is computer, EtherCAT, drive. This page says how to
 measure both with the same motor, the same load cell and the same rules. **Nothing has been measured yet.** The program
 for PLEM's side is there and has run [against a simulated motor](#tried-with-a-simulated-motor). The one for the CAN
-side [is still to be written](#what-the-can-side-has-to-record).
+side [belongs to the motor rig](#what-the-can-side-records) and has run against the virtual board.
 
 ## The idea
 
@@ -102,10 +102,11 @@ measure on the computer that is meant for the work, and write down its kernel an
 
 To repeat it, see [README.md](README.md#try-it). [test_software.py](test_software.py) does it with 60 steps.
 
-## What the CAN side has to record
+## What the CAN side records
 
-The Teensy must drive the motor for it, armed, with its own limits. So that program belongs to the rig.
-[delay.py](delay.py) can judge its recording as it is, if it writes the same four tables:
+The Teensy must drive the motor for it, armed, with its own limits. So that program belongs to the rig: `python -m
+trike_bench delay`, in [chapter 9](../../../docs/guide/09-test-the-motors.md#how-long-until-the-torque-arrives). It
+writes the same four tables, so [delay.py](delay.py) can judge its recording as it is:
 
 | Table | What goes in | Where it comes from ([LINK.md](../../../firmware/LINK.md)) |
 | --- | --- | --- |

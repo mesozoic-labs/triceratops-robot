@@ -1,0 +1,457 @@
+<?xml version="1.0"?>
+<!-- Written by robot/generate.py from robot.yaml, expression.yaml and bodies.yaml. Do not edit.
+     The whole robot. Its feet are at the height of `base_link` minus chassis.origin_height. -->
+<robot name="triceratops">
+  <material name="rail"><color rgba="0.568 0.634 0.64 1"/></material>
+  <material name="bracket"><color rgba="0.502 0.55 0.568 1"/></material>
+  <material name="rotor"><color rgba="0.52 0.538 0.544 1"/></material>
+  <material name="cap"><color rgba="0.742 0.766 0.772 1"/></material>
+  <material name="carbon"><color rgba="0.49 0.586 0.58 1"/></material>
+  <material name="skin"><color rgba="0.61 0.7 0.616 1"/></material>
+  <material name="crest"><color rgba="0.688 0.784 0.67 1"/></material>
+  <material name="horn"><color rgba="0.91 0.868 0.754 1"/></material>
+  <material name="pad"><color rgba="0.2 0.2 0.2 1"/></material>
+  <material name="compute"><color rgba="0.496 0.592 0.682 1"/></material>
+  <material name="power"><color rgba="0.832 0.634 0.502 1"/></material>
+  <material name="sensor"><color rgba="0.472 0.502 0.532 1"/></material>
+  <material name="lens"><color rgba="0.496 0.766 0.814 1"/></material>
+  <material name="harness"><color rgba="0.676 0.52 0.49 1"/></material>
+  <material name="iris"><color rgba="0.958 0.712 0.46 1"/></material>
+  <material name="pupil"><color rgba="0.05 0.05 0.05 1"/></material>
+  <material name="lid"><color rgba="0.682 0.7 0.598 1"/></material>
+  <material name="socket"><color rgba="0.574 0.598 0.538 1"/></material>
+  <material name="brow"><color rgba="0.502 0.514 0.469 1"/></material>
+  <material name="wood"><color rgba="0.85 0.74 0.55 1"/></material>
+  <link name="base_link"/>
+  <link name="torso">
+    <inertial><origin xyz="-0.00197145 0 -0.01487245"/><mass value="9.115239"/><inertia ixx="0.0399107" iyy="0.4093315" izz="0.4177556" ixy="0" ixz="0.0165192" iyz="0"/></inertial>
+    <visual><origin xyz="0 0.075 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0096" length="0.422"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.211 0.075 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0096"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.211 0.075 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0096"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0 -0.075 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0096" length="0.422"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.211 -0.075 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0096"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.211 -0.075 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0096"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.211 0 0" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0136" length="0.15"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.211 -0.075 0" rpy="0 0 0"/><geometry><sphere radius="0.0136"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.211 0.075 0" rpy="0 0 0"/><geometry><sphere radius="0.0136"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="-0.211 0 0.004" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0136" length="0.15"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="-0.211 -0.075 0.004" rpy="0 0 0"/><geometry><sphere radius="0.0136"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="-0.211 0.075 0.004" rpy="0 0 0"/><geometry><sphere radius="0.0136"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0 0 -0.088" rpy="0 0 0"/><geometry><box size="0.404 0.12 0.008"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.26 0 0.0325" rpy="0 0.9122304444 0"/><geometry><cylinder radius="0.0144" length="0.106212052"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.218 0 0" rpy="0 0 0"/><geometry><sphere radius="0.0144"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.302 0 0.065" rpy="0 0 0"/><geometry><sphere radius="0.0144"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.202 0.064 -0.05" rpy="0 0.1821683105 1.570796327"/><geometry><cylinder radius="0.0048" length="0.07727871635"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.202 0.057 -0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.202 0.071 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.202 -0.064 -0.05" rpy="0 0.1821683105 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.07727871635"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.202 -0.057 -0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.202 -0.071 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.18 0.064 -0.05" rpy="0 0.1821683105 1.570796327"/><geometry><cylinder radius="0.0048" length="0.07727871635"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.18 0.057 -0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.18 0.071 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.18 -0.064 -0.05" rpy="0 0.1821683105 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.07727871635"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.18 -0.057 -0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.18 -0.071 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.035 0 -0.004" rpy="0 0 0"/><geometry><box size="0.09 0.06 0.02"/></geometry><material name="compute"/></visual>
+    <visual><origin xyz="0.383 0 -0.095" rpy="0 0 0"/><geometry><box size="0.03 0.096 0.028"/></geometry><material name="sensor"/></visual>
+    <visual><origin xyz="0.33427 0.073633 -0.093233" rpy="2.35588262 0 1.780112503"/><geometry><box size="0.0127 0.0229 0.003"/></geometry><material name="lens"/></visual>
+    <visual><origin xyz="0.33427 -0.073633 -0.093233" rpy="2.35588262 0 1.361480151"/><geometry><box size="0.0127 0.0229 0.003"/></geometry><material name="lens"/></visual>
+    <visual><origin xyz="-0.036 0 -0.005" rpy="0 0 0"/><geometry><box size="0.022 0.022 0.008"/></geometry><material name="sensor"/></visual>
+    <visual><origin xyz="-0.151 0 0.042" rpy="0 0 0"/><geometry><box size="0.05 0.06 0.016"/></geometry><material name="compute"/></visual>
+    <visual><origin xyz="0.142 0 -0.065" rpy="0 0 0"/><geometry><box size="0.08 0.07 0.024"/></geometry><material name="power"/></visual>
+    <visual><origin xyz="0.142 0 -0.027" rpy="0 0 0"/><geometry><box size="0.06 0.07 0.024"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0 0.06 0.008" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0032" length="0.368"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="-0.184 0.06 0.008" rpy="0 0 0"/><geometry><sphere radius="0.0032"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="0.184 0.06 0.008" rpy="0 0 0"/><geometry><sphere radius="0.0032"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="0 -0.06 0.008" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0032" length="0.368"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="-0.184 -0.06 0.008" rpy="0 0 0"/><geometry><sphere radius="0.0032"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="0.184 -0.06 0.008" rpy="0 0 0"/><geometry><sphere radius="0.0032"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="0.169 0 0.029" rpy="0 0 0"/><geometry><box size="0.062 0.062 0.014"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="-0.2 -0.100042 0.0440575" rpy="0 0.5111137275 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.01618320985"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.096084 0.037" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.104 0.051115" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.100042 0.0581725" rpy="0 0.5111137275 1.570796327"/><geometry><cylinder radius="0.0048" length="0.01618320985"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.104 0.051115" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.096084 0.06523" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.0848115 0.0712135" rpy="0 1.082809448 1.570796327"/><geometry><cylinder radius="0.0048" length="0.02552422602"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.096084 0.06523" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.073539 0.077197" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.056669 0.0811945" rpy="0 1.338128608 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03467430785"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.073539 0.077197" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.039799 0.085192" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.0198995 0.086596" rpy="0 1.500358514 1.570796327"/><geometry><cylinder radius="0.0048" length="0.0398979356"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 -0.039799 0.085192" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0 0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.0198995 0.086596" rpy="0 1.64123414 1.570796327"/><geometry><cylinder radius="0.0048" length="0.0398979356"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0 0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.039799 0.085192" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.056669 0.0811945" rpy="0 1.803464045 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03467430785"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.039799 0.085192" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.073539 0.077197" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.0848115 0.0712135" rpy="0 2.058783205 1.570796327"/><geometry><cylinder radius="0.0048" length="0.02552422602"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.073539 0.077197" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.096084 0.06523" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.100042 0.0581725" rpy="0 2.630478926 1.570796327"/><geometry><cylinder radius="0.0048" length="0.01618320985"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.096084 0.06523" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.104 0.051115" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.100042 0.0440575" rpy="0 2.630478926 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.01618320985"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.104 0.051115" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.2 0.096084 0.037" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.100042 0.0440575" rpy="0 0.5111137275 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.01618320985"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.096084 0.037" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.104 0.051115" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.100042 0.0581725" rpy="0 0.5111137275 1.570796327"/><geometry><cylinder radius="0.0048" length="0.01618320985"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.104 0.051115" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.096084 0.06523" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.0848115 0.0712135" rpy="0 1.082809448 1.570796327"/><geometry><cylinder radius="0.0048" length="0.02552422602"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.096084 0.06523" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.073539 0.077197" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.056669 0.0811945" rpy="0 1.338128608 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03467430785"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.073539 0.077197" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.039799 0.085192" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.0198995 0.086596" rpy="0 1.500358514 1.570796327"/><geometry><cylinder radius="0.0048" length="0.0398979356"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 -0.039799 0.085192" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0 0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.0198995 0.086596" rpy="0 1.64123414 1.570796327"/><geometry><cylinder radius="0.0048" length="0.0398979356"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0 0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.039799 0.085192" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.056669 0.0811945" rpy="0 1.803464045 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03467430785"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.039799 0.085192" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.073539 0.077197" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.0848115 0.0712135" rpy="0 2.058783205 1.570796327"/><geometry><cylinder radius="0.0048" length="0.02552422602"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.073539 0.077197" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.096084 0.06523" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.100042 0.0581725" rpy="0 2.630478926 1.570796327"/><geometry><cylinder radius="0.0048" length="0.01618320985"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.096084 0.06523" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.104 0.051115" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.100042 0.0440575" rpy="0 2.630478926 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.01618320985"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.104 0.051115" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.056 0.096084 0.037" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.100042 -0.014932" rpy="0 0.2349912659 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.03399839926"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.096084 -0.031464" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.104 0.0016" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.100042 0.018132" rpy="0 0.2349912659 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03399839926"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.104 0.0016" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.096084 0.034664" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.0848115 0.048679" rpy="0 0.6773676023 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03597162667"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.096084 0.034664" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.073539 0.062694" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.056669 0.0720585" rpy="0 1.06404768 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03858967532"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.073539 0.062694" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.039799 0.081423" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.0198995 0.0847115" rpy="0 1.407021079 1.570796327"/><geometry><cylinder radius="0.0048" length="0.04033878196"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 -0.039799 0.081423" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0 0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.0198995 0.0847115" rpy="0 1.734571575 1.570796327"/><geometry><cylinder radius="0.0048" length="0.04033878196"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0 0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.039799 0.081423" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.056669 0.0720585" rpy="0 2.077544974 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03858967532"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.039799 0.081423" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.073539 0.062694" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.0848115 0.048679" rpy="0 2.464225051 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03597162667"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.073539 0.062694" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.096084 0.034664" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.100042 0.018132" rpy="0 2.906601388 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03399839926"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.096084 0.034664" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.104 0.0016" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.100042 -0.014932" rpy="0 2.906601388 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.03399839926"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.104 0.0016" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.104 0.096084 -0.031464" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.0680285 -0.014932" rpy="0 0.1613894996 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.03349932514"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.065337 -0.031464" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.07072 0.0016" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.0680285 0.018132" rpy="0 0.1613894996 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03349932514"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.07072 0.0016" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.065337 0.034664" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.057672 0.048679" rpy="0 0.50047085 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03194823626"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.065337 0.034664" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.050007 0.062694" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.038535 0.0720585" rpy="0 0.8861999801 1.570796327"/><geometry><cylinder radius="0.0048" length="0.02961760586"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.050007 0.062694" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.027063 0.081423" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.0135315 0.0847115" rpy="0 1.332392563 1.570796327"/><geometry><cylinder radius="0.0048" length="0.02785072527"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 -0.027063 0.081423" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0 0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.0135315 0.0847115" rpy="0 1.809200091 1.570796327"/><geometry><cylinder radius="0.0048" length="0.02785072527"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0 0.088" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.027063 0.081423" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.038535 0.0720585" rpy="0 2.255392674 1.570796327"/><geometry><cylinder radius="0.0048" length="0.02961760586"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.027063 0.081423" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.050007 0.062694" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.057672 0.048679" rpy="0 2.641121804 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03194823626"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.050007 0.062694" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.065337 0.034664" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.0680285 0.018132" rpy="0 2.980203154 1.570796327"/><geometry><cylinder radius="0.0048" length="0.03349932514"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.065337 0.034664" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.07072 0.0016" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.0680285 -0.014932" rpy="0 2.980203154 -1.570796327"/><geometry><cylinder radius="0.0048" length="0.03349932514"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.07072 0.0016" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.225 0.065337 -0.031464" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.0545 0.0968 0.037" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0048" length="0.307"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.208 0.0968 0.037" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.099 0.0968 0.037" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.0545 -0.0968 0.037" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0048" length="0.307"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="-0.208 -0.0968 0.037" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <visual><origin xyz="0.099 -0.0968 0.037" rpy="0 0 0"/><geometry><sphere radius="0.0048"/></geometry><material name="skin"/></visual>
+    <collision><origin xyz="0 0 0.004" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/ball.stl" scale="0.24 0.0928 0.0792"/></geometry></collision>
+    <collision><origin xyz="0 0 -0.088" rpy="0 0 0"/><geometry><box size="0.404 0.12 0.008"/></geometry></collision>
+    <visual><origin xyz="-0.13 0 0" rpy="0 0 0"/><geometry><box size="0.1 0.08 0.035"/></geometry><material name="compute"/></visual>
+    <visual><origin xyz="-0.13 0 -0.0205" rpy="0 0 0"/><geometry><box size="0.104 0.084 0.006"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.1433 0 0.065" rpy="0 1.570796327 3.141592654"/><geometry><cylinder radius="0.003" length="0.0866"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="0.1866 0 0.065" rpy="0 0 0"/><geometry><sphere radius="0.003"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="0.1 0 0.065" rpy="0 0 0"/><geometry><sphere radius="0.003"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="-0.133 0.026 -0.059" rpy="0 0 0"/><geometry><box size="0.138 0.042 0.043"/></geometry><material name="power"/></visual>
+    <visual><origin xyz="-0.133 -0.026 -0.059" rpy="0 0 0"/><geometry><box size="0.138 0.042 0.043"/></geometry><material name="power"/></visual>
+    <visual><origin xyz="0.03 0 -0.058" rpy="0 0 0"/><geometry><box size="0.121 0.1 0.045"/></geometry><material name="power"/></visual>
+    <visual><origin xyz="-0.083 0 0.042" rpy="0 0 0"/><geometry><box size="0.05 0.06 0.02"/></geometry><material name="compute"/></visual>
+    <visual><origin xyz="0.137 0 0.002" rpy="0 0 0"/><geometry><box size="0.064 0.02 0.016"/></geometry><material name="harness"/></visual>
+    <visual><origin xyz="-0.348 0 0" rpy="0 0 0"/><geometry><box size="0.0286 0.034 0.0466"/></geometry><material name="rotor"/></visual>
+    <visual><origin xyz="0.211 0.031 -0.02" rpy="0 3.141592654 0"/><geometry><cylinder radius="0.006" length="0.04"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.211 0.031 0" rpy="0 0 0"/><geometry><sphere radius="0.006"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.211 0.031 -0.04" rpy="0 0 0"/><geometry><sphere radius="0.006"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.211 -0.031 -0.02" rpy="0 3.141592654 0"/><geometry><cylinder radius="0.006" length="0.04"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.211 -0.031 0" rpy="0 0 0"/><geometry><sphere radius="0.006"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.211 -0.031 -0.04" rpy="0 0 0"/><geometry><sphere radius="0.006"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.2665 0.016 -0.0405" rpy="0 2.200169647 0"/><geometry><cylinder radius="0.0024" length="0.1274127152"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.215 0.016 -0.003" rpy="0 0 0"/><geometry><sphere radius="0.0024"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.318 0.016 -0.078" rpy="0 0 0"/><geometry><sphere radius="0.0024"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.324925 0.04456 -0.08438" rpy="0 1.784577493 1.332915304"/><geometry><cylinder radius="0.0024" length="0.06014428069"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.318 0.016 -0.078" rpy="0 0 0"/><geometry><sphere radius="0.0024"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.33185 0.07312 -0.09076" rpy="0 0 0"/><geometry><sphere radius="0.0024"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.2665 -0.016 -0.0405" rpy="0 2.200169647 0"/><geometry><cylinder radius="0.0024" length="0.1274127152"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.215 -0.016 -0.003" rpy="0 0 0"/><geometry><sphere radius="0.0024"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.318 -0.016 -0.078" rpy="0 0 0"/><geometry><sphere radius="0.0024"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.324925 -0.04456 -0.08438" rpy="0 1.784577493 -1.332915304"/><geometry><cylinder radius="0.0024" length="0.06014428069"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.318 -0.016 -0.078" rpy="0 0 0"/><geometry><sphere radius="0.0024"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.33185 -0.07312 -0.09076" rpy="0 0 0"/><geometry><sphere radius="0.0024"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.04 0 0.037" rpy="0 0 0"/><geometry><box size="0.18136 0.10185 0.0381"/></geometry><material name="power"/></visual>
+    <visual><origin xyz="-0.04725 0 -0.027" rpy="0 0 0"/><geometry><box size="0.024 0.036 0.02"/></geometry><material name="power"/></visual>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_hip.stl"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.345024 0.076 -0.04003" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0275" length="0.061368"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="0.345024 0.076 -0.04003" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0275" length="0.061368"/></geometry></collision>
+    <collision><origin xyz="0.258253 0.059 -0.039988" rpy="0 0 0"/><geometry><box size="0.11878 0.078 0.068024"/></geometry></collision>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_hip_mirrored.stl"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="0.345024 -0.076 -0.04003" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0275" length="0.061368"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="0.345024 -0.076 -0.04003" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0275" length="0.061368"/></geometry></collision>
+    <collision><origin xyz="0.258253 -0.059 -0.039988" rpy="0 0 0"/><geometry><box size="0.11878 0.078 0.068024"/></geometry></collision>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_hip.stl"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.345024 0.076 -3e-05" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0275" length="0.061368"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="-0.345024 0.076 -3e-05" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0275" length="0.061368"/></geometry></collision>
+    <collision><origin xyz="-0.258253 0.059 1.2e-05" rpy="0 0 0"/><geometry><box size="0.11878 0.078 0.068024"/></geometry></collision>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_hip_mirrored.stl"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-0.345024 -0.076 -3e-05" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0275" length="0.061368"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="-0.345024 -0.076 -3e-05" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0275" length="0.061368"/></geometry></collision>
+    <collision><origin xyz="-0.258253 -0.059 1.2e-05" rpy="0 0 0"/><geometry><box size="0.11878 0.078 0.068024"/></geometry></collision>
+  </link>
+  <joint name="torso_mount" type="fixed"><parent link="base_link"/><child link="torso"/></joint>
+  <link name="imu_link"/>
+  <joint name="imu_link_mount" type="fixed"><parent link="torso"/><child link="imu_link"/><origin xyz="-0.036 0 -0.005"/></joint>
+  <link name="head">
+    <inertial><origin xyz="0.01610781 0 0.00530417"/><mass value="0.255911"/><inertia ixx="0.000145529" iyy="0.0002650548" izz="0.0002029165" ixy="0" ixz="-6.47999e-05" iyz="0"/></inertial>
+    <visual><origin xyz="-0.0136 0 -0.0152" rpy="0 0 0"/><geometry><box size="0.0286 0.034 0.0466"/></geometry><material name="rotor"/></visual>
+    <visual><origin xyz="0.02 0 0.0064" rpy="0 0 0"/><geometry><box size="0.072 0.064 0.04"/></geometry><material name="bracket"/></visual>
+    <visual><origin xyz="0.028 0 0.026" rpy="0 0 0"/><geometry><box size="0.0286 0.034 0.0466"/></geometry><material name="rotor"/></visual>
+    <visual><origin xyz="0.048 0 0.003" rpy="0 0 0"/><geometry><cylinder radius="0.024" length="0.006"/></geometry><material name="bracket"/></visual>
+  </link>
+  <joint name="neck_pitch" type="revolute"><parent link="torso"/><child link="head"/><origin xyz="0.324 0 0.08"/><axis xyz="0 1 0"/><limit lower="-0.436332313" upper="0.4886921906" effort="1.5" velocity="2.617993878"/></joint>
+  <link name="head_yaw">
+    <inertial><origin xyz="0.02 0 0.0064"/><mass value="0.062506"/><inertia ixx="2.96695e-05" iyy="3.53367e-05" izz="4.8338e-05" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <joint name="neck_yaw" type="revolute"><parent link="head"/><child link="head_yaw"/><origin xyz="0 0 0"/><axis xyz="0 0 1"/><limit lower="-0.6108652382" upper="0.6108652382" effort="1" velocity="2.28638132"/></joint>
+  <link name="head_roll">
+    <inertial><origin xyz="0.04753946 0 0.0138797"/><mass value="0.504085"/><inertia ixx="0.002558106" iyy="0.003138019" izz="0.002808885" ixy="0" ixz="0.00105969" iyz="2.38e-07"/></inertial>
+    <visual><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/frill_panel.stl"/></geometry><material name="crest"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/frill_panel.stl"/></geometry></collision>
+    <visual><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/beaked_skull.stl"/></geometry><material name="skin"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/beaked_skull.stl"/></geometry></collision>
+    <visual><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/left_brow_horn.stl"/></geometry><material name="horn"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/left_brow_horn.stl"/></geometry></collision>
+    <visual><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/right_brow_horn.stl"/></geometry><material name="horn"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/right_brow_horn.stl"/></geometry></collision>
+    <visual><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/nasal_horn.stl"/></geometry><material name="horn"/></visual>
+    <collision><origin xyz="0 0 -0.02" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/nasal_horn.stl"/></geometry></collision>
+    <visual><origin xyz="0.104 0 -0.03" rpy="0 0 0"/><geometry><box size="0.0286 0.034 0.0466"/></geometry><material name="rotor"/></visual>
+    <visual><origin xyz="0.059155 0.059007 -0.002499" rpy="0 0 0"/><geometry><sphere radius="0.0192"/></geometry><material name="iris"/></visual>
+    <visual><origin xyz="0.061804 0.062058 -0.001383" rpy="0 0 0"/><geometry><sphere radius="0.01536"/></geometry><material name="pupil"/></visual>
+    <visual><origin xyz="0.059155 0.059007 -0.002499" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/left_socket.stl"/></geometry><material name="socket"/></visual>
+    <visual><origin xyz="0.059155 -0.059007 -0.002499" rpy="0 0 0"/><geometry><sphere radius="0.0192"/></geometry><material name="iris"/></visual>
+    <visual><origin xyz="0.061804 -0.062058 -0.001383" rpy="0 0 0"/><geometry><sphere radius="0.01536"/></geometry><material name="pupil"/></visual>
+    <visual><origin xyz="0.059155 -0.059007 -0.002499" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/right_socket.stl"/></geometry><material name="socket"/></visual>
+  </link>
+  <joint name="neck_roll" type="revolute"><parent link="head_yaw"/><child link="head_roll"/><origin xyz="0 0 0.02"/><axis xyz="1 0 0"/><limit lower="-0.436332313" upper="0.436332313" effort="0.7" velocity="2.338741198"/></joint>
+  <link name="jaw">
+    <inertial><origin xyz="0.085 0 -0.009"/><mass value="0.028"/><inertia ixx="7.9576e-06" iyy="4.25152e-05" izz="4.82776e-05" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0.0648 0 -0.0151" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/ball.stl" scale="0.086 0.035 0.014"/></geometry><material name="crest"/></visual>
+  </link>
+  <joint name="jaw" type="revolute"><parent link="head_roll"/><child link="jaw"/><origin xyz="0.028 0 -0.037"/><axis xyz="0 1 0"/><limit lower="0" upper="0.436332313" effort="0.33" velocity="4.36332313"/></joint>
+  <link name="left_lid">
+    <inertial><origin xyz="0 0.009 0.01"/><mass value="0.0015"/><inertia ixx="8.7e-09" iyy="3.75e-08" izz="3.12e-08" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/left_lid.stl"/></geometry><material name="lid"/></visual>
+  </link>
+  <joint name="left_lid" type="revolute"><parent link="head_roll"/><child link="left_lid"/><origin xyz="0.059155 0.059007 -0.002499"/><axis xyz="-0.775036 0.593502 0.216968"/><limit lower="0" upper="2.129301687" effort="0.08775510204" velocity="19.96656664"/></joint>
+  <link name="right_lid">
+    <inertial><origin xyz="0 -0.009 0.01"/><mass value="0.0015"/><inertia ixx="8.7e-09" iyy="3.75e-08" izz="3.12e-08" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/right_lid.stl"/></geometry><material name="lid"/></visual>
+  </link>
+  <joint name="right_lid" type="revolute"><parent link="head_roll"/><child link="right_lid"/><origin xyz="0.059155 -0.059007 -0.002499"/><axis xyz="0.775036 0.593502 -0.216968"/><limit lower="0" upper="2.129301687" effort="0.08775510204" velocity="19.96656664"/></joint>
+  <link name="left_brow">
+    <inertial><origin xyz="0.028868 -0.010887 0.005573"/><mass value="0.005"/><inertia ixx="4.625e-08" iyy="5.2225e-07" izz="5.365e-07" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/left_brow.stl"/></geometry><material name="brow"/></visual>
+  </link>
+  <joint name="left_brow" type="revolute"><parent link="head_roll"/><child link="left_brow"/><origin xyz="0.037919 0.07108 0.014904"/><axis xyz="-0.631917 -0.72792 -0.266107"/><limit lower="-0.3839724354" upper="0.3839724354" effort="0.25" velocity="4.904375198"/></joint>
+  <link name="right_brow">
+    <inertial><origin xyz="0.028868 0.010887 0.005573"/><mass value="0.005"/><inertia ixx="4.625e-08" iyy="5.2225e-07" izz="5.365e-07" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/right_brow.stl"/></geometry><material name="brow"/></visual>
+  </link>
+  <joint name="right_brow" type="revolute"><parent link="head_roll"/><child link="right_brow"/><origin xyz="0.037919 -0.07108 0.014904"/><axis xyz="0.631917 -0.72792 0.266107"/><limit lower="-0.3839724354" upper="0.3839724354" effort="0.25" velocity="4.904375198"/></joint>
+  <link name="tail">
+    <inertial><origin xyz="-0.05943067 0 -0.01469631"/><mass value="0.258141"/><inertia ixx="0.0002229146" iyy="0.0007018498" izz="0.0006340362" ixy="0" ixz="-0.0002132745" iyz="2.57e-07"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/tail_fairing.stl"/></geometry><material name="skin"/></visual>
+    <collision><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/tail_fairing.stl"/></geometry></collision>
+    <visual><origin xyz="-0.04 0 0" rpy="0 0 0"/><geometry><box size="0.0286 0.034 0.0466"/></geometry><material name="rotor"/></visual>
+  </link>
+  <link name="tail_yaw_link"/>
+  <joint name="tail_yaw" type="revolute"><parent link="torso"/><child link="tail_yaw_link"/><origin xyz="-0.395 0 0"/><axis xyz="0 0 1"/><limit lower="-0.4188790205" upper="0.4188790205" effort="0.7" velocity="4.485496178"/></joint>
+  <joint name="tail_pitch" type="revolute"><parent link="tail_yaw_link"/><child link="tail"/><origin xyz="0 0 0"/><axis xyz="0 1 0"/><limit lower="-0.2617993878" upper="0.5235987756" effort="0.7" velocity="2.460914245"/></joint>
+  <link name="fl_roll_yoke">
+    <inertial><origin xyz="0.00383077 0.02855216 0.00434196"/><mass value="0.76527"/><inertia ixx="0.001188725" iyy="0.000993279" izz="0.001477577" ixy="-0.000107356" ixz="3.0404e-05" iyz="-0.000125011"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_roll_yoke.stl"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-1.7e-05 0.0105055 -3.8e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="-1.7e-05 0.0105055 -3.8e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry></collision>
+    <collision><origin xyz="-0.001537 0.066011 -0.00386" rpy="0 0 0"/><geometry><box size="0.102926 0.056296 0.09951"/></geometry></collision>
+  </link>
+  <joint name="fl_roll" type="revolute"><parent link="torso"/><child link="fl_roll_yoke"/><origin xyz="0.26 0.076 -0.04"/><axis xyz="1 0 0"/><limit lower="-0.2443460953" upper="0.3839724354" effort="21" velocity="8.691739675"/></joint>
+  <link name="fl_upper_link">
+    <inertial><origin xyz="-0.0802154 0.02943308 -0.01957587"/><mass value="1.513718"/><inertia ixx="0.003080395" iyy="0.003494849" izz="0.003040488" ixy="0.000594272" ixz="6.0695e-05" iyz="-0.000622031"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_upper_link.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="-0.047313 0 -0.043099" rpy="3.141592654 0.7388176122 3.141592654"/><geometry><box size="0.177924 0.037374 0.049924"/></geometry></collision>
+    <visual><origin xyz="-0.094118 0.0491615 -0.004703" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.04" length="0.067677"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="-0.094118 0.0346865 -0.004703" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.043392" length="0.106627"/></geometry></collision>
+  </link>
+  <joint name="fl_pitch" type="revolute"><parent link="fl_roll_yoke"/><child link="fl_upper_link"/><origin xyz="0 0.064 0"/><axis xyz="0 1 0"/><limit lower="-0.6283185307" upper="0.6283185307" effort="21" velocity="8.691739675"/></joint>
+  <link name="fl_lower_link">
+    <inertial><origin xyz="0.03958861 0.00121784 -0.06265926"/><mass value="0.272774"/><inertia ixx="0.000985198" iyy="0.001367756" izz="0.000422111" ixy="1.3151e-05" ixz="0.00059992" iyz="-2.0816e-05"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_lower_link.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="0.047313 0 -0.078901" rpy="0 1.030636818 0"/><geometry><box size="0.20983 0.018442 0.02583"/></geometry></collision>
+  </link>
+  <joint name="fl_flexion" type="revolute"><parent link="fl_upper_link"/><child link="fl_lower_link"/><origin xyz="-0.0946259392 0 -0.0861970511"/><axis xyz="0 -1 0"/><limit lower="-0.7853981634" upper="0.5934119457" effort="37.8" velocity="11.2887896"/></joint>
+  <link name="fl_foot">
+    <inertial><origin xyz="2.911e-05 -3.486e-05 -0.01856373"/><mass value="0.107074"/><inertia ixx="1.632717e-05" iyy="5.078846e-05" izz="5.265985e-05" ixy="-3.7766e-07" ixz="-2.068e-08" iyz="7.72e-09"/></inertial>
+    <visual><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry></collision>
+    <visual><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_foot.stl"/></geometry><material name="rail"/></visual>
+  </link>
+  <joint name="fl_ankle" type="revolute"><parent link="fl_lower_link"/><child link="fl_foot"/><origin xyz="0.0946259392 0 -0.157802949"/><axis xyz="0 1 0"/><limit lower="-0.3839724354" upper="0.3839724354" effort="0.7802319888" velocity="20"/><dynamics damping="0.02" friction="0"/></joint>
+  <link name="fl_sole"/>
+  <joint name="fl_sole_mount" type="fixed"><parent link="fl_foot"/><child link="fl_sole"/><origin xyz="0 0 -0.036"/></joint>
+  <link name="fr_roll_yoke">
+    <inertial><origin xyz="0.00383077 -0.02855216 0.00434196"/><mass value="0.76527"/><inertia ixx="0.001188725" iyy="0.000993279" izz="0.001477577" ixy="0.000107356" ixz="3.0404e-05" iyz="0.000125011"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_roll_yoke_mirrored.stl"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="-1.7e-05 -0.0105055 -3.8e-05" rpy="0 1.570796327 -1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="-1.7e-05 -0.0105055 -3.8e-05" rpy="0 1.570796327 -1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry></collision>
+    <collision><origin xyz="-0.001537 -0.066011 -0.00386" rpy="0 0 0"/><geometry><box size="0.102926 0.056296 0.09951"/></geometry></collision>
+  </link>
+  <joint name="fr_roll" type="revolute"><parent link="torso"/><child link="fr_roll_yoke"/><origin xyz="0.26 -0.076 -0.04"/><axis xyz="-1 0 0"/><limit lower="-0.2443460953" upper="0.3839724354" effort="21" velocity="8.691739675"/></joint>
+  <link name="fr_upper_link">
+    <inertial><origin xyz="-0.0802154 -0.02943308 -0.01957587"/><mass value="1.513718"/><inertia ixx="0.003080395" iyy="0.003494849" izz="0.003040488" ixy="-0.000594272" ixz="6.0695e-05" iyz="0.000622031"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_upper_link_mirrored.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="-0.047313 0 -0.043099" rpy="3.141592654 0.7388176122 3.141592654"/><geometry><box size="0.177924 0.037374 0.049924"/></geometry></collision>
+    <visual><origin xyz="-0.094118 -0.0491615 -0.004703" rpy="0 1.570796327 -1.570796327"/><geometry><cylinder radius="0.04" length="0.067677"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="-0.094118 -0.0346865 -0.004703" rpy="0 1.570796327 -1.570796327"/><geometry><cylinder radius="0.043392" length="0.106627"/></geometry></collision>
+  </link>
+  <joint name="fr_pitch" type="revolute"><parent link="fr_roll_yoke"/><child link="fr_upper_link"/><origin xyz="0 -0.064 0"/><axis xyz="0 1 0"/><limit lower="-0.6283185307" upper="0.6283185307" effort="21" velocity="8.691739675"/></joint>
+  <link name="fr_lower_link">
+    <inertial><origin xyz="0.03958861 -0.00121784 -0.06265926"/><mass value="0.272774"/><inertia ixx="0.000985198" iyy="0.001367756" izz="0.000422111" ixy="-1.3151e-05" ixz="0.00059992" iyz="2.0816e-05"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_lower_link_mirrored.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="0.047313 0 -0.078901" rpy="0 1.030636818 0"/><geometry><box size="0.20983 0.018442 0.02583"/></geometry></collision>
+  </link>
+  <joint name="fr_flexion" type="revolute"><parent link="fr_upper_link"/><child link="fr_lower_link"/><origin xyz="-0.0946259392 0 -0.0861970511"/><axis xyz="0 -1 0"/><limit lower="-0.7853981634" upper="0.5934119457" effort="37.8" velocity="11.2887896"/></joint>
+  <link name="fr_foot">
+    <inertial><origin xyz="2.911e-05 3.486e-05 -0.01856373"/><mass value="0.107074"/><inertia ixx="1.632717e-05" iyy="5.078846e-05" izz="5.265985e-05" ixy="3.7766e-07" ixz="-2.068e-08" iyz="-7.72e-09"/></inertial>
+    <visual><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry></collision>
+    <visual><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/fore_foot_mirrored.stl"/></geometry><material name="rail"/></visual>
+  </link>
+  <joint name="fr_ankle" type="revolute"><parent link="fr_lower_link"/><child link="fr_foot"/><origin xyz="0.0946259392 0 -0.157802949"/><axis xyz="0 1 0"/><limit lower="-0.3839724354" upper="0.3839724354" effort="0.7802319888" velocity="20"/><dynamics damping="0.02" friction="0"/></joint>
+  <link name="fr_sole"/>
+  <joint name="fr_sole_mount" type="fixed"><parent link="fr_foot"/><child link="fr_sole"/><origin xyz="0 0 -0.036"/></joint>
+  <link name="rl_roll_yoke">
+    <inertial><origin xyz="-0.00383077 0.02855216 0.00434196"/><mass value="0.76527"/><inertia ixx="0.001188725" iyy="0.000993279" izz="0.001477577" ixy="0.000107356" ixz="-3.0404e-05" iyz="-0.000125011"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_roll_yoke.stl"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="1.7e-05 0.0105055 -3.8e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="1.7e-05 0.0105055 -3.8e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry></collision>
+    <collision><origin xyz="0.001537 0.066011 -0.00386" rpy="0 0 0"/><geometry><box size="0.102926 0.056296 0.09951"/></geometry></collision>
+  </link>
+  <joint name="rl_roll" type="revolute"><parent link="torso"/><child link="rl_roll_yoke"/><origin xyz="-0.26 0.076 0"/><axis xyz="1 0 0"/><limit lower="-0.200712864" upper="0.3839724354" effort="21" velocity="8.691739675"/></joint>
+  <link name="rl_upper_link">
+    <inertial><origin xyz="0.06329029 0.01711338 -0.07343751"/><mass value="1.075082"/><inertia ixx="0.002842928" iyy="0.003737484" izz="0.002474027" ixy="0.000103469" ixz="0.001478099" iyz="-6.5574e-05"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_upper_link.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="0.060061 0 -0.07231" rpy="0 0.87767503 0"/><geometry><box size="0.237924 0.037316 0.049924"/></geometry></collision>
+    <visual><origin xyz="0.057517 0.046019 -0.069266" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061378"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="0.057517 0.031528 -0.069266" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.030947" length="0.10031"/></geometry></collision>
+  </link>
+  <joint name="rl_pitch" type="revolute"><parent link="rl_roll_yoke"/><child link="rl_upper_link"/><origin xyz="0 0.064 0"/><axis xyz="0 1 0"/><limit lower="-0.6283185307" upper="0.6283185307" effort="21" velocity="8.691739675"/></joint>
+  <link name="rl_lower_link">
+    <inertial><origin xyz="-0.04899366 0.00121784 -0.05481448"/><mass value="0.272774"/><inertia ixx="0.000774211" iyy="0.001391884" izz="0.000657227" ixy="-1.6276e-05" ixz="-0.000674406" iyz="-1.8209e-05"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_lower_link.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="-0.06006 0 -0.06969" rpy="3.141592654 0.8594780532 3.141592654"/><geometry><box size="0.20983 0.018442 0.02583"/></geometry></collision>
+  </link>
+  <joint name="rl_flexion" type="revolute"><parent link="rl_upper_link"/><child link="rl_lower_link"/><origin xyz="0.120121 0 -0.14462"/><axis xyz="0 1 0"/><limit lower="-0.7853981634" upper="0.5934119457" effort="18.9" velocity="8.691739675"/></joint>
+  <link name="rl_foot">
+    <inertial><origin xyz="2.911e-05 -3.486e-05 -0.01856373"/><mass value="0.107074"/><inertia ixx="1.632717e-05" iyy="5.078846e-05" izz="5.265985e-05" ixy="-3.7766e-07" ixz="-2.068e-08" iyz="7.72e-09"/></inertial>
+    <visual><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry></collision>
+    <visual><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_foot.stl"/></geometry><material name="rail"/></visual>
+  </link>
+  <joint name="rl_ankle" type="revolute"><parent link="rl_lower_link"/><child link="rl_foot"/><origin xyz="-0.120121 0 -0.13938"/><axis xyz="0 1 0"/><limit lower="-0.3839724354" upper="0.3839724354" effort="0.7802319888" velocity="20"/><dynamics damping="0.02" friction="0"/></joint>
+  <link name="rl_sole"/>
+  <joint name="rl_sole_mount" type="fixed"><parent link="rl_foot"/><child link="rl_sole"/><origin xyz="0 0 -0.036"/></joint>
+  <link name="rr_roll_yoke">
+    <inertial><origin xyz="-0.00383077 -0.02855216 0.00434196"/><mass value="0.76527"/><inertia ixx="0.001188725" iyy="0.000993279" izz="0.001477577" ixy="-0.000107356" ixz="-3.0404e-05" iyz="0.000125011"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_roll_yoke_mirrored.stl"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="1.7e-05 -0.0105055 -3.8e-05" rpy="0 1.570796327 -1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="1.7e-05 -0.0105055 -3.8e-05" rpy="0 1.570796327 -1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry></collision>
+    <collision><origin xyz="0.001537 -0.066011 -0.00386" rpy="0 0 0"/><geometry><box size="0.102926 0.056296 0.09951"/></geometry></collision>
+  </link>
+  <joint name="rr_roll" type="revolute"><parent link="torso"/><child link="rr_roll_yoke"/><origin xyz="-0.26 -0.076 0"/><axis xyz="-1 0 0"/><limit lower="-0.200712864" upper="0.3839724354" effort="21" velocity="8.691739675"/></joint>
+  <link name="rr_upper_link">
+    <inertial><origin xyz="0.06329029 -0.01711338 -0.07343751"/><mass value="1.075082"/><inertia ixx="0.002842928" iyy="0.003737484" izz="0.002474027" ixy="-0.000103469" ixz="0.001478099" iyz="6.5574e-05"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_upper_link_mirrored.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="0.060061 0 -0.07231" rpy="0 0.87767503 0"/><geometry><box size="0.237924 0.037316 0.049924"/></geometry></collision>
+    <visual><origin xyz="0.057517 -0.046019 -0.069266" rpy="0 1.570796327 -1.570796327"/><geometry><cylinder radius="0.0275" length="0.061378"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="0.057517 -0.031528 -0.069266" rpy="0 1.570796327 -1.570796327"/><geometry><cylinder radius="0.030947" length="0.10031"/></geometry></collision>
+  </link>
+  <joint name="rr_pitch" type="revolute"><parent link="rr_roll_yoke"/><child link="rr_upper_link"/><origin xyz="0 -0.064 0"/><axis xyz="0 1 0"/><limit lower="-0.6283185307" upper="0.6283185307" effort="21" velocity="8.691739675"/></joint>
+  <link name="rr_lower_link">
+    <inertial><origin xyz="-0.04899366 -0.00121784 -0.05481448"/><mass value="0.272774"/><inertia ixx="0.000774211" iyy="0.001391884" izz="0.000657227" ixy="1.6276e-05" ixz="-0.000674406" iyz="1.8209e-05"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_lower_link_mirrored.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="-0.06006 0 -0.06969" rpy="3.141592654 0.8594780532 3.141592654"/><geometry><box size="0.20983 0.018442 0.02583"/></geometry></collision>
+  </link>
+  <joint name="rr_flexion" type="revolute"><parent link="rr_upper_link"/><child link="rr_lower_link"/><origin xyz="0.120121 0 -0.14462"/><axis xyz="0 1 0"/><limit lower="-0.7853981634" upper="0.5934119457" effort="18.9" velocity="8.691739675"/></joint>
+  <link name="rr_foot">
+    <inertial><origin xyz="2.911e-05 3.486e-05 -0.01856373"/><mass value="0.107074"/><inertia ixx="1.632717e-05" iyy="5.078846e-05" izz="5.265985e-05" ixy="3.7766e-07" ixz="-2.068e-08" iyz="-7.72e-09"/></inertial>
+    <visual><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry></collision>
+    <visual><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_foot_mirrored.stl"/></geometry><material name="rail"/></visual>
+  </link>
+  <joint name="rr_ankle" type="revolute"><parent link="rr_lower_link"/><child link="rr_foot"/><origin xyz="-0.120121 0 -0.13938"/><axis xyz="0 1 0"/><limit lower="-0.3839724354" upper="0.3839724354" effort="0.7802319888" velocity="20"/><dynamics damping="0.02" friction="0"/></joint>
+  <link name="rr_sole"/>
+  <joint name="rr_sole_mount" type="fixed"><parent link="rr_foot"/><child link="rr_sole"/><origin xyz="0 0 -0.036"/></joint>
+</robot>

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>trike_motion</name>
+  <version>0.1.0</version>
+  <description>Slow test motions for one leg, and the place where postures and a walking policy plug in</description>
+  <!-- An address is compulsory here, this one leads nowhere. Ask at the website below. -->
+  <maintainer email="noreply@example.org">Mesozoic Labs</maintainer>
+  <license>Apache-2.0</license>
+  <url type="website">https://github.com/mesozoic-labs/triceratops-robot</url>
+
+  <exec_depend>action_msgs</exec_depend>
+  <exec_depend>builtin_interfaces</exec_depend>
+  <exec_depend>control_msgs</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>trajectory_msgs</exec_depend>
+  <exec_depend>trike_bench</exec_depend>
+  <exec_depend>trike_bringup</exec_depend>
+
+  <test_depend>domain_coordinator</test_depend>
+  <test_depend>launch</test_depend>
+  <test_depend>launch_ros</test_depend>
+  <test_depend>launch_testing</test_depend>
+  <test_depend>launch_testing_ros</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>ros2run</test_depend>
+  <test_depend>std_srvs</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

@@ -1,0 +1,15 @@
+Score the robot's scripted walk with every filling of its mass reserve
+
+`guide_panels.py` rolls the walk that every training starts from on the official
+panels, with the places of the reserve empty, as planned, full, and full at one
+end only. A meter reads the torque of all twelve drives, because the gates do not
+look at motor load. The results stand in `data/robot_guide_panels.json` beside
+those of the robot before, and a table in `ROBOT_PILOT.md` is written from them.
+
+The pilot report also compares revision 3 with revision 2 in what makes the
+drives warm, in wrong joint zeros, other floors, delays, pushes, moving head and
+tail, and in what the robot's own controller limits. All of it is simulation of
+the scripted walk, without a policy.
+
+`roll_command_panel` takes the environment class as an argument for this. Every
+caller that does not pass one gets the registered class as before.

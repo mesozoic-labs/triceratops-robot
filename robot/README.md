@@ -26,6 +26,9 @@ Every number that more than one part of the project needs stands here, once.
 
 3. Commit the YAML file and the generated files together. `python3 robot/generate.py --check` says if they do not match.
 
+If drives, leg geometry, stops, places of parts or the CAD have changed, the robot also has to be weighed again:
+`python -m simulation.refresh` does that, writes the [simulated robot](../simulation/README.md) and runs its tests.
+
 `robot.yaml` and `link.yaml` together have a fingerprint. It is built into the firmware and into the ROS 2 driver, and
 the Teensy refuses to move anything if the two differ. **So after a change here, flash the Teensy again.** Only `status`
 and `measured` do not count.

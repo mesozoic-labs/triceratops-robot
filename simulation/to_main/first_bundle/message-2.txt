@@ -1,0 +1,5 @@
+Read the robot's physics revision in the tests of its hardware profile
+
+These tests repeated the Triceratops robot's revision 2 in some forty places.
+They now take it from `configs/plant_versions.toml`, so the next change of the
+robot does not touch them. They still check that another revision is refused.

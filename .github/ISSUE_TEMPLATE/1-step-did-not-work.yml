@@ -1,0 +1,53 @@
+name: A step did not work
+description: A step of the guide failed, a page is wrong, or you did not understand a sentence.
+title: "Chapter ?, step ?: "
+body:
+  - type: markdown
+    attributes:
+      value: >
+        **Does something smell, is it hot, or does a motor do what nobody asked for?** Power off first: the red button,
+        then the switch of the power strip.
+        [What to do then](https://github.com/mesozoic-labs/triceratops-robot/blob/main/SAFETY.md#when-something-has-gone-wrong)
+
+
+        This page is public. Leave out your address, order numbers and faces.
+  - type: input
+    id: where
+    attributes:
+      label: Where in the guide?
+      description: Chapter and step, or the number of the test
+      placeholder: Chapter 5, test T22
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you see, hear, smell or measure, and the last lines of a program. Drop a photo in here.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: different
+    attributes:
+      label: What is different from the guide?
+      description: >-
+        Another part than on the list, another order of the steps, another computer. "Nothing" will do as well.
+  - type: input
+    id: version
+    attributes:
+      label: Which version of the repository?
+      description: What `git log -1 --oneline` says, or the day on which you downloaded it
+  - type: dropdown
+    id: danger
+    attributes:
+      label: Could it have hurt somebody?
+      options:
+        - "No"
+        - It could have
+        - Somebody got hurt
+    validations:
+      required: true

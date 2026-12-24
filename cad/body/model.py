@@ -74,9 +74,24 @@ def posture_of(pose: dict) -> Posture:
     return Posture(**pose["body"], feet=feet)
 
 
+OLD_LID = (-3.0, 50.0)          # a lid of the training model from wide open to shut, in degrees
+
+
+def as_trained(joints: dict[str, float]) -> dict[str, float]:
+    """The same face for the training model. Its lids turn less far than those of cad/head, and it has no brows."""
+    out = {}
+    for name, angle in joints.items():
+        if name.endswith("lid"):
+            low, high = E["joints"][name]["range_deg"]
+            angle = OLD_LID[0] + (OLD_LID[1] - OLD_LID[0]) * (angle - low) / (high - low)
+        if not name.endswith("brow"):
+            out[name] = angle
+    return out
+
+
 def put(model: mj.MjModel, data: mj.MjData, posture: Posture, joints: dict[str, float] | None = None,
         legs: dict[str, Leg] | None = None) -> None:
-    """Places the model in a pose, at rest. joints: head and tail in degrees."""
+    """Places the model in a pose, at rest. joints: head and tail in degrees, as in expression.yaml."""
     data.qpos[:], data.qvel[:] = model.qpos0, 0
     data.qpos[:3] = posture.origin
     mj.mju_mat2Quat(data.qpos[3:7], np.array(posture.turn).ravel())
@@ -84,7 +99,7 @@ def put(model: mj.MjModel, data: mj.MjData, posture: Posture, joints: dict[str, 
         for kind in (*KINDS, "ankle"):
             hangs = kind == "ankle" and posture.feet.get(name, Step()).up > 0
             data.joint(f"{LONG[name]}_{kind}").qpos[0] = 0.0 if hangs else math.radians(getattr(leg, kind))
-    for name, value in (joints or {}).items():
+    for name, value in as_trained(joints or {}).items():
         data.joint(name).qpos[0] = math.radians(value)
     mj.mj_forward(model, data)
 
@@ -132,6 +147,7 @@ def best_split(model: mj.MjModel, data: mj.MjData, posture: Posture, joints: dic
 
 
 def _command(model: mj.MjModel, data: mj.MjData, joints: dict[str, float]) -> None:
+    joints = as_trained(joints)
     for i in range(model.nu):
         name = model.actuator(i).name
         if name in joints:

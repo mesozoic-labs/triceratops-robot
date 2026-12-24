@@ -1,0 +1,28 @@
+Give the Triceratops robot the masses and joints of its design
+
+The robot is designed in a repository of its own now,
+mesozoic-labs/triceratops-robot. A program there writes a MuJoCo model from the
+robot's definition and the masses of its parts. `derive_robot_model.py` takes
+that model at a pinned commit and makes the few edits that training needs: head
+and tail held by springs, the face parked, the reach of the policy, and the
+settled home pose. The provenance record holds the commit and the checksum.
+
+Physics r3: every part has the mass that its drawing or its maker gives. Where
+there is none yet, the design has an estimate or an aim, and says so. The inner
+roll stops are tighter. The head can tilt, and a spring holds that joint like the
+others of neck and tail. Four bodies stand for parts that are still to come. They
+hold the planned mass, and every episode draws another one, from nothing to the
+most that the design allows.
+
+Policy interface r4: the tilt of the head adds two values, 61 in all. The twelve
+actions mean what they meant.
+
+Every checkpoint of this model is refused. No other model moves, the anatomical
+Triceratops included.
+
+The front legs are not drawn yet. Their linkages leave the hardware profile, and
+the tests of the linkage estimates bring a leg with the sizes of r2.
+
+The robot opens a hold with its feet more evenly loaded than r2 did. The test of a
+foot that is light in the first second now sets the required minimum between the
+two readings, so it holds at any weight.

@@ -2,7 +2,8 @@
 
     board_map(title)                        the whole board
     BoardPicture(board, title).parts()      one half of it
-    BoardPicture(board, title).wires()      one half with the wires of wiring.yaml at its terminals
+    BoardPicture(board, title).wires()      one half with the wires of wiring.yaml at its terminals and the test points
+                                            of tests.yaml, for the builder of the box: without the names of small parts
 
 The places come from electrical/pcb/layout.yaml, the cases of the parts from the board that KiCad opens.
 """
@@ -18,7 +19,8 @@ from electrical.netlist import Wiring, load_wiring
 from electrical.pcb.footprints import on_board
 from electrical.pcb.project import layout
 from electrical.pcb.sexpr import every, get
-from electrical.pictures.svg import FAINT, INK, PAPER, SOFT, WIRE, Svg, text_width
+from electrical.pictures.svg import FAINT, INK, PAPER, SOFT, Svg, text_width
+from robot.definition import ROOT
 
 ORIGIN = (60.0, 45.0)               # corner of the board on the sheet of KiCad, as in electrical/pcb/board.py
 HALF = {"TR-E-102": ("SUPERVISOR", "#eaf1fb"), "TR-E-101": ("CONTROLLER", "#eef6ea")}
@@ -52,6 +54,8 @@ def cases() -> dict[str, Box]:
 
 class BoardPicture:
     """One half of the board, or both when `board` is None."""
+
+    plain = False                                       # without the names of small parts and of free pins
 
     def __init__(self, board: Board | None, title: str, scale: float = 8.0):
         self.title, self.scale, self.plan = title, scale, layout()
@@ -97,7 +101,7 @@ class BoardPicture:
         for x, y in self.plan["holes"]:
             if self.x1 < x < self.x2:
                 s.circle(*self.at(x, y), 1.6 * self.scale, PAPER, INK, 1.2)
-                s.text(*self.at(x, y), "M3", 9, SOFT, "middle")
+                s.text(*self.at(x, y), "M3", 10.5 if self.plain else 9, SOFT, "middle")
         for x, y, w, h in self.plan["slots"]:
             if self.x1 < x < self.x2:
                 self.box(s, (x - w / 2, y - h / 2, x + w / 2, y + h / 2), PAPER, INK)
@@ -107,6 +111,8 @@ class BoardPicture:
 
     def part(self, s: Svg, i: str, b: Box) -> None:
         self.box(s, b, PART, FAINT, 0.8)
+        if self.plain:
+            return
         wide, high = (b[2] - b[0]) * self.scale, (b[3] - b[1]) * self.scale
         size = min(10.0, max(wide, high) / text_width(i, 1) * 0.86, min(wide, high) * 0.8)
         if size >= 6:
@@ -130,8 +136,14 @@ class BoardPicture:
                 continue
             a, b, c, d = cases()[i]
             header = i in ("J125", "J126")
+            if self.plain and not header:               # the name inside the socket, one word below the other
+                lines = re.sub(r"(\d) (?=Ω)|(for) ", lambda m: f"{m[1] or m[2]}\u00a0", text).split(" ")
+                for k, line in enumerate(lines):
+                    px, py = self.at((a + c) / 2, (b + d) / 2)
+                    s.text(px, py + 12.5 * (k - (len(lines) - 1) / 2), line, 11, INK, "middle", True)
+                continue
             s.text(*self.at((a + c) / 2, d + 1.1 if header else b - 1.0), text, 11, INK, "middle", True)
-            if header:
+            if header and not self.plain:
                 x, y, _ = self.plan["places"][i]
                 for pin, net in self.boards[-1].part[i]["pins"].items():
                     text = re.sub(r"^X(?=\d)|_EXT$", "", net).replace("_", " ")
@@ -140,9 +152,14 @@ class BoardPicture:
 
     def points(self, s: Svg) -> None:
         """Test points and lamps with the names that are printed on the board."""
+        wanted = tested() if self.plain else None
         for b in self.boards:
             for i, net in b.test_points.items():
                 x, y, _ = self.plan["places"][i]
+                if wanted is not None:
+                    if i in wanted:
+                        self.point(s, x, y, f"{i} {net}")
+                    continue
                 s.circle(*self.at(x, y), 1.25 * self.scale, POINT, INK, 1)
                 s.text(*self.at(x, y), i[2:], 8, INK, "middle")
                 right = x < 47 or x > 49
@@ -152,6 +169,24 @@ class BoardPicture:
                     x, y, _ = self.plan["places"][p["id"]]
                     s.circle(*self.at(x, y), 0.9 * self.scale, LAMP[str(p["value"])], INK, 1)
                     s.text(*self.at(x + 1.8, y), p["shows"], 11, INK, bold=True)
+
+    def point(self, s: Svg, x: float, y: float, text: str, size: float = 12) -> None:
+        """One test point. Its name stands where nothing else is, or outside at the end of a thin line."""
+        wide, high, r = text_width(text, size, True) / self.scale, size * 0.8 / self.scale, 1.25
+        spots = {"start": (x + r + 0.6, y), "end": (x - r - 0.6, y), "below": (x, y + r + 0.4 + high / 2),
+                 "above": (x, y - r - 0.4 - high / 2)}
+        slots = [(a - w / 2, b - h / 2, a + w / 2, b + h / 2) for a, b, w, h in self.plan["slots"]]
+        others = [*cases().values(), *slots]
+        for how, (px, py) in spots.items():
+            left = px - {"start": 0, "end": wide}.get(how, wide / 2)
+            if self.x1 + 0.5 < left and left + wide < self.x2 - 0.5 and not any(
+                    a < left + wide and c > left and b < py + high / 2 and d > py - high / 2 for a, b, c, d in others):
+                s.text(*self.at(px, py), text, size, INK, how if how in ("start", "end") else "middle", True)
+                break
+        else:
+            s.line([self.at(x, y), self.at(self.x2 + 1.2, y)], INK, 1)
+            s.text(*self.at(self.x2 + 1.8, y), text, size, INK, bold=True)
+        s.circle(*self.at(x, y), r * self.scale, POINT, INK, 1)
 
     def plugs(self, s: Svg) -> None:
         for b in self.boards:
@@ -188,8 +223,11 @@ class BoardPicture:
 
     def legend(self, s: Svg, y: float) -> None:
         x = self.left if s.width > 900 else 20
-        entries = [(POINT, "test point, 101 is TP101"), (LAMP["green"], "lamp"), (PLUG, "plug with screw terminals"),
+        point = "test point of the tests" if self.plain else "test point, 101 is TP101"
+        entries = [(POINT, point), (LAMP["green"], "lamp"), (PLUG, "plug with screw terminals"),
                    (SOCKET, "socket or row of pins"), (PAPER, "opening for a cable tie")]
+        if self.plain and not self.boards[0].sockets:
+            entries = entries[:3]                       # the left half has neither
         for k, (color, text) in enumerate(entries):
             if s.width < 900:
                 px, py = x + (k % 2) * 200, y + (k // 2) * 20
@@ -218,11 +256,20 @@ class BoardPicture:
                         for x in sorted(w.wires.values(), key=lambda x: x.id)
                         if here in (x.start, x.end)]
                 lines[b.number, t] = [(f"{t}: {text}", color) for text, color in some] or [(f"{t}: free", None)]
-        s = self.base({"left": 24, "top": 250, "right": 260 if self.x2 > 60 else 24, "bottom": 250})
+        wide, self.plain = self.x2 - self.x1 > 60, True
+        self.scale = 5.6 if wide else 7.0               # so the letters stay large when the page shrinks the picture
+        s = self.base({"left": 24, "top": 224, "right": 190 if wide else 100, "bottom": 290})
         self.plugs(s)
-        self.names(s, lines, 11)
+        self.names(s, lines, 12)
         self.legend(s, s.height - (22 if s.width > 900 else 56))
         return s.render()
+
+
+@lru_cache
+def tested() -> frozenset[str]:
+    """The test points that the tests of the box use."""
+    text = (ROOT / "electrical/tests.yaml").read_text()
+    return frozenset(re.findall(r"\bTP\d{3}\b", text))
 
 
 def board_map(title: str) -> str:

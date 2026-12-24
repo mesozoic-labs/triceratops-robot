@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!-- Written by robot/generate.py from robot.yaml, expression.yaml and bodies.yaml. Do not edit.
+     The left hind leg on a stand. -->
+<robot name="triceratops_leg">
+  <material name="rail"><color rgba="0.568 0.634 0.64 1"/></material>
+  <material name="bracket"><color rgba="0.502 0.55 0.568 1"/></material>
+  <material name="rotor"><color rgba="0.52 0.538 0.544 1"/></material>
+  <material name="cap"><color rgba="0.742 0.766 0.772 1"/></material>
+  <material name="carbon"><color rgba="0.49 0.586 0.58 1"/></material>
+  <material name="skin"><color rgba="0.61 0.7 0.616 1"/></material>
+  <material name="crest"><color rgba="0.688 0.784 0.67 1"/></material>
+  <material name="horn"><color rgba="0.91 0.868 0.754 1"/></material>
+  <material name="pad"><color rgba="0.2 0.2 0.2 1"/></material>
+  <material name="compute"><color rgba="0.496 0.592 0.682 1"/></material>
+  <material name="power"><color rgba="0.832 0.634 0.502 1"/></material>
+  <material name="sensor"><color rgba="0.472 0.502 0.532 1"/></material>
+  <material name="lens"><color rgba="0.496 0.766 0.814 1"/></material>
+  <material name="harness"><color rgba="0.676 0.52 0.49 1"/></material>
+  <material name="iris"><color rgba="0.958 0.712 0.46 1"/></material>
+  <material name="pupil"><color rgba="0.05 0.05 0.05 1"/></material>
+  <material name="lid"><color rgba="0.682 0.7 0.598 1"/></material>
+  <material name="socket"><color rgba="0.574 0.598 0.538 1"/></material>
+  <material name="brow"><color rgba="0.502 0.514 0.469 1"/></material>
+  <material name="wood"><color rgba="0.85 0.74 0.55 1"/></material>
+  <link name="base_link"/>
+  <link name="rl_roll_yoke">
+    <inertial><origin xyz="-0.00383077 0.02855216 0.00434196"/><mass value="0.76527"/><inertia ixx="0.001188725" iyy="0.000993279" izz="0.001477577" ixy="0.000107356" ixz="-3.0404e-05" iyz="-0.000125011"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_roll_yoke.stl"/></geometry><material name="rail"/></visual>
+    <visual><origin xyz="1.7e-05 0.0105055 -3.8e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="1.7e-05 0.0105055 -3.8e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry></collision>
+    <collision><origin xyz="0.001537 0.066011 -0.00386" rpy="0 0 0"/><geometry><box size="0.102926 0.056296 0.09951"/></geometry></collision>
+  </link>
+  <joint name="rl_roll" type="revolute"><parent link="base_link"/><child link="rl_roll_yoke"/><origin xyz="-0.26 0.076 0"/><axis xyz="1 0 0"/><limit lower="-0.200712864" upper="0.3839724354" effort="21" velocity="8.691739675"/></joint>
+  <link name="rl_upper_link">
+    <inertial><origin xyz="0.06329029 0.01711338 -0.07343751"/><mass value="1.075082"/><inertia ixx="0.002842928" iyy="0.003737484" izz="0.002474027" ixy="0.000103469" ixz="0.001478099" iyz="-6.5574e-05"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_upper_link.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="0.060061 0 -0.07231" rpy="0 0.87767503 0"/><geometry><box size="0.237924 0.037316 0.049924"/></geometry></collision>
+    <visual><origin xyz="0.057517 0.046019 -0.069266" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061378"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="0.057517 0.031528 -0.069266" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.030947" length="0.10031"/></geometry></collision>
+  </link>
+  <joint name="rl_pitch" type="revolute"><parent link="rl_roll_yoke"/><child link="rl_upper_link"/><origin xyz="0 0.064 0"/><axis xyz="0 1 0"/><limit lower="-0.6283185307" upper="0.6283185307" effort="21" velocity="8.691739675"/></joint>
+  <link name="rl_lower_link">
+    <inertial><origin xyz="-0.04899366 0.00121784 -0.05481448"/><mass value="0.272774"/><inertia ixx="0.000774211" iyy="0.001391884" izz="0.000657227" ixy="-1.6276e-05" ixz="-0.000674406" iyz="-1.8209e-05"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_lower_link.stl"/></geometry><material name="rail"/></visual>
+    <collision><origin xyz="-0.06006 0 -0.06969" rpy="3.141592654 0.8594780532 3.141592654"/><geometry><box size="0.20983 0.018442 0.02583"/></geometry></collision>
+  </link>
+  <joint name="rl_flexion" type="revolute"><parent link="rl_upper_link"/><child link="rl_lower_link"/><origin xyz="0.120121 0 -0.14462"/><axis xyz="0 1 0"/><limit lower="-0.7853981634" upper="0.5934119457" effort="18.9" velocity="8.691739675"/></joint>
+  <link name="rl_foot">
+    <inertial><origin xyz="2.911e-05 -3.486e-05 -0.01856373"/><mass value="0.107074"/><inertia ixx="1.632717e-05" iyy="5.078846e-05" izz="5.265985e-05" ixy="-3.7766e-07" ixz="-2.068e-08" iyz="7.72e-09"/></inertial>
+    <visual><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry></collision>
+    <visual><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>
+    <collision><origin xyz="0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry></collision>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_foot.stl"/></geometry><material name="rail"/></visual>
+  </link>
+  <joint name="rl_ankle" type="revolute"><parent link="rl_lower_link"/><child link="rl_foot"/><origin xyz="-0.120121 0 -0.13938"/><axis xyz="0 1 0"/><limit lower="-0.3839724354" upper="0.3839724354" effort="0.7802319888" velocity="20"/><dynamics damping="0.02" friction="0"/></joint>
+  <link name="rl_sole"/>
+  <joint name="rl_sole_mount" type="fixed"><parent link="rl_foot"/><child link="rl_sole"/><origin xyz="0 0 -0.036"/></joint>
+  <link name="stand">
+    <visual><origin xyz="-0.23 0.076 -0.329" rpy="0 0 0"/><geometry><box size="0.44 0.4 0.018"/></geometry><material name="wood"/></visual>
+    <visual><origin xyz="-0.42 -0.024 -0.1" rpy="0 0 0"/><geometry><box size="0.04 0.04 0.44"/></geometry><material name="wood"/></visual>
+    <visual><origin xyz="-0.33 -0.024 0.02" rpy="0 0 0"/><geometry><box size="0.18 0.04 0.04"/></geometry><material name="wood"/></visual>
+  </link>
+  <joint name="stand_mount" type="fixed"><parent link="base_link"/><child link="stand"/></joint>
+</robot>

@@ -10,24 +10,23 @@ import copy
 import re
 import shutil
 import sys
+from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from electrical import calc, check, generate, plan, simulate, stop_model  # noqa: E402
+from electrical import bill, calc, check, generate, plan, simulate, stop_model, tables  # noqa: E402
 from electrical.boards import load_boards  # noqa: E402
-from electrical.netlist import Wiring, load_wiring  # noqa: E402
+from electrical.netlist import Wiring, load_rig, load_wiring, stays  # noqa: E402
 from electrical.pictures import board_circuit, circuit  # noqa: E402
 
 GONE = None
 DOCUMENTS = [ROOT / p for p in generate.DOCUMENTS]
-# The chapters of the guide. Other people write them, so a link to one that does not exist yet is not an error.
-CHAPTERS = {"README.md", "01-before-you-start.md", "02-order-the-rig.md", "03-order-made-parts.md",
-            "04-build-the-rig.md", "04-build-the-bench.md", "05-wire-the-rig.md", "06-set-up-the-computer.md",
-            "07-flash-the-teensy.md", "08-set-up-the-drives.md", "09-test-the-motors.md", "10-order-the-leg.md",
-            "11-build-the-leg.md", "13-zero-and-test-the-leg.md", "14-what-comes-next.md"}
+# Chapters of the guide that are not written yet. A link to one of them is not an error.
+LATER = {"10-order-the-leg.md", "11-build-the-leg.md", "14-what-comes-next.md"}
 
 
 def rewired(*changes) -> Wiring:
@@ -39,6 +38,17 @@ def rewired(*changes) -> Wiring:
         for w in data["wires"][group]:
             w.update({c[1]: c[2] for c in changes if c[0] == w["id"]})
     return Wiring(data)
+
+
+def changed(change: Callable[[dict], object]) -> Wiring:
+    """The wiring after something else in the file was changed."""
+    data = copy.deepcopy(load_wiring().data)
+    change(data)
+    return Wiring(data)
+
+
+def hole(which: str, **new) -> Callable[[dict], object]:
+    return lambda data: next(h for h in data["holes"] if h["letter"] == which).update(new)
 
 
 def swapped(one: int, two: int, end: str) -> Wiring:
@@ -56,14 +66,17 @@ def test_the_wiring_passes(text):
 
 @pytest.mark.parametrize("function, wiring, words", [
     ("check_terminals", rewired((131, "from", "XD1.13")), "XD1.13 does not exist"),
-    ("check_terminals", rewired((132, "from", "XD1.2")), "XD1.2 has 2 wires"),
+    ("check_terminals", rewired((138, "from", "XD1.2")), "XD1.2 has 2 wires"),
     ("check_terminals", rewired((421, GONE)), "U1.VCC has no wire"),
     ("check_pins", swapped(410, 411, "from"), "IO.HB is joined with"),
     ("check_voltages", rewired((410, "to", "XD1.5")), "60.0 V can reach IO.HB"),
-    ("check_voltages", rewired((421, "from", "XV.5")), "U1 is not fed with 3.3 V"),
+    ("check_voltages", rewired((421, "from", "XV.5")), "U1.VCC is not fed with 3.3 V"),
+    ("check_voltages", rewired((449, "from", "XV.5")), "U5.AVDD is not fed with 3.3 V"),
+    ("check_second_skin", rewired((435, "from", "F1.2")), "carry 48 V before START"),
+    ("check_second_skin", rewired((129, "from", "K1.1")), "carry 48 V before START"),
     ("check_fuses", rewired((133, "awg", 20)), "wire 133"),
     ("check_fuses", rewired((611, "awg", 18)), "wire 611"),
-    ("check_drop", rewired((611, "mm", 20000)), "leg: M7 loses"),
+    ("check_drop", rewired((611, "mm", 20000)), "M7 loses"),
     ("check_ground", rewired((426, GONE)), "if wire 408 breaks, SUP.0V loses its 0 V"),
     ("check_ground", rewired((427, GONE)), "if wire 407 breaks, IO.0V loses its 0 V"),
     ("check_ground", rewired((420, "to", "FRAME.stud")), "the frame meets 0 V"),
@@ -71,22 +84,101 @@ def test_the_wiring_passes(text):
     ("check_can", swapped(621, 622, "to"), "CAN H ends up on P18.CANL"),
     ("check_can", rewired((623, "from", "P17.CANH"), (624, "from", "P17.CANL")), "branches"),
     ("check_colors", rewired((131, "color", "blue")), "wire 131 is blue"),
+    ("check_colors", rewired((306, "color", "grey")), "wire 306 is grey, but should be brown"),
+    ("check_colors", rewired((402, "color", "yellow")), "wire 402 is yellow, but should be orange"),
     ("check_bill", rewired((611, "mm", 20000)), "WIRE-14AWG-RED"),
+    ("check_bill", rewired((205, "awg", 22)), "no roll for 22 AWG yellow"),
 ])
 def test_a_wrong_wire_is_found(function, wiring, words):
     found = getattr(check, function)(wiring)
     assert any(words in line for line in found), found
 
 
-def test_devices_must_fit():
-    data = copy.deepcopy(load_wiring().data)
-    data["devices"]["K2"]["box"] = data["devices"]["K1"]["box"]
-    assert "K1 and K2 overlap" in check.check_places(Wiring(data))
+@pytest.mark.parametrize("function, change, words", [
+    ("check_places", lambda d: d["devices"]["K2"].update(box=d["devices"]["K1"]["box"]), "K1 and K2 overlap"),
+    ("check_places", lambda d: d["devices"]["KS"].update(box=[8, 100, 26, 100]), "KS does not sit on a rail"),
+    ("check_places", lambda d: d["devices"]["TH1"].update(place="plate"), "TH1 is on the power plate"),
+    ("check_room", hole("S", at=[100, 60]), "K2 and hole S touch"),                 # the voltmeter over a contactor
+    ("check_room", hole("M", at=[213, 100]), "hole L and hole M touch"),
+    ("check_room", hole("F", **{"for": "X2"}), "X1 sits in a wall, but there is no hole for it"),
+    ("check_room", hole("L", **{"for": "C99"}), "wire 304 leaves the box, but there is no hole for it"),
+    ("check_room", hole("L", letter="K"), "are not in order"),
+    ("check_room", lambda d: d["room"]["parts"].update(KS=170), "KS reaches the closed door"),
+    ("check_boards", lambda d: d["devices"]["IO"]["bottom"].remove("0V_SPARE"), "differ in ['0V_SPARE']"),
+    ("check_numbers", lambda d: d["devices"]["R6"].update(ohms=47000), "bus_voltage_divider"),
+    ("check_can", lambda d: d["devices"]["R10"].update(ohms=60), "does not end in 120 ohm"),
+])
+def test_a_wrong_place_or_part_is_found(function, change, words):
+    found = getattr(check, function)(changed(change))
+    assert any(words in line for line in found), found
+
+
+@pytest.mark.parametrize("name, value, words", [
+    ("SUPPLY_LIMIT", 12.0, "a front leg with an X6 in its knee takes 13.3 A, the supply stands 12 A"),
+    ("PLUG_AMPS", 10.0, "the knee of a front leg with an X6 in its knee takes 14.9 A, its plug stands 10.0 A"),
+    ("BRAKE_RESISTOR", 3.0, "gives back 967 W, the clamp burns 850 W"),
+])
+def test_a_part_too_weak_for_a_leg_with_an_x6_is_found(monkeypatch, name, value, words):
+    monkeypatch.setattr(calc, name, value)
+    found = check.check_legs(load_wiring())
+    assert any(words in line for line in found), found
+
+
+@pytest.mark.parametrize("part, new, words", [
+    ("LC1D09BD", {"quantity": 1}, "needs 2 × LC1D09BD, the bill has 1"),
+    ("PT-2.5", {"quantity": 13}, "needs 14 × PT-2.5, the bill has 13"),
+    ("WIRE-14AWG-BLACK", {"metres": 5.0}, "the rig and the leg needs"),
+    ("WIRE-14AWG-BLACK", {"metres": 2.0}, "the leg alone needs"),
+    ("LC1D09BD", {"rig": 0}, "the rig has it, but the bill takes none from there"),
+])
+def test_a_bill_with_too_little_is_found(monkeypatch, part, new, words):
+    lines = tuple(replace(line, **new) if line.id == part else line for line in bill.load_bill())
+    monkeypatch.setattr(check, "load_bill", lambda: lines)
+    found = check.check_bill(load_wiring())
+    assert any(words in line for line in found), found
+
+
+GOOD = {"id": "NEW-PART", "quantity": 2, "text": "something", "low": 1, "price": 2, "high": 3, "basis": "estimated"}
+
+
+@pytest.mark.parametrize("change, words", [
+    ({"id": "LC1D09BD"}, "leave text, low, price, high, basis out here"),           # the rig's bill has this ID
+    ({"rig": 1}, "cannot come from the rig"),
+    ({"high": 1.5}, "are not in order"),
+    ({"basis": "read"}, "needs its source"),
+    ({"price": 25, "high": 30}, "must say yes, no or perhaps"),
+    ({"later": "Surely"}, "must say yes, no or perhaps"),
+    ({"colour": "red"}, "unknown ['colour']"),
+])
+def test_a_wrong_line_of_the_bill_is_refused(change, words):
+    assert bill._line(GOOD, bill.rig_lines()).buy == 2
+    with pytest.raises(bill.BillError, match=re.escape(words)):
+        bill._line({**GOOD, **change}, bill.rig_lines())
+
+
+def test_nothing_is_counted_twice_between_rig_and_leg():
+    """What the leg takes from the rig is in the rig's box, and what it buys comes on top."""
+    there = bill.rig_lines()
+    for line in bill.load_bill():
+        assert line.rig <= (there[line.id]["quantity"] if line.shared else 0)
+    whole = bill.sums()
+    assert [round(a + b, 2) for a, b in zip(whole["buy"], whole["rig"])] == list(whole["all"])
+
+
+def test_a_wire_stays_only_if_it_is_the_same_in_the_rig():
+    kept, rig = stays(load_wiring()), load_rig()
+    assert {i: kept[i] for i in (101, 106, 138, 203, 457)} == {101: 101, 106: 106, 138: 702, 203: 720, 457: 803}
+    for here, there in kept.items():
+        x, y = load_wiring().wires[here], rig.wires[there]
+        assert {x.start, x.end} == {y.start, y.end} and x.awg == y.awg
+    assert 106 not in stays(rewired((106, "to", "K1.3")))
+    assert 106 not in stays(rewired((106, "awg", 16)))
+    assert 101 not in stays(rewired((101, "mm", 1600)))                             # the rig's lead is too short
 
 
 @pytest.mark.parametrize("what, wiring", {
     "K5 does not hold itself": swapped(219, 228, "to"),
-    "channels of the emergency stop crossed": swapped(303, 310, "to"),
+    "channels of a stop button crossed": swapped(303, 310, "to"),
     "K1 without the contact of the stop relay": swapped(214, 215, "from"),
     "K1 not watched by the feedback loop": swapped(316, 317, "from"),
     "feedback loop on the wrong pole": rewired((319, "from", "K5.31")),
@@ -95,7 +187,7 @@ def test_devices_must_fit():
     "a way around the clamp": swapped(110, 115, "from"),
     "output without its fuse": swapped(131, 133, "from"),
     "short across the bus": rewired((128, "to", "C1.+")),
-    "resistor of the lamp in the Teensy's wire": swapped(432, 438, "from"),
+    "voltmeter before the contactors": rewired((138, "from", "K1.2")),
     "CAN high and low swapped in a plug": swapped(621, 622, "to"),
     "no earth on the supply": rewired((103, GONE)),
 }.items(), ids=lambda x: x if isinstance(x, str) else "")
@@ -104,8 +196,15 @@ def test_the_multimeter_finds_a_mistake(what, wiring):
     assert any(" C" in line or " H" in line for line in check.check_tests(wiring)), what
 
 
-def test_the_multimeter_allows_what_does_no_harm():
-    assert check.check_tests(swapped(213, 217, "from")) == []           # two wires from the same block
+@pytest.mark.parametrize("wiring", [
+    swapped(213, 217, "from"),                                          # two wires from the same block
+    swapped(434, 436, "to"),                                            # both comparators watch both voltages
+], ids=["two wires of one block", "sense wires of input and bus"])
+def test_the_multimeter_allows_what_does_no_harm(wiring):
+    assert check.check_tests(wiring) == []
+    for setting in stop_model.DELAY:
+        for demand in stop_model.DEMANDS:
+            assert stop_model.problems(stop_model.trial(setting, stop_model.NOTHING, demand, wiring), setting) == []
 
 
 # --- the two boards --------------------------------------------------------------------------------------------------
@@ -125,52 +224,68 @@ def test_the_wiring_diagrams_show_every_wire_of_stop_circuit_and_48_volts():
 
 # --- the stop circuit ------------------------------------------------------------------------------------------------
 
-def failure(text: str, setup: str = "leg", w: Wiring | None = None) -> stop_model.Failure:
+SETTINGS = pytest.mark.parametrize("setting", list(stop_model.DELAY))                # 0 s on the stand, 1.5 s later
+
+
+def failure(text: str, w: Wiring | None = None) -> stop_model.Failure:
     if text == "nothing broken":
         return stop_model.NOTHING
-    return next(f for f in stop_model.failures(w or load_wiring(), setup) if f.text.startswith(text))
+    return next(f for f in stop_model.failures(w or load_wiring()) if f.text.startswith(text))
 
 
-def test_no_single_failure_disarms_the_emergency_stop():
-    """The leg, whose circuit has the delay. generate.py --full does the bench and the other demands."""
-    results = stop_model.study("leg", ("emergency stop",))
-    assert len(results) > 270
-    wrong = {r.failure.text: stop_model.problems(r, "leg") for r in results if stop_model.problems(r, "leg")}
+def test_no_single_failure_disarms_a_stop_button():
+    """The robot, whose circuit has the delay. generate.py --full does the stand and the other demands."""
+    results = stop_model.study("robot", ("first stop button",))
+    assert len(results) == 270                              # 269 failures and the healthy circuit
+    wrong = {r.failure.text: p for r in results if (p := stop_model.problems(r, "robot"))}
     assert wrong == {}
     assert all(stop_model.group_of(r.failure) for r in results if r.failure != stop_model.NOTHING)
 
 
-@pytest.mark.parametrize("wiring, broken, demand", [
-    (rewired((215, "from", "XD2.9")), "K2 1-2 never opens", "emergency stop"),              # K1 always on
-    (rewired((308, "to", "XS.5")), "S0 11-12 never opens", "emergency stop"),               # button with one channel
-    (rewired((112, "from", "K1.6")), "K1 stays on", "emergency stop"),                      # one contactor only
+@pytest.mark.parametrize("wiring, broken, demand, setting", [
+    (rewired((215, "from", "XD2.9")), "K2 1-2 never opens", "first stop button", "stand"),  # K1 always on
+    (rewired((308, "to", "XS.5")), "S0 11-12 never opens", "first stop button", "stand"),   # button with one channel
+    (rewired((311, "from", "XS.6")), "S1 11-12 never opens", "second stop button", "stand"),
+    (rewired((112, "from", "K1.6")), "K1 stays on", "first stop button", "stand"),          # one contactor only
     (rewired((219, "to", "K2.A1"), (227, GONE), (228, GONE), (229, GONE)), "nothing broken",
-     "Teensy withdraws its permit"),                                                        # K5 does not hold itself
-], ids=["coil on 24 V", "one channel", "one contactor", "no holding contact"])
-def test_the_model_finds_a_weak_stop_circuit(wiring, broken, demand):
-    good = stop_model.trial("leg", failure(broken), demand)
-    assert stop_model.problems(good, "leg") == []
-    bad = stop_model.trial("leg", failure(broken, w=wiring), demand, wiring)
-    assert stop_model.problems(bad, "leg")
+     "Teensy withdraws its permit", "robot"),                                               # K5 does not hold itself
+], ids=["coil on 24 V", "one channel", "second button with one channel", "one contactor", "no holding contact"])
+def test_the_model_finds_a_weak_stop_circuit(wiring, broken, demand, setting):
+    good = stop_model.trial(setting, failure(broken), demand)
+    assert stop_model.problems(good, setting) == []
+    bad = stop_model.trial(setting, failure(broken, wiring), demand, wiring)
+    assert stop_model.problems(bad, setting)
 
 
+@SETTINGS
+def test_how_long_a_healthy_circuit_takes(setting):
+    """The numbers in chapter 12, stop_circuit.md and the README of the stand."""
+    for demand in stop_model.DEMANDS:
+        r = stop_model.trial(setting, stop_model.NOTHING, demand)
+        assert stop_model.problems(r, setting) == [] and r.seconds <= stop_model.limit(setting, demand)
+        if demand.endswith("stop button"):
+            low, high = {"stand": (0.02, 0.1), "robot": (1.1, 1.8)}[setting]
+            assert low < r.seconds < high
+
+
+@SETTINGS
 @pytest.mark.parametrize("broken", ["K1 1-2 never opens", "K2 5-6 never opens", "K5 stays on"])
-def test_a_stuck_contactor_blocks_the_next_start(broken):
-    assert not stop_model.trial("leg", failure(broken), "emergency stop").starts_again
+def test_a_stuck_contactor_blocks_the_next_start(broken, setting):
+    assert not stop_model.trial(setting, failure(broken), "first stop button").starts_again
     short_cut = rewired((316, "to", "KS.S34"))                          # START without the feedback contacts
-    assert stop_model.trial("leg", failure(broken), "emergency stop", short_cut).starts_again
+    assert stop_model.trial(setting, failure(broken), "first stop button", short_cut).starts_again
 
 
-def switched_on(setup: str, broken: str | None = None) -> stop_model.Chain:
+def switched_on(setting: str, broken: str | None = None) -> stop_model.Chain:
     """The adapter is in, the profile chosen, and the Teensy has had time to give its permit."""
-    c = stop_model.Chain(load_wiring(), setup, stop_model.NOTHING)
-    c.active = failure(broken, setup) if broken else None
+    c = stop_model.Chain(load_wiring(), setting, stop_model.NOTHING)
+    c.active = failure(broken) if broken else None
     c.run(0.5)
     return c
 
 
-def running(setup: str, armed: bool) -> stop_model.Chain:
-    c = switched_on(setup)
+def running(setting: str, armed: bool) -> stop_model.Chain:
+    c = switched_on(setting)
     c.start()
     if armed:
         c.arm()
@@ -179,37 +294,40 @@ def running(setup: str, armed: bool) -> stop_model.Chain:
     return c
 
 
+@SETTINGS
 @pytest.mark.parametrize("broken, armed, seconds, state", [
     ("contactor feedback reads 'open'", True, 0.3, "FAULT"),        # at once, and the leg falls
     ("stop request reads 'stop'", True, 1.4, "FAULT"),              # the leg sits down first
     ("stop request reads 'stop'", False, 2.4, "FAULT"),             # CONTACTOR_STUCK
 ])
-def test_a_wrong_signal_to_the_teensy_ends_the_power(broken, armed, seconds, state):
-    c = running("leg", armed)
+def test_a_wrong_signal_to_the_teensy_ends_the_power(broken, armed, seconds, state, setting):
+    c = running(setting, armed)
     c.active = failure(broken)
     c.run(seconds)
     assert not c.powered and c.state == state
 
 
-def test_a_feedback_that_always_reads_closed_is_found():
+@SETTINGS
+def test_a_feedback_that_always_reads_closed_is_found(setting):
     """At the next stop. And a Teensy that has just started gives no permit before it has seen the contactors open."""
     broken = "contactor feedback reads 'closed'"
-    c = running("leg", True)
+    c = running(setting, True)
     c.active = failure(broken)
     c.run(3.0)
     assert c.powered and c.state == "ACTIVE"
-    c.ask("emergency stop", True)
+    c.ask("first stop button", True)
     c.run(3.0)
     assert not c.powered and c.told_stuck
     c.clear()
     assert c.state == "FAULT"
-    assert switched_on("leg").permit and not switched_on("leg", broken).permit
+    assert switched_on(setting).permit and not switched_on(setting, broken).permit
 
 
-def test_only_start_brings_the_power_back():
+@SETTINGS
+def test_only_start_brings_the_power_back(setting):
     """The firmware gives its permit again 0.3 s after a fault at the earliest. Even the slowest relays have let go by
     then, and the stop relay waits for START."""
-    c = running("leg", True)
+    c = running(setting, True)
     c.ask("Teensy withdraws its permit", True)
     c.clear()
     c.run(5.0)
@@ -218,10 +336,10 @@ def test_only_start_brings_the_power_back():
     assert c.powered
 
 
-@pytest.mark.parametrize("setup", ["bench", "leg"])
-def test_nothing_starts_while_start_is_held_down(setup):
+@SETTINGS
+def test_nothing_starts_while_start_is_held_down(setting):
     """Part E3 of chapter 12, step 4: a button that sticks must not start anything."""
-    c = switched_on(setup)
+    c = switched_on(setting)
     c.pressed.add("S2")
     c.run(2.0)
     assert not c.powered and not any(c.relays[k] for k in ("K1", "K2", "K5"))
@@ -230,10 +348,10 @@ def test_nothing_starts_while_start_is_held_down(setup):
     assert c.powered and c.relays["K2"]
 
 
-@pytest.mark.parametrize("setup, limit", [("bench", 0.1), ("leg", 1.8)])
-def test_a_short_between_the_two_channels_is_a_stop(setup, limit):
+@pytest.mark.parametrize("setting, limit", [("stand", 0.1), ("robot", 1.8)])
+def test_a_short_between_the_two_channels_is_a_stop(setting, limit):
     """Part E4 of chapter 12, row 11."""
-    c = running(setup, armed=False)
+    c = running(setting, armed=False)
     c.active = stop_model.Failure("a wire from XS.3 to XS.6", "short", joined=(("XS.3", "XS.6"),))
     c.run(limit)
     assert not c.powered
@@ -244,11 +362,12 @@ def test_a_short_between_the_two_channels_is_a_stop(setup, limit):
     assert c.powered
 
 
+@SETTINGS
 @pytest.mark.parametrize("armed", [False, True])
 @pytest.mark.parametrize("seconds", [0.05, 0.1, 0.2, 0.4, 0.8, 1.2, 1.7])
-def test_power_stays_off_after_a_short_dropout(seconds, armed):
-    """K3 drops out for a moment. On the leg the stop relay's delay may still run when it is back."""
-    c = running("leg", armed)
+def test_power_stays_off_after_a_short_dropout(seconds, armed, setting):
+    """K3 drops out for a moment. In the robot the stop relay's delay may still run when it is back."""
+    c = running(setting, armed)
     c.ask("resistor plate too hot", True)                               # opens the line of K3 at once
     c.run(seconds)
     c.ask("resistor plate too hot", False)
@@ -263,8 +382,9 @@ def test_power_stays_off_after_a_short_dropout(seconds, armed):
     assert c.powered
 
 
-def test_24_volts_that_come_back_start_nothing():
-    c = running("leg", False)
+@SETTINGS
+def test_24_volts_that_come_back_start_nothing(setting):
+    c = running(setting, False)
     c.active = stop_model.Failure("adapter pulled", "supply", stuck={"24 V": False})
     c.run(1.0)
     assert not c.powered
@@ -276,7 +396,7 @@ def test_24_volts_that_come_back_start_nothing():
 @pytest.mark.parametrize("armed", [False, True])
 def test_48_volts_that_come_back(armed):
     """With working drives the Teensy goes into FAULT. Without a command to any drive the bus may fill again."""
-    c = running("leg", armed)
+    c = running("stand", armed)
     c.active = stop_model.Failure("supply off", "supply", stuck={"48 V": False})
     c.run(4.0)
     c.active = None
@@ -284,10 +404,10 @@ def test_48_volts_that_come_back(armed):
     assert (c.bus > 40) == (not armed)
 
 
-def test_start_does_nothing_while_a_button_is_pressed():
-    for button in ("emergency stop", "second switch opened"):
-        c = stop_model.Chain(load_wiring(), "leg", stop_model.NOTHING)
-        c.run(0.3)
+@SETTINGS
+def test_start_does_nothing_while_a_button_is_pressed(setting):
+    for button in ("first stop button", "second stop button"):
+        c = switched_on(setting)
         c.ask(button, True)
         c.start()
         assert not c.powered
@@ -326,6 +446,19 @@ def test_tables_and_pictures_are_up_to_date():
     assert {p.name for p in (ROOT / generate.PICTURES).iterdir()} == known
 
 
+def test_every_table_stands_in_a_document():
+    used = [m[2] for path in DOCUMENTS for m in generate.MARK.finditer(path.read_text())]
+    assert set(used) == set(tables.tables()) | set(tables.SLOW)
+    assert len(used) == len(set(used)), "a table that stands in two places"
+
+
+def test_the_guide_has_narrow_tables():
+    for path in DOCUMENTS:
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if path.parent.name == "guide" and line.startswith("| ---"):
+                assert line.count("---") <= 5, f"line {number} of {path.name}"
+
+
 def test_the_slow_tables_are_filled():
     text = (ROOT / "electrical/stop_circuit.md").read_text()
     assert all(f"| {g.text} |" in text for g in stop_model.GROUPS)
@@ -347,7 +480,7 @@ def test_documents_are_tidy(path):
         file, _, mark = target.partition("#")
         goal = (path.parent / file).resolve() if file else path
         if not goal.exists():
-            assert goal.name in CHAPTERS and goal.parent == ROOT / "docs/guide", f"{target} does not exist"
+            assert goal.name in LATER and goal.parent == ROOT / "docs/guide", f"{target} does not exist"
         elif mark:
             heads = [re.sub(r"[^\w\s-]", "", h.lower()).strip().replace(" ", "-")
                      for h in re.findall(r"^#+ (.*)$", goal.read_text(), re.M)]

@@ -1,6 +1,6 @@
 """What a multimeter shows between two points of the finished wiring. The tests of the guide get their values from here.
 
-    python -m electrical.meter XD1.F XD0.F      resistance on the bench with everything switched off
+    python -m electrical.meter XD1.F XD0.F      resistance in the leg's box with everything switched off
 
 Resistors, coils, contacts and wires count. Chips, lamps, empty capacitors, the clamp and the converter count as open:
 where they matter, tests.yaml says so.
@@ -25,7 +25,7 @@ BOARDS = {"IO": "TR-E-101", "SUP": "TR-E-102"}
 class Meter:
     """One state of the wiring: which relays are on, what is pressed, which wires, relays and fuses are taken out."""
 
-    def __init__(self, w: Wiring, setup: str = "bench", on: Iterable[str] = (), pressed: Iterable[str] = (),
+    def __init__(self, w: Wiring, setup: str = "leg", on: Iterable[str] = (), pressed: Iterable[str] = (),
                  without: Iterable[int] = (), pulled: Iterable[str] = (), plugs: bool = False, clamp: bool = False):
         on, pressed, without, pulled = set(on), set(pressed), set(without), set(pulled)
         self.edges: list[tuple[str, str, float]] = []
@@ -104,7 +104,7 @@ def main() -> int:
     meter = Meter(load_wiring())
     unknown = [end for end in sys.argv[1:] if end not in meter.near]
     if unknown:
-        print("not on the bench:", ", ".join(unknown))
+        print("not in the box:", ", ".join(unknown))
         return 2
     ohm, = meter.ohms([(sys.argv[1], sys.argv[2])])
     print("OL, no connection" if ohm >= INFINITE else f"{ohm:.4g} ohm")

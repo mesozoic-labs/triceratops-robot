@@ -1,0 +1,232 @@
+# Settings of the head's firmware: servos, forces, moods, idle life, eyes and lights.
+#
+# Ranges, stops, speeds, guard and watchdog time are NOT here. They come from robot/expression.yaml, and the way from
+# servo to joint from cad/head/drive.yaml. After a change run `python3 -m firmware.head.generate`: it writes the C++ and
+# the Python side with a new fingerprint. Angles are degrees, times seconds, currents milliamperes.
+#
+# Nothing here was measured on a real head. "estimated" stands where a number waits for the first head.
+schema: triceratops.head/v1
+
+# --- Joints -----------------------------------------------------------------------------------------------------------
+# The order is the order on the link and in every table.
+#   servo    its number on the bus. Never 1: every new servo comes as number 1, so a servo that nobody has set up can
+#            never move a joint
+#   types    which servos may sit there: {type: [force, amps, gain]}. cad/head/drive.yaml names the one that does,
+#            otherwise the first one counts. The type decides on which chain it hangs: 12 V or 5 V. Only those are named
+#            that fit into the skeleton and with which all tests pass. A lid needs the quick M077: with an M288 it would
+#            take twice as long, and the eye would not shut when it blinks
+#            force: N·m at the servo's horn, the most it gives when something blocks the joint. Above what a gesture
+#            takes, and at most 0.8 of what the clutch holds, so that a servo never makes it slip.
+#            amps: the most a small servo draws, whatever it does. The XC430 has no such setting
+#            gain: only where the servo would be too soft with the one it comes with (simulated)
+#   desk_only  of these types the ones that are too weak for the robot. There the body leans, and the neck has brakes
+#   hold     share of `force` while the joint stands or moves slowly, on the stand and on the robot, where it differs
+#            from `safety.hold` below. Enough to turn the joint against the friction that robot/expression.yaml wants
+#            there, and the jaw against its spring. The generator checks this
+#   find     how the joint finds its angle: which stop, and how fast (degrees per second). It uses no more force than
+#            it has while it holds. So a joint with too much friction shows itself here and not later
+#   wave     when it does so, on the stand and on the robot, where that differs. 1: mouth and lids shut, which is safe
+#            at every other angle. Then on the stand the head bows, as a sleeping animal lies, and tilts and turns when
+#            it is up again. Beside front legs a turned head must not bow. So there it comes to the middle first, by
+#            what it remembers of its stops, and then it turns, bows and tilts
+#   rest     where it settles before the power goes
+#   inertia  kg·m² about the joint's axis, of all that it carries, without the servo (estimated until it is drawn)
+joints:
+  neck_pitch: {servo: 11, types: {XC430-W240: [1.2]}, hold: [0.55, 0.8], find: {stop: high, speed: 30}, wave: [2, 3],
+               rest: 20, inertia: 0.012}
+  neck_yaw: {servo: 12, types: {XC330-M288: [0.75, 1.5], XL330-M288: [0.4, 1.2, 1000]},
+             desk_only: [XL330-M288], hold: [0.65, 1.0], find: {stop: low, speed: 45}, wave: [4, 2], rest: 0,
+             inertia: 0.012}
+  neck_roll: {servo: 13, types: {XC330-M288: [0.55, 1.2], XL330-M288: [0.4, 1.2, 1000]}, desk_only: [XL330-M288],
+              find: {stop: low, speed: 45}, wave: [3, 4], rest: 0, inertia: 0.005}
+  jaw: {servo: 14, types: {XL330-M288: [0.2, 0.72]}, hold: [0.55, 0.55], find: {stop: low, speed: 45}, wave: 1,
+        rest: 0, inertia: 0.0002}
+  left_lid: {servo: 15, types: {XL330-M077: [0.1, 0.6]}, find: {stop: high, speed: 120},
+             wave: 1, rest: closed, inertia: 0.000003}
+  right_lid: {servo: 16, types: {XL330-M077: [0.1, 0.6]}, find: {stop: high, speed: 120},
+              wave: 1, rest: closed, inertia: 0.000003}
+  left_brow: {servo: 17, types: {XL330-M077: [0.07, 0.5], XL330-M288: [0.2, 0.5]}, find: {stop: high, speed: 60},
+              wave: 3, rest: 0, inertia: 0.00001}
+  right_brow: {servo: 18, types: {XL330-M077: [0.07, 0.5], XL330-M288: [0.2, 0.5]}, find: {stop: high, speed: 60},
+               wave: 3, rest: 0, inertia: 0.00001}
+
+# From the maker's manuals: https://emanual.robotis.com/docs/en/dxl/x/xc430-w240/, xc330-m288/, xl330-m288/, xl330-m077/
+#   number      what a servo answers when asked for its model
+#   full        highest allowed Current Limit in mA. null: the servo has no current control
+#   stall       N·m at standstill with full drive (at 12 V, at 5 V)
+#   free        turns per minute without load at the same voltage
+#   gain        Position P Gain as delivered. The firmware leaves it, unless `types` above names another one, and gives
+#               a moving goal so far ahead that the servo is where it should be
+#   velocity    Velocity Limit as delivered, in units of 0.229 turns per minute
+#   inertia     kg·m² at the horn, of the servo's own motor and gears. Not from the maker. XL330-M288: measured by
+#               others (https://github.com/Rhoban/bam, params/xl330). M077: calculated from it with the other gears.
+#               XC330: https://github.com/pollen-robotics/reachy_mini, joints_properties.xml, whose authors do not
+#               trust it. XC430: estimated
+#   hot         Temperature Limit as delivered: the servo switches itself off there
+#   volts       the supply that the maker allows
+#   shutdown    which of its own errors switch it off (Shutdown register, address 63)
+models:
+  XC430-W240: {number: 1080, full: null, stall: 1.9, free: 70, gain: 700, velocity: 306, hot: 80, volts: [6.5, 14.8],
+               shutdown: 52, inertia: 0.004}
+  XC330-M288: {number: 1240, full: 2352, stall: 0.93, free: 81, gain: 1100, velocity: 350, hot: 70, volts: [3.7, 6.0],
+               shutdown: 52, inertia: 0.0018}
+  XL330-M077: {number: 1190, full: 1750, stall: 0.215, free: 383, gain: 400, velocity: 1620, hot: 70,
+               volts: [3.7, 6.0], shutdown: 53, inertia: 0.00012}
+  XL330-M288: {number: 1200, full: 1750, stall: 0.52, free: 103, gain: 400, velocity: 445, hot: 70, volts: [3.7, 6.0],
+               shutdown: 53, inertia: 0.0016}
+
+# --- Safety -----------------------------------------------------------------------------------------------------------
+safety:
+  # How the force is kept: a motor that turns brakes itself, one that is blocked does not. So the drive that a servo
+  # gets is what gives `force` at standstill, plus what its speed takes away. That is its planned speed, for a quick
+  # start, but only until it has been blocked for `blocked_after` seconds. This works with current control or without.
+  # Full force only while a joint moves fast. Otherwise it gets this share. On the robot the neck gets more, or every
+  # step of the legs would make the head nod.
+  hold: 0.45
+  hold_neck_on_robot: 0.8
+  blocked_after: 0.04
+  most_amps_5v: 4.5           # all servos on the 5 V converter together. If they want more, each gets a little less
+  warm_below_hot: 15          # °C below `hot`: the head moves less
+  stop_below_hot: 5           # °C below `hot`: fault, servos off
+  rail_12v: [9.5, 14.0]       # V. Below: a fuse or a plug. Above: a wrong supply
+  rail_5v: [4.4, 5.8]         # V, behind the converter for the small servos
+  gone_12v: 7.0               # V. Below this the rail counts as switched off by STOP
+  # Whoever wants to switch the servos on again has to wait until the head has seen them without power: the rail of the
+  # small ones below `volts` for `time` seconds. They work from 3.7 V on. Below 3 V they may take so little current that
+  # the capacitors keep 2 V for more than a second (calculated). If there is still voltage `at_most` seconds after the
+  # head has switched it off, its switch is broken
+  dead: {volts: 3.0, time: 0.3, at_most: 1.5}
+  servo_boot: 3.0             # so long may a servo take until it answers after the power came (estimated)
+  servo_lag: 0.08             # a healthy servo is never further behind its goal than this (seconds, estimated)
+  missed_replies: 5           # so many cycles in a row without an answer: the servo is lost
+  servo_watchdog: 0.1         # a servo that hears nothing for so long stops by itself (its Bus Watchdog)
+  chip_watchdog: 0.25         # the controller restarts if its loop hangs so long. After a restart the servos are off
+  settle_speed: 25            # degrees per second while the head settles
+  settle_share: 0.06          # or this part of a joint's planned speed, if that is more: lids have a long way
+  held:                       # something holds a joint: a hand, a finger between the beaks
+    load: 0.8                 # of the force it has at that moment
+    lag: 4.0                  # and so many degrees away from where a healthy servo would be
+    moves: 0.1                # while it comes closer with this part of its planned speed it is heavy, but not held
+    time_neck: 0.3
+    time_face: 0.12           # jaw, lids, brows
+    # Something thin, a finger tip or a cable, holds it closer to its goal than `lag`. Friction does that too, so here
+    # only this counts: all the force it has, for so long, and it moves less than so many degrees
+    thin: {load: 0.95, time: 0.5, room: 0.5}
+    give_way: [1.5, 3.0, 6.0] # so long it stays soft where it is, then it tries again: the first time, the second one
+                              # at the same place, and every further one
+    same: 3.0                 # degrees. That near it is the same place
+    soft: 0.25                # of its force
+    shy: 6.0                  # after that it uses only its holding force for so long, however fast it moves
+  # A servo that lets go by itself or takes no orders does not follow, and does not push as it should either: `lag`
+  # degrees behind, with less than this share of what a healthy one gives there, for so many seconds. Then it is a
+  # fault. A brake or its own gears may hold it under some load, so it does not have to be without any
+  idle: {load: 0.5, time: 0.3}
+  # A slow push never makes a clutch slip, because the servo gives way first. A blow can. It shows as a speed that
+  # nobody asked for, times the joint's fastest planned speed (estimated). Then the joint stays where it is, and
+  # everything else keeps clear of all places where it could be, until somebody asks it to feel for its stop: with STOP
+  # and START, or with FIND_STOPS. Never by itself, because on the way it passes all places that pinch.
+  blow: 2.2
+  # A joint that only waits for its turn to feel for its stop goes along and stays there if something pushes it so fast
+  # (degrees per second), or if it has to give more than this share of its force for so many seconds
+  pushed: {speed: 20.0, load: 0.5, time: 0.3}
+  # Friction and weight leave a servo some degrees short of its goal. Without help a breath of one degree would not be
+  # seen at all. So what is missing is added slowly, and each joint learns from it while it moves: weight always pulls
+  # the same way, friction turns round with the motion.
+  trim:
+    rate: 8.0                 # degrees per second for each degree that is missing (estimated)
+    most: 7.0                 # degrees. Enough for a heavy turn of the head while the robot leans
+    friction: 0.7             # so much of what is missing while it moves is taken for friction, the rest for weight
+    hurry: 0.3                # degrees by which the mass of a joint makes it late. While it is more, nothing is learned
+    round: 0.005              # of its planned speed: slower than that a joint is about to turn round
+    slew: 120.0               # degrees per second, the quickest change
+    fade: 10.0                # degrees per second: what was missing while it stood is forgotten when it moves
+    ease: 2.0                 # degrees per second when it stands where it should: from then on friction holds it
+  find:
+    behind: 5.0               # degrees by which the servo lags at least when it stands at the stop
+    time: 0.12                # and so long
+    travel_error: 0.12        # distance between both stops may differ by this share, plus
+    travel_error_deg: 4.0     # so many degrees. More: wrong servo, loose rod or something in the way
+    tries: 4                  # then it is a fault
+    pause: 0.7                # seconds before the second try, twice as long before each further one. A finger may leave
+    # Stop found within so many degrees of the saved one, and both stops were as far apart as in the drawing, give or
+    # take as much: then there is no need to visit the other stop
+    trust: 3.0
+    # Horns are put on so that the servo stands in the middle of its turn when the joint is at zero, give or take 30
+    # (cad/head/ASSEMBLY.md). Later only a clutch can shift that. A lid has none: if it is further off than this, left
+    # and right lid have each other's servo
+    horn_off: 45.0            # degrees
+    calm: 0.5                 # nobody has held a joint for so many seconds
+    # Beside front legs the turn feels for its stops with the nose so many degrees up. There it does no harm if the
+    # clutch of the nod has slipped by 17 degrees down or 20 degrees up while the power was off (calculated)
+    nose_up: 8.0
+
+# --- Life -------------------------------------------------------------------------------------------------------------
+# What each mood looks like. The first five are the faces of the picture that was chosen (D78).
+#   pitch, roll, jaw   added to the resting posture, in degrees. Nose down, tips to its right, opens
+#   lids               how far closed: 0 wide open, 1 shut
+#   brows              left, right: front end up is positive
+#   ahead, up          where the pupils stand while nothing happens, degrees from the middle of the eye
+#   pupil              0 smallest, 1 widest
+#   breath             seconds for one breath, and how far the head goes with it (degrees)
+#   blink, glance      average seconds between two of them. 0: none
+#   reach              how far a glance goes: to the side, up and down (degrees)
+#   pace               1: as fast as planned in expression.yaml, 0.5: half as fast
+#   color, glow        lights of the frill: red, green, blue, and how bright on average
+moods:
+  CALM:      {pitch: 2, roll: 0, jaw: 0, lids: 0.18, brows: [0, 0], ahead: 6, up: 0, pupil: 0.45,
+              breath: [4.6, 1.8], blink: 4.5, glance: 3.6, reach: [22, 7], pace: 0.45, color: [255, 120, 30], glow: 0.3}
+  CURIOUS:   {pitch: -5, roll: 17, jaw: 0, lids: 0.02, brows: [-4, 22], ahead: 12, up: 0, pupil: 0.85,
+              breath: [3.6, 1.2], blink: 6.0, glance: 2.4, reach: [26, 9], pace: 0.6, color: [90, 220, 120], glow: 0.40}
+  WORRIED:   {pitch: 15, roll: -5, jaw: 0, lids: 0.32, brows: [22, 22], ahead: 12, up: 6, pupil: 0.85,
+              breath: [2.6, 1.6], blink: 2.6, glance: 2.0, reach: [16, 5], pace: 0.5, color: [80, 110, 255], glow: 0.20}
+  GRUMPY:    {pitch: 11, roll: 0, jaw: 0, lids: 0.37, brows: [-22, -22], ahead: 14, up: 4, pupil: 0.08,
+              breath: [3.4, 2.0], blink: 7.0, glance: 6.0, reach: [14, 4], pace: 0.7, color: [255, 40, 10], glow: 0.35}
+  SURPRISED: {pitch: -10, roll: 0, jaw: 13, lids: 0.0, brows: [22, 22], ahead: 8, up: 0, pupil: 0.08,
+              breath: [1.8, 1.0], blink: 0, glance: 0, reach: [10, 4], pace: 1.0, color: [255, 220, 150], glow: 0.80}
+  HAPPY:     {pitch: -6, roll: 4, jaw: 5, lids: 0.14, brows: [9, 9], ahead: 8, up: 0, pupil: 0.65,
+              breath: [2.8, 1.8], blink: 3.5, glance: 2.6, reach: [26, 8], pace: 0.8, color: [255, 170, 40], glow: 0.60}
+  SLEEPY:    {pitch: 14, roll: 3, jaw: 0, lids: 0.68, brows: [-3, -3], ahead: 4, up: -6, pupil: 0.55,
+              breath: [5.6, 2.2], blink: 3.0, glance: 9.0, reach: [12, 4], pace: 0.3, color: [255, 80, 20], glow: 0.15}
+  ASLEEP:    {pitch: 25, roll: 10, jaw: 0, lids: 1.0, brows: [4, 4], ahead: 0, up: -8, pupil: 0.5,
+              breath: [6.8, 2.6], blink: 0, glance: 0, reach: [0, 0], pace: 0.25, color: [120, 40, 90], glow: 0.07}
+
+# What the owner may change from a computer, and how it is out of the box. LINK.md explains each under Settings.
+settings: {light: 0.7, screen: 1.0, liveliness: 0.8, touch: 0.5, ear: 0.5, sleep_after: 12, eye_turn: [0, 0]}
+
+life:
+  greet: 2.5                  # after waking it raises its head for so long, as if it looked up to somebody who stands
+  greet_pitch: -14
+  blink: {close: 0.09, shut: 0.04, open: 0.17, twice: 0.15}       # seconds, and the share of double blinks
+  eyes_first: 0.12            # the eyes move, the head follows after so long
+  head_share: 0.6             # share of a glance that the head turns, the eyes do the rest
+  # So many seconds a fright lasts. After it the head has to hear nothing for `pause`, then it calms down, and after
+  # `quiet` more it is as easily startled as before. Seconds in which it hears only its own servos do not count
+  startle: {hold: 0.7, pause: 2.0, quiet: 6.0}
+  live_again: 8.0             # on the stand: so long after the computer has gone the head lives by itself again
+  rest_off: 60.0              # on the robot: so long after settling the servos are switched off
+
+# --- Senses -----------------------------------------------------------------------------------------------------------
+pads: [snout, brow, left_cheek, right_cheek, spare]
+ear:
+  noise: 14.0                 # dB above the usual level of the room that count as a sudden noise, at medium sensitivity
+  own_noise: 0.35             # after its own quick movements the ear waits so long: it would hear its own servos
+
+# --- Eyes and lights --------------------------------------------------------------------------------------------------
+eyes:
+  pictures: 30                # new pictures per second in each eye
+  size: 240                   # dots along each side of the display
+  dots_per_mm: 7.41           # 240 dots on 32.4 mm (maker of the example)
+  seen: 26                    # mm. A half ball of clear acrylic sits on the display and shows this circle of it 1.5
+                              # times as large. What lies outside is only seen from the side
+  ball: 15.4                  # mm on the display: radius of the ball on which iris and pupil seem to be painted
+  pupil: [12, 32]             # smallest and widest, as an angle on the ball
+  iris: 52                    # edge of the iris, as an angle on the ball
+  iris_color: [237, 133, 26]
+  iris_edge_color: [150, 62, 8]
+  rim_color: [30, 13, 5]
+  around_color: [51, 23, 8]   # what lies around the iris
+lights:
+  count: 24
+  milliamps_each: 60          # one light, all three colors full (maker of the strip's guide)
+  most_milliamps: 800         # all together. The firmware dims them all if a picture asks for more. Their fuse on the
+                              # head board opens from 0.86 A in a warm skull (calculated)

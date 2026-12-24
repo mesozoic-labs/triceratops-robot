@@ -1,6 +1,6 @@
 """Breaks every wire, contact and board of the stop circuit, one at a time, and looks if a stop still cuts the power.
 
-    python -m electrical.stop_model            summary of all single failures, bench and leg
+    python -m electrical.stop_model            summary of all single failures, for both settings of the stop relay
     python -m electrical.stop_model -v         one line for each failure
 
 The circuit comes from wiring.yaml, so a wrong wire there shows up here. Relays, the supervisor board and the Teensy are
@@ -26,12 +26,16 @@ from robot.definition import ROOT
 STEP = 0.005                        # s
 SIT = calc.ROBOT["control"]["sit_time"]
 SILENCE = calc.ROBOT["control"]["drive_timeout"]            # s, a drive without commands stops by itself after it
-DELAY = {"bench": 0.0, "leg": 1.5}  # s, what the two switches of the stop relay are set to
+SETUP = "leg"                       # the wiring in wiring.yaml. Both settings below use it
+# s, what the two switches of the stop relay are set to. On the stand a stop cuts the power at once: a leg that has
+# caught a hand must stop pushing whatever its program does. The robot has to sit down first, or it falls.
+DELAY = {"stand": 0.0, "robot": 1.5}
 RELAY_TIME = {"contactor": (0.063, 0.024), "relay4": (0.015, 0.010)}        # s, to close and to open (maker)
 START_TIME = 0.33                   # s, longest time from START to the relay's contacts (maker)
 FIRMWARE = (ROOT / "firmware/core/src/controller.cpp").read_text(encoding="utf-8")
-STOP_OPENS, PERMIT_OPENS = (float(re.search(rf" k{name}Opens = ([\d.]+)F;", FIRMWARE)[1])      # s after a stop, and after
-                            for name in ("Contactor", "Permit"))    # the permit has gone: then the contactors must be open
+# s after a stop, and after the permit has gone: then the contactors must be open
+STOP_OPENS, PERMIT_OPENS = (float(re.search(rf" k{name}Opens = ([\d.]+)F;", FIRMWARE)[1])
+                            for name in ("Contactor", "Permit"))
 MINUS = ("IO.0V", "IO.0V2")
 
 
@@ -60,25 +64,25 @@ class Result:
 
 
 # What can ask for a stop, and whether two channels carry it. The others guard against a first failure, through K3.
-DEMANDS = {"emergency stop": True, "second switch opened": True, "Teensy hangs": False,
+DEMANDS = {"first stop button": True, "second stop button": True, "Teensy hangs": False,
            "Teensy withdraws its permit": False,
            "over-voltage": False, "resistor plate too hot": False}
 
 
 class Chain:
-    """The stop circuit in time."""
+    """The stop circuit in time. `setting` is one of DELAY."""
 
-    def __init__(self, w: Wiring, setup: str, failure: Failure):
-        self.w, self.setup, self.failure = w, setup, failure
+    def __init__(self, w: Wiring, setting: str, failure: Failure):
+        self.w, self.delay, self.failure = w, DELAY[setting], failure
         self.active: Failure | None = None
-        self.kinds = {d: w.devices[d]["kind"] for d in w.devices_of(setup)}
+        self.kinds = {d: w.devices[d]["kind"] for d in w.devices_of(SETUP)}
         self.relays = {d: False for d, k in self.kinds.items() if k in RELAY_TIME}
         self.moving = dict.fromkeys(self.relays, 0.0)
         self.time, self.bus, self.supply = 0.0, 0.0, calc.SUPPLY_VOLTAGE
         self.quick = self.slow = False                      # the stop relay's contacts
         self.ks_on, self.ks_since, self.start_at, self.loop = False, -99.0, None, False
         self.pump, self.sink, self.watched = 0.0, False, True
-        self.pressed: set[str] = set()                      # emergency stop, second switch, START, thermal switch
+        self.pressed: set[str] = set()                      # stop buttons, START, thermal switch
         self.cache: dict = {}
         self.sees = (False, False, 0.0)                     # what the Teensy reads: stop, contactors closed, V
         self.restart()
@@ -114,10 +118,9 @@ class Chain:
                 parent[x] = parent[parent[x]]
                 x = parent[x]
             return x
-        for x in self.w.of(self.setup):                     # a terminal that lost its wire is still there
+        for x in self.w.of(SETUP):                          # a terminal that lost its wire is still there
             find(x.start), find(x.end)
-        edges = [(x.start, x.end)
-                 for x in self.w.of(self.setup) if not (f and x.id == f.cut)] + self.w.mates(self.setup)
+        edges = [(x.start, x.end) for x in self.w.of(SETUP) if not (f and x.id == f.cut)] + self.w.mates(SETUP)
         for device in self.kinds:
             for a, b, what in self.w.inside(device):
                 if what == "coil" or (device == "R1" and not precharge):
@@ -217,7 +220,7 @@ class Chain:
                 self.ks_on, self.ks_since = False, self.time
         elif self.start_at is not None and self.time >= self.start_at:
             self.ks_on, self.start_at = True, None
-        delay = 0.040 if DELAY[self.setup] == 0 else DELAY[self.setup] * 1.15 + 0.020            # the latest (maker)
+        delay = 0.040 if self.delay == 0 else self.delay * 1.15 + 0.020                          # the latest (maker)
         self.quick = self.ks_on or self.time - self.ks_since < 0.045
         self.slow = self.ks_on or (on and self.time - self.ks_since < delay)
 
@@ -284,8 +287,8 @@ class Chain:
             self.state, self.told_stuck = "OFF", False
 
     def ask(self, demand: str, on: bool) -> None:
-        if demand in ("emergency stop", "second switch opened", "resistor plate too hot"):
-            thing = {"emergency stop": "S0", "second switch opened": "S1", "resistor plate too hot": "TH1"}[demand]
+        if demand in ("first stop button", "second stop button", "resistor plate too hot"):
+            thing = {"first stop button": "S0", "second stop button": "S1", "resistor plate too hot": "TH1"}[demand]
             (self.pressed.add if on else self.pressed.discard)(thing)
         elif demand == "Teensy hangs":
             self.hangs = on
@@ -298,16 +301,16 @@ class Chain:
             self.supply = 56.0 if on else calc.SUPPLY_VOLTAGE
 
 
-def limit(setup: str, demand: str) -> float:
+def limit(setting: str, demand: str) -> float:
     """The longest time from the demand to the cut that the design allows."""
     if DEMANDS[demand]:
-        return 0.15 + (DELAY[setup] * 1.15 + 0.02 if DELAY[setup] else 0.0)
+        return 0.15 + (DELAY[setting] * 1.15 + 0.02 if DELAY[setting] else 0.0)
     return calc.WATCHDOG_HOLD + 0.05                        # and the time K3 and the contactors take
 
 
-def trial(setup: str, failure: Failure, demand: str, w: Wiring | None = None) -> Result:
+def trial(setting: str, failure: Failure, demand: str, w: Wiring | None = None) -> Result:
     """Start, arm, let the failure come, ask for a stop, end the demand, clear, start again."""
-    c = Chain(w or load_wiring(), setup, failure)
+    c = Chain(w or load_wiring(), setting, failure)
     c.run(0.5)
     c.start()
     c.arm()
@@ -338,7 +341,7 @@ def trial(setup: str, failure: Failure, demand: str, w: Wiring | None = None) ->
     c.run(0.7)
     came_back = c.powered and seconds is not None
     c.clear()
-    c.run(DELAY[setup] * 1.15 + 0.7)                        # the stop relay takes no START before its delay is over
+    c.run(DELAY[setting] * 1.15 + 0.7)                      # the stop relay takes no START before its delay is over
     came_back = came_back or (c.powered and seconds is not None)
     c.start()
     starts_again, went_off, flickered = c.powered, False, False
@@ -349,7 +352,7 @@ def trial(setup: str, failure: Failure, demand: str, w: Wiring | None = None) ->
         c.run(0.4)
         c.ask(demand, False)
         c.clear()
-        for _ in range(round((DELAY[setup] * 1.15 + 1.0) / STEP)):
+        for _ in range(round((DELAY[setting] * 1.15 + 1.0) / STEP)):
             c.step()
             went_off = went_off or not c.powered
             flickered = flickered or (went_off and c.powered)
@@ -375,11 +378,11 @@ def touching(w: Wiring, device: str) -> Iterator[tuple[str, str]]:
     yield from ((a, b) for a, b in pairs if a[0] == "A" or frozenset((f"{device}.{a}", f"{device}.{b}")) not in known)
 
 
-def failures(w: Wiring, setup: str) -> Iterator[Failure]:
-    for x in w.of(setup):
+def failures(w: Wiring) -> Iterator[Failure]:
+    for x in w.of(SETUP):
         if x.group in ("power", "control", "stop", "sense") or 401 <= x.id <= 412 or x.id in (426, 427):
             yield Failure(f"wire {x.id} broken ({x.start} to {x.end})", "wire", cut=x.id)
-    for device in w.devices_of(setup):
+    for device in w.devices_of(SETUP):
         d = w.devices[device]
         for a, b, what in w.inside(device):
             if what in ("no", "nc", "quick", "slow"):
@@ -396,7 +399,7 @@ def failures(w: Wiring, setup: str) -> Iterator[Failure]:
     for name in ("48 V", "24 V", "5 V"):
         yield Failure(f"{name} lost", "supply", stuck={name: False})
     for cable in ("C03", "C04"):                            # the two cables of the stop circuit that leave the box
-        cores = [x for x in w.of(setup) if x.cable == cable]
+        cores = [x for x in w.of(SETUP) if x.cable == cable]
         for i, one in enumerate(cores):
             outer = one.end if "XS" in one.start else one.start
             yield Failure(f"{w.cables[cable]['name']}: {one.color} touches the frame", "short",
@@ -423,13 +426,13 @@ def failures(w: Wiring, setup: str) -> Iterator[Failure]:
 NOTHING = Failure("nothing broken", "none")
 
 
-def problems(r: Result, setup: str) -> list[str]:
+def problems(r: Result, setting: str) -> list[str]:
     out = []
     if not r.ran:
         out.append("the circuit did not start before anything was broken")
     if r.seconds is None:
         out.append("power stays on")
-    elif r.seconds > limit(setup, r.demand):
+    elif r.seconds > limit(setting, r.demand):
         out.append(f"power goes only after {r.seconds:.2f} s")
     if r.came_back:
         out.append("power comes back without START")
@@ -448,8 +451,8 @@ def _job(args: tuple[str, Failure, str]) -> Result:
     return trial(*args)
 
 
-def study(setup: str, demands: tuple[str, ...] = tuple(DEMANDS), workers: int = 2) -> list[Result]:
-    jobs = [(setup, f, d) for f in [NOTHING, *failures(load_wiring(), setup)] for d in demands]
+def study(setting: str, demands: tuple[str, ...] = tuple(DEMANDS), workers: int = 2) -> list[Result]:
+    jobs = [(setting, f, d) for f in [NOTHING, *failures(load_wiring())] for d in demands]
     if workers == 1:
         return [_job(j) for j in jobs]
     with ProcessPoolExecutor(workers) as pool:
@@ -461,8 +464,8 @@ def study(setup: str, demands: tuple[str, ...] = tuple(DEMANDS), workers: int = 
 @dataclass(frozen=True)
 class Group:
     """Failures that behave alike. `at_once`, `next_start` and `flickers` are claims, and the model must confirm them
-    for each one: power goes off at once; START does not work any more; on the leg a short dropout of K3 is followed by
-    power until the delay is over. None: some do, some do not."""
+    for each one: power goes off at once; START does not work any more; a short dropout of K3 is followed by power until
+    the delay is over. None: some do, some do not."""
 
     text: str
     happens: str
@@ -485,21 +488,21 @@ def never(what: str, *contacts: str) -> tuple[str, ...]:
 STILL = "Yearly check of all terminals"
 AGAIN = "Next start: it does not start"
 PROFILE = "Test before each session: START before the profile is chosen must do nothing"
-STUCK = "Next stop of the leg with working drives: the Teensy reports `CONTACTOR_STUCK`"
+STUCK = "With the delay set, also the next stop with working drives: the Teensy reports `CONTACTOR_STUCK`"
+BUTTONS = ("S0 11-12", "S0 21-22", "S1 11-12", "S1 21-22")
+FIRST, SECOND = "Cable of the first stop button", "Cable of the second stop button"
 GROUPS = (
-    Group("A wire or contact of the emergency stop, the second stop switch or K3's two channel contacts is open",
-          "Power goes off", "At once", True, True, span(301, 314),
-          never("closes", "S0 11-12", "S0 21-22", "S1 11-12", "S1 21-22", "K3 11-14", "K3 21-24")),
-    Group("One contact of the emergency stop or the second stop switch does not open, or its two wires touch",
+    Group("A wire or contact of a stop button or of K3's two channel contacts is open", "Power goes off", "At once",
+          True, True, span(301, 314), never("closes", *BUTTONS, "K3 11-14", "K3 21-24")),
+    Group("One contact of a stop button does not open, or its two wires touch",
           "Nothing. The other channel cuts the power",
           "Test before each session: both input lamps of the stop relay must go out", False, False, (),
-          (*never("opens", "S0 11-12", "S0 21-22", "S1 11-12", "S1 21-22"),
-           "Emergency-stop cable: brown touches blue", "Emergency-stop cable: black touches grey",
-           "Cable of the second stop switch: brown touches blue", "Cable of the second stop switch: black touches grey",
+          (*never("opens", *BUTTONS),
+           *(f"{cable}: {pair}" for cable in (FIRST, SECOND) for pair in ("brown touches blue", "black touches grey")),
            "XS: 1 touches 2", "XS: 2 touches 3", "XS: 4 touches 5", "XS: 5 touches 6")),
     Group("Wires of different channels touch, or one touches the frame",
           "The stop relay sees the short: power goes off",
-          "At once", True, True, (), ("Emergency-stop cable", "Cable of the second stop switch", "XS: 3 touches 4")),
+          "At once", True, True, (), (FIRST, SECOND, "XS: 3 touches 4")),
     Group("START or the feedback loop is open", "Nothing", AGAIN, False, True, span(315, 319),
           never("closes", "S2 3-4", "K1 21-22", "K2 21-22", "K5 41-42")),
     Group("START is stuck closed", "Nothing. The relay waits for the button to be let go", AGAIN, False, True, (),
@@ -514,35 +517,37 @@ GROUPS = (
           "Next start: the stop relay checks its own contacts and does not start", False, True, (),
           never("opens", "KS 23-24", "KS 37-38", "KS 47-48")),
     Group("A wire, contact or coil in the coil lines is open", "Power goes off", "At once", True, True,
-          (205, 206, *span(210, 218), 229),
+          (205, 206, *span(210, 219), 229),
           (*never("closes", "KS 37-38", "KS 47-48", "K3 31-34", "K3 41-44", "TH1 1-2"),
            "K1 stays off", "K3 stays off", "K3's driver is dead")),
     Group("The way around the holding contact of K5 is open", "Nothing",
           "Next start: one click, and the bus stays empty",
           False, True, (227, 228), never("closes", "KS 23-24")),
-    Group("The holding contact of K5 does not close, or its wire is broken",
-          "Nothing. The next stop of the leg comes without the delay",
-          "Next stop of the leg: the contactors open at once", False, False, (219,), never("closes", "K5 31-34")),
+    Group("The holding contact of K5 does not close",
+          "Nothing. With the delay set, a stop comes without it",
+          "With the delay set, at the next stop: the contactors open at once. Without it, by the monthly test of K5",
+          False, False, (), never("closes", "K5 31-34")),
     Group("The holding contact of K5 is stuck closed",
-          "Nothing. If K3 drops out for a moment only, the power of the leg can come back until the delay is over",
+          "Nothing. With the delay set, the power can come back until the delay is over if K3 drops out for a moment "
+          "only",
           "Monthly test of K5's contacts", False, False, (), never("opens", "K5 31-34"), None),
     Group("One contact of K3 is welded",
-          "Nothing. K3's other contacts cut the power. With 41-44 welded, the leg behaves as in the row above",
+          "Nothing. K3's other contacts cut the power. With 41-44 welded, everything is as in the row above",
           "Monthly test of K3's contacts", False, False, (),
           never("opens", "K3 11-14", "K3 21-24", "K3 31-34", "K3 41-44"), None),
     Group("K3 stays on, or its driver is shorted",
-          "Nothing. Both stop switches work, **the watchdog and the permit do not**",
+          "Nothing. Both stop buttons work, **the watchdog and the permit do not**",
           f"{PROFILE}. {STUCK}", False, False, (), ("K3 stays on", "K3's driver is shorted")),
     Group("C201 is shorted",
-          "Nothing. Both stop switches and the permit work, **the watchdog does not**: when the Teensy hangs, power stays "
-          "on until the watchdog of its own chip restarts it",
+          "Nothing. Both stop buttons and the permit work, **the watchdog does not**: when the Teensy hangs, power "
+          "stays on until the watchdog of its own chip restarts it",
           "Monthly test: heartbeat held at 5 V", False, False, (), ("the watchdog no longer needs a beat",)),
     Group("The Teensy hangs",
           f"K3 drops out within {calc.WATCHDOG_HOLD:g} s, the drives stop by themselves after {SILENCE:g} s", "At once",
           True, True, (), ("Teensy hangs",)),
     Group("The permit is stuck high",
-          f"Nothing. When the Teensy wants the power off, it stops its heartbeat too, {PERMIT_OPENS:g} s later. Both stop "
-          "switches work", f"{PROFILE}. {STUCK}", False, False, (), ("Teensy: permit stays high",)),
+          f"Nothing. When the Teensy wants the power off, it stops its heartbeat too, {PERMIT_OPENS:g} s later. Both "
+          "stop buttons work", f"{PROFILE}. {STUCK}", False, False, (), ("Teensy: permit stays high",)),
     Group("A wire between the Teensy and the supervisor board is broken, or the permit is stuck low",
           "K3 drops out, power goes off", "At once", True, True, (410, 411), ("Teensy: permit stays low",)),
     Group("The stop request to the Teensy is broken",
@@ -550,16 +555,16 @@ GROUPS = (
           f"{STOP_OPENS:g} s", "At once", True, None,
           (320, 321), (*never("closes", "KS 13-14"), "stop request reads 'stop'")),
     Group('The stop request reads "go on" for ever',
-          "Nothing. In a stop the leg is not sat down, power goes when the relay's delay is over",
-          "Next stop: the Teensy reports an open contactor instead of a stop", False, None, (),
+          "Nothing. With the delay set, the leg is not sat down at a stop: power goes when the delay is over",
+          "Next stop: the Teensy reports open contactors and no stop request", False, None, (),
           (*never("opens", "KS 13-14"), "stop request reads 'go on'")),
     Group("The contactor feedback to the Teensy is broken",
-          'The Teensy reads "open": **it takes torque and power away at once, and the leg falls.** While no drive works, '
-          "nothing happens, and ARM is refused", "At once, or at the next ARM", True, None,
+          'The Teensy reads "open": **it takes torque and power away at once, and the leg falls.** While no drive '
+          "works, nothing happens, and ARM is refused", "At once, or at the next ARM", True, None,
           span(322, 324), (*never("closes", "K1 13-14", "K2 13-14"), "contactor feedback reads 'open'")),
     Group('The contactor feedback reads "closed" for ever', "Nothing until the next stop",
-          "Next stop or fault: the Teensy reports `CONTACTOR_STUCK`. After a restart it gives no permit", False, True, (),
-          ("contactor feedback reads 'closed'",)),
+          "Next stop or fault: the Teensy reports `CONTACTOR_STUCK`. After a restart it gives no permit", False, True,
+          (), ("contactor feedback reads 'closed'",)),
     Group("24 V or 5 V is lost, or a wire that brings it is broken", "Every coil drops out, power goes off", "At once",
           True, True, (*span(201, 203), *span(207, 209), *span(401, 403), 405), ("24 V lost", "5 V lost")),
     Group("One of the wires that join the 0 V sides is broken", "Nothing. A second way carries on", STILL, False, False,
@@ -584,18 +589,24 @@ GROUPS = (
           span(431, 436)),
     Group("The over-voltage comparators are dead",
           "Nothing. The Teensy watches the same limit, and the clamp and the supply's own limit still hold the voltage",
-          "Half-yearly test: turn the supply up without drives", False, False, (),
+          "Half-yearly test: turn the supply up without drives. It passes while one of the two comparators still works",
+          False, False, (),
           ("the over-voltage comparators are dead",)),
     Group("The thermal switch does not open", "Nothing", "Half-yearly test with hot air", False, False, (),
           never("opens", "TH1 1-2")),
     Group("A wire of the clamp, the brake resistor, a bleeder or C1 is broken",
           "Nothing. The clamp may be weak or dead, the over-voltage trip remains",
-          "Every stop: BUS LIVE must be almost dark 2 s after the click of the contactors", False, False,
+          "Test before each session, without drives: 2 s after the click BUS LIVE shows less than 10 V. If it still "
+          "shows 20 V or more, the clamp does not work", False, False,
           (114, 116, 117, 118, *span(123, 128))),
-    Group("The wire of the reverse-polarity diode to 0 V is broken", "Nothing", STILL, False, False, (130,)),
+    Group("The voltmeter BUS LIVE or one of its two wires is broken",
+          "Nothing. **It stays dark although the bus has 48 V**",
+          "Next start: it must light up. So nobody reaches in before it was lit, went dark, and OUTPUT is off", False,
+          False, (138, 139)),
+    Group("The wire of the diode against a swapped supply to 0 V is broken", "Nothing", STILL, False, False, (130,)),
     Group("An earth wire is broken", "Nothing", STILL, False, False, (103, 104, 105, 137)),
-    Group("A wire to a drive, a lamp or the fan is broken", "The drive, lamp or fan goes dark", "At once", False, False,
-          (*span(131, 136), *span(223, 226), 404, 409, 412, *span(437, 439))),
+    Group("A wire to the drives, a lamp or the fan is broken", "The drives, the lamp or the fan go dark", "At once",
+          False, False, (131, 133, 134, *span(223, 226), 404, 409, 412)),
     Group("Two neighboring terminals of K1, K2, K3, K5 or KS touch",
           "Depends on the pair: power goes off, or nothing changes",
           "At once, at the next start, or not at all. A ferrule on every wire end prevents it", None, None, (),
@@ -613,28 +624,29 @@ def group_of(f: Failure) -> Group:
 
 def table(results: dict[str, list[Result]]) -> str:
     """The failure table in Markdown. Raises an error if the model does not confirm what a row says."""
-    rows = ["| What breaks | What happens | Power off after a stop switch: bench, leg | How you notice |",
+    head = ", ".join(f"{DELAY[setting]:g} s ({setting})" for setting in results)
+    rows = [f"| What breaks | What happens | Power off after a stop button, with a delay of {head} | How you notice |",
             "| --- | --- | --- | --- |"]
     of: dict[str, list[tuple[str, Result]]] = {g.text: [] for g in GROUPS}
-    for setup, some in results.items():
+    for setting, some in results.items():
         for r in some:
             if r.failure is not NOTHING and r.failure.kind != "none":
-                of[group_of(r.failure).text].append((setup, r))
+                of[group_of(r.failure).text].append((setting, r))
     for g in GROUPS:
         mine = of[g.text]
         if not mine:
             raise ValueError(f"no failure belongs to the row {g.text!r}")
-        for setup, r in mine:
+        for setting, r in mine:
             for claim, real in ((g.at_once, r.cut_by_failure), (g.next_start, not r.starts_again),
                                 (g.flickers, r.flickered)):
                 if claim is not None and claim != real:
-                    raise ValueError(f"{setup}: {r.failure.text}, {r.demand}: the table says {claim}, "
+                    raise ValueError(f"{setting}: {r.failure.text}, {r.demand}: the table says {claim}, "
                                      f"the model says {real} ({g.text})")
-            if DEMANDS[r.demand] and problems(r, setup):
-                raise ValueError(f"{setup}: {r.failure.text}, {r.demand}: {problems(r, setup)}")
+            if DEMANDS[r.demand] and problems(r, setting):
+                raise ValueError(f"{setting}: {r.failure.text}, {r.demand}: {problems(r, setting)}")
         times = []
-        for setup in results:                               # what the two stop switches reach, the slowest of the row
-            slowest = max(r.seconds for s, r in mine if s == setup and DEMANDS[r.demand])
+        for setting in results:                             # what the two stop buttons reach, the slowest of the row
+            slowest = max(r.seconds for s, r in mine if s == setting and DEMANDS[r.demand])
             times.append("already off" if g.at_once else f"{slowest:.2f} s")
         same = times[0] if len(set(times)) == 1 else ", ".join(times)
         rows.append(f"| {g.text} | {g.happens} | {same} | {g.noticed} |")
@@ -643,20 +655,20 @@ def table(results: dict[str, list[Result]]) -> str:
 
 def main() -> int:
     verbose, bad = "-v" in sys.argv, 0
-    for setup in DELAY:
-        results = study(setup)
+    for setting in DELAY:
+        results = study(setting)
         count = len({r.failure.text for r in results}) - 1                  # without NOTHING
-        print(f"\n{setup}: stop relay set to {DELAY[setup]:g} s, {count} single failures, {len(results)} trials")
+        print(f"\n{setting}: stop relay set to {DELAY[setting]:g} s, {count} single failures, {len(results)} trials")
         for r in results:
-            wrong = problems(r, setup)
+            wrong = problems(r, setting)
             if DEMANDS[r.demand]:
                 bad += bool(wrong)
-            if wrong or (verbose and r.demand == "emergency stop"):
+            if wrong or (verbose and r.demand == "first stop button"):
                 time = "never" if r.seconds is None else f"{1000 * r.seconds:.0f} ms"
                 mark = "FAIL" if wrong and DEMANDS[r.demand] else "note" if wrong else "    "
                 print(f"  {mark} {r.failure.text} | {r.demand}: {time} | noticed {noticed(r)} "
                       f"{'| ' + '; '.join(wrong) if wrong else ''}")
-    print("\nNo single failure keeps the emergency stop or the second stop switch from cutting the power." if not bad
+    print("\nNo single failure keeps one of the two stop buttons from cutting the power." if not bad
           else f"\n{bad} FAIL")
     return 1 if bad else 0
 

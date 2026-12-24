@@ -1,0 +1,185 @@
+"""first-motion: the very first run of a motor.
+
+Everything that comes later rests on three things that only the motor itself can show. It tells its angle while it gets
+orders. It lets go when it is told to, whatever it was doing. And it switches itself off when nobody talks to it. Until
+they are written down, the tools do nothing else with this motor, and the board holds it to 3 N·m and 20 rpm.
+"""
+
+from __future__ import annotations
+
+import functools
+import math
+from collections import deque
+from collections.abc import Callable
+
+import numpy as np
+
+from . import link_messages as msg
+from . import rig
+from .arm import NOMINAL, motion, provisional, readings
+from .board import Stopped, Trouble
+from .book import Book
+from .log import Run
+from .robot import CONTROL
+from .session import RPM, Session, smooth, speed, torque
+
+MOST = CONTROL["bringup_limits"]["torque"] - 0.1        # N·m
+TURNING = 0.5       # rad/s, 5 rpm. Then the motor is told to let go
+STILL = 0.005       # rad within a quarter of a second. The motor's own angle comes in steps of 0.0002
+CREEP = 0.06        # rad/s, half an rpm. The motor tells its speed in steps of 0.017
+COAST = 2.0         # s within which friction has stopped a free motor. The easiest one needs 0.3 (calculated)
+FIT = 0.05          # that the change of the angle and the motor's own speed may differ over two turns
+TOLD = 0.3          # share of the way by its speed that its angle must have changed in the short first push
+SILENT = 0.01       # share of answers that may be missing
+NOTHING_ELSE = "Do nothing else with this motor, and send us the folder of this run."
+
+
+def turning(s: Session) -> float:
+    return abs(s.board.status.slots[0].velocity)
+
+
+def standing(s: Session) -> Callable[[], bool]:
+    """For run(..., until): has the face plate stopped? Both its angle and its speed have to say so, because one of them
+    may be an old number. Both are NaN when the motor does not answer, and then nobody knows."""
+    seen: deque[tuple[float, float, float]] = deque()
+
+    def check() -> bool:
+        now = s.board.port.now()
+        seen.append((now, s.board.angle(0), turning(s)))
+        while now - seen[0][0] > 0.3:
+            seen.popleft()
+        _, angles, speeds = zip(*seen)
+        return (now - seen[0][0] > 0.25 and float(np.ptp(angles)) < STILL and float(np.mean(speeds)) < CREEP)
+    return check
+
+
+def let_go(s: Session, by: str, ways: list) -> None:
+    """A push that grows until the motor turns. Then it is told to let go, and friction has to stop it."""
+    for way in ways:
+        push = way()
+        with s.armed():
+            if not rig.piece(s, "PUSH", MOST + 0.3, lambda t, push=push: push(min(t, MOST)),
+                             until=lambda: turning(s) > TURNING, by=by):
+                continue
+            s.board.stream = None
+            s.mark("COAST", f"by={by}")
+            s.board.request(msg.Action.LIMP)
+            stands = s.board.run(COAST, standing(s))
+            s.mark("COAST_END")
+            s.board.check()
+            if not stands:
+                raise Trouble("PRESS THE RED BUTTON. The motor was told to let go, and it goes on turning. "
+                              + NOTHING_ELSE)
+        return
+    raise Trouble(f"The motor does not turn with {MOST:g} N·m. Red button, OUTPUT off. When the voltmeter is dark, "
+                  "turn the face plate by hand: does something hold it, or rub?")
+
+
+def in_motion_mode(s: Session, scales: dict, most: float):
+    """Unlocks the motor's own motion mode, in which the motor works out the torque. What its numbers mean is not known
+    yet. `most`: what the largest number for the torque may mean."""
+    provisional(s, scales | {"torque_range": most})
+    return lambda value: motion(extra=value, kd=0.5)
+
+
+def measure(s: Session, o) -> None:
+    rig.begin(s, "free", first=True)
+    s.person.confirm("The first run of a motor. It turns the bare face plate slowly, a few times, for a minute in all. "
+                     "The board allows it 3 N·m and 20 rpm, not more. The clear sheet is in its place. Keep a hand at "
+                     "the red button, and press it as soon as anything happens that you do not expect.")
+    s.book.drive(s.serial).pop("first_motion", None)    # if this run goes wrong, an older one does not count any more
+    s.book.save()
+    s.record("free")
+    s.person.tell("First a push that grows until the motor turns. Then it is told to let go. Twice.")
+    let_go(s, "torque", [lambda: torque])
+    rig.unwind(s)
+    choices = readings(rig.model(s))        # the reading that gives the least torque comes first
+    scales = {name: values[0] for name, values in choices.items()} | {"velocity_range": NOMINAL["velocity_range"]}
+    let_go(s, "motion", [functools.partial(in_motion_mode, s, scales, most) for most in choices["torque_range"]])
+    s.drive_on_rig()                        # without the motion mode again
+
+    s.person.tell("Next the board falls silent for a fifth of a second while the motor turns, three times. The motor "
+                  "has to stop by itself.")
+    for _ in range(3):
+        with s.armed():
+            # Slow, because a heavy rotor without power coasts on for a moment, and that must not look like a failure.
+            s.move(2.0, lambda t: speed(min(t, 1.0) * 0.2))
+            ack = s.board.request(msg.Action.TEST_TIMEOUT, 0)
+            if ack.result != msg.Result.OK:
+                raise Trouble(f"The board does not start this test: {msg.Result(ack.result).name}.")
+            if not s.board.run(4.0, lambda: s.board.state in (msg.State.OFF, msg.State.FAULT)):
+                raise Stopped("The board did not finish the test.")
+            s.board.check()
+
+    s.person.tell("At last 5, 10 and 19 rpm, to both sides. Listen.")
+    with s.armed():
+        for rpm in (5.0, 10.0, 19.0):
+            for way in (1.0, -1.0):
+                rig.piece(s, "TURN", 3.0, lambda t, v=way * rpm * RPM: speed(smooth(t, 0.0, v, 0.5)), wanted=way * rpm)
+                s.move(0.6, lambda t: speed(0.0))
+    s.mark("ANSWER", "bad" if s.person.yes("Did it scrape, click, whistle or stop on its way?") else "fine")
+
+
+def share(pieces: list[dict]) -> float:
+    """How far it turned by its angle, for each radian by the sum of its speeds."""
+    by_angle = sum(abs(d["actual_pos_rad"][-1] - d["actual_pos_rad"][0]) for d in pieces)
+    by_speed = sum(abs(np.sum(d["actual_speed_rad_s"][1:] * np.diff(d["t"]))) for d in pieces)
+    return float(by_angle / by_speed) if by_speed else math.nan
+
+
+def analyze(run: Run) -> dict:
+    why, rows = [], []
+    turns = [d for _, d in rig.parts(run, "TURN")]
+    pushes = [d for settings, d in rig.parts(run, "PUSH") if settings["by"] == "torque"]
+    for settings, d in rig.parts(run, "TURN"):
+        late = d["t"] > 1.0
+        rows.append({"wanted_rpm": settings["wanted"], "rpm": float(d["actual_speed_rad_s"][late].mean() / RPM),
+                     "current_A": float(d["current_A"][late].mean())})
+        if abs(rows[-1]["rpm"] - settings["wanted"]) > 0.1 * abs(settings["wanted"]) + 0.3:
+            why.append(f"asked for {settings['wanted']:g} rpm, it turned with {rows[-1]['rpm']:.1f}")
+    told = [details for _, details in run.marks("TIMEOUT_TESTED")]
+    off = sum(t.endswith("1") for t in told)
+    if len(rows) < 6 or len(told) < 3:
+        why.append("it did not come to its end")
+        return {"good": False, "why": why, "turns": rows}
+
+    # While it gets orders for its torque or its speed, the board asks for its angle in between.
+    missing = sum(float(np.ptp(d["drop_count"])) for d in turns + pushes) / sum(len(d["t"]) for d in turns + pushes)
+    if missing > SILENT:
+        why.append(f"{100 * missing:.1f} of 100 answers are missing. Its plug, the CAN wires")
+    if not share(pushes) > TOLD:
+        why.append("while it got orders for its torque, it turned and did not tell its angle")
+    fit = share(turns)
+    if not abs(fit - 1.0) < FIT:
+        why.append(f"it turned {fit:.2f} times as far as its own speed says. We read one of the two in a wrong scale")
+    stops = {}
+    for settings, d in rig.parts(run, "COAST"):
+        away = np.abs(d["actual_pos_rad"] - d["actual_pos_rad"][-1]) > STILL
+        stops[settings["by"]] = float(d["t"][away][-1]) if away.any() else 0.0
+        if not np.ptp(d["actual_pos_rad"][d["t"] > d["t"][-1] - 0.25]) < STILL:     # also if it did not answer
+            why.append(f"told to let go ({settings['by']}), it went on turning")
+    if off < len(told):
+        why.append("it went on turning when the board fell silent")
+    if run.marks("ANSWER")[-1:] and run.marks("ANSWER")[-1][1] != "fine":
+        why.append("you heard or saw something that should not be there")
+    return {"good": not why, "why": why, "missing_answers_percent": 100.0 * missing, "angle_by_speed": fit,
+            "rest_after_s": stops, "switched_off": off, "tries": len(told),
+            "ms": round(1000 * CONTROL["drive_timeout"]), "turns": rows}
+
+
+def say(r: dict) -> list[str]:
+    lines = [f"{t['wanted_rpm']:+5.0f} rpm asked for: {t['rpm']:+.1f} rpm, {t['current_A']:+.2f} A" for t in r["turns"]]
+    if "angle_by_speed" in r:
+        rest = r["rest_after_s"]
+        lines += [
+            f"1. It tells its angle while it gets orders: {r['missing_answers_percent']:.1f} of 100 answers missing, "
+            f"and it turned {r['angle_by_speed']:.2f} times as far as its speed says.",
+            "2. It lets go when it is told to: at rest " + " and ".join(
+                f"{seconds:.1f} s after {'a torque' if by == 'torque' else 'its motion mode'}"
+                for by, seconds in rest.items()) + ".",
+            f"3. It switched itself off when the board fell silent, {r['switched_off']} times out of {r['tries']}."]
+    return lines + ([] if r["good"] else [f"STOP HERE. {NOTHING_ELSE}"])
+
+
+def keep(book: Book, run: Run, r: dict) -> None:
+    book.note(run.about["drive"]["serial"], "first_motion", {"ms": r["ms"]}, run.folder)

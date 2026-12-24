@@ -1,216 +1,194 @@
-# What to buy for the electrics. Nothing here is approved for purchase.
+# What the electrics of the leg need. Nothing here is approved for purchase.
 #
-# box     the electronics box. The leg and the full bench both need it
-# bench   what the full bench needs on top of `box`
-# leg     what the leg needs on top of `box`
-# robot   a plan, not a list to order from
+# leg       the box, its two stop buttons and the harness on the leg
+# tools     what you need besides the tools of the motor rig. Not part of the sum
+# robot     a plan, not a list to order from
 #
-# need          what another part must meet to take this one's place
-# where         devices in wiring.yaml, or what it is for
-# price         for one piece, without tax and shipping. null: not looked up
-# date, source  Prices were read in search results on this date. The shops' own pages could not be opened from where this
-#               was written, so check price, stock and data sheet before you order. Lines of `robot` mostly come from the
-#               design record.
-# note          what is not certain
+# quantity  what the leg needs, all in all. For wire: rolls, with the length of one roll in `metres`
+# rig       how many of them come out of the motor rig. The rest is to buy
+# where     devices and cables in wiring.yaml, or what it is for
+# need      what another part must meet to take this one's place
+# later     can it move into the robot when the legs are tested? For every part above $20
 #
-# check.py compares the quantities with wiring.yaml and boards.yaml. Wire is listed in meters.
+# A line without text and price: the part stands in rig/bill.yaml, with its type, price and source. An ID means the same
+# part in both lists. The other lines have:
+#
+# low, price, high   US dollars for one piece, without tax and shipping: the best offer seen, what to expect, a dear shop
+# basis              read       a shop's price in a search result on `date`
+#                    estimated  no price seen: what such a part usually costs
+# date, source       The shops' own pages could not be opened from where this was written. Check price, stock and data
+#                    sheet before you order. Euros at 1.0704 dollars (2026-12-18)
+# note               what is not certain
+#
+# bill.py puts both lists together, check.py compares them with wiring.yaml.
 
-
-box:
-  # --- supplies ---
-  - {id: PSU-60V-15A, quantity: 1, text: "Bench supply 0 to 60 V, 0 to 15 A, 900 W", where: PS1, maker: B&K Precision, part_number: "1902B",
-     need: "set to 48 V with an adjustable current limit of at least 10 A, better 15 A; adjustable over-voltage protection; output not joined to earth",
-     price: 845, currency: USD, date: 2026-12-23, source: "https://www.bkprecision.com/products/power-supplies/1902B",
-     note: "KEHIPI or Jesverty SPS-6015H (60 V, 15 A, about $280 at newegg.com) is the cheap choice. Check that it has over-voltage protection"}
-  - {id: ADAPTER-24V-60W, quantity: 1, text: "Desktop adapter 24 V DC, 2.5 A", where: PS2, maker: Mean Well, part_number: GST60A24-P1J,
-     need: "24 V DC, at least 2 A, tested for safety, with short-circuit protection, its minus not joined to earth. You cut off its plug",
-     price: 18.60, currency: USD, date: 2026-12-23, source: "https://www.jameco.com/z/GST60A24-P1J-MEAN-WELL-MEAN-WELL-GST60A24-P1J-60W-24V-AC-to-DC-Desktop-Switching-Power-Supply_2224411.html",
-     note: "Its minus is not joined to earth (maker's data sheet, from a search summary). Buy a mains cord with a C13 plug for your country with it"}
-  # --- 48 V ---
-  - {id: ODRIVE-REGEN-CLAMP, quantity: 1, text: "Regen clamp with screw terminals and its 2 ohm 50 W resistor", where: "U2, R2", maker: ODrive, part_number: PWR-CLMP1-ST,
-     need: "blocks current back to the supply and burns it above supply voltage + 2.5 V, works from 40 to 55 V, at least 600 W for 0.3 s, needs no signal",
-     price: 89, currency: USD, date: 2026-12-23, source: "https://shop.odriverobotics.com/products/odrive-regeneration-clamp",
-     note: "EUR 217 at dhm-online.com. For X4 drives alone the Applied Motion RC880 (AutomationDirect STP-DRVA-RC-050A, $93) would do. The RobotDigg look-alike has a fixed 26.5 V: do not use it"}
-  - {id: LC1D09BD, quantity: 2, text: "Contactor, 3 poles, 24 V DC coil, 1 NO + 1 NC", where: "K1, K2", maker: Schneider Electric, part_number: LC1D09BD,
-     need: "breaks 20 A at 60 V DC with its poles in series; its NC contact is a mirror contact (IEC 60947-4-1); 24 V DC coil of at most 6 W with a suppressor inside",
-     price: 68.02, currency: USD, date: 2026-12-23, source: "https://www.kempstoncontrols.com/LC1D09BD/Schneider/sku/145866",
-     note: "Siemens 3RT2023-1BB40 also fits. Its terminals carry other numbers"}
-  - {id: FINDER-55.34-24V, quantity: 1, text: "Relay, 4 changeover contacts, 24 V DC coil", where: K5, maker: Finder, part_number: 55.34.9.024.0040,
-     need: "4 changeover contacts, 5 A or more, 24 V DC coil", price: 11.70, currency: USD, date: 2026-12-23, source: "https://www.factorymation.com/55-34-9-024-0040", note: ""}
-  - {id: FINDER-55.34-12V, quantity: 1, text: "Relay, 4 changeover contacts, 12 V DC coil", where: K3, maker: Finder, part_number: 55.34.9.012.0040,
-     need: "4 changeover contacts, 12 V DC coil of 130 to 170 ohm: the watchdog is made for this coil", price: 12.64, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.com/en/products/detail/finder-relays-inc/55-34-9-012-0040/10055919",
-     note: "Omron MY4N-GS-R DC12 (165 ohm) also fits, with the socket PYFZ-14-E"}
-  - {id: FINDER-94.04, quantity: 2, text: "Socket for the relays, DIN rail, screw terminals", where: "K3, K5", maker: Finder, part_number: 94.04SPA,
-     need: "for the relay you chose, two wires per terminal", price: 7.00, currency: EUR, date: 2026-12-23, source: "https://uk.rs-online.com/web/p/relay-sockets/0494855", note: ""}
-  - {id: ACS711EX-31A, quantity: 1, text: "Current sensor board, ±31 A, 3.3 V", where: U1, maker: Pololu, part_number: "2453",
-     need: "works from 3.3 V, 45 mV per A around half the supply voltage, or another scale that you enter", price: 8.40, currency: EUR, date: 2026-12-23,
-     source: "https://opencircuit.shop/product/acs711ex-current-sensor-carrier-31a-to-plus", note: ""}
-  - {id: CAP-4700U-100V, quantity: 1, text: "Capacitor 4700 µF, 100 V, screw or snap-in terminals", where: C1, maker: KEMET, part_number: ALS31A472DE100,
-     need: "4700 µF or more, at least 80 V, ripple current at least 5 A", price: 18.20, currency: USD, date: 2026-12-23, source: "https://octopart.com/part/kemet/A431FH472M100A",
-     note: "The price is for the sister type A431FH472M100A"}
-  - {id: CAP-CLAMP, quantity: 1, text: "Ring clamp for the bus capacitor", where: "C1", maker: "any", part_number: "", need: "for the diameter of your capacitor, about 36 mm, holds it upright on the plate", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: HS50-22R, quantity: 1, text: "Resistor 22 ohm, 50 W, aluminium housing", where: R1, maker: Ohmite (Arcol), part_number: HS50 22R J,
-     need: "22 ohm, 50 W on a plate, wirewound", price: 7.58, currency: USD, date: 2026-12-23, source: "https://www.digikey.com/en/products/detail/ohmite/HS50-22R-J/5307835", note: ""}
-  - {id: HS25-1K, quantity: 2, text: "Resistor 1 kohm, 25 W, aluminium housing", where: "R3, R4", maker: Ohmite (Arcol), part_number: HS25 1K J,
-     need: "1 kohm, 10 W or more on a plate", price: 5.23, currency: GBP, date: 2026-12-23, source: "https://uk.rs-online.com/web/p/chassis-mount-resistors/0158519", note: ""}
-  - {id: KBPC3510, quantity: 1, text: "Bridge rectifier 35 A with blade terminals", where: D1, maker: Comchip, part_number: KBPC3510-G,
-     need: "35 A, 100 V or more, one screw hole in the middle, 6.3 mm blades", price: 12.47, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.co.uk/en/products/detail/comchip-technology/KBPC3510-G/2214442", note: "Many makers sell it, often for under $5. Up to 11.5 mm high, with a hole for a #10 screw (other makers of this type, from search summaries), so M5 × 25 goes through it and the plate. Blades not verified"}
-  - {id: F20A-85C, quantity: 1, text: "Thermal switch, opens at 85 °C, TO-220", where: TH1, maker: Cantherm, part_number: F20A085053600060,
-     need: "normally closed, opens between 80 and 90 °C, 24 V, 0.1 A, one screw", price: 10.32, currency: USD, date: 2026-12-23,
-     source: "https://www.newark.com/c/sensors-transducers/sensors/temperature-sensors-transducers/thermostat-switches?switching-temperature=90degc&contact-operation=normally-closed", note: ""}
-  - {id: FUSE-FKS-15A, quantity: 5, text: "Blade fuse 15 A, 80 V", where: "F1, F2, F3, two spares", maker: Littelfuse, part_number: "166.7000.5152",
-     need: "15 A, rated for at least 60 V DC. The common 32 V car fuse does not break 48 V safely", price: 5.30, currency: USD, date: 2026-12-23, source: "https://nationalfuse.com/shop/166-7000-5152/", note: ""}
-  - {id: FUSE-FKS-3A, quantity: 2, text: "Blade fuse 3 A, 80 V", where: "F4, one spare", maker: Littelfuse, part_number: "166.7000.4302",
-     need: "3 A. A 32 V fuse will do here, the circuit has 24 V", price: null, currency: USD, date: 2026-12-23,
-     source: "https://www.digi-electronics.com/en/products/detail/littelfuse/166.7000.4302/7103218.html", note: "The pack 166.7000.4306 is no longer made"}
-  - {id: FUSE-HOLDER-ST4, quantity: 4, text: "Fuse terminal for blade fuses, DIN rail", where: "F1 to F4", maker: Phoenix Contact, part_number: "3036372 (ST 4-FSI/C)",
-     need: "for the same fuses, 15 A, 60 V DC, takes 14 AWG", price: 7.18, currency: USD, date: 2026-12-23, source: "https://rspsupply.com/p-826-phoenix-contact-3036372-fuse-modular-terminal-block-st-4-fsic.aspx", note: ""}
-  # --- stop circuit ---
-  - {id: PNOZ-S5, quantity: 1, text: "Safety relay with two contacts that open at once and two that open after a set delay", where: KS, maker: Pilz, part_number: "751105 (spring terminals) or 750105 (screws)",
-     need: "two channels with detection of shorts between them; monitored start; 2 contacts at once and 2 delayed by 0 to 1.5 s, all opening on time by themselves; 24 V DC; EN ISO 13849-1 PL d or better",
-     price: 265.06, currency: USD, date: 2026-12-23, source: "https://us.wiautomation.com/pilz/drives-motors-circuits-protection/750105",
-     note: "EUR 358 at pilz.com. Its terminal blocks can be pulled off (maker). Omron G9SE-221-T05 DC24 (about $210 to 230) can take its place, its terminals carry other numbers"}
-  - {id: XALK178F, quantity: 1, text: "Emergency-stop button in a yellow box, turn to release, 2 NC", where: S0, maker: Schneider Electric, part_number: XALK178F,
-     need: "red mushroom on yellow, latches, 2 NC contacts that are forced open (IEC 60947-5-5)", price: 42.79, currency: USD, date: 2026-12-23,
-     source: "https://www.kempstoncontrols.com/XALK178F/Schneider/sku/167934", note: "Not the XALK178E: that one has 1 NO + 1 NC"}
-  - {id: XB5AA31, quantity: 1, text: "Push button, green, 22 mm, 1 NO", where: S2, maker: Schneider Electric, part_number: XB5AA31, need: "springs back, 1 NO, for a 22.3 mm hole", price: 7.15, currency: USD,
-     date: 2026-12-23, source: "https://us.wiautomation.com/schneider-electric/general-automation/xb5aa31-schneider-electric", note: ""}
-  - {id: XB5AVB3, quantity: 1, text: "Lamp, green, LED, 24 V, 22 mm", where: H2, maker: Schneider Electric, part_number: XB5AVB3, need: "24 V DC LED, at most 100 mA, for a 22.3 mm hole", price: 15.56, currency: USD,
-     date: 2026-12-23, source: "https://octopart.com/part/schneider-electric/XB5AVB3", note: ""}
-  - {id: XB5AVB4, quantity: 1, text: "Lamp, red, LED, 24 V, 22 mm", where: H1, maker: Schneider Electric, part_number: XB5AVB4, need: "24 V DC LED, at most 100 mA, for a 22.3 mm hole", price: 28.72, currency: USD,
-     date: 2026-12-23, source: "https://www.digipart.com/part/XB5AVB4", note: ""}
-  - {id: LED-5MM-BEZEL, quantity: 1, text: "LED 5 mm, amber or red, bright, with a holder for an 8 mm hole", where: H3, maker: any, part_number: "", need: "bright at 4 mA, forward voltage about 2 V", price: null, currency: USD,
-     date: 2026-12-23, source: "", note: "Not looked up. Any electronics shop"}
-  # --- logic ---
-  - {id: TR-E-101-102, quantity: 1, text: "Circuit board with controller and supervisor, made and fitted by a board maker", where: "IO, SUP", maker: "made", part_number: "TR-E-101-102, revision A", need: "the files in electrical/pcb/order/", price: 86, currency: USD,
-     date: 2026-12-24, source: "electrical/pcb/README.md", note: "Half of two fitted boards, the smallest order that makes sense: $173 together, between $123 and $314. Estimated, without shipping and duty"}
-  - {id: BOARD-PLUGS, quantity: 1, text: "Ten plugs for the cables at the board, one of each number in electrical/pcb/README.md", where: "IO, SUP", maker: Cixi Kefa, part_number: "KF2EDGK and KF2EDGKM", need: "the numbers of that table. Plugs of Phoenix Contact do not fit sockets of Cixi Kefa", price: 6.63, currency: USD,
-     date: 2026-12-22, source: "electrical/pcb/README.md", note: "Sum of the ten"}
-  - {id: TR-E-103, quantity: 1, text: "Aluminium plate 220 × 92 × 4 mm, you drill it", where: "R1 to R4, D1, TH1", maker: "made", part_number: TR-E-103, need: "aluminium, 3 to 5 mm thick, flat", price: null, currency: USD,
-     date: 2026-12-23, source: "docs/guide/12-wire-the-leg.md", note: "Not looked up. Any metal shop cuts it"}
-  - {id: TEENSY-4.1, quantity: 1, text: "Teensy 4.1 microcontroller board with pins", where: U101, maker: PJRC, part_number: DEV-16996 (SparkFun), need: "Teensy 4.1 with two strips of 24 pins", price: 35.95, currency: USD, date: 2026-12-24,
-     source: "https://www.sparkfun.com/teensy-4-1-headers.html", note: "Without pins it costs $31.50, and you solder the pins on"}
-  - {id: ADS1220-MODULE, quantity: 1, text: "Load-cell amplifier board, 24 bit", where: U5, maker: ProtoCentral, part_number: PC-4107,
-     need: "ADS1220, runs from 3.3 V, at least 1,000 samples per second, SPI and DRDY brought out", price: 23, currency: USD, date: 2026-12-23, source: "https://protocentral.com/product/ads1220-24-bit-4-channel-low-noise-adc-breakout-board/",
-     note: "INR 1,995. The print on its terminals differs from our names: see docs/guide/12-wire-the-leg.md"}
-  - {id: USB-ISOLATOR, quantity: 1, text: "USB isolator, full speed", where: U6, maker: "several", part_number: "board with ADuM3160 or ADuM4160", need: "passes 12 Mbit/s USB, feeds 5 V to the Teensy's side", price: 13.09, currency: USD, date: 2026-12-23,
-     source: "https://www.amxmotion.com/product/usb-usb-isolator/", note: "Price from ebay.com, others up to $49. The Teensy falls back to 12 Mbit/s, which is enough"}
-  - {id: USB-A-MICROB, quantity: 1, text: "USB cable A to Micro-B, 0.3 m", where: "C05, inside the box", maker: any, part_number: "", need: "data cable, not only for charging", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: USB-A-EXTENSION, quantity: 1, text: "USB extension, A plug to A socket, 1.8 m", where: "C05, from the isolator to the computer", maker: Monoprice, part_number: "13751", need: "data cable, at most 2 m, fits the isolator you have", price: 6.79, currency: USD, date: 2026-12-23,
-     source: "https://www.monoprice.com/product?p_id=13751", note: "For an isolator with a plug on its computer side. If yours has a socket, buy the cable that fits it"}
-  - {id: DDR-15G-5, quantity: 1, text: "Converter 24 V to 5 V, 3 A, DIN rail", where: U4, maker: Mean Well, part_number: DDR-15G-5, need: "18 to 30 V in, 5 V 2 A out, isolated, with short-circuit protection", price: 20.10, currency: USD, date: 2026-12-23,
-     source: "https://www.sager.com/product/ddr-15g-5-mean-well/5708928", note: ""}
-  - {id: NF-A8-5V-PWM, quantity: 1, text: "Fan 80 mm, 5 V, 4 wires", where: FAN1, maker: Noctua, part_number: NF-A8 5V PWM, need: "5 V, speed set by a PWM wire, at most 0.5 A", price: 17.95, currency: USD, date: 2026-12-23,
-     source: "https://www.newegg.com/noctua-nf-a8-5v-pwm/p/1YF-000T-000N0", note: "Not the 3-pin version"}
-  - {id: NTC-10K-LUG, quantity: 4, text: "Thermistor 10 kohm on a ring lug", where: "RT1 to RT4", maker: Vishay, part_number: NTCALUG03A103G, need: "10 kohm at 25 °C, beta about 3984 K, on a ring for an M3 or M4 screw", price: 1.86, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/NTCALUG03A103G/2230713", note: "Beta and hole size not confirmed for this type"}
-  # --- resistors in the wiring ---
-  - {id: "R-100K-0.1%", quantity: 3, text: "Resistor 100 kohm, 0.1 %", where: "R6, R7, R8", maker: TE Connectivity, part_number: YR1B100KCC, need: "0.1 %, 0.25 W, 200 V or more", price: 1.01, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.com/en/products/detail/te-connectivity-passive-product/YR1B100KCC/2389780", note: ""}
-  - {id: R-120R, quantity: 2, text: "Resistor 120 ohm, 1 %", where: "R9 or R10, one spare", maker: any, part_number: "", need: "120 ohm, 1 %, 0.25 W", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-10K-0W6, quantity: 1, text: "Resistor 10 kohm, 0.6 W", where: R5, maker: any, part_number: "", need: "0.6 W metal film, 100 V or more", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  # --- box and terminals ---
-  - {id: BOX-500X400X200, quantity: 1, text: "Steel wall box 500 × 400 × 200 mm with mounting plate", where: "electronics box", maker: RS PRO, part_number: "7467365",
-     need: "mounting plate with at least 440 × 350 mm of usable space, at least 180 mm deep, steel, door that locks", price: 90.73, currency: EUR, date: 2026-12-23, source: "https://ie.rs-online.com/web/p/wall-boxes/7467365", note: "Size of the plate not verified"}
-  - {id: PTFIX-BU, quantity: 3, text: "Distribution block, blue, 1 feed and 12 outlets, DIN rail", where: "XD0, XD3, XD4", maker: Phoenix Contact, part_number: "3273090 (PTFIX 6/12X2,5-NS35 BU)",
-     need: "every terminal joined, 12 outlets for 14 AWG, 24 A", price: 8.07, currency: USD, date: 2026-12-23, source: "https://us.wiautomation.com/phoenix-contact/general-automation/3273090-phoenix-contact-ptfix-6-12x2-5-ns35-bu", note: ""}
-  - {id: PTFIX-RD, quantity: 2, text: "Distribution block, red, 1 feed and 12 outlets, DIN rail", where: "XD1, XD2", maker: Phoenix Contact, part_number: "3273092 (PTFIX 6/12X2,5-NS35 RD)", need: "as the blue one", price: 9.39, currency: USD, date: 2026-12-23,
-     source: "https://www.electricautomationnetwork.com/en/phoenixcontact/mstb-25-2-st-508-bd-so-3273092-phoenixcontact-distribution-block-ptfix-6-12x25-ns35-rd-3273092", note: ""}
-  - {id: PT-2.5, quantity: 14, text: "Terminal, one wire on each side, DIN rail", where: "XS (6), XM (8)", maker: Phoenix Contact, part_number: "3209510 (PT 2,5)", need: "0.2 to 2.5 mm², DIN rail", price: 0.99, currency: EUR, date: 2026-12-23,
-     source: "https://cpcireland.farnell.com/phoenix-contact/pt-2-5/terminal-block-din-rail-2pos-12awg/dp/CN26749", note: "Its end cover and the end stops are in END-STOPS"}
-  - {id: END-STOPS, quantity: 1, text: "8 end stops for DIN rail and 2 end covers for the terminals PT-2.5", where: "both ends of every row on the rails", maker: "any", part_number: "", need: "for 35 mm DIN rail", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WAGO-221-415, quantity: 1, text: "Lever connector for 5 wires", where: XV, maker: Wago, part_number: 221-415, need: "24 to 12 AWG, 5 wires", price: 1.49, currency: USD, date: 2026-12-23, source: "https://zoro.com/wago-splicing-connector-5-conductor-221-415/i/G510607598", note: "Sold in packs"}
-  - {id: DIN-RAIL-35, quantity: 1, text: "DIN rail 35 × 7.5 mm, slotted, 1 m", where: "cut into 332, 162 and 114 mm", maker: any, part_number: "", need: "steel, 35 mm", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: EARTH-STUD-M6, quantity: 1, text: "Earth set: 3 screws M6 × 25 with 6 nuts and 10 toothed washers, 4 toothed washers M4, and 4 for the studs of the mounting plate", where: "PE, door, frame, TR-E-103, mounting plate", maker: any, part_number: "", need: "steel, zinc plated", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: XT60-F, quantity: 2, text: "XT60 socket for a cable, with cap", where: "X1, X2", maker: Amass, part_number: XT60H-F, need: "female contacts: the side that carries voltage must be the one you cannot touch", price: 0.79, currency: USD, date: 2026-12-23,
-     source: "https://www.jameco.com/z/XT60H-M-Amass-XT60-Male-Bullet-Connector-2-Position-with-Hood-for-RC-Battery-Free-Hanging_2338407.html", note: ""}
-  - {id: M12-SOCKET-5F, quantity: 1, text: "M12 socket for the wall, 5 contacts, A-coded, with wires", where: X3, maker: Phoenix Contact, part_number: "1419658 (SACC-DSI-M12FS-5CON-M16/0,5)", need: "M12 A-coded, female, 5 poles", price: 16.26, currency: EUR, date: 2026-12-23,
-     source: "https://www.nexxconn.com/phoenix-contact/1419658-sacc-dsi-m12fs-5con-m16-0-5/", note: ""}
-  - {id: GLAND-SET, quantity: 1, text: "Cable glands with nuts: 5 × M20, 4 × M16, 2 × M12, and a rubber grommet for a 20 mm hole", where: "walls of the box: 3, 4 and 2. Boxes of the stop buttons: 2 × M20", maker: any, part_number: "", need: "plastic, holds the cable when you pull. M20 for 6 to 12 mm, M16 for 5 to 10 mm, M12 for 3 to 6.5 mm", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. The box of the XALK178F takes M20 (maker, from a search summary)"}
-  # --- wire, in meters ---
-  - {id: WIRE-14AWG-RED, quantity: 12, text: "Silicone wire 14 AWG, red", where: "48 V", maker: Powerwerx, part_number: Wire-SIL-14-02-25, need: "2 mm², fine strands, 180 °C or more, 100 V or more", price: 1.80, currency: USD, date: 2026-12-23, source: "https://powerwerx.com/silicone-wire-14-25-red", note: "$0.55 per foot, sold in 25 ft (7.6 m): two spools"}
-  - {id: WIRE-14AWG-BLACK, quantity: 8, text: "Silicone wire 14 AWG, black", where: "0 V", maker: Powerwerx, part_number: "", need: "as the red one", price: 1.48, currency: USD, date: 2026-12-23, source: "https://powerwerx.com/silicone-wire-14-50-red", note: "$11.23 for 25 ft (7.6 m)"}
-  - {id: WIRE-14AWG-GREEN-YELLOW, quantity: 6, text: "Wire 14 AWG or 2.5 mm², green and yellow", where: earth, maker: any, part_number: "", need: "2 mm² or more, fine strands", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-16AWG-BLACK, quantity: 1, text: "Silicone wire 16 AWG, black", where: "bleeders", maker: any, part_number: "", need: "as the red one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-18AWG-BROWN, quantity: 1, text: "Wire 18 AWG or 0.75 mm², brown", where: "24 V to the supervisor", maker: any, part_number: "", need: "0.75 mm², fine strands, 100 V or more", price: null, currency: USD, date: 2026-12-24, source: "", note: "Not looked up"}
-  - {id: WIRE-20AWG-BROWN, quantity: 5, text: "Wire 20 AWG or 0.5 mm², brown", where: "24 V plus", maker: any, part_number: "", need: "0.5 mm², fine strands, 100 V or more", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-18AWG-BLUE, quantity: 1, text: "Wire 18 AWG or 0.75 mm², blue", where: "0 V of the supervisor", maker: any, part_number: "", need: "0.75 mm², fine strands, 100 V or more", price: null, currency: USD, date: 2026-12-24, source: "", note: "Not looked up"}
-  - {id: WIRE-20AWG-BLUE, quantity: 3, text: "Wire 20 AWG or 0.5 mm², blue", where: "24 V minus", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-20AWG-VIOLET, quantity: 8, text: "Wire 20 AWG or 0.5 mm², violet", where: "coils, start, feedback", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-20AWG-YELLOW, quantity: 2, text: "Wire 20 AWG or 0.5 mm², yellow", where: "stop circuit, channel 1", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-20AWG-WHITE, quantity: 2, text: "Wire 20 AWG or 0.5 mm², white", where: "stop circuit, channel 2", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-18AWG-GREY, quantity: 1, text: "Wire 18 AWG or 0.75 mm², grey", where: "0 V of the supervisor", maker: any, part_number: "", need: "0.75 mm², fine strands, 100 V or more", price: null, currency: USD, date: 2026-12-24, source: "", note: "Not looked up"}
-  - {id: WIRE-20AWG-GREY, quantity: 3, text: "Wire 20 AWG or 0.5 mm², grey", where: "0 V of the logic", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-20AWG-ORANGE, quantity: 1, text: "Wire 20 AWG or 0.5 mm², orange", where: "5 V", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-24AWG-GREEN, quantity: 25, text: "Wire 24 AWG, green", where: signals, maker: any, part_number: "", need: "0.2 mm², fine strands. A set with ten colors has all of the 24 AWG wires", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-24AWG-GREY, quantity: 15, text: "Wire 24 AWG, grey", where: "0 V of the logic", maker: any, part_number: "", need: "as the green one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-24AWG-ORANGE, quantity: 2, text: "Wire 24 AWG, orange", where: "5 V", maker: any, part_number: "", need: "as the green one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-24AWG-PINK, quantity: 2, text: "Wire 24 AWG, pink", where: "3.3 V", maker: any, part_number: "", need: "as the green one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-24AWG-WHITE, quantity: 2, text: "Wire 24 AWG, white", where: "CAN high, signals", maker: any, part_number: "", need: "as the green one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-24AWG-BLUE, quantity: 1, text: "Wire 24 AWG, blue", where: "CAN low", maker: any, part_number: "", need: "as the green one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: CABLE-4X0.75, quantity: 7, text: "Cable with 4 cores of 0.75 mm²: brown, blue, black, grey", where: "C03, C04", maker: any, part_number: "H05VV-F 4X0.75", need: "4 cores of 0.5 to 1 mm², none of them green-yellow: 4X, not 4G. Outside 6 to 9 mm", price: 0.68, currency: GBP, date: 2026-12-23,
-     source: "https://www.electrical4less.co.uk/?p=73509", note: "Lapp 1119804 (Ölflex Classic 110) has numbers on its cores: read 1 as brown, 2 as blue, 3 as black, 4 as grey"}
-  # --- small things ---
-  - {id: FERRULES, quantity: 1, text: "Wire-end ferrules 0.25, 0.5, 0.75, 1.5 and 2.5 mm², a few twin ferrules 2 × 0.5 mm², and the crimp tool", where: "every stranded wire in a terminal", maker: any, part_number: "", need: "square or six-sided crimp", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: BLADE-6.3, quantity: 4, text: "Blade receptacle 6.3 mm for 14 AWG, insulated", where: D1, maker: any, part_number: "", need: "for 2 mm² wire", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: LUG-M6, quantity: 6, text: "Ring lug M6 for 14 AWG", where: "PE, frame", maker: any, part_number: "", need: "for 2 mm² wire", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: LUG-M5, quantity: 2, text: "Ring lug M5 for 14 AWG", where: "C1", maker: "any", part_number: "", need: "for 2 mm² wire and the screws of your capacitor", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. M5 is usual for screw terminals of this size, not verified: measure"}
-  - {id: LUG-SUPPLY, quantity: 3, text: "Lugs for 14 AWG that fit the terminals of your bench supply", where: "PS1: plus, minus, earth", maker: "any", part_number: "", need: "for 2 mm² wire", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. Measure the screws of the supply first"}
-  - {id: TO220-PAD, quantity: 1, text: "Insulating pad and screw sleeve for a TO-220 case", where: TH1, maker: "any", part_number: "", need: "conducts heat, insulates 100 V", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. Needed only if the back of TH1 is joined to one of its legs: you measure it before you mount it"}
-  - {id: STANDOFF-M3, quantity: 24, text: "Nylon standoff M3 × 10 with screws", where: "the circuit board 8, U1, U2, U5 and U6 2 to 4 each", maker: any, part_number: "", need: "insulating", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. The holes of the modules are not verified, some may need M2.5"}
-  - {id: SCREWS-BOX, quantity: 1, text: "Screws with nuts and washers: 12 × M4 × 12, 4 × M4 × 30, 4 × M4 × 50, 10 × M3 × 12, 1 × M5 × 25, and 8 aluminium or nylon spacers 15 mm for M4", where: "rails and C1, plate TR-E-103, fan, resistors and TH1, D1", maker: "any", part_number: "", need: "steel, zinc plated", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. Compare the holes of R1 to R4, D1 and TH1 before you order"}
-  - {id: SLEEVE-SET, quantity: 1, text: "Heat-shrink tube 2, 3, 6, 10 and 12 mm, cable ties, adhesive tie mounts, 5 m braided sleeve 10 mm, wire markers 0 to 9, heat paste", where: everywhere, maker: any, part_number: "", need: "1 m of the 6 mm tube in one piece, for wires 101 and 106", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: METER, quantity: 1, text: "Multimeter with a continuity beeper", where: tests, maker: any, part_number: "", need: "CAT II 300 V or better, measures 0.1 ohm, 60 V DC and temperature or a separate thermometer", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-
-bench:
-  - {id: D4NS-1BF, quantity: 1, text: "Guard switch with 2 NC contacts, works with a key", where: S1, maker: Omron, part_number: D4NS-1BF,
-     need: "2 NC contacts that the key forces open, key cannot be replaced by a screwdriver, two M4 screws 20 to 22 mm apart", price: 58.86, currency: USD, date: 2026-12-23,
-     source: "https://www.components247.com/product/omron-d4ns-1bf-safety-door-switch/", note: "EUR 35.80 at soselectronic.com. Its cable opening takes a gland Pg 13.5 (maker), which is not in this list"}
-  - {id: D4DS-K1, quantity: 1, text: "Key for the guard switch", where: "S1, on the hood", maker: Omron, part_number: D4DS-K1, need: "fits the switch", price: 11.17, currency: GBP, date: 2026-12-23,
-     source: "https://www.digikey.co.uk/en/products/detail/omron-automation-and-safety/D4DS-K1/2750290", note: "Shops disagree whether K1 is the straight or the flat key: compare with the switch's sheet"}
-  - {id: XT60-M, quantity: 2, text: "XT60 plug for a cable, with cap", where: "P1, P2", maker: Amass, part_number: XT60H-M, need: "male contacts", price: 0.90, currency: EUR, date: 2026-12-23, source: "https://www.berrybase.de/en/amass/", note: ""}
-  - {id: XT30-2P2-F, quantity: 3, text: "XT30(2+2) plug with female contacts, for a cable", where: "P11, P12, one spare", maker: Amass, part_number: "XT30(2+2)-F", need: "fits the socket on the drive. **Check with the drive in your hand before you buy more**", price: null, currency: USD, date: 2026-12-23,
-     source: "https://www.tradeinn.com/techinn/en/amass-am-xt30-2-2--f-adapter/143359317/p", note: "The type is read from the maker's pictures, not confirmed"}
-  - {id: XT30-CAP, quantity: 2, text: "Cover for the free connector of a drive: cap for an XT30(2+2) plug with male contacts, or self-fusing silicone tape", where: "each drive has two connectors, the free one can carry 48 V", maker: any, part_number: "", need: "covers all contacts, stays on under vibration", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: M12-LEAD-2M, quantity: 1, text: "CAN cable 2 m, molded M12 plug, other end open, shielded", where: "P3, C08", maker: Phoenix Contact, part_number: "1507421 (SAC-5P-M12MS/2,0-920)", need: "CANopen or DeviceNet cable, 120 ohm, M12 A-coded male, 5 poles", price: 38.59, currency: USD, date: 2026-12-23,
-     source: "https://us.wiautomation.com/phoenix-contact/general-automation/1507421-phoenix-contact-sac-5p-m12ms-2-0-920", note: ""}
-  - {id: WIRE-16AWG-RED, quantity: 4, text: "Silicone wire 16 AWG, red", where: "leads of the drives", maker: any, part_number: "", need: "1.3 mm², at least 200 strands, 180 °C or more", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-16AWG-BLACK, quantity: 4, text: "Silicone wire 16 AWG, black", where: "leads of the drives", maker: "any", part_number: "", need: "1.3 mm², fine strands, 180 °C or more, 100 V or more", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
 
 leg:
-  - {id: XT60-M, quantity: 1, text: "XT60 plug for a cable, with cap", where: P23, maker: Amass, part_number: XT60H-M, need: "male contacts", price: 0.90, currency: EUR, date: 2026-12-23, source: "https://www.berrybase.de/en/amass/", note: ""}
-  - {id: XT30-2P2-F, quantity: 4, text: "XT30(2+2) plug with female contacts, for a cable", where: "P17, P18, P19, one spare", maker: Amass, part_number: "XT30(2+2)-F", need: "fits the socket on the drive", price: null, currency: USD, date: 2026-12-23,
-     source: "https://www.tradeinn.com/techinn/en/amass-am-xt30-2-2--f-adapter/143359317/p", note: "The type is read from the maker's pictures. Compare one with the drive before you buy more"}
-  - {id: XT30-CAP, quantity: 3, text: "Cover for the free connector of a drive: cap for an XT30(2+2) plug with male contacts, or self-fusing silicone tape", where: "each drive has two connectors, the free one can carry 48 V", maker: any, part_number: "", need: "covers all contacts, stays on when the leg moves", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: M12-LEAD-2M, quantity: 1, text: "CAN cable 2 m, molded M12 plug, other end open, shielded", where: "P24, C24", maker: Phoenix Contact, part_number: "1507421 (SAC-5P-M12MS/2,0-920)", need: "CANopen or DeviceNet cable, 120 ohm, M12 A-coded male, 5 poles", price: 38.59, currency: USD, date: 2026-12-23,
-     source: "https://us.wiautomation.com/phoenix-contact/general-automation/1507421-phoenix-contact-sac-5p-m12ms-2-0-920", note: ""}
-  - {id: WAGO-221-415, quantity: 2, text: "Lever connector for 5 wires", where: "JP, JN: one 14 AWG and three 16 AWG each", maker: Wago, part_number: 221-415, need: "24 to 12 AWG, 5 wires, 20 A or more", price: 1.49, currency: USD, date: 2026-12-23, source: "https://zoro.com/wago-splicing-connector-5-conductor-221-415/i/G510607598", note: "Sold in packs"}
-  - {id: XALK178F, quantity: 1, text: "Second emergency-stop button", where: S1, maker: Schneider Electric, part_number: XALK178F, need: "as the first one: latches, 2 NC contacts that are forced open (IEC 60947-5-5)", price: 42.79, currency: USD, date: 2026-12-23,
-     source: "https://www.kempstoncontrols.com/XALK178F/Schneider/sku/167934", note: ""}
-  - {id: WIRE-14AWG-RED, quantity: 2, text: "Silicone wire 14 AWG, red", where: "power lead of the leg", maker: Powerwerx, part_number: Wire-SIL-14-02-25, need: "2 mm², fine strands, 180 °C or more, 100 V or more", price: 1.80, currency: USD, date: 2026-12-23, source: "https://powerwerx.com/silicone-wire-14-25-red", note: ""}
-  - {id: WIRE-14AWG-BLACK, quantity: 2, text: "Silicone wire 14 AWG, black", where: "power lead of the leg", maker: Powerwerx, part_number: "", need: "as the red one", price: 1.48, currency: USD, date: 2026-12-23, source: "https://powerwerx.com/silicone-wire-14-50-red", note: ""}
-  - {id: WIRE-16AWG-RED, quantity: 3, text: "Silicone wire 16 AWG, red", where: "leads of the drives", maker: any, part_number: "", need: "1.3 mm², fine strands, 180 °C or more, 100 V or more", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-16AWG-BLACK, quantity: 3, text: "Silicone wire 16 AWG, black", where: "leads of the drives", maker: any, part_number: "", need: "1.3 mm², fine strands, 180 °C or more, 100 V or more", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-24AWG-WHITE, quantity: 2, text: "Silicone wire 24 AWG, white", where: "CAN high in the leg", maker: any, part_number: "", need: "silicone, at least 40 strands: it bends with the joints", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: WIRE-24AWG-BLUE, quantity: 2, text: "Silicone wire 24 AWG, blue", where: "CAN low in the leg", maker: any, part_number: "", need: "as the white one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: SLEEVE-12, quantity: 3, text: "Braided sleeve 10 to 12 mm, meters", where: "leg harness", maker: any, part_number: "", need: "PET braid that stretches", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
+  # --- supplies ---
+  - {id: PSU-60V-15A, quantity: 1, rig: 1, where: PS1,
+     need: "48.0 V with a current limit that can be set from 1 to 15 A, an over-voltage protection that can be set to 52 V, a switch for the output, an earth terminal, an output not joined to earth",
+     note: "Part F of chapter 5 has shown whether its protection can be set to 52 V. A supply with 10 A would do for the leg too, because three X4 drives take at most 9 A together (calculated)",
+     later: "Perhaps, on the ground, for work on a cable. Its 720 W are enough to stand and to walk (150 to 280 W, assumed in the design record), but not for all twelve drives at their torque limits at once (1,184 W, calculated). It would take the place of TETHER-48V in the list `robot`"}
+  - {id: ADAPTER-24V-60W, quantity: 1, rig: 1, where: PS2,
+     need: "24 V DC, at least 2 A, tested for safety, with short-circuit protection, its minus not joined to earth",
+     later: "No. The robot makes its 24 V from 48 V, with DCDC-24V-ISOLATED"}
+  - {id: MAINS-CORD-C13, quantity: 1, rig: 1, where: PS2}
+  - {id: POWER-STRIP-SWITCH, quantity: 1, rig: 1, where: "feeds PS1 and PS2. Second way to cut the power"}
+  # --- 48 V ---
+  - {id: ODRIVE-REGEN-CLAMP, quantity: 1, rig: 1, where: "U2, R2",
+     need: "blocks current back to the supply; burns at least 550 W for 0.3 s, which is what three X4 drives can push back together at most (calculated); begins at most 2.5 V above the supply; works from 40 to 55 V without any signal",
+     note: "The STP-DRVA-RC-050A, the way out for a rig without this clamp, burns 250 W at 50 V: enough for one motor, not for the leg",
+     later: "Perhaps. It is the first candidate, but the current of twelve drives through it is not tested"}
+  - {id: LC1D09BD, quantity: 2, rig: 1, where: "K1, K2",
+     note: "WEG CWB9-11-30C03 ($41 at automationdirect.com) can be K2 beside a Schneider as K1. It has no suppressor: put a P6KE30CA diode across A1 and A2. Siemens 3RT2023-1BB40 also fits. Their terminals carry other numbers",
+     later: "No. It is made for 20 A at 48 to 75 V DC (maker's catalog, from a search summary), and twelve drives take up to 37 A. The contactor in the robot's list (CONTACTOR-48V) has one auxiliary contact, and the circuit of this box watches two at each contactor"}
+  - {id: FINDER-55.34-24V, quantity: 1, text: "Relay, 4 changeover contacts, 24 V DC coil", where: K5, maker: Finder, part_number: 55.34.9.024.0040,
+     need: "4 changeover contacts, 5 A or more, 24 V DC coil", low: 9.88, price: 11.70, high: 12.64, basis: read, date: 2026-12-24, source: "https://www.factorymation.com/55-34-9-024-0040", note: "$12.64 at digikey.com"}
+  - {id: FINDER-55.34-12V, quantity: 1, text: "Relay, 4 changeover contacts, 12 V DC coil", where: K3, maker: Finder, part_number: 55.34.9.012.0040,
+     need: "4 changeover contacts, 12 V DC coil of 130 to 170 ohm: the watchdog is made for this coil", low: 10.77, price: 12.64, high: 16.29, basis: read, date: 2026-12-24,
+     source: "https://www.digikey.com/en/products/detail/finder-relays-inc/55-34-9-012-0040/10055919",
+     note: "$16.29 at newark.com. Omron MY4N-GS-R DC12 (165 ohm) also fits, with the socket PYFZ-14-E"}
+  - {id: FINDER-94.04, quantity: 2, text: "Socket for the relays, DIN rail, screw terminals", where: "K3, K5", maker: Finder, part_number: 94.04SPA,
+     need: "for the relay you chose, two wires per terminal", low: 5.41, price: 7.47, high: 9.29, basis: read, date: 2026-12-24, source: "https://zoro.com/finder-panel-screw-socket-for-5534-relay-10pk-9404spa/i/G012185617", note: "Zoro sells ten at once. EUR 5.05 at ie.rs-online.com for one"}
+  - {id: ACS711EX-31A, quantity: 1, text: "Current sensor board, ±31 A, 3.3 V", where: U1, maker: Pololu, part_number: "2453",
+     need: "works from 3.3 V, 45 mV per A around half the supply voltage, or another scale that you enter", low: 4.85, price: 4.85, high: 9, basis: read, date: 2026-12-24,
+     source: "https://www.pololu.com/product/2453", note: "The same price at digikey.com"}
+  - {id: CAP-4700U-100V, quantity: 1, text: "Capacitor 4700 µF, 100 V, 36 × 82 mm, screw terminals", where: C1, maker: KEMET, part_number: ALS31A472DE100,
+     need: "4700 µF or more, at least 80 V, ripple current at least 5 A", low: 17.74, price: 18.20, high: 22, basis: read, date: 2026-12-24, source: "https://www.lcsc.com/product-detail/Aluminum-Electrolytic-Capacitors-Can-Screw-Terminals_KEMET-ALS31A472DE100_C1019686.html",
+     note: "$18.02 at lcsc.com, but out of stock there. ALS30A472DE100 is the same without a stud"}
+  - {id: CAP-CLAMP, quantity: 1, text: "Ring clamp for a capacitor of 35 or 36 mm, holds it upright", where: C1, maker: KEMET, part_number: V3,
+     need: "for the diameter of your capacitor", low: 3.34, price: 4.57, high: 6, basis: read, date: 2026-12-24, source: "https://www.digikey.co.uk/en/products/detail/kemet/V3/4833369", note: "$3.80 at mouser.com. It comes without its screw"}
+  - {id: HS50-22R, quantity: 1, text: "Resistor 22 ohm, 50 W, aluminium housing", where: R1, maker: Ohmite (Arcol), part_number: HS50 22R J,
+     need: "22 ohm, 50 W on a plate, wirewound", low: 5.66, price: 7.58, high: 10, basis: read, date: 2026-12-23, source: "https://www.digikey.com/en/products/detail/ohmite/HS50-22R-J/5307835", note: ""}
+  - {id: HS25-1K, quantity: 2, text: "Resistor 1 kohm, 25 W, aluminium housing", where: "R3, R4", maker: Ohmite (Arcol), part_number: HS25 1K J,
+     need: "1 kohm, 10 W or more on a plate", low: 3.75, price: 5.35, high: 9, basis: read, date: 2026-12-24, source: "https://azcus.digikey.com/en/products/detail/ohmite/HS25-10R-F/5307680", note: "The price is that of the 10 ohm type of the same series"}
+  - {id: KBPC3510, quantity: 1, rig: 1, where: D1}
+  - {id: KSD301-85C, quantity: 1, rig: 1, where: TH1, note: "The bag of the rig holds five"}
+  - {id: FUSE-80V-15A, quantity: 5, text: "Blade fuse 15 A, 80 V DC", where: "F1, F2, three spares", maker: OptiFuse, part_number: ANR80-UL-15A,
+     need: "blade fuse of the regular size (ATO, FKS), 15 A, for 60 V DC or more. The usual car fuse is made for 32 V and does not break 48 V safely", low: 3.58, price: 3.65, high: 5.30, basis: read, date: 2026-12-24,
+     source: "https://www.masterelectronics.com/en/optifuse/anr80ul15a-60458379.html",
+     note: "jameco.com sells it in fives, masterelectronics.com ten at once. 19 × 5 × 20 mm, breaks 1,000 A (maker's data sheet, seen as a search result). Littelfuse 166.7000.5152 is the same size, but its maker ends the series: last deliveries on 30 December 2026"}
+  - {id: FUSE-ATO-3A, quantity: 3, text: "Blade fuse 3 A, 32 V", where: "F4, two spares", maker: Littelfuse, part_number: "0287003.PXCN",
+     need: "blade fuse of the regular size, 3 A, 32 V DC or more. This circuit has 24 V", low: 0.21, price: 0.50, high: 0.79, basis: read, date: 2026-12-24, source: "https://octopart.com/part/littelfuse/0287003.PXCN", note: "The usual car fuse"}
+  - {id: FUSE-HOLDER-ST4, quantity: 3, rig: 2, where: "F1, F2, F4", note: "Takes blade fuses by ISO 8820 and DIN 72581-3 (maker), the size of FUSE-80V-15A and FUSE-ATO-3A",
+     later: "Yes. The fuses of the legs can sit in the same holders there"}
+  - {id: VOLTMETER-22, quantity: 1, rig: 1, where: H3}
+  # --- stop circuit ---
+  - {id: PNOZ-S5, quantity: 1, text: "Safety relay with two contacts that open at once and two that open after a delay you set", where: KS, maker: Pilz, part_number: "750105 (screws) or 751105 (spring terminals)",
+     need: "two channels with detection of shorts between them; monitored start; 2 contacts at once and 2 delayed by 0 to 1.5 s, all opening on time by themselves; 24 V DC; EN ISO 13849-1 PL d or better",
+     low: 227.93, price: 325.04, high: 643.99, basis: read, date: 2026-12-24, source: "https://www.ebay.com/itm/185845541036",
+     note: "Both lower prices are offers on ebay.com for new ones, the high one is zoro.com. EUR 358 at pilz.com. One shop, Farnell in Japan, calls it no longer made, others have more than 60 in stock: ask. Omron G9SE-221-T05 DC24 ($390 at digikey.com) can take its place, its terminals carry other numbers",
+     later: "Yes. The robot needs exactly these functions, with the delay at 1.5 s"}
+  - {id: XALK178F, quantity: 2, rig: 1, where: "S0, S1",
+     later: "No. This is a button in a box for a table, and the robot's back needs one for a panel: ESTOP-22MM. Both buttons stay with the stand for the other legs"}
+  - {id: XB5AA31, quantity: 1, rig: 1, where: S2,
+     later: "Yes. START sits in a hole of 22 mm there too"}
+  - {id: LAMP-22-GREEN, quantity: 1, text: "Lamp, green, LED, 24 V, for a 22 mm hole, screw terminals", where: H2, maker: several, part_number: "AD16-22DS 24 V, green", need: "24 V DC LED, at most 100 mA, for a 22.3 mm hole", low: 0.99, price: 2.50, high: 15.39, basis: read,
+     date: 2026-12-24, source: "https://abra-electronics.com/opto-illumination/led-indicators/led-indicators-22mm/ad16-22ds-24v-gn-24v-22mm-green-panel-mount-led-indicator-light.html", note: "The high price is Dayton 30G213 at zoro.com. Schneider XB5AVB3 also fits, about $40"}
+  - {id: LAMP-22-RED, quantity: 1, text: "Lamp, red, LED, 24 V, for a 22 mm hole, screw terminals", where: H1, maker: several, part_number: "AD16-22DS 24 V, red", need: "as the green one", low: 0.99, price: 2.50, high: 15.15, basis: read,
+     date: 2026-12-24, source: "https://abra-electronics.com/opto-illumination/led-indicators/led-indicators-22mm/ad16-22ds-24v-rd-24v-22mm-red-panel-mount-led-indicator-light.html", note: "The price is that of the green one. The high price is Dayton 30G210 at zoro.com. Schneider XB5AVB4 also fits, $42 at standardelectricsupply.com"}
+  # --- logic ---
+  - {id: TR-E-101-102, quantity: 1, text: "Circuit board with controller and supervisor: one order of five bare boards, two of them fitted", where: "IO, SUP. The second one is the spare", maker: "made", part_number: "TR-E-101-102, revision A", need: "the files in electrical/pcb/order/",
+     low: 123, price: 173, high: 314, basis: estimated, date: 2026-12-24, source: "electrical/pcb/README.md", note: "The smallest order that makes sense. Shipping of about $30 and in the United States duty of about $66 come on top (estimated)",
+     later: "Yes. The robot has the same board. The spare one of this order can go there first"}
+  - {id: BOARD-PLUGS, quantity: 1, text: "Ten plugs for the cables at the board, one of each number in electrical/pcb/README.md", where: "IO, SUP", maker: Cixi Kefa, part_number: "KF2EDGK and KF2EDGKM", need: "the numbers of that table. Plugs of Phoenix Contact do not fit sockets of Cixi Kefa",
+     low: 6.63, price: 6.63, high: 12, basis: read, date: 2026-12-22, source: "electrical/pcb/README.md", note: "Sum of the ten at lcsc.com"}
+  - {id: TEENSY-4.1, quantity: 1, rig: 1, where: "U101, in the sockets of the board", need: "Teensy 4.1 with two strips of 24 pins",
+     note: "The one of the rig sat in an adapter with screw terminals: it has its pins",
+     later: "Yes, with the board"}
+  - {id: TR-E-103, quantity: 1, text: "Aluminium plate 220 × 92 mm, 3 to 5 mm thick, you saw and drill it", where: "R1 to R4, D1, TH1", maker: "made", part_number: TR-E-103, need: "aluminium, 3 to 5 mm thick, flat",
+     low: 10, price: 18.85, high: 40.25, basis: read, date: 2026-12-24, source: "https://www.speedymetals.com/p-2238-316-x-4-6061-t6511-aluminum-extruded.aspx", note: "For a flat bar of 3/16 × 4 in, 18 in long, which is enough for two. The high price is a sheet of 12 × 12 in at zoro.com"}
+  - {id: ADS1220-MODULE, quantity: 1, rig: 1, where: U5}
+  - {id: JUMPER-F-M-300, quantity: 1, rig: 1, where: C25}
+  - {id: USB-ISOLATOR, quantity: 1, rig: 1, where: U6, need: "passes 12 Mbit/s USB or faster, gives the Teensy's side 5 V and at least 200 mA", note: "If the Teensy 4.1 did not work behind it on the rig, you have the faster one already"}
+  - {id: USB-A-MICROB, quantity: 1, rig: 1, where: "C05, inside the box"}
+  - {id: USB-A-EXTENSION, quantity: 1, rig: 1, where: "C05, from the isolator to the computer"}
+  - {id: DDR-15G-5, quantity: 1, text: "Converter 24 V to 5 V, 3 A, DIN rail", where: U4, maker: Mean Well, part_number: DDR-15G-5, need: "18 to 30 V in, 5 V 2 A out, isolated, with short-circuit protection",
+     low: 20.10, price: 20.10, high: 20.70, basis: read, date: 2026-12-24, source: "https://bravoelectro.com/ddr-15g-5.html", note: "The same at digikey.com, $20.50 at jameco.com",
+     later: "Yes. The Teensy gets its 5 V from 24 V there too"}
+  - {id: NF-A8-5V-PWM, quantity: 1, text: "Fan 80 mm, 5 V, 4 wires", where: FAN1, maker: Noctua, part_number: NF-A8 5V PWM, need: "5 V, speed set by a PWM wire, at most 0.5 A",
+     low: 17.95, price: 17.95, high: 24.99, basis: read, date: 2026-12-23, source: "https://www.newegg.com/noctua-nf-a8-5v-pwm/p/1YF-000T-000N0", note: "Not the 3-pin version. The high price is that of the 3-pin one"}
+  - {id: NTC-10K-LUG, quantity: 4, rig: 4, where: "RT1 to RT4", need: "10 kohm at 25 °C, beta 3950 to 3988 K, sensor without contact to the ring, 2 m of lead",
+     note: "The ring is made for M4, the screws of the leg are M3: put a washer M3 on it. Vishay NTCALUG39A103G (vishay.com/en/product/29114) has a ring for M3 and beta 3984 K, but leads of 70 mm: it needs 2 m more of two wires. Beta 3977 instead of 3984 shows 0.1 °C too little at 75 °C (calculated)"}
+  # --- resistors ---
+  - {id: "R-100K-0.1%", quantity: 3, rig: 1, where: "R6, R7, R8"}
+  - {id: R-120R, quantity: 2, rig: 2, where: "R10, one spare"}
+  # --- box and terminals ---
+  - {id: BOX-500X400X200, quantity: 1, rig: 1, where: "electronics box",
+     later: "No. It is a steel box, too large for the trunk. It stays with the stand"}
+  - {id: DIN-RAIL-35, quantity: 1, rig: 1, where: "cut into 332, 162 and 114 mm"}
+  - {id: PTFIX-BU, quantity: 3, rig: 3, where: "XD0, XD3, XD4"}
+  - {id: PTFIX-RD, quantity: 2, rig: 2, where: "XD1, XD2"}
+  - {id: PT-2.5, quantity: 14, rig: 14, where: "XS (6), XM (8)"}
+  - {id: END-STOPS, quantity: 1, rig: 1, where: "both ends of every row on the rails"}
+  - {id: WAGO-221-415, quantity: 9, rig: 9, where: "XV, XA, XG, JP, JN. Two for the leads of R2, two for the voltmeter", need: "24 to 12 AWG, 5 wires, 20 A or more: JP and JN carry the current of the whole leg",
+     note: "The rig's list has 16, six of them for the trial in hardware/plem_trial"}
+  - {id: EARTH-STUD-M6, quantity: 1, rig: 1, where: "PE, door", note: "The earth screws of the stand are in cad/stand/bill.json"}
+  - {id: GLAND-SET, quantity: 1, rig: 1, where: "walls of the box, first stop button"}
+  - {id: GLAND-ADD, quantity: 1, text: "One more cable gland M20 and one more M16, with nuts", where: "box of the second stop button, hole L", maker: any, part_number: "", need: "plastic, holds the cable when you pull. M20 for 6 to 12 mm, M16 for 5 to 10 mm",
+     low: 2, price: 3, high: 6, basis: estimated, date: 2026-12-24, source: "", note: "Single glands cost $1.14 to $1.36 at digikey.com"}
+  - {id: STANDOFF-M3, quantity: 1, rig: 1, where: "circuit board 8, U1 2, U6 up to 4", need: "nylon, M3 × 10, with screws and nuts, at least 14", note: "U5 may stay on foam tape, as on the rig"}
+  - {id: SCREWS-BOX, quantity: 1, rig: 1, where: "rails, U2, C1, D1"}
+  - {id: SCREWS-LEG, quantity: 1, text: "Screws with nuts and washers: 4 × M4 × 30, 4 × M4 × 50, 4 × M4 × 12, 11 × M3 × 12, 4 × washer M3, 8 spacers of 15 mm for M4 (aluminium or nylon), 8 toothed washers M4", where: "plate TR-E-103, fan, resistors and TH1, thermistors, earth of the plates", maker: any, part_number: "", need: "steel, zinc plated",
+     low: 5, price: 9, high: 15, basis: estimated, date: 2026-12-24, source: "", note: "Compare the holes of R1 to R4 and TH1 before you order"}
+  # --- plugs and cables ---
+  - {id: XT60-F, quantity: 1, text: "XT60 socket for a cable, with cap", where: X1, maker: Amass, part_number: XT60H-F, need: "female contacts: the side that carries voltage must be the one you cannot touch",
+     low: 0.79, price: 0.79, high: 2, basis: read, date: 2026-12-23, source: "https://www.jameco.com/z/XT60H-M-Amass-XT60-Male-Bullet-Connector-2-Position-with-Hood-for-RC-Battery-Free-Hanging_2338407.html", note: "The page is that of the male type. The female one is Jameco's number 2338287, its price was not seen. $0.76 at comet.bg",
+     later: "Perhaps. The plug between trunk and leg has to lock, and this one does not"}
+  - {id: XT60-M, quantity: 1, text: "XT60 plug for a cable, with cap", where: P23, maker: Amass, part_number: XT60H-M, need: "male contacts", low: 0.79, price: 0.96, high: 2, basis: read, date: 2026-12-23, source: "https://www.berrybase.de/en/amass/", note: "EUR 0.90 there, $0.79 at jameco.com"}
+  - {id: XT30-2P2-F, quantity: 4, text: "XT30(2+2) plug with female contacts, for a cable, with a cap", where: "P17, P18, P19, one spare", maker: Amass, part_number: "XT30U(2+2)-F or XT30(2+2)-F", need: "fits the socket on the drive, as the plug of the rig's motor lead does",
+     low: 0.35, price: 1.49, high: 3, basis: read, date: 2026-12-24, source: "https://www.jameco.com/z/XT30U-2-2-F-G-B-Amass-XT30U-2-2-Female-Power-Signal-Connector-Gold-Plated-Black_2896583.html", note: "$0.35 at lcsc.com. The type is read from the maker's pictures. Try one in the drive before you solder the others"}
+  - {id: XT30-CAP, quantity: 3, rig: 2, where: "each drive has two connectors, the free one can carry 48 V", need: "covers all contacts, stays on when the leg moves"}
+  - {id: M12-SOCKET-5F, quantity: 1, text: "M12 socket for the wall, 5 contacts, A-coded, with wires", where: "X3, C11", maker: Phoenix Contact, part_number: "1419658 (SACC-DSI-M12FS-5CON-M16/0,5)", need: "M12 A-coded, female, 5 poles",
+     low: 17.40, price: 21.06, high: 25.43, basis: read, date: 2026-12-24, source: "https://www.electronicsdatasheets.com/manufacturers/phoenix-contact-ltd/parts/1419658", note: "$21.06 at digikey.com, $25.43 at mouser.com, EUR 16.26 at nexxconn.com",
+     later: "Yes. The robot has one like it for each leg"}
+  - {id: M12-LEAD-2M, quantity: 1, text: "CAN cable 2 m, molded M12 plug, other end open, shielded", where: "P24, C24", maker: Phoenix Contact, part_number: "1507421 (SAC-5P-M12MS/2,0-920)", need: "CANopen or DeviceNet cable, 120 ohm, M12 A-coded male, 5 poles",
+     low: 26.08, price: 38.59, high: 45, basis: read, date: 2026-12-23, source: "https://us.wiautomation.com/phoenix-contact/general-automation/1507421-phoenix-contact-sac-5p-m12ms-2-0-920", note: "Lapp 22260789 is the same kind, EUR 24.36 at lapp.com",
+     later: "Yes, with the leg. It is cut shorter then"}
+  - {id: CABLE-4X0.75, quantity: 2, rig: 1, where: "C03, C04", need: "4 cores of 0.5 to 1 mm² in one jacket, none of them green-yellow, outside 6 to 9 mm, 4 m",
+     note: "Cores with numbers instead of colors: 1 is brown, 2 blue, 3 black, 4 grey"}
+  # --- wire ---
+  - {id: WIRE-14AWG-RED, quantity: 2, rig: 1, where: "48 V"}
+  - {id: WIRE-14AWG-BLACK, quantity: 1, rig: 1, where: "0 V, voltmeter", note: "The leg cuts 2.5 m of the 3.1 m that the rig leaves over"}
+  - {id: WIRE-14AWG-GREEN-YELLOW, quantity: 1, rig: 1, where: earth, note: "All five pieces stay as they are"}
+  - {id: WIRE-16AWG-SET, quantity: 1, text: "Silicone wire 16 AWG, red and black, 10 ft (3 m) of each", where: "drives, bleeders, 0 V of the supervisor", metres: 3, maker: BNTECHGO, part_number: "16 AWG, 10 ft red and 10 ft black", need: "1.3 mm², at least 200 strands, 180 °C or more, 100 V or more",
+     low: 10, price: 14, high: 20, basis: estimated, date: 2026-12-24, source: "https://www.newegg.com/p/0PY-012A-00107", note: "No price in dollars was seen for this size. 25 ft of each cost $35.58 at ebay.com"}
+  - {id: WIRE-18AWG-YELLOW, quantity: 1, text: "Wire 18 AWG, yellow, 100 ft (30 m)", where: "24 V plus, coils, start and feedback", metres: 30, maker: Jameco ValuePro, part_number: "822-4", need: "0.75 mm², stranded, 60 V or more, at least 12 m",
+     low: 8, price: 15.95, high: 20, basis: read, date: 2026-12-24, source: "https://www.jameco.com/z/822-4-Jameco-ValuePro-18-AWG-Yellow-Stranded-Tinned-Copper-Hook-Up-Wire-100-Feet_734105.html", note: ""}
+  - {id: WIRE-20AWG-SET, quantity: 1, rig: 1, where: "0 V, 24 V minus, signals to the measuring terminals", note: "What the rig leaves over is enough: at most 3 m of a color",
+     later: "Yes, what is left of it"}
+  - {id: WIRE-24AWG-SET, quantity: 1, text: "Silicone wire 24 AWG, ten colors with 10 ft (3 m) of each", where: "stop channels, 5 V, 3.3 V, signals, CAN in the leg", metres: 3, maker: BNTECHGO, part_number: "24 AWG, ten colors, 10 ft each", need: "0.2 mm², at least 40 strands, silicone: white and blue bend with the joints of the leg. Black, blue, brown, green, grey, orange and white, 2 m each",
+     low: 12.95, price: 16.71, high: 25, basis: read, date: 2026-12-24, source: "https://www.ebay.com/itm/276739678564", note: "Which ten colors it has was not seen: ask. Jameco UL-1007-10CS ($12.95) has the right colors, but PVC: for the box only"}
+  - {id: SLEEVE-12, quantity: 1, text: "Braided sleeve 1/2 in (12 mm), 25 ft (7.6 m)", where: "leg harness", metres: 7.6, maker: Techflex, part_number: CCP0.50BK25, need: "PET braid that stretches, 10 to 12 mm, at least 3 m",
+     low: 12.89, price: 14.95, high: 37.49, basis: read, date: 2026-12-24, source: "https://www.jameco.com/z/CCP0-50BK25-Techflex-25-Flexo-reg-1-2-Clean-Cut-Braided-Sleeve_162165.html?CID=MERCH", note: ""}
+  # --- small things ---
+  - {id: FERRULE-KIT, quantity: 1, rig: 1, where: "every stranded wire in a terminal",
+     later: "Yes. It is a tool for every box that follows"}
+  - {id: LUG-KIT, quantity: 1, rig: 1, where: "C1 (M5), D1 and TH1 (blades)"}
+  - {id: SMALL-SET, quantity: 1, rig: 1, where: everywhere}
+  - {id: SMALL-LEG, quantity: 1, text: "Heat-shrink tube 3, 6 and 12 mm, of the 6 mm one 1 m in one piece; heat paste", where: "second skin of wires 101 and 106, solder joints, plate TR-E-103", maker: any, part_number: "", need: "for 125 °C, 300 V or more",
+     low: 8, price: 14, high: 22, basis: estimated, date: 2026-12-24, source: "", note: ""}
+
+tools:
+  - {id: LAB-SUPPLY-2X30V, quantity: 1, text: "Lab supply with two outputs, 0 to 30 V, whose current limit can be set to 0.1 A", for: "test of the circuit board before it goes into the box. None of the rig's supplies can do it: the adapter has no limit to set, and the 48 V supply must stay away from this test", maker: Jameco BenchPro, part_number: HY3003D-2-R,
+     need: "two outputs that work at the same time and are not joined, 0 to 30 V, 0.1 A to 1 A", low: 158, price: 209.95, high: 560, basis: read, date: 2026-12-24, source: "https://www.jameco.com/z/HY3003D-2-R-Jameco-BenchPro-180W-Dual-Output-Benchtop-Power-Supply-30-Volt-3-Amps-per-Channel_211693.html?CID=MERCH",
+     note: "Two single supplies of this kind do it too, about $110 each (Korad KD3005D). Borrow it: you need it for one afternoon"}
+  - {id: SOLDERING-IRON, quantity: 1, text: "Soldering iron with a chisel tip of 3 to 4 mm, solder, heat-shrink blower or hot-air gun", for: "plugs of the drives, XT60 plugs, resistors, current sensor", maker: any, part_number: "", need: "60 W or more: 14 AWG wire carries much heat away", low: 25, price: 45, high: 110, basis: estimated, date: 2026-12-24, source: "", note: ""}
+  - {id: THERMOMETER, quantity: 1, text: "Thermometer with a probe, 0 to 100 °C", for: "test of the thermal switch", maker: any, part_number: "", need: "a tip that can be pressed onto a plate. Many meters have one", low: 8, price: 12, high: 25, basis: estimated, date: 2026-12-24, source: "", note: "The rig's chapter 5 uses one in boiling water: the same will do"}
 
 robot:
-  - {id: BATTERY-6S-3300, quantity: 2, text: "Battery 6S 3300 mAh, two in series make 12S, 146.5 Wh", where: "battery", maker: "Gens ace", part_number: "G-Tech 3300mAh 6S 60C", need: "6S, 3300 mAh or more, 60 A for seconds, room for its size in the trunk", price: 107.19, currency: USD, date: 2026-11-07, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "A second set lets one charge while the other works"}
-  - {id: BMS-12S, quantity: 1, text: "Battery management system with an output that says stop", where: "battery", maker: "Orion", part_number: "BMS Jr 2, 16 cells", need: "12 cells, up to 60 V, watches voltage, current and temperature, a logic output that can take part in the stop chain", price: 440, currency: USD, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Its current sensor costs extra, about $100 (estimated)"}
-  - {id: TETHER-48V, quantity: 1, text: "Power supply 48 V, 1000 W, for work on a cable", where: "tether", maker: "Mean Well", part_number: "RSP-1000-48", need: "adjustable to 50 V, 20 A, its own over-voltage limit", price: 267.90, currency: USD, date: 2026-07-24, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "About 12 weeks of delivery time. Its over-voltage limit is 56.6 to 66.2 V, too high to protect the drives"}
-  - {id: IDEAL-DIODE, quantity: 2, text: "Ideal diode, 80 V, 60 A", where: "battery and tether", maker: "Analog Devices", part_number: "LTC4359", need: "blocks current back into the battery and into the tether, less than 5 W at 40 A", price: null, currency: USD, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Chip chosen: LTC4359. No ready-made module looked up"}
-  - {id: FUSE-MAIN-60A, quantity: 1, text: "Main fuse 50 to 60 A, at least 58 V DC, with its holder", where: "main fuse", maker: "Littelfuse", part_number: "series BF1, number not looked up", need: "protects a trunk of 10 AWG, breaks at least the battery's short-circuit current", price: null, currency: USD, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "The 100 A fuse of the record is too large for the wire"}
-  - {id: CONTACTOR-48V, quantity: 2, text: "Contactor that breaks battery current in both directions, with an auxiliary contact", where: "K1, K2 of the robot", maker: "Altran", part_number: "AREVS150-BAN", need: "60 A at 60 V DC in both directions, a contact that shows whether it is open", price: 54.45, currency: USD, date: 2026-07-24, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "One is in the record. The second one covers a welded first one"}
-  - {id: PNOZ-S5, quantity: 1, text: "Safety relay with two contacts that open at once and two that open after a set delay", where: "stop relay of the robot", maker: "Pilz", part_number: "751105 or 750105", need: "as in the list `box`", price: 265.06, currency: USD, date: 2026-12-23, source: "https://us.wiautomation.com/pilz/drives-motors-circuits-protection/750105", note: "The one from the box can move into the robot"}
-  - {id: ESTOP-22MM, quantity: 1, text: "Emergency-stop button for a panel, 2 NC", where: "on the robot's back", maker: "Schneider Electric", part_number: "XB4BS8444", need: "latches, 2 NC contacts that are forced open (IEC 60947-5-5)", price: 50, currency: USD, date: 2026-07-24, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Price of the type with 1 NO + 1 NC"}
-  - {id: RADIO-STOP, quantity: 1, text: "Radio stop button with a receiver that opens two contacts when the signal is lost", where: "hand-held stop", maker: "any", part_number: "", need: "two contacts, open without a signal for 0.5 s, 12 or 24 V DC", price: null, currency: USD, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "About $250 (estimated). No type chosen"}
-  - {id: CLAMP-12S, quantity: 1, text: "Active clamp near 52.5 V", where: "bus of the robot", maker: "any", part_number: "", need: "10.5 A or more at 52.5 V, works without any program, stands 603 W for 0.3 s", price: null, currency: USD, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "The regen clamp of the box works only behind a supply that it can compare with. To be checked for the robot"}
-  - {id: DCDC-12V, quantity: 2, text: "Converter to 12 V, 9 A", where: "computer and servos", maker: "Pololu", part_number: "D42V110F12", need: "12 to 60 V in, 12 V out, 9 A", price: 59.95, currency: USD, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Often out of stock"}
-  - {id: DCDC-24V-ISOLATED, quantity: 1, text: "Isolated converter to 24 V, 30 W or more", where: "stop circuit", maker: "any", part_number: "", need: "18 to 75 V in, 24 V out, isolated", price: null, currency: USD, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "No type chosen. The 10 W of the record are too little: the stop relay takes about 4 W, two contactor coils about 11 W (estimated)"}
-  - {id: TEENSY-4.1, quantity: 1, text: "Teensy 4.1 microcontroller board", where: "motor loop", maker: "PJRC", part_number: "DEV-16771 (SparkFun)", need: "Teensy 4.1, no other type", price: 31.50, currency: USD, date: 2026-12-23, source: "https://www.sparkfun.com/teensy-4-1.html", note: "The one from the box can move into the robot"}
-  - {id: CAN-PAL-5708, quantity: 3, text: "CAN transceiver board", where: "one for each bus", maker: "Adafruit", part_number: "5708", need: "bus pins that stand ±58 V, 3.3 V logic, 120 ohm that can be switched off", price: 9.49, currency: EUR, date: 2026-12-23, source: "https://learn.adafruit.com/adafruit-can-pal/pinouts", note: "Later part of a circuit board"}
-  - {id: LEG-POWER-CONNECTOR, quantity: 4, text: "Power plug and socket for one leg, 20 A, that locks", where: "one for each leg", maker: "any", part_number: "", need: "20 A at 60 V DC, cannot be plugged in the wrong way round, locks", price: null, currency: USD, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "XT60 with a lock is a candidate. Not chosen"}
-  - {id: M12-SOCKET-5F, quantity: 4, text: "M12 socket for the wall, 5 contacts, A-coded, with wires", where: "one for each leg", maker: "Phoenix Contact", part_number: "1419658 (SACC-DSI-M12FS-5CON-M16/0,5)", need: "M12 A-coded, female, 5 poles", price: 16.26, currency: EUR, date: 2026-12-23, source: "https://www.nexxconn.com/phoenix-contact/1419658-sacc-dsi-m12fs-5con-m16-0-5/", note: ""}
+  - {id: BATTERY-6S-3300, quantity: 2, text: "Battery 6S 3300 mAh, two in series make 12S, 146.5 Wh", where: "battery", maker: "Gens ace", part_number: "G-Tech 3300mAh 6S 60C", need: "6S, 3300 mAh or more, 60 A for seconds, room for its size in the trunk", price: 107.19, date: 2026-11-07, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "A second set lets one charge while the other works"}
+  - {id: BMS-12S, quantity: 1, text: "Battery management system with an output that says stop", where: "battery", maker: "Orion", part_number: "BMS Jr 2, 16 cells", need: "12 cells, up to 60 V, watches voltage, current and temperature, a logic output that can take part in the stop chain", price: 440, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Its current sensor costs extra, about $100 (estimated)"}
+  - {id: TETHER-48V, quantity: 1, text: "Power supply 48 V, 1000 W, for work on a cable", where: "tether", maker: "Mean Well", part_number: "RSP-1000-48", need: "adjustable to 50 V, 20 A, its own over-voltage limit", price: 267.90, date: 2026-07-24, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "About 12 weeks of delivery time. Its over-voltage limit is 56.6 to 66.2 V, too high to protect the drives"}
+  - {id: IDEAL-DIODE, quantity: 2, text: "Ideal diode, 80 V, 60 A", where: "battery and tether", maker: "Analog Devices", part_number: "LTC4359", need: "blocks current back into the battery and into the tether, less than 5 W at 40 A", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Chip chosen: LTC4359. No ready-made module looked up"}
+  - {id: FUSE-MAIN-60A, quantity: 1, text: "Main fuse 50 to 60 A, at least 58 V DC, with its holder", where: "main fuse", maker: "Littelfuse", part_number: "series BF1, number not looked up", need: "protects a trunk of 10 AWG, breaks at least the battery's short-circuit current", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "The 100 A fuse of the record is too large for the wire"}
+  - {id: CONTACTOR-48V, quantity: 2, text: "Contactor that breaks battery current in both directions, with an auxiliary contact", where: "K1, K2 of the robot", maker: "Altran", part_number: "AREVS150-BAN", need: "60 A at 60 V DC in both directions, a contact that shows whether it is open", price: 54.45, date: 2026-07-24, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "One is in the record. The second one covers a welded first one"}
+  - {id: PNOZ-S5, quantity: 1, text: "Safety relay with two contacts that open at once and two that open after a delay you set", where: "stop relay of the robot", maker: "Pilz", part_number: "750105 or 751105", need: "as in the list `leg`", price: 325.04, date: 2026-12-24, source: "https://www.ebay.com/itm/185845541036", note: "The one from the leg's box can move into the robot"}
+  - {id: ESTOP-22MM, quantity: 1, text: "Emergency-stop button for a panel, 2 NC", where: "on the robot's back", maker: "Schneider Electric", part_number: "XB4BS8444", need: "latches, 2 NC contacts that are forced open (IEC 60947-5-5)", price: 50, date: 2026-07-24, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Price of the type with 1 NO + 1 NC"}
+  - {id: RADIO-STOP, quantity: 1, text: "Radio stop button with a receiver that opens two contacts when the signal is lost", where: "hand-held stop", maker: "any", part_number: "", need: "two contacts, open without a signal for 0.5 s, 12 or 24 V DC", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "About $250 (estimated). No type chosen"}
+  - {id: CLAMP-12S, quantity: 1, text: "Active clamp near 52.5 V", where: "bus of the robot", maker: "any", part_number: "", need: "works without any program, stands 603 W for 0.3 s, which is what one X6 drive gives back at most (calculated)", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "The regen clamp of the box works only behind a supply that it can compare with. To be checked for the robot"}
+  - {id: DCDC-12V, quantity: 1, text: "Converter to 12 V, 9 A", where: "computer and sensors", maker: "Pololu", part_number: "D42V110F12", need: "12 to 60 V in, 12 V out, 9 A", price: 59.95, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Often out of stock. The converters of the expression rails, D42V110F12 for SERVO_12V and D42V55F5 for ON_5V, are counted in docs/expression.md"}
+  - {id: DCDC-24V-ISOLATED, quantity: 1, text: "Isolated converter to 24 V, 30 W or more", where: "stop circuit", maker: "any", part_number: "", need: "18 to 75 V in, 24 V out, isolated", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "No type chosen. The 10 W of the record are too little: the stop relay takes about 4 W, two contactor coils about 11 W (estimated)"}
+  - {id: TR-E-101-102, quantity: 1, text: "Circuit board with controller and supervisor, with its Teensy 4.1", where: "motor loop and supervisor", maker: "made", part_number: "TR-E-101-102", need: "as in the list `leg`. It carries the three CAN lines", price: null, date: 2026-12-24, source: "electrical/pcb/README.md", note: "The spare board of the leg's order, or the one from its box. A Teensy costs $35.50"}
+  - {id: LEG-POWER-CONNECTOR, quantity: 4, text: "Power plug and socket for one leg, 20 A, that locks", where: "one for each leg", maker: "any", part_number: "", need: "20 A at 60 V DC, cannot be plugged in the wrong way round, locks", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "XT60 with a lock is a candidate. Not chosen"}
+  - {id: M12-SOCKET-5F, quantity: 4, text: "M12 socket for the wall, 5 contacts, A-coded, with wires", where: "one for each leg", maker: "Phoenix Contact", part_number: "1419658 (SACC-DSI-M12FS-5CON-M16/0,5)", need: "M12 A-coded, female, 5 poles", price: 21.06, date: 2026-12-24, source: "https://www.electronicsdatasheets.com/manufacturers/phoenix-contact-ltd/parts/1419658", note: ""}

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- The whole robot with the twelve drives of its legs. robot.urdf and control.xacro come from robot/generate.py.
+     The servos of head and tail hang on another board. Their ros2_control part will stand here, beside the legs'. -->
+<robot name="triceratops" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="port" default=""/>
+  <xacro:arg name="gains" default="stand"/>
+  <xacro:include filename="robot.urdf"/>
+  <xacro:include filename="control.xacro"/>
+  <xacro:robot_control port="$(arg port)" gains="$(arg gains)"/>
+</robot>

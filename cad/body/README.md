@@ -12,7 +12,7 @@ from these files. The only one worth printing is the name plate.
   together with those of [`cad/head`](../head/README.md) and [`cad/tail`](../tail/README.md): all three share one
   origin, so everything stands where it belongs.
 - **Colors:** green glass is the outline of the skin, blue glass is room to keep free, gray is a port, red is the axis
-  of a joint.
+  of a joint. Two small red balls are the centers of mass of the head, with its skin and without.
 - **`name_plate.stl`** turns in the browser: click on it on GitHub.
 
 ![The reserved boxes with legs, body, head and tail drawn as glass](../../docs/images/expression/room.png)
@@ -24,6 +24,7 @@ from these files. The only one worth printing is the name plate.
 | **Three ports,** at neck, tail and back: place, holes, opening, plug | [the three ports](../../docs/expression.md#the-three-ports) |
 | **The boxes** that stay free, and that they do stay clear of the moving legs | [the room](../../docs/expression.md#the-room-that-is-kept) |
 | **The mass** that head, front, back and tail may add | [mass](../../docs/expression.md#mass) |
+| **What hangs on the neck port:** mass, center of mass, current, the room that the moving head needs, and the weight that stands in until the head is built | [cad/head/INTERFACE.md](../head/INTERFACE.md#5-for-the-body-that-carries-the-head) |
 | **The outline** comes from the training model, so that the simulated and the real robot look alike | `trunk_parts.json` |
 | **The four hips.** Each hip module sits with four M6 screws on a flat face, 20 mm beside the middle of the robot | `SPINE` and `INTERFACE` in [`cad/leg/layout.py`](../leg/layout.py) |
 
@@ -39,12 +40,14 @@ These are proposals until the body is designed. Change one only with a reason, a
   for side plates of 7 mm. A solid block between the hips has to end at z = −10 mm, below the plugs of the neck.
 - **The slack of the cables.** When the foot of the neck or of the tail lets go, 160 mm of cable have to follow. They
   lie in one flat turn, behind the front hips and above the hind hips (`slack_front` and `slack_rear`).
-- **The front rib of the body.** It ends 2 mm behind the neck, so it cannot come any further forward.
+- **The front rib of the body.** In the training model it goes through the place of the neck's servo. So here it stands
+  10 mm further back (`RIB_BACK` in [`room.py`](room.py)). It ends 2 mm behind the neck and cannot come any further
+  forward. The frill hides the place.
 - **The chest.** The front roll drives reach to x = 376 mm and the camera to 398 mm. In the model of the living animal
   the chest ends near x = 250 mm at this height. So the robot's chest has to come forward, or the drives stay in view.
 - **The skin.** Its thickness of 3 mm is assumed. Nobody has decided how it is split, held and taken off.
 - **The forelegs.** They are not drawn yet. Their shape in the checks is estimated from the hind leg.
-- **The balance.** The full reserve moves the center of mass 2 mm forward. The battery can take that back.
+- **The balance.** The full reserve moves the center of mass 4 mm forward. The battery can take that back.
 
 ## What you could take on
 
@@ -75,7 +78,7 @@ You need the [CAD packages](../README.md#install). Run everything from the root 
 | [`posture.py`](posture.py) | Turns a posture of the body into leg angles and names the limit that stops it |
 | [`room.py`](room.py), [`legs.py`](legs.py) | Gaps between the boxes, the moving legs, head and tail. The legs come in simplified shapes |
 | [`pinch.py`](pinch.py) | Where head, jaw and tail can pinch a finger, and how hard |
-| [`arrangement.py`](arrangement.py), [`cable_loop.py`](cable_loop.py) | One way to fill neck and tail, and the cables on their way into the head |
+| [`arrangement.py`](arrangement.py) | One way to fill the tail. The neck is drawn in [`cad/head`](../head/README.md), and [`cables.py`](../head/cables.py) there lays the cables through it |
 | [`model.py`](model.py), [`study.py`](study.py) | The simulated robot with head and tail: torques, gestures, added mass, walking. Results in `study.json` |
 | [`envelopes.py`](envelopes.py), [`pictures.py`](pictures.py), [`tables.py`](tables.py) | Write STEP files, pictures and tables |
 

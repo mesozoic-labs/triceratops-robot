@@ -1,0 +1,6 @@
+# What simulation/ needs, for looking at the robot and for the tests. Tested with Python 3.12 on Ubuntu 24.04.
+mujoco==3.10.0
+numpy==2.5.5
+pillow==13.0.0                          # pictures
+PyYAML==6.0.5
+pytest==9.2.0

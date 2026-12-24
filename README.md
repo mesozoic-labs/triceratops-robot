@@ -1,5 +1,8 @@
 # Triceratops robot
 
+**Paused on 24 December 2026, in the middle of a revision.** Please do not order or build from this branch yet.
+[Where it stands](hardware/triceratops_build/PAUSED.md).
+
 The build repository of the 60 cm Triceratops: a four-legged walking robot for education, interaction and entertainment.
 It is 60 cm tall at the top of the frill and 1.2 m long.
 
@@ -9,18 +12,29 @@ It is 60 cm tall at the top of the frill and 1.2 m long.
 [Expression](docs/expression.md) shows the poses, says how much room, weight and power is kept for them, and how you add
 something of your own.
 
-Start with the [build overview](hardware/triceratops_build/README.md) and the
+**[Build your own](docs/guide/README.md):** what you can try today without spending anything, the steps to the finished
+robot, and every chapter. [What each step costs](docs/steps.md) stands beside it. Read [Safety](SAFETY.md) before you
+buy anything.
+
+**Something does not work, or you want to help?** [Contributing](CONTRIBUTING.md) says how.
+
+Why the robot is built like this: [build overview](hardware/triceratops_build/README.md),
 [decision log](hardware/triceratops_build/DECISION_LOG.md).
 
 ## What is here
 
 | Folder | What it holds |
 | --- | --- |
-| [`docs/guide/`](docs/guide/) | The build guide. Written so far: how to [build](docs/guide/04-build-the-rig.md) and [wire](docs/guide/05-wire-the-rig.md) the motor rig, a table-top test stand for one motor, and how to [put the program on its controller](docs/guide/07-flash-the-teensy.md). The rig comes first because its tests decide which motors the robot gets |
-| [`cad/`](cad/), [`machine/`](machine/) | The parts as programs, and the drawings and files for the workshop |
+| [`docs/`](docs/README.md) | The build guide, [from the first look](docs/guide/README.md) to the measured motors, [what each step costs](docs/steps.md), and how the robot [shows its moods](docs/expression.md) |
+| [`parts/`](parts/README.md) | What to order: [the list for the motor rig](parts/rig.md), with prices, links and what may take the place of a part |
+| [`cad/`](cad/), [`machine/`](machine/), [`print/`](print/) | The parts as programs, and the drawings and files for the workshop and the print service |
 | [`electrical/`](electrical/) | Wiring and stop circuits, what happens when something fails, and the [circuit board](electrical/pcb/README.md) for leg and robot with the files to order it |
 | [`firmware/`](firmware/) | The program that moves the motors and stops them when something goes wrong. It comes with a virtual board, so you can try it without any hardware |
+| [`ros2_ws/`](ros2_ws/) | The programs on the computer's side. They measure the motors, move the leg and connect the robot to ROS 2, the common software for robots. They run with the virtual board too |
+| [`calibration/`](calibration/), [`bench_data/`](bench_data/) | Where the measured values of your robot and your raw measurements go |
 | [`robot/`](robot/) | The definition of the robot that CAD, firmware and ROS 2 share |
+| [`simulation/`](simulation/) | The robot as designed today in MuJoCo, a free simulator. Look at it, let it bow, see what it weighs |
+| [`cad/head/`](cad/head/), [`electrical/head/`](electrical/head/), [`firmware/head/`](firmware/head/) | The head without its skin: it nods, turns, tilts, opens its mouth, blinks and moves its brows. It rests until the robot walks, and only its authors have checked it |
 | [`hardware/triceratops_build/`](hardware/triceratops_build/) | The build: decisions, parts, budget, bench plan, simulations, reviews and renders |
 | [`hardware/plem_trial/`](hardware/plem_trial/) | The plan for a small trial of PLEM, another way to move the motors. The robot does not wait for it |
 | [`hardware/triceratops_kickoff/`](hardware/triceratops_kickoff/) | The first parts list and plan |
@@ -38,6 +52,7 @@ Films of the walking simulations are on the [`clips`](../../tree/clips) branch, 
   (`triceratops_horridus/robot`), its training code and its Colab notebooks. The robot itself is designed here. What
   changes how it moves, such as joint limits, weights and motor data, goes back to that model in bundles, because every
   change means training again (D81 in the [decision log](hardware/triceratops_build/DECISION_LOG.md)).
+  [How a bundle is made](simulation/SEND_TO_MAIN.md).
 - **In [mesozoic-skins](https://github.com/mesozoic-labs/mesozoic-skins):** Blender sources and detailed skins.
 - **In [website](https://github.com/mesozoic-labs/website):** the source of [mesozoiclabs.com](https://mesozoiclabs.com).
 

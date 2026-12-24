@@ -1,74 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="802" viewBox="0 0 1000 802" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
 <title>Robot: block diagram, a plan</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <text x="8" y="23.2" font-size="15" fill="#1b1f24" font-weight="bold">Robot: block diagram, a plan</text>
 <rect x="12" y="60" width="150" height="74" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="87" y="95" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Battery 12S</text>
-<text x="87" y="108.2" font-size="10" fill="#5b636d" text-anchor="middle">2 × 6S in series, with BMS</text>
+<text x="87" y="94.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Battery 12S</text>
+<text x="87" y="108.2" font-size="11.5" fill="#5b636d" text-anchor="middle">2 × 6S in series, with BMS</text>
 <rect x="12" y="158" width="150" height="58" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="87" y="178.7" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Tether</text>
-<text x="87" y="192" font-size="10" fill="#5b636d" text-anchor="middle">48 V supply, for work on a</text>
-<text x="87" y="204.5" font-size="10" fill="#5b636d" text-anchor="middle">cable</text>
+<text x="87" y="177.6" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Power cable</text>
+<text x="87" y="191.5" font-size="11.5" fill="#5b636d" text-anchor="middle">48 V supply, for work on a</text>
+<text x="87" y="205" font-size="11.5" fill="#5b636d" text-anchor="middle">cable</text>
 <rect x="206" y="92" width="128" height="78" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="270" y="128.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Ideal diodes</text>
-<text x="270" y="142.2" font-size="10" fill="#5b636d" text-anchor="middle">no back-feeding</text>
+<text x="270" y="128.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Ideal diodes</text>
+<text x="270" y="142.2" font-size="11.5" fill="#5b636d" text-anchor="middle">no back-feeding</text>
 <rect x="378" y="92" width="150" height="78" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="453" y="122" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Main fuse, contactors</text>
-<text x="453" y="135.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1, K2</text>
-<text x="453" y="149.2" font-size="10" fill="#5b636d" text-anchor="middle">60 A, with precharge</text>
+<text x="453" y="121.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Main fuse, contactors</text>
+<text x="453" y="135.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">K1, K2</text>
+<text x="453" y="149.2" font-size="11.5" fill="#5b636d" text-anchor="middle">60 A, with precharge</text>
 <rect x="572" y="92" width="156" height="78" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="650" y="128.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Clamp and capacitors</text>
-<text x="650" y="142.2" font-size="10" fill="#5b636d" text-anchor="middle">active clamp, at most 5 Ω</text>
+<text x="650" y="128.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Clamp and capacitors</text>
+<text x="650" y="142.2" font-size="11.5" fill="#5b636d" text-anchor="middle">active clamp, at most 5 Ω</text>
 <rect x="838" y="52" width="150" height="56" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="913" y="78" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Leg front left</text>
-<text x="913" y="91.2" font-size="10" fill="#5b636d" text-anchor="middle">pitch and flexion drive</text>
+<text x="913" y="77.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Leg front left</text>
+<text x="913" y="91.2" font-size="11.5" fill="#5b636d" text-anchor="middle">pitch and flexion drive</text>
 <rect x="838" y="124" width="150" height="56" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="913" y="149.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Leg front right</text>
-<text x="913" y="163.2" font-size="10" fill="#5b636d" text-anchor="middle">pitch and flexion drive</text>
+<text x="913" y="149.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Leg front right</text>
+<text x="913" y="163.2" font-size="11.5" fill="#5b636d" text-anchor="middle">pitch and flexion drive</text>
 <rect x="838" y="196" width="150" height="56" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="913" y="221.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Leg hind left</text>
-<text x="913" y="235.2" font-size="10" fill="#5b636d" text-anchor="middle">pitch and flexion drive</text>
+<text x="913" y="221.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Leg hind left</text>
+<text x="913" y="235.2" font-size="11.5" fill="#5b636d" text-anchor="middle">pitch and flexion drive</text>
 <rect x="838" y="268" width="150" height="56" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="913" y="293.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Leg hind right</text>
-<text x="913" y="307.2" font-size="10" fill="#5b636d" text-anchor="middle">pitch and flexion drive</text>
-<rect x="572" y="226" width="156" height="78" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="650" y="256.7" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Converters that stay on</text>
-<text x="650" y="270" font-size="10" fill="#5b636d" text-anchor="middle">stop circuit 24 V, computer,</text>
-<text x="650" y="282.5" font-size="10" fill="#5b636d" text-anchor="middle">sound, light</text>
-<rect x="572" y="324" width="156" height="62" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="650" y="352.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Head, neck, jaw, tail</text>
-<text x="650" y="366.2" font-size="10" fill="#5b636d" text-anchor="middle">servos with their own converter</text>
+<text x="913" y="293.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Leg hind right</text>
+<text x="913" y="307.2" font-size="11.5" fill="#5b636d" text-anchor="middle">pitch and flexion drive</text>
+<rect x="838" y="340" width="150" height="56" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="913" y="365.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Four roll drives</text>
+<text x="913" y="379.2" font-size="11.5" fill="#5b636d" text-anchor="middle">in the trunk</text>
+<rect x="572" y="214" width="156" height="90" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="650" y="236.1" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Converters that stay on</text>
+<text x="650" y="249.9" font-size="11.5" fill="#5b636d" text-anchor="middle">24 V isolated for stop</text>
+<text x="650" y="263.5" font-size="11.5" fill="#5b636d" text-anchor="middle">circuit and Teensy, 12 V for</text>
+<text x="650" y="277" font-size="11.5" fill="#5b636d" text-anchor="middle">the computer, 5 V for eyes,</text>
+<text x="650" y="290.6" font-size="11.5" fill="#5b636d" text-anchor="middle">light, sound</text>
+<rect x="572" y="326" width="156" height="62" fill="#fdeeee" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="650" y="340.8" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Servo converter</text>
+<text x="650" y="354.7" font-size="11.5" fill="#5b636d" text-anchor="middle">12 V for everything that</text>
+<text x="650" y="368.2" font-size="11.5" fill="#5b636d" text-anchor="middle">moves in head, tail and</text>
+<text x="650" y="381.8" font-size="11.5" fill="#5b636d" text-anchor="middle">back</text>
 <rect x="206" y="262" width="150" height="76" fill="#f5ecfa" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="281" y="297.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Stop relay</text>
-<text x="281" y="311.2" font-size="10" fill="#5b636d" text-anchor="middle">opens after a fixed delay</text>
+<text x="281" y="297.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Stop relay</text>
+<text x="281" y="311.2" font-size="11.5" fill="#5b636d" text-anchor="middle">opens after a fixed delay</text>
 <rect x="12" y="240" width="150" height="54" fill="#f5ecfa" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="87" y="264.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Radio stop</text>
-<text x="87" y="278.2" font-size="10" fill="#5b636d" text-anchor="middle">stops when the signal is lost</text>
+<text x="87" y="257.6" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Radio stop</text>
+<text x="87" y="271.5" font-size="11.5" fill="#5b636d" text-anchor="middle">stops when the signal is</text>
+<text x="87" y="285" font-size="11.5" fill="#5b636d" text-anchor="middle">lost</text>
 <rect x="12" y="314" width="150" height="54" fill="#f5ecfa" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="87" y="338.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Stop button on the back</text>
-<text x="87" y="352.2" font-size="10" fill="#5b636d" text-anchor="middle">2 NC contacts</text>
+<text x="87" y="338.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Stop button on the back</text>
+<text x="87" y="352.2" font-size="11.5" fill="#5b636d" text-anchor="middle">2 NC contacts</text>
 <rect x="396" y="262" width="132" height="76" fill="#f5ecfa" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="462" y="291.7" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Supervisor</text>
-<text x="462" y="305" font-size="10" fill="#5b636d" text-anchor="middle">heartbeat, over-voltage,</text>
-<text x="462" y="317.5" font-size="10" fill="#5b636d" text-anchor="middle">over-speed</text>
+<text x="462" y="283.8" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Supervisor</text>
+<text x="462" y="297.7" font-size="11.5" fill="#5b636d" text-anchor="middle">heartbeat,</text>
+<text x="462" y="311.2" font-size="11.5" fill="#5b636d" text-anchor="middle">over-voltage,</text>
+<text x="462" y="324.8" font-size="11.5" fill="#5b636d" text-anchor="middle">over-speed</text>
 <rect x="396" y="404" width="132" height="92" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="462" y="447.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Teensy 4.1</text>
-<text x="462" y="461.2" font-size="10" fill="#5b636d" text-anchor="middle">motor loop at 500 Hz</text>
+<text x="462" y="447.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Teensy 4.1</text>
+<text x="462" y="461.2" font-size="11.5" fill="#5b636d" text-anchor="middle">motor loop at 500 Hz</text>
 <rect x="206" y="404" width="150" height="92" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="281" y="447.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Jetson Orin Nano Super</text>
-<text x="281" y="461.2" font-size="10" fill="#5b636d" text-anchor="middle">ROS 2, camera, policy</text>
-<rect x="838" y="368" width="150" height="56" fill="#fff6e0" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="913" y="393.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Four roll drives</text>
-<text x="913" y="407.2" font-size="10" fill="#5b636d" text-anchor="middle">in the trunk</text>
-<rect x="590" y="404" width="130" height="42" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="655" y="422.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">CAN bus 0</text>
-<text x="655" y="436.2" font-size="10" fill="#5b636d" text-anchor="middle">front legs</text>
-<rect x="590" y="466" width="130" height="42" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="655" y="484.9" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">CAN bus 1</text>
-<text x="655" y="498.2" font-size="10" fill="#5b636d" text-anchor="middle">hind legs</text>
-<rect x="590" y="528" width="130" height="42" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
-<text x="655" y="547" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">CAN bus 2</text>
-<text x="655" y="560.2" font-size="10" fill="#5b636d" text-anchor="middle">roll drives</text>
+<text x="281" y="447.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Jetson Orin Nano Super</text>
+<text x="281" y="461.2" font-size="11.5" fill="#5b636d" text-anchor="middle">ROS 2, camera, policy</text>
+<rect x="206" y="536" width="150" height="44" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="281" y="555.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">USB hub</text>
+<text x="281" y="569.2" font-size="11.5" fill="#5b636d" text-anchor="middle">four ports</text>
+<rect x="590" y="420" width="130" height="42" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="655" y="438.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">CAN bus 0</text>
+<text x="655" y="452.2" font-size="11.5" fill="#5b636d" text-anchor="middle">front legs</text>
+<rect x="590" y="478" width="130" height="42" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="655" y="496.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">CAN bus 1</text>
+<text x="655" y="510.2" font-size="11.5" fill="#5b636d" text-anchor="middle">hind legs</text>
+<rect x="590" y="536" width="130" height="42" fill="#ebf7ef" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="655" y="554.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">CAN bus 2</text>
+<text x="655" y="568.2" font-size="11.5" fill="#5b636d" text-anchor="middle">roll drives</text>
 <path d="M162 97L184 97L184 111.5L206 111.5" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="207.5,111.5 197,115.5 197,107.5" fill="#d3222a"/>
 <path d="M162 187L184 187L184 150.5L206 150.5" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -78,7 +87,7 @@
 <path d="M528 131L572 131" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="573.5,131 563,135.1 563,127" fill="#d3222a"/>
 <path d="M728 131L782 131" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M782 80L782 396" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M782 80L782 368" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M782 80L838 80" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="839.5,80 829,84 829,76" fill="#d3222a"/>
 <path d="M782 152L838 152" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -87,17 +96,18 @@
 <polygon points="839.5,224 829,228.1 829,219.9" fill="#d3222a"/>
 <path d="M782 296L838 296" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="839.5,296 829,300.1 829,291.9" fill="#d3222a"/>
-<path d="M782 396L838 396" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="839.5,396 829,400.1 829,391.9" fill="#d3222a"/>
-<path d="M782 355L728 355" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="726.5,355 737,350.9 737,359.1" fill="#d3222a"/>
-<text x="776" y="65.5" font-size="10" fill="#d3222a" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">15 to 20 A each</text>
-<path d="M270 170L270 214L550 214L550 249.4L572 249.4" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="573.5,249.4 563,253.5 563,245.3" fill="#d3222a"/>
-<text x="416" y="209.5" font-size="10" fill="#d3222a" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">before the contactors</text>
+<path d="M782 368L838 368" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="839.5,368 829,372.1 829,363.9" fill="#d3222a"/>
+<path d="M782 340L728 340" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="726.5,340 737,336 737,344.1" fill="#d3222a"/>
+<text x="776" y="66" font-size="11.5" fill="#d3222a" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">15 to 20 A each</text>
+<path d="M270 170L270 206L550 206L550 241L572 241" fill="none" stroke="#d3222a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="573.5,241 563,245.1 563,236.9" fill="#d3222a"/>
+<text x="418" y="200" font-size="11.5" fill="#d3222a" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">before the contactors,</text>
+<text x="418" y="222" font-size="11.5" fill="#d3222a" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">a fuse for each</text>
 <path d="M318.5 262L318.5 236L408 236L408 170" fill="none" stroke="#8d3fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="408,168.5 412.1,179 403.9,179" fill="#8d3fb0"/>
-<text x="346" y="249.5" font-size="10" fill="#8d3fb0" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">coils</text>
+<text x="346" y="250" font-size="11.5" fill="#8d3fb0" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">coils</text>
 <path d="M396 300L356 300" fill="none" stroke="#8d3fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="354.5,300 365,295.9 365,304.1" fill="#8d3fb0"/>
 <path d="M162 267L184 267L184 284.8L206 284.8" fill="none" stroke="#8d3fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -106,41 +116,98 @@
 <polygon points="207.5,319 197,323.1 197,314.9" fill="#8d3fb0"/>
 <path d="M462 404L462 338" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="462,336.5 466.1,347 457.9,347" fill="#1f9a48"/>
-<text x="470" y="375.5" font-size="10" fill="#1f9a48" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">heartbeat, permit</text>
+<text x="470" y="368" font-size="11.5" fill="#1f9a48" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">heartbeat,</text>
+<text x="470" y="381.8" font-size="11.5" fill="#1f9a48" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">permit</text>
 <path d="M326 338L326 384L376 384L376 417.8L396 417.8" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="397.5,417.8 387,421.9 387,413.8" fill="#1f9a48"/>
-<text x="318" y="375.5" font-size="10" fill="#1f9a48" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">stop request</text>
+<text x="318" y="376" font-size="11.5" fill="#1f9a48" text-anchor="end" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">stop request</text>
+<path d="M528 411.4L560 411.4L560 369.4L572 369.4" fill="none" stroke="#8d3fb0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="573.5,369.4 563,373.4 563,365.3" fill="#8d3fb0"/>
+<text x="566" y="406" font-size="11.5" fill="#8d3fb0" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">SERVO_EN</text>
 <path d="M356 459.2L396 459.2" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon points="397.5,459.2 387,463.2 387,455.1" fill="#1f9a48"/>
 <polygon points="354.5,459.2 365,455.1 365,463.2" fill="#1f9a48"/>
-<text x="376" y="473.5" font-size="10" fill="#1f9a48" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">USB</text>
-<path d="M528 425L590 425" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="591.5,425 581,429.1 581,420.9" fill="#1d63c4"/>
-<polygon points="526.5,425 537,420.9 537,429.1" fill="#1d63c4"/>
-<path d="M528 452L566 452L566 487L590 487" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="591.5,487 581,491.1 581,482.9" fill="#1d63c4"/>
-<polygon points="526.5,452 537,447.9 537,456.1" fill="#1d63c4"/>
-<path d="M528 478L552 478L552 549L590 549" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="591.5,549 581,553 581,545" fill="#1d63c4"/>
-<polygon points="526.5,478 537,473.9 537,482.1" fill="#1d63c4"/>
-<path d="M720 425L806 425" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="807.5,425 797,429.1 797,420.9" fill="#1d63c4"/>
-<polygon points="718.5,425 729,420.9 729,429.1" fill="#1d63c4"/>
-<text x="730" y="442.7" font-size="10.5" fill="#1d63c4" font-weight="bold">one lead to each front leg</text>
-<path d="M720 487L806 487" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="807.5,487 797,491.1 797,482.9" fill="#1d63c4"/>
-<polygon points="718.5,487 729,482.9 729,491.1" fill="#1d63c4"/>
-<text x="730" y="504.7" font-size="10.5" fill="#1d63c4" font-weight="bold">one lead to each hind leg</text>
-<path d="M720 549L913 549L913 424" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<polygon points="913,422.5 917,433 909,433" fill="#1d63c4"/>
-<polygon points="718.5,549 729,545 729,553" fill="#1d63c4"/>
-<text x="800" y="566.5" font-size="10" fill="#1d63c4" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">all four roll drives</text>
-<path d="M206 616L232 616" fill="none" stroke="#d3222a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="238" y="619.7" font-size="10.5" fill="#1b1f24">48 V power</text>
-<path d="M356 616L382 616" fill="none" stroke="#8d3fb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="388" y="619.7" font-size="10.5" fill="#1b1f24">stop circuit, 24 V</text>
-<path d="M506 616L532 616" fill="none" stroke="#1f9a48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="538" y="619.7" font-size="10.5" fill="#1b1f24">signals</text>
-<path d="M656 616L682 616" fill="none" stroke="#1d63c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="688" y="619.7" font-size="10.5" fill="#1b1f24">CAN</text>
+<text x="376" y="474" font-size="11.5" fill="#1f9a48" text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">USB</text>
+<path d="M281 496L281 536" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="281,537.5 276.9,527 285.1,527" fill="#1f9a48"/>
+<polygon points="281,494.5 285.1,505 276.9,505" fill="#1f9a48"/>
+<text x="288" y="521" font-size="11.5" fill="#1f9a48" font-weight="bold" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">USB</text>
+<path d="M528 441L590 441" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="591.5,441 581,445.1 581,436.9" fill="#1d63c4"/>
+<polygon points="526.5,441 537,436.9 537,445.1" fill="#1d63c4"/>
+<path d="M528 462L566 462L566 499L590 499" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="591.5,499 581,503.1 581,494.9" fill="#1d63c4"/>
+<polygon points="526.5,462 537,457.9 537,466.1" fill="#1d63c4"/>
+<path d="M528 484L552 484L552 557L590 557" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="591.5,557 581,561 581,553" fill="#1d63c4"/>
+<polygon points="526.5,484 537,479.9 537,488.1" fill="#1d63c4"/>
+<path d="M720 441L812 441" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="813.5,441 803,445.1 803,436.9" fill="#1d63c4"/>
+<polygon points="718.5,441 729,436.9 729,445.1" fill="#1d63c4"/>
+<text x="820" y="444.7" font-size="10.5" fill="#1d63c4" font-weight="bold">one lead to each front leg</text>
+<path d="M720 499L812 499" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="813.5,499 803,503.1 803,494.9" fill="#1d63c4"/>
+<polygon points="718.5,499 729,494.9 729,503.1" fill="#1d63c4"/>
+<text x="820" y="502.7" font-size="10.5" fill="#1d63c4" font-weight="bold">one lead to each hind leg</text>
+<path d="M720 557L812 557" fill="none" stroke="#1d63c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="813.5,557 803,561 803,553" fill="#1d63c4"/>
+<polygon points="718.5,557 729,553 729,561" fill="#1d63c4"/>
+<text x="820" y="560.7" font-size="10.5" fill="#1d63c4" font-weight="bold">one line past the four drives</text>
+<rect x="206" y="676" width="176" height="70" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="294" y="701.6" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Port neck</text>
+<text x="294" y="715.5" font-size="11.5" fill="#5b636d" text-anchor="middle">SERVO_12V 5.5 A</text>
+<text x="294" y="729" font-size="11.5" fill="#5b636d" text-anchor="middle">ON_5V 2 A</text>
+<rect x="406" y="676" width="176" height="70" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="494" y="701.6" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Port tail</text>
+<text x="494" y="715.5" font-size="11.5" fill="#5b636d" text-anchor="middle">SERVO_12V 2.25 A</text>
+<text x="494" y="729" font-size="11.5" fill="#5b636d" text-anchor="middle">ON_5V 0.5 A</text>
+<rect x="606" y="676" width="176" height="70" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="694" y="694.8" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Port back</text>
+<text x="694" y="708.7" font-size="11.5" fill="#5b636d" text-anchor="middle">SERVO_12V 1.25 A</text>
+<text x="694" y="722.2" font-size="11.5" fill="#5b636d" text-anchor="middle">ON_5V 1.5 A</text>
+<text x="694" y="735.8" font-size="11.5" fill="#5b636d" text-anchor="middle">ON_12V 1.5 A</text>
+<rect x="806" y="676" width="176" height="70" fill="#f4f5f7" stroke="#1b1f24" stroke-width="1.4" rx="5"/>
+<text x="894" y="708.4" font-size="12" fill="#1b1f24" text-anchor="middle" font-weight="bold">Voice box</text>
+<text x="894" y="722.2" font-size="11.5" fill="#5b636d" text-anchor="middle">ON_5V 2 A</text>
+<path d="M728 376L764 376L764 614" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M241.2 614L764 614" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M241.2 614L241.2 676" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="241.2,677.5 237.1,667 245.2,667" fill="#d97700"/>
+<path d="M441.2 614L441.2 676" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="441.2,677.5 437.1,667 445.2,667" fill="#d97700"/>
+<path d="M641.2 614L641.2 676" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="641.2,677.5 637.2,667 645.2,667" fill="#d97700"/>
+<text x="196" y="618" font-size="11.5" fill="#d97700" text-anchor="end" font-weight="bold">SERVO_12V: a stop cuts it</text>
+<path d="M728 292L746 292L746 632" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M294 632L894 632" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M294 632L294 676" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="294,677.5 289.9,667 298.1,667" fill="#d97700"/>
+<path d="M494 632L494 676" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="494,677.5 489.9,667 498.1,667" fill="#d97700"/>
+<path d="M694 632L694 676" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="694,677.5 690,667 698,667" fill="#d97700"/>
+<path d="M894 632L894 676" fill="none" stroke="#d97700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="894,677.5 890,667 898,667" fill="#d97700"/>
+<text x="196" y="636" font-size="11.5" fill="#d97700" text-anchor="end" font-weight="bold">ON_5V: stays on</text>
+<path d="M281 580L281 580L281 650" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M281 650L946.8 650" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M346.8 650L346.8 676" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="346.8,677.5 342.8,667 350.9,667" fill="#1f9a48"/>
+<path d="M546.8 650L546.8 676" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="546.8,677.5 542.8,667 550.8,667" fill="#1f9a48"/>
+<path d="M746.8 650L746.8 676" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="746.8,677.5 742.8,667 750.8,667" fill="#1f9a48"/>
+<path d="M946.8 650L946.8 676" fill="none" stroke="#1f9a48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="946.8,677.5 942.8,667 950.8,667" fill="#1f9a48"/>
+<text x="196" y="654" font-size="11.5" fill="#1f9a48" text-anchor="end" font-weight="bold"/>
+<path d="M206 780L232 780" fill="none" stroke="#d3222a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="238" y="783.7" font-size="10.5" fill="#1b1f24">48 V power</text>
+<path d="M356 780L382 780" fill="none" stroke="#8d3fb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="388" y="783.7" font-size="10.5" fill="#1b1f24">stop circuit, 24 V</text>
+<path d="M506 780L532 780" fill="none" stroke="#1f9a48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="538" y="783.7" font-size="10.5" fill="#1b1f24">signals</text>
+<path d="M656 780L682 780" fill="none" stroke="#1d63c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="688" y="783.7" font-size="10.5" fill="#1b1f24">CAN</text>
+<path d="M806 780L832 780" fill="none" stroke="#d97700" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="838" y="783.7" font-size="10.5" fill="#1b1f24">12 V and 5 V</text>
 </svg>

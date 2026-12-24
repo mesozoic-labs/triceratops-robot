@@ -15,23 +15,23 @@ import sys
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 
+import yaml
+
 from electrical import calc, tables
 from electrical.boards import load_boards
 from electrical.netlist import load_wiring
 from electrical.pictures import blocks, circuit, layout
 from electrical.pictures.board import BoardPicture
 from electrical.pictures.box import BoxPicture
-from electrical.pictures.cables import leads, pin_to_pin
+from electrical.pictures.cables import harness, pin_to_pin
 from electrical.simulate import supervisor_file
 from electrical.stop_model import DELAY
 from robot.definition import ROOT
 
 PICTURES = "docs/guide/images/wiring"
 DOCUMENTS = ("electrical/README.md", "electrical/power.md", "electrical/stop_circuit.md", "electrical/can.md",
-             "electrical/boards.md", "electrical/robot.md", "docs/guide/05-wire-the-bench.md",
-             "docs/guide/12-wire-the-leg.md")
+             "electrical/boards.md", "electrical/robot.md", "docs/guide/12-wire-the-leg.md")
 MARK = re.compile(r"(<!-- table: ([\w-]+) -->\n)(.*?)(<!-- end -->)", re.S)
-LEADS = {"22": "bench", "23": "leg"}                    # steps that are drawn as a lead to the drives
 
 
 def picture(name: str) -> str:
@@ -41,30 +41,30 @@ def picture(name: str) -> str:
         step = next(s for s in w.data["steps"] if s["id"] == name[5:])
         title, wires = f"Step {step['id']}: {step['title']}", [w.wires[i] for i in step["wires"]]
         if step["view"] == "plate":
-            return BoxPicture(w, "bench", wires, title).draw()
-        return leads(w, title, LEADS[step["id"]]) if step["id"] in LEADS else pin_to_pin(w, title, wires)
+            return BoxPicture(w, "leg", wires, title, untwist=True, least=layout.LETTERS).draw()
+        return harness(w, title) if step["view"] == "harness" else pin_to_pin(w, title, wires)
     if name.startswith("board-"):
         b = boards[f"TR-E-{name[6:9]}"]
         return BoardPicture(b, f"{b.number} {b.data['name']}: where each wire goes").wires()
     limits = {"supply": f"{calc.SUPPLY_VOLTAGE:g} V, limit {calc.SUPPLY_LIMIT:g} A, over-voltage {calc.SUPPLY_OVP:g} V",
               "clamp": f"brakes above supply + {calc.CLAMP_ON[1]:g} V"}
     robot = {"battery": "2 × 6S in series, with BMS", "tether": "48 V supply, for work on a cable",
-             "or": "no back-feeding",
-             "main": "60 A, with precharge", "clamp": "active clamp, at most 5 Ω", "leg": "pitch and flexion drive",
-             "dcdc": "stop circuit 24 V, computer, sound, light", "servo": "servos with their own converter",
+             "or": "no back-feeding", "main": "60 A, with precharge", "clamp": "active clamp, at most 5 Ω",
+             "leg": "pitch and flexion drive", "servo": "12 V for everything that moves in head, tail and back",
+             "dcdc": "24 V isolated for stop circuit and Teensy, 12 V for the computer, 5 V for eyes, light, sound",
              "stop": "opens after a fixed delay", "radio": "stops when the signal is lost", "fuse": "15 to 20 A each"}
+    rails = yaml.safe_load((ROOT / "robot/expression.yaml").read_text())["power"]["rails"]
     return {
         "box-layout": lambda: layout.box_layout(w, "Where everything sits on the mounting plate"),
         "box-holes": lambda: layout.box_holes(w, "Holes in the walls of the box, seen from inside"),
+        "from-the-rig": lambda: layout.kept(w, "What stays of the motor rig's box, with the leg's wire numbers"),
         "tr-e-103": lambda: layout.power_plate(w, "Aluminium plate TR-E-103"),
         "circuit-48v": lambda: circuit.main_circuit(w, "48 V side").s.render(),
         "circuit-stop": lambda: circuit.stop_circuit(w, "Stop circuit").s.render(),
-        "blocks-bench": lambda: blocks.box_blocks(w, "bench", "Bench: block diagram",
-                                                  {**limits, "delay": f"delay {DELAY['bench']:g} s"}),
-        "blocks-leg": lambda: blocks.box_blocks(w, "leg", "Leg: block diagram",
-                                                {**limits, "delay": f"delay {DELAY['leg']:g} s"}),
-        "blocks-robot": lambda: blocks.robot_blocks("Robot: block diagram, a plan", robot),
-        "can-lines": lambda: blocks.can_lines(w, "CAN lines", "switch 0 of S101 on"),
+        "blocks-leg": lambda: blocks.box_blocks(
+            w, "The electronics box and the leg", {**limits, "delay": f"delay {DELAY['stand']:g} s on the stand"}),
+        "blocks-robot": lambda: blocks.robot_blocks("Robot: block diagram, a plan", robot, rails),
+        "can-lines": lambda: blocks.can_lines(w, "CAN lines", "S101: switch 0 on"),
         "plugs": lambda: blocks.plugs("Which contact is which"),
     }[name]()
 
@@ -72,7 +72,7 @@ def picture(name: str) -> str:
 def names() -> list[str]:
     steps = [f"step-{s['id']}" for s in load_wiring().data["steps"]]
     boards = [f"board-{n[-3:]}-wires" for n in load_boards()]
-    return [*steps, *boards, "box-layout", "box-holes", "tr-e-103", "circuit-48v", "circuit-stop", "blocks-bench",
+    return [*steps, *boards, "from-the-rig", "box-layout", "box-holes", "tr-e-103", "circuit-48v", "circuit-stop",
             "blocks-leg", "blocks-robot", "can-lines", "plugs"]
 
 

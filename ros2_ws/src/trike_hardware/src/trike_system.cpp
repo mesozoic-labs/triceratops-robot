@@ -1,0 +1,380 @@
+// The robot, or one leg, as a hardware component of ros2_control.
+//
+//   configure     opens the port, compares the robot files, chooses the profile. The drives stay limp and tell angles
+//   activate      arms the drives. Every joint holds where it is until a controller moves it
+//   deactivate    sits down
+//   an error      the board sits down by itself when we fall silent. This driver never cuts the drives
+//
+// If the board stops by itself (stop button, a lost drive, …), write() asks for DEACTIVATE. A person then has to call
+// ~/clear, press START and activate again. ~/why says what is in the way.
+#include <algorithm>
+#include <array>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+#include "diagnostic_updater/diagnostic_updater.hpp"
+#include "hardware_interface/system_interface.hpp"
+#include "hardware_interface/types/hardware_interface_type_values.hpp"
+#include "pluginlib/class_list_macros.hpp"
+#include "rclcpp/rclcpp.hpp"
+#include "std_srvs/srv/trigger.hpp"
+
+#include "trike_hardware/board.hpp"
+#include "trike_hardware/joint.hpp"
+
+namespace trike_hardware {
+
+namespace config = trike::config;
+using hardware_interface::CallbackReturn;
+using hardware_interface::return_type;
+using link::State;
+using std_srvs::srv::Trigger;
+
+namespace {
+
+constexpr double kStale = 0.1;  // s without news from the board while its drives work: the link is broken
+constexpr const char* kWishes[] = {"position", "velocity", "effort", "kp", "kd"};
+constexpr const char* kStates[] = {"position", "velocity", "effort"};
+constexpr const char* kImu[] = {"orientation.x",      "orientation.y",         "orientation.z",
+                                "orientation.w",      "angular_velocity.x",    "angular_velocity.y",
+                                "angular_velocity.z", "linear_acceleration.x", "linear_acceleration.y",
+                                "linear_acceleration.z"};
+
+template <typename Names>
+bool contains(const Names& names, const std::string& name) {
+  return std::any_of(std::begin(names), std::end(names), [&](const char* n) { return name == n; });
+}
+
+}  // namespace
+
+class TrikeSystem final : public hardware_interface::SystemInterface {
+ public:
+  ~TrikeSystem() override { services_.reset(); }
+
+  CallbackReturn on_init(const hardware_interface::HardwareComponentInterfaceParams& params) override {
+    if (SystemInterface::on_init(params) != CallbackReturn::SUCCESS) return CallbackReturn::ERROR;
+    const auto parameter = [this](const std::string& name) {
+      const auto found = info_.hardware_parameters.find(name);
+      return found == info_.hardware_parameters.end() ? std::string() : found->second;
+    };
+    port_ = parameter("port");
+    profile_ = find_profile(parameter("profile"));
+    if (!profile_ || profile_->slots[0].leg == config::Leg::None) {
+      return refuse("the parameter `profile` must be leg or robot, not `" + parameter("profile") + "`");
+    }
+    const std::string gains = parameter("gains");
+    if (gains != "" && gains != "stand" && gains != "walk") {
+      return refuse("the parameter `gains` must be stand or walk");
+    }
+    kp_ = gains == "walk" ? config::kWalkKp : config::kStandKp;
+    kd_ = gains == "walk" ? config::kWalkKd : config::kStandKd;
+    if (info_.joints.size() != profile_->count) {
+      return refuse("the profile `" + std::string(profile_->name) + "` has " + std::to_string(profile_->count) +
+                    " drives, the description " + std::to_string(info_.joints.size()) + " joints");
+    }
+    joints_.clear();
+    for (const auto& joint : info_.joints) {
+      Drive drive;
+      while (drive.slot < profile_->count && joint.name != profile_->slots[drive.slot].name) ++drive.slot;
+      if (drive.slot == profile_->count) return refuse("no drive moves the joint " + joint.name);
+      for (const auto& i : joint.command_interfaces) {
+        if (!contains(kWishes, i.name)) return refuse(joint.name + " cannot be commanded by `" + i.name + "`");
+      }
+      for (const auto& i : joint.state_interfaces) {
+        if (!contains(kStates, i.name)) return refuse(joint.name + " does not measure `" + i.name + "`");
+      }
+      joints_.push_back(drive);
+    }
+    return CallbackReturn::SUCCESS;
+  }
+
+  CallbackReturn on_configure(const rclcpp_lifecycle::State&) override {
+    find_handles();
+    connect(nullptr);
+    std::string port = port_;
+    if (port.empty()) {
+      const std::vector<std::string> found = find_ports();
+      if (found.empty()) return refuse("there is no board. Is its USB cable in?");
+      if (found.size() > 1) {  // the rig and the leg, or somebody still practices. Never guess whose motors will move
+        std::string all;
+        for (const std::string& p : found) all += " port:=" + p;
+        return refuse("there is more than one board. Unplug one, end the virtual one, or choose:" + all);
+      }
+      port = found.front();
+    }
+    auto board = std::make_shared<Board>(port, *profile_, [logger = get_logger()](bool bad, const std::string& text) {
+      if (bad) RCLCPP_WARN(logger, "%s", text.c_str());
+      else RCLCPP_INFO(logger, "%s", text.c_str());
+    });
+    offer_services();
+    if (const std::string problem = board->open(); !problem.empty()) return refuse(problem);
+    const link::Identity identity = board->identity();
+    const char* what = identity.virtual_board ? "VIRTUAL board" : "Teensy";
+    RCLCPP_INFO(get_logger(), "%s at %s, firmware %.32s, profile %s", what, port.c_str(), identity.firmware,
+                profile_->name);
+    connect(std::move(board));
+    return agree();
+  }
+
+  CallbackReturn on_cleanup(const rclcpp_lifecycle::State&) override {
+    connect(nullptr);
+    return CallbackReturn::SUCCESS;
+  }
+
+  CallbackReturn on_activate(const rclcpp_lifecycle::State&) override {
+    for (Drive& d : joints_) {
+      d.joint.forget();
+      for (auto& handle : d.wishes) {
+        if (handle) set_command(handle, kNothing, true);
+      }
+    }
+    stopped_ = false;
+    if (const std::string problem = board_->arm(); !problem.empty()) return refuse(problem);
+    RCLCPP_INFO(get_logger(), "The drives work. Every joint holds where it is.");
+    return agree();
+  }
+
+  // Also called by the control loop, right after write() has seen that the board stopped by itself. Then the board
+  // knows what it does, and nobody may wait here.
+  CallbackReturn on_deactivate(const rclcpp_lifecycle::State&) override {
+    if (stopped_) return CallbackReturn::SUCCESS;
+    if (const std::string problem = board_->sit(); !problem.empty()) return refuse(problem);
+    return CallbackReturn::SUCCESS;
+  }
+
+  CallbackReturn on_shutdown(const rclcpp_lifecycle::State&) override {
+    connect(nullptr);
+    return CallbackReturn::SUCCESS;
+  }
+
+  // The link is broken. Nothing goes out any more, so the board sits down 0.1 s later. Configure to begin anew.
+  CallbackReturn on_error(const rclcpp_lifecycle::State&) override { return CallbackReturn::SUCCESS; }
+
+  return_type read(const rclcpp::Time&, const rclcpp::Duration&) override {
+    if (board_->latest(report_)) publish();
+    const bool works = report_.status.state == static_cast<uint8_t>(State::kActive);
+    if (board_->lost() || (works && report_.age > kStale)) {
+      RCLCPP_ERROR(get_logger(), "Nothing comes from the board any more.");
+      return return_type::ERROR;
+    }
+    return return_type::OK;
+  }
+
+  return_type write(const rclcpp::Time&, const rclcpp::Duration&) override {
+    if (report_.status.state != static_cast<uint8_t>(State::kActive)) {
+      stopped_ = true;
+      return return_type::DEACTIVATE;
+    }
+    link::Command command{};
+    for (Drive& d : joints_) {
+      Wish wish;
+      double* values[] = {&wish.position, &wish.velocity, &wish.effort, &wish.kp, &wish.kd};
+      for (std::size_t i = 0; i < d.wishes.size(); ++i) {
+        // If somebody else holds the value just now, the one of the last cycle counts.
+        if (d.wishes[i]) get_command(d.wishes[i], d.last[i], false);
+        *values[i] = d.wishes[i] ? d.last[i] : kNothing;
+      }
+      command.slots[d.slot] = d.joint.command(wish, report_.status.slots[d.slot].position, kp_, kd_);
+    }
+    board_->command(command);
+    return return_type::OK;
+  }
+
+ private:
+  using StateHandle = hardware_interface::StateInterface::SharedPtr;
+  using CommandHandle = hardware_interface::CommandInterface::SharedPtr;
+
+  struct Drive {
+    std::size_t slot = 0;  // where the board has it
+    std::array<StateHandle, 3> states{};
+    std::array<CommandHandle, 5> wishes{};
+    std::array<double, 5> last{kNothing, kNothing, kNothing, kNothing, kNothing};
+    Joint joint;
+  };
+
+  CallbackReturn refuse(const std::string& why) {
+    RCLCPP_ERROR(get_logger(), "%s.", why.c_str());
+    std::lock_guard lock(mutex_);
+    why_ = why;
+    return CallbackReturn::ERROR;
+  }
+
+  CallbackReturn agree() {
+    std::lock_guard lock(mutex_);
+    why_.clear();
+    return CallbackReturn::SUCCESS;
+  }
+
+  // Services and diagnostics run in other threads. They work with a copy of the pointer, so the board cannot vanish
+  // under their hands. The old one closes its port here, not in the middle of an answer.
+  void connect(std::shared_ptr<Board> board) {
+    std::lock_guard lock(mutex_);
+    board_ = std::move(board);
+  }
+
+  std::shared_ptr<Board> connected() const {
+    std::lock_guard lock(mutex_);
+    return board_;
+  }
+
+  // Looking a name up takes time that the control loop does not have.
+  void find_handles() {
+    const auto state = [this](const std::string& name) {
+      return has_state(name) ? get_state_interface_handle(name) : nullptr;
+    };
+    for (std::size_t j = 0; j < joints_.size(); ++j) {
+      const std::string& name = info_.joints[j].name;
+      for (std::size_t i = 0; i < std::size(kStates); ++i) joints_[j].states[i] = state(name + "/" + kStates[i]);
+      for (std::size_t i = 0; i < std::size(kWishes); ++i) {
+        const std::string wish = name + "/" + kWishes[i];
+        joints_[j].wishes[i] = has_command(wish) ? get_command_interface_handle(wish) : nullptr;
+      }
+    }
+    sensors_.clear();
+    for (const auto& sensor : info_.sensors) {
+      for (const auto& i : sensor.state_interfaces) {
+        const auto value = source(sensor.name, i.name);
+        if (!value) RCLCPP_WARN(get_logger(), "The board does not measure %s/%s.", sensor.name.c_str(), i.name.c_str());
+        else sensors_.push_back({state(sensor.name + "/" + i.name), value});
+      }
+    }
+  }
+
+  // Where in a Status a sensor's value stands.
+  using Source = std::function<double(const link::Status&)>;
+  Source source(const std::string& sensor, const std::string& value) const {
+    if (sensor == "imu") {
+      static constexpr std::size_t kOrientation[] = {1, 2, 3, 0};  // the board sends w first
+      for (std::size_t i = 0; i < std::size(kImu); ++i) {
+        if (value != kImu[i]) continue;
+        if (i < 4) return [i](const link::Status& s) { return s.orientation[kOrientation[i]]; };
+        if (i < 7) return [i](const link::Status& s) { return s.angular_velocity[i - 4]; };
+        return [i](const link::Status& s) { return s.linear_acceleration[i - 7]; };
+      }
+    }
+    if (sensor == "power") {
+      if (value == "voltage") return [](const link::Status& s) { return s.bus_voltage; };
+      if (value == "current") return [](const link::Status& s) { return s.bus_current; };
+    }
+    if (sensor == "temperature") {
+      for (std::size_t i = 0; i < profile_->count; ++i) {
+        if (value == profile_->slots[i].name) return [i](const link::Status& s) { return s.slots[i].temperature; };
+      }
+      for (std::size_t i = 0; i < 4; ++i) {
+        if (value != "case_" + std::to_string(i + 1)) continue;
+        return [i](const link::Status& s) { return s.case_temperature[i]; };
+      }
+    }
+    return {};
+  }
+
+  void publish() {
+    const link::Status& s = report_.status;
+    for (const Drive& d : joints_) {
+      const link::SlotState& slot = s.slots[d.slot];
+      const double values[] = {slot.position, slot.velocity, slot.torque};
+      for (std::size_t i = 0; i < d.states.size(); ++i) {
+        if (d.states[i]) std::ignore = d.states[i]->set_value(values[i], false);
+      }
+    }
+    for (const auto& [handle, value] : sensors_) std::ignore = handle->set_value(value(s), false);
+  }
+
+  void offer_services() {
+    if (services_ || !get_node()) return;
+    services_ = std::make_unique<Services>(get_node());
+    services_->clear = get_node()->create_service<Trigger>(
+        "~/clear", [this](Trigger::Request::ConstSharedPtr, Trigger::Response::SharedPtr answer) {
+          const auto board = connected();
+          const std::string problem = board ? board->clear() : "there is no board";
+          answer->success = problem.empty();
+          answer->message = problem.empty() ? "Cleared. Turn the stop button back and press START." : problem;
+        });
+    services_->why = get_node()->create_service<Trigger>(
+        "~/why", [this](Trigger::Request::ConstSharedPtr, Trigger::Response::SharedPtr answer) {
+          const auto board = connected();
+          const std::string now = board ? board->trouble() : "";
+          std::lock_guard lock(mutex_);
+          answer->message = now.empty() ? why_ : now;
+          answer->success = answer->message.empty();
+        });
+    services_->updater.setHardwareID(profile_->name);
+    services_->updater.add("board", [this](diagnostic_updater::DiagnosticStatusWrapper& d) { tell_board(d); });
+    for (std::size_t i = 0; i < profile_->count; ++i) {
+      services_->updater.add(profile_->slots[i].name,
+                             [this, i](diagnostic_updater::DiagnosticStatusWrapper& d) { tell_drive(d, i); });
+    }
+  }
+
+  void tell_board(diagnostic_updater::DiagnosticStatusWrapper& d) {
+    using D = diagnostic_msgs::msg::DiagnosticStatus;
+    const auto board = connected();
+    if (!board || board->lost()) return d.summary(D::ERROR, "no connection");
+    const Board::Report r = board->report();
+    const link::Status& s = r.status;
+    const std::string faults = names(s.faults, link::fault::name), warnings = names(s.warnings, link::warning::name);
+    const char* state = link::name(static_cast<State>(s.state));
+    if (r.age > kStale) d.summary(D::ERROR, "silent");
+    else if (!faults.empty()) d.summary(D::ERROR, "stopped: " + faults);
+    else if (!warnings.empty()) d.summary(D::WARN, std::string(state) + ", " + warnings);
+    else d.summary(D::OK, state);
+    d.add("state", state);
+    d.add("faults", faults);
+    d.add("warnings", warnings);
+    d.add("inputs", names(s.inputs, link::input::name));
+    d.addf("48 V bus (V)", "%.1f", s.bus_voltage);
+    d.addf("48 V bus (A)", "%.2f", s.bus_current);
+    d.addf("last news (ms)", "%.1f", 1000.0 * r.age);
+    d.add("broken packets", r.dropped);
+    d.add("longest cycle now (us)", s.loop_time_us);
+    d.addf("CAN load (%)", "%u %u %u", s.can_load[0], s.can_load[1], s.can_load[2]);
+  }
+
+  void tell_drive(diagnostic_updater::DiagnosticStatusWrapper& d, std::size_t i) {
+    using D = diagnostic_msgs::msg::DiagnosticStatus;
+    const auto board = connected();
+    if (!board || board->lost()) return d.summary(D::ERROR, "no connection");
+    const link::SlotState slot = board->report().status.slots[i];
+    const std::string errors = names(slot.drive_errors, link::drive_error::name);
+    const std::string flags = names(slot.flags, link::slot_flag::name);
+    if ((slot.flags & link::slot_flag::kOnline) == 0) d.summary(D::WARN, "silent");
+    else if (!errors.empty()) d.summary(D::ERROR, errors);
+    else if ((slot.flags & link::slot_flag::kFullLimits) == 0) d.summary(D::WARN, "not calibrated: 3 N·m, 20 rpm");
+    else if (slot.temperature >= config::kTemperatureWarn) d.summary(D::WARN, "warm");
+    else d.summary(D::OK, "good");
+    d.add("temperature (C)", static_cast<int>(slot.temperature));
+    d.add("errors", errors);
+    d.add("flags", flags);
+    d.add("missed answers", slot.missed);
+    d.add("CAN number", static_cast<int>(profile_->slots[i].node));
+  }
+
+  struct Services {
+    explicit Services(const rclcpp::Node::SharedPtr& node) : updater(node) {}
+    diagnostic_updater::Updater updater;
+    rclcpp::Service<Trigger>::SharedPtr clear;
+    rclcpp::Service<Trigger>::SharedPtr why;
+  };
+
+  std::string port_;
+  const config::Profile* profile_ = nullptr;
+  double kp_ = 0.0;
+  double kd_ = 0.0;
+  std::vector<Drive> joints_;  // in the order of the description
+  std::vector<std::pair<StateHandle, Source>> sensors_;
+  mutable std::mutex mutex_;  // for the next two, see connect()
+  std::shared_ptr<Board> board_;
+  std::string why_;  // what was in the way the last time
+  std::unique_ptr<Services> services_;
+  Board::Report report_;  // belongs to the control loop, like the next one
+  bool stopped_ = false;  // the board has stopped by itself
+};
+
+}  // namespace trike_hardware
+
+PLUGINLIB_EXPORT_CLASS(trike_hardware::TrikeSystem, hardware_interface::SystemInterface)

@@ -29,6 +29,7 @@ FILE = Path(__file__).with_name("study.json")
 E = expression()
 PLACES = {n: p for n, p in E["mass"]["places"].items() if p["most"] > 0}
 FULL = {n: p["most"] for n, p in PLACES.items()}
+ELSEWHERE = {n: kg for n, kg in FULL.items() if n != "head"}            # beside the drawn head, which has its reserve in it
 BODY = {"head": "head_yaw", "tail": "tail"}                             # the rest hangs on the trunk
 WIDE = {n: Step(outward=E["posture"]["wide"]["feet_outward"]) for n in LEGS}
 
@@ -69,6 +70,62 @@ def center(model: mj.MjModel, data: mj.MjData) -> list[float]:
 
 def share(torque: np.ndarray) -> float:
     return round(float(abs(torque / M.STEADY).max()), 3)
+
+
+# --- the head that is drawn -------------------------------------------------------------------------------------------
+
+@lru_cache
+def drawn() -> dict[str, dict]:
+    """The head of cad/head: what hangs between each of its joints and the next one. As heavy as the reserve allows."""
+    from cad.head.calc import links
+    model, found = M.build(), links()
+    most = float(model.body("head").subtreemass[0]) + FULL["head"]
+    grow = most / sum(link["kg"] for link in found.values())
+    return {name: {"kg": grow * link["kg"], "center": np.array(link["center"]), "inertia": grow * link["inertia"]}
+            for name, link in found.items()}
+
+
+def _moves(name: str, link: str) -> bool:
+    """Does a joint move what hangs behind another one?"""
+    while link != name and link in E["joints"]:
+        link = E["joints"][link]["parent"]
+    return link == name
+
+
+def _drawn_joint(name: str, tilt: Posture, angles: dict[str, float]) -> tuple[float, float]:
+    """What a joint of the drawn head must give to hold still, without its spring, and its inertia about the axis."""
+    from cad.body.room import turn
+    down, place = np.array(tilt.turn).reshape(3, 3).T @ [0, 0, -9.81], {"trunk": np.eye(4)}
+    for joint, j in E["joints"].items():                                    # parents come first in the file
+        if joint in drawn():
+            place[joint] = place[j["parent"]] @ turn(joint, angles.get(joint, 0.0))
+    at, axis = place[name][:3, :3] @ E["joints"][name]["at"] + place[name][:3, 3], place[name][:3, :3] @ E["joints"][name]["axis"]
+    torque, inertia = 0.0, 0.0
+    for other, link in drawn().items():
+        if _moves(name, other):
+            turned = place[other][:3, :3]
+            arm = (turned @ link["center"] + place[other][:3, 3] - at) / 1000
+            torque -= axis @ np.cross(arm, link["kg"] * down)
+            inertia += link["kg"] * float(np.sum(np.cross(axis, arm) ** 2)) + axis @ turned @ link["inertia"] @ turned.T @ axis
+    return float(torque), float(inertia)
+
+
+def put_drawn_head(root: ET.Element) -> None:
+    """Gives the head of the training model the weight of the drawn one. Jaw, lids and brows stay where they are."""
+    here = 1000 * _body_at()["head_yaw"]
+    for body, names in (("head", ("neck_pitch",)), ("head_yaw", [n for n in drawn() if n != "neck_pitch"])):
+        kg = sum(drawn()[n]["kg"] for n in names)
+        middle = sum(drawn()[n]["kg"] * drawn()[n]["center"] for n in names) / kg
+        tensor = np.zeros((3, 3))
+        for n in names:
+            arm = (drawn()[n]["center"] - middle) / 1000
+            tensor += drawn()[n]["inertia"] + drawn()[n]["kg"] * (arm @ arm * np.eye(3) - np.outer(arm, arm))
+        six = [tensor[i, j] for i, j in ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))]
+        ET.SubElement(root.find(f'.//body[@name="{body}"]'), "inertial", mass=f"{kg:.6f}",
+                      pos=" ".join(f"{v:.6f}" for v in (middle - here) / 1000), fullinertia=" ".join(f"{v:.9f}" for v in six))
+    for small in root.find('.//body[@name="head_yaw"]').iter("body"):
+        if small.get("name") != "head_yaw":                                 # counted above already
+            ET.SubElement(small, "inertial", mass="1e-5", pos="0 0 0", diaginertia="1e-9 1e-9 1e-9")
 
 
 # --- what the legs can say --------------------------------------------------------------------------------------------
@@ -215,22 +272,28 @@ def joints() -> dict:
     model, data = loaded(**FULL)
     whole = np.zeros((model.nv, model.nv))
     out = {}
-    names = list(E["joints"])
     for name, joint in E["joints"].items():
-        dof, others = model.joint(name).dofadr[0], [n for n in names if n != name and not n.endswith("lid")]
-        low, high = joint["range_deg"]
-        weight = 0.0
+        # The other joints of the neck, or of the tail, at both ends of their range. Lids and brows are too light to matter
+        others = [n for n in E["joints"] if n != name and n.startswith(name[:4]) and n[:4] in ("neck", "tail")]
+        (low, high), weight, inertia = joint["range_deg"], 0.0, 0.0
         for tilt, angle in product(_tilts(), np.linspace(low, high, 7)):
-            for turned in product(*[(E["joints"][n]["range_deg"]) if n.startswith(name[:4]) else (0,) for n in others]):
-                _level(data, model, tilt, {name: angle} | dict(zip(others, turned)))
-                # qfrc_bias is what the joint must give to hold still. The spring gives a part of it.
-                weight = max(weight, abs(data.qfrc_bias[dof] - _spring(name, angle)[0]))
-        mj.mj_fullM(model, data, whole)
+            for turned in product(*[E["joints"][n]["range_deg"] for n in others]):
+                angles = {name: angle} | dict(zip(others, turned))
+                if name in drawn():
+                    holds, inertia = _drawn_joint(name, tilt, angles)
+                else:
+                    _level(data, model, tilt, angles)
+                    holds = data.qfrc_bias[model.joint(name).dofadr[0]]     # what the joint must give to hold still
+                weight = max(weight, abs(holds - _spring(name, angle)[0]))  # the spring gives a part of it
+        if name not in drawn():
+            dof = model.joint(name).dofadr[0]
+            mj.mj_fullM(model, data, whole)
+            inertia = float(whole[dof, dof])
         turn, seconds = joint["fastest"]
         acceleration = 5.77 * math.radians(turn) / seconds ** 2         # peak of a move with smooth ends
         friction = _spring(name, 0)[1]
-        push = float(whole[dof, dof]) * acceleration
-        out[name] = {"speed": round(1.875 * turn / seconds), "inertia": round(float(whole[dof, dof]), 5),
+        push = inertia * acceleration
+        out[name] = {"speed": round(1.875 * turn / seconds), "inertia": round(inertia, 5),
                      "weight": round(weight, 3), "friction": friction, "push": round(push, 3),
                      "torque": round(weight + friction + push, 3)}
     return out
@@ -243,28 +306,34 @@ def balance() -> dict:
     """
     from scipy.optimize import linprog
 
-    from cad.body.arrangement import spring
+    from cad.body import arrangement
+    from cad.head.calc import nod_spring
+    drawn_spring = {"neck_pitch": lambda angle: nod_spring(angle)[0],
+                    "tail_pitch": lambda angle: arrangement.spring(angle)["torque"]}
     out: dict = {}
     for name, (state, extra) in product(("neck_pitch", "tail_pitch"), (("today", {}), ("full", FULL))):
         model, data = loaded(**extra)
         dof = model.joint(name).dofadr[0]
         rows, right, off, coil = [], [], 0.0, 0.0
+        ours = name in drawn() and state == "full"                          # the head of cad/head
         for bow, angle in product((-15, 0, 15), np.linspace(*E["joints"][name]["range_deg"], 28)):
             _level(data, model, Posture(bow=bow), {name: angle})
-            pull, t = LIFTS[name] * float(data.qfrc_bias[dof]), math.radians(angle)
+            holds = _drawn_joint(name, Posture(bow=bow), {name: angle})[0] if ours else float(data.qfrc_bias[dof])
+            pull, t = LIFTS[name] * holds, math.radians(angle)
             rows += [[1, t, -1], [-1, -t, -1]]
             right += [pull, -pull]
             off = max(off, abs(pull - LIFTS[name] * _spring(name, angle, state)[0]))
-            coil = max(coil, abs(pull - spring(name, angle)["torque"]))
+            coil = max(coil, abs(pull - drawn_spring[name](angle)))
         best = linprog([0, 0, 1], A_ub=rows, b_ub=right, bounds=[(None, None)] * 3).x
         _level(data, model, Posture(), {})
+        level = _drawn_joint(name, Posture(), {})[0] if ours else float(data.qfrc_bias[dof])
         out[f"{name} {state}"] = {
-            "level": round(abs(float(data.qfrc_bias[dof])), 3),
+            "level": round(abs(level), 3),
             "least": round(min(right[::2]), 3), "most": round(max(right[::2]), 3),
             "best_spring": [round(float(v), 3) for v in best[:2]], "best_mismatch": round(float(best[2]), 3),
             "mismatch": round(off, 3), "friction": _spring(name, 0, state)[1]}
         if state == "full":
-            out[f"{name} {state}"]["coil_spring"] = round(coil, 3)      # the same with the spring in arrangement.py
+            out[f"{name} {state}"]["coil_spring"] = round(coil, 3)      # the same with the spring that is drawn
     return out
 
 
@@ -427,6 +496,7 @@ class Restless(Loaded):
         root = ET.fromstring(model_xml(case, gait))
         M.change_joints(root)
         add_mass(root, self.extra)
+        put_drawn_head(root)
         add_scales(root)
         self.names = strong(root, self.stiff)
         return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
@@ -456,7 +526,7 @@ def _walk_restless(job: tuple) -> tuple:
     """One walk with head and tail moving. The commands to them change every millisecond, like a servo's own path."""
     from hardware.triceratops_build.validation60.trials import Case, trial
     gait, seed, stiff = job
-    case, way, pull = Case("design", seed=seed), Restless(FULL, stiff), Pull()
+    case, way, pull = Case("design", seed=seed), Restless(ELSEWHERE, stiff), Pull()
 
     def each(i: int, model: mj.MjModel, data: mj.MjData) -> None:
         data.ctrl[12:] = way.controls((i + 1) * model.opt.timestep - case.delay, 1.0)      # as late as the leg commands
@@ -481,7 +551,8 @@ def tipping() -> dict:
 
 def _moving(stiff: bool) -> dict:
     root = ET.fromstring(M.xml())
-    add_mass(root, FULL)
+    add_mass(root, ELSEWHERE)
+    put_drawn_head(root)
     add_scales(root)
     strong(root, stiff)
     model = mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))

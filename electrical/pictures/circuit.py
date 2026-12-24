@@ -6,14 +6,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from electrical.netlist import Wiring, split
-from electrical.pictures.svg import FAINT, INK, PAPER, SOFT, Svg
+from electrical.pictures.svg import INK, PAPER, SOFT, Svg
 
 LONG = 44                           # px between the two pins of a symbol
+LETTERS = (11.0, 12.0, 11.5)        # px of the terminals, of the wires' numbers and of the notes in the drawings below
 Point = tuple[float, float]
 # Symbols that can stand between two terminals of a device.
-KIND = {"fuse": "fuse", "resistor": "resistor", "lamp": "lamp", "led": "led", "current_sensor": "sensor",
-        "capacitor": "capacitor",
-        "bridge": "diode", "thermal": "nc", "clamp": "clamp", "two_nc": "nc", "one_no": "no"}
+KIND = {"fuse": "fuse", "resistor": "resistor", "lamp": "lamp", "voltmeter": "voltmeter", "current_sensor": "sensor",
+        "capacitor": "capacitor", "bridge": "diode", "thermal": "nc", "clamp": "clamp", "two_nc": "nc", "one_no": "no"}
 
 
 class Symbols:
@@ -23,6 +23,7 @@ class Symbols:
         self.s = Svg(width, height, title)
         self.s.text(8, 18, title, 15, bold=True)
         self.pins: dict[str, Point] = {}
+        self.note = 10.0
 
     def symbol(self, kind: str, x: float, y: float, down: bool = False) -> Point:
         s = self.s
@@ -49,15 +50,14 @@ class Symbols:
             elif kind == "clamp":                       # the ideal diode in the plus line
                 s.polygon([at(16, -6), at(16, 6), at(26, 0)], INK)
                 s.line([at(26, -6), at(26, 6)], INK, 1.8)
-        elif kind in ("lamp", "led"):
+        elif kind in ("lamp", "voltmeter"):
             s.line([at(0, 0), at(LONG, 0)], INK, 1.8)
             s.circle(*at(22, 0), 10, PAPER, INK, 1.8)
             if kind == "lamp":
                 s.line([at(15, -7), at(29, 7)], INK, 1.5)
                 s.line([at(15, 7), at(29, -7)], INK, 1.5)
-            else:                                       # points to the first pin, the cathode
-                s.polygon([at(27, -5), at(27, 5), at(18, 0)], INK)
-                s.line([at(18, -5), at(18, 5)], INK, 1.8)
+            else:
+                s.text(*at(22, 0), "V", 12, INK, "middle", True)
         elif kind == "diode":
             s.line([at(0, 0), at(LONG, 0)], INK, 1.8)
             s.polygon([at(15, -7), at(15, 7), at(28, 0)], PAPER, INK, 1.8)
@@ -87,15 +87,18 @@ class Symbols:
                        SOFT, 1.2)
         self.s.text(x + (w + tip) / 2, y, text, 11, INK, "middle", True)
         if sub:
-            self.s.text(x + (w + tip) / 2, y + 19, sub, 10, SOFT, "middle")
+            self.s.text(x + (w + tip) / 2, y + 19, sub, self.note, SOFT, "middle")
 
 
 class WireCircuit(Symbols):
     """A diagram whose lines are wires of wiring.yaml."""
 
-    def __init__(self, w: Wiring, width: float, height: float, title: str):
+    def __init__(self, w: Wiring, width: float, height: float, title: str,
+                 letters: tuple[float, float, float] = (8.5, 9.5, 10.0)):
+        """`letters`: how large the names of the terminals, the numbers of the wires and the notes are, in px."""
         super().__init__(width, height, title)
         self.w = w
+        self.small, self.number, self.note = letters
         self.drawn: set[int] = set()
         self.ends = {frozenset((x.start, x.end)): x.id for x in w.wires.values()}
         self.s.text(8, 38, "Drawn without power. The blue numbers are the wires, the small grey ones the terminals.",
@@ -115,16 +118,16 @@ class WireCircuit(Symbols):
         if down:
             s.text(x + 14, y + LONG / 2 - (6 if note else 0), name or device, 12, INK, bold=True)
             if note:
-                s.text(x + 14, y + LONG / 2 + 8, note, 10, SOFT)
-            s.text(x - 4, y - 1, a, 8.5, SOFT, "end")
-            s.text(x - 4, y + LONG + 1, b, 8.5, SOFT, "end")
+                s.text(x + 14, y + LONG / 2 + 8, note, self.note, SOFT)
+            s.text(x - 4, y - 1, a, self.small, SOFT, "end")
+            s.text(x - 4, y + LONG + 1, b, self.small, SOFT, "end")
         else:
             s.text(x + LONG / 2, y - 21 if above else y + 19, name or device, 12, INK, "middle", True)
             if note:
-                s.text(x + LONG / 2, y + 21 if above else y + 32, note, 10, SOFT, "middle")
+                s.text(x + LONG / 2, y + 21 if above else y + 32, note, self.note, SOFT, "middle")
             wide = kind in ("coil", "lamp", "sensor")
-            s.text(x + (3 if wide else 4.5), y + 8, a, 8.5, SOFT, "end" if wide else "middle")
-            s.text(x + LONG - (3 if wide else 4.5), y + 8, b, 8.5, SOFT, "start" if wide else "middle")
+            s.text(x + (3 if wide else 4.5), y + 8, a, self.small, SOFT, "end" if wide else "middle")
+            s.text(x + LONG - (3 if wide else 4.5), y + 8, b, self.small, SOFT, "start" if wide else "middle")
         return end
 
     def _kind(self, device: str, a: str, b: str) -> str:
@@ -151,7 +154,7 @@ class WireCircuit(Symbols):
             (x0, y0), (x1, y1) = max(zip(points, points[1:]), key=lambda p: abs(p[0][0] - p[1][0])
                                      + abs(p[0][1] - p[1][1]))
             label = ((x0 + x1) / 2, (y0 + y1) / 2 - 7) if abs(y0 - y1) < 0.6 else (x0 + 13, (y0 + y1) / 2)
-        self.s.text(*label, str(number), 9.5, "#1d63c4", "middle", halo=True)
+        self.s.text(*label, str(number), self.number, "#1d63c4", "middle", halo=True)
 
     def bar(self, device: str, x0: float, y0: float, x1: float, y1: float, text: str = "") -> None:
         """A distribution block: everything on the thick line is joined."""
@@ -166,7 +169,7 @@ class WireCircuit(Symbols):
 
 def stop_circuit(w: Wiring, title: str) -> WireCircuit:
     """The stop circuit as a ladder: 24 V plus at the left, minus at the right."""
-    c = WireCircuit(w, 1000, 884, title)
+    c = WireCircuit(w, 1000, 884, title, LETTERS)
     s, left, right = c.s, 62, 940
     c.bar("XD2", left, 82, left, 846, "24 V +")
     c.bar("XD3", right, 82, right, 736, "24 V −")
@@ -190,8 +193,8 @@ def stop_circuit(w: Wiring, title: str) -> WireCircuit:
     c.pin("XD3.2", right, y)
     s.rect(420, y - 15, 170, 30, PAPER, INK, 1.8, 3)
     s.text(505, y, "KS stop relay", 12, INK, "middle", True)
-    s.text(426, y + 8, "A1", 8.5, SOFT)
-    s.text(584, y + 8, "A2", 8.5, SOFT, "end")
+    s.text(426, y + 7, "A1", c.small, SOFT)
+    s.text(584, y + 7, "A2", c.small, SOFT, "end")
     c.pin("KS.A1", 420, y)
     c.pin("KS.A2", 590, y)
     c.wire("XD2.1", "KS.A1")
@@ -205,29 +208,29 @@ def stop_circuit(w: Wiring, title: str) -> WireCircuit:
         c.pins[f"KS.{b}"] = (850, y)
         for terminal, x in zip(xs, (210, 394, 578)):
             c.pin(f"XS.{terminal}", x, y)
-        c.part(f"S0.{first}", f"S0.{second}", 270, y, note="emergency stop")
-        c.part(f"S1.{first}", f"S1.{second}", 454, y, note="second stop switch")
+        c.part(f"S0.{first}", f"S0.{second}", 270, y, note="first stop button")
+        c.part(f"S1.{first}", f"S1.{second}", 454, y, note="second stop button")
         c.part(f"K3.{k[0]}", f"K3.{k[1]}", 660, y, note="supervisor relay")
         c.tag(850, y, f"KS {b}")
         chain = [f"KS.{a}", f"XS.{xs[0]}", f"S0.{first}", None, f"S0.{second}", f"XS.{xs[1]}", f"S1.{first}", None,
                  f"S1.{second}",
                  f"XS.{xs[2]}", f"K3.{k[0]}", None, f"K3.{k[1]}", f"KS.{b}"]
         for p, q in zip(chain, chain[1:]):
-            if p and q:
-                c.wire(p, q)
+            if p and q:                                 # the last number stands right of the line to START
+                c.wire(p, q, label=(812, y - 7) if q.startswith("KS") else None)
         for terminal, x in zip(xs, (210, 394, 578)):
             s.circle(x, y, 3.6, PAPER, INK, 1.5)
-            s.text(x, y + 14, f"XS.{terminal}", 9, SOFT, "middle")
+            s.text(x, y + 14, f"XS.{terminal}", c.small, SOFT, "middle")
 
-    # start and feedback loop
+    # start and feedback loop. It is fed from channel 1, behind the contact of K3
     y = 316
-    c.pins["KS.S12"] = (150, y)
-    c.tag(150, y, "KS S12", right=False)
     c.pin("KS.S34", 850, y)
     c.tag(850, y, "KS S34")
-    row(y, "KS.S12", [("S2.3", "S2.4", "START"), ("K1.21", "K1.22", "mirror contact"),
-                      ("K2.21", "K2.22", "mirror contact"), ("K5.41", "K5.42", "")],
-        "KS.S34", (240, 390, 540, 690))
+    c.part("S2.3", "S2.4", 240, y, note="START")
+    c.wire("K3.14", "S2.3", (770, 176), (770, 282), (120, 282), (120, y), label=(580, 275))
+    c.dot(770, 176)
+    row(y, "S2.4", [("K1.21", "K1.22", "mirror contact"), ("K2.21", "K2.22", "mirror contact"), ("K5.41", "K5.42", "")],
+        "KS.S34", (390, 540, 690))
 
     # coils
     row(396, "XD2.4", [("K3.31", "K3.34", ""), ("KS.37", "KS.38", "opens after the delay"),
@@ -239,8 +242,8 @@ def stop_circuit(w: Wiring, title: str) -> WireCircuit:
                        ("K2.A1", "K2.A2", "contactor 2")], "SUP.K2-", (180, 310, 480, 640))
     c.pin("KS.23", 480, 546)
     c.part("KS.23", "KS.24", 480, 546, note="opens at once")
-    c.wire("KS.48", "KS.23", (448, 476), (448, 546), label=(434, 512))
-    c.dot(448, 476)
+    c.wire("K5.31", "KS.23", (458, 476), (458, 546), label=(444, 512))
+    c.dot(458, 476)
     c.wire("KS.24", "K5.34", (560, 546), (560, 476), label=(546, 512))
     c.dot(560, 476)
     c.pin("K5.A1", 640, 546)
@@ -280,18 +283,18 @@ def stop_circuit(w: Wiring, title: str) -> WireCircuit:
 
 def main_circuit(w: Wiring, title: str) -> WireCircuit:
     """The 48 V side: supply and contactors above, the bus of the drives below, the 0 V star point between them."""
-    c = WireCircuit(w, 1000, 716, title)
+    c = WireCircuit(w, 1000, 716, title, LETTERS)
     s, y, zero, bus = c.s, 170, 392, 662
 
     def box(x: float, top: float, wide: float, high: float, name: str, text: str,
             pins: dict[str, tuple[float, float, str]]) -> None:
         s.rect(x, top, wide, high, PAPER, INK, 1.8, 3)
         s.text(x + wide / 2, top + high / 2 - 7, name, 12, INK, "middle", True)
-        s.text(x + wide / 2, top + high / 2 + 9, text, 9.5, SOFT, "middle")
+        s.text(x + wide / 2, top + high / 2 + 9, text, c.note, SOFT, "middle")
         for end, (px, py, anchor) in pins.items():
             c.pin(end, px, py)
             dx, dy = {"start": (5, 0), "end": (-5, 0), "middle": (0, -9)}[anchor]
-            s.text(px + dx, py + dy, split(end)[1], 9, SOFT, anchor)
+            s.text(px + dx, py + dy, split(end)[1], c.small, SOFT, anchor)
 
     # supply
     box(8, 146, 70, 346, "PS1", "supply", {"PS1.+": (78, y, "end"), "PS1.-": (78, zero, "end"),
@@ -331,8 +334,8 @@ def main_circuit(w: Wiring, title: str) -> WireCircuit:
     s.text(420, zero - 13, "XD0: 0 V star point", 11, INK, bold=True)
     c.pin("XD0.F", 110, zero)
     c.wire("PS1.-", "XD0.F")
-    for end, x in (("XD0.4", 396), ("XD0.8", 690), ("XD0.2", 792), ("XD0.3", 824), ("XD0.5", 912), ("XD0.1", 150),
-                   ("XD0.6", 300), ("XD0.7", 276)):
+    for end, x in (("XD0.4", 396), ("XD0.8", 690), ("XD0.2", 792), ("XD0.3", 824), ("XD0.7", 912), ("XD0.1", 150),
+                   ("XD0.6", 300), ("XD0.5", 856)):
         c.pin(end, x, zero)
     c.part("D1.+", "D1.-", 396, 246, down=True, kind="diode_back", note="against a swapped supply")
     c.wire("K2.1", "D1.+", (396, y))
@@ -358,7 +361,7 @@ def main_circuit(w: Wiring, title: str) -> WireCircuit:
         c.pin(end, x, zero)
         c.pin("XD3.1" if text == "XD3" else "XD4.1", x, zero + 44)
         s.line([(x - 22, zero + 44), (x + 22, zero + 44)], INK, 5)
-        s.text(x, zero + 58, {"XD3": "XD3: 24 V −", "XD4": "XD4: 0 V logic"}[text], 10, SOFT, "middle")
+        s.text(x, zero + 58, {"XD3": "XD3: 24 V −", "XD4": "XD4: 0 V logic"}[text], c.note, SOFT, "middle")
     c.wire("XD3.1", "XD0.9")
     c.wire("XD4.1", "XD0.10")
 
@@ -369,21 +372,21 @@ def main_circuit(w: Wiring, title: str) -> WireCircuit:
     c.pin("PE.b", 150, 474)
     c.wire("PS1.EARTH", "PE.a", label=(96, 466))
     c.wire("PE.b", "XD0.1")
-    for end, x, other, text in (("PE.c", 210, "FRAME.stud", "frame"), ("PE.d", 240, "DOOR.stud", "door")):
+    for end, x, other, text in (("PE.c", 210, "FRAME.stud", "frame"), ("PE.d", 246, "DOOR.stud", "door")):
         c.pin(end, x, 474)
         c.pin(other, x, 520)
         c.wire(end, other, label=(x + 13, 504))
-        s.text(x, 529, text, 10, SOFT, "middle")
+        s.text(x, 529, text, c.note, SOFT, "middle")
 
     # bus of the drives
     c.bar("XD1", 972, y, 972, bus)
     c.bar("XD1", 410, bus, 972, bus)
-    c.bar("XD1", 410, 574, 410, bus)
+    c.bar("XD1", 410, 592, 410, bus)
     s.text(560, bus + 18, "XD1: BUS +", 11, INK, bold=True)
-    for end, x in (("XD1.1", 912), ("XD1.5", 820), ("XD1.6", 712), ("XD1.7", 572)):
+    for end, x in (("XD1.1", 912), ("XD1.5", 856), ("XD1.6", 712), ("XD1.7", 572)):
         c.pin(end, x, bus)
     c.part("C1.-", "C1.+", 912, 500, down=True, note="4700 µF")
-    c.wire("C1.-", "XD0.5")
+    c.wire("C1.-", "XD0.7")
     c.wire("XD1.1", "C1.+")
     for r, x, source, target, text in (("R6", 712, "XD1.6", "IO.VBUS", "IO VBUS"),
                                        ("R7", 572, "XD1.7", "SUP.VBUS", "SUP VBUS")):
@@ -392,22 +395,16 @@ def main_circuit(w: Wiring, title: str) -> WireCircuit:
         c.tag(x - 20, 540, text, right=False)
         c.wire(source, f"{r}.1", label=(x + 13, 642))
         c.wire(f"{r}.2", target, (x, 540), label=(x + 13, 556))
-    c.part("R5.2", "R5.1", 820, 578, down=True, note="10 kΩ")
-    c.part("H3.K", "H3.A", 820, 484, down=True, note="BUS LIVE")
-    c.wire("XD1.5", "R5.1", label=(833, 642))
-    c.wire("R5.2", "H3.A", label=(833, 552))
-    c.pin("XD4.11", 796, 458)
-    c.tag(796, 458, "XD4", right=False)
-    c.wire("H3.K", "XD4.11", (820, 458), label=(812, 447))
+    c.part("H3.-", "H3.+", 856, 580, down=True)
+    s.text(838, 602, "BUS LIVE", c.note, SOFT, "end")
+    c.wire("XD1.5", "H3.+", label=(843, 648))
+    c.wire("H3.-", "XD0.5", label=(843, 500))
 
-    # outputs
-    for fuse, out, end, minus, yy, x in (("F2", "X1", "XD1.2", "XD0.6", 574, 300),
-                                         ("F3", "X2", "XD1.3", "XD0.7", 648, 276)):
-        c.pin(end, 410, yy)
-        c.part(f"{fuse}.2", f"{fuse}.1", 336, yy, note="15 A")
-        box(78, yy - 14, 96, 50, out, {"X1": "OUT-A", "X2": "OUT-B"}[out],
-            {f"{out}.+": (174, yy, "end"), f"{out}.-": (174, yy + 22, "end")})
-        c.wire(end, f"{fuse}.1")
-        c.wire(f"{fuse}.2", f"{out}.+", label=(222, yy - 7))
-        c.wire(minus, f"{out}.-", (x, yy + 22), label=(222, yy + 15))
+    # the output
+    c.pin("XD1.2", 410, 592)
+    c.part("F2.2", "F2.1", 336, 592, note="15 A")
+    box(78, 578, 96, 50, "X1", "to the leg", {"X1.+": (174, 592, "end"), "X1.-": (174, 614, "end")})
+    c.wire("XD1.2", "F2.1")
+    c.wire("F2.2", "X1.+", label=(222, 585))
+    c.wire("XD0.6", "X1.-", (300, 614), label=(222, 607))
     return c

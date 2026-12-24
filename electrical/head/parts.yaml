@@ -1,0 +1,141 @@
+# What the head's electrics cost and weigh, and how its cables are made. Nothing here is approved for purchase.
+#
+# id, quantity      our number, and how many pieces you order
+# text, maker, part_number
+# need              what another part must meet to take this one's place
+# side              head: moves with the head, also on the robot. stand: only for the desk unit
+# low, price, high  US dollars for one piece, without tax and shipping: the best offer seen, what to expect, a dear shop
+# basis             read: a shop's price in a search result on `date`. calculated: from the rates and stock prices of the
+#                   board maker, see order.py. estimated: no price seen, what such a part usually costs
+# date, source      The shops' own pages could not be opened from where this was written. Check price and stock before you
+#                   order
+# grams             one piece as it is used, estimated unless the note says otherwise. Boards and cables: calculated by
+#                   bill.py. A spare does not count
+# used              how many of the pieces are built in, if not all
+# note              what is not certain, and what to look at when it comes
+#
+# `python3 -m electrical.head.bill` checks this list and prints it. The servos, the eyes' displays, the buttons, the hub,
+# the voice board and the loudspeaker stand in cad/head/prices.yaml, because the skeleton holds them.
+
+parts:
+  # --- In the head, on the robot too ---
+  - {id: TR-H-703, quantity: 2, used: 1, side: head, text: "Head board, fitted", maker: a board maker, part_number: "files in order/",
+     need: "made from the files of this folder", low: 45, price: 56, high: 100, basis: calculated, date: 2026-12-24,
+     source: "https://jlcpcb.com/help/article/pcb-assembly-price",
+     note: "The maker fits at least two. One is your spare"}
+  - {id: TR-H-704, quantity: 1, side: head, text: "Raspberry Pi Pico 2 with soldered pins", maker: Raspberry Pi, part_number: SC1632,
+     need: "a Pico 2 with an RP2350, 4 MB of flash and two rows of 20 pins, pointing down. Not the Pico 2 W: its radio takes the pins of lamp and voltmeter. Not the first Pico: too slow for the eyes",
+     low: 6.60, price: 6.60, high: 7.99, basis: read, date: 2026-12-24, source: "https://www.sparkfun.com/raspberry-pi-pico-2-with-headers.html",
+     grams: 5.5, note: "SparkFun DEV-29127. Waveshare's RP2350-Plus-M has the same pins, but a USB-C socket: another USB cable then"}
+  - {id: TR-H-701, quantity: 1, side: head, text: "Neck cable", maker: a cable shop, part_number: "order/cables.pdf", need: "as drawn", low: 15, price: 28, high: 60,
+     basis: estimated, date: 2026-12-24, source: "https://www.nextpcb.com/cable-assembly-services", note: "That shop makes single pieces. No quote asked for yet"}
+  - {id: TR-H-707, quantity: 1, side: head, text: "Cable of the pitch servo", maker: a cable shop, part_number: "order/cables.pdf", need: "as drawn", low: 8, price: 18, high: 40,
+     basis: estimated, date: 2026-12-24, source: "https://www.nextpcb.com/cable-assembly-services", note: "In the same order as the neck cable"}
+  - {id: TR-H-702, quantity: 1, side: head, text: "USB cable, USB-C socket to micro-USB plug, 0.3 m", maker: several, part_number: "",
+     need: "carries data, not only power. The body of the micro-USB plug at most 11 x 8 x 25 mm", low: 9.11, price: 17.89, high: 17.99, basis: read, date: 2026-12-24,
+     source: "https://www.newegg.com/p/181-08FJ-00198", grams: 12,
+     note: "Low: one of a pack of two. Look for the words data and sync: some of these cables only charge. If the sleeve of the plug is too long, it presses against the front edge of the board"}
+  - {id: TR-H-706, quantity: 2, side: head, text: "Cable of an eye, 8 wires, 0.2 m, a JST PH plug at each end", maker: several, part_number: "",
+     need: "JST PH, 2.0 mm, 8 contacts, one to one, wires of 24 to 28 AWG, at most 250 mm long", low: 1.5, price: 4, high: 20, basis: estimated, date: 2026-12-24,
+     source: "https://elecbee.com/en/product-detail/8-pin-2-0mm-pitch-jst-ph-connector-cables-20cm-26awg_54637",
+     note: "Sold ready-made in two kinds, straight and crossed. README.md shows how to find the right one before you order. High: made by the cable shop"}
+  - {id: TR-H-710, quantity: 1, side: head, text: "Wires of the touch pads: JST XH plug, 6 contacts, open ends", maker: several, part_number: "",
+     need: "JST XH, 2.5 mm, 6 contacts, wires of 26 or 28 AWG, 250 to 300 mm", low: 1, price: 4, high: 12, basis: estimated, date: 2026-12-24,
+     source: "https://www.taydaelectronics.com/connectors-sockets/4-pins-jst-xh-2-54-male-connector-with-wire-cable-26awg-30-cm.html", note: "A shop there asks $0.29 for one with 4 contacts and 0.3 m"}
+  - {id: TR-H-709, quantity: 1, side: head, text: "Copper foil tape, 25 mm wide, glue that conducts, 1 m or more", maker: Adafruit, part_number: "1127",
+     need: "at least 25 mm wide. The glue conducts, so that nobody has to solder", low: 6, price: 12, high: 25.75, basis: estimated, date: 2026-12-24,
+     source: "https://www.adafruit.com/products/1127", grams: 2, note: "High: the roll of 15 m, $25.75 at jameco.com. A short roll of another maker is enough. Grams: five pads of 30 x 30"}
+  - {id: TR-H-708, quantity: 1, side: head, text: "Light strip WS2812B, 30 lights in 1 m, with wires at its start", maker: Adafruit, part_number: "2538",
+     need: "WS2812B or SK6812 with three colors, 5 V, 10 mm wide, 24 lights in one piece, three wires already soldered to its start", low: 5, price: 9.95, high: 28, basis: read, date: 2026-12-24,
+     source: "https://adafruit.com/product/2538", grams: 12,
+     note: "24 lights take 0.8 m. Pull it out of its clear sleeve: the sleeve weighs more than the strip. For a shorter edge take 60 lights in 1 m. Whether wires are soldered on was not seen"}
+  # --- Only in the stand ---
+  - {id: TR-H-713, quantity: 2, used: 1, side: stand, text: "Stand board, fitted", maker: a board maker, part_number: "files in order/",
+     need: "made from the files of this folder", low: 28, price: 36.5, high: 65, basis: calculated, date: 2026-12-24,
+     source: "https://jlcpcb.com/help/article/pcb-assembly-price", note: "In the same order as the head board. One is your spare"}
+  - {id: TR-H-711, quantity: 1, side: stand, text: "Stand cable", maker: a cable shop, part_number: "order/cables.pdf", need: "as drawn", low: 10, price: 30, high: 65,
+     basis: estimated, date: 2026-12-24, source: "https://www.nextpcb.com/cable-assembly-services",
+     note: "Low: nine leads Molex 79758-0012, 300 mm, with sockets already on both ends, and two housings. You push them in yourself"}
+  - {id: TR-H-712, quantity: 1, side: stand, text: "USB cable, USB-A plug to USB-C plug, 0.5 m", maker: any, part_number: "", need: "carries data. From the hub to the port of the head",
+     low: 3, price: 6, high: 12, basis: estimated, date: 2026-12-24, source: "", grams: 18, note: ""}
+  - {id: TR-H-714, quantity: 1, side: stand, text: "Desk supply 12 V, 6.67 A", maker: Mean Well, part_number: GST90A12-P1M,
+     need: "12 V and at least 5 A, tested for safety, round plug 5.5 / 2.5 mm with plus in the middle", low: 28, price: 30.80, high: 46, basis: read, date: 2026-12-24,
+     source: "https://www.jameco.com/z/GST90A12-P1M-MEAN-WELL-12-Volt-6670mA-80-Watt-3-Wire-Regulated-Switching-Desktop-Power-Adapter-2-5mm-Plug-Level-VI_2223460.html", grams: 400, note: "Its smaller sister GST60A12-P1M (5 A) is enough by calculation. The end P1J means a plug of 5.5 / 2.1: it does not fit. Stays outside the stand"}
+  - {id: TR-H-721, quantity: 1, side: stand, text: "Mains cord with a C13 plug and earth", maker: any, part_number: "", need: "for your country's sockets, three wires",
+     low: 3, price: 6, high: 10, basis: estimated, date: 2026-12-24, source: "", grams: 150, note: ""}
+  - {id: TR-H-720, quantity: 1, side: stand, text: "Blade fuses of the size ATO: two of 5 A, two of 2 A", maker: Littelfuse, part_number: "0287005.PXCN, 0287002.PXCN",
+     need: "size ATO (19 mm wide), as in cars. Not the smaller MINI", low: 0.5, price: 5, high: 10, basis: estimated, date: 2026-12-24,
+     source: "https://www.lcsc.com/product-detail/Automotive-Fuses_Littelfuse-0287005-PXCN_C142682.html", grams: 3, note: "$0.07 each there, from five pieces. A box from a car shop has both. One of each is a spare"}
+
+# What stands in cad/head/prices.yaml: our number, and the name there
+elsewhere:
+  TR-H-705: {name: waveshare-1.28-lcd, text: "Displays of the eyes, two"}
+  TR-H-715: {name: YW1B-V4E02R, text: "STOP"}
+  TR-H-716: {name: YW1B-M1E10G, text: "START"}
+  TR-H-717: {name: usb-hub, text: "USB hub"}
+  TR-H-718: {name: respeaker-lite, text: "Voice board"}
+  TR-H-719: {name: DMA45-4, text: "Loudspeaker"}
+
+# Every servo comes with a cable of 180 mm. Seven of them are used, nobody has to buy them, but they weigh something
+with_the_servos: {cables: 7, length: 180, awg: 24, grams: 0.6}
+
+# --- Cables that a shop makes -----------------------------------------------------------------------------------------
+# length: millimeters from housing to housing, 5 more or less. od: outer diameter of a wire, at most, in millimeters.
+# ends: housing, the maker's contact for this wire (from memory, the shop checks it), where it goes.
+# wires: contact at the first end, contact at the second end, what it carries, color. grams: both housings with contacts.
+cables:
+  TR-H-701:
+    name: Neck cable
+    length: 350
+    awg: 22
+    od: 1.5
+    grams: 3.2
+    ends:
+      - {housing: "Molex 43020-1200, plug (pins) of Micro-Fit 3.0", contact: "Molex 43031", place: "hangs below the neck port"}
+      - {housing: "JST PHDR-08VS", contact: "JST SPHD-001T-P0.5", place: "PORT on the head board TR-H-703"}
+    wires:
+      - [1, 1, SERVO_12V, red]
+      - [2, 2, SERVO_12V, red]
+      - [3, 3, 0V_SERVO, black]
+      - [4, 4, 0V_SERVO, black]
+      - [5, 5, ON_5V, orange]
+      - [7, 6, 0V, blue]
+      - [8, 7, 0V, blue]
+      - [10, 8, SPARE_1, white]
+  TR-H-707:
+    name: Cable of the pitch servo
+    length: 350
+    awg: 22
+    od: 1.6
+    grams: 1.0
+    ends:
+      - {housing: "Molex 50-37-5033", contact: "Molex 08-70-1039", place: "PITCH 12V on the head board TR-H-703"}
+      - {housing: "JST EHR-3", contact: "JST SEH-001T-P0.6", place: "servo XC430-W240-T"}
+    wires:
+      - [1, 1, 0V, black]
+      - [2, 2, 12 V, red]
+      - [3, 3, DATA, white]
+    also: "Please add two empty housings JST EHR-3 without contacts. They close the free socket of the servo."
+  TR-H-711:
+    name: Stand cable
+    length: 400
+    awg: 20
+    od: 1.8
+    grams: 5.0
+    ends:
+      - {housing: "Molex 43025-1200, receptacle of Micro-Fit 3.0", contact: "Molex 43030", place: "PORT on the stand board TR-H-713"}
+      - {housing: "Molex 43025-1200, receptacle of Micro-Fit 3.0", contact: "Molex 43030", place: "at the neck port of the stand"}
+    wires:
+      - [1, 1, SERVO_12V, red]
+      - [2, 2, SERVO_12V, red]
+      - [3, 3, 0V_SERVO, black]
+      - [4, 4, 0V_SERVO, black]
+      - [5, 5, ON_5V, orange]
+      - [6, 6, ON_5V, orange]
+      - [7, 7, 0V, blue]
+      - [8, 8, 0V, blue]
+      - [10, 10, SPARE_1, white]
+# Bought ready-made: only their weight is calculated from this
+ready:
+  TR-H-706: {length: 200, awg: 26, wires: 8, grams: 1.2}
+  TR-H-710: {length: 250, awg: 26, wires: 6, grams: 0.6}

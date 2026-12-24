@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 from electrical.boards import Board
-from electrical.pcb.drawing import NOTE, TITLE, Placed, Sheet, sheets
+from electrical.pcb.drawing import TITLE, Placed, Sheet, sheets
 from electrical.pictures.svg import FAINT, INK, SOFT, Svg
 
 SCALE = 4.0                         # px for each mm of the sheet

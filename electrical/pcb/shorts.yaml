@@ -362,6 +362,6 @@ controller:
     R177.1 open: no guard is lost
     R178.1 open: no guard is lost
 stop:
-  wiring: c7bcd1d60c1c
+  wiring: a018e77a74a3
   trials: 6228
   wrong: []

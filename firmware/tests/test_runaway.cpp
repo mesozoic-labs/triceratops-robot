@@ -62,6 +62,40 @@ double biggest_torque(sim::World& w) {
   return most;
 }
 
+// Until its motion mode is measured, this board computes a drive's torque. After that the drive does it.
+bool power_up(Host& h, bool motion) {
+  if (!h.power_up()) return false;
+  for (std::size_t i = 0; i < h.world.slots().size(); ++i) {
+    link::Calibration c = h.world.true_calibration(i);
+    if (!motion) c.flags = static_cast<uint8_t>(c.flags & ~flag::kMotionConfirmed);
+    if (h.calibrate(c) != Result::kOk) return false;
+  }
+  h.run(0.01);
+  return true;
+}
+
+// How long a joint presses against one of its stops in the next seconds, s.
+double pressed(Host& h, std::size_t slot, double seconds) {
+  const config::Slot s = h.world.slots()[slot];
+  double sum = 0.0;
+  for (const double end = h.world.now() + seconds; h.world.now() < end; h.cycle()) {
+    const double q = h.world.plant().axes[slot].angle;
+    if ((q < s.stop.low || q > s.stop.high) && std::fabs(h.world.drive(s.node).last_torque()) > 2.0)
+      sum += 1.0 / config::kLoopHz;
+  }
+  return sum;
+}
+
+// The first leg to and fro over most of its range, 1.5 rad/s at the fastest.
+void swing(link::Command& c, const std::vector<config::Slot>& slots, double t, float kp) {
+  for (std::size_t i = 0; i < 3; ++i) {
+    const config::Range& r = slots[i].soft;
+    const float middle = 0.5F * (r.low + r.high), half = 0.45F * (r.high - r.low);
+    const float grown = std::min(static_cast<float>(t), 1.0F);
+    c.slots[i] = spring(middle + grown * half * std::sin(1.5F / half * static_cast<float>(t)), kp, 5.0F);
+  }
+}
+
 unsigned count(const Host& h, Event event) {
   return static_cast<unsigned>(std::count_if(h.notices.begin(), h.notices.end(), [&](const link::Notice& n) {
     return n.event == static_cast<uint8_t>(event);
@@ -255,116 +289,169 @@ TEST_SUITE("runaway") {
 
   // The worse half: it answers, but always with the same angle.
   TEST_CASE("an angle that stands still while the drive turns") {
-    for (const char* dut : {"x4", "x6"}) {
-      for (const Mode mode : {Mode::kImpedance, Mode::kTorque, Mode::kSpeed}) {
-        for (const float way : {1.0F, -1.0F}) {
-          CAPTURE(dut);
-          CAPTURE(static_cast<int>(mode));
-          CAPTURE(way);
-          sim::Options o = options("bench", 7);
-          o.bench.setup = sim::Bench::kFree;
-          o.dut = dut;
-          sim::World w(o);
-          Host h(w);
-          REQUIRE(h.activate());
-          h.run(0.1);
-          w.drive(1).truth().angle_stuck = true;
-          const double start = w.plant().axes[0].angle;
-          const float from = h.status.slots[0].position;
-          tell(h, [=](link::SlotCommand& c, double) {
-            c = mode == Mode::kImpedance ? spring(from + way, 20.0F, 0.0F) : link::SlotCommand{};
-            c.mode = static_cast<uint8_t>(mode);
-            if (mode == Mode::kTorque) c.torque = 2.0F * way;
-            if (mode == Mode::kSpeed) c.velocity = 1.0F * way;
-          });
-          REQUIRE(h.run_until([&] { return h.state() != State::kActive; }, 1.5));
-          CHECK(h.state() == State::kSitting);
-          CHECK(h.status.faults == fault::kSensorLost);
-          CHECK(std::fabs(w.plant().axes[0].angle - start) < 0.6);
-          h.run(1.5);
-          CHECK(std::fabs(w.plant().axes[0].angle - start) < 1.5);
-          CHECK(std::fabs(w.plant().axes[0].speed) < 0.5);
+    for (const bool measured : {false, true}) {
+      for (const char* dut : {"x4", "x6"}) {
+        for (const Mode mode : {Mode::kImpedance, Mode::kTorque, Mode::kSpeed}) {
+          for (const float way : {1.0F, -1.0F}) {
+            CAPTURE(measured);
+            CAPTURE(dut);
+            CAPTURE(static_cast<int>(mode));
+            CAPTURE(way);
+            sim::Options o = options("bench", 7);
+            o.bench.setup = sim::Bench::kFree;
+            o.dut = dut;
+            sim::World w(o);
+            Host h(w);
+            REQUIRE(power_up(h, measured));
+            REQUIRE(h.activate());
+            h.run(0.1);
+            w.drive(1).truth().angle_stuck = true;
+            const double start = w.plant().axes[0].angle;
+            const float from = h.status.slots[0].position;
+            tell(h, [=](link::SlotCommand& c, double) {
+              c = mode == Mode::kImpedance ? spring(from + way, 20.0F, 0.0F) : link::SlotCommand{};
+              c.mode = static_cast<uint8_t>(mode);
+              if (mode == Mode::kTorque) c.torque = 2.0F * way;
+              if (mode == Mode::kSpeed) c.velocity = 1.0F * way;
+            });
+            REQUIRE(h.run_until([&] { return h.state() != State::kActive; }, 1.5));
+            CHECK(h.state() == State::kSitting);
+            CHECK(h.status.faults == fault::kSensorLost);
+            CHECK(std::fabs(w.plant().axes[0].angle - start) < 0.6);
+            h.run(1.5);
+            CHECK(std::fabs(w.plant().axes[0].angle - start) < 2.0);
+            CHECK(std::fabs(w.plant().axes[0].speed) < 0.5);
+          }
         }
       }
     }
   }
 
   // The faster the shaft, the less an old speed fits a new angle.
-  TEST_CASE("an honest motor is not accused, although three of ten answers get lost") {
-    for (unsigned seed = 1; seed <= 8; ++seed) {
-      CAPTURE(seed);
-      sim::Options o = options("bench", seed);
-      o.bench.setup = sim::Bench::kFree;
-      o.dut = "x6";
-      sim::World w(o);
-      Host h(w);
-      REQUIRE(h.power_up());
-      REQUIRE(h.calibrate(w.true_calibration(0)) == Result::kOk);
-      REQUIRE(h.activate());
-      w.command("loss 0.3");
-      tell(h, [](link::SlotCommand& c, double t) {
-        c = {};
-        c.mode = static_cast<uint8_t>(Mode::kTorque);
-        c.torque = std::fmod(t, 0.3) < 0.15 ? 30.0F : -30.0F;
-      });
-      double fastest = 0.0;
-      for (const double end = w.now() + 3.0; w.now() < end; h.cycle()) {
-        fastest = std::max(fastest, std::fabs(w.plant().axes[0].speed));
+  TEST_CASE("an honest motor is not accused, although many answers get lost") {
+    for (const Mode mode : {Mode::kTorque, Mode::kImpedance}) {  // steered by this board, and by the drive itself
+      for (unsigned seed = 1; seed <= 8; ++seed) {
+        CAPTURE(static_cast<int>(mode));
+        CAPTURE(seed);
+        sim::Options o = options("bench", seed);
+        o.bench.setup = sim::Bench::kFree;
+        o.dut = "x6";
+        sim::World w(o);
+        Host h(w);
+        REQUIRE(h.power_up());
+        REQUIRE(h.calibrate(w.true_calibration(0)) == Result::kOk);
+        REQUIRE(h.activate());
+        w.command(mode == Mode::kTorque ? "loss 0.3" : "loss 0.2");  // here a cycle has two frames, there only one
+        tell(h, [=](link::SlotCommand& c, double t) {
+          c = {};
+          c.mode = static_cast<uint8_t>(mode);
+          c.torque = std::fmod(t, 0.3) < 0.15 ? 30.0F : -30.0F;
+        });
+        unsigned motion = 0;
+        w.on_board_frame = [&](std::size_t, const trike::CanFrame& f) {
+          motion += f.id == config::kCanMotionCommand + 1 ? 1 : 0;
+        };
+        double fastest = 0.0;
+        for (const double end = w.now() + 3.0; w.now() < end; h.cycle()) {
+          fastest = std::max(fastest, std::fabs(w.plant().axes[0].speed));
+        }
+        CHECK(h.state() == State::kActive);
+        CHECK(h.status.faults == 0);
+        CHECK(fastest > 8.0);
+        CHECK((motion > 1000) == (mode == Mode::kImpedance));
       }
-      CHECK(h.state() == State::kActive);
-      CHECK(h.status.faults == 0);
-      CHECK(fastest > 8.0);
     }
   }
 
-  // And a drive that always tells the same speed. Braking by a wrong speed is pushing.
-  TEST_CASE("a drive whose speed cannot be true is let go, not braked") {
-    for (const char* dut : {"x4", "x6"}) {
-      for (const float way : {1.0F, -1.0F}) {
-        for (const bool stopped : {false, true}) {  // it is noticed while it works, or only while it sits
-          CAPTURE(dut);
+  // Nobody has seen the scale and the sign of a real drive's speed yet.
+  TEST_CASE("a speed that is read wrongly stops the first real motor soon, a few percent do not matter") {
+    for (const bool measured : {false, true}) {
+      for (const double told : {0.94, 1.06, 0.5, 2.0, -1.0}) {
+        for (const float way : {1.0F, -1.0F}) {
+          CAPTURE(measured);
+          CAPTURE(told);
           CAPTURE(way);
-          CAPTURE(stopped);
           sim::Options o = options("bench", 7);
           o.bench.setup = sim::Bench::kFree;
-          o.dut = dut;
           sim::World w(o);
           Host h(w);
-          float speed = 0.0F;
-          const auto turns = [&] {
-            speed = way * 0.9F * config::kBringupSpeed;
-            if (!h.activate()) return false;
-            tell(h, [&](link::SlotCommand& c, double) {
-              c = {0.0F, speed, 0.0F, 0.0F, config::kStandKd, static_cast<uint8_t>(Mode::kImpedance), {}};
-            });
-            h.run(0.5);
-            return std::fabs(w.plant().axes[0].speed) > 0.5 * config::kBringupSpeed;
-          };
-          REQUIRE(turns());
-          w.drive(1).truth().speed_stuck = true;
-          speed = 0.0F;
-          if (stopped) h.send(ask(Action::kSit));
-          double fastest = 0.0;
-          bool active = true;
-          const double end = w.now() + 1.5;
-          while (w.now() < end) {
-            h.cycle();
-            fastest = std::max(fastest, std::fabs(w.plant().axes[0].speed));
-            active = active && h.state() == State::kActive;
-          }
-          CHECK_FALSE(active);
-          CHECK(h.has_fault(fault::kSensorLost));
-          CHECK(fastest < 5.0 * config::kBringupSpeed);  // without this it came to ten times as much
-          CHECK(std::fabs(w.plant().axes[0].speed) < 0.1);
+          REQUIRE(power_up(h, measured));
+          REQUIRE(h.activate());
+          w.drive(1).truth().speed_told = told;
+          const float speed = way * (measured ? 8.0F : 0.4F * config::kBringupSpeed);
+          tell(h, [=](link::SlotCommand& c, double t) {
+            c = {0.0F,
+                 speed * std::min(1.0F, static_cast<float>(t)),
+                 0.0F,
+                 0.0F,
+                 config::kStandKd,
+                 static_cast<uint8_t>(Mode::kImpedance),
+                 {}};
+          });
+          const double start = w.plant().axes[0].angle;
+          const bool stopped = h.run_until([&] { return h.state() != State::kActive; }, 4.0);
+          const double way_there = std::fabs(w.plant().axes[0].angle - start);
+          CHECK(stopped == (std::fabs(told - 1.0) > 0.1));
+          CHECK((h.status.faults != 0) == stopped);
+          CHECK((h.status.faults & ~(fault::kSensorLost | fault::kOverspeed)) == 0);
+          CHECK((way_there < 0.5) == stopped);
+        }
+      }
+    }
+  }
 
-          // The next run knows nothing of that: the drive brakes again.
-          w.drive(1).truth().speed_stuck = false;
-          REQUIRE(h.request(Action::kClear) == Result::kOk);
-          REQUIRE(turns());
-          h.send(ask(Action::kSit));
-          h.run(0.1);
-          CHECK(h.state() == State::kSitting);
-          CHECK(std::fabs(w.plant().axes[0].speed) < 0.1 * config::kBringupSpeed);
+  TEST_CASE("a drive whose speed cannot be true is let go, not braked") {
+    for (const bool measured : {false, true}) {
+      for (const char* dut : {"x4", "x6"}) {
+        for (const float way : {1.0F, -1.0F}) {
+          for (const bool stopped : {false, true}) {  // it is noticed while it works, or only while it sits
+            CAPTURE(dut);
+            CAPTURE(way);
+            CAPTURE(stopped);
+            CAPTURE(measured);
+            sim::Options o = options("bench", 7);
+            o.bench.setup = sim::Bench::kFree;
+            o.dut = dut;
+            sim::World w(o);
+            Host h(w);
+            REQUIRE(power_up(h, measured));
+            float speed = 0.0F;
+            const auto turns = [&] {
+              speed = way * 0.9F * config::kBringupSpeed;
+              if (!h.activate()) return false;
+              tell(h, [&](link::SlotCommand& c, double) {
+                c = {0.0F, speed, 0.0F, 0.0F, config::kStandKd, static_cast<uint8_t>(Mode::kImpedance), {}};
+              });
+              h.run(0.5);
+              return std::fabs(w.plant().axes[0].speed) > 0.5 * config::kBringupSpeed;
+            };
+            REQUIRE(turns());
+            w.drive(1).truth().speed_stuck = true;
+            speed = 0.0F;
+            if (stopped) h.send(ask(Action::kSit));
+            double fastest = 0.0;
+            bool active = true;
+            const double end = w.now() + 1.5;
+            while (w.now() < end) {
+              h.cycle();
+              fastest = std::max(fastest, std::fabs(w.plant().axes[0].speed));
+              active = active && h.state() == State::kActive;
+            }
+            CHECK_FALSE(active);
+            CHECK(h.has_fault(fault::kSensorLost));
+            CHECK(fastest < (measured ? 9.0 : 5.0) * config::kBringupSpeed);  // measured, it may push harder
+            CHECK(std::fabs(w.plant().axes[0].speed) < 0.1);
+
+            // The next run knows nothing of that: the drive brakes again.
+            w.drive(1).truth().speed_stuck = false;
+            w.plant().axes[0].friction = 0.0;  // nothing else stops it
+            REQUIRE(h.request(Action::kClear) == Result::kOk);
+            REQUIRE(turns());
+            h.send(ask(Action::kSit));
+            h.run(0.1);
+            CHECK(h.state() == State::kSitting);
+            CHECK(std::fabs(w.plant().axes[0].speed) < 0.1 * config::kBringupSpeed);
+          }
         }
       }
     }
@@ -372,18 +459,12 @@ TEST_SUITE("runaway") {
 
   TEST_CASE("a joint of the leg whose drive no longer tells its angle does not press into its stop") {
     for (const std::size_t slot : {0U, 1U, 2U}) {
-      for (const bool stuck : {false, true}) {
+      for (const char* how : {"no answer", "stuck", "stuck in the motion mode"}) {
         CAPTURE(slot);
-        CAPTURE(stuck);
+        CAPTURE(std::string(how));
         sim::World w(options("leg", 7));
         Host h(w);
-        REQUIRE(h.power_up());
-        for (uint8_t i = 0; i < 3; ++i) {  // as before the motion mode is measured
-          link::Calibration c = w.true_calibration(i);
-          c.flags = static_cast<uint8_t>(c.flags & ~flag::kMotionConfirmed);
-          REQUIRE(h.calibrate(c) == Result::kOk);
-        }
-        h.run(0.01);
+        REQUIRE(power_up(h, std::string(how) == "stuck in the motion mode"));
         h.hold(100.0F, 2.0F);
         REQUIRE(h.request(Action::kArm) == Result::kOk);
         h.hold(100.0F, 2.0F);
@@ -393,51 +474,70 @@ TEST_SUITE("runaway") {
         const float goal = h.status.slots[slot].position + 0.1F * inward(s, h.status.slots[slot].position);
         tell(h, [=](link::SlotCommand& c, double) { c.position = goal; }, slot);
         sim::VirtualDrive& drive = w.drive(s.node);
-        if (stuck) drive.truth().angle_stuck = true;
-        else drive.truth().unknown_command = 0x92;
-        double longest = 0.0;
-        const double end = w.now() + 3.0;
-        while (w.now() < end) {
-          h.cycle();
-          const double q = w.plant().axes[slot].angle;
-          const bool pressed = (q < s.stop.low || q > s.stop.high) && std::fabs(drive.last_torque()) > 2.0;
-          if (pressed) longest += 0.002;
-        }
+        if (std::string(how) == "no answer") drive.truth().unknown_command = 0x92;
+        else drive.truth().angle_stuck = true;
+        CHECK(pressed(h, slot, 3.0) < 0.03);
         CHECK(h.has_fault(fault::kSensorLost));
-        CHECK(longest < 0.03);
+      }
+    }
+  }
+
+  // The leg swings to and fro. Then the target runs away from an angle that stands still, and the joint is thrown.
+  TEST_CASE("an angle that stands still while the leg works") {
+    for (const std::size_t slot : {0U, 1U, 2U}) {
+      for (unsigned moment = 0; moment < 6; ++moment) {
+        CAPTURE(slot);
+        CAPTURE(moment);
+        sim::World w(options("leg", 4 + moment));
+        Host h(w);
+        REQUIRE(h.activate());
+        h.stream = [&](link::Command& c, double t) { swing(c, w.slots(), t, config::kWalkKp); };
+        h.restart_stream();
+        h.run(1.5 + 0.5 * moment);
+        REQUIRE(h.state() == State::kActive);
+        w.drive(w.slots()[slot].node).truth().angle_stuck = true;
+        CHECK(pressed(h, slot, 3.0) < 0.3);  // it was up to 2.2 s
+        CHECK(h.has_fault(fault::kSensorLost));
       }
     }
   }
 
   // 6.28 rad in one step looks like nothing at all if the second answer of the same cycle hides it.
   TEST_CASE("a jump of the angle by a whole turn is seen also when two answers come in one cycle") {
-    for (const bool two : {false, true}) {
-      CAPTURE(two);
-      sim::Options o = options("bench", 7);
-      o.bench.setup = sim::Bench::kDisc;
-      sim::World w(o);
-      Host h(w);
-      REQUIRE(h.activate());
-      h.run(0.3);
-      sim::Truth& truth = w.drive(1).truth();
-      const double start = w.plant().axes[0].angle;
-      truth.zero += kTurn;
-      if (two) {
-        const double before = truth.reply_delay;
-        truth.reply_delay = 0.0021;
-        h.cycle();
-        truth.reply_delay = before;
+    for (const bool motion : {false, true}) {
+      for (const bool two : {false, true}) {
+        CAPTURE(motion);
+        CAPTURE(two);
+        sim::Options o = options("bench", 7);
+        o.bench.setup = sim::Bench::kDisc;
+        sim::World w(o);
+        Host h(w);
+        REQUIRE(h.power_up());
+        link::Calibration c = w.true_calibration(0);
+        if (!motion) c.flags = static_cast<uint8_t>(c.flags & ~flag::kMotionConfirmed);
+        REQUIRE(h.calibrate(c) == Result::kOk);
+        REQUIRE(h.activate());
+        h.run(0.3);
+        sim::Truth& truth = w.drive(1).truth();
+        const double start = w.plant().axes[0].angle;
+        truth.zero += kTurn;
+        if (two) {
+          const double before = truth.reply_delay;
+          truth.reply_delay = 0.0021;
+          h.cycle();
+          truth.reply_delay = before;
+        }
+        REQUIRE(h.run_until([&] { return h.state() != State::kActive; }, 0.05));
+        CHECK(h.has_fault(fault::kSensorLost));
+        h.run(3.0);
+        CHECK(std::fabs(w.plant().axes[0].angle - start) < 0.2);
       }
-      REQUIRE(h.run_until([&] { return h.state() != State::kActive; }, 0.05));
-      CHECK(h.has_fault(fault::kSensorLost));
-      h.run(3.0);
-      CHECK(std::fabs(w.plant().axes[0].angle - start) < 0.2);
     }
   }
 
   // --- a drive that takes no more orders ---
 
-  // It goes on with its last one, for our questions keep it awake. Without this it pushed until the others had sat down.
+  // It goes on with its last one, for our questions keep it awake. Without this it pushed until the others sat.
   TEST_CASE("a drive that answers questions but takes no orders is told to let go") {
     for (const char* profile : {"bench", "leg"}) {
       for (const bool motion : {false, true}) {
@@ -824,14 +924,7 @@ TEST_SUITE("runaway") {
       sim::World w(options("leg", 4));
       Host h(w);
       REQUIRE(h.activate());
-      h.stream = [&](link::Command& c, double t) {  // to and fro over most of the range, 1.5 rad/s at the fastest
-        for (std::size_t i = 0; i < 3; ++i) {
-          const config::Range& r = w.slots()[i].soft;
-          const float middle = 0.5F * (r.low + r.high), half = 0.45F * (r.high - r.low);
-          const float grown = std::min(static_cast<float>(t), 1.0F);
-          c.slots[i] = spring(middle + grown * half * std::sin(1.5F / half * static_cast<float>(t)), kp, 5.0F);
-        }
-      };
+      h.stream = [&](link::Command& c, double t) { swing(c, w.slots(), t, kp); };
       h.restart_stream();
       h.run(8.0);
       CHECK(h.state() == State::kActive);

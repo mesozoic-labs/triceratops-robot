@@ -52,6 +52,8 @@ Hello. Before I order one FRC4163, could you send me its drawing or tell me thes
 (2) Width and thickness. I have room for 53 mm by 18 mm.
 (3) Depth of the two M8 threads.
 (4) Which wire has which color.
+(5) Up to which temperature may it be used, and how far does its zero move for each degree? It hangs 11 to 16 cm
+beside a motor of up to 80 °C for hours.
 Thank you.
 ```
 

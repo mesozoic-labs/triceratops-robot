@@ -228,7 +228,7 @@ def switch_on(b: Board, p: Person, motor: bool) -> None:
     need(not s.closed, "The board cannot see that the contactor is open. Leave OUTPUT off. Is there 24 V at the relay "
          "module: V2, V3? Its watching contacts: T36, T39, T43, V4, V6, V16. Or K1 itself is stuck: T9.")
     need(not s.stop, "The board sees a stop. Turn the red button back. If it is: T36, T37, T42, T44, V4, V14.")
-    need(s.bus < DARK, f"The board sees {s.bus:.0f} V with OUTPUT off. If the voltmeter is dark: T3, T47, T48." + STUCK)
+    need(s.bus < DARK, f"The board sees {s.bus:.0f} V with OUTPUT off. If the voltmeter is dark: T4, T47, T48." + STUCK)
     need(all(ROOM[0] < t < ROOM[1] for t in s.warm[:3]) and (motor or max(s.warm[:3]) - min(s.warm[:3]) < 8.0),
          f"The thermistors show {', '.join(number(t, 'C', 0) for t in s.warm[:3])}, not the temperature of the room. "
          "Is the motor still warm? Then wait. If not: T63, T64, V19.")
@@ -290,9 +290,9 @@ def output_on(b: Board, p: Person, motor: bool) -> None:
     need(s.closed, "The contactor opened. OUTPUT off. Is the supply set higher than 48 V: V23, V24? If not, the "
          "measuring is wrong or there is a short: T16, T47, T48.")
     need(low < s.bus < high, f"The board sees {s.bus:.1f} V, not {low:.0f} to {high:.0f} V. OUTPUT off. If the "
-         "voltmeter shows 48 V, only the measuring is wrong: T47, T48, V29. If not: T3, T5, T10, T11, T14, T16, V24.")
+         "voltmeter shows 48 V, only the measuring is wrong: T47, T48, V29. If not: T4, T5, T10, T11, T14, T16, V24.")
     need(p.sees(f"The board sees {s.bus:.1f} V. Does the voltmeter on the box show about the same?"),
-         "The voltmeter is your sign that the power is off. Never use the rig without it: T3, T14. If both are right, "
+         "The voltmeter is your sign that the power is off. Never use the rig without it: T4, T14. If both are right, "
          "the voltmeter itself is broken.")
     if motor:
         need(b.wait(5.0, lambda s: s.motor),
@@ -315,7 +315,8 @@ def emergency_stop(b: Board, p: Person, motor: bool) -> None:
 
 
 def release_it(b: Board, p: Person, motor: bool) -> None:
-    p.do("Turn the red button back. Nothing may start.")
+    p.do("Leave OUTPUT on, this one time: this step proves that nothing comes back by itself.\n"
+         "   Turn the red button back. Nothing may start.")
     need(b.wait(PATIENCE, lambda s: not s.stop), "The board still sees a stop: T37, V4, V14.")
     b.wait(3 * OPENS)
     need(not b.now.closed, "The contactor closed by itself." + STUCK)

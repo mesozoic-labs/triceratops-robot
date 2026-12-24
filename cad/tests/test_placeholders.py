@@ -3,8 +3,8 @@
     python -m pytest cad/tests/test_placeholders.py
 
 Is the room free while legs, head and tail move? Do the STEP files show what robot/expression.yaml says? Is
-docs/expression.md up to date? Sums of mass and current are checked in robot/tests/test_expression.py. If a check says
-that a file is old, its message names the command that writes it again.
+docs/expression.md up to date? Sums of mass and current are checked in robot/tests/test_expression.py, the drawn neck and
+head in cad/tests/test_head.py. If a check says that a file is old, its message names the command that writes it again.
 """
 
 import json
@@ -16,7 +16,7 @@ import sys
 from itertools import combinations, product
 from pathlib import Path
 
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # before numpy: the cable loop is much faster with one thread
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # before numpy: small matrices are faster with one thread
 
 import cadquery as cq
 import numpy as np
@@ -30,7 +30,7 @@ from cad.common.credit import CREDIT, SOURCE  # noqa: E402
 
 E = room.E
 ON_TRUNK = list(room.fixed_boxes())
-IN_HEAD = ("neck_opening", "roll_drive", "head_board", "cable_notch")
+IN_HEAD = ("neck_opening",)
 
 
 # --- is the room free? ------------------------------------------------------------------------------------------------
@@ -57,13 +57,26 @@ def test_head_and_tail_move_freely():
 
 
 def test_nothing_touches_the_legs_at_the_hard_stops():
-    """A module finds its zero points there, while it does not know its other angles yet."""
+    """With the outlines of the training model. A skin like the animal touches them, as docs/expression.md says."""
     stop = {name: joint["stop_deg"] for name, joint in E["joints"].items()}
     head, tail = room.head_shell(), room.shapes("tail")["tail"]
     for yaw, roll in product(stop["neck_yaw"], (*stop["neck_roll"], 0)):
         assert room.legs_near("fore").min_gap(room.moved(head, room.head_move(stop["neck_pitch"][1], yaw, roll)), 5) > 0
     for yaw, pitch in product(stop["tail_yaw"], stop["tail_pitch"]):
         assert room.legs_near("hind").min_gap(room.moved(tail, room.tail_move(yaw, pitch)), 5) > 0
+
+
+def test_what_gives_way_ends_inside_the_guard():
+    """Any angles, in the range and up to the stops, on a desk and beside front legs. The named joint keeps its angle."""
+    rng, joints = np.random.default_rng(5), ("neck_pitch", "neck_yaw", "neck_roll", "jaw")
+    for beyond, key in ((0.0, "range_deg"), (3.0, "stop_deg")):
+        pose = {j: rng.uniform(*E["joints"][j][key], 500) for j in joints}
+        for joint, legs in product(joints, (False, True)):
+            now = room.within(pose, joint, beyond, legs)
+            assert np.array_equal(now[joint], pose[joint])
+            counts = {j: np.sign(q) * np.maximum(0, abs(q) - beyond) for j, q in now.items()}
+            for pitch, yaw, roll, jaw in zip(*(counts[j] for j in joints)):
+                assert room.head_allowed(pitch, roll, jaw, yaw if legs else None)
 
 
 def test_the_guard_is_needed():
@@ -78,6 +91,7 @@ def test_the_guard_is_needed():
     assert not room.head_allowed(down, jaw=jaw) and gap(down, 35, 25, jaw) < 0.1
     assert not room.head_allowed(up, roll) and gap(up, 35, -roll, 0) < 0.1
     assert room.head_allowed(down) and room.head_allowed(0, roll, jaw) and room.head_allowed(up, 15)
+    assert not room.head_allowed(down, yaw=35) and not room.head_allowed(-15, roll, yaw=35)     # beside front legs
 
 
 def test_the_upper_sockets_of_the_front_hips_stay_empty():
@@ -95,71 +109,51 @@ def test_nothing_enters_the_view_of_the_camera():
     assert view.min_gap(room.box(E["room"]["voice"]["box"]), 20) >= 20
 
 
-def test_the_boxes_in_the_head_lie_in_the_skull_and_not_in_each_other():
+def test_the_hole_for_the_neck_is_the_only_box_in_the_head():
+    """What else moves in there is the business of cad/head. The hole takes the rear of the skull, not its snout."""
     assert {n for n, r in E["room"].items() if r.get("in") == "head"} == set(IN_HEAD)
-    solids = {n: room.box(E["room"][n]["box"]) for n in IN_HEAD}
-    for a, b in combinations(IN_HEAD, 2):
-        assert (solids[a] ^ solids[b]).volume() == 0, f"{a} and {b}"
-    for name in ("roll_drive", "head_board"):
-        assert room.to_the_skin(solids[name], "head") >= 2.5, name
+    hole = room.box(E["room"]["neck_opening"]["box"])
+    assert hole.min_gap(room.shapes("head")["nose horn"], 100) >= 30
 
 
-# --- do the parts fit into it? ----------------------------------------------------------------------------------------
+# --- do the parts of the tail fit into it? ----------------------------------------------------------------------------
 
-@pytest.mark.parametrize("which", ["neck", "tail"])
-def test_bearings_stops_clutches_and_servos_fit_and_move(which):
+def test_bearings_stops_clutches_and_servos_fit_and_move():
     """In the one arrangement that cad/body/arrangement.py describes, up to the hard stops."""
-    assert arrangement.clashes(which) == [] and arrangement.outside(which) == []
+    assert arrangement.clashes() == [] and arrangement.outside() == []
     for stop in (False, True):
-        found = arrangement.gaps(which, arrangement.ends(which, stop), reach=0.5)
+        found = arrangement.gaps(arrangement.ends(stop), reach=0.5)
         assert not [f"{a} and {b} at {at}" for (a, b), (gap, at) in found.items() if gap < 0]
 
 
-@pytest.mark.parametrize("joint", [j for joints in arrangement.ORDER.values() for j in joints])
+@pytest.mark.parametrize("joint", arrangement.ORDER)
 def test_a_hard_stop_holds_where_it_should(joint):
     """Free at both ends of the software's range, touching at stop_deg."""
-    which, _, motion = joint.partition("_")
-    ends = {"tail_yaw": ("yaw stop", "yaw crank"), "tail_pitch": ("pitch stop, fixed", "pitch stop")}.get(
-        joint, (f"{motion} stop", f"{motion} stop, moving"))
-    k = arrangement.ORDER[which].index(joint)
+    fixed, moving = {"tail_yaw": ("yaw stop", "yaw crank"), "tail_pitch": ("pitch stop, fixed", "pitch stop")}[joint]
     for kind, low, high in (("range_deg", 0.3, 5), ("stop_deg", 0, 0.05)):
         for angle in E["joints"][joint][kind]:
-            angles = tuple(angle if n == k else 0.0 for n in range(len(arrangement.ORDER[which])))
-            parts = {n: s for group in arrangement.placed(which, angles).values() for n, s in group.items()}
-            assert low <= parts[ends[0]].min_gap(parts[ends[1]], 10) <= high, f"{kind} {angle}"
+            angles = tuple(angle if n == joint else 0.0 for n in arrangement.ORDER)
+            parts = {n: s for group in arrangement.placed(angles).values() for n, s in group.items()}
+            assert low <= parts[fixed].min_gap(parts[moving], 10) <= high, f"{kind} {angle}"
 
 
-def test_the_balance_springs_can_be_made():
-    """Coil springs of steel wire: not overloaded, never without force, and the one that is pushed never closes."""
-    for joint, s in arrangement.SPRINGS.items():
-        ends = [arrangement.spring(joint, angle) for angle in E["joints"][joint]["stop_deg"]]
-        assert all(e["stress"] < 800 and e["force"] > 10 for e in ends), joint
-        wound = (s["coils"] + 2) * s["wire"]
-        assert wound + 10 < min(e["long"] for e in ends), f"{joint}: no room for the coils and both ends"
+def test_the_balance_spring_can_be_made():
+    """A coil spring of steel wire: not overloaded, never without force, and when it is pushed it never closes."""
+    s, ends = arrangement.SPRING, [arrangement.spring(angle) for angle in E["joints"]["tail_pitch"]["stop_deg"]]
+    assert all(e["stress"] < 800 and e["force"] > 10 for e in ends)
+    assert (s["coils"] + 2) * s["wire"] + 10 < min(e["long"] for e in ends), "no room for the coils and both ends"
 
 
-def test_the_magnets_of_the_feet_let_go_as_planned():
+def test_the_magnets_of_the_foot_let_go_as_planned():
     b = E["ports"]["breakaway"]
-    for which in arrangement.MAGNETS:
-        assert all(abs(torque - b["torque"]) <= b["tolerance"] for torque in arrangement.lets_go(which)), which
+    assert all(abs(torque - b["torque"]) <= b["tolerance"] for torque in arrangement.lets_go())
 
 
 def test_a_part_that_does_not_fit_is_noticed(monkeypatch):
-    parts = {joint: dict(found) for joint, found in arrangement.PARTS["neck"].items()}
-    parts["neck_pitch"]["yaw servo"] = parts["neck_pitch"]["yaw servo"].translate([0, 0, 4])
-    parts["trunk"]["pitch servo"] = parts["trunk"]["pitch servo"].translate([-6, 0, 0])
-    monkeypatch.setitem(arrangement.PARTS, "neck", parts)
-    assert any("yaw servo and" in clash for clash in arrangement.clashes("neck"))
-    assert arrangement.outside("neck") == ["pitch servo"]
-
-
-@pytest.mark.parametrize("angles", [(28, 0, 25), (-20, -35, 25), (0, 35, 25)])
-def test_the_cable_loop_of_the_neck_finds_room(angles):
-    """Three of the 25 positions that python -m cad.body.cable_loop looks at."""
-    pytest.importorskip("scipy")
-    from cad.body import cable_loop
-    fits, _, bend, touches, _ = cable_loop.loop(angles)
-    assert fits, f"tightest bend {bend:.1f} mm, touches {touches}"
+    parts = {group: dict(found) for group, found in arrangement.PARTS.items()}
+    parts["trunk"]["yaw servo"] = parts["trunk"]["yaw servo"].translate([-6, 0, 0])
+    monkeypatch.setattr(arrangement, "PARTS", parts)
+    assert arrangement.clashes() == ["yaw servo and lower arm"] and arrangement.outside() == ["yaw servo"]
 
 
 # One way to lay bought parts into the boxes of the trunk: size, box, and from and to along x, y and z. Sizes from
@@ -278,7 +272,7 @@ def test_a_step_file_is_up_to_date_and_carries_the_credit(name):
     labels = " ".join(re.findall(r"PRODUCT\('([^']*)'", text))
     wanted = {"body": [n for n in ON_TRUNK if n.split("_")[0] not in ("neck", "tail") and n != "back_port"],
               "head": [*(n for n in E["room"] if n.startswith("neck_") and not n.endswith(("port", "opening"))),
-                       "roll_drive", "head_board", "axis neck_roll", "axis jaw"],
+                       *(f"axis {j}" for j, spec in E["joints"].items() if not j.startswith("tail"))],
               "tail": ["tail_base", "tail_servo", "tail_pivot", "axis tail_yaw", "axis tail_pitch"]}[name]
     assert not [n for n in wanted if n not in labels]
 
@@ -335,3 +329,12 @@ def test_the_study_can_be_repeated():
     worst = M.play(model, data, M.gestures()["bow"])
     assert worst["torque"] == pytest.approx(known["gestures"]["bow"]["torque"], abs=0.03)
     assert S.tipping() == known["feet"]["tipping"]
+
+
+def test_the_grams_of_the_training_models_head_are_right():
+    """What the drawn head weighs is held against this number in robot/expression.yaml."""
+    pytest.importorskip("mujoco")
+    from cad.body import study as S
+    model, _ = S.loaded()
+    head = [i for i in range(model.nbody) if model.body(i).name == "head"]
+    assert len(head) == 1 and model.body_subtreemass[head[0]] == pytest.approx(E["mass"]["model_head"], abs=0.001)

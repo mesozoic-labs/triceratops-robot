@@ -24,7 +24,7 @@ STALL_ARMS = {"X4": 21.2, "X6": 29.1}           # maker: phase current at the st
 EFFICIENCY = {"X4": 0.647, "X6": 0.727}         # maker: at the rated point
 IDLE_CURRENT = {"X4": 0.9, "X6": 0.9}           # A, maker: turning freely at no-load speed
 
-SUPPLY_VOLTAGE = 48.0               # V, what the bench supply is set to
+SUPPLY_VOLTAGE = 48.0               # V, what the 48 V supply is set to
 SUPPLY_LIMIT = 15.0                 # A, the largest current limit of the supplies in bill.yaml
 SUPPLY_OVP = 52.0                   # V, the supply's own over-voltage protection
 
@@ -36,7 +36,10 @@ BLEEDER = 1000.0                    # ohm, R3 and R4
 CLAMP_ON = (2.35, 2.50)             # V above the supply side, maker
 CLAMP_OFF = (0.50, 0.75)            # V above the supply side, maker
 BRAKE_RESISTOR = 2.0                # ohm, R2, comes with the clamp
-STANDBY = 0.2                       # A, bleeder, lamp and up to three idle drives' electronics (estimated)
+CONTACTOR_AMPS = 20.0               # A, K1 and K2 at 48 to 75 V DC, three contacts in series (maker's catalog, found in
+                                    # a search summary)
+PLUG_AMPS = 15.0                    # A, XT30(2+2) for as long as you like (maker, from a search summary)
+STANDBY = 0.2                       # A, bleeder, voltmeter and three idle drives' electronics (estimated)
 
 WATCHDOG_HOLD = 0.20                # s, the longest that K3 stays on after the last heartbeat (simulate.py checks it)
 REFERENCE = 2.495                   # V, TL431B
@@ -135,15 +138,31 @@ class Load:
         return self.watts / volts
 
 
-def leg_joints() -> list[dict]:
-    return [j for j in ROBOT["joints"] if j["leg"] == "rl"]
+def leg_joints(leg: str = "rl") -> list[dict]:
+    """The joints of a leg. A hind leg (rl) has three X4. A front leg (fl) has two X4, and an X6 in its knee."""
+    return [j for j in ROBOT["joints"] if j["leg"] == leg]
+
+
+def leg_power(leg: str, torque: str = "torque_limit", speed: float = 2.0) -> float:
+    """W that a leg takes, windings hot, while all its joints push with this torque and turn with this speed (rad/s)."""
+    return sum(copper_loss(j["drive"], j[torque], HOT_WINDING) + j[torque] * speed for j in leg_joints(leg))
+
+
+def leg_speed(leg: str, amps: float) -> float:
+    """rpm at which all joints of a leg, each at its torque limit, together take these amperes at 48 V."""
+    standing = leg_power(leg, speed=0.0)
+    return (SUPPLY_VOLTAGE * amps - standing) / (leg_power(leg, speed=1.0) - standing) * 60 / math.tau
+
+
+def knee_power(leg: str) -> float:
+    """W that the drive of the knee takes at its torque limit and its speed limit at the same time, winding hot."""
+    j = next(j for j in leg_joints(leg) if j["kind"] == "flexion")
+    return bus_power(j["drive"], j["torque_limit"], ROBOT["drives"][j["drive"]]["speed_limit_rpm"], HOT_WINDING)
 
 
 def loads() -> dict[str, Load]:
     x4, x6 = ROBOT["drives"]["X4"], ROBOT["drives"]["X6"]
     hold = x4["continuous_torque_by_rpm"][0]
-    leg = sum(copper_loss(j["drive"], j["torque_limit"], HOT_WINDING) for j in leg_joints())
-    moving = sum(j["torque_limit"] * 2.0 for j in leg_joints())     # W, all three joints at 2 rad/s at the same time
     return {
         "x4_hold": Load(f"One X4 holds {hold:g} N·m", bus_power("X4", hold, 0, 80), None),
         "x4_rated": Load("One X4 at its rated 10.5 N·m and 83 rpm (maker's efficiency)",
@@ -160,7 +179,9 @@ def loads() -> dict[str, Load]:
         "x6_cold": Load("One X6 at 60 N·m, standing still, winding at 20 °C", copper_loss("X6", x6["stall_torque"]), 5),
         "x6_stall": Load("One X6 at 60 N·m, standing still, winding at 100 °C",
                          copper_loss("X6", x6["stall_torque"], HOT_WINDING), 5),
-        "leg": Load("The leg: all three X4 at their torque limits, hot, each at 2 rad/s", leg + moving, 10),
+        "leg": Load("The leg: all three X4 at their torque limits, hot, each at 2 rad/s", leg_power("rl"), 10),
+        "leg_x6": Load("A leg with an X6 in its knee: two X4 and the X6 at their torque limits, hot, each at 2 rad/s",
+                       leg_power("fl"), 10),
     }
 
 
@@ -199,6 +220,22 @@ def regeneration(drive: str, at_no_load_speed: bool = False) -> tuple[float, flo
     best = max((torque * speed - copper_loss(drive, torque), torque)
                for torque in [d["peak_torque"] * i / 200 for i in range(1, 200)])
     return best
+
+
+def leg_regeneration(leg: str = "rl") -> float:
+    """W, the most that all drives of a leg can push back at the same moment."""
+    return sum(regeneration(j["drive"], at_no_load_speed=True)[0] for j in leg_joints(leg))
+
+
+def clamp_power(supply: float = SUPPLY_VOLTAGE) -> float:
+    """W that the clamp's resistor burns while it is on."""
+    return (supply + CLAMP_ON[1]) ** 2 / BRAKE_RESISTOR
+
+
+def time_to_limit(watts: float) -> float:
+    """Seconds until this power takes the bus from the supply's voltage past the drives' limit, if nothing burns it."""
+    limit = min(d["max_voltage"] for d in ROBOT["drives"].values())
+    return 0.5 * bus_capacitance() * (limit ** 2 - SUPPLY_VOLTAGE ** 2) / watts
 
 
 def bus_capacitance(low: bool = False) -> float:
@@ -275,13 +312,12 @@ def main() -> None:
     print("\nBraking (calculated)")
     for name in ("X4", "X6"):
         (watts, torque), (most, there) = regeneration(name), regeneration(name, at_no_load_speed=True)
-        gap = 0.5 * bus_capacitance() * (min(d["max_voltage"]
-                                             for d in ROBOT["drives"].values()) ** 2 - SUPPLY_VOLTAGE ** 2)
         print(f"  {name}: at most {watts:.0f} W back into the bus at its speed limit ({torque:.0f} N·m), "
               f"{most:.0f} W at its no-load speed ({there:.0f} N·m). "
-              f"Without a clamp the bus would pass 55 V after {1000 * gap / most:.0f} ms")
-    peak = (SUPPLY_VOLTAGE + CLAMP_ON[1]) ** 2 / BRAKE_RESISTOR
-    print(f"  the clamp's resistor takes {peak:.0f} W while it is on")
+              f"Without a clamp the bus would pass 55 V after {1000 * time_to_limit(most):.0f} ms")
+    print(f"  the three drives of the leg together: {leg_regeneration():.0f} W, with an X6 in the knee "
+          f"{leg_regeneration('fl'):.0f} W")
+    print(f"  the clamp's resistor takes {clamp_power():.0f} W while it is on")
     print(f"  the clamp switches on at {SUPPLY_VOLTAGE + CLAMP_ON[1]:.1f} V with the supply at {SUPPLY_VOLTAGE:g} V, "
           f"at {BUS['full'] + CLAMP_ON[1]:.1f} V with {BUS['full']:g} V")
 
@@ -291,8 +327,8 @@ def main() -> None:
     print(f"Precharge resistor: {SUPPLY_VOLTAGE / PRECHARGE:.1f} A and {SUPPLY_VOLTAGE ** 2 / PRECHARGE:.0f} W "
           f"at the first moment, {0.5 * bus_capacitance() * SUPPLY_VOLTAGE ** 2:.1f} J per charge")
     tau = BLEEDER * bus_capacitance()
-    print(f"Bus with a broken clamp: below 10 V after {tau * math.log(48 / 10):.0f} s, "
-          f"below 5 V after {tau * math.log(48 / 5):.0f} s")
+    print(f"Bus with a broken clamp, without drives and voltmeter: below 10 V after {tau * math.log(48 / 10):.0f} s, "
+          f"below 6 V after {tau * math.log(48 / 6):.0f} s")
 
     print("\nCAN load at full rate")
     for n in (1, 2, 3, 4):

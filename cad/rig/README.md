@@ -371,9 +371,10 @@ Do this with the disc, as the last test of a drive.
 
 This robot has to show moods, not only walk. While it breathes, its joints turn by a few degrees per second
 ([simulated](../../docs/expression.md#gestures)). A drive that jerks or whines there spoils it. The rig shows that for
-nothing: in the free setup let the drive creep at 3, 10 and 30 degrees per second in both directions, record angle and
-current, and listen from one meter away. If an X6 jerks or whines where an X4 does not, that counts in the choice as
-well. There is no program for this test yet.
+nothing: in the free setup the drive creeps at 3, 10 and 30 degrees per second in both directions, the program records
+angle and current, and you listen from one meter away. If an X6 jerks or whines where an X4 does not, that counts in the
+choice as well. The program is `python -m trike_bench quiet`, and
+[chapter 9](../../docs/guide/09-test-the-motors.md#the-rest-of-the-scaling-and-the-test-that-listens) leads through it.
 
 ### Brake
 

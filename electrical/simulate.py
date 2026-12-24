@@ -78,7 +78,7 @@ def cases() -> list[Case]:
     slow = hz / 2                                       # the fallback to half the loop rate
     limit = min(d["max_voltage"] for d in calc.ROBOT["drives"].values())
     full, clamp = calc.BUS["full"], calc.BUS["clamp"]
-    x6 = calc.regeneration("X6", at_no_load_speed=True)[0]
+    leg, front = calc.leg_regeneration(), calc.leg_regeneration("fl")
     # K3, a 12 V relay with 140 ohm (maker): pulls in at 9.6 V or less, stands 13.2 V, must have let go at 1.2 V
     on = {"v_coil": (9.6, 13.2), "i_low": (0.0274, None), "t_on": (0.0, 0.2), "i_driver": (None, 1.2)}
     gone = {"t_off": (0.6, 0.6 + calc.WATCHDOG_HOLD)}
@@ -90,9 +90,12 @@ def cases() -> list[Case]:
                "v_bus": (calc.SUPPLY_VOLTAGE - 0.5, None)}
     brake = {"VON": calc.CLAMP_ON[1], "VOFF": calc.CLAMP_OFF[0], "RBRAKE": calc.BRAKE_RESISTOR,
              "C1": calc.BUS_CAPACITOR,
-             "CCL": calc.CLAMP_CAPACITOR, "P": x6}
+             "CCL": calc.CLAMP_CAPACITOR, "P": leg}
     stop = {"VS": calc.SUPPLY_VOLTAGE, "C1": calc.BUS_CAPACITOR, "RBLEED": calc.BLEEDER, "RBRAKE": calc.BRAKE_RESISTOR,
             "IDLE": 0.0}
+    # the test in part E of chapter 12: 2 seconds after the click BUS LIVE tells a working clamp from a broken one
+    dark = {"t_10": (None, 2.0), "v_2": (None, 10.0), "t_6": (None, 5.0)}
+    lit = {"v_2": (20.0, None), "t_6": (4.0, None)}
     return [
         Case("watchdog", f"heartbeat {hz:g} Hz, then stuck low", on | gone, {"FHB": hz}),
         Case("watchdog", f"heartbeat {hz:g} Hz, then stuck high", on | gone, {"FHB": hz, "LEVEL": 3.3}),
@@ -114,17 +117,21 @@ def cases() -> list[Case]:
         Case("start", "supply far too low: K2 stays open", {"k2_drive": (None, 0.1)}, supply | {"VS": 35}),
         Case("start", "short circuit on the bus: K2 stays open", {"k2_drive": (None, 0.1), "p_r1": (None, 120)},
              supply | {"RSHORT": 0.05}),
-        Case("brake", f"{x6:.0f} W for 0.3 s, supply at 48 V", {"v_drive": (None, clamp), "v_supply": (None, 48.1)},
-             brake),
-        Case("brake", f"{x6:.0f} W for 0.3 s, supply at {full:g} V", {"v_drive": (None, clamp)}, brake | {"VS": full}),
+        Case("brake", f"three X4 push back {leg:.0f} W for 0.3 s, supply at 48 V",
+             {"v_drive": (None, clamp), "v_supply": (None, 48.1)}, brake),
+        Case("brake", f"three X4 push back {leg:.0f} W for 0.3 s, supply at {full:g} V", {"v_drive": (None, clamp)},
+             brake | {"VS": full}),
+        Case("brake", f"two X4 and an X6 push back {front:.0f} W for 0.3 s, supply at 48 V",
+             {"v_drive": (None, clamp), "v_supply": (None, 48.1)}, brake | {"P": front}),
         Case("overvoltage", "supply turned up at 10 V per second", {"v_bus": (None, limit)},
              {"CBUS": calc.bus_capacitance()}),
-        Case("stop", "clamp works, no drives connected", {"t_10": (None, 2.0)}, stop),
-        Case("stop", "clamp works, its capacitors all at the input", {"t_10": (None, 2.0)},
-             stop | {"CIN": 0.8e-3, "COUT": 1e-6}),
-        Case("stop", "clamp works, its capacitors all at the output", {"t_10": (None, 2.0)},
-             stop | {"CIN": 1e-6, "COUT": 0.8e-3}),
-        Case("stop", "clamp broken, no drives connected", {"t_10": (5.0, 15.0)}, stop | {"WORKS": 0}),
+        Case("stop", "clamp works, no drives connected", dark, stop),
+        Case("stop", "clamp works, its capacitors all at the input", dark, stop | {"CIN": 0.8e-3, "COUT": 1e-6}),
+        Case("stop", "clamp works, its capacitors all at the output", dark, stop | {"CIN": 1e-6, "COUT": 0.8e-3}),
+        Case("stop", "clamp works, capacitors all at the output, a voltmeter that takes nothing", dark,
+             stop | {"CIN": 1e-6, "COUT": 0.8e-3, "METER": 0}),
+        Case("stop", "clamp broken, no drives connected", lit, stop | {"WORKS": 0}),
+        Case("stop", "clamp broken, a voltmeter that takes 20 mA", lit, stop | {"WORKS": 0, "METER": 0.02}),
     ]
 
 
@@ -150,7 +157,7 @@ def words(case: Case, got: dict[str, float | None]) -> str:
         return f"at most {v['v_drive']:.1f} V at the drive, the brake resistor takes {v['e_brake']:.0f} J"
     if case.deck == "overvoltage":
         return f"trip at {v['v_trip']:.1f} V, the bus reaches {v['v_bus']:.1f} V"
-    return f"bus below 10 V after {v['t_10']:.1f} s"
+    return f"{v['v_2']:.0f} V after 2 s, dark (below 6 V) after {v['t_6']:.1f} s"
 
 
 def failures(case: Case, got: dict[str, float | None]) -> list[str]:

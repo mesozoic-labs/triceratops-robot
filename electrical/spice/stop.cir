@@ -2,7 +2,7 @@ Stop: the contactors open, and the clamp pulls the bus down with its input side
 .include models.inc
 
 .param VS=48 C1=4.7m CIN=0.4m COUT=0.4m         ; how the clamp's 0.8 mF are split is not published
-.param RBLEED=1000 IDLE=0.1
+.param RBLEED=1000 IDLE=0.1 METER=0.01           ; METER: what the voltmeter BUS LIVE takes (estimated: 5 to 20 mA)
 .param VON=2.5 VOFF=0.5 RBRAKE=2 WORKS=1
 
 .model BR SW(VT={(VON+VOFF)/2} VH={(VON-VOFF)/2} RON=10m ROFF=100meg)
@@ -20,6 +20,7 @@ Cb bus cbx {C1} IC={VS}
 Rb cbx 0 0.03
 Rbl bus 0 {RBLEED}
 Bid bus 0 I = V(bus) > 12 ? {IDLE} : {IDLE}*max(0,V(bus))/12
+Bme bus 0 I = V(bus) > 6 ? {METER} : {METER}*max(0,V(bus))/6
 Bpb pb 0 V = V(rb)*V(rb)/{RBRAKE}
 
 .options reltol=0.003 method=gear
@@ -28,7 +29,8 @@ Bpb pb 0 V = V(rb)*V(rb)/{RBRAKE}
 run
 meas tran t_20 when v(bus)=20 fall=1
 meas tran t_10 when v(bus)=10 fall=1
-meas tran t_5 when v(bus)=5 fall=1
+meas tran t_6 when v(bus)=6 fall=1
+meas tran v_2 find v(bus) at=2
 meas tran e_brake integ v(pb)
 quit
 .endc

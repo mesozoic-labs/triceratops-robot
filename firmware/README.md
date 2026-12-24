@@ -139,7 +139,7 @@ limp drives and FAULT at once.
 | One drive does not answer, or it answers questions but takes no orders, and others are left to sit down with | sits with the others. A drive that takes no orders goes on with its last one, so it is told to let go (0x80) | 0.02 s (`drive_stale`) |
 | Two or more drives do not answer, or the only one that works. **On the motor rig that is every lost drive.** | cuts, so the contactor opens. Nobody else could brake that motor | 0.02 s (`drive_stale`) |
 | A drive obeys, but no longer tells its angle | sits | 0.02 s (`drive_stale`) |
-| An angle does not change as fast as the drive says that it turns: it is frozen, or this firmware reads the scale or the sign of the speed wrongly | sits, but lets this drive go: braking by a wrong speed is pushing. In the simulation a free X4 then turned on for up to 0.8 rad. **If that comes as soon as the first real motor turns, our idea of its speed is wrong, not the motor** | after 0.1 to 0.2 rad on the wrong way |
+| An angle does not change as fast as the drive says that it turns: it is frozen, or this firmware reads the scale or the sign of the speed wrongly | sits, but lets this drive go: braking by a wrong speed is pushing. In the simulation an X4 on the motor rig then ran on for up to 5 rad. **If that comes as soon as the first real motor turns, our idea of its speed is wrong, not the motor.** With a wrong sign it can also be `OVERSPEED` | after 0.1 to 0.5 rad on the wrong way |
 | A drive goes on answering, but does not confirm that it let go (0x80): in OFF, or after it has taken no orders. It may still push | cuts, in OFF too | 0.1 s |
 | A drive reports an error or 85 °C (`temperature_c.limit`) | sits | 0.16 s at most |
 | The bus falls below 40.0 V (`bus_voltage.min`) | sits | 20 ms |
@@ -162,7 +162,9 @@ stand where the computer says?
 
 **What nobody notices on the motor rig:** a drive that obeys, but answers for ever with the same angle and the speed
 zero. A locked arm looks just like that, so the board cannot tell. A free motor then turns on until somebody presses
-the stop button. Keep a hand at it.
+the stop button. Keep a hand at it. A calibrated leg stops, in the simulation within 0.8 s, because the joint does not
+follow. A leg that is not calibrated yet does not notice it either: it can press that joint into its stop with
+3.0 N·m (`bringup_limits.torque`).
 
 ### How the robot sits down
 
@@ -473,6 +475,7 @@ message. What such a program does, in this order:
 | That the board starts and stays awake although a CAN input hangs at 0 V, as it does without a transceiver. The emulated chip does | see below |
 | The first run of a real motor. It has to show three things before anybody raises a limit | see below |
 | The scaling of the motion mode, the torque per amp, the inertia, how fast a drive answers and starts | motor rig |
+| That a drive's speed fits its angle, within 10 % and 0.01 s. Both are estimates. If they are too small, the board stops an honest motor with `SENSOR_LOST` | motor rig |
 | How long the arm on the load cell swings on after a push | motor rig, `delay` |
 | The names that real drives give in answer to 0xB5. Until they are known, a person confirms the label | motor rig |
 | That a drive accepts an order and a question only 0.12 ms apart | motor rig |

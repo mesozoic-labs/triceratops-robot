@@ -1,5 +1,5 @@
-# Every device, terminal, cable and wire of the leg and of the full bench. Tables and drawings are made from this file, and
-# check.py and stop_model.py test it. Change a wire here, run `python -m electrical.generate`, and everything follows.
+# Every device, terminal, cable and wire of the leg. Tables and drawings are made from this file, and check.py and
+# stop_model.py test it. Change a wire here, run `python -m electrical.generate`, and everything follows.
 #
 # devices   kind says how it behaves inside (see KINDS in netlist.py). bill is the ID in bill.yaml.
 #           place: plate (the mounting plate in the box), power_plate (the aluminium plate TR-E-103 on it), wall, top (the
@@ -7,13 +7,19 @@
 #           box: [x, y, width, height] in mm from the upper left corner of the mounting plate, seen from the front. Things on
 #           the walls and outside are drawn around the plate. Sizes are rounded, not verified.
 #           top, bottom, left, right: the terminals that are used, in the order in which the drawings show them. The print
-#           on the real device counts, not the drawing.
+#           on the real device counts, not the drawing. inset: for a crowded device, the share of its height that the
+#           terminals at its left and right leave free at both ends.
 # wires     from and to are DEVICE.TERMINAL. awg is the gauge. mm is the length to cut; 0 means that netlist.py works it
 #           out from the places in the box. amps is the largest steady current in normal use. The number is written on
 #           both ends of the real wire.
 # mates     which plug goes into which socket
+#
+# The box is the motor rig's, with more in it. electrical/rig/wiring.yaml describes the rig in the same format. A device
+# with the same name is the same part there. A wire with the same number has the same two ends: it stays in the box.
+# Numbers from 700 up belong to the rig alone.
 
-plate: [440, 350]                   # usable size of the mounting plate, mm. The box stands on a long side, contactors upright
+box: [500, 400, 200]                # outside: wide, high, deep, mm. It stands on a long side, so that the contactors stand upright
+plate: [440, 350]                   # usable size of the mounting plate, mm
 power_plate: [26, 248, 220, 92]     # place and size of TR-E-103
 rails:                              # DIN rails, 35 mm: left end, height of the middle, length
   - [4, 65, 162]
@@ -22,46 +28,57 @@ rails:                              # DIN rails, 35 mm: left end, height of the 
 
 power_plate_holes: [[10, 46], [124, 14], [150, 78], [208, 30]]      # M4, from the upper left corner of TR-E-103
 
-# Holes in the walls of the box, seen from inside. at: left and right wall: distance below the upper edge of the mounting
-# plate, then distance in front of the plate. Upper wall: distance from the left edge of the plate, then in front of it.
+# Holes in the walls of the box. letter: the same as on the rig, where most of them are drilled already ("new" says which
+# are not). at: left and right wall: distance below the upper edge of the mounting plate, then distance in front of the
+# plate. Upper wall: distance from the left edge of the plate, then in front of it. Door: distance from the left edge of the
+# plate, then below its upper edge. Lower wall: distance from the outer left wall, then behind the door.
 holes:
-  - {wall: left, at: [60, 60], size: 20.5, for: C01, text: "M20 gland, supply lead"}
-  - {wall: left, at: [116, 40], size: 6.5, for: PE, text: "M6 earth stud"}
-  - {wall: left, at: [160, 60], size: 12.5, for: C02, text: "M12 gland, 24 V adapter"}
-  - {wall: left, at: [195, 60], size: 12.5, for: "105", text: "M12 gland, wire to the frame"}
-  - {wall: left, at: [292, 70], size: 4.3, square: 71.5, for: FAN1, text: "fan, four holes"}
-  - {wall: right, at: [47, 60], size: 20.5, for: X1, text: "M20 gland, OUT-A"}
-  - {wall: right, at: [92, 60], size: 20.5, for: X2, text: "M20 gland, OUT-B"}
-  - {wall: right, at: [140, 60], size: 16.2, for: X3, text: "M12 socket, CAN"}
-  - {wall: right, at: [178, 60], size: 20, for: C05, text: "rubber grommet, USB"}
-  - {wall: right, at: [213, 45], size: 16.5, for: C03, text: "M16 gland, emergency stop"}
-  - {wall: right, at: [213, 77], size: 16.5, for: C04, text: "M16 gland, second stop switch"}
-  - {wall: right, at: [213, 109], size: 16.5, for: C09, text: "M16 gland, load cell"}
-  - {wall: right, at: [213, 141], size: 16.5, for: C10, text: "M16 gland, thermistors"}
-  - {wall: top, at: [28, 130], size: 22.3, for: S2, text: "START button"}
-  - {wall: top, at: [74, 130], size: 22.3, for: H1, text: "red lamp"}
-  - {wall: top, at: [120, 130], size: 22.3, for: H2, text: "green lamp"}
-  - {wall: top, at: [166, 130], size: 8, for: H3, text: "BUS LIVE lamp"}
+  - {letter: A, wall: left, at: [60, 60], size: 20.5, for: C01, text: "M20 gland, supply lead"}
+  - {letter: B, wall: left, at: [116, 40], size: 6.5, for: PE, text: "M6 earth stud"}
+  - {letter: C, wall: left, at: [160, 60], size: 12.5, for: C02, text: "M12 gland, 24 V adapter"}
+  - {letter: D, wall: left, at: [195, 60], size: 12.5, for: "105", text: "M12 gland, wire to the frame"}
+  - {letter: E, wall: left, at: [292, 70], size: 4.3, square: 71.5, for: FAN1, new: true, text: "fan, four holes"}
+  - {letter: F, wall: right, at: [47, 60], size: 20.5, for: X1, text: "M20 gland, 48 V to the leg"}
+  - {letter: H, wall: right, at: [140, 60], size: 16.2, for: X3, new: true, text: "M12 socket, CAN"}
+  - {letter: J, wall: right, at: [178, 60], size: 20, for: C05, text: "rubber grommet, USB"}
+  - {letter: K, wall: right, at: [213, 45], size: 16.5, for: C03, text: "M16 gland, first stop button"}
+  - {letter: L, wall: right, at: [213, 77], size: 16.5, for: C04, new: true, text: "M16 gland, second stop button"}
+  - {letter: M, wall: right, at: [213, 109], size: 16.5, for: C09, text: "M16 gland, load cell"}
+  - {letter: N, wall: right, at: [213, 141], size: 16.5, for: C10, text: "M16 gland, thermistors"}
+  - {letter: P, wall: top, at: [28, 130], size: 22.3, for: S2, text: "START button"}
+  - {letter: Q, wall: top, at: [74, 130], size: 22.3, for: H1, new: true, text: "red lamp"}
+  - {letter: R, wall: top, at: [120, 130], size: 22.3, for: H2, new: true, text: "green lamp"}
+  - {letter: S, wall: door, at: [140, 60], size: 22.3, for: H3, text: "voltmeter BUS LIVE"}
+  - {letter: T, wall: bottom, at: [60, 40], size: 4.5, row: [40, 100, 160], for: feet, new: true, text: "left foot, three holes"}
+  - {letter: U, wall: bottom, at: [440, 40], size: 4.5, row: [40, 100, 160], for: feet, new: true, text: "right foot, three holes"}
 
-colors:                             # what a color means
+# Room in the closed box, mm. door: from the mounting plate to the door, in a box of 180 mm, the smallest that the bill allows.
+# parts: how far a device stands in front of the plate, with its rail and its wires; what is not listed stays below `other`.
+# holes: how far the part in this hole reaches into the box, with its nut and its wires. Estimated: measure yours.
+room:
+  door: 158
+  other: 80
+  parts: {KS: 130, K1: 105, K2: 105, C1: 100, K3: 85, K5: 85}
+  holes: {A: 30, B: 30, C: 25, D: 25, E: 35, F: 30, H: 30, J: 15, K: 30, L: 30, M: 30, N: 30, P: 55, Q: 50, R: 50, S: 60}
+
+# What a color means. A color that the rig has too means the same there. Bought cables have colors of their own, see cables.
+colors:
   red: 48 V, plus
-  black: 0 V of the 48 V side, and the links from the other 0 V blocks to the star point
-  brown: 24 V, plus
-  blue: 24 V, minus
+  black: 0 V
+  yellow: 24 V, plus. Also behind a contact, a lamp or a coil, where it is on only at times
+  blue: 24 V, minus. Also from a coil back to it. Twisted with a white wire it is CAN low
   orange: 5 V
-  grey: 0 V of the logic
-  yellow: stop circuit, channel 1
-  white: stop circuit, channel 2
-  violet: start and feedback of the stop circuit, coils
-  green: signals of the Teensy
-  pink: 3.3 V
+  white: 3.3 V. Twisted with a blue wire it is CAN high
+  green: signals of the Teensy, 0 to 5 V
+  brown: stop circuit, channel 1
+  grey: stop circuit, channel 2
   green-yellow: earth and frame
 
 devices:
   # --- 48 V ---------------------------------------------------------------------------------------------------------
-  PS1: {name: Bench supply, kind: source48, bill: PSU-60V-15A, place: outside, box: [-78, 30, 40, 60], right: ["+", "-", EARTH]}
-  F1: {name: Fuse 1 (supply), kind: fuse, amps: 15, bill: FUSE-FKS-15A, place: plate, box: [8, 30, 10, 70], top: ["1"], bottom: ["2"]}
-  D1: {name: Diode bridge, kind: bridge, bill: KBPC3510, place: power_plate, box: [168, 254, 32, 32], top: ["+", "-"]}
+  PS1: {name: 48 V supply, kind: source48, bill: PSU-60V-15A, place: outside, box: [-78, 30, 40, 60], right: ["+", "-", EARTH]}
+  F1: {name: Fuse 1 (48 V), kind: fuse, amps: 15, bill: FUSE-80V-15A, place: plate, box: [8, 30, 10, 70], top: ["1"], bottom: ["2"]}
+  D1: {name: Diode against a swapped supply, kind: bridge, bill: KBPC3510, place: power_plate, box: [168, 254, 32, 32], top: ["+", "-"]}
   K1: {name: Contactor 1, kind: contactor, bill: LC1D09BD, place: plate, box: [26, 26, 45, 78], top: [A1, "1", "3", "5", "13", "21"], bottom: [A2, "2", "4", "6", "14", "22"]}
   K2: {name: Contactor 2, kind: contactor, bill: LC1D09BD, place: plate, box: [78, 26, 45, 78], top: [A1, "1", "3", "5", "13", "21"], bottom: [A2, "2", "4", "6", "14", "22"]}
   K5: {name: Precharge relay, kind: relay4, bill: FINDER-55.34-24V, place: plate, box: [130, 27, 30, 76], top: ["11", "21", "31", "41", "14", "24", "34", "42"], bottom: [A1, A2]}
@@ -71,61 +88,51 @@ devices:
   R2: {name: Brake resistor 2 Ω, kind: resistor, ohms: 2, watts: 50, bill: ODRIVE-REGEN-CLAMP, place: power_plate, box: [32, 254, 74, 30], left: ["1"], right: ["2"]}
   R3: {name: Input bleeder 1 kΩ, kind: resistor, ohms: 1000, watts: 25, bill: HS25-1K, place: power_plate, box: [116, 305, 52, 28], left: ["1"], right: ["2"]}
   R4: {name: Bus bleeder 1 kΩ, kind: resistor, ohms: 1000, watts: 25, bill: HS25-1K, place: power_plate, box: [184, 305, 52, 28], left: ["1"], right: ["2"]}
-  C1: {name: Bus capacitor 4700 µF, kind: capacitor, bill: CAP-4700U-100V, place: plate, box: [394, 44, 38, 38], top: ["+", "-"]}
+  C1: {name: Bus capacitor 4700 µF, kind: capacitor, bill: CAP-4700U-100V, place: plate, box: [394, 44, 38, 38], top: ["+"], bottom: ["-"]}
   XD1: {name: BUS + distribution block, kind: bar, bill: PTFIX-RD, place: plate, box: [316, 42, 34, 46], top: [F, "1", "2", "3", "4", "5", "6"], bottom: ["7", "8", "9", "10", "11", "12"]}
   XD0: {name: "0 V star point", kind: bar, bill: PTFIX-BU, place: plate, box: [276, 42, 34, 46], top: [F, "1", "2", "3", "4", "5", "6"], bottom: ["7", "8", "9", "10", "11", "12"]}
-  F2: {name: Fuse 2 (OUT-A), kind: fuse, amps: 15, bill: FUSE-FKS-15A, place: plate, box: [356, 30, 10, 70], top: ["1"], bottom: ["2"]}
-  F3: {name: Fuse 3 (OUT-B), kind: fuse, amps: 15, bill: FUSE-FKS-15A, place: plate, box: [370, 30, 10, 70], top: ["1"], bottom: ["2"]}
-  X1: {name: OUT-A socket, kind: connector, bill: XT60-F, place: wall, box: [458, 38, 16, 18], left: ["+", "-"]}
-  X2: {name: OUT-B socket, kind: connector, bill: XT60-F, place: wall, box: [458, 70, 16, 18], left: ["+", "-"]}
+  F2: {name: Fuse 2 (leg), kind: fuse, amps: 15, bill: FUSE-80V-15A, place: plate, box: [356, 30, 10, 70], top: ["1"], bottom: ["2"]}
+  X1: {name: Socket for the leg, kind: connector, bill: XT60-F, place: wall, box: [458, 38, 16, 18], left: ["+", "-"]}
   PE: {name: Earth stud of the box, kind: bar, bill: EARTH-STUD-M6, place: wall, box: [-50, 100, 30, 32], right: [a, b, c, d]}
-  DOOR: {name: Door of the box, kind: bar, bill: "", place: door, box: [10, 372, 40, 24], top: [stud]}
-  FRAME: {name: Frame of the bench or the stand, kind: bar, bill: "", place: outside, box: [-78, 112, 36, 14], right: [stud]}
+  DOOR: {name: Earth stud of the door, kind: bar, bill: "", place: door, box: [10, 372, 40, 24], top: [stud]}
+  FRAME: {name: Frame of the stand, kind: bar, bill: "", place: outside, box: [-78, 112, 36, 14], right: [stud]}
   # --- 24 V and stop circuit ----------------------------------------------------------------------------------------
   PS2: {name: 24 V adapter, kind: source24, bill: ADAPTER-24V-60W, place: outside, box: [-78, 146, 36, 24], right: ["+", "-"]}
-  F4: {name: Fuse 4 (24 V), kind: fuse, amps: 3, bill: FUSE-FKS-3A, place: plate, box: [108, 144, 10, 70], top: ["1"], bottom: ["2"]}
+  F4: {name: Fuse 4 (24 V), kind: fuse, amps: 3, bill: FUSE-ATO-3A, place: plate, box: [108, 144, 10, 70], top: ["1"], bottom: ["2"]}
   XD2: {name: "24 V + block", kind: bar, bill: PTFIX-RD, place: plate, box: [126, 156, 34, 46], top: [F, "1", "2", "3", "4", "5", "6"], bottom: ["7", "8", "9", "10", "11", "12"]}
   XD3: {name: "24 V − block", kind: bar, bill: PTFIX-BU, place: plate, box: [166, 156, 34, 46], top: [F, "1", "2", "3", "4", "5", "6"], bottom: ["7", "8", "9", "10", "11", "12"]}
   KS: {name: Stop relay, kind: stop_relay, bill: PNOZ-S5, place: plate, box: [8, 128, 26, 100], top: [A1, S11, S12, S21, S22, S34], bottom: [A2, "13", "14", "23", "24", "37", "38", "47", "48"]}
   K3: {name: Supervisor relay, kind: relay4, bill: FINDER-55.34-12V, place: plate, box: [42, 140, 30, 76], top: ["11", "21", "31", "41", "14", "24", "34", "44"], bottom: [A1, A2]}
-  TH1: {name: Thermal switch 85 °C, kind: thermal, bill: F20A-85C, place: power_plate, box: [118, 256, 14, 22], bottom: ["1", "2"]}
-  S0: {name: Emergency stop, kind: two_nc, bill: XALK178F, place: outside, box: [236, 390, 44, 26], top: ["11", "12", "21", "22"]}
-  # On the leg a second emergency stop, on the bench the guard switch of the hood. Both have the contacts 11-12 and 21-22.
-  S1: {name: Second stop switch, kind: two_nc, bill: {leg: XALK178F, bench: D4NS-1BF}, place: outside, box: [292, 390, 44, 26], top: ["11", "12", "21", "22"]}
+  TH1: {name: Thermal switch 85 °C, kind: thermal, bill: KSD301-85C, place: power_plate, box: [112, 254, 24, 30], top: ["1", "2"]}
+  S0: {name: First stop button, kind: two_nc, bill: XALK178F, place: outside, box: [236, 390, 44, 26], top: ["11", "12", "21", "22"]}
+  S1: {name: Second stop button, kind: two_nc, bill: XALK178F, place: outside, box: [292, 390, 44, 26], top: ["11", "12", "21", "22"]}
   S2: {name: START button, kind: one_no, bill: XB5AA31, place: top, box: [14, -51, 28, 25], bottom: ["3", "4"]}
   XS: {name: Terminals of the stop cables, kind: strip, bill: PT-2.5, place: plate, box: [248, 154, 34, 50], top: ["1", "2", "3", "4", "5", "6"]}
-  H1: {name: Red lamp, kind: lamp, bill: XB5AVB4, place: top, box: [60, -51, 28, 25], bottom: [X1, X2]}
-  H2: {name: Green lamp, kind: lamp, bill: XB5AVB3, place: top, box: [106, -51, 28, 25], bottom: [X1, X2]}
-  H3: {name: BUS LIVE lamp, kind: led, bill: LED-5MM-BEZEL, place: top, box: [152, -51, 28, 25], bottom: [A, K]}
-  R5: {name: 10 kΩ in the lamp's wire, kind: resistor, ohms: 10000, watts: 0.6, bill: R-10K-0W6, place: inline, left: ["1"], right: ["2"]}
+  H1: {name: Red lamp, kind: lamp, bill: LAMP-22-RED, place: top, box: [60, -51, 28, 25], bottom: [X1, X2]}
+  H2: {name: Green lamp, kind: lamp, bill: LAMP-22-GREEN, place: top, box: [106, -51, 28, 25], bottom: [X1, X2]}
+  H3: {name: Voltmeter BUS LIVE, kind: voltmeter, bill: VOLTMETER-22, place: door, box: [150, 376, 28, 25], top: ["+", "-"]}
   # --- logic --------------------------------------------------------------------------------------------------------
   U4: {name: 24 V to 5 V converter, kind: dcdc, amps: 3, bill: DDR-15G-5, place: plate, box: [80, 134, 20, 90], top: [+Vin, -Vin], bottom: [+Vout, -Vout]}
   XV: {name: 5 V lever splice, kind: bar, bill: WAGO-221-415, place: plate, box: [206, 223, 32, 20], top: ["1", "2", "3", "4", "5"]}
   XD4: {name: "0 V logic block", kind: bar, bill: PTFIX-BU, place: plate, box: [206, 156, 34, 46], top: [F, "1", "2", "3", "4", "5", "6"], bottom: ["7", "8", "9", "10", "11", "12"]}
-  IO: {name: Controller half TR-E-101, kind: board_io, bill: TR-E-101-102, place: plate, box: [310, 234, 122, 104],
+  IO: {name: Controller half TR-E-101, kind: board_io, bill: TR-E-101-102, place: plate, box: [310, 234, 122, 104], inset: 0.23,
        top: [FB, "0V2", STOP, "0V", "5V", USB, DRDY, SCK, MISO, MOSI, CS, "0V_ADC", "3V3_ADC", VBUS, "0V_VBUS", IBUS, "0V_CUR", "3V3_CUR"],
        right: [CAN0_H, CAN0_L, CAN0_0V, CAN1_H, CAN1_L, CAN1_0V, CAN2_H, CAN2_L, CAN2_0V, "0V_LIGHT", LIGHT_5V, "0V_EN", SERVO_EN],
        bottom: [HB, "0V_HB", PERMIT, LAMP_R, LAMP_G, FAN, "0V_T", T1, T2, T3, T4, NECK_1, NECK_2, NECK_3, TAIL_1, TAIL_2, TAIL_3, BACK_1, BACK_2, BACK_3, "0V_SPARE"]}
   SUP: {name: Supervisor half TR-E-102, kind: board_sup, bill: "", place: plate, box: [256, 234, 50, 104],
         top: ["K2-", "24V", "0V", "K3+", "0V2", "5V"], bottom: [VSUP, PERMIT, VBUS, HB]}
-  U5: {name: Load-cell amplifier, kind: adc, bill: ADS1220-MODULE, place: plate, box: [394, 124, 38, 40], bottom: [VDD, GND, CS, MOSI, MISO, SCLK, DRDY], top: [E+, E-, A+, A-]}
-  U6: {name: USB isolator, kind: usb_isolator, bill: USB-ISOLATOR, place: plate, box: [352, 176, 62, 26], right: [device], left: [host]}
+  U5: {name: Load-cell amplifier, kind: amplifier, bill: ADS1220-MODULE, place: plate, box: [390, 122, 46, 42], bottom: [DGND, DVDD, CLK, CS, SCLK, MOSI, MISO, DRDY], top: [AGND, AVDD, AIN0, AIN1]}
+  XA: {name: "Lever connector, 3.3 V of the amplifier", kind: bar, bill: WAGO-221-415, place: plate, box: [346, 110, 34, 13], bottom: ["1", "2", "3", "4", "5"]}
+  XG: {name: "Lever connector, 0 V of the amplifier", kind: bar, bill: WAGO-221-415, place: plate, box: [346, 138, 34, 13], bottom: ["1", "2", "3", "4", "5"]}
+  U6: {name: USB isolator, kind: usb_isolator, bill: USB-ISOLATOR, place: plate, box: [352, 176, 62, 26], left: [device], right: [host]}
   FAN1: {name: Fan, kind: fan, bill: NF-A8-5V-PWM, place: wall, box: [-50, 262, 30, 60], right: ["+", "-", PWM]}
   XM: {name: Terminals of the measuring cables, kind: strip, bill: PT-2.5, place: plate, box: [288, 154, 44, 50], top: ["1", "2", "3", "4", "5", "6", "7", "8"]}
-  X3: {name: CAN socket M12, kind: connector, bill: M12-SOCKET-5F, place: wall, box: [458, 140, 16, 20], left: ["1", "2", "3", "4", "5"]}
+  X3: {name: CAN socket M12, kind: connector, bill: M12-SOCKET-5F, place: wall, box: [458, 122, 16, 36], left: ["1", "2", "3", "4", "5"]}
   R6: {name: 100 kΩ in the sense wire, kind: resistor, ohms: 100000, watts: 0.25, bill: R-100K-0.1%, place: inline, left: ["1"], right: ["2"]}
   R7: {name: 100 kΩ in the sense wire, kind: resistor, ohms: 100000, watts: 0.25, bill: R-100K-0.1%, place: inline, left: ["1"], right: ["2"]}
   R8: {name: 100 kΩ in the sense wire, kind: resistor, ohms: 100000, watts: 0.25, bill: R-100K-0.1%, place: inline, left: ["1"], right: ["2"]}
   PC: {name: Computer, kind: computer, bill: "", place: outside, box: [482, 178, 40, 22], left: [USB]}
-  # --- bench -------------------------------------------------------------------------------------------------------
-  P1: {name: Plug for OUT-A, kind: connector, bill: XT60-M, place: outside, left: ["+", "-"]}
-  P2: {name: Plug for OUT-B, kind: connector, bill: XT60-M, place: outside, left: ["+", "-"]}
-  P3: {name: CAN plug M12, kind: connector, bill: M12-LEAD-2M, place: outside, left: ["1", "2", "3", "4", "5"]}
-  P11: {name: Plug of the drive under test, kind: connector, bill: XT30-2P2-F, place: outside, left: [VCC, GND, CANH, CANL]}
-  P12: {name: Plug of the load drive, kind: connector, bill: XT30-2P2-F, place: outside, left: [VCC, GND, CANH, CANL]}
-  M1: {name: Drive under test, kind: drive, slot: "bench.dut", bill: "", place: outside, left: [VCC, GND, CANH, CANL]}
-  M2: {name: Load drive, kind: drive, slot: "bench.load", bill: "", place: outside, left: [VCC, GND, CANH, CANL]}
-  R9: {name: CAN end resistor 120 Ω, kind: resistor, ohms: 120, watts: 0.25, bill: R-120R, place: inline, left: ["1", "2"]}
+  # --- outside -----------------------------------------------------------------------------------------------------
   RT1: {name: Thermistor 1, kind: thermistor, bill: NTC-10K-LUG, place: outside, box: [402, 390, 10, 14], top: ["1", "2"]}
   RT2: {name: Thermistor 2, kind: thermistor, bill: NTC-10K-LUG, place: outside, box: [416, 390, 10, 14], top: ["1", "2"]}
   RT3: {name: Thermistor 3, kind: thermistor, bill: NTC-10K-LUG, place: outside, box: [430, 390, 10, 14], top: ["1", "2"]}
@@ -146,25 +153,21 @@ devices:
 
 cables:
   C01: {name: Supply lead, bill: WIRE-SILICONE, text: "three 14 AWG silicone wires, tied together"}
-  C02: {name: Cable of the 24 V adapter, bill: "", text: "the adapter's own cable, its plug cut off. Measure which wire is plus, mark plus brown and minus blue"}
-  C03: {name: Emergency-stop cable, bill: CABLE-4X0.75, text: "4 × 0.75 mm², PVC sheath"}
-  C04: {name: Cable of the second stop switch, bill: CABLE-4X0.75, text: "4 × 0.75 mm², PVC sheath"}
-  C05: {name: USB cables, bill: USB-A-MICROB, text: "one inside the box to the Teensy, one from the isolator to the computer"}
-  C06: {name: Bench power lead A, bill: WIRE-SILICONE, text: "two 16 AWG silicone wires in a braided sleeve"}
-  C07: {name: Bench power lead B, bill: WIRE-SILICONE, text: "two 16 AWG silicone wires in a braided sleeve"}
-  C08: {name: Bench CAN lead, bill: M12-LEAD-2M, text: "bought cable with a molded M12 plug, cut into 1.4 m and 0.5 m"}
-  C09: {name: Load-cell cable, bill: "", text: "comes with the load cell"}
-  C10: {name: Thermistor leads, bill: WIRE-24AWG, text: "the sensors' own leads, made longer with 24 AWG twisted pair"}
+  C02: {name: Cable of the 24 V adapter, bill: "", text: "the adapter's own cable, its small plug cut off. Measure which wire is plus. Mark plus yellow and minus blue"}
+  C03: {name: Cable of the first stop button, bill: CABLE-4X0.75, text: "4 cores of 0.75 mm² or 18 AWG, 3 m. If yours have other colors, write them beside ours"}
+  C04: {name: Cable of the second stop button, bill: CABLE-4X0.75, text: "the same as C03"}
+  C05: {name: USB cables, bill: [USB-A-MICROB, USB-A-EXTENSION], text: "A to Micro-B, 0.3 m, inside the box, and an extension from the isolator to the computer"}
+  C09: {name: Load-cell cable, bill: "", text: "comes with the load cell. These colors are usual, not certain"}
+  C10: {name: Thermistor leads, bill: "", text: "the sensors' own leads, 2 m"}
   C11: {name: The CAN socket's own wires, bill: M12-SOCKET-5F, text: "the socket comes with five wires, 0.5 m long. Usual colors: 1 brown, 2 white, 3 blue, 4 black, 5 grey. Not verified: measure"}
-  C23: {name: Leg harness, bill: WIRE-SILICONE, text: "silicone wires of the leg in a braided sleeve, the CAN pair twisted"}
+  C23: {name: Leg harness, bill: WIRE-SILICONE, text: "silicone wires in a braided sleeve, the CAN pair twisted"}
   C24: {name: Leg CAN lead, bill: M12-LEAD-2M, text: "bought cable with a molded M12 plug, cut to 1.85 m"}
+  C25: {name: Jumper wires, bill: JUMPER-F-M-300, text: "bought: a socket at one end, a pin at the other. Any color does, these come from the ribbon"}
 
 mates:
-  bench: {X1: P1, X2: P2, X3: P3, P11: M1, P12: M2}
   leg: {X1: P23, X3: P24, P17: M7, P18: M8, P19: M9}
 
-setups:                             # which groups of wires each setup has
-  bench: [power, control, stop, logic, sense, sensors, bench]
+setups:                             # which groups of wires a setup has. There is one
   leg: [power, control, stop, logic, sense, sensors, leg]
 
 # The order in which the box is wired. Each step has a picture and a table in the guide.
@@ -175,7 +178,7 @@ steps:
   - {id: "03", title: Brake resistor and bus capacitor, view: plate, wires: [117, 118, 127, 128]}
   - {id: "04", title: Precharge path, view: plate, wires: [119, 120, 121, 122]}
   - {id: "05", title: Bleeders and the diode against a swapped supply, view: plate, wires: [123, 124, 125, 126, 129, 130]}
-  - {id: "06", title: Outputs, view: plate, wires: [131, 132, 133, 134, 135, 136]}
+  - {id: "06", title: The output to the leg, view: plate, wires: [131, 133, 134]}
   - {id: "07", title: 24 V, view: plate, wires: [203, 205, 206, 207, 208, 209, 426]}
   - {id: "08", title: 5 V and 0 V of the logic, view: plate, wires: [401, 402, 403, 405, 407, 408, 427]}
   - {id: "09", title: Relay K3 and coil line A, view: plate, wires: [210, 211, 212, 213, 214, 215, 216]}
@@ -186,13 +189,12 @@ steps:
   - {id: "14", title: Lamps and fan, view: plate, wires: [223, 224, 225, 226, 404, 409, 412]}
   - {id: "15", title: Current sensor, view: plate, wires: [421, 422, 423]}
   - {id: "16", title: CAN and USB, view: plate, wires: [418, 419, 420, 424, 425]}
-  - {id: "17", title: Voltage sense wires and the BUS LIVE lamp, view: plate, wires: [431, 432, 433, 434, 435, 436, 437, 438, 439]}
-  - {id: "18", title: Load-cell amplifier and thermistor terminals, view: plate, wires: [441, 442, 443, 444, 445, 446, 447, 451, 452, 453, 454, 455, 456, 457, 458]}
-  - {id: "19", title: Cables of the emergency stop and the second stop switch, view: cables, wires: [302, 303, 309, 310, 304, 305, 311, 312]}
+  - {id: "17", title: Voltage sense wires and the voltmeter BUS LIVE, view: plate, wires: [431, 432, 433, 434, 435, 436, 138, 139]}
+  - {id: "18", title: Load-cell amplifier and thermistor terminals, view: plate, wires: [441, 448, 449, 455, 442, 450, 459, 460, 456, 443, 444, 445, 446, 447, 457, 458, 451, 452, 453, 454]}
+  - {id: "19", title: Cables of the two stop buttons, view: cables, wires: [302, 303, 309, 310, 304, 305, 311, 312]}
   - {id: "20", title: "Supply lead, 24 V adapter and frame", view: cables, wires: [101, 102, 103, 201, 202, 105]}
   - {id: "21", title: Load cell and thermistors, view: cables, wires: [471, 472, 473, 474, 475, 461, 462, 463, 464, 465, 466, 467, 468]}
-  - {id: "22", title: Leads to the drives on the bench, view: cables, wires: [501, 502, 503, 504, 505, 506, 507, 508, 509, 510]}
-  - {id: "23", title: Harness of the leg, view: cables, wires: [611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626]}
+  - {id: "22", title: Harness of the leg, view: harness, wires: [611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626]}
 
 wires:
   power:                            # 48 V
@@ -200,7 +202,7 @@ wires:
     - {id: 102, from: PS1.-, to: XD0.F, awg: 14, color: black, mm: 1500, cable: C01, amps: 15, for: supply minus to the star point}
     - {id: 103, from: PS1.EARTH, to: PE.a, awg: 14, color: green-yellow, mm: 1500, cable: C01, amps: 0, for: earth of the supply to the box}
     - {id: 104, from: PE.b, to: XD0.1, awg: 14, color: green-yellow, mm: 350, amps: 0, for: the one place where 0 V meets earth}
-    - {id: 105, from: PE.c, to: FRAME.stud, awg: 14, color: green-yellow, mm: 2500, amps: 0, for: frame of the bench or the stand}
+    - {id: 105, from: PE.c, to: FRAME.stud, awg: 14, color: green-yellow, mm: 2500, amps: 0, for: frame of the stand}
     - {id: 137, from: PE.d, to: DOOR.stud, awg: 14, color: green-yellow, mm: 700, amps: 0, for: door of the box}
     - {id: 106, from: F1.2, to: K1.1, awg: 14, color: red, mm: 0, amps: 15, for: fused supply}
     - {id: 107, from: K1.2, to: K1.3, awg: 14, color: red, mm: 0, amps: 15, for: K1 pole 1 to pole 2}
@@ -224,92 +226,91 @@ wires:
     - {id: 125, from: R4.2, to: XD0.8, awg: 16, color: black, mm: 0, amps: 0.1, for: both bleeders to 0 V}
     - {id: 126, from: XD1.4, to: R4.1, awg: 14, color: red, mm: 0, amps: 0.1, for: bleeder at the bus}
     - {id: 127, from: XD1.1, to: C1.+, awg: 14, color: red, mm: 0, amps: 5, for: bus capacitor}
-    - {id: 128, from: C1.-, to: XD0.5, awg: 14, color: black, mm: 0, amps: 5, for: bus capacitor}
+    - {id: 128, from: C1.-, to: XD0.7, awg: 14, color: black, mm: 0, amps: 5, for: bus capacitor}
     - {id: 129, from: K2.1, to: D1.+, awg: 14, color: red, mm: 0, amps: 0, for: "protection against a swapped supply, behind K1"}
     - {id: 130, from: D1.-, to: XD0.4, awg: 14, color: black, mm: 0, amps: 0, for: protection against a swapped supply}
-    - {id: 131, from: XD1.2, to: F2.1, awg: 14, color: red, mm: 0, amps: 15, for: bus to fuse 2}
-    - {id: 132, from: XD1.3, to: F3.1, awg: 14, color: red, mm: 0, amps: 15, for: bus to fuse 3}
-    - {id: 133, from: F2.2, to: X1.+, awg: 14, color: red, mm: 600, amps: 15, for: OUT-A plus}
-    - {id: 134, from: XD0.6, to: X1.-, awg: 14, color: black, mm: 600, amps: 15, for: OUT-A minus}
-    - {id: 135, from: F3.2, to: X2.+, awg: 14, color: red, mm: 600, amps: 15, for: OUT-B plus}
-    - {id: 136, from: XD0.7, to: X2.-, awg: 14, color: black, mm: 600, amps: 15, for: OUT-B minus}
+    - {id: 131, from: XD1.2, to: F2.1, awg: 14, color: red, mm: 0, amps: 15, for: bus to the fuse of the leg}
+    - {id: 133, from: F2.2, to: X1.+, awg: 14, color: red, mm: 600, amps: 15, for: 48 V to the leg}
+    - {id: 134, from: XD0.6, to: X1.-, awg: 14, color: black, mm: 600, amps: 15, for: 48 V to the leg}
+    - {id: 138, from: XD1.5, to: H3.+, awg: 14, color: red, mm: 1200, amps: 0.1, for: "voltmeter, plus"}
+    - {id: 139, from: XD0.5, to: H3.-, awg: 14, color: black, mm: 1200, amps: 0.1, for: "voltmeter, minus"}
   control:                          # 24 V, 5 V, coils and lamps
-    - {id: 201, from: PS2.+, to: F4.1, awg: 18, color: brown, mm: 1200, cable: C02, amps: 1.2, for: 24 V from the adapter}
+    - {id: 201, from: PS2.+, to: F4.1, awg: 18, color: yellow, mm: 1200, cable: C02, amps: 1.2, for: 24 V from the adapter}
     - {id: 202, from: PS2.-, to: XD3.F, awg: 18, color: blue, mm: 1200, cable: C02, amps: 1.2, for: 24 V minus}
-    - {id: 203, from: F4.2, to: XD2.F, awg: 20, color: brown, mm: 0, amps: 1.2, for: fused 24 V}
+    - {id: 203, from: F4.2, to: XD2.F, awg: 20, color: yellow, mm: 0, amps: 1.2, for: fused 24 V}
     - {id: 204, from: XD3.1, to: XD0.9, awg: 14, color: black, mm: 0, amps: 0.5, for: 24 V minus to the star point}
-    - {id: 205, from: XD2.1, to: KS.A1, awg: 20, color: brown, mm: 0, amps: 0.2, for: stop relay}
+    - {id: 205, from: XD2.1, to: KS.A1, awg: 18, color: yellow, mm: 0, amps: 0.2, for: stop relay}
     - {id: 206, from: XD3.2, to: KS.A2, awg: 20, color: blue, mm: 0, amps: 0.2, for: stop relay}
-    - {id: 207, from: XD2.2, to: U4.+Vin, awg: 20, color: brown, mm: 0, amps: 0.2, for: 5 V converter}
+    - {id: 207, from: XD2.2, to: U4.+Vin, awg: 18, color: yellow, mm: 0, amps: 0.2, for: 5 V converter}
     - {id: 208, from: XD3.3, to: U4.-Vin, awg: 20, color: blue, mm: 0, amps: 0.2, for: 5 V converter}
-    - {id: 209, from: XD2.3, to: SUP.24V, awg: 18, color: brown, mm: 0, amps: 0.4, for: supervisor board}
-    - {id: 210, from: SUP.K3+, to: TH1.1, awg: 20, color: violet, mm: 0, amps: 0.1, for: coil of K3 through the thermal switch}
-    - {id: 211, from: TH1.2, to: K3.A1, awg: 20, color: violet, mm: 0, amps: 0.1, for: coil of K3 through the thermal switch}
+    - {id: 209, from: XD2.3, to: SUP.24V, awg: 18, color: yellow, mm: 0, amps: 0.4, for: supervisor board}
+    - {id: 210, from: SUP.K3+, to: TH1.1, awg: 18, color: yellow, mm: 0, amps: 0.1, for: coil of K3 through the thermal switch}
+    - {id: 211, from: TH1.2, to: K3.A1, awg: 18, color: yellow, mm: 0, amps: 0.1, for: coil of K3 through the thermal switch}
     - {id: 212, from: K3.A2, to: XD3.4, awg: 20, color: blue, mm: 0, amps: 0.1, for: coil of K3}
-    - {id: 213, from: XD2.4, to: K3.31, awg: 20, color: brown, mm: 0, amps: 0.3, for: coil line A}
-    - {id: 214, from: K3.34, to: KS.37, awg: 20, color: violet, mm: 0, amps: 0.3, for: coil line A}
-    - {id: 215, from: KS.38, to: K1.A1, awg: 20, color: violet, mm: 0, amps: 0.3, for: coil line A}
+    - {id: 213, from: XD2.4, to: K3.31, awg: 18, color: yellow, mm: 0, amps: 0.3, for: coil line A}
+    - {id: 214, from: K3.34, to: KS.37, awg: 18, color: yellow, mm: 0, amps: 0.3, for: coil line A}
+    - {id: 215, from: KS.38, to: K1.A1, awg: 18, color: yellow, mm: 0, amps: 0.3, for: coil line A}
     - {id: 216, from: K1.A2, to: XD3.5, awg: 20, color: blue, mm: 0, amps: 0.3, for: coil of K1}
-    - {id: 217, from: XD2.5, to: K3.41, awg: 20, color: brown, mm: 0, amps: 0.3, for: coil line B}
-    - {id: 218, from: K3.44, to: KS.47, awg: 20, color: violet, mm: 0, amps: 0.3, for: coil line B}
-    # Coil line B holds itself: K5 31-34 closes only after START has closed KS 23-24. Without this, a short dropout of K3 on the
-    # leg would let the contactors close again by themselves until the delay of KS is over.
-    - {id: 219, from: KS.48, to: K5.31, awg: 20, color: violet, mm: 0, amps: 0.3, for: "coil line B, holding contact of K5"}
-    - {id: 227, from: KS.48, to: KS.23, awg: 20, color: violet, mm: 0, amps: 0.3, for: "coil line B, way around the holding contact"}
-    - {id: 228, from: KS.24, to: K5.34, awg: 20, color: violet, mm: 0, amps: 0.3, for: "coil line B, way around the holding contact"}
-    - {id: 229, from: K5.34, to: K2.A1, awg: 20, color: violet, mm: 0, amps: 0.3, for: coil line B}
-    - {id: 220, from: K2.A1, to: K5.A1, awg: 20, color: violet, mm: 0, amps: 0.1, for: coil line B}
+    - {id: 217, from: XD2.5, to: K3.41, awg: 18, color: yellow, mm: 0, amps: 0.3, for: coil line B}
+    - {id: 218, from: K3.44, to: KS.47, awg: 18, color: yellow, mm: 0, amps: 0.3, for: coil line B}
+    # Coil line B holds itself: K5 31-34 closes only after START has closed KS 23-24. Without this, and with the delay of KS
+    # set, a short dropout of K3 would let the contactors close again by themselves until the delay is over.
+    - {id: 219, from: KS.48, to: K5.31, awg: 18, color: yellow, mm: 0, amps: 0.3, for: "coil line B, holding contact of K5"}
+    - {id: 227, from: K5.31, to: KS.23, awg: 18, color: yellow, mm: 0, amps: 0.3, for: "coil line B, way around the holding contact"}
+    - {id: 228, from: KS.24, to: K5.34, awg: 18, color: yellow, mm: 0, amps: 0.3, for: "coil line B, way around the holding contact"}
+    - {id: 229, from: K5.34, to: K2.A1, awg: 18, color: yellow, mm: 0, amps: 0.3, for: coil line B}
+    - {id: 220, from: K2.A1, to: K5.A1, awg: 18, color: yellow, mm: 0, amps: 0.1, for: coil line B}
     - {id: 221, from: K5.A2, to: XD3.6, awg: 20, color: blue, mm: 0, amps: 0.1, for: coil of K5}
-    - {id: 222, from: K2.A2, to: SUP.K2-, awg: 20, color: violet, mm: 0, amps: 0.3, for: K2 closes only when the bus is charged}
-    - {id: 223, from: XD2.6, to: H1.X1, awg: 20, color: brown, mm: 0, amps: 0.1, for: lamps}
-    - {id: 224, from: H1.X1, to: H2.X1, awg: 20, color: brown, mm: 0, amps: 0.1, for: lamps}
-    - {id: 225, from: H1.X2, to: IO.LAMP_R, awg: 24, color: green, mm: 0, amps: 0.1, for: red lamp}
-    - {id: 226, from: H2.X2, to: IO.LAMP_G, awg: 24, color: green, mm: 0, amps: 0.1, for: green lamp}
+    - {id: 222, from: K2.A2, to: SUP.K2-, awg: 20, color: blue, mm: 0, amps: 0.3, for: K2 closes only when the bus is charged}
+    - {id: 223, from: XD2.6, to: H1.X1, awg: 18, color: yellow, mm: 0, amps: 0.1, for: lamps}
+    - {id: 224, from: H1.X1, to: H2.X1, awg: 18, color: yellow, mm: 0, amps: 0.1, for: lamps}
+    - {id: 225, from: H1.X2, to: IO.LAMP_R, awg: 18, color: yellow, mm: 0, amps: 0.1, for: red lamp}
+    - {id: 226, from: H2.X2, to: IO.LAMP_G, awg: 18, color: yellow, mm: 0, amps: 0.1, for: green lamp}
   stop:                             # stop circuit
-    - {id: 301, from: KS.S11, to: XS.1, awg: 20, color: yellow, mm: 0, amps: 0.1, for: channel 1 out}
-    - {id: 302, from: XS.1, to: S0.11, awg: 18, color: brown, mm: 3000, cable: C03, amps: 0.1, for: channel 1 to the emergency stop}
+    - {id: 301, from: KS.S11, to: XS.1, awg: 24, color: brown, mm: 0, amps: 0.1, for: channel 1 out}
+    - {id: 302, from: XS.1, to: S0.11, awg: 18, color: brown, mm: 3000, cable: C03, amps: 0.1, for: channel 1 to the first stop button}
     - {id: 303, from: S0.12, to: XS.2, awg: 18, color: blue, mm: 3000, cable: C03, amps: 0.1, for: channel 1 back}
-    - {id: 304, from: XS.2, to: S1.11, awg: 18, color: brown, mm: 3000, cable: C04, amps: 0.1, for: channel 1 to the second stop switch}
+    - {id: 304, from: XS.2, to: S1.11, awg: 18, color: brown, mm: 3000, cable: C04, amps: 0.1, for: channel 1 to the second stop button}
     - {id: 305, from: S1.12, to: XS.3, awg: 18, color: blue, mm: 3000, cable: C04, amps: 0.1, for: channel 1 back}
-    - {id: 306, from: XS.3, to: K3.11, awg: 20, color: yellow, mm: 0, amps: 0.1, for: channel 1 to K3}
-    - {id: 307, from: K3.14, to: KS.S12, awg: 20, color: yellow, mm: 0, amps: 0.1, for: channel 1 in}
-    - {id: 308, from: KS.S21, to: XS.4, awg: 20, color: white, mm: 0, amps: 0.1, for: channel 2 out}
-    - {id: 309, from: XS.4, to: S0.21, awg: 18, color: black, mm: 3000, cable: C03, amps: 0.1, for: channel 2 to the emergency stop}
+    - {id: 306, from: XS.3, to: K3.11, awg: 24, color: brown, mm: 0, amps: 0.1, for: channel 1 to K3}
+    - {id: 307, from: K3.14, to: KS.S12, awg: 24, color: brown, mm: 0, amps: 0.1, for: channel 1 in}
+    - {id: 308, from: KS.S21, to: XS.4, awg: 24, color: grey, mm: 0, amps: 0.1, for: channel 2 out}
+    - {id: 309, from: XS.4, to: S0.21, awg: 18, color: black, mm: 3000, cable: C03, amps: 0.1, for: channel 2 to the first stop button}
     - {id: 310, from: S0.22, to: XS.5, awg: 18, color: grey, mm: 3000, cable: C03, amps: 0.1, for: channel 2 back}
-    - {id: 311, from: XS.5, to: S1.21, awg: 18, color: black, mm: 3000, cable: C04, amps: 0.1, for: channel 2 to the second stop switch}
+    - {id: 311, from: XS.5, to: S1.21, awg: 18, color: black, mm: 3000, cable: C04, amps: 0.1, for: channel 2 to the second stop button}
     - {id: 312, from: S1.22, to: XS.6, awg: 18, color: grey, mm: 3000, cable: C04, amps: 0.1, for: channel 2 back}
-    - {id: 313, from: XS.6, to: K3.21, awg: 20, color: white, mm: 0, amps: 0.1, for: channel 2 to K3}
-    - {id: 314, from: K3.24, to: KS.S22, awg: 20, color: white, mm: 0, amps: 0.1, for: channel 2 in}
-    - {id: 315, from: KS.S12, to: S2.3, awg: 20, color: violet, mm: 0, amps: 0.1, for: START}
-    - {id: 316, from: S2.4, to: K1.21, awg: 20, color: violet, mm: 0, amps: 0.1, for: feedback loop}
-    - {id: 317, from: K1.22, to: K2.21, awg: 20, color: violet, mm: 0, amps: 0.1, for: feedback loop}
-    - {id: 318, from: K2.22, to: K5.41, awg: 20, color: violet, mm: 0, amps: 0.1, for: feedback loop}
-    - {id: 319, from: K5.42, to: KS.S34, awg: 20, color: violet, mm: 0, amps: 0.1, for: feedback loop}
-    - {id: 320, from: XD2.7, to: KS.13, awg: 20, color: brown, mm: 0, amps: 0.1, for: stop request to the Teensy}
-    - {id: 321, from: KS.14, to: IO.STOP, awg: 24, color: green, mm: 0, amps: 0.1, for: stop request to the Teensy}
-    - {id: 322, from: XD2.8, to: K1.13, awg: 20, color: brown, mm: 0, amps: 0.1, for: contactor feedback to the Teensy}
-    - {id: 323, from: K1.14, to: K2.13, awg: 20, color: violet, mm: 0, amps: 0.1, for: contactor feedback to the Teensy}
-    - {id: 324, from: K2.14, to: IO.FB, awg: 24, color: green, mm: 0, amps: 0.1, for: contactor feedback to the Teensy}
+    - {id: 313, from: XS.6, to: K3.21, awg: 24, color: grey, mm: 0, amps: 0.1, for: channel 2 to K3}
+    - {id: 314, from: K3.24, to: KS.S22, awg: 24, color: grey, mm: 0, amps: 0.1, for: channel 2 in}
+    - {id: 315, from: K3.14, to: S2.3, awg: 24, color: brown, mm: 0, amps: 0.1, for: START, fed by channel 1}
+    - {id: 316, from: S2.4, to: K1.21, awg: 18, color: yellow, mm: 0, amps: 0.1, for: feedback loop}
+    - {id: 317, from: K1.22, to: K2.21, awg: 18, color: yellow, mm: 0, amps: 0.1, for: feedback loop}
+    - {id: 318, from: K2.22, to: K5.41, awg: 18, color: yellow, mm: 0, amps: 0.1, for: feedback loop}
+    - {id: 319, from: K5.42, to: KS.S34, awg: 18, color: yellow, mm: 0, amps: 0.1, for: feedback loop}
+    - {id: 320, from: XD2.7, to: KS.13, awg: 18, color: yellow, mm: 0, amps: 0.1, for: stop request to the Teensy}
+    - {id: 321, from: KS.14, to: IO.STOP, awg: 18, color: yellow, mm: 0, amps: 0.1, for: stop request to the Teensy}
+    - {id: 322, from: XD2.8, to: K1.13, awg: 18, color: yellow, mm: 0, amps: 0.1, for: contactor feedback to the Teensy}
+    - {id: 323, from: K1.14, to: K2.13, awg: 18, color: yellow, mm: 0, amps: 0.1, for: contactor feedback to the Teensy}
+    - {id: 324, from: K2.14, to: IO.FB, awg: 18, color: yellow, mm: 0, amps: 0.1, for: contactor feedback to the Teensy}
   logic:                            # Teensy, boards and modules
-    - {id: 401, from: U4.+Vout, to: XV.1, awg: 20, color: orange, mm: 0, amps: 0.6, for: 5 V}
+    - {id: 401, from: U4.+Vout, to: XV.1, awg: 24, color: orange, mm: 0, amps: 0.6, for: 5 V}
     - {id: 402, from: XV.2, to: IO.5V, awg: 24, color: orange, mm: 0, amps: 0.3, for: 5 V to the Teensy}
     - {id: 403, from: XV.3, to: SUP.5V, awg: 24, color: orange, mm: 0, amps: 0.1, for: 5 V to the supervisor board}
     - {id: 404, from: XV.4, to: FAN1.+, awg: 24, color: orange, mm: 0, amps: 0.2, for: fan}
-    - {id: 405, from: U4.-Vout, to: XD4.F, awg: 20, color: grey, mm: 0, amps: 0.6, for: 0 V of the 5 V converter}
+    - {id: 405, from: U4.-Vout, to: XD4.F, awg: 20, color: black, mm: 0, amps: 0.6, for: 0 V of the 5 V converter}
     - {id: 406, from: XD4.1, to: XD0.10, awg: 14, color: black, mm: 0, amps: 0.5, for: logic 0 V to the star point}
-    - {id: 407, from: XD4.2, to: IO.0V, awg: 20, color: grey, mm: 0, amps: 0.3, for: controller board}
-    - {id: 408, from: XD4.3, to: SUP.0V, awg: 18, color: grey, mm: 0, amps: 0.4, for: supervisor board}
-    - {id: 426, from: XD3.7, to: SUP.0V2, awg: 18, color: blue, mm: 0, amps: 0.4, for: second way to 0 V for the supervisor board}
-    - {id: 427, from: XD4.12, to: IO.0V2, awg: 20, color: grey, mm: 0, amps: 0.3, for: second way to 0 V for the controller board}
-    - {id: 409, from: XD4.4, to: FAN1.-, awg: 24, color: grey, mm: 0, amps: 0.2, for: fan}
-    - {id: 410, from: IO.HB, to: SUP.HB, awg: 24, color: green, mm: 0, amps: 0, for: heartbeat}
-    - {id: 411, from: IO.PERMIT, to: SUP.PERMIT, awg: 24, color: green, mm: 0, amps: 0, for: permit}
-    - {id: 412, from: IO.FAN, to: FAN1.PWM, awg: 24, color: green, mm: 0, amps: 0, for: fan speed}
+    - {id: 407, from: XD4.2, to: IO.0V, awg: 20, color: black, mm: 0, amps: 0.3, for: controller board}
+    - {id: 408, from: XD4.3, to: SUP.0V, awg: 16, color: black, mm: 0, amps: 0.4, for: supervisor board}
+    - {id: 426, from: XD3.7, to: SUP.0V2, awg: 16, color: black, mm: 0, amps: 0.4, for: second way to 0 V for the supervisor board}
+    - {id: 427, from: XD4.12, to: IO.0V2, awg: 20, color: black, mm: 0, amps: 0.3, for: second way to 0 V for the controller board}
+    - {id: 409, from: XD4.4, to: FAN1.-, awg: 20, color: black, mm: 0, amps: 0.2, for: fan}
+    - {id: 410, from: IO.HB, to: SUP.HB, awg: 20, color: green, mm: 0, amps: 0, for: heartbeat}
+    - {id: 411, from: IO.PERMIT, to: SUP.PERMIT, awg: 20, color: green, mm: 0, amps: 0, for: permit}
+    - {id: 412, from: IO.FAN, to: FAN1.PWM, awg: 20, color: green, mm: 0, amps: 0, for: fan speed}
     - {id: 418, from: IO.CAN0_H, to: X3.4, awg: 22, color: black, mm: 300, cable: C11, amps: 0.1, for: CAN high, twisted with 419}
     - {id: 419, from: IO.CAN0_L, to: X3.5, awg: 22, color: grey, mm: 300, cable: C11, amps: 0.1, for: CAN low, twisted with 418}
     - {id: 420, from: XD4.10, to: X3.1, awg: 22, color: brown, mm: 450, cable: C11, amps: 0, for: shield of the CAN cable}
-    - {id: 421, from: IO.3V3_CUR, to: U1.VCC, awg: 24, color: pink, mm: 0, amps: 0, for: current sensor}
-    - {id: 422, from: IO.0V_CUR, to: U1.GND, awg: 24, color: grey, mm: 0, amps: 0, for: current sensor}
+    - {id: 421, from: IO.3V3_CUR, to: U1.VCC, awg: 24, color: white, mm: 0, amps: 0, for: current sensor}
+    - {id: 422, from: IO.0V_CUR, to: U1.GND, awg: 24, color: black, mm: 0, amps: 0, for: current sensor}
     - {id: 423, from: U1.OUT, to: IO.IBUS, awg: 24, color: green, mm: 0, amps: 0, for: bus current}
     - {id: 424, from: IO.USB, to: U6.device, awg: 28, color: black, mm: 300, cable: C05, amps: 0.1, for: USB inside the box}
     - {id: 425, from: U6.host, to: PC.USB, awg: 28, color: black, mm: 2000, cable: C05, amps: 0.1, for: USB to the computer}
@@ -320,25 +321,27 @@ wires:
     - {id: 434, from: R7.2, to: SUP.VBUS, awg: 24, color: green, mm: 0, amps: 0, for: bus voltage to the supervisor}
     - {id: 435, from: D1.+, to: R8.1, awg: 24, color: red, mm: 30, amps: 0, for: supply voltage to the supervisor}
     - {id: 436, from: R8.2, to: SUP.VSUP, awg: 24, color: green, mm: 0, amps: 0, for: supply voltage to the supervisor}
-    - {id: 437, from: XD1.5, to: R5.1, awg: 24, color: red, mm: 30, amps: 0, for: BUS LIVE lamp}
-    - {id: 438, from: R5.2, to: H3.A, awg: 24, color: green, mm: 0, amps: 0, for: BUS LIVE lamp}
-    - {id: 439, from: H3.K, to: XD4.11, awg: 24, color: grey, mm: 0, amps: 0, for: BUS LIVE lamp}
   sensors:                          # load cell and thermistors
-    - {id: 441, from: IO.3V3_ADC, to: U5.VDD, awg: 24, color: pink, mm: 0, amps: 0, for: load-cell amplifier}
-    - {id: 442, from: IO.0V_ADC, to: U5.GND, awg: 24, color: grey, mm: 0, amps: 0, for: load-cell amplifier}
-    - {id: 443, from: IO.CS, to: U5.CS, awg: 24, color: green, mm: 0, amps: 0, for: load-cell amplifier}
-    - {id: 444, from: IO.MOSI, to: U5.MOSI, awg: 24, color: green, mm: 0, amps: 0, for: load-cell amplifier}
-    - {id: 445, from: IO.MISO, to: U5.MISO, awg: 24, color: green, mm: 0, amps: 0, for: load-cell amplifier}
-    - {id: 446, from: IO.SCK, to: U5.SCLK, awg: 24, color: green, mm: 0, amps: 0, for: load-cell amplifier}
-    - {id: 447, from: IO.DRDY, to: U5.DRDY, awg: 24, color: green, mm: 0, amps: 0, for: load-cell amplifier}
-    - {id: 451, from: IO.T1, to: XM.1, awg: 24, color: green, mm: 0, amps: 0, for: thermistor 1}
-    - {id: 452, from: IO.T2, to: XM.2, awg: 24, color: green, mm: 0, amps: 0, for: thermistor 2}
-    - {id: 453, from: IO.T3, to: XM.3, awg: 24, color: green, mm: 0, amps: 0, for: thermistor 3}
-    - {id: 454, from: IO.T4, to: XM.4, awg: 24, color: green, mm: 0, amps: 0, for: thermistor 4}
-    - {id: 455, from: U5.E+, to: XM.5, awg: 24, color: pink, mm: 0, amps: 0, for: load cell excitation plus}
-    - {id: 456, from: U5.E-, to: XM.6, awg: 24, color: grey, mm: 0, amps: 0, for: load cell excitation minus}
-    - {id: 457, from: U5.A+, to: XM.7, awg: 24, color: green, mm: 0, amps: 0, for: load cell signal plus}
-    - {id: 458, from: U5.A-, to: XM.8, awg: 24, color: white, mm: 0, amps: 0, for: load cell signal minus}
+    - {id: 441, from: IO.3V3_ADC, to: XA.1, awg: 20, color: white, mm: 0, amps: 0, for: 3.3 V for the amplifier and the load cell}
+    - {id: 442, from: IO.0V_ADC, to: XG.1, awg: 20, color: black, mm: 0, amps: 0, for: 0 V for the amplifier and the load cell}
+    - {id: 443, from: IO.CS, to: U5.CS, awg: 26, color: green, mm: 300, cable: C25, amps: 0, for: "amplifier, SPI"}
+    - {id: 444, from: IO.MOSI, to: U5.MOSI, awg: 26, color: green, mm: 300, cable: C25, amps: 0, for: "amplifier, SPI"}
+    - {id: 445, from: IO.MISO, to: U5.MISO, awg: 26, color: green, mm: 300, cable: C25, amps: 0, for: "amplifier, SPI"}
+    - {id: 446, from: IO.SCK, to: U5.SCLK, awg: 26, color: green, mm: 300, cable: C25, amps: 0, for: "amplifier, SPI"}
+    - {id: 447, from: IO.DRDY, to: U5.DRDY, awg: 26, color: green, mm: 300, cable: C25, amps: 0, for: "amplifier, new value ready"}
+    - {id: 448, from: XA.2, to: U5.DVDD, awg: 26, color: white, mm: 300, cable: C25, amps: 0, for: "amplifier, 3.3 V"}
+    - {id: 449, from: XA.3, to: U5.AVDD, awg: 26, color: white, mm: 300, cable: C25, amps: 0, for: "amplifier, 3.3 V"}
+    - {id: 450, from: XG.2, to: U5.DGND, awg: 26, color: black, mm: 300, cable: C25, amps: 0, for: "amplifier, 0 V"}
+    - {id: 459, from: XG.3, to: U5.AGND, awg: 26, color: black, mm: 300, cable: C25, amps: 0, for: "amplifier, 0 V"}
+    - {id: 460, from: XG.4, to: U5.CLK, awg: 26, color: black, mm: 300, cable: C25, amps: 0, for: "amplifier: the chip uses its own clock"}
+    - {id: 451, from: IO.T1, to: XM.1, awg: 20, color: green, mm: 0, amps: 0, for: thermistor 1}
+    - {id: 452, from: IO.T2, to: XM.2, awg: 20, color: green, mm: 0, amps: 0, for: thermistor 2}
+    - {id: 453, from: IO.T3, to: XM.3, awg: 20, color: green, mm: 0, amps: 0, for: thermistor 3}
+    - {id: 454, from: IO.T4, to: XM.4, awg: 20, color: green, mm: 0, amps: 0, for: thermistor 4}
+    - {id: 455, from: XA.4, to: XM.5, awg: 20, color: white, mm: 0, amps: 0, for: load cell excitation plus}
+    - {id: 456, from: XG.5, to: XM.6, awg: 20, color: black, mm: 0, amps: 0, for: load cell excitation minus}
+    - {id: 457, from: U5.AIN0, to: XM.7, awg: 26, color: green, mm: 300, cable: C25, amps: 0, for: load cell signal plus}
+    - {id: 458, from: U5.AIN1, to: XM.8, awg: 26, color: green, mm: 300, cable: C25, amps: 0, for: load cell signal minus}
     - {id: 461, from: XM.1, to: RT1.1, awg: 24, color: green, mm: 2000, cable: C10, amps: 0, for: thermistor 1}
     - {id: 462, from: XD4.5, to: RT1.2, awg: 24, color: grey, mm: 2000, cable: C10, amps: 0, for: thermistor 1}
     - {id: 463, from: XM.2, to: RT2.1, awg: 24, color: green, mm: 2000, cable: C10, amps: 0, for: thermistor 2}
@@ -352,33 +355,23 @@ wires:
     - {id: 473, from: XM.7, to: BT1.S+, awg: 26, color: green, mm: 2000, cable: C09, amps: 0, for: load cell signal plus}
     - {id: 474, from: XM.8, to: BT1.S-, awg: 26, color: white, mm: 2000, cable: C09, amps: 0, for: load cell signal minus}
     - {id: 475, from: XD4.9, to: BT1.SH, awg: 24, color: grey, mm: 2000, cable: C09, amps: 0, for: shield of the load-cell cable}
-  bench:                            # leads to the two drives on the bench
-    - {id: 501, from: P1.+, to: P11.VCC, awg: 16, color: red, mm: 1200, cable: C06, amps: 11, for: power of the drive under test}
-    - {id: 502, from: P1.-, to: P11.GND, awg: 16, color: black, mm: 1200, cable: C06, amps: 11, for: power of the drive under test}
-    - {id: 503, from: P2.+, to: P12.VCC, awg: 16, color: red, mm: 1500, cable: C07, amps: 11, for: power of the load drive}
-    - {id: 504, from: P2.-, to: P12.GND, awg: 16, color: black, mm: 1500, cable: C07, amps: 11, for: power of the load drive}
-    - {id: 505, from: P3.4, to: P11.CANH, awg: 24, color: white, mm: 1400, cable: C08, amps: 0.1, for: CAN high}
-    - {id: 506, from: P3.5, to: P11.CANL, awg: 24, color: blue, mm: 1400, cable: C08, amps: 0.1, for: CAN low}
-    - {id: 507, from: P11.CANH, to: P12.CANH, awg: 24, color: white, mm: 500, cable: C08, amps: 0.1, for: CAN high goes on to the load drive}
-    - {id: 508, from: P11.CANL, to: P12.CANL, awg: 24, color: blue, mm: 500, cable: C08, amps: 0.1, for: CAN low goes on to the load drive}
-    - {id: 509, from: P12.CANH, to: R9.1, awg: 24, color: white, mm: 15, cable: C08, amps: 0.1, for: end of the CAN line}
-    - {id: 510, from: P12.CANL, to: R9.2, awg: 24, color: blue, mm: 15, cable: C08, amps: 0.1, for: end of the CAN line}
-  # The harness of the leg, with its two leads to the box. JP and JN sit right behind the spine of the hip module. Lengths:
-  # way along the clips of cad/leg at the worst joint angles, slack for the joints, and about 100 mm to spare.
+  # The harness of the leg, with its two leads to the box. JP and JN are screwed to the cable bracket TR-L-708, in front of
+  # the front bulkhead of the hip module, one above the other. Lengths of 613 to 624: at least what
+  # `python -m cad.leg.cables` finds along the drawn leg, with 30 mm to spare. Its README compares them.
   leg:
     - {id: 611, from: P23.+, to: JP.1, awg: 14, color: red, mm: 1500, cable: C23, amps: 11, for: power of the leg}
     - {id: 612, from: P23.-, to: JN.1, awg: 14, color: black, mm: 1500, cable: C23, amps: 11, for: power of the leg}
-    - {id: 613, from: JP.2, to: P17.VCC, awg: 16, color: red, mm: 300, cable: C23, amps: 4, for: roll drive}
-    - {id: 614, from: JN.2, to: P17.GND, awg: 16, color: black, mm: 300, cable: C23, amps: 4, for: roll drive}
+    - {id: 613, from: JP.2, to: P17.VCC, awg: 16, color: red, mm: 380, cable: C23, amps: 4, for: roll drive}
+    - {id: 614, from: JN.2, to: P17.GND, awg: 16, color: black, mm: 380, cable: C23, amps: 4, for: roll drive}
     - {id: 615, from: JP.3, to: P18.VCC, awg: 16, color: red, mm: 300, cable: C23, amps: 4, for: pitch drive}
     - {id: 616, from: JN.3, to: P18.GND, awg: 16, color: black, mm: 300, cable: C23, amps: 4, for: pitch drive}
     - {id: 617, from: JP.4, to: P19.VCC, awg: 16, color: red, mm: 550, cable: C23, amps: 4, for: flexion drive}
     - {id: 618, from: JN.4, to: P19.GND, awg: 16, color: black, mm: 550, cable: C23, amps: 4, for: flexion drive}
     - {id: 619, from: P24.4, to: P17.CANH, awg: 24, color: white, mm: 1850, cable: C24, amps: 0.1, for: CAN high to the roll drive}
     - {id: 620, from: P24.5, to: P17.CANL, awg: 24, color: blue, mm: 1850, cable: C24, amps: 0.1, for: CAN low to the roll drive}
-    - {id: 621, from: P17.CANH, to: P18.CANH, awg: 24, color: white, mm: 350, cable: C23, amps: 0.1, for: CAN high goes on to the pitch drive}
-    - {id: 622, from: P17.CANL, to: P18.CANL, awg: 24, color: blue, mm: 350, cable: C23, amps: 0.1, for: CAN low goes on to the pitch drive}
-    - {id: 623, from: P18.CANH, to: P19.CANH, awg: 24, color: white, mm: 400, cable: C23, amps: 0.1, for: CAN high goes on to the flexion drive}
-    - {id: 624, from: P18.CANL, to: P19.CANL, awg: 24, color: blue, mm: 400, cable: C23, amps: 0.1, for: CAN low goes on to the flexion drive}
+    - {id: 621, from: P17.CANH, to: P18.CANH, awg: 24, color: white, mm: 540, cable: C23, amps: 0.1, for: CAN high goes on to the pitch drive}
+    - {id: 622, from: P17.CANL, to: P18.CANL, awg: 24, color: blue, mm: 540, cable: C23, amps: 0.1, for: CAN low goes on to the pitch drive}
+    - {id: 623, from: P18.CANH, to: P19.CANH, awg: 24, color: white, mm: 580, cable: C23, amps: 0.1, for: CAN high goes on to the flexion drive}
+    - {id: 624, from: P18.CANL, to: P19.CANL, awg: 24, color: blue, mm: 580, cable: C23, amps: 0.1, for: CAN low goes on to the flexion drive}
     - {id: 625, from: P19.CANH, to: R10.1, awg: 24, color: white, mm: 15, cable: C23, amps: 0.1, for: end of the CAN line}
     - {id: 626, from: P19.CANL, to: R10.2, awg: 24, color: blue, mm: 15, cable: C23, amps: 0.1, for: end of the CAN line}

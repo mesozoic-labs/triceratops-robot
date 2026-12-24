@@ -5,84 +5,111 @@ circuit is data in [`wiring.yaml`](wiring.yaml). [`stop_model.py`](stop_model.py
 in it, one at a time, and tries each stop again.
 
 **This is not a certified safety function.** The stop relay is certified, the rest is not, and nobody has worked out a
-performance level. It is made for a leg or a bench that trained adults watch. It does not replace the distance, the
-hood of the bench and the rules in the [README](README.md).
-
-**Second stop switch:** on the leg it is a second emergency stop, on the bench the guard switch of the hood. Both have
-two contacts that are forced open.
+performance level. It is made for a leg that trained adults watch. It does not replace the distance, the yellow tape
+around the stand and the rules in the [README](README.md#rules-for-everyone-who-works-on-it).
 
 ## What it must do
 
-- The emergency stop and the second stop switch cut the 48 V in hardware. No program can prevent it.
+- Each of the two stop buttons cuts the 48 V in hardware. No program can prevent it.
 - After a stop nothing starts again by itself. Somebody has to press START.
-- No single failure leaves the emergency stop or the second stop switch without effect.
+- No single failure leaves a stop button without effect.
 - A Teensy that hangs, or finds a fault, cuts the power.
-- On the leg the Teensy gets a moment to sit the leg down first. The power then goes, whatever the Teensy does.
+- On the stand a stop button cuts the power at once. On the robot the Teensy gets a moment to sit it down first. The
+  power then goes, whatever the Teensy does.
 
 ## How it works
 
-![Stop circuit](../docs/guide/images/wiring/circuit-stop.svg)
+![Stop circuit: the two channels run from the stop relay through both stop buttons and the relay K3 and back, START and the feedback loop below them, and the two coil lines of the contactors on the right](../docs/guide/images/wiring/circuit-stop.svg)
 
-1. **Ready.** 24 V is on. The stop relay KS watches two channels. Each runs from KS through the emergency stop S0, the
-   second stop switch S1 and a contact of relay K3, and back to KS. Both must be closed.
-2. **K3** is the supervisor's relay. It is on only while the Teensy sends a heartbeat and gives its permit, the
-   voltage is below the trip, and the resistor plate is cool.
+1. **Ready.** 24 V is on. The stop relay KS watches two channels. Each runs from KS through the first stop button S0,
+   the second one S1 and a contact of relay K3, and back to KS. Both must be closed. Both buttons have two contacts that
+   are forced open.
+2. **K3** is the supervisor's relay. It is on only while the Teensy sends a heartbeat and gives its permit, the voltage
+   is below the trip, and the resistor plate is cool.
 3. **START.** You press the button and let it go. KS acts on the letting go, so a stuck button starts nothing. That is
    one of several kinds of start, and a switch on the relay chooses it. The START line runs through the feedback
    contacts of K1, K2 and K5. If one of the three is stuck closed, the line is open and KS does not start.
 4. **Two clicks.** KS closes contact 37-38 for K1 and contact 47-48 for K2 and K5. K1 and K5 close at once and the bus
-   fills through R1. About 0.4 s later the bus is charged and the supervisor board lets K2 close.
+   fills through R1. About 0.4 s later the bus is charged and the supervisor lets K2 close.
 5. **Stop.** One open channel is enough. KS opens its contacts. K1 and K2 are in series, and each has its own contact
    and its own wires, so one of them may fail.
 
 If K3 drops out, both channels open, and K3's other two contacts also open the coil lines directly.
 
 **K5 holds itself.** KS 23-24 lets K5 pull in after START, and from then on K5's own contact 31-34 carries the line of
-K2 and K5. This matters on the leg. There KS keeps 37-38 and 47-48 closed for 1.5 s after a stop. If K3 dropped out
+K2 and K5. This matters on the robot. There KS keeps 37-38 and 47-48 closed for 1.5 s after a stop. If K3 dropped out
 for half a second only, both contactors would close again by themselves until the 1.5 s are over. With the holding
-contact the line stays dead until the next START. One gap is left: if K3 is off for only about 0.03 s, which is
-shorter than the stop relay needs to react, the contactors can bounce once. KS has then seen the stop and cuts the
-power after its delay.
+contact the line stays dead until the next START. One gap is left: if K3 is off for only about 0.03 s, which is shorter
+than the stop relay needs to react, the contactors can bounce once. KS has then seen the stop and cuts the power after
+its delay.
 
-## Leg and bench
+## At once on the stand, after 1.5 s on the robot
 
-On the leg the stop relay is set to a delay of 1.5 s, on the bench to 0 s. The rest of the circuit is the same.
+The stop relay opens the contactors after a delay that you set on its front. **On the stand it is 0 s, on the robot 1.5
+s.** The rest of the circuit is the same.
 
 <!-- table: stop-times -->
-| What asks for the stop | Leg, drives working | Leg, drives without a command | Bench |
+| What asks for the stop | On the stand, relay at 0 s | On the robot, relay at 1.5 s, drives working | The same, drives without a command |
 | --- | --- | --- | --- |
-| Emergency stop | 1.29 s | 1.78 s | 0.07 s |
-| Second switch opened | 1.29 s | 1.78 s | 0.07 s |
+| First stop button | 0.07 s | 1.29 s | 1.78 s |
+| Second stop button | 0.07 s | 1.29 s | 1.78 s |
 | Teensy hangs | 0.23 s | 0.23 s | 0.23 s |
 | Teensy withdraws its permit | 0.23 s | 0.23 s | 0.23 s |
 | Over-voltage | 0.23 s | 0.23 s | 0.23 s |
 | Resistor plate too hot | 0.03 s | 0.03 s | 0.03 s |
 <!-- end -->
 
-These times come from the model, with the slowest values that the makers allow. On the leg the Teensy sits the leg
-down in the time `sit_time` of `robot.yaml` and then withdraws its permit, which is why power goes before the relay's
+These times come from the model, with the slowest values that the makers allow. With the delay the Teensy sits the robot
+down in the time `sit_time` of `robot.yaml` and then withdraws its permit. That is why the power goes before the relay's
 delay is over.
 
-**When to buy the relay:** with the leg. The motor rig has no leg that could fall, so its stop button opens the
-contactor directly. Three small switches on the relay's front set the kind of start, the detection of shorts between
-the channels and the delay. So the same relay also serves the full bench. Turn them only while 24 V is off.
+**Why at once on the stand?** Think of a hand that is caught 30 mm from the knee joint, while the hip slides (setup C of
+the stand). All numbers are calculated:
+
+| When you press the red button | Power off at once | Power off after 1.5 s |
+| --- | --- | --- |
+| Program and Teensy work | the motors stop pushing. The leg presses with its weight, 161 to 216 N, with the steel disc of setup C 314 to 421 N | the same force |
+| One of them has gone wrong | the knee pushes with up to 630 N, or 1,200 N if its torque limit fails too. After 0.2 s at the latest only the weight is left | the same push for up to 1.8 s |
+| Getting the hand out | the leg is limp, you can lift it off: 4 kg, with the disc 8 kg | as long as the program works, the leg resists slow and soft like a damper |
+
+- **The 0.2 s:** the contactors are open after 0.075 s. What the capacitors still hold, 5 to 8 J, lasts a knee at its
+  torque limit for another 0.1 s. A weaker push lasts longer, but it is no stronger than the weight of the leg.
+- **What speaks against it:** a limp leg drops a little faster than one that sits down. That matters for a hand that is
+  in the gap and not caught yet. In setup C nobody is inside the yellow tape while OUTPUT is on. In the setups A, B and
+  D the hip is locked, and only the leg's own links can fall.
+- **The robot is different.** Without power on all four legs at once it falls, on whoever is near it. So there the
+  Teensy gets 1.0 s to sit it down.
+
+**With 0 s one alarm is missing.** A K3 that is stuck on shows itself on the robot at the next stop: the Teensy
+withdraws its permit, sees that the contactors stay closed and reports `CONTACTOR_STUCK`. On the stand the stop relay
+has opened them long before. The first test before each session finds such a K3: START without a program must do
+nothing.
+
+**The delay is tried twice before the robot needs it:** once without a motor in [chapter
+12](../docs/guide/12-wire-the-leg.md#e5-the-delay-once), once with the standing leg in [part G of chapter
+13](../docs/guide/13-zero-and-test-the-leg.md#part-g-stand-squat-and-sit). After each of the two it goes back to 0 s.
+
+**When to buy the relay:** with the leg. The motor rig has one motor in a cage, and its stop button opens the contactor
+directly. Turn the relay's switches only while 24 V is off.
 
 ## The supervisor board
 
-![Circuit of the supervisor board](../docs/guide/images/boards/circuit-supervisor.svg)
+It is the left half of the circuit board TR-E-101-102.
+
+![Circuit of the supervisor: the watchdog with its charge pump, the two comparators for the voltage, and the drivers for K2 and K3](../docs/guide/images/boards/circuit-supervisor.svg)
 
 **Watchdog.** The Teensy changes the heartbeat pin once in every pass of its control loop. Each change pushes a little
-charge through C201 into C202, and that charge holds K3. A pin that stands still, high or low, passes nothing through
-a capacitor. K3 lets go 0.05 to 0.2 s after the last change.
+charge through C201 into C202, and that charge holds K3. A pin that stands still, high or low, passes nothing through a
+capacitor. K3 lets go 0.05 to 0.2 s after the last change.
 
-**Permit.** A second pin switches the pump on. The Teensy takes it away when it finds a fault, after it has sat the leg
-down, and when the computer falls silent while no drive works.
+**Permit.** A second pin switches the pump on. The Teensy takes it away when it finds a fault, after it has sat the
+robot down, and when the computer falls silent while no drive works.
 
 **Over-voltage.** Two comparators watch the supply side and the bus against a 0.5 % reference. Above the trip voltage
 they take the permit away, whatever the Teensy says.
 
-**Release of K2.** Two more comparators let K2 close only when the bus has 80 % of the supply voltage and the supply
-has more than about 37 V.
+**Release of K2.** Two more comparators let K2 close only when the bus has 80 % of the supply voltage and the supply has
+more than about 37 V.
 
 ## What the firmware has to do
 
@@ -98,16 +125,16 @@ The pins stand in the [README](README.md#teensy-pins).
 ## Every single failure
 
 The model breaks each wire, each contact and each part of the boards that matters, and joins each pair of neighboring
-terminals on contactors, relays and the strip of the stop cables. That makes 273 failures for each setup, one at a
-time. Then it asks for a stop in six ways: both stop switches, a Teensy that hangs, a withdrawn permit, over-voltage,
-and a hot resistor plate. It asks once for long and once for 0.4 s. A row stands for all failures that behave alike.
-`generate.py` refuses to write the table if the model contradicts a row.
+terminals on contactors, relays and the strip of the stop cables. That makes 269 failures for each of the two settings,
+one at a time. Then it asks for a stop in six ways: both stop buttons, a Teensy that hangs, a withdrawn permit,
+over-voltage, and a hot resistor plate. It asks once for long and once for 0.4 s. A row stands for all failures that
+behave alike. `generate.py` refuses to write the table if the model contradicts a row.
 
 <!-- table: failures -->
-| What breaks | What happens | Power off after a stop switch: bench, leg | How you notice |
+| What breaks | What happens | Power off after a stop button, with a delay of 0 s (stand), 1.5 s (robot) | How you notice |
 | --- | --- | --- | --- |
-| A wire or contact of the emergency stop, the second stop switch or K3's two channel contacts is open | Power goes off | already off | At once |
-| One contact of the emergency stop or the second stop switch does not open, or its two wires touch | Nothing. The other channel cuts the power | 0.07 s, 1.29 s | Test before each session: both input lamps of the stop relay must go out |
+| A wire or contact of a stop button or of K3's two channel contacts is open | Power goes off | already off | At once |
+| One contact of a stop button does not open, or its two wires touch | Nothing. The other channel cuts the power | 0.07 s, 1.29 s | Test before each session: both input lamps of the stop relay must go out |
 | Wires of different channels touch, or one touches the frame | The stop relay sees the short: power goes off | already off | At once |
 | START or the feedback loop is open | Nothing | 0.07 s, 1.29 s | Next start: it does not start |
 | START is stuck closed | Nothing. The relay waits for the button to be let go | 0.07 s, 1.29 s | Next start: it does not start |
@@ -116,16 +143,16 @@ and a hot resistor plate. It asks once for long and once for 0.4 s. A row stands
 | A contact of the stop relay is welded | Nothing. The other contactor cuts the power | 0.07 s, 1.29 s | Next start: the stop relay checks its own contacts and does not start |
 | A wire, contact or coil in the coil lines is open | Power goes off | already off | At once |
 | The way around the holding contact of K5 is open | Nothing | 0.07 s, 1.29 s | Next start: one click, and the bus stays empty |
-| The holding contact of K5 does not close, or its wire is broken | Nothing. The next stop of the leg comes without the delay | 0.07 s, 0.08 s | Next stop of the leg: the contactors open at once |
-| The holding contact of K5 is stuck closed | Nothing. If K3 drops out for a moment only, the power of the leg can come back until the delay is over | 0.07 s, 1.29 s | Monthly test of K5's contacts |
-| One contact of K3 is welded | Nothing. K3's other contacts cut the power. With 41-44 welded, the leg behaves as in the row above | 0.07 s, 1.29 s | Monthly test of K3's contacts |
-| K3 stays on, or its driver is shorted | Nothing. Both stop switches work, **the watchdog and the permit do not** | 0.07 s, 1.78 s | Test before each session: START before the profile is chosen must do nothing. Next stop of the leg with working drives: the Teensy reports `CONTACTOR_STUCK` |
-| C201 is shorted | Nothing. Both stop switches and the permit work, **the watchdog does not**: when the Teensy hangs, power stays on until the watchdog of its own chip restarts it | 0.07 s, 1.29 s | Monthly test: heartbeat held at 5 V |
+| The holding contact of K5 does not close | Nothing. With the delay set, a stop comes without it | 0.07 s, 0.08 s | With the delay set, at the next stop: the contactors open at once. Without it, by the monthly test of K5 |
+| The holding contact of K5 is stuck closed | Nothing. With the delay set, the power can come back until the delay is over if K3 drops out for a moment only | 0.07 s, 1.29 s | Monthly test of K5's contacts |
+| One contact of K3 is welded | Nothing. K3's other contacts cut the power. With 41-44 welded, everything is as in the row above | 0.07 s, 1.29 s | Monthly test of K3's contacts |
+| K3 stays on, or its driver is shorted | Nothing. Both stop buttons work, **the watchdog and the permit do not** | 0.07 s, 1.78 s | Test before each session: START before the profile is chosen must do nothing. With the delay set, also the next stop with working drives: the Teensy reports `CONTACTOR_STUCK` |
+| C201 is shorted | Nothing. Both stop buttons and the permit work, **the watchdog does not**: when the Teensy hangs, power stays on until the watchdog of its own chip restarts it | 0.07 s, 1.29 s | Monthly test: heartbeat held at 5 V |
 | The Teensy hangs | K3 drops out within 0.2 s, the drives stop by themselves after 0.05 s | already off | At once |
-| The permit is stuck high | Nothing. When the Teensy wants the power off, it stops its heartbeat too, 0.3 s later. Both stop switches work | 0.07 s, 1.59 s | Test before each session: START before the profile is chosen must do nothing. Next stop of the leg with working drives: the Teensy reports `CONTACTOR_STUCK` |
+| The permit is stuck high | Nothing. When the Teensy wants the power off, it stops its heartbeat too, 0.3 s later. Both stop buttons work | 0.07 s, 1.59 s | Test before each session: START before the profile is chosen must do nothing. With the delay set, also the next stop with working drives: the Teensy reports `CONTACTOR_STUCK` |
 | A wire between the Teensy and the supervisor board is broken, or the permit is stuck low | K3 drops out, power goes off | already off | At once |
 | The stop request to the Teensy is broken | The Teensy reads "stop": it sits the leg down and power goes off. While no drive works, power goes after 2 s | already off | At once |
-| The stop request reads "go on" for ever | Nothing. In a stop the leg is not sat down, power goes when the relay's delay is over | 0.07 s, 1.78 s | Next stop: the Teensy reports an open contactor instead of a stop |
+| The stop request reads "go on" for ever | Nothing. With the delay set, the leg is not sat down at a stop: power goes when the delay is over | 0.07 s, 1.78 s | Next stop: the Teensy reports open contactors and no stop request |
 | The contactor feedback to the Teensy is broken | The Teensy reads "open": **it takes torque and power away at once, and the leg falls.** While no drive works, nothing happens, and ARM is refused | already off | At once, or at the next ARM |
 | The contactor feedback reads "closed" for ever | Nothing until the next stop | 0.07 s, 1.29 s | Next stop or fault: the Teensy reports `CONTACTOR_STUCK`. After a restart it gives no permit |
 | 24 V or 5 V is lost, or a wire that brings it is broken | Every coil drops out, power goes off | already off | At once |
@@ -136,59 +163,86 @@ and a hot resistor plate. It asks once for long and once for 0.4 s. A row stands
 | A contact of K5 is welded, or K5 stays on | Nothing. Its two contacts are in series, and K1 cuts both paths | 0.07 s, 1.29 s | Next start if K5 as a whole stays on, otherwise the monthly test |
 | K2's driver is shorted | Nothing. K2 closes without waiting for the bus | 0.07 s, 1.29 s | Next start: one click instead of two |
 | A sense wire is broken | The board that needs it reads 0 V and power goes off | already off | At once |
-| The over-voltage comparators are dead | Nothing. The Teensy watches the same limit, and the clamp and the supply's own limit still hold the voltage | 0.07 s, 1.29 s | Half-yearly test: turn the supply up without drives |
+| The over-voltage comparators are dead | Nothing. The Teensy watches the same limit, and the clamp and the supply's own limit still hold the voltage | 0.07 s, 1.29 s | Half-yearly test: turn the supply up without drives. It passes while one of the two comparators still works |
 | The thermal switch does not open | Nothing | 0.07 s, 1.29 s | Half-yearly test with hot air |
-| A wire of the clamp, the brake resistor, a bleeder or C1 is broken | Nothing. The clamp may be weak or dead, the over-voltage trip remains | 0.07 s, 1.29 s | Every stop: BUS LIVE must be almost dark 2 s after the click of the contactors |
-| The wire of the reverse-polarity diode to 0 V is broken | Nothing | 0.07 s, 1.29 s | Yearly check of all terminals |
+| A wire of the clamp, the brake resistor, a bleeder or C1 is broken | Nothing. The clamp may be weak or dead, the over-voltage trip remains | 0.07 s, 1.29 s | Test before each session, without drives: 2 s after the click BUS LIVE shows less than 10 V. If it still shows 20 V or more, the clamp does not work |
+| The voltmeter BUS LIVE or one of its two wires is broken | Nothing. **It stays dark although the bus has 48 V** | 0.07 s, 1.29 s | Next start: it must light up. So nobody reaches in before it was lit, went dark, and OUTPUT is off |
+| The wire of the diode against a swapped supply to 0 V is broken | Nothing | 0.07 s, 1.29 s | Yearly check of all terminals |
 | An earth wire is broken | Nothing | 0.07 s, 1.29 s | Yearly check of all terminals |
-| A wire to a drive, a lamp or the fan is broken | The drive, lamp or fan goes dark | 0.07 s, 1.29 s | At once |
+| A wire to the drives, a lamp or the fan is broken | The drives, the lamp or the fan go dark | 0.07 s, 1.29 s | At once |
 | Two neighboring terminals of K1, K2, K3, K5 or KS touch | Depends on the pair: power goes off, or nothing changes | 0.07 s, 1.78 s | At once, at the next start, or not at all. A ferrule on every wire end prevents it |
 <!-- end -->
 
 What the table says in short:
 
-- **The emergency stop and the second stop switch survive every single failure.** Most failures cut the power by
-  themselves, or the next start fails.
-- **K3 and its electronics have one channel.** If K3 sticks, a hanging Teensy no longer cuts the power. The drives
-  then still stop by themselves, because they hear no commands any more (`drive_timeout` in `robot.yaml`), and the
-  emergency stop works. The tests below find such a failure.
-- **Power never returns by itself once a stop is over.** On the leg a welded K5 31-34 or K3 41-44, or two terminals
-  that touch, can let it return for the rest of the delay, if K3 drops out for less than half a second in addition.
+- **Both stop buttons survive every single failure.** Most failures cut the power by themselves, or the next start
+  fails.
+- **K3 and its electronics have one channel.** If K3 sticks, a hanging Teensy no longer cuts the power. The drives then
+  still stop by themselves, because they hear no commands any more (`drive_timeout` in `robot.yaml`), and the stop
+  buttons work. The tests below find such a failure.
+- **Power never returns by itself once a stop is over.** On the robot a welded K5 31-34 or K3 41-44, or two terminals
+  that touch, can let it return for the rest of the delay, if K3 drops out for less than half a second in addition. On
+  the stand there is no delay in which it could.
 
 **What the table does not cover:**
 
-- **Failures inside the stop relay** other than a welded contact. The relay checks itself, that is what its
-  certificate is for.
+- **Failures inside the stop relay** other than a welded contact. The relay checks itself, that is what its certificate
+  is for.
 - **Shorts on the circuit board,** its terminals included. `python -m electrical.pcb.shorts` tries them. No short there
   keeps a stop from cutting the power. [`boards.md`](boards.md#when-something-breaks-on-the-board) lists what else they
   do.
-- **What 48 V does to the 24 V side.** If the two touch, the model lets every part live on, because a dead relay is
-  the better case for a stop. In truth 48 V can destroy the stop relay, which is made for 24 V + 20 %. Ferrules, a tug
-  at every wire and the measurements before the first power keep the two apart. If they touch all the same, the
-  thyristor Q201 on the [circuit board](boards.md) shorts the 24 V side above 27.5 V, so that every coil drops.
+- **What 48 V does to the 24 V side.** If the two touch, the model lets every part live on, because a dead relay is the
+  better case for a stop. In truth 48 V can destroy the stop relay, which is made for 24 V + 20 %. Ferrules, a tug at
+  every wire and the measurements before the first power keep the two apart. If they touch all the same, the thyristor
+  Q201 on the [circuit board](boards.md) shorts the 24 V side above 27.5 V, so that every coil drops.
 - **Two failures at once.** The tests below find the hidden ones before a second one comes.
 
 ## Tests to repeat
 
-A failure that nobody sees waits for a second one. These tests find it.
+A failure that nobody sees waits for a second one. These tests find it. Print this list and hang it beside the box.
 
-| When | Do | Right |
+**Before each session,** four tests without the drives, because only then you see whether the clamp works. Everything is
+off when you begin, and both red buttons are turned back. Pull the plug P23 of the leg.
+
+| Test | Do | Right |
 | --- | --- | --- |
-| Before each session | Switch 24 V on. Press START before you select a profile on the computer | nothing happens |
-| | Press the emergency stop | the lamps In1 and In2 on the stop relay both go out |
-| | Release it, press START | two clicks, BUS LIVE lights |
-| | Press the other stop button | both contactors open within the time above, BUS LIVE is almost dark 2 s later |
-| Monthly | Power on, no drive plugged in. Press the small button on the Teensy: its program stops | both contactors open within 0.3 s. Then pull the 24 V adapter once: the Teensy starts anew |
-| | Everything off. Take wire 410 out of terminal HB of the supervisor board, put a short wire from HB to terminal 5V. 24 V on, choose the profile | K3 stays off, In1 and In2 dark. Everything off, wire 410 back |
-| | Power off. Pull K3 out of its socket, meter on its contacts 11-14, 21-24, 31-34 and 41-44 | all four open |
-| | The same with K5, contacts 11-14, 21-24 and 31-34. **Do not swap the two relays** when you put them back | all three open |
-| | Push K1 in by hand with a screwdriver, then K2, meter on 21-22 | 21-22 opens each time |
-| Half-yearly | Without drives: set the supply's over-voltage protection to 56 V, press START, turn the voltage up slowly | power goes off between 52.9 and 53.9 V. Set 48 V and 52 V again |
-| | 48 V off, 24 V on, profile chosen. Warm the plate beside TH1 with hot air, thermometer on the plate | In1 and In2 go dark between 80 and 90 °C |
-| Yearly | All plugs out. Tug at every wire. Measure earth wires and 0 V links | nothing moves, each below 0.5 Ω |
+| 1 | Strip and OUTPUT on, no program runs. Press START | no click, In1 and In2 on the stop relay stay dark |
+| 2 | Start `python -m trike_bench watch --profile leg`, press START, then the first red button | In1 and In2 both go out, both contactors click at once. 2 seconds later BUS LIVE shows less than 10 V, or nothing |
+| 3 | Turn the button back, wait 5 s, press START | nothing starts before START. Then two clicks, BUS LIVE lights |
+| 4 | Press the second red button | the same as in test 2 |
 
-[Chapter 12](../docs/guide/12-wire-the-leg.md#e4-every-stop) describes the tests with power on step by step, in E4 and
-E5.
+If BUS LIVE still shows 20 V or more 2 seconds after the click, the clamp does not work. It is dark after about 4
+seconds at the latest. Leave the red button pressed after test 4. When BUS LIVE is dark, switch OUTPUT off and plug P23
+in again.
+
+On the robot, with its delay, the click comes when the leg has sat down, or after 1.8 s at the latest.
+
+**Every month,** no drive plugged in:
+
+| Test | Do | Right |
+| --- | --- | --- |
+| Hanging Teensy | Power on. Press the small button on the Teensy: its program stops | both contactors open within 0.3 s. Then pull the 24 V adapter once: the Teensy starts anew |
+| Stuck beat | Everything off. Take wire 410 out of terminal HB of the supervisor, put a short wire from HB to terminal 5V. 24 V on, start the program | K3 stays off, In1 and In2 dark. Everything off, wire 410 back |
+| Contacts of K3 | Power off. Pull K3 out of its socket, meter on its contacts 11-14, 21-24, 31-34 and 41-44 | all four open |
+| Contacts of K5 | The same with K5, contacts 11-14, 21-24 and 31-34. **Do not swap the two relays** when you put them back | all three open |
+| Feedback | Push K1 in by hand with a screwdriver, then K2, meter on 21-22 | 21-22 opens each time |
+
+**Every half year,** no drive plugged in:
+
+| Test | Do | Right |
+| --- | --- | --- |
+| Too much voltage | [E8 of chapter 12](../docs/guide/12-wire-the-leg.md#e8-too-much-voltage) | power goes off between 52.9 and 53.9 V. Set 48 V and 52 V again |
+| Hot plate | [E7 of chapter 12](../docs/guide/12-wire-the-leg.md#e7-a-hot-plate) | In1 and In2 go dark between 80 and 90 °C |
+
+The first of the two passes while only one of the two comparators works. The columns D and E in [step 3 of the board's
+own test](pcb/README.md#step-3-the-supervisor-on-its-own) show both. Do that test again whenever the board is out of the
+box.
+
+**Every year,** all plugs out: tug at every wire, and measure the earth wires and the links between the 0 V blocks.
+Nothing moves, each shows less than 0.5 Ω.
+
+[Chapter 12](../docs/guide/12-wire-the-leg.md#e4-every-stop) describes the tests with power on step by step, in E4 to
+E8.
 
 ## Parts that can take the relay's place
 

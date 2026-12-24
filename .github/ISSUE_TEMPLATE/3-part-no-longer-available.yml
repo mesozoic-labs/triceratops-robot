@@ -1,0 +1,35 @@
+name: Part no longer available
+description: A part is sold out, a link is dead, a price is far off, or you know a part that does the same.
+title: "Part: "
+body:
+  - type: input
+    id: part
+    attributes:
+      label: Which part?
+      description: Its ID in the order list
+      placeholder: LOADCELL-S-50KG
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What is wrong?
+      options:
+        - It is sold out or no longer made
+        - The link leads nowhere
+        - The price is far off
+        - It arrived, and it is not what the list says
+        - Nothing, but I know another part that does the same
+    validations:
+      required: true
+  - type: input
+    id: shop
+    attributes:
+      label: Which shop, which country, which day?
+  - type: textarea
+    id: other
+    attributes:
+      label: Do you know another part?
+      description: >-
+        Maker, part number, link, price. Go through what stands after "Must" in the order list, point by point. Please
+        no used or nameless fuses, contactors, stop buttons or power supplies.

@@ -7,8 +7,8 @@ and the room for its mechanics. Nothing here is built, bought or approved for pu
   blue glass is room for the mechanics, red lines are the axes of the joints.
 - **`shapes.json`** holds the same outline as numbers. It comes from the training model.
 
-The picture of [one way to fill neck and tail](../../docs/expression.md#one-way-to-fill-neck-and-tail) shows on its
-right half how bearings, servos, stops and spring can sit in it.
+The picture of [one way to fill the tail](../../docs/expression.md#one-way-to-fill-the-tail) shows how bearings, servos,
+stops and spring can sit in it.
 
 ## What is settled
 
@@ -24,7 +24,8 @@ right half how bearings, servos, stops and spring can sit in it.
 
 ## What is open
 
-- **All parts are still to be drawn.** The example shows that they fit, not that they are strong enough.
+- **All parts are still to be drawn.** The example shows that they fit, not that they are strong enough. The neck of
+  [`cad/head`](../head/README.md) shows how a clutch, a stop, a brake and a foot that lets go can be made.
 - **The servo in the foot must be small.** The foot is 30 mm deep, and 28.5 mm of a larger servo do not leave enough
   room for the foot itself. That is why an XC330 is planned here.
 - **The end of the tail** is stiff today. A tip that bends would swing after the rest and look alive.

@@ -1,4 +1,4 @@
-"""Pictures for docs/expression.md: the poses, the reserved room, one way to fill it, and the port.
+"""Pictures for docs/expression.md: the poses, the reserved room, one way to fill the tail, and the port.
 
     MUJOCO_GL=osmesa python -m cad.body.pictures poses --skin PATH
     xvfb-run -a python -m cad.body.pictures room
@@ -6,7 +6,8 @@
     python -m cad.body.pictures port
 
 PATH is the folder environments/triceratops_horridus/anatomical/assets of github.com/mesozoic-labs/mesozoic-labs. The
-skin in it is only for the eye: the robot has no such skin yet. Below it the training model stands in the pose.
+skin in it is only for the eye: the robot has no such skin yet. Below it the training model stands in the pose. It has no
+brows, so the picture shows none.
 """
 
 from __future__ import annotations
@@ -115,7 +116,7 @@ class Net:
         return corners, [tuple(map(int, t)) for t in self.mesh.tri_verts]
 
 
-INK = {"neck": "#2f7fd1", "head": "#2f7fd1", "roll": "#2f7fd1", "tail": "#2f7fd1", "cable": "#e08a2e",
+INK = {"neck": "#2f7fd1", "tail": "#2f7fd1", "cable": "#e08a2e",
        "plugs": "#e08a2e", "slack": "#e08a2e", "voice": "#3c9d5b", "camera": "#3c9d5b", "supply": "#c8553d",
        "back": "#8e5bb5", "stop": "#d2333b"}
 
@@ -141,7 +142,7 @@ def room() -> Path:
     for place in V.PLACES:
         add(V.port(place), "#4a5560")
     for name, spec in R.ROOM.items():
-        if not name.endswith(("_port", "_opening", "_notch")):
+        if not name.endswith(("_port", "_opening")):
             add(V.block(spec["box"]), INK[name.split("_")[0]], 0.92)
     path = OUT / "room.png"
     pixel = render(items, path, eye=(0.50, 1.25, 0.72), size=(1070, 700), zoom=1.42, opacity=clear)
@@ -152,9 +153,8 @@ def room() -> Path:
     def size(name: str) -> str:
         return " × ".join(f"{b - a:g}" for a, b in R.ROOM[name]["box"]) + " mm"
     annotate(path, pixel, [
-        (f"Roll servo, new: tilts the head\n{size('roll_drive')}", top("roll_drive"), "left"),
-        (f"Controller of the head\n{size('head_board')}", top("head_board"), "left"),
-        (f"Neck: bearings, stops, clutches, spring\n{size('neck_column')}", top("neck_column", 0.5, 0.4), "left"),
+        (f"Neck: bearings, stops and brakes\n{size('neck_pivot')}", top("neck_pivot", 0.6, 0.6), "left"),
+        (f"Neck: servo of the nod, links, spring, cables\n{size('neck_column')}", top("neck_column", 0.6, 0.6), "left"),
         ("Neck port: four M5 threads, one plug, one USB cable", top("neck_port", 0.8, 1, 0.5), "left"),
         (f"Camera\n{size('camera')}", top("camera"), "left"),
         (f"Voice: loudspeaker in a closed box, microphones\n{size('voice')}", top("voice", 0.5, 1, 0.4), "left"),
@@ -176,60 +176,36 @@ def room() -> Path:
 
 KINDS = {"servo": "#3c4450", "bearing": "#e8b93c", "clutch": "#c8553d", "magnet": "#c8553d", "stop": "#c8553d",
          "spring": "#3c9d5b", "controller": "#3c9d5b", "converter": "#3c9d5b"}
-CARRIES = {"trunk": "#b8c4d0", "neck_pitch": "#8fc0ea", "tail_yaw": "#8fc0ea", "neck_yaw": "#2f7fd1"}      # by joint
-SEEN = {"neck": [[180, 440], [-90, 90], [0, 175]], "tail": [[-520, -320], [-60, 60], [-60, 60]]}       # of the skin
+CARRIES = {"trunk": "#b8c4d0", "tail_yaw": "#8fc0ea"}                  # by joint. Orange: what moves with the last one
+SEEN = [[-520, -320], [-60, 60], [-60, 60]]                             # of the skin
 
 
 def arrangement() -> Path:
-    from cad.body import arrangement as A, cable_loop
+    from cad.body import arrangement as A
     from cad.body.room import box
     from cad.common.callouts import annotate
     from cad.common.render import render
 
-    def panel(which: str, extra: list, eye: tuple, zoom: float, left: dict, right: dict) -> Image.Image:
-        items, clear, middle = [], {}, {}
-        for group, parts in A.placed(which, (0.0,) * len(A.ORDER[which])).items():
-            for name, solid in parts.items():
-                low, high = np.array(solid.bounding_box()).reshape(2, 3)
-                middle[name] = tuple((low + high) / 2)
-                kind = "" if "housing" in name else next((c for word, c in KINDS.items() if word in name), "")
-                color = kind or CARRIES.get(group, "#e0a15a")
-                if name == "skin":
-                    solid, color, clear[len(items)] = solid ^ box(SEEN[which]), "#9fb58c", 0.13
-                elif name == "foot":
-                    clear[len(items)] = 0.45
-                items.append((Net(solid), color))
-        path = OUT / f"{which}.tmp.png"
-        pixel = render(items + extra, path, eye=eye, size=(440, 520), zoom=zoom, opacity=clear)
-        notes = [(text, middle.get(at, at), side) for side, found in (("left", left), ("right", right))
-                 for text, at in found.items()]
-        annotate(path, pixel, notes, margin=180, size=17, title=which.capitalize())
-        with Image.open(path) as picture:
-            picture = picture.convert("RGB")
-        path.unlink()
-        return picture
-
-    line = cable_loop.loop((0, 0, 0))[4]
-    cable = Net(A.union(A.Solid.batch_hull([A.Solid.sphere(5, 16).translate(p) for p in pair])
-                        for pair in zip(line[1:], line[2:])))
-    neck = panel("neck", [(cable, "#8e5bb5")], (-0.35, 1.0, 0.55), 1.24, {
-        "Servo for tilting": "roll servo", "Servos for jaw and eyelids": "left lid servo",
-        "Controller": "head controller", "Servo for turning. It nods with the neck": (354, 14.3, 56),
-        "Bearings for nodding": "left pitch bearing", "Axle and bearings for tilting": "front roll bearing"}, {
-        "Cable loop, 10 mm thick": tuple(line[24]), "Servo for nodding": "pitch servo",
-        "Balance spring": (286, -20, 63), "Bearings for turning": "yaw bearings",
-        "Four magnets hold the foot": "magnet 1"})
-    tail = panel("tail", [], (-0.75, -1.0, 0.75), 1.2, {
-        "Servo for lifting": "pitch servo", "Controller": "tail controller", "Balance spring": "balance spring",
-        "The cable goes straight through this block": (-407, 0, 7)}, {
-        "Bearings for swinging": "upper yaw bearing", "Servo for swinging, in the foot": "yaw servo",
-        "Its link": "yaw link", "Four magnets hold the foot": "magnet 3",
-        "Bearings for lifting": (-389, -19, -2)})
-    sheet = Image.new("RGB", (neck.width + tail.width, neck.height), "white")
-    sheet.paste(neck, (0, 0))
-    sheet.paste(tail, (neck.width, 0))
+    items, clear, middle = [], {}, {}
+    for group, parts in A.placed((0.0, 0.0)).items():
+        for name, solid in parts.items():
+            low, high = np.array(solid.bounding_box()).reshape(2, 3)
+            middle[name] = tuple((low + high) / 2)
+            color = next((c for word, c in KINDS.items() if word in name), CARRIES.get(group, "#e0a15a"))
+            if name == "skin":
+                solid, color, clear[len(items)] = solid ^ box(SEEN), "#9fb58c", 0.13
+            elif name == "foot":
+                clear[len(items)] = 0.45
+            items.append((Net(solid), color))
     path = OUT / "arrangement.png"
-    sheet.quantize(200, dither=Image.Dither.NONE).save(path, optimize=True)
+    pixel = render(items, path, eye=(-0.75, -1.0, 0.75), size=(620, 560), zoom=1.2, opacity=clear)
+    left = {"Servo for lifting": "pitch servo", "Controller": "tail controller", "Balance spring": "balance spring",
+            "The cable goes straight through this block": (-407, 0, 7)}
+    right = {"Bearings for swinging": "upper yaw bearing", "Servo for swinging, in the foot": "yaw servo",
+             "Link from it to the tail": "yaw link", "Four magnets hold the foot": "magnet 3",
+             "Bearings for lifting": (-389, -19, -2)}
+    annotate(path, pixel, [(text, middle.get(at, at), side) for side, found in (("left", left), ("right", right))
+                           for text, at in found.items()], margin=220, size=17, colours=200)
     return path
 
 

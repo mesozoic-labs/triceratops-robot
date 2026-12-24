@@ -92,9 +92,11 @@ def moves_table() -> str:
 # --- the channels -----------------------------------------------------------------------------------------------------
 
 NAMES = {"neck_pitch": "Nod", "neck_yaw": "Turn the head", "neck_roll": "**Tilt the head**", "jaw": "Open the jaw",
-         "left_lid": "Close an eyelid", "tail_yaw": "Swing the tail", "tail_pitch": "Lift the tail"}
-SERVO = {"neck_pitch": "neck_servos", "neck_yaw": "neck_servos", "neck_roll": "roll_servo", "jaw": "jaw_servo",
-         "left_lid": "lid_servos", "tail_yaw": "tail_servos", "tail_pitch": "tail_servos"}
+         "left_lid": "Close an eyelid", "left_brow": "**Turn a brow**", "tail_yaw": "Swing the tail",
+         "tail_pitch": "Lift the tail"}
+SERVO = {"neck_pitch": "nod_servo", "neck_yaw": "turn_servo", "neck_roll": "roll_servo", "jaw": "jaw_servo",
+         "left_lid": "lid_servos", "left_brow": "brows", "tail_yaw": "tail_servos", "tail_pitch": "tail_servos"}
+MODEL = {"jaw": "another hinge", "left_lid": "another axis", "left_brow": "no brows"}       # in the training model
 
 
 def joints_table() -> str:
@@ -104,8 +106,9 @@ def joints_table() -> str:
         (low, high), (turn, seconds) = j["range_deg"], j["fastest"]
         was = j["model_deg"]
         needs = f"{s['weight']:.2f} + {s['friction']:.2f} + {s['push']:.2f}" if s["torque"] >= 0.01 else "under 0.01"
-        rows.append((title, f"`{name}`" if name != "left_lid" else "`left_lid`, `right_lid`",
-                     f"{sign(low)} to {sign(high)}°", f"{sign(was[0])} to {sign(was[1])}°" if was else "fixed",
+        both = f"`{name}`, `{name.replace('left', 'right')}`" if name.startswith("left") else f"`{name}`"
+        rows.append((title, both, f"{sign(low)} to {sign(high)}°",
+                     f"{sign(was[0])} to {sign(was[1])}°" if was else MODEL.get(name, "fixed"),
                      f"{turn:g}° in {seconds:g} s", f"{j['speed']}°/s", needs, f"{j['torque']:g} N·m",
                      f"{j['shock']:g} N·m" if "shock" in j else "not calculated",
                      linked(PARTS[SERVO[name]]["example"].removeprefix("ROBOTIS "))))

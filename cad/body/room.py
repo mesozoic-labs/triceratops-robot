@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import math
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator
 from functools import lru_cache
 from itertools import product
 from pathlib import Path
@@ -32,7 +32,7 @@ ROOM, JOINTS, GUARD = E["room"], E["joints"], E["guard"]
 
 # Things of the training model that the reserved room replaces. They are not checked against it.
 REPLACED = {
-    "neck_cradle": "neck_base and neck_column",
+    "neck_cradle": "neck_base, neck_column and neck_pivot",
     "xl430_w250_tail_yaw_case": "tail_base",
     "audio_and_servo_bus_adapter": "supply, voice and the controllers in head and tail",
     "oak_d_lite": "camera, at its new place in the chest",
@@ -53,6 +53,11 @@ def box(spec: list[list[float]]) -> Solid:
     return Solid.cube([b - a for a, b in zip(low, high)]).translate(low)
 
 
+# The front rib of the model's body stands where the neck of cad/head has the servo that nods. So the skin of the body has
+# to end this much further back, in mm. The frill hides the place.
+RIB_BACK = 10.0
+
+
 @lru_cache
 def shapes(where: str) -> dict[str, Solid]:
     """The placeholder's pieces: closed surfaces, and round ones given by center and half axes."""
@@ -64,8 +69,16 @@ def shapes(where: str) -> dict[str, Solid]:
         elif "half_axes" in piece:
             out[name] = Solid.sphere(1.0, 32).scale(piece["half_axes"]).translate(piece["center"])
         else:
-            out[name] = box(piece["box"])
+            back = RIB_BACK if "rib_4" in name else 0.0
+            out[name] = box(piece["box"]).translate([-back, 0, 0])
     return out
+
+
+def ribs() -> dict[float, list[list[float]]]:
+    """The body's skin as lines around the robot: x, and the corners y and z of each line."""
+    found = {float(x): line for x, line in json.loads(FILES["trunk"].read_text())["ribs"].items()}
+    front = max(found)
+    return {x - RIB_BACK if x == front else x: line for x, line in found.items()}
 
 
 def union(solids) -> Solid:
@@ -73,21 +86,20 @@ def union(solids) -> Solid:
 
 
 @lru_cache
-def head_shell() -> Solid:
-    """Skull, frill and horns in one piece, without the jaw."""
-    return union([skull(), *(shapes("head")[n] for n in ("left brow horn", "right brow horn", "nose horn"))])
+def head_outline() -> Solid:
+    """Skull, frill and horns in one piece, without the jaw. The training model's shape, and no hole in it."""
+    return union(shapes("head")[n] for n in ("skull", "frill", "left brow horn", "right brow horn", "nose horn"))
 
 
 @lru_cache
-def skull() -> Solid:
-    """Skull and frill with the hole for the neck and the notch for its cables."""
-    head = shapes("head")
-    return head["skull"] + head["frill"] - box(ROOM["neck_opening"]["box"]) - box(ROOM["cable_notch"]["box"])
+def head_shell() -> Solid:
+    """The same with the hole for the neck. The model's skull is narrow, so the hole takes its whole rear half."""
+    return head_outline() - box(ROOM["neck_opening"]["box"])
 
 
 @lru_cache
 def neck() -> Solid:
-    return union(box(ROOM[n]["box"]) for n in ("neck_port", "neck_base", "neck_column", "neck_link"))
+    return union(box(ROOM[n]["box"]) for n in ("neck_port", "neck_base", "neck_column", "neck_pivot"))
 
 
 # --- motion -----------------------------------------------------------------------------------------------------------
@@ -115,10 +127,59 @@ def moved(solid: Solid, matrix: np.ndarray) -> Solid:
     return solid.transform(matrix[:3, :4])
 
 
-def head_allowed(pitch: float, roll: float = 0.0, jaw: float = 0.0) -> bool:
-    """The two sums of `guard` in expression.yaml."""
-    return (max(0.0, pitch) + jaw <= GUARD["nose_down_plus_jaw"] + 1e-6
-            and 2 * max(0.0, -pitch) + abs(roll) <= GUARD["twice_nose_up_plus_tilt"] + 1e-6)
+def _sums(legs: bool) -> list[tuple[dict[str, float], float]]:
+    """The rules of `guard` in expression.yaml: what counts how much, and the most that it may add up to. In a sum the
+    first gives way first. legs: with the two rules for a body that has front legs."""
+    most = GUARD["with_half_the_turn"]
+    always = [({"jaw": 1, "down": 1}, GUARD["nose_down_plus_jaw"]),
+              ({"neck_roll": 1, "up": 2}, GUARD["twice_nose_up_plus_tilt"])]
+    return always + [({"jaw": 1, "down": 1, "neck_yaw": 0.5}, most["nose_down_plus_jaw"]),
+                     ({"neck_roll": 1, "up": 1, "neck_yaw": 0.5}, most["nose_up_plus_tilt"])] * legs
+
+
+def head_allowed(pitch: float, roll: float = 0.0, jaw: float = 0.0, yaw: float | None = None) -> bool:
+    """Does the guard allow these angles? With yaw: beside front legs too. Without: on a desk stand."""
+    parts = {"down": max(0.0, pitch), "up": max(0.0, -pitch), "neck_roll": abs(roll), "jaw": jaw,
+             "neck_yaw": abs(yaw or 0.0)}
+    return all(sum(k * parts[p] for p, k in shares.items()) <= most + 1e-6
+               for shares, most in _sums(yaw is not None))
+
+
+def within(pose: dict[str, float], joint: str, beyond: float = 0.0, legs: bool = False) -> dict[str, float]:
+    """The same angles inside the guard: `joint` keeps its angle, the others give way. Takes numbers or whole arrays.
+    beyond: degrees that do not count, because a hard stop lies that far behind the range. legs: see _sums()."""
+    out = dict(pose)
+    for shares, most in _sums(legs):
+        size = {}
+        for part in shares:
+            j = {"down": "neck_pitch", "up": "neck_pitch"}.get(part, part)
+            if j in out:
+                size[part] = j, np.maximum(0.0, {"down": out[j], "up": -out[j]}.get(part, np.abs(out[j])) - beyond)
+        over = sum(shares[part] * q for part, (_, q) in size.items()) - most
+        for part, (j, q) in size.items():
+            if j != joint:
+                less = np.clip(over / shares[part], 0.0, q)
+                out[j] = np.where(less > 0, np.sign(out[j]) * (q - less + beyond), out[j])
+                over = over - shares[part] * less
+    return out
+
+
+def walk(gap_at: Callable[[dict[str, float], float], float], gap: float, pose: dict[str, float],
+         step: dict[str, float], ends: dict[str, tuple[float, float]], beyond: float = 0.0, legs: bool = False
+         ) -> tuple[float, dict[str, float]]:
+    """From one pose to the smallest gap near it, along the edge of the guard too: some gaps hide between the angles
+    that are tried. gap_at: the gap in a pose, looked for up to a distance. step: the first steps in degrees, ends: how
+    far each joint may go."""
+    part = 1.0
+    while part > 0.1:
+        for j, (low, high) in ends.items():
+            for way in (part, -part):
+                trial = within({**pose, j: min(max(pose[j] + way * step[j], low), high)}, j, beyond, legs)
+                trial = {k: float(q) for k, q in trial.items()}
+                if trial != pose and (new := gap_at(trial, gap)) < gap:
+                    gap, pose = new, trial
+        part /= 2
+    return gap, pose
 
 
 def _grid(joint: str, n: int) -> list[float]:
@@ -126,15 +187,17 @@ def _grid(joint: str, n: int) -> list[float]:
     return sorted({float(v) for v in np.linspace(low, high, n)} | {0.0})
 
 
-def head_positions(n: tuple[int, int, int] = (5, 5, 5)) -> Iterator[tuple[float, float, float]]:
-    """Pitch, yaw and roll over their whole range, and just inside each edge of the guard."""
-    pitches, yaws, rolls = (_grid(j, k) for j, k in zip(("neck_pitch", "neck_yaw", "neck_roll"), n))
-    edge = GUARD["twice_nose_up_plus_tilt"]
-    for pitch in pitches:
-        most = edge - 2 * max(0.0, -pitch)
-        for roll in sorted({max(-most, min(most, r)) for r in rolls}):
-            for yaw in yaws:
-                yield pitch, yaw, roll
+def head_positions(n: tuple[int, int, int] = (5, 5, 5), legs: bool = False) -> Iterator[tuple[float, float, float]]:
+    """Pitch, yaw and roll over their whole range. What the guard forbids is taken back to its edge: once the others
+    give way to the pitch, once to the yaw. legs: with the rules for front legs."""
+    joints, seen = ("neck_pitch", "neck_yaw", "neck_roll"), set()
+    for angles in product(*(_grid(j, k) for j, k in zip(joints, n))):
+        for kept in joints[:2]:
+            pose = within(dict(zip(joints, angles)), kept, legs=legs)
+            at = tuple(round(float(pose[j]), 3) for j in joints)
+            if at not in seen:
+                seen.add(at)
+                yield at
 
 
 def tail_positions(n: tuple[int, int] = (5, 5)) -> Iterator[tuple[float, float]]:
@@ -212,7 +275,7 @@ def gap_to_legs(name: str, reach: float = 30.0, steps: tuple[int, int, int] = (4
 
 
 # Boxes that belong together: they touch, or one lies in the other.
-TOGETHER = [{"neck_port", "neck_base", "neck_column", "neck_link", "cable_front", "plugs_front"},
+TOGETHER = [{"neck_port", "neck_base", "neck_column", "neck_pivot", "cable_front", "plugs_front"},
             {"tail_port", "tail_base", "tail_servo", "tail_pivot", "cable_rear", "plugs_rear"},
             {"cable_front", "slack_front"}, {"cable_rear", "plugs_rear", "slack_rear"},
             {"cable_front", "cable_chest", "plugs_camera", "camera", "voice"},
@@ -227,41 +290,64 @@ def gap_to_others(name: str, reach: float = 30.0) -> Gap:
     return _least(((here.min_gap(s, reach), n) for n, s in others.items()), reach)
 
 
+Move = Callable[[dict[str, float]], np.ndarray]
+
+
+def _closest(solid: Solid, bodies: dict[str, tuple[Solid, Move]], poses: list[dict[str, float]], step: dict[str, float],
+             reach: float) -> Gap:
+    """The smallest gap of some moving bodies to one that stands still: in the poses of a table, then between them."""
+    best: Gap = (reach, "")
+    for name, (body, move) in bodies.items():
+        def gap_at(pose: dict[str, float], most: float) -> float:
+            now = moved(body, move(pose))
+            if most <= 0 or _apart(solid, now) >= most:
+                return most
+            return solid.min_gap(now, most)
+        starts: dict[int, tuple[float, dict[str, float]]] = {}      # the best pose per 10 degrees of the first joint
+        for pose in poses:
+            pose = {j: q for j, q in pose.items() if name == "jaw" or j != "jaw"}
+            first = round(next(iter(pose.values())) / 10)
+            if (new := gap_at(pose, least := starts.get(first, (reach, {}))[0])) < least:
+                starts[first] = new, pose
+        for gap, pose in sorted(starts.values(), key=lambda s: s[0])[:4]:
+            found, at = walk(gap_at, gap, pose, step, {j: JOINTS[j]["range_deg"] for j in pose}, legs=True)
+            if found < best[0]:
+                best = found, f"{name} at " + ", ".join(f"{j.split('_')[-1]} {q:.0f}" for j, q in at.items())
+    return best
+
+
 def head_gaps(n: tuple[int, int, int] = (5, 5, 5), reach: float = 40.0) -> dict[str, Gap]:
-    """The smallest gap of the moving head to each thing around it, over all positions that the guard allows."""
+    """The smallest gap of the moving head to each thing of the robot, over all positions that the guard allows."""
     around = {"front legs": legs_near("fore"), "neck": neck(), "camera's view": camera_view(),
               **{n: box(ROOM[n]["box"]) for n in ("voice", "camera", "cable_chest", "back_bay")},
               "trunk": union(trunk()[n] for n in trunk() if "rib" in n or "seam" in n)}
-    best: dict[str, Gap] = {k: (reach, "") for k in around}
-    for pitch, yaw, roll in head_positions(n):
-        move = head_move(pitch, yaw, roll)
-        now = moved(head_shell(), move)
-        most = min(JOINTS["jaw"]["range_deg"][1], GUARD["nose_down_plus_jaw"] - max(0.0, pitch))
-        jaw = moved(shapes("head")["jaw"], move @ turn("jaw", most))
-        for thing, solid in around.items():
-            for piece, body in (("head", now), ("jaw", jaw)):
-                if (piece, thing) == ("jaw", "neck"):       # the jaw's round placeholder reaches into the neck's hole
-                    continue
-                if _apart(solid, body) >= best[thing][0]:
-                    continue
-                gap = solid.min_gap(body, best[thing][0]) if best[thing][0] > 0 else 0.0
-                if gap < best[thing][0]:
-                    best[thing] = gap, f"{piece} at pitch {pitch:.0f}, yaw {yaw:.0f}, roll {roll:.0f}"
-    return best
+    poses = []
+    for (pitch, yaw, roll), jaw in product(head_positions(n, legs=True), JOINTS["jaw"]["range_deg"]):
+        pose = within({"neck_pitch": pitch, "neck_yaw": yaw, "neck_roll": roll, "jaw": jaw}, "neck_pitch", legs=True)
+        poses.append({j: float(q) for j, q in pose.items()})
+
+    def head(pose: dict[str, float]) -> np.ndarray:
+        return head_move(pose["neck_pitch"], pose["neck_yaw"], pose["neck_roll"])
+    bodies = {"head": (head_shell(), head),
+              "jaw": (shapes("head")["jaw"], lambda pose: head(pose) @ turn("jaw", pose["jaw"]))}
+    step = _half_steps(poses[0], (*n, 3))
+    # the jaw's round placeholder reaches into the neck's hole
+    return {thing: _closest(solid, bodies if thing != "neck" else {"head": bodies["head"]}, poses, step, reach)
+            for thing, solid in around.items()}
+
+
+def _half_steps(joints: Iterable[str], n: tuple[int, ...]) -> dict[str, float]:
+    """Half of what lies between two angles of a table with so many angles for each joint."""
+    return {j: (JOINTS[j]["range_deg"][1] - JOINTS[j]["range_deg"][0]) / (2 * k - 2) for j, k in zip(joints, n)}
 
 
 def tail_gaps(n: tuple[int, int] = (5, 5), reach: float = 40.0) -> dict[str, Gap]:
     body = shapes("tail")["tail"] - box(ROOM["tail_opening"]["box"])
     fixed = union(box(ROOM[n]["box"]) for n in ("tail_port", "tail_base", "tail_servo", "tail_pivot"))
-    around = {"hind legs": legs_near("hind"), "foot of the tail": fixed}
-    best: dict[str, Gap] = {k: (reach, "") for k in around}
-    for yaw, pitch in tail_positions(n):
-        now = moved(body, tail_move(yaw, pitch))
-        for thing, solid in around.items():
-            gap = solid.min_gap(now, best[thing][0]) if best[thing][0] > 0 else 0.0
-            if gap < best[thing][0]:
-                best[thing] = gap, f"yaw {yaw:.0f}, pitch {pitch:.0f}"
-    return best
+    poses = [{"tail_yaw": yaw, "tail_pitch": pitch} for yaw, pitch in tail_positions(n)]
+    move = {"tail": (body, lambda pose: tail_move(*pose.values()))}
+    return {thing: _closest(solid, move, poses, _half_steps(poses[0], n), reach)
+            for thing, solid in (("hind legs", legs_near("hind")), ("foot of the tail", fixed))}
 
 
 def sweep(which: str) -> tuple[np.ndarray, np.ndarray]:
@@ -376,8 +462,6 @@ def main() -> None:
     print("Tail:")
     for thing, (gap, where) in tail_gaps((7, 7)).items():
         print(f"  {thing:18s} {gap:5.1f} mm  {where}")
-    for name in ("roll_drive", "head_board"):
-        print(f"{name}: {to_the_skin(box(ROOM[name]['box']), 'head'):.1f} mm to the outside of the skull")
     gap, where = legs.clearance(camera_view(), legs=("fl", "fr"), reach=100)
     print(f"The camera's view of 80 x 60 degrees: {gap:.1f} mm to {where or 'the front legs, or more'}")
 

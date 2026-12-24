@@ -1,0 +1,6 @@
+<library path="trike_hardware">
+  <class name="trike_hardware/TrikeSystem" type="trike_hardware::TrikeSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>The drives of the robot, or of one leg, behind the Teensy on a USB cable.</description>
+  </class>
+</library>

@@ -4,7 +4,8 @@
 
 It looks for places that open wide enough for a finger and close again while a joint moves. The push there is what the
 joint's clutch lets through, divided by the lever between joint and place. Simple shapes of room.py, no skin, no
-padding, nothing measured. Everything is slow here: the mass of a fast head comes on top.
+padding, nothing measured. For the outside of the head that is still the shape of the training model. Everything is slow
+here: the mass of a fast head comes on top.
 """
 
 from __future__ import annotations
@@ -95,11 +96,11 @@ def jaw() -> dict:
 
 
 def record() -> dict:
-    head, tail = points(room.head_shell()), points(room.shapes("tail")["tail"])
+    head, tail = points(room.head_outline()), points(room.shapes("tail")["tail"])
     foot = room.union(room.box(room.ROOM[name]["box"]) for name in ("tail_port", "tail_base", "tail_servo"))
     return {"skull and frill, front hips": closing(head, points(room.legs_near("fore")), head_ways()),
             "skull and frill, front of the body": closing(head, ribs(), head_ways()),
-            "neck opening, neck": closing(head, points(room.neck(), 3.0), head_ways()),
+            "neck opening, neck": closing(points(room.head_shell()), points(room.neck(), 3.0), head_ways()),
             "tail, hind hips": closing(tail, points(room.legs_near("hind")), tail_ways()),
             "tail, its foot": closing(tail, points(foot, 3.0), tail_ways()), "jaw": jaw()}
 

@@ -47,7 +47,8 @@ constexpr float kArmingPatience = 0.5F;  // s to wait for the computer once the 
 constexpr float kAngleJump = 0.2F;       // rad an angle may differ from where the joint must be
 constexpr float kAnglesAgree = 0.02F;    // rad between the drive's two ways to report its angle, plus 1 %
 constexpr float kAngleOff = 0.1F;        // rad between an angle and what the speed says, plus 10 % of the way
-constexpr float kTurningTime = 1.0F;     // s over which these two are compared
+constexpr float kTurningTime = 1.0F;     // s. What is older than that fades from this comparison
+constexpr float kSpeedLate = 0.01F;      // s that a drive may need to notice how fast it turns. Estimated
 constexpr float kPastStop = 3.0F * rmd::kDegree;
 constexpr uint32_t kLateSlots = 5;     // missed control cycles in about 0.1 s
 constexpr float kWarningTime = 0.25F;  // s a warning stays visible, so that a slow reader sees it too
@@ -367,24 +368,20 @@ void Controller::watch_drive(uint8_t i) {
   if (q < low || q > high) raise(fault::kPositionLimit, i);
 }
 
-// This board steers by the angle. If it is old, or stands still while the drive turns, the joint never seems to get
-// nearer to its target and is pushed on and on.
+// This board steers by the angle, or the drive does. If it is old, or stands still while the drive turns, the joint
+// never seems to get nearer to its target and is pushed on and on.
 bool Controller::knows_angle(uint8_t i) {
-  const Drive& d = drives_[i];
+  Drive& d = drives_[i];
   if (since(std::max(d.angle_time, entered_)) > config::kDriveStale) return false;
   Turning& t = turning_[i];
-  if (d.motion_in_use) {  // here the drive steers by itself
-    t = Turning{};
-    return true;
-  }
-  if (t.began == 0 || since(t.began) > kTurningTime) t = {now_, now_, d.angle, 0.0F, 0.0F};
-  t.turned += d.velocity * since(t.at);
-  t.at = now_;
-  t.fastest = std::max(t.fastest, std::fabs(d.velocity));
-  const float off = std::fabs(d.difference(d.angle, t.from) - t.turned);
-  const float room = kAngleOff + 0.1F * std::fabs(t.turned) + config::kDriveStale * t.fastest;  // it may come late
-  if (off > room) drives_[i].contradicts = true;
-  return off <= room;
+  if (t.at == 0) t = {now_, d.angle, 0.0F, 0.0F};
+  const float time = since(t.at);
+  const float kept = kTurningTime / (kTurningTime + time);
+  t = {now_, d.angle, kept * t.moved + d.difference(d.angle, t.angle), kept * t.turned + d.velocity * time};
+  const float room = kAngleOff + 0.1F * std::fabs(t.turned) + kSpeedLate * std::fabs(d.velocity);
+  if (std::fabs(t.moved - t.turned) <= room) return true;
+  d.contradicts = true;
+  return false;
 }
 
 // --- arming ----------------------------------------------------------------------------------------------------------

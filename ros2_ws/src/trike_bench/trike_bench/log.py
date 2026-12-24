@@ -1,0 +1,208 @@
+"""A run on disk: a folder with run.yaml (who, what, when, with what), samples.csv and events.csv, later result.yaml.
+
+The columns are those of the bench plan (hardware/triceratops_build/bench/BENCH_PLAN_FORELEG.md), and five more at the
+end. An empty cell means that nobody measured it. bench_data/README.md explains every column.
+"""
+
+from __future__ import annotations
+
+import csv
+import gzip
+import math
+import queue
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from . import link_messages as msg
+from .board import Trouble
+from .book import load
+
+SAMPLES = ("t_us seq bus node joint tick_us tx_us rx_us feedback_sample_us cmd_pos_rad actual_pos_rad "
+           "actual_speed_rad_s current_A torque_measured_Nm bus_V bus_signed_A case_C drive_temp_C status drop_count "
+           "cmd_torque_Nm torque_drive_Nm load_cell_mV_per_V plate_C room_C").split()
+EVENTS = "t_us source event state seq details".split()
+WORDS = {"joint", "status", "source", "event", "state", "details"}
+MEANS = {"actual_pos_rad", "actual_speed_rad_s", "current_A", "torque_measured_Nm", "bus_V", "bus_signed_A", "case_C",
+         "drive_temp_C", "cmd_torque_Nm", "torque_drive_Nm", "load_cell_mV_per_V", "plate_C", "room_C"}
+
+
+def cell_mean(status: msg.Status) -> float:
+    """The load cell's samples since the last status, in mV/V."""
+    values = [v for v in status.load_cell if v == v]
+    return sum(values) / len(values) if values else math.nan
+
+BENCH = msg.PROFILES["bench"][0]
+WATCHED = (msg.Input.STOP_REQUESTED, msg.Input.CONTACTOR_CLOSED, msg.Input.CONTACTOR_PERMITTED,
+           msg.Input.LOADCELL_PRESENT)
+
+
+class Log:
+    """Writes from a thread of its own, so that a slow disk never delays a command to a motor."""
+
+    def __init__(self, folder: Path, about: dict) -> None:
+        folder.mkdir(parents=True)
+        self.folder, self.about = folder, about
+        self.torque: Callable[[float], float] = lambda cell: math.nan   # N·m from mV/V, where an arm is on the cell
+        self.every = 1                          # statuses in one row. More than 1: numbers are their mean
+        self.commands = 0                       # sequence of the last command
+        self.slots: list[tuple[str, int, int]] = []
+        self.problem = ""                       # why the disk takes nothing more
+        self.ending = False                     # nobody may be interrupted any more, the motors come to rest
+        self._told = False
+        self._gathered: dict[int, list[list]] = {}
+        self._inputs = 0
+        self._files = {name: (folder / f"{name}.csv").open("w", newline="", encoding="utf-8")
+                       for name in ("samples", "events")}
+        self._rows: queue.SimpleQueue = queue.SimpleQueue()
+        self._writer = threading.Thread(target=self._write, daemon=True)
+        self._writer.start()
+        self._rows.put(("samples", SAMPLES))
+        self._rows.put(("events", EVENTS))
+        self.save()
+
+    def save(self) -> None:
+        text = yaml.safe_dump(self.about, sort_keys=False, allow_unicode=True, width=118)
+        (self.folder / "run.yaml").write_text(text, encoding="utf-8")
+
+    def _write(self) -> None:
+        writers = {name: csv.writer(file, lineterminator="\n") for name, file in self._files.items()}
+        try:
+            while (item := self._rows.get()) is not None:
+                writers[item[0]].writerow(item[1])
+                if self._rows.empty():
+                    for file in self._files.values():
+                        file.flush()
+        except OSError as problem:
+            self.problem = str(problem)
+
+    def _check(self) -> None:
+        """No motor has to move if nobody records it."""
+        if self.problem and not self._told:
+            self._told = True
+            raise Trouble(f"The recording cannot be written: {self.problem}")
+
+    def status(self, s: msg.Status, time_us: int) -> None:
+        def text(value: float, digits: int) -> str:
+            return "" if math.isnan(value) else f"{value:.{digits}f}"
+
+        if not self.ending:
+            self._check()
+        for item in WATCHED:
+            if (s.inputs ^ self._inputs) & item:
+                self.event(time_us, "board", "INPUT", msg.State(s.state).name,
+                           f"{item.name} {'on' if s.inputs & item else 'off'}")
+        self._inputs = s.inputs
+        cell = cell_mean(s)
+        for i, (name, node, bus) in enumerate(self.slots):
+            slot = s.slots[i]
+            if not slot.flags & msg.SlotFlag.ONLINE:
+                continue
+            impedance = slot.mode in (msg.Mode.IMPEDANCE, msg.Mode.POSITION)
+            warm = s.case_temperature
+            # On the rig: motor, its plate, room. On the leg: the plates of the three motors, room
+            case, plate, room = warm[:3] if s.profile == BENCH else (math.nan, warm[i] if i < 3 else math.nan, warm[3])
+            row = [time_us, s.command_sequence, bus, node, name, s.loop_count * 1_000_000 // msg.LOOP_HZ,
+                   slot.sent_us, slot.received_us, "", slot.target_position if impedance else math.nan, slot.position,
+                   slot.velocity, slot.current, self.torque(cell) if i == 0 else math.nan, s.bus_voltage,
+                   s.bus_current, case, float(slot.temperature), msg.State(s.state).name, slot.missed,
+                   slot.target_torque, slot.torque, cell, plate, room]
+            gathered = self._gathered.setdefault(i, [])
+            gathered.append(row)
+            if len(gathered) < self.every:
+                continue
+            for at, column in enumerate(SAMPLES):
+                if column in MEANS and len(gathered) > 1:
+                    row[at] = math.fsum(r[at] for r in gathered) / len(gathered)
+            gathered.clear()
+            digits = {"bus_V": 2, "case_C": 2, "drive_temp_C": 2, "plate_C": 2, "room_C": 2, "bus_signed_A": 3,
+                      "current_A": 3}
+            self._rows.put(("samples", [text(v, digits.get(c, 5)) if isinstance(v, float) else v
+                                        for c, v in zip(SAMPLES, row)]))
+
+    def event(self, time_us: int, source: str, event: str, state: str = "", details: str = "") -> None:
+        self._rows.put(("events", [time_us, source, event, state, self.commands, details]))
+
+    def notice(self, notice: msg.Notice, time_us: int) -> None:
+        try:
+            event = msg.Event(notice.event)
+        except ValueError:                      # a newer board may know more
+            return self.event(time_us, "board", str(notice.event), "", f"{notice.value:g}")
+        value, state = f"{notice.value:g}", ""
+        number = int(notice.value) if notice.value == notice.value else 0
+        if event == msg.Event.STATE_CHANGED:
+            state, value = msg.State(number).name, ""
+        elif event in (msg.Event.FAULT_SET, msg.Event.FAULT_CLEARED):
+            value = msg.Fault(1 << number).name
+        elif event == msg.Event.WARNING_SET:
+            value = msg.Warning(1 << number).name
+        who = self.slots[notice.slot][0] if notice.slot < len(self.slots) else ""
+        self.event(time_us, "board", event.name, state, f"{who} {value}".strip())
+
+    def close(self) -> None:
+        self._rows.put(None)
+        self._writer.join(60.0)         # the motors are at rest, so there is time
+        try:
+            if self._writer.is_alive():
+                raise OSError("the disk is too slow")
+            for file in self._files.values():
+                file.close()
+            self.save()
+        except OSError as problem:
+            self.problem = self.problem or str(problem)
+        self._check()
+
+
+@dataclass
+class Run:
+    """A run read back from its folder."""
+
+    folder: Path
+    about: dict
+    samples: dict[str, np.ndarray]
+    events: list[dict]
+    result: dict = field(default_factory=dict)
+
+    def __getitem__(self, column: str) -> np.ndarray:
+        return self.samples[column]
+
+    @property
+    def seconds(self) -> np.ndarray:
+        t = self.samples["t_us"]
+        return (t - t[0]) * 1e-6 if len(t) else t
+
+    def of(self, joint: str) -> Run:
+        """Only the rows of this drive."""
+        mine = self.samples["joint"] == joint
+        return Run(self.folder, self.about, {k: v[mine] for k, v in self.samples.items()}, self.events, self.result)
+
+    def marks(self, name: str) -> list[tuple[int, str]]:
+        """Times and details of the events that the program itself wrote down under this name."""
+        return [(int(e["t_us"]), e["details"]) for e in self.events if e["event"] == name]
+
+
+def table(path: Path) -> list[dict]:
+    """A CSV file, packed with gzip or not."""
+    packed = path.with_name(path.name + ".gz")
+    with (gzip.open(packed, "rt", newline="", encoding="utf-8") if packed.exists() and not path.exists()
+          else path.open(newline="", encoding="utf-8")) as file:
+        return list(csv.DictReader(file))
+
+
+def summary(folder: Path) -> Run:
+    """Only what a run was and what came out. A long recording takes seconds to read, and a program that is busy with
+    it gives the board no sign of life."""
+    return Run(folder, load(folder / "run.yaml"), {}, [], load(folder / "result.yaml"))
+
+
+def read(folder: Path) -> Run:
+    rows = table(folder / "samples.csv")
+    columns = {c: np.array([r[c] for r in rows]) if c in WORDS
+               else np.array([float(r[c]) if r[c] else math.nan for r in rows]) for c in SAMPLES}
+    result = folder / "result.yaml"
+    return Run(folder, load(folder / "run.yaml"), columns, table(folder / "events.csv"),
+               load(result) if result.exists() else {})

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Something has just gone wrong
+    url: https://github.com/mesozoic-labs/triceratops-robot/blob/main/SAFETY.md#when-something-has-gone-wrong
+    about: Smoke, a shock, a motor that does not stop, a squeezed finger. Read this first.
+  - name: The guide
+    url: https://github.com/mesozoic-labs/triceratops-robot/blob/main/docs/guide/README.md
+    about: Where to begin, how far each step is, and all chapters

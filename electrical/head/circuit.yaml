@@ -1,0 +1,541 @@
+# The two circuit boards of the head: every part, what each of its contacts is joined to, and where it sits.
+#
+# Everything else is made from this file and proved against it by `python3 -m electrical.head.check`: circuit diagrams,
+# boards, the files for the board maker. Lengths are millimeters. Nothing here was built or measured.
+schema: triceratops.head-circuit/v1
+
+# --- Shapes -----------------------------------------------------------------------------------------------------------
+# What a kind of part looks like: symbol and footprint of the libraries that come with KiCad 9, and the function of each
+# contact as in the maker's data sheet (`contacts`, only where a contact has a function). check.py compares these with
+# the symbols, because a swapped contact is the classic mistake. cooled: a contact that gives its heat to the copper.
+shapes:
+  R: {symbol: "Device:R", footprint: "Resistor_SMD:R_0603_1608Metric", either way round: true}
+  R1206: {symbol: "Device:R", footprint: "Resistor_SMD:R_1206_3216Metric", either way round: true}
+  C: {symbol: "Device:C", footprint: "Capacitor_SMD:C_0603_1608Metric", either way round: true}
+  C1206: {symbol: "Device:C", footprint: "Capacitor_SMD:C_1206_3216Metric", either way round: true}
+  CAN: {symbol: "Device:C_Polarized", footprint: "Capacitor_SMD:CP_Elec_6.3x7.7", contacts: {1: "+", 2: "-"}}
+  COIL: {symbol: "Device:L", footprint: "Inductor_SMD:L_Sunlord_MWSA1004S", either way round: true}
+  SCHOTTKY: {symbol: "Device:D_Schottky", footprint: "Diode_SMD:D_SMA", contacts: {1: K, 2: A}}
+  SCHOTTKY_C: {symbol: "Device:D_Schottky", footprint: "Diode_SMD:D_SMC", contacts: {1: K, 2: A}}
+  ZENER: {symbol: "Device:D_Zener", footprint: "Diode_SMD:D_SOD-123", contacts: {1: K, 2: A}}
+  SURGE: {symbol: "Device:D_Zener", footprint: "Diode_SMD:D_SMB", contacts: {1: K, 2: A}}
+  LAMP: {symbol: "Device:LED", footprint: "LED_SMD:LED_0805_2012Metric", contacts: {1: K, 2: A}}
+  PFET: {symbol: "Transistor_FET:Q_PMOS_GDS", footprint: "Package_TO_SOT_SMD:TO-252-2",
+         contacts: {1: G, 2: D, 3: S}}
+  NFET: {symbol: "Transistor_FET:2N7002", footprint: "Package_TO_SOT_SMD:SOT-23", contacts: {1: G, 2: S, 3: D}}
+  BUCK: {symbol: "Regulator_Switching:TPS5430DDA", footprint: "Package_SO:TI_SO-PowerPAD-8_ThermalVias",
+         contacts: {1: BOOT, 2: NC, 3: NC, 4: VSENSE, 5: EN, 6: GND, 7: VIN, 8: PH, 9: GNDPAD}, cooled: ["9"]}
+  HALF_DUPLEX: {symbol: "74xGxx:74LVC2G241", footprint: "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
+                contacts: {1: "1OE, on when low", 2: 1A, 3: 2Y, 4: GND, 5: 2A, 6: 1Y, 7: "2OE, on when high", 8: VCC}}
+  LEVEL: {symbol: "74xGxx:74AHCT1G125", footprint: "Package_TO_SOT_SMD:SOT-23-5",
+          contacts: {1: "OE, on when low", 2: A, 3: GND, 4: Y, 5: VCC}}
+  OPAMP: {symbol: "Amplifier_Operational:LMV321", footprint: "Package_TO_SOT_SMD:SOT-23-5",
+          contacts: {1: "+", 2: V-, 3: "-", 4: OUT, 5: V+}}
+  TOUCH_CHIP: {symbol: "Sensor_Touch:AT42QT1070-S", footprint: "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+               contacts: {1: VDD, 2: MODE, 3: SDA, 4: RESET, 5: CHANGE, 6: SCL, 7: KEY6, 8: KEY5, 9: KEY4, 10: KEY3,
+                          11: KEY2, 12: KEY1, 13: KEY0, 14: VSS}}
+  CAPSULE: {symbol: "Device:Microphone", footprint: "head:Capsule_6mm", contacts: {1: "case, minus", 2: "+"}}
+  PTC: {symbol: "Device:Polyfuse", footprint: "Fuse:Fuse_1812_4532Metric", either way round: true}
+  BUTTON: {symbol: "Switch:SW_Push", footprint: "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A", either way round: true}
+  # The two sides of a Raspberry Pi Pico 2. GP: its programmable pins
+  PICO_1: {symbol: "head:Pico2_1_to_20", footprint: "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical",
+           contacts: {1: GP0, 2: GP1, 3: GND, 4: GP2, 5: GP3, 6: GP4, 7: GP5, 8: GND, 9: GP6, 10: GP7, 11: GP8, 12: GP9,
+                      13: GND, 14: GP10, 15: GP11, 16: GP12, 17: GP13, 18: GND, 19: GP14, 20: GP15}}
+  PICO_2: {symbol: "head:Pico2_21_to_40", footprint: "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical",
+           contacts: {1: GP16, 2: GP17, 3: GND, 4: GP18, 5: GP19, 6: GP20, 7: GP21, 8: GND, 9: GP22, 10: RUN, 11: GP26,
+                      12: GP27, 13: AGND, 14: GP28, 15: ADC_VREF, 16: 3V3(OUT), 17: 3V3_EN, 18: GND, 19: VSYS,
+                      20: VBUS}}
+  PHD8: {symbol: "Connector_Generic:Conn_02x04_Odd_Even",
+         footprint: "Connector_JST:JST_PHD_S8B-PHDSS_2x04_P2.00mm_Horizontal"}
+  EH3: {symbol: "Connector_Generic:Conn_01x03", footprint: "Connector_JST:JST_EH_S3B-EH_1x03_P2.50mm_Horizontal"}
+  SPOX3: {symbol: "Connector_Generic:Conn_01x03",
+          footprint: "Connector_Molex:Molex_SPOX_5268-03A_1x03_P2.50mm_Horizontal"}
+  PH8: {symbol: "Connector_Generic:Conn_01x08", footprint: "Connector_JST:JST_PH_S8B-PH-K_1x08_P2.00mm_Horizontal"}
+  XH6: {symbol: "Connector_Generic:Conn_01x06", footprint: "Connector_JST:JST_XH_S6B-XH-A_1x06_P2.50mm_Horizontal"}
+  SH4: {symbol: "Connector_Generic_MountingPin:Conn_01x04_MountingPin",
+        footprint: "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"}
+  SCREWS3: {symbol: "Connector:Screw_Terminal_01x03",
+            footprint: "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal"}
+  SCREWS2: {symbol: "Connector:Screw_Terminal_01x02",
+            footprint: "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"}
+  JACK: {symbol: "Connector:Barrel_Jack_MountingPin",
+         footprint: "Connector_BarrelJack:BarrelJack_CUI_PJ-063AH_Horizontal"}
+  FUSE: {symbol: "Device:Fuse", footprint: "Fuse:FuseHolder_Blade_ATO_Littelfuse_FLR_178.6165", either way round: true}
+  RELAY: {symbol: "Relay:RT42xxxx", footprint: "Relay_THT:Relay_DPDT_Schrack-RT2-FormC_RM5mm"}
+  MICROFIT12: {symbol: "Connector_Generic:Conn_02x06_Top_Bottom",
+               footprint: "Connector_Molex:Molex_Micro-Fit_3.0_43045-1200_2x06_P3.00mm_Horizontal"}
+  POINT: {symbol: "Connector:TestPoint", footprint: "TestPoint:TestPoint_Pad_D1.5mm", either way round: true}
+
+# --- Parts to buy -----------------------------------------------------------------------------------------------------
+# part: maker and number. lcsc: number at the board maker's own shop. usd: price of one there, 22 Dec 2026, from a
+# public copy of its stock list (not checked against its page). loaded: true if the part is always on the machine, every
+# other type costs about $3 per order. most: what the maker allows (opens: from there a surge diode takes current).
+# grams: estimated from the size.
+buy:
+  33: {shape: R, part: UNI-ROYAL 0603WAF330JT5E, lcsc: C23140, usd: 0.0025, loaded: true, most: {W: 0.1}}
+  100: {shape: R, part: UNI-ROYAL 0603WAF1000T5E, lcsc: C22775, usd: 0.0026, loaded: true, most: {W: 0.1}}
+  330: {shape: R, part: UNI-ROYAL 0603WAF3300T5E, lcsc: C23138, usd: 0.0022, loaded: true, most: {W: 0.1}}
+  1k: {shape: R, part: UNI-ROYAL 0603WAF1001T5E, lcsc: C21190, usd: 0.002, loaded: true, most: {W: 0.1}}
+  2.2k: {shape: R, part: UNI-ROYAL 0603WAF2201T5E, lcsc: C4190, usd: 0.0018, loaded: true, most: {W: 0.1}}
+  4.7k: {shape: R, part: UNI-ROYAL 0603WAF4701T5E, lcsc: C23162, usd: 0.0028, loaded: true, most: {W: 0.1}}
+  6.8k: {shape: R, part: UNI-ROYAL 0603WAF6801T5E, lcsc: C23212, usd: 0.0023, loaded: true, most: {W: 0.1}}
+  10k: {shape: R, part: UNI-ROYAL 0603WAF1002T5E, lcsc: C25804, usd: 0.0052, loaded: true, most: {W: 0.1}}
+  15k: {shape: R, part: UNI-ROYAL 0603WAF1502T5E, lcsc: C22809, usd: 0.0029, loaded: true, most: {W: 0.1}}
+  47k: {shape: R, part: UNI-ROYAL 0603WAF4702T5E, lcsc: C25819, usd: 0.0021, loaded: true, most: {W: 0.1}}
+  100k: {shape: R, part: UNI-ROYAL 0603WAF1003T5E, lcsc: C25803, usd: 0.0031, loaded: true, most: {W: 0.1}}
+  100 1206: {shape: R1206, part: UNI-ROYAL 1206W4F1000T5E, lcsc: C17901, usd: 0.0059, loaded: true, most: {W: 0.25}}
+  220 1206: {shape: R1206, part: UNI-ROYAL 1206W4F2200T5E, lcsc: C17957, usd: 0.0057, most: {W: 0.25}}
+  1n: {shape: C, part: Samsung CL10B102KB8NNNC, lcsc: C1588, usd: 0.009, loaded: true, most: {V: 50}}
+  10n: {shape: C, part: Fenghua 0603B103K500NT, lcsc: C57112, usd: 0.0102, loaded: true, most: {V: 50}}
+  100n: {shape: C, part: YAGEO CC0603KRX7R9BB104, lcsc: C14663, usd: 0.0141, loaded: true, most: {V: 50}}
+  1u: {shape: C, part: Samsung CL10A105KB8NNNC, lcsc: C15849, usd: 0.0152, loaded: true, most: {V: 50}}
+  10u: {shape: C1206, part: Samsung CL31A106KBHNNNE, lcsc: C13585, usd: 0.288, loaded: true, most: {V: 50}, grams: 0.03}
+  22u: {shape: C1206, part: Samsung CL31A226KAHNNNE, lcsc: C12891, usd: 0.117, loaded: true, most: {V: 25}, grams: 0.03}
+  220u: {shape: CAN, part: OVZ221M1CTR-0608, lcsc: C881921, usd: 0.234, most: {V: 16}, grams: 0.4}
+  100u: {shape: CAN, part: AISHI SVZ1EM101E06E00RAXXX, lcsc: C320569, usd: 0.186, most: {V: 25}, grams: 0.35}
+  15uH: {shape: COIL, part: Sunlord MWSA1004S-150MT, lcsc: C151872, usd: 0.272, most: {A: 6.5}, grams: 1.9}
+  SS34: {shape: SCHOTTKY, part: MDD SS34, lcsc: C8678, usd: 0.0351, loaded: true, most: {V: 40, A: 3}, grams: 0.06}
+  SS54C: {shape: SCHOTTKY_C, part: MDD SS54C, lcsc: C16103, usd: 0.102, most: {V: 40, A: 5}, grams: 0.25}
+  5.6V: {shape: ZENER, part: MDD BZT52C5V6, lcsc: C173406, usd: 0.016, most: {W: 0.5}, grams: 0.01}
+  12V: {shape: ZENER, part: Hongjiacheng MM1Z12, lcsc: C22379459, usd: 0.0194, loaded: true, most: {W: 0.5},
+        grams: 0.01}
+  SMBJ24A: {shape: SURGE, part: Hongjiacheng SMBJ24A, lcsc: C19077578, usd: 0.054, loaded: true,
+            most: {V: 24, opens: 26.7}, grams: 0.1}
+  SMBJ6.0A: {shape: SURGE, part: Hongjiacheng SMBJ6.0A, lcsc: C19077560, usd: 0.0577, loaded: true,
+             most: {V: 6, opens: 6.67}, grams: 0.1}
+  red: {shape: LAMP, part: NationStar NCD0805R1, lcsc: C84256, usd: 0.0135, loaded: true, most: {A: 0.025}}
+  green: {shape: LAMP, part: KENTO KT-0805G, lcsc: C2297, usd: 0.0164, loaded: true, most: {A: 0.02}}
+  AOD4185: {shape: PFET, part: Alpha & Omega AOD4185, lcsc: C400894, usd: 0.475, most: {V: 40, A: 40, Vgs: 20},
+            grams: 0.35}
+  2N7002: {shape: NFET, part: Changjing 2N7002, lcsc: C8545, usd: 0.0176, loaded: true, most: {V: 60, A: 0.115}}
+  TPS5450: {shape: BUCK, part: Texas Instruments TPS5450DDAR, lcsc: C114425, usd: 2.07, most: {V: 36, A: 5},
+            grams: 0.08}
+  TPS5430: {shape: BUCK, part: Texas Instruments TPS5430DDAR, lcsc: C9864, usd: 0.593, loaded: true,
+            most: {V: 36, A: 3}, grams: 0.08}
+  SN74LVC2G241: {shape: HALF_DUPLEX, part: Texas Instruments SN74LVC2G241DCUR, lcsc: C10430, usd: 0.597, most: {V: 5.5}}
+  SN74AHCT1G125: {shape: LEVEL, part: Texas Instruments SN74AHCT1G125DBVR, lcsc: C7484, usd: 0.101, most: {V: 5.5}}
+  LMV321: {shape: OPAMP, part: Texas Instruments LMV321IDBVR, lcsc: C7972, usd: 0.124, loaded: true, most: {V: 5.5}}
+  AT42QT1070: {shape: TOUCH_CHIP, part: Microchip AT42QT1070-SSUR, lcsc: C461610, usd: 2.62, most: {V: 5.5},
+               grams: 0.13}
+  capsule: {shape: CAPSULE, part: INGHAi GMI6050P-36db, lcsc: C233939, usd: 0.204, most: {V: 10}, grams: 0.4}
+  PTC 1.1 A: {shape: PTC, part: Brightking SMD1812B110TF/33, lcsc: C269134, usd: 0.0618, most: {V: 33, A: 1.1},
+              grams: 0.03}
+  button: {shape: BUTTON, part: XKB TS-1187A-B-A-B, lcsc: C318884, usd: 0.0207, loaded: true, most: {V: 12, A: 0.05},
+           grams: 0.1}
+  socket strip 1: {shape: PICO_1, part: Megastar ZX-PM2.54-1-20PY, lcsc: C7499336, usd: 0.261, most: {A: 3}, grams: 1.9}
+  socket strip 2: {shape: PICO_2, part: Megastar ZX-PM2.54-1-20PY, lcsc: C7499336, usd: 0.261, most: {A: 3}, grams: 1.9}
+  S8B-PHDSS: {shape: PHD8, part: JST S8B-PHDSS, lcsc: C161676, usd: 0.316, most: {V: 250, A: 3}, grams: 0.9}
+  S3B-EH: {shape: EH3, part: JST S3B-EH, lcsc: C263754, usd: 0.0545, most: {V: 250, A: 3}, grams: 0.6}
+  22-05-7035: {shape: SPOX3, part: Molex 22-05-7035, lcsc: C185225, usd: 0.115, most: {V: 250, A: 3}, grams: 0.6}
+  S8B-PH-K-S: {shape: PH8, part: JST S8B-PH-K-S, lcsc: C157915, usd: 0.116, most: {V: 100, A: 2}, grams: 0.8}
+  S6B-XH-A: {shape: XH6, part: JST S6B-XH-A, lcsc: C157919, usd: 0.142, most: {V: 250, A: 3}, grams: 1.2}
+  SM04B-SRSS-TB: {shape: SH4, part: JST SM04B-SRSS-TB, lcsc: C160404, usd: 0.215, most: {V: 50, A: 1}, grams: 0.1}
+  DB301V-3.5-3P: {shape: SCREWS3, part: DORABO DB301V-3.5-3P-GN-S, lcsc: C695630, usd: 0.183, most: {V: 300, A: 7},
+                  grams: 1.6}
+  WJ500V-5.08-2P: {shape: SCREWS2, part: Kangnex WJ500V-5.08-2P, lcsc: C8465, usd: 0.135, most: {V: 250, A: 18},
+                   grams: 2.6}
+  PJ-063BH: {shape: JACK, part: CUI PJ-063BH, lcsc: C3095900, usd: 2.51, most: {V: 24, A: 8}, grams: 2.5}
+  178.6165.0002: {shape: FUSE, part: Littelfuse 178.6165.0002, lcsc: C207061, usd: 2.82, most: {V: 80, A: 30},
+                  grams: 3.0}
+  RT424012: {shape: RELAY, part: TE Connectivity RT424012, lcsc: C1524591, usd: 2.18, most: {A: 8}, grams: 13}
+  43045-1200: {shape: MICROFIT12, part: Molex 43045-1200, lcsc: C277636, usd: 1.36, most: {V: 600, A: 5.5}, grams: 2.7}
+  # A bare pad of the board, nothing to buy
+  point: {shape: POINT}
+
+# May a board maker take a part of another maker? Then it has to be so. Shapes that are missing here: no.
+others:
+  R: "same value, 1 %, 0603, 0.1 W"
+  R1206: "same value, 1 %, 1206, 0.25 W"
+  C: "same value, X7R or X5R, 0603, 50 V"
+  C1206: "same value, X7R or X5R, 1206, same volts or more"
+  CAN: "same value and size, solid polymer, same volts or more, 8 to 20 milliohms"
+  COIL: "15 uH, saturates above 6.5 A, at most 50 milliohms, same solder pads"
+  SCHOTTKY: "Schottky, 40 V, 3 A, SMA"
+  SCHOTTKY_C: "Schottky, 40 V, 5 A, SMC"
+  ZENER: "same volts, 0.5 W, SOD-123"
+  SURGE: "same number"
+  LAMP: "same color, 0805"
+  NFET: "2N7002"
+  PTC: "resettable fuse, 1812, holds 1.1 A at 20 C, 16 V or more"
+  PICO_1: "socket strip, 20 contacts, 2.54 mm, 8.5 mm high, for square pins of 0.64 mm"
+  PICO_2: "socket strip, 20 contacts, 2.54 mm, 8.5 mm high, for square pins of 0.64 mm"
+  SCREWS2: "screw terminal, 2 poles, 5.08 mm, 8 A"
+  SCREWS3: "screw terminal, 3 poles, 3.5 mm, 2 A"
+  RELAY: "coil 12 V, 2 changeover contacts of 8 A, same pins, for example Hongfa HF115F/012-2ZS4AF"
+
+# --- Boards -----------------------------------------------------------------------------------------------------------
+# parts: name: [what to buy, [net of contact 1, contact 2, ...], [x, y, turned by degrees]]. `null`: joined to nothing.
+# MP: the fastening tabs of a plug.
+# x and y start at the board's back left corner, as one looks at it from above with the nose of the head to the right.
+# Two of these: x_robot = 298 + x, y_robot = 25 - y (head board only).
+boards:
+  TR-H-703:
+    name: head board
+    revision: 1
+    size: [80, 50]
+    holes: [[4, 4], [76, 4], [4, 46], [76, 46]]
+    layers: 4
+    thickness: 1.2        # mm. Lighter than the usual 1.6
+    credit: [40, 25]
+    # What is printed beside plugs, lamps and test points
+    names: {J1: PORT, J2: LEFT, J3: MIDDLE, J4: RIGHT, J5: SPARE, J6: PITCH 12V, J7: EYE LEFT, J8: EYE RIGHT,
+            J9: LIGHTS, J10: TOUCH, J11: QT, SW1: SET, MK1: EAR, X1: Pico 2 pins 1 to 20, X2: Pico 2 pins 21 to 40}
+    # Places for names on the back that would otherwise stand on solder: x, y, turned by
+    names_at: {J1: [77.8, 13.6, 90], J3: [77.8, 25, 90], J6: [77.8, 36, 90], J9: [36, 1.6, 0], MK1: [6, 13, 0],
+               X1: [28, 18.6, 0], X2: [28, 31.4, 0]}
+    # Print on the front: [text, x, y, height (1.0), turned by]. The names of all plugs and points stand on the back too
+    texts:
+      - ["RED: SERVO POWER", 14.5, 8.13, 0.8]
+      - [SET, 11.6, 6.95, 0.8]
+      - [QT, 29.2, 7.3, 0.8]
+      - [0V, 32.5, 8.6, 0.8]
+      - [DATA, 36, 8.6, 0.8]
+      - [5V, 39.5, 8.6, 0.8]
+      - [LEFT, 48.8, 9.25, 0.8]
+      - [EYE LEFT, 57.5, 9.2, 0.8]
+      - [USB, 55.8, 20.2, 1.2, 90]
+      - [TOUCH, 18, 37.85, 0.8]
+      - [SPARE, 34, 40.2, 1.0]
+      - [RIGHT, 48, 40.4, 1.0]
+      - [EYE RIGHT, 56.4, 40.9, 0.8]
+      - [HANDS OUT, 28.2, 45, 0.9, 90]
+      - [WHEN MOVING, 29.7, 45, 0.9, 90]
+      - [TP1, 68.1, 23.75, 0.8, 90]
+      - [TP2, 68.1, 26.1, 0.8, 90]
+      - [TP8, 68.1, 28.45, 0.8, 90]
+      - [MIDDLE, 76, 19.35, 0.8]
+      - [PITCH 12V, 75.6, 30.7, 0.8]
+      - [TP7, 55.6, 37.15, 0.8]
+      - [TP5, 1.6, 37.35, 0.8, 90]
+      - [TP4, 8.0, 37.35, 0.8, 90]
+      - [TP3, 3.4, 41.8, 0.8]
+      - [TP6, 6.4, 41.8, 0.8]
+    # Copper that carries the large currents. The rest of the tracks comes from the router. Without an area: the whole
+    # board
+    copper:
+      - {net: 0V, layer: In1.Cu, solid: false, rank: 0}
+      - {net: 0V, layer: F.Cu B.Cu, solid: false, rank: 0, last: true}  # fills what the tracks leave free
+      - {net: SERVO_5V, layer: In2.Cu, solid: false, rank: 0}
+      - {net: SERVO_12V, layer: F.Cu, area: [[62.8, 13.2], [69.6, 13.2], [69.6, 15.8], [74, 15.8], [74, 17.8],
+                    [66.1, 17.8], [66.1, 15.4], [62.8, 15.4]]}
+      - {net: SWITCHED_12V, layer: F.Cu, area: [[55, 15.9], [65.7, 15.9], [65.7, 22.4], [63.8, 22.8], [63.7, 27.1],
+                    [62.75, 27.1], [62.75, 24.95], [59.95, 24.95], [59.95, 22.6], [55, 22.6]]}
+      - {net: SWITCHED_12V, layer: B.Cu, area: [[64.4, 17.2], [69.6, 17.2], [69.6, 20.6], [71.6, 20.6], [71.6, 35.1],
+                    [74.7, 35.1], [74.7, 37.5], [71.6, 37.5], [71.6, 40.6], [66, 40.6], [66, 34], [67, 30],
+                    [67, 22.6], [64.4, 22.6]]}
+      - {net: SWITCHED_12V, layer: F.Cu, area: [[65.2, 35.5], [69, 35.5], [69, 40.4], [65.2, 40.4]]}
+      - {net: PHASE, layer: F.Cu, area: [[49.2, 25.2], [62.3, 25.2], [62.3, 27], [61, 27], [61, 34], [60.3, 34],
+                    [60.3, 28.4], [49.2, 28.6]]}
+      - {net: SERVO_5V, layer: F.Cu, area: [[27, 22.6], [29.1, 22.6], [29.1, 19], [33.7, 19], [33.7, 22.6],
+                    [38.9, 22.6], [43.8, 24.4], [43.8, 29], [39.4, 29], [39, 26.7], [27, 26.7]]}
+    vias:
+      SWITCHED_12V: [[65.15, 18.2], [65.15, 19.5], [65.15, 20.8], [66.2, 36], [67.6, 36], [66.2, 39.8], [67.6, 39.8]]
+      SERVO_5V: [[31.7, 23.4], [31.7, 24.6], [31.7, 25.8], [32.4, 21.8], [30.4, 22.2], [38.1, 23.3], [38.1, 24.6],
+                 [38.1, 25.9]]
+      0V: [[67.1, 23.3], [67.1, 24.5], [56.7, 23.3], [56.7, 24.5], [55.6, 32.4], [55.6, 33.7], [59.5, 32.4],
+           [59.5, 33.7], [60.4, 36.4], [60.4, 39.4], [33.9, 30.4], [36.9, 30.4], [26.6, 30.4], [29.6, 30.4],
+           [69.3, 9.2], [65.6, 8.9], [24.2, 20.9]]
+    groups:
+      - title: 1. From the robot or the stand
+        text: >-
+          Both 0 V wires meet here, at the plug, and nowhere else in the head. D1 swallows the pulse when a long cable
+          is pulled off, and stands 24 V for ever.
+        parts:
+          J1: [S8B-PHDSS, [SERVO_12V, SERVO_12V, 0V, 0V, ON_5V, 0V, 0V, SPARE_1], [71, 16.7, 90]]
+          D1: [SMBJ24A, [SERVO_12V, 0V], [67.3, 11.85, 90]]
+          C1: [10u, [SERVO_12V, 0V], [63.85, 12.5, 90]]
+          R1: [47k, [SERVO_12V, SENSE_12V], [31.2, 37.2, 270]]
+          R2: [10k, [SENSE_12V, 0V], [32.7, 37.2, 90]]
+          C2: [100n, [SENSE_12V, 0V], [34.2, 37.2, 90]]
+      - title: 2. Switch for the servos
+        text: >-
+          SERVO_ON high switches 12 V through, in about 2 ms, so that no contact of a relay sees a rush of current. R5
+          keeps it off while the controller starts or is missing. It has to be 8.2 k or less because of the chip's fault
+          RP2350-E9. After a STOP the plug has no 12 V at all, whatever this switch does.
+        parts:
+          Q1: [AOD4185, [GATE, SWITCHED_12V, SERVO_12V], [62.4, 19.05, 180]]
+          R3: [100k, [SERVO_12V, GATE], [61.9, 12.2, 270]]
+          R4: [100k, [GATE, PULL], [58.9, 12.2, 90]]
+          C3: [100n, [SERVO_12V, GATE], [60.4, 12.2, 270]]
+          C4: [10n, [GATE, SWITCHED_12V], [57.4, 12.2, 270]]
+          Q2: [2N7002, [SERVO_ON, 0V, PULL], [54.72, 12.0, 180]]
+          R5: [2.2k, [SERVO_ON, 0V], [52.05, 12.2, 90]]
+          D2: [red, [SWITCHED_LAMP, SWITCHED_12V], [17.4, 1.9, 0]]
+          R6: [4.7k, [SWITCHED_LAMP, 0V], [20.8, 1.9, 0]]
+      - title: 3. 5 V for the small servos, 5 A
+        text: >-
+          12 V in, 5.1 V out: 1.221 V x (1 + 15 k / 4.7 k). D4 gives way at 6.7 V, so a broken converter blows the fuse
+          before it kills seven servos. The values follow the maker's example for 12 V to 5 V.
+        parts:
+          U1: [TPS5450, [BOOT, null, null, FEEDBACK, null, 0V, SWITCHED_12V, PHASE, 0V], [63.85, 28.9, 90]]
+          C5: [10u, [SWITCHED_12V, 0V], [64.45, 23.9, 0]]
+          C6: [10u, [SWITCHED_12V, 0V], [59.35, 23.9, 180]]
+          C7: [100u, [SWITCHED_12V, 0V], [64.55, 37.9, 180]]
+          C8: [10n, [BOOT, PHASE], [62.65, 33.5, 180]]
+          D3: [SS54C, [PHASE, 0V], [57.6, 30.1, 270]]
+          L1: [15uH, [SERVO_5V, PHASE], [46.4, 26.7, 0]]
+          C9: [220u, [SERVO_5V, 0V], [35.4, 27.35, 270]]
+          C10: [220u, [SERVO_5V, 0V], [28.1, 27.35, 270]]
+          C11: [22u, [SERVO_5V, 0V], [34.5, 20.2, 0]]
+          R7: [15k, [SERVO_5V, FEEDBACK], [68.9, 31.2, 270]]
+          R8: [4.7k, [FEEDBACK, 0V], [67.4, 31.2, 90]]
+          D4: [SMBJ6.0A, [SERVO_5V, 0V], [28.3, 20.25, 180]]
+          R9: [10k, [SERVO_5V, SENSE_5V], [35.7, 37.2, 270]]
+          R10: [10k, [SENSE_5V, 0V], [37.2, 37.2, 90]]
+          C12: [100n, [SENSE_5V, 0V], [38.7, 37.2, 90]]
+          D5: [red, [SERVO_5V_LAMP, SERVO_5V], [17.4, 4.2, 0]]
+          R11: [1k, [SERVO_5V_LAMP, 0V], [20.8, 4.2, 0]]
+      - title: 4. Data wire of the small servos
+        text: >-
+          One wire for both directions. DIR high: the controller speaks. DIR low, also while it starts: it listens. R14
+          and D6 keep 12 V out if a cable in the neck is pinched.
+        parts:
+          U2: [SN74LVC2G241, [DIR_5, WIRE_5, WIRE_5, 0V, TX_5, RX_5, DIR_5, 3V3], [11.25, 29.75, 270]]
+          C13: [100n, [3V3, 0V], [13.3, 30.55, 90]]
+          R12: [10k, [3V3, RX_5], [14.8, 30.55, 270]]
+          R13: [10k, [3V3, WIRE_5], [9.9, 25.9, 270]]
+          R14: [100 1206, [WIRE_5, DATA_5], [40.75, 38, 90]]
+          D6: [5.6V, [WIRE_5, 0V], [8.0, 25.0, 90]]
+          R15: [4.7k, [DIR_5, 0V], [16.3, 30.55, 90]]
+          J2: [S3B-EH, [0V, SERVO_5V, DATA_5], [45.04, 6.7, 0]]
+          J3: [S3B-EH, [0V, SERVO_5V, DATA_5], [73.3, 22.5, 270]]
+          J4: [S3B-EH, [0V, SERVO_5V, DATA_5], [50.04, 43.3, 180]]
+          J5: [S3B-EH, [0V, SERVO_5V, DATA_5], [38.86, 43.3, 180]]
+      - title: 5. Data wire of the 12 V servo
+        text: >-
+          The same once more on a wire of its own. The plug has another shape, so that no small servo ever gets 12 V.
+        parts:
+          U3: [SN74LVC2G241, [DIR_12, WIRE_12, WIRE_12, 0V, TX_12, RX_12, DIR_12, 3V3], [4.15, 29.75, 270]]
+          C14: [100n, [3V3, 0V], [6.2, 30.55, 90]]
+          R16: [10k, [3V3, RX_12], [7.7, 30.55, 270]]
+          R17: [10k, [3V3, WIRE_12], [6.0, 25.9, 270]]
+          R18: [220 1206, [WIRE_12, DATA_12], [70.42, 36.15, 90]]
+          D7: [5.6V, [WIRE_12, 0V], [4.1, 25.0, 90]]
+          R19: [4.7k, [DIR_12, 0V], [9.2, 30.55, 90]]
+          J6: [22-05-7035, [0V, SWITCHED_12V, DATA_12], [73.36, 38.8, 90]]
+      - title: 6. Controller
+        text: >-
+          A Raspberry Pi Pico 2 with pins sits in two strips of sockets. It gets 5 V through D8, or from the USB cable.
+          Its own regulator makes 3.3 V for the eyes and the small circuits (about 0.12 A of its 0.3 A).
+        parts:
+          X1: [socket strip 1, [SDA, SCL, 0V, LEFT_SCK, LEFT_DIN, LEFT_DC, LEFT_CS, 0V, EYES_RESET, EYES_LIGHT,
+                                RIGHT_DC, RIGHT_CS, 0V, RIGHT_SCK, RIGHT_DIN, LIGHTS, SERVO_ON, 0V, WHERE, WHERE_PULL],
+               [52.4, 16.11, 270]]
+          X2: [socket strip 2, [TX_12, DIR_12, 0V, RX_12, TX_5, DIR_5, RX_5, 0V, SET, null, EAR, SENSE_12V, 0V,
+                                SENSE_5V, null, 3V3, null, 0V, VSYS, null], [4.14, 33.89, 90]]
+          D8: [SS34, [VSYS, ON_5V], [48, 37.6, 180]]
+          C15: [10u, [VSYS, 0V], [43.15, 38, 90]]
+          SW1: [button, [SET, 0V], [11.6, 3.6, 0]]
+          D9: [green, [ON_5V_LAMP, ON_5V], [17.4, 6.5, 0]]
+          R20: [1k, [ON_5V_LAMP, 0V], [20.8, 6.5, 0]]
+          D10: [SMBJ6.0A, [ON_5V, 0V], [47.6, 12, 180]]
+          C16: [10u, [ON_5V, 0V], [42.6, 11.15, 90]]
+      - title: 7. Where am I?
+        text: >-
+          The stand joins contact 8 (SPARE_1) to 0 V through 10 k. The weak pull-up R21 then reads low, and together
+          with R22 it reads high. An open wire is always high, a short is always low. Both mean: not on the stand.
+        parts:
+          R21: [47k, [3V3, WHERE], [5.5, 19.45, 90]]
+          R22: [2.2k, [WHERE_PULL, WHERE], [4, 19.45, 270]]
+          R23: [1k, [SPARE_1, WHERE], [7, 19.45, 90]]
+          C17: [10n, [WHERE, 0V], [8.5, 19.45, 270]]
+          D11: [5.6V, [WHERE, 0V], [10.4, 20.35, 270]]
+      - title: 8. Eyes
+        text: >-
+          Each display has a bus of its own at 37.5 MHz. The four 33 ohm take the ringing off the 200 mm cables. R28
+          keeps the light of the displays off until there is a picture.
+        parts:
+          J7: [S8B-PH-K-S, [3V3, 0V, LEFT_DIN_R, LEFT_SCK_R, LEFT_CS, LEFT_DC, EYES_RESET, EYES_LIGHT],
+               [69.8, 6.3, 180]]
+          J8: [S8B-PH-K-S, [3V3, 0V, RIGHT_DIN_R, RIGHT_SCK_R, RIGHT_CS, RIGHT_DC, EYES_RESET, EYES_LIGHT],
+               [55.8, 43.7, 0]]
+          R24: [33, [LEFT_SCK, LEFT_SCK_R], [44.8, 19.45, 90]]
+          R25: [33, [LEFT_DIN, LEFT_DIN_R], [42.2, 19.45, 90]]
+          R26: [33, [RIGHT_SCK, RIGHT_SCK_R], [19.4, 19.45, 270]]
+          R27: [33, [RIGHT_DIN, RIGHT_DIN_R], [16.8, 19.45, 270]]
+          R28: [4.7k, [EYES_LIGHT, 0V], [21.9, 19.45, 270]]
+          C18: [1u, [3V3, 0V], [70.3, 40.05, 90]]
+          C19: [1u, [3V3, 0V], [63.2, 9.2, 0]]
+      - title: 9. Lights along the frill
+        text: >-
+          The strip wants 5 V on its data wire, U4 makes that from 3.3 V. F1 opens by itself at a short in the strip and
+          closes again when it is cold.
+        parts:
+          F1: [PTC 1.1 A, [ON_5V, LIGHT_5V], [34.5, 11.2, 180]]
+          C20: [22u, [LIGHT_5V, 0V], [39.1, 11.2, 90]]
+          U4: [SN74AHCT1G125, [0V, LIGHTS, 0V, LIGHT_OUT, ON_5V], [27.6, 11.9, 0]]
+          C21: [100n, [ON_5V, 0V], [30.6, 12, 90]]
+          R29: [330, [LIGHT_OUT, LIGHT_DATA], [29.3, 9.0, 0]]
+          J9: [DB301V-3.5-3P, [LIGHT_5V, LIGHT_DATA, 0V], [39.5, 4.6, 180]]
+      - title: 10. Touch
+        text: >-
+          Five pads of copper foil inside the skin. A hand changes their capacitance by some picofarads. R35 and C22
+          keep the chip's supply quiet.
+        parts:
+          U5: [AT42QT1070, [QUIET_T, 0V, SDA, QUIET_T, null, SCL, null, null, TOUCH5, TOUCH4, TOUCH3, TOUCH2, TOUCH1,
+                            0V], [20.8, 27.45, 180]]
+          R30: [4.7k, [PAD1, TOUCH1], [10, 36.5, 0]]
+          R31: [4.7k, [PAD2, TOUCH2], [13, 36.5, 0]]
+          R32: [4.7k, [PAD3, TOUCH3], [16, 36.5, 0]]
+          R33: [4.7k, [PAD4, TOUCH4], [19, 36.5, 0]]
+          R34: [4.7k, [PAD5, TOUCH5], [22, 36.5, 0]]
+          R35: [100, [3V3, QUIET_T], [12.6, 25.9, 90]]
+          C22: [1u, [QUIET_T, 0V], [14.1, 25.9, 90]]
+          C23: [100n, [QUIET_T, 0V], [15.6, 25.9, 90]]
+          R36: [4.7k, [3V3, SDA], [52, 19.45, 90]]
+          R37: [4.7k, [3V3, SCL], [50.5, 19.45, 90]]
+          J10: [S6B-XH-A, [PAD1, PAD2, PAD3, PAD4, PAD5, 0V], [11.6, 41.2, 0]]
+          J11: [SM04B-SRSS-TB, {1: 0V, 2: 3V3, 3: SDA, 4: SCL, MP: 0V}, [26.2, 3.2, 180]]
+      - title: 11. Ear
+        text: >-
+          A loudness for reacting to noise, no recording. Speech from 160 Hz up, 101 times larger, around half of the
+          supply.
+        parts:
+          MK1: [capsule, [0V, SOUND], [6, 10.9, 0]]
+          R38: [100, [3V3, QUIET_E], [12.2, 9.6, 0]]
+          C24: [10u, [QUIET_E, 0V], [16.6, 9.6, 0]]
+          R39: [2.2k, [QUIET_E, SOUND], [10.2, 12.82, 90]]
+          C25: [100n, [SOUND, EAR_IN], [11.7, 12.82, 270]]
+          R40: [100k, [EAR_MIDDLE, EAR_IN], [13.2, 12.82, 90]]
+          R41: [10k, [QUIET_E, EAR_MIDDLE], [14.7, 12.82, 270]]
+          R42: [10k, [EAR_MIDDLE, 0V], [16.2, 12.82, 270]]
+          C26: [1u, [EAR_MIDDLE, 0V], [17.7, 12.82, 270]]
+          U6: [LMV321, [EAR_IN, 0V, EAR_BACK, EAR_OUT, QUIET_E], [21, 11.9, 0]]
+          R43: [100k, [EAR_BACK, EAR_OUT], [23.9, 11.9, 90]]
+          R44: [1k, [EAR_BACK, EAR_LOW], [21.8, 9.0, 180]]
+          C27: [1u, [EAR_LOW, 0V], [25.0, 9.0, 0]]
+          R45: [1k, [EAR_OUT, EAR], [28.2, 37.2, 90]]
+          C28: [10n, [EAR, 0V], [29.7, 37.2, 90]]
+      - title: 12. Test points
+        text: Round pads for the tip of a multimeter. README.md says what to read there.
+        parts:
+          TP1: [point, [SERVO_12V], [69.9, 23.4, 0]]
+          TP2: [point, [SWITCHED_12V], [69.9, 25.93, 0]]
+          TP3: [point, [SERVO_5V], [3.6, 40, 0]]
+          TP4: [point, [ON_5V], [6.3, 37.35, 0]]
+          TP5: [point, [3V3], [3.6, 37.35, 0]]
+          TP6: [point, [0V], [6.3, 40, 0]]
+          TP7: [point, [DATA_5], [53, 37.15, 0]]
+          TP8: [point, [DATA_12], [69.9, 28.45, 0]]
+
+  TR-H-713:
+    name: stand board
+    revision: 1
+    size: [100, 70]
+    holes: [[4, 4], [96, 4], [4, 66], [96, 66]]
+    layers: 2
+    thickness: 1.2        # mm. The pins of the fuse holders are made for up to 1.5
+    credit: [38, 60]
+    names_at: {J1: [11, 43.6, 0], J2: [27.5, 9.8, 0], J3: [45.5, 9.8, 0], J4: [63.5, 9.8, 0], J5: [83.6, 31.5, 90],
+               F1: [22.4, 43.6, 0], F2: [44.4, 43.6, 0]}
+    names: {J1: 12V IN, J2: STOP 1, J3: STOP 2, J4: START, J5: PORT, F1: SERVOS 5A, F2: EYES 2A}
+    texts:
+      - ["12 V, + INSIDE", 10.4, 44.2, 1.0]
+      - ["12 V", 10, 61.2, 0.9]
+      - ["SERVOS 5 A", 22.4, 34.6, 1.0]
+      - ["EYES 2 A", 44.4, 34.6, 1.0]
+      - [STOP 1, 27.5, 12.3, 1.2]
+      - [STOP 2, 45.5, 12.3, 1.2]
+      - [START, 63.5, 12.3, 1.2]
+      - [RELAY, 60, 32.4, 1.0]
+      - [SERVO POWER, 89.6, 12, 0.9]
+      - [5 V EYES, 88.3, 66.4, 0.9]
+      - [TO THE HEAD, 93.2, 17.9, 1.0]
+      - [TP1, 29, 45.4, 0.9]
+      - [TP2, 21, 30, 0.9]
+      - [TP3, 79, 27.4, 0.9]
+      - [TP4, 82, 46, 0.9]
+      - [TP5, 48, 50.4, 0.9]
+    copper:
+      - {net: 0V, layer: F.Cu B.Cu, solid: false, rank: 0, last: true}  # the back: one sheet but for a few tracks
+      - {net: IN_12V, layer: F.Cu, area: [[10.6, 49.4], [25, 49.4], [25, 54.6], [10.6, 54.6]]}
+      - {net: SAFE_12V, layer: F.Cu, area: [[14, 36.6], [21.2, 36.6], [21.2, 43.4], [36.2, 43.4], [36.2, 36.6],
+                    [43.2, 36.6], [43.2, 49.7], [27, 49.7], [27, 47.6], [14, 47.6]]}
+      - {net: FUSED_12V, layer: F.Cu, area: [[22.4, 3.3], [27.4, 3.3], [27.4, 34], [30.4, 36.6], [30.4, 42],
+                    [23.6, 42], [22.4, 40]]}
+      - {net: STOPPED_12V, layer: F.Cu, area: [[28.3, 3.3], [31.8, 3.3], [31.8, 12.4], [57.2, 12.4], [57.2, 22.4],
+                    [69.9, 22.4], [69.9, 29.7], [66.7, 29.7], [66.7, 26.2], [53, 26.2], [53, 16.8], [28.3, 16.8]]}
+      - {net: SERVO_12V, layer: F.Cu, area: [[71.9, 26.2], [75.6, 26.2], [75.6, 19.6], [92.8, 19.6], [92.8, 28.4],
+                    [89.7, 28.4], [89.7, 22.7], [82, 22.7], [82, 30], [71.9, 30]]}
+      - {net: EYES_12V, layer: F.Cu, area: [[45.6, 36.6], [57.6, 36.6], [57.6, 52.25], [60.3, 52.25], [60.3, 53.05],
+                    [57.6, 53.05], [57.6, 54.6], [48.6, 54.6], [48.6, 42], [45.6, 42]]}
+      - {net: 0V, layer: F.Cu, rank: 20, area: [[52.3, 47.6], [58.1, 47.6], [58.1, 51.2], [52.3, 51.2]]}
+      - {net: PHASE, layer: F.Cu, area: [[58.1, 53.5], [60.4, 53.5], [60.4, 55.2], [63.3, 55.2], [63.3, 56.5],
+                    [66.1, 56.5], [66.1, 54.2], [70.4, 54.2], [70.4, 58.6], [66, 58.6], [62.4, 61], [58.1, 61]]}
+      - {net: ON_5V, layer: F.Cu, area: [[75.5, 54], [78.5, 50], [78.5, 41], [89.6, 41], [89.6, 34.6], [92.7, 34.6],
+                    [92.7, 41], [94.4, 41], [94.4, 46.9], [84.6, 46.9], [84.6, 62.4], [75.5, 62.4]]}
+    vias:
+      0V: [[30.9, 53.6], [32.6, 54.4], [34.4, 53.6], [36.6, 53.4], [53.2, 48.4], [54.4, 48.4], [55.7, 48.4],
+           [56.9, 48.4], [58.6, 62.5], [58.6, 64.4], [62.4, 62.5], [62.4, 64.4], [89.6, 56.3], [87.4, 56.3],
+           [89.6, 64], [87.4, 64], [86.5, 50.3], [92.7, 52.5], [91, 51], [94.4, 51], [41, 19.4], [43, 19.4]]
+    groups:
+      - title: 1. Desk supply, 12 V
+        text: >-
+          Q1 lets current in only the right way round. D1 keeps its gate safe if somebody plugs in 24 V. D2 swallows
+          pulses. With 19 V or 24 V by mistake the head refuses to move. Pull the plug then: the coil of the relay gets
+          hot.
+        parts:
+          J1: [PJ-063BH, {1: IN_12V, 2: 0V, MP: 0V}, [12.4, 52, 270]]
+          Q1: [AOD4185, [GATE, IN_12V, SAFE_12V], [23, 52, 180]]
+          R1: [47k, [GATE, 0V], [25, 57.6, 0]]
+          D1: [12V, [SAFE_12V, GATE], [30.6, 57.4, 180]]
+          D2: [SMBJ24A, [SAFE_12V, 0V], [32.6, 50, 270]]
+          C1: [10u, [SAFE_12V, 0V], [36.6, 50, 270]]
+          D3: [green, [SAFE_LAMP, SAFE_12V], [10, 63.4, 180]]
+          R2: [6.8k, [SAFE_LAMP, 0V], [13.4, 63.4, 0]]
+      - title: 2. A fuse for each rail
+        text: >-
+          Blade fuses as in a car. F1 for the servos, F2 for eyes, lights and controller. If one blows, the other rail
+          lives on.
+        parts:
+          F1: [178.6165.0002, [SAFE_12V, FUSED_12V], [16, 38, 0]]
+          F2: [178.6165.0002, [SAFE_12V, EYES_12V], [38, 38, 0]]
+      - title: 3. STOP and START, without any program
+        text: >-
+          The current for the servos passes one contact of STOP and one of the relay. The other contact of STOP holds
+          the relay's coil, and only START can switch the coil on again. So one welded contact or a stuck relay never
+          defeats STOP, and neither the release of STOP nor the return of the mains brings the servos back.
+        parts:
+          J2: [WJ500V-5.08-2P, [STOPPED_12V, FUSED_12V], [30, 5.2, 180]]
+          J3: [WJ500V-5.08-2P, [COIL_FEED, STOPPED_12V], [48, 5.2, 180]]
+          J4: [WJ500V-5.08-2P, [COIL, COIL_FEED], [66, 5.2, 180]]
+          K1: [RT424012, {A1: COIL, A2: 0V, 11: STOPPED_12V, 12: null, 14: SERVO_12V, 21: COIL_FEED, 22: null,
+                          24: COIL}, [48, 28, 0]]
+          D4: [SS34, [COIL, 0V], [42, 24, 90]]
+          D5: [red, [SERVO_LAMP, SERVO_12V], [80, 12, 0]]
+          R3: [6.8k, [SERVO_LAMP, 0V], [83.6, 12, 0]]
+      - title: 4. 5 V for eyes, lights and controller
+        text: >-
+          12 V in, 5.1 V out: 1.221 V x (1 + 15 k / 4.7 k). It never stops with STOP. The values follow the maker's
+          example for 12 V to 5 V.
+        parts:
+          U1: [TPS5430, [BOOT, null, null, FEEDBACK, null, 0V, EYES_12V, PHASE, 0V], [62, 52, 180]]
+          C2: [10u, [EYES_12V, 0V], [56.6, 51.9, 90]]
+          C3: [10u, [EYES_12V, 0V], [53.5, 51.9, 90]]
+          C4: [10n, [BOOT, PHASE], [64.7, 56.3, 270]]
+          D6: [SS34, [PHASE, 0V], [60.5, 61.5, 270]]
+          L1: [15uH, [ON_5V, PHASE], [73, 56.3, 180]]
+          C5: [220u, [ON_5V, 0V], [85.5, 60.6, 0]]
+          C6: [220u, [ON_5V, 0V], [85.5, 53.3, 0]]
+          C7: [22u, [ON_5V, 0V], [86.5, 47.1, 270]]
+          R4: [15k, [ON_5V, FEEDBACK], [69.5, 48.2, 180]]
+          R5: [4.7k, [FEEDBACK, 0V], [66.5, 48.2, 180]]
+          D7: [SMBJ6.0A, [ON_5V, 0V], [92.7, 48, 270]]
+          D8: [green, [ON_5V_LAMP, ON_5V], [80, 66.4, 0]]
+          R6: [1k, [ON_5V_LAMP, 0V], [83.6, 66.4, 0]]
+      - title: 5. To the head
+        text: >-
+          Same contacts as the port of the robot. Both 0 V wires meet on this board. R7 tells the head that it sits on a
+          stand.
+        parts:
+          J5: [43045-1200, [SERVO_12V, SERVO_12V, 0V, 0V, ON_5V, ON_5V, 0V, 0V, null, SPARE_1, null, null],
+               [91, 24, 270]]
+          R7: [10k, [SPARE_1, 0V], [84.6, 33, 180]]
+      - title: 6. Test points
+        text: Round pads for the tip of a multimeter. README.md says what to read there.
+        parts:
+          TP1: [point, [SAFE_12V], [26, 45.4, 0]]
+          TP2: [point, [FUSED_12V], [25, 30, 0]]
+          TP3: [point, [SERVO_12V], [79, 25, 0]]
+          TP4: [point, [ON_5V], [82, 43.6, 0]]
+          TP5: [point, [0V], [48, 48, 0]]
