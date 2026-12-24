@@ -12,7 +12,7 @@ M3, M4 and M5 are for the motor rig and the parts list, whatever happens to PLEM
 
 **How to send.**
 - **In this order:** M5 first, because the order for the motor rig waits for it. Then WIM, M1 and M2 in January, so that
-  the answers are there in February. M3 and M4 after M5.
+  the answers are there in February. M3 and M4 after M5. The answer to M3 (5) is wanted before the first leg is ordered.
 - WIM: privately, to the contact who pitched PLEM. PLEM's public repository also has a form for this, "Drive support
   request", but everybody can read what is written there.
 - MyActuator: through the maker's technical support page (www.myactuator.com/service-page/technical-support) or contact
@@ -35,8 +35,8 @@ Hello,
 
 Thank you for telling us about PLEM. Our plans have changed since then. The robot that we build first is a
 Triceratops, 60 cm tall and about 18 kg, with twelve MyActuator drives on 48 V: ten RMD-X4-P36-36-E-L and two
-RMD-X6-P20-60-E. None of them has a brake. It is to walk slowly, at 0.25 to 0.27 m/s, in public demos from July to
-September 2027, with our own controller over CAN. Our T. rex stays in simulation until those demos are over.
+RMD-X6-P20-60-E. None of them has a brake. It is to walk slowly, at 0.25 to 0.27 m/s, in public demos from the fall of
+2027 on, with our own controller over CAN. Our T. rex stays in simulation until those demos are over.
 
 Beside the robot we plan a small trial of PLEM on a test rig for our motors: one drive with a free output, the same
 drive locked on a load cell, then two drives on one line. No drive carries a load. The rig is designed and not built
@@ -115,10 +115,13 @@ EtherCAT moves the motor? What does the drive do with a CAN motion command at th
 Thank you.
 ```
 
-### M3. The X4-36 above its rated voltage (PARTS_PREMIUM.md section 8, item 14)
+### M3. The X4-36 above its rated voltage, and its bearing (PARTS_PREMIUM.md section 8, item 14)
+
+*24 Dec 2026: question (5) added. In the simulated stumble the drives' own bearings are the weakest place of every leg
+that was calculated, whatever its metal parts look like.*
 
 ```
-Subject: RMD-X4-P36-36-E-L (V4.1) on a 42-50 V supply: speed and torque limits
+Subject: RMD-X4-P36-36-E-L (V4.1) on a 42-50 V supply: speed, torque and bearing limits
 
 Hello. The RMD-X4-P36-36-E-L is rated at 24 V with a 20-55 V supply range. Reseller listings say that above its
 rated voltage the drive must not exceed its rated speed. I am considering running it from a 12-cell lithium
@@ -127,6 +130,9 @@ battery, 42-50 V.
 (2) At 42 V and at 50 V, what are its continuous and peak torque, and its highest allowed output speed?
 (3) Does the drive limit the speed itself above 24 V, or must the controller do it?
 (4) Is there a temperature-rise table for this part at 48 V?
+(5) Your data sheet allows 1,300 N of radial load on the output. When the machine bumps into something, the output sees
+about 2,400 N for a few thousandths of a second. What does that do to the bearing? What are its static and its dynamic
+load rating? And what are they for the RMD-X6-P20-60-E?
 Thank you.
 ```
 
@@ -200,6 +206,7 @@ Thank you.
 | M1 (4) | Whether PLEM's own approval test can accept these motors |
 | M2 (3) | Whether a motor that has run on CAN stops by itself under PLEM |
 | M3 | Whether 0.30 m/s is the X4's walking limit on 12S (E1); also the T. rex's X4 swing speeds if it moves to 12S |
+| M3 (5) | Whether a stumble wears out the drives at knee and hip pitch. No other metal around them changes that load; a softer sole, slower steps or a longer crank would |
 | M4 (1) | Whether an X6-80 can replace the front X8: 0.52 kg lighter per front leg, about 1.0 kg for the pair (parts list, 2.5) |
 | M4 (2) | The hind-knee and roll heat check, now judged against the X6-50-L's table as a stand-in |
 | M4 (3) | Whether the build lands near $20k: no duty from Fremont stock, about +41.5 % from the factory |

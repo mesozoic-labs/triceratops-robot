@@ -9,8 +9,8 @@ image shows hardware. Made ahead of the 8 Dec 2026 target, so they can be redone
 
 ## Roadmap line (for the pitch)
 
-> The Triceratops is the near-term live demonstration (Q3 2027); the T. rex is the flagship, coming at end 2027 /
-> early 2028.
+> The Triceratops is the near-term live demonstration (planned for the fall of 2027); the T. rex is the flagship, coming
+> at end 2027 / early 2028.
 
 ## At 60 cm with the 128 mm foreleg (26 Nov 2026; the current set: show these)
 

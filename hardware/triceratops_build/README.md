@@ -7,8 +7,8 @@ measured.** Simulation results are labelled as simulation; targets and estimates
 This folder holds the studies and decisions behind the robot. **What you need to build it stands in folders of its own**
 at the top of the repository ([overview](../../README.md#what-is-here)), with a step-by-step guide in
 [`docs/guide/`](../../docs/guide/). So far there are the motor rig with its wiring, one hind leg with its stand, the
-circuit board for leg and robot, and the program that runs on it (decisions D68, D70 and D74). The head on a stand (D77)
-is being designed.
+circuit board for leg and robot, and the program that runs on it (decisions D68, D70 and D74). The front legs and the
+body are designed next. The head's skeleton and electronics are drawn, the rest of it waits until the robot walks (D82).
 
 For the 60 cm candidate, start with the [powered hold](validation60/HOLD.md) and the
 [build and motion review](validation60/README.md). These experiments keep the registered models intact.
@@ -21,7 +21,10 @@ The [optional gesture trial](validation60/IDLE.md) uses the same standing contro
 - **Its weight has grown with every real part.** About 12 kg were planned in November, the training model of December
   has 15.5 kg, and with the hind leg as drawn on 23 Dec it is about 20 kg (calculated). The legs are being made lighter.
   The aim is 18.5 kg with everything on board.
-- **Demo dates (the owner's):** simulation renders by 8 Dec 2026; public demos in Q3 2027.
+- **Order of the build (D82):** nine steps, each paid by itself: motor rig, first hind leg, first front leg, the other
+  two legs, body on a power cable, battery, head, tail with voice and skin, first public demo.
+- **Demo dates:** the first public demo about October or November 2027, if about $3,000 a month are spent. Q3 2027 was
+  planned before D82.
 - **The T. rex** is paused and preserved. It restarts in simulation after the Triceratops demos (D6). This folder does
   not touch its files; where a choice here affects hardware the two robots share, the file says so.
 

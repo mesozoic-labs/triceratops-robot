@@ -244,8 +244,8 @@ we do not expect it** (our reading): four rows would have to change in four mont
 
 ## What stays as it is, whatever happens
 
-The robot's controller is the Teensy 4.1 over three CAN lines. Its firmware, the leg, the guide and the demos of July to
-September 2027 wait for nothing on this page. If the leg or the robot needs the rig's motors or its load cell first, the
+The robot's controller is the Teensy 4.1 over three CAN lines. Its firmware, the legs, the guide and the robot's
+demos wait for nothing on this page. If the leg or the robot needs the rig's motors or its load cell first, the
 trial waits or ends. No motor is bought for it. No contact of the rig's stop circuit is ever bridged for PLEM. The T.
 rex stays in simulation until the demos are over ([D6](../triceratops_build/DECISION_LOG.md)).
 
