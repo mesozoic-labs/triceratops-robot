@@ -1,6 +1,6 @@
 # 5. Wire the rig
 
-**Status, December 2026: designed, calculated and simulated. Not approved for purchase, not bought, not built.** Nobody
+**Status, December 2026: designed, calculated and simulated. Not bought, not built.** Nobody
 has held these parts yet. Where a bought part may look different from the drawing, the text says so.
 
 **What you will have at the end:** a steel box that gives one motor 48 V and talks to it, a red button that cuts this

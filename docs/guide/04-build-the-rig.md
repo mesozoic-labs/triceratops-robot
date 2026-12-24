@@ -1,6 +1,6 @@
 # 4. Build the motor rig
 
-**Status, December 2026: designed and checked on the computer. Not approved for purchase, not bought, not built.**
+**Status, December 2026: designed and checked on the computer. Not bought, not built.**
 
 **What you will have at the end:** a board on your table with one X4 on a black plate, a clear sheet in front of it and
 a red stop button. Nothing is wired yet, so nothing can move by itself. Later tests add a steel disc, a lever arm with

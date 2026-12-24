@@ -1,4 +1,4 @@
-# What the mechanical parts of the motor rig cost. Nothing here is approved for purchase.
+# What the mechanical parts of the motor rig cost. The owner has approved the list (D83). Nothing is ordered yet.
 #
 # parts              IDs in bill.json that this line covers
 # buy                what to order: shops sell most small parts only in packs
@@ -6,23 +6,23 @@
 # low, price, high   US dollars for the whole line, without tax and shipping: the best offer seen, what to expect,
 #                    a dear shop or a dear kind
 # basis              where `price` comes from:
-#                    read        a shop's price in a search result on `date`
+#                    read        a shop's price on `date`, for the two drives on its own page, else in a search result
 #                    records     from this project's own notes, named in `source`
 #                    estimated   no price seen: what such a part usually costs
-# date, source       The shops' own pages could not be opened from where this was written. Check price, stock and size
+# date, source       Most shops' own pages could not be opened from where this was written. Check price, stock and size
 #                    before you order
 # note               what is not certain, and where low and high come from
 #
 # The parts that a laser cuts are not in this list: prices.py estimates them from their size.
 
 drives:
-  - {parts: [RMD-X4-P36-36-E-L], buy: "1", pieces: 1, low: 269, price: 269, high: 400, basis: records, date: 2026-11-18,
-     source: "hardware/triceratops_build/DECISION_LOG.md, F9",
-     note: "Price of the maker's US shop. Other shops: $379 with duty at openelab.com, $400 at aifitlab.com
+  - {parts: [RMD-X4-P36-36-E-L], buy: "1", pieces: 1, low: 269, price: 269, high: 400, basis: read, date: 2026-12-24,
+     source: "https://myactuator.us/products/rmd-x-series/rmd-x4-p36-36-e-l",
+     note: "The maker's US shop, in stock. Other shops: $379 with duty at openelab.com, $400 at aifitlab.com
             (24 Dec 2026)"}
-  - {parts: [RMD-X6-P20-60-E], buy: "1", pieces: 1, low: 428, price: 428, high: 741.84, basis: records,
-     date: 2026-11-18, source: "hardware/triceratops_build/DECISION_LOG.md, F9 and E4",
-     note: "Price of the maker's US shop. High: robotshop.com on 24 Dec 2026, US duty included. The maker's shop may
+  - {parts: [RMD-X6-P20-60-E], buy: "1", pieces: 1, low: 428, price: 428, high: 741.84, basis: read,
+     date: 2026-12-24, source: "https://myactuator.us/products/rmd-x-series/rmd-x6-p20-60",
+     note: "The maker's US shop, in stock. High: robotshop.com on 24 Dec 2026, US duty included. The maker's shop may
             send the X6-P20-50-E-L: ask first"}
 
 mechanics:

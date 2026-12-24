@@ -1,6 +1,7 @@
 # Electrics of the motor rig
 
-**Status, December 2026: designed, calculated and simulated. Not approved for purchase, not bought, not built.**
+**Status, December 2026: designed, calculated and simulated. The owner has approved the order list (D83). Nothing is
+bought or built yet.**
 
 A steel box gives one motor 48 V and talks to it. A red button cuts this power without any program. Everything in the
 box is a bought module or part with terminals or plugs, and nothing has to be soldered.

@@ -1,6 +1,7 @@
 # Motor rig
 
-**Status, December 2026: designed and checked on the computer. Not approved for purchase, not bought, not built.**
+**Status, December 2026: designed and checked on the computer. The owner has approved the order list (D83). Nothing is
+bought or built yet.**
 Every number here is calculated, estimated or from a data sheet. Nothing is measured.
 
 One motor on a plate, on a board, on a table, with a stop button that cuts the power. The rig measures one X4 and one
@@ -408,14 +409,17 @@ brake needs. The electronics have their own list in [`electrical/rig/bill.yaml`]
 
 US dollars, before tax and shipping. Nothing is ordered, and no shop has made an offer.
 
-- **read**: a shop's price in a search result on that day. The shops' own pages could not be opened from where this was
-  written. Check price, stock and size before you order.
+- **read**: a shop's price in a search result on that day. For the two drives it was the shop's own page, which said
+  "In Stock". The other shops' pages could not be opened from where this was written. Check price, stock and size
+  before you order.
 - **records**: from this project's own notes.
 - **estimated**: no price was seen. The list says what such a part usually costs.
 - **Parts from sheet** are estimated from their size: material, length of the cut, threads and $5 for handling each
   piece. [`prices.py`](prices.py) shows the rates.
 
-The owner's limit is $3,000 for the whole rig with 8 % sales tax and $200 for shipping, tools not included.
+The owner approved this list on 24 December 2026, up to $3,000 for the whole rig with 8 % sales tax and $200 for
+shipping, tools not included (D83). Four shops are asked first:
+[the messages](../../hardware/triceratops_build/outreach/QUESTIONS_RIG_SHOPS_DRAFT.md).
 
 Ask the shop before you order the drives:
 
@@ -493,8 +497,8 @@ Ask the shop before you order the drives:
 
 | Part | Order | Low | Likely | High | Price from | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| `RMD-X4-P36-36-E-L` | 1 | 269.00 | 269.00 | 400.00 | records, 2026-11-18, [DECISION_LOG.md](../../hardware/triceratops_build/DECISION_LOG.md), F9 | Price of the maker's US shop. Other shops: $379 with duty at openelab.com, $400 at aifitlab.com (24 Dec 2026) |
-| `RMD-X6-P20-60-E` | 1 | 428.00 | 428.00 | 741.84 | records, 2026-11-18, [DECISION_LOG.md](../../hardware/triceratops_build/DECISION_LOG.md), F9 and E4 | Price of the maker's US shop. High: robotshop.com on 24 Dec 2026, US duty included. The maker's shop may send the X6-P20-50-E-L: ask first |
+| `RMD-X4-P36-36-E-L` | 1 | 269.00 | 269.00 | 400.00 | [read, 2026-12-24](https://myactuator.us/products/rmd-x-series/rmd-x4-p36-36-e-l) | The maker's US shop, in stock. Other shops: $379 with duty at openelab.com, $400 at aifitlab.com (24 Dec 2026) |
+| `RMD-X6-P20-60-E` | 1 | 428.00 | 428.00 | 741.84 | [read, 2026-12-24](https://myactuator.us/products/rmd-x-series/rmd-x6-p20-60) | The maker's US shop, in stock. High: robotshop.com on 24 Dec 2026, US duty included. The maker's shop may send the X6-P20-50-E-L: ask first |
 | together |  | 697.00 | 697.00 | 1,141.84 |  |  |
 
 **The whole rig**

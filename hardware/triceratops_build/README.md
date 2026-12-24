@@ -23,6 +23,8 @@ The [optional gesture trial](validation60/IDLE.md) uses the same standing contro
   The aim is 18.5 kg with everything on board.
 - **Order of the build (D82):** nine steps, each paid by itself: motor rig, first hind leg, first front leg, the other
   two legs, body on a power cable, battery, head, tail with voice and skin, first public demo.
+- **The order list of the motor rig is approved** (D83), up to $3,000 with tax and shipping. The parts are ordered when
+  the shops have answered [four messages](outreach/QUESTIONS_RIG_SHOPS_DRAFT.md).
 - **Demo dates:** the first public demo about October or November 2027, if about $3,000 a month are spent. Q3 2027 was
   planned before D82.
 - **The T. rex** is paused and preserved. It restarts in simulation after the Triceratops demos (D6). This folder does

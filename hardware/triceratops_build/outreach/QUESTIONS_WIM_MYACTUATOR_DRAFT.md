@@ -15,9 +15,11 @@ M3, M4 and M5 are for the motor rig and the parts list, whatever happens to PLEM
   the answers are there in February. M3 and M4 after M5. The answer to M3 (5) is wanted before the first leg is ordered.
 - WIM: privately, to the contact who pitched PLEM. PLEM's public repository also has a form for this, "Drive support
   request", but everybody can read what is written there.
-- MyActuator: through the maker's technical support page (www.myactuator.com/service-page/technical-support) or contact
-  page (www.myactuator.com/contact). Take the addresses from the live pages: they were not opened for this file. Each
-  message stands alone and names no project, person or organization.
+- MyActuator: M4 and M5 go to the maker's shop in the US, sales@myactuator.us with a copy to support@myactuator.us
+  ([contact page](https://myactuator.us/contact-us), read on 24 Dec 2026; it promises an answer within one or two
+  business days). M1, M2 and M3 are technical: support@myactuator.us, or the maker's own support page
+  (www.myactuator.com/service-page/technical-support). Each message stands alone and names no project, person or
+  organization.
 - The T. rex's own questions to the maker are not part of this batch. It stays in simulation until the Triceratops demos
   are over (D6).
 - The message to WIM gives the robot's weight as about 18 kg. That is the aim of the lighter leg that is being
@@ -166,7 +168,13 @@ Thank you.
 
 ### M5. The first order: one X4 and one X6 for the motor rig (added 23 Dec 2026, send this one first)
 
-The parts that bolt to the X6 are made for the RMD-X6-P20-60-E. Have them made only when the answer to (1) is in.
+The rig is made for the RMD-X6-P20-60-E. By the maker's 3D models the RMD-X6-P20-50-E-L fits the same plates, but it is
+a weaker motor, and its results would not count for the robot. Order the X6 only when the answer to (1) is in.
+
+*24 Dec 2026: the shop's own pages were read. They show the
+[X4](https://myactuator.us/products/rmd-x-series/rmd-x4-p36-36-e-l) at $269 and the
+[X6](https://myactuator.us/products/rmd-x-series/rmd-x6-p20-60) at $428, both "In Stock". Questions (2) and (4) were
+changed to fit. The shop also sells an RMD-X4-P36-36 without the L for $321: that is another motor.*
 
 ```
 Subject: RMD-X4-P36-36-E-L and RMD-X6-P20-60: which version ships, stock, cables and motion mode
@@ -175,12 +183,14 @@ Hello. I would like to order one RMD-X4-P36-36-E-L and one RMD-X6-P20-60 from my
 Before I have parts made that bolt to them:
 (1) The store listing "RMD-X6-P20-60" shows 0.78 kg and 50 N·m. Which unit ships today, the RMD-X6-P20-60-E (V4) or
 the RMD-X6-P20-50-E-L (V4.1)? Please send the 2D drawing of the unit that ships.
-(2) Is one of each in stock in Fremont, California, at what price, and when would they arrive?
+(2) Your store shows both as in stock. Do they ship from Fremont, California, without duties on delivery, and how many
+days does it take?
 (3) Which cables come with each drive? I need the power and CAN lead with the XT30(2+2) plug, both EtherCAT cables
 (IN and OUT), and one RJ45 adapter plate for each drive: V2.0 for the X4, and V1.0 for the X6 if it is the
 RMD-X6-P20-60-E. What do the plates cost?
-(4) Your data sheets give a moment of inertia: 0.82 kg·cm² for the RMD-X4-P36-36-E-L and 0.66 kg·cm² for the
-RMD-X6-P20-60-E. Is that the rotor alone at the motor shaft, or the whole drive at the output?
+(4) Moment of inertia of the RMD-X4-P36-36-E-L: your data sheet says 0.82 kg·cm², your store page 0.082 kg·cm². Which
+one is right? Is it the rotor alone at the motor shaft, or the whole drive at the output? And which of the two is it for
+the 0.66 kg·cm² of the RMD-X6-P20-60-E?
 (5) Motion mode over CAN (0x400 + ID, protocol V4.4): what are the exact ranges of position, speed, kp, kd and torque
 for these two drives? The manual gives two different ranges for position (12.566 and 12.5 rad), kp (500 and 1000) and
 kd (5 and 50).

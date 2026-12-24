@@ -1,20 +1,29 @@
 # Draft messages: four answers before the motor rig is ordered
 
-24 Dec 2026. **Drafts for the owner to send. Nobody has been contacted.** They belong to the
+24 Dec 2026. **Ready for the owner to send. Nobody has been contacted yet.** They belong to the
 [order list of the motor rig](../../../cad/rig/README.md) and its [electronics](../../../electrical/rig/README.md).
 
-Nothing is ordered until the owner has approved the final list (D70). These four answers can change its price or make
-a part useless, so they come first. Every message stands alone and names no project, person or organization.
+The owner approved the list on 24 Dec 2026, up to $3,000 with tax and shipping (D83). These four answers can change its
+price or make a part useless, so they come before the order. Every message stands alone and names no project, person or
+organization.
 
 | Message | To | Settles | If the answer is bad |
 |---|---|---|---|
-| M5, in [the other file](QUESTIONS_WIM_MYACTUATOR_DRAFT.md) | MyActuator's shop in the US | Which X6 it ships, price, stock, cables, firmware version | The plate and the spacers for the X6 are drawn again before anybody cuts them |
-| R1 | ODrive Robotics | When the clamp that burns braking energy can be bought again | Take the [substitute](../../../electrical/rig/README.md#if-the-clamp-cannot-be-bought) for $93. It is enough for the rig, but too small for the leg, which then needs its own |
-| R2 | RobotShop, or the maker Phidgets | Whether the load cell fits between arm and frame | Take another one of the right size. The dearest one that surely fits cost $235 |
-| R3 | Two shops that cut metal with a laser | What the eight flat parts really cost. The list has an estimate of $123 to $302 | Above $300 leave out the brake, or have the aluminium parts quoted by a third shop |
+| M5, in [the other file](QUESTIONS_WIM_MYACTUATOR_DRAFT.md#m5-the-first-order-one-x4-and-one-x6-for-the-motor-rig-added-23-dec-2026-send-this-one-first) | MyActuator's shop in the US: sales@myactuator.us, copy to support@myactuator.us | Which X6 it ships, cables, firmware version | Do not order the X6-P20-50-E-L. By the maker's 3D model it fits the same plates, but it is a weaker motor, and its results would not count for the robot. Ask for the X6-P20-60-E, or look for another shop |
+| R1 | ODrive Robotics: info@odriverobotics.com | When the clamp that burns braking energy can be bought again | Take the [substitute](../../../electrical/rig/README.md#if-the-clamp-cannot-be-bought) for $93. It is enough for the rig, but too small for the leg, which then needs its own |
+| R2 | The maker, Phidgets: support@phidgets.com | Whether the load cell fits between arm and frame | Take another one of the right size. The dearest one that surely fits cost $235 |
+| R3 | Two shops that cut metal with a laser and quote online, for example [SendCutSend](https://sendcutsend.com) and [OSH Cut](https://www.oshcut.com) | What the eight flat parts really cost. The list has an estimate of $123 to $302 | Above $300 leave out the brake, or have the aluminium parts quoted by a third shop |
 
-**How to send.** Take the addresses from the live pages: they could not be opened from where this was written. Write
-down the date and the answer in the table at the end. Ask again after two weeks.
+**Where the addresses come from.** MyActuator's stand on its [contact page](https://myactuator.us/contact-us), which was
+opened on 24 Dec 2026. ODrive's and Phidgets' come from search results of the same day for
+[ODrive's forum](https://discourse.odriverobotics.com) and [phidgets.com](https://phidgets.com): their own pages could
+not be opened from where this was written.
+
+**Two of the four may answer themselves in a minute.** Look first whether the
+[clamp's page](https://shop.odriverobotics.com/products/odrive-regeneration-clamp) still says "Sold out" for
+PWR-CLMP1-ST, and whether the [load cell's page](https://www.phidgets.com/?prodid=1319) shows a drawing with its height.
+
+**Afterwards** write the date and the answer into the table at the end. Ask again after two weeks.
 
 **The limit.** The list comes to about $2,783 with tax and shipping, and the owner's limit is $3,000. If the answers
 push it above that, ask the owner again before anything is ordered.
@@ -33,7 +42,7 @@ the clamp. For a moment the motor may still brake, and then only its own energy 
 Thank you.
 ```
 
-## R2. To RobotShop or Phidgets: the load cell
+## R2. To Phidgets: the load cell
 
 ```
 Subject: Phidgets S-type load cell 50 kg, class C3 (FRC4163): dimensions
@@ -41,16 +50,20 @@ Subject: Phidgets S-type load cell 50 kg, class C3 (FRC4163): dimensions
 Hello. Before I order one FRC4163, could you send me its drawing or tell me these sizes?
 (1) Height between the two faces with the threads. I need 60 to 88 mm.
 (2) Width and thickness. I have room for 53 mm by 18 mm.
-(3) Size and depth of the two threads. I expect M8.
-(4) Rated output in mV/V, and which wire has which color.
+(3) Depth of the two M8 threads.
+(4) Which wire has which color.
 Thank you.
 ```
 
 ## R3. To two laser shops: a quote for the flat parts
 
-Attach the eight DXF files and the eight PDF drawings `TR-R-101` to `TR-R-122` from
-[`machine/rig/`](../../../machine/rig/). A shop that quotes online wants only the DXF files: choose the material and
-the thickness from this table there.
+**A shop that quotes online needs no message.** Upload the eight DXF files `TR-R-101` to `TR-R-122` from
+[`machine/rig/`](../../../machine/rig/), in millimeters. For each one choose the material, the thickness and the number
+of pieces from the table below, without coating. Shops in the US mostly offer inches: take 0.25 in for the plates and
+0.187 in for the two spacers. **Never combine 1/4 in plates with 5 mm spacers:** the screws would hold too little. For
+TR-R-113 add six M6 threads if the shop offers tapping. Write down the price with shipping, and do not order yet.
+
+To any other shop send this message with the eight DXF files and the eight PDF drawings of the same names.
 
 ```
 Subject: Quote for eight flat parts, ten pieces, cut from sheet
