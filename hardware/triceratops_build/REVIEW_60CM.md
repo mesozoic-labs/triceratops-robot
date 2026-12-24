@@ -128,7 +128,7 @@ Direct coordinate checks on the compiled XML uncovered critical CAD/packaging is
    - **Peak electrical draw & missing Bench B7 regen energy:** `run2b/gait_report.json` shows **`788–980 W` peak electrical draw** (>20 A spikes on 12S) and **5.05%** shared-bus regen surplus steps, yet peak bus current and regen clamp energy (W / ms / J required before Bench Test B7) are never computed.
 7. **Stale 75 cm T20 Bench Plan & Vendor Outreach:**
    - [`bench/BENCH_PLAN_FORELEG.md`](bench/BENCH_PLAN_FORELEG.md) still specifies **75 cm T20** parts (X6 roll / X8 elbow / FX29 load cells): B1 checks T20 torques, B3 **never tests the 60 cm X4 hind knee** (the thermally tightest 60 cm axis!), B4 tests 60–69 rpm instead of 67–77 rpm, and B6 uses T20 X8 inertia + 1.3:1 linkage.
-   - [`outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md`](outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md) still pitches WIM a 75 cm / 15–20 kg / 0.30 m/s robot and asks MyActuator M1/M2/M4(1) about dropped X8-150 / X6-80 drives.
+   - [`outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md`](outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md) still pitches WIM a 75 cm / 15–20 kg / 0.30 m/s robot and asks MyActuator M1/M2/M4(1) about dropped X8-150 / X6-80 drives. **[24 Dec 2026: the message to WIM, M1 and M2 are rewritten for the 60 cm robot.]**
 
 ---
 
@@ -272,7 +272,7 @@ flowchart LR
 2. **Generate 60 cm Option C visuals:** Replace the stale 75 cm T20 stills in `renders/stills_2026-11-18/` with 60 cm Option C stills and a short expressive clip (head gaze + jaw + eyelids + tail + slow walk).
 
 ### Gate 2 — Before Placing Phase-1 Orders / Running Bench B1–B9 (Jan)
-1. **Send corrected 60 cm vendor queries immediately:** Update `QUESTIONS_WIM_MYACTUATOR_DRAFT.md` to 60 cm Option C and confirm with MyActuator: (a) X4-36-L 83 rpm cap on 12S, (b) X6-50-L vs. X6-60 SKU, (c) `kp/kv` firmware register limits (`kp<=500, kv<=5`?), (d) rotor vs. output inertia, and (e) Fremont duty-free stock pricing.
+1. **Send corrected 60 cm vendor queries immediately:** Update `QUESTIONS_WIM_MYACTUATOR_DRAFT.md` to 60 cm Option C and confirm with MyActuator: (a) X4-36-L 83 rpm cap on 12S, (b) X6-50-L vs. X6-60 SKU, (c) `kp/kv` firmware register limits (`kp<=500, kv<=5`?), (d) rotor vs. output inertia, and (e) Fremont duty-free stock pricing. **[24 Dec 2026: rewritten, not sent yet.]**
 2. **Rewrite `BENCH_PLAN_FORELEG.md` for 60 cm Option C:** Add **X4 hind knee thermal test** (enclosed PA11 housing), 67–77 rpm speed check, 1:1 28 mm crank pushrod proof test (≥3.2 kN), and compute **regen clamp dump power/duration/energy (J)** from simulation to unblock Bench B7.
 3. **Fix verified CAD/packaging blockers:** Move `oak_d_lite` out of the neck's shadow (brow or clear chest cutout); fix the 3.9 mm `tail_pitch`/`pelvic_crossmember` clash and 0.75 mm `elbow_axle`/`output_crank` gap; tuck `tail_yaw` inside the fairing; relocate U2D2 to the head (or budget RS-485) and isolate the MEMS mic + `BNO085` IMU from fans/blowers; expand bay clearances from 0.5–1.0 mm to ≥5 mm with real mounting rails for Pilz, power board, and DC-DC rails.
 4. **Close open architecture & safety decisions:** Decide D3 (compute), D5 (manufacturable `impratio=10`-stable foot + widened `±28°` ankle pitch), restore automatic BMS discharge cutoff into the Pilz chain, decide whether to add FX29 load cells back (+21–23 wk lead) or drop them cleanly from `walk60`/RL, and confirm whether target museums mandate PL d wireless e-stop.

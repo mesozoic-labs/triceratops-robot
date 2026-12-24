@@ -144,22 +144,27 @@ tests (estimated from that). WIM describes this role as made for its own unpubli
 
 ## What the tests with a motor must show
 
-First with a free shaft, `csv` at 0.5 rad/s, hand at the red button. Tape a strip of paper to the output, 100 mm long.
-Film it at 240 pictures a second, with the plug or the screen in the picture: in 0.1 s its tip moves 5 mm. PLEM's own
-recording ends with PLEM, so it cannot show these cases.
+First with a free shaft, `csv` at 0.5 rad/s, hand at the red button: `python3 turn.py rig_x4 x4=0.5`. Tape a strip of
+paper to the output, 100 mm long, and film it at 240 pictures a second, with the plug or the keyboard in the picture.
+Played at 30 a second, 0.12 s take one second and 0.5 s take four. **Judge by the film, not by the screen.** While the
+cable is out or PLEM is dead, the numbers on the screen are the last ones that arrived. [turn.py](turn.py) marks them as
+old. If only one of two motors is missing, the angle of the other one is old too: PLEM takes angles only from a frame
+that all motors have answered (`servo/device.cpp:247-252`). After a stop turn.py goes on sending, so nothing but PLEM
+and the drive keeps the motor still.
 
 | | Do this | Good | Stop the trial if |
 | --- | --- | --- | --- |
-| 1 | End the program that sends the speed | slower from 0.1 s on. X4 at rest after 0.4 s at most | it goes on |
-| 2 | Pull the network cable at the motor | slower within 0.1 s. X4 at rest after 0.4 s at most | it keeps its speed for more than 0.1 s |
+| 1 | Kill the program that sends the speed: `pkill -9 -f turn.py`. Ctrl-C is another case, because it asks PLEM for a stop | slower from 0.1 s on. X4 at rest after 0.5 s at most | it goes on |
+| 2 | Pull the network plug out of the adapter plate, outside the yellow tape | it keeps its speed for 0.12 s at most. X4 at rest after 0.5 s at most | it goes on for longer |
 | 3 | Plug it in again | nothing moves until reset and release | it starts by itself |
 | 4 | `pkill -9 ros2_control` | as 2 | as 2 |
 | 5 | `pkill -STOP ros2_control`, a second later `pkill -CONT ros2_control` | as 2 and 3 | as 2 and 3 |
 | 6 | X4 and X6 on one line: pull the cable between them | both stop | one goes on |
 
 Then with the output locked on the load cell and 1 N·m, for the X6 `--torque 3`. [record_stop.py](record_stop.py) does
-it and says how long the force lasts. It opens the contactor if the force is still there after a second. The set-up is
-that of [measure-delay.md](measure-delay.md).
+it and says how long the force lasts. It opens the contactor if the force is still there after a second. If samples of
+the load cell are missing, it counts the gap as force and says so. The set-up is that of
+[measure-delay.md](measure-delay.md).
 
 ```bash
 python3 record_stop.py rig_x4 x4 cable -o cable/       # it tells you when to pull and when to plug in
@@ -167,5 +172,7 @@ python3 record_stop.py rig_x4 x4 kill -o kill/
 python3 record_stop.py rig_x4 x4 freeze -o freeze/
 ```
 
-**The force has to be gone within 0.1 s and must not come back**, else the trial ends here. 0.1 s is our limit: it is
-the watchdog's own time, and as long as our Teensy waits for a silent computer before it sits down.
+**The force has to be gone within 0.12 s and must not come back**, else the trial ends here. That is our limit. 0.1 s of
+it is the watchdog's own time, and as long as our Teensy waits for a silent computer before it sits down. The rest is
+for the drive to react and for the arm: it swings, so the load cell shows the end of the force up to 6 ms late
+(calculated).

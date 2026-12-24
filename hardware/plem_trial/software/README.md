@@ -10,7 +10,7 @@ folder up](../README.md).
 | Question | Answer |
 | --- | --- |
 | Does PLEM build on an ordinary PC? | Yes, unchanged: x86-64, 15 minutes with two processor cores |
-| Do its own tests pass? | 1,548 of 1,560. 11 are skipped, 1 fails because it wants to load a file from the network |
+| Do its own tests pass? | 1,548 of 1,560. 11 are skipped, 1 fails because it wants to load a file from the network. A second build gave the same, but for a test of timing that failed on the busy computer and then passed ten times |
 | Does it accept our motors? | **No.** They report product code 0, and PLEM refuses that. Three changed lines help: [the patch](product_code_zero.patch) |
 | Do the drive files work otherwise? | Yes, on the simulated line: by speed, by angle and by torque |
 | Does everything fit that PLEM takes for granted? | No: [premises.md](premises.md). It does not limit the torque in two of three modes, and it wants a brake |
@@ -26,6 +26,7 @@ folder up](../README.md).
 | [`drive_file.py`](drive_file.py) | Makes a copy with another mode, or one file for several motors |
 | [`run_simulated.sh`](run_simulated.sh) | Starts PLEM on the simulated line |
 | [`simulated_bus.cpp`](simulated_bus.cpp) | The simulated line: stands in for the library of the EtherCAT master |
+| [`turn.py`](turn.py) | Turns the motors that a running PLEM holds, real or simulated, and shows what PLEM reads |
 | [`stop_times.py`](stop_times.py) | Tries each kind of stop and prints when the motor gets which word |
 | [`record_delay.py`](record_delay.py), [`delay.py`](delay.py) | Record torque steps, and work out the delay |
 | [`record_stop.py`](record_stop.py), [`last_push.py`](last_push.py) | Kill PLEM, freeze it or have the cable pulled, and work out how long the motor goes on pushing |
@@ -83,27 +84,28 @@ rights. For a real motor, follow [computers.md](computers.md) instead.
 All of this runs in `$REPO/hardware/plem_trial/software`.
 
 ```bash
-python3 -m pytest -rs test_software.py          # with PLEM sourced about 4 minutes, without it 10 seconds
+python3 -m pytest -rs test_software.py          # with PLEM 6 minutes, on a busy computer 20, without it 15 seconds
 plem-drive check ../drives/rmd_x4.yaml          # what PLEM says to the file
 ./run_simulated.sh ../drives/rmd_x4_x6.yaml csv # both motors on the simulated line. Ctrl-C ends it
 python3 stop_times.py ../drives/rmd_x4.yaml cst # what the motor gets at each kind of stop, 5 minutes
 ```
 
-To move the simulated motors, start this in a second terminal while `run_simulated.sh` runs in `csv`. In front of the
-bus name stands `sim_`, so that no program can mix up simulated and real motors.
+On a busy computer a test with PLEM can fail with `COMMAND_STALE` or "the release was refused or tripped", as seen here
+with eight times more work than the processor could do. PLEM then did not get its millisecond and stopped the simulated
+motors, as it should. Repeat the test with nothing else running.
 
-```python
-import time
-from plem.drive import Bus
-with Bus("sim_rig_x4_x6", timeout=30) as bus:
-    time.sleep(5)                       # PLEM begins to listen some seconds after it has started
-    bus.reset()
-    bus.release()
-    for _ in range(400):                # 2 s. PLEM stops the motors when commands stay away
-        bus.stream({"x4": 0.5, "x6": -0.5})     # rad/s
-        time.sleep(0.005)
-    print(bus.positions)
+To move the simulated motors, start this in a second terminal while `run_simulated.sh` runs in `csv`:
+
+```bash
+python3 turn.py sim_rig_x4_x6 x4=0.5 x6=-0.5    # rad/s, against each other. Ctrl-C ends it
 ```
+
+It asks for a hand at the red button, which a simulated motor does not need. In front of the bus name stands `sim_`, so
+that no program can mix up simulated and real motors. In `cst`, `x4=1` holds 1 N·m. For a move by angle, see
+[P5](premises.md#p5-following-error).
+
+After the last message a program may show errors that end in `InvalidHandle`. They come from PLEM's class while it
+closes, seen here once in some thirty ends. The motors are off by then.
 
 The recorders, with everything simulated, in three terminals:
 
@@ -115,8 +117,8 @@ SIM_MISSED=200 ./run_simulated.sh ../drives/rmd_x4.yaml cst                     
 ```
 
 In place of `record_delay.py`, `record_stop.py sim_rig_x4 x4 cable` with the same options tries a pulled cable:
-`touch $SIM_DIR/cut_0` pulls it, `rm $SIM_DIR/cut_0` plugs it in again. With `SIM_MISSED=60` the motor lets go in time,
-with 200 too late.
+`touch $SIM_DIR/cut_0` pulls it, `rm $SIM_DIR/cut_0` plugs it in again. With `SIM_MISSED=100` the motor lets go when a
+real one's watchdog should, which is in time. With 200 it is too late.
 
 `SIM_MISSED=200` makes the simulated motor patient. The real one is said to give up after 4 missed cycles, and a
 computer without a real-time kernel misses more than that when it is busy.

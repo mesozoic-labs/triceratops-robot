@@ -62,8 +62,8 @@ def joined(texts: dict[str, str], bus: str) -> str:
         f"# Drive file for PLEM 0.12.1: {len(texts)} drives on one line, in the order of the cable from the computer.\n"
         f"# Made by software/drive_file.py from {' and '.join(names)}. Change those, not this.\n"
         "# It has never run on a drive. Read ../software/premises.md before the first start.\n#\n"
-        "# All of them report the same identity. PLEM cannot notice two swapped cables: before the first release,\n"
-        "# turn each output by hand and see which name moves. [P10]\n#\n"
+        "# All of them report the same identity, so PLEM cannot notice two swapped cables. First read 0x6075, the\n"
+        "# rated current, of each place in the line. Then turn one drive alone, slowly. Which one moves? [P10]\n#\n"
         f"{legend}{settings}\nslaves:\n{''.join(slaves)}"
     )
 

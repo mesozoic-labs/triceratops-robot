@@ -1,0 +1,90 @@
+# Draft messages: four answers before the motor rig is ordered
+
+24 Dec 2026. **Drafts for the owner to send. Nobody has been contacted.** They belong to the
+[order list of the motor rig](../../../cad/rig/README.md) and its [electronics](../../../electrical/rig/README.md).
+
+Nothing is ordered until the owner has approved the final list (D70). These four answers can change its price or make
+a part useless, so they come first. Every message stands alone and names no project, person or organization.
+
+| Message | To | Settles | If the answer is bad |
+|---|---|---|---|
+| M5, in [the other file](QUESTIONS_WIM_MYACTUATOR_DRAFT.md) | MyActuator's shop in the US | Which X6 it ships, price, stock, cables, firmware version | The plate and the spacers for the X6 are drawn again before anybody cuts them |
+| R1 | ODrive Robotics | When the clamp that burns braking energy can be bought again | Take the [substitute](../../../electrical/rig/README.md#if-the-clamp-cannot-be-bought) for $93. It is enough for the rig, but too small for the leg, which then needs its own |
+| R2 | RobotShop, or the maker Phidgets | Whether the load cell fits between arm and frame | Take another one of the right size. The dearest one that surely fits cost $235 |
+| R3 | Two shops that cut metal with a laser | What the eight flat parts really cost. The list has an estimate of $123 to $302 | Above $300 leave out the brake, or have the aluminium parts quoted by a third shop |
+
+**How to send.** Take the addresses from the live pages: they could not be opened from where this was written. Write
+down the date and the answer in the table at the end. Ask again after two weeks.
+
+**The limit.** The list comes to about $2,783 with tax and shipping, and the owner's limit is $3,000. If the answers
+push it above that, ask the owner again before anything is ordered.
+
+## R1. To ODrive Robotics: the regen clamp
+
+```
+Subject: Regen Clamp PWR-CLMP1-ST: when is it back in stock?
+
+Hello. I would like to buy one Regen Clamp with screw terminals and its 2 ohm 50 W resistor (PWR-CLMP1-ST), and
+probably a second one later in the year. Both your US and your EU shop showed it as sold out on 24 December 2026.
+(1) When do you expect it back, and can I reserve one?
+(2) Does the clamp still work while its input is open? In my circuit a contactor opens between the 48 V supply and
+the clamp. For a moment the motor may still brake, and then only its own energy feeds the clamp.
+(3) How large are the capacitors on the clamp?
+Thank you.
+```
+
+## R2. To RobotShop or Phidgets: the load cell
+
+```
+Subject: Phidgets S-type load cell 50 kg, class C3 (FRC4163): dimensions
+
+Hello. Before I order one FRC4163, could you send me its drawing or tell me these sizes?
+(1) Height between the two faces with the threads. I need 60 to 88 mm.
+(2) Width and thickness. I have room for 53 mm by 18 mm.
+(3) Size and depth of the two threads. I expect M8.
+(4) Rated output in mV/V, and which wire has which color.
+Thank you.
+```
+
+## R3. To two laser shops: a quote for the flat parts
+
+Attach the eight DXF files and the eight PDF drawings `TR-R-101` to `TR-R-122` from
+[`machine/rig/`](../../../machine/rig/). A shop that quotes online wants only the DXF files: choose the material and
+the thickness from this table there.
+
+```
+Subject: Quote for eight flat parts, ten pieces, cut from sheet
+
+Hello. Please quote these parts. The DXF files are in millimeters at 1:1.
+
+Part       Name             Pieces  Material             Thickness        Size in mm
+TR-R-101   Drive plate X4   1       6061-T6 aluminium    6 mm or 1/4 in   165 x 165
+TR-R-102   Drive plate X6   1       6061-T6 aluminium    6 mm or 1/4 in   165 x 165
+TR-R-111   Spacer X4        2       6061-T6 aluminium    5 mm or 3/16 in  35.5 round
+TR-R-112   Spacer X6        2       6061-T6 aluminium    5 mm or 3/16 in  55.5 round
+TR-R-113   Face plate       1       6061-T6 aluminium    6 mm or 1/4 in   100 round
+TR-R-114   Ring             1       6061-T6 aluminium    6 mm or 1/4 in   100 round
+TR-R-121   Lever arm        1       6061-T6 aluminium    6 mm or 1/4 in   225 x 100
+TR-R-122   Disc             1       mild steel           6 mm or 1/4 in   320 round
+
+All edges deburred, both faces flat, no coating.
+(1) How exact are your holes in 6 mm aluminium? The smallest ones are for M3 and M4 screws.
+(2) TR-R-113 needs six M6 threads. Can you tap them, and what does that add?
+(3) Would a water jet make better holes, and at what price?
+(4) What does shipping cost, and how long does it take?
+Thank you.
+```
+
+## Answers
+
+| Message | Sent on | Answered on | Answer | Changed in the repository |
+|---|---|---|---|---|
+| M5 | | | | |
+| R1 | | | | |
+| R2 | | | | |
+| R3, first shop | | | | |
+| R3, second shop | | | | |
+
+New prices go into [`cad/rig/prices.yaml`](../../../cad/rig/prices.yaml) and
+[`electrical/rig/bill.yaml`](../../../electrical/rig/bill.yaml). `python -m cad.rig.check` then says whether the list
+is still within the limit.

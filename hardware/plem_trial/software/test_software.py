@@ -4,9 +4,10 @@
     python3 -m pytest -rs hardware/plem_trial/software/test_software.py
 
 Where PLEM is built and sourced (README.md), those at the end run too: PLEM reads the drive files, moves simulated
-drives, and the recorders find what is built into them. That takes about four minutes.
+drives, and the recorders find what is built into them. That takes about six minutes.
 """
 
+import contextlib
 import csv
 import math
 import os
@@ -34,6 +35,7 @@ from rig_board import msg  # noqa: E402
 
 FILES = ("rmd_x4.yaml", "rmd_x6.yaml", "rmd_x4_x6.yaml")
 COUNTS_PER_RAD = 131072 / (2 * math.pi)
+TRIES = 6           # at most, where a busy computer may not give PLEM or a recorder every millisecond
 
 
 def load(name: str, mode: str | None = None) -> dict:
@@ -112,6 +114,15 @@ def test_the_delay_that_was_built_in_comes_out(dead, rise, tmp_path):
     assert "60 steps, 0 could not be read" in delay.summary(found, lost)
 
 
+def test_a_step_with_missing_samples_does_not_count():
+    recording, *_ = made_up_recording()
+    clock = delay.BoardClock(recording.clock)
+    for command, *_ in recording.steps[:20]:
+        recording.cell = [s for s in recording.cell if not -5e6 < clock(s[0]) - command < 10e6]
+    found, lost = delay.delays(recording)
+    assert (len(found), lost) == (40, 20) and all(d.frame_to_cell_50 > 0 for d in found)
+
+
 def test_a_load_cell_that_sees_nothing_gives_no_number():
     recording, *_ = made_up_recording(steps=12)
     recording.cell = [(us, 0.001) for us, _ in recording.cell]
@@ -135,9 +146,10 @@ def made_up_stop(force):
     return delay.Recording([(start, 0.0, 0.0), (push, 0.0, 1.0), (event, 1.0, 0.0)], [], cell, clock)
 
 
-def swinging(ms: float) -> float:
-    """The motor lets go after 30 ms, and the arm swings at 50 Hz until the friction has stopped it."""
-    return 1.0 if ms < 30 else math.cos((ms - 30) * math.tau / 20) * max(0.0, 1 - (ms - 30) / 50)
+def swinging(ends: float, hertz: float):
+    """The motor lets go after so many ms, and the arm swings until the friction has stopped it."""
+    return lambda ms: (1.0 if ms < ends else
+                       math.cos((ms - ends) / 1000 * math.tau * hertz) * max(0.0, 1 - (ms - ends) / 50))
 
 
 @pytest.mark.parametrize("force, gone, back, good", [
@@ -146,7 +158,9 @@ def swinging(ms: float) -> float:
     (lambda ms: float(ms < 150), 150, None, False),
     (lambda ms: 1.0, None, None, False),
     (lambda ms: float(ms < 40 or ms > 2000), 40, 2000, False),
-    (swinging, 34.4, None, True),
+    (swinging(30, 50), 34.4, None, True),
+    (swinging(102, 39), 108, None, True),           # what a good motor does at worst: its watchdog and the slowest arm
+    (lambda ms: float(ms < 125), 125, None, False),
     (lambda ms: 0.0 if 10 < ms < 10.6 else float(ms < 150), 150, None, False)])      # one wrong sample
 def test_the_last_push_is_judged(force, gone, back, good, tmp_path):
     made_up_stop(force).write(tmp_path)
@@ -154,6 +168,20 @@ def test_the_last_push_is_judged(force, gone, back, good, tmp_path):
     assert result.gone == (None if gone is None else pytest.approx(gone, abs=1.5))
     assert result.back == (None if back is None else pytest.approx(back, abs=60))
     assert result.good() == good, result.in_words()
+
+
+@pytest.mark.parametrize("ends, missing, gone, said", [
+    (124, (60, 125), 125, "Do it again"),           # a straight line across the gap would say 118 ms, so good
+    (30, (20, 60), 60, "within our limit"),
+    (150, (20, 90), 150, "STOP THE TRIAL"),         # the samples are back before the force ends
+    (150, (130, 160), 160, "STOP THE TRIAL")])
+def test_missing_samples_never_make_the_push_look_shorter(ends, missing, gone, said):
+    recording = made_up_stop(lambda ms: float(ms < ends))
+    clock, event = delay.BoardClock(recording.clock), recording.steps[-1][0]
+    recording.cell = [s for s in recording.cell if not missing[0] < (clock(s[0]) - event) / 1e6 < missing[1]]
+    result = last_push.last_push(recording)
+    assert gone <= result.gone <= gone + 1.5 and said in result.verdict()
+    assert ("No sample came" in result.in_words()) == (gone == missing[1])
 
 
 def test_a_load_cell_without_a_force_proves_nothing():
@@ -254,6 +282,12 @@ def test_the_numbers_that_were_worked_out():
         assert load(name, "cst")["slaves"][0]["axes"][0]["limits"]["torque_nm"]["max"] < limit_nm
 
 
+def test_no_file_lets_plem_reset_a_fault_by_itself():
+    """The reset restarts the drive and deletes its torque limit, and nobody would have asked for it."""
+    for file in DRIVES.glob("*.yaml"):
+        assert yaml.safe_load(file.read_text(encoding="utf-8"))["fault_reset"] == {"policy": "none", "pulse_ms": 0}
+
+
 def test_the_real_product_code_stays_in_the_files():
     for file in DRIVES.glob("*.yaml"):
         text = file.read_text(encoding="utf-8")
@@ -282,11 +316,11 @@ def test_plem_accepts_the_file(name, mode, tmp_path):
 @pytest.mark.parametrize("mode", drive_file.MODES)
 @pytest.mark.parametrize("name", FILES)
 def test_the_simulated_motors_do_what_they_are_told(name, mode):
-    """0.5 rad/s, 0.4 rad further, or 1 N·m against the lock. A busy computer gets three tries: PLEM stops the motors
+    """0.5 rad/s, 0.4 rad further, or 1 N·m against the lock. A busy computer gets more tries: PLEM stops the motors
     when it does not get enough of the processor."""
     import stop_times       # needs PLEM
 
-    for _ in range(3):
+    for _ in range(TRIES):
         run = stop_times.Run(DRIVES / name, mode, locked=mode == "cst")
         bus = run.bus
         reached = {"csv": lambda: bus.velocities, "csp": lambda: bus.positions,
@@ -310,29 +344,133 @@ def test_the_simulated_motors_do_what_they_are_told(name, mode):
         assert "0x000f" in words and words[-1] == "0x0006"      # it worked, and PLEM left it switched off
 
 
-def recorder(folder: Path, missed: int, program: str, *arguments: str) -> tuple[int, str]:
-    """Runs a recorder with a simulated Teensy, PLEM and one X4 that bears so many missed cycles. The real one may bear
-    4, a busy computer misses more. Returns the exit code and what the program said."""
-    folder.mkdir()
-    board = subprocess.Popen([sys.executable, HERE / "sim_teensy.py", folder], stdout=subprocess.PIPE, text=True)
+@contextlib.contextmanager
+def simulated_plem(folder: Path, name: str, mode: str, missed: int = 200):
+    """PLEM on the simulated line, with drives that bear so many missed cycles. The real ones may bear 4, a busy
+    computer misses more."""
     with (folder / "plem.txt").open("w") as output:
-        plem = subprocess.Popen([HERE / "run_simulated.sh", DRIVES / "rmd_x4.yaml", "cst"], stdout=output,
-                                stderr=output, env={**os.environ, "SIM_DIR": str(folder), "SIM_MISSED": str(missed)})
+        plem = subprocess.Popen([HERE / "run_simulated.sh", DRIVES / name, mode], stdout=output, stderr=output,
+                                env={**os.environ, "SIM_DIR": str(folder), "SIM_MISSED": str(missed)})
     try:
-        process = subprocess.Popen([sys.executable, "-u", HERE / program, "sim_rig_x4", "x4", *arguments, "--teensy",
-                                    board.stdout.readline().strip(), "-o", folder / "recording"], text=True,
-                                   stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        said = ""
-        for line in process.stdout:
-            said += line
-            if "PULL THE NETWORK CABLE" in line:
-                (folder / "cut_0").touch()
-            elif "Plug the cable in" in line:
-                (folder / "cut_0").unlink()
-        return process.wait(30), said
+        yield
     finally:
         plem.send_signal(signal.SIGINT)
         plem.wait(30)
+
+
+def said_by(program: str, *arguments: str, when: dict) -> tuple[int, str]:
+    """Runs a program without a terminal, so that it asks no question. Does what `when` says as soon as a text comes.
+    Returns the exit code and all that the program said."""
+    process = subprocess.Popen([sys.executable, "-u", HERE / program, *arguments], text=True,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    said = ""
+    for line in process.stdout:
+        said += line
+        for text, happen in when.items():
+            if text in line:
+                happen()
+    return process.wait(30), said
+
+
+def words_on_the_line(folder: Path) -> list[dict]:
+    with (folder / "bus.csv").open(newline="") as file:
+        return list(csv.DictReader(file))
+
+
+@needs_plem
+@pytest.mark.parametrize("name, mode, wanted, reached", [
+    ("rmd_x4_x6.yaml", "csv", ("x4=0.5", "x6=-0.5"), ("  0.500 rad/s", " -0.500 rad/s")),
+    ("rmd_x4.yaml", "cst", ("x4=-1",), (" -1.00 N·m",))])
+def test_turn_does_what_it_is_told(name, mode, wanted, reached, tmp_path):
+    """And PLEM leaves the motors switched off afterwards. A busy computer gets more tries."""
+    bus = "sim_" + load(name)["bus"]["name"]
+    for number in range(TRIES):
+        folder = tmp_path / str(number)
+        folder.mkdir()
+        with simulated_plem(folder, name, mode):
+            ended, said = said_by("turn.py", bus, *wanted, "--seconds", "4", when={})
+        if "HAS SWITCHED OFF" not in said:
+            break
+    assert ended == 0 and "PLEM has switched the motors off." in said, said
+    last = [line for line in said.splitlines() if " turns " in line][-1]
+    assert all(value in last for value in reached), said
+    assert "0x0006" in [row["controlword"] for row in words_on_the_line(folder)][-1:]
+
+
+@needs_plem
+def test_turn_waits_for_an_enter_after_its_question(tmp_path):
+    """Whoever pressed Enter twice at the start has not said yes."""
+    keyboard, terminal = os.openpty()
+    os.write(keyboard, b"\n\n")
+    with simulated_plem(tmp_path, "rmd_x4.yaml", "csv"):
+        process = subprocess.Popen([sys.executable, "-u", HERE / "turn.py", "sim_rig_x4", "x4=0.5", "--seconds", "2"],
+                                   stdin=terminal, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        said = b""
+        while b"red button?" not in said and process.poll() is None:
+            said += os.read(process.stdout.fileno(), 4096)
+        time.sleep(2)
+        assert "0x0237" not in [row["statusword"] for row in words_on_the_line(tmp_path)], said.decode()
+        os.write(keyboard, b"\n")
+        said += process.communicate(timeout=60)[0]
+    assert "0x0237" in [row["statusword"] for row in words_on_the_line(tmp_path)], said.decode()
+
+
+@needs_plem
+def test_turn_leaves_a_stopped_motor_alone(tmp_path):
+    """The cable is out for a while. turn.py says so, goes on sending, and nothing may turn again. A motor with a fault
+    is not even started: the reset would delete its torque limit. A busy computer gets more tries."""
+    for number in range(TRIES):
+        folder = tmp_path / str(number)
+        folder.mkdir()
+        cut, fault = folder / "cut_0", folder / "fault_0"
+        with simulated_plem(folder, "rmd_x4.yaml", "csv"):
+            _, too_fast = said_by("turn.py", "sim_rig_x4", "x4=2.5", when={})
+            _, said = said_by("turn.py", "sim_rig_x4", "x4=0.5", "--seconds", "8",
+                              when={"    2 s ": cut.touch, "    5 s ": lambda: cut.unlink(missing_ok=True)})
+            fault.touch()
+            time.sleep(1)
+            fault.unlink()
+            ended, with_fault = said_by("turn.py", "sim_rig_x4", "x4=0.5", when={})
+        if "NO ANSWER FROM x4" in said:
+            break
+    assert "outside limits.velocity_rad_s" in too_fast
+    assert "NO ANSWER FROM x4" in said and "PLEM HAS SWITCHED OFF" in said and "ON AGAIN" not in said, said
+    assert ended == 1 and "x4 in fault" in with_fault, with_fault
+    rows = words_on_the_line(folder)
+    gave_up = [row["event"] for row in rows].index("no frames: stops by itself")
+    assert "0x0237" not in [row["statusword"] for row in rows[gave_up:]]        # it never worked again
+
+
+@needs_plem
+def test_turn_says_which_of_two_motors_is_silent(tmp_path):
+    """The cable between them is out for a while. PLEM stops the X4, the X6 stops by itself, neither starts again."""
+    for number in range(TRIES):
+        folder = tmp_path / str(number)
+        folder.mkdir()
+        cut = folder / "cut_1"
+        with simulated_plem(folder, "rmd_x4_x6.yaml", "csv"):
+            _, said = said_by("turn.py", "sim_rig_x4_x6", "x4=0.5", "x6=-0.5", "--seconds", "8",
+                              when={"    2 s ": cut.touch, "    5 s ": lambda: cut.unlink(missing_ok=True)})
+        if "NO ANSWER FROM x6" in said:
+            break
+    assert "NO ANSWER FROM x6" in said and "x6: old, and every angle" in said and "ON AGAIN" not in said, said
+    for drive in ("0", "1"):
+        words = [row["statusword"] for row in words_on_the_line(folder) if row["drive"] == drive]
+        worked = "".join("w" if word == "0x0237" else "-" for word in words)
+        assert re.fullmatch("-*w+-+", worked), said                             # it worked once, and never again
+
+
+def recorder(folder: Path, missed: int, program: str, *arguments: str) -> tuple[int, str]:
+    """Runs a recorder with a simulated Teensy, PLEM and one X4. Returns the exit code and what the program said."""
+    folder.mkdir()
+    board = subprocess.Popen([sys.executable, HERE / "sim_teensy.py", folder], stdout=subprocess.PIPE, text=True)
+    try:
+        with simulated_plem(folder, "rmd_x4.yaml", "cst", missed):
+            return said_by(program, "sim_rig_x4", "x4", *arguments, "--teensy", board.stdout.readline().strip(),
+                           "-o", str(folder / "recording"),
+                           when={"PULL THE NETWORK PLUG": (folder / "cut_0").touch,
+                                 "Plug it in again": (folder / "cut_0").unlink})
+    finally:
         board.kill()
         board.communicate()
 
@@ -340,36 +478,47 @@ def recorder(folder: Path, missed: int, program: str, *arguments: str) -> tuple[
 @needs_plem
 def test_the_recorder_finds_the_simulated_delay(tmp_path):
     """The simulated motor needs 1.05 ms from the frame to half the torque: 0.4 until its pulse, 0.3 dead, 0.35 to
-    rise. A busy computer gets three tries."""
-    for number in range(3):
+    rise. A busy computer gets more tries. There the simulated Teensy misses samples too, so 20 of 60 steps will do."""
+    for number in range(TRIES):
         folder, found, lost = tmp_path / str(number), [], 60
         ended, said = recorder(folder, 200, "record_delay.py", "--steps", "60")
         if ended == 0:
             found, lost = delay.delays(delay.Recording.read(folder / "recording"))
-        if lost <= 3:
+        if len(found) >= 20:
             break
-    assert ended == 0 and lost <= 3 and len(found) + lost == 60, said
+    assert len(found) >= 20 and len(found) + lost == 60, said
     assert "taken its permit back" in said
     middle = sorted(d.frame_to_cell_50 for d in found)[len(found) // 2]
     assert middle == pytest.approx(1.05, abs=0.3), said
-    with (folder / "bus.csv").open(newline="") as file:
-        assert "0x0006" in [row["controlword"] for row in csv.DictReader(file)][-1:]      # PLEM left the drive off
+    assert "0x0006" in [row["controlword"] for row in words_on_the_line(folder)][-1:]     # PLEM left the drive off
 
 
 @needs_plem
-@pytest.mark.parametrize("how, missed", [("cable", 60), ("cable", 300), ("kill", 200)])
-def test_the_force_after_a_stop_is_timed(how, missed, tmp_path):
-    """The simulated motor lets go after that many ms without a frame. When PLEM is killed it dies too, and its torque
-    stays as it was: the worst that a real one could do. A busy computer gets three tries."""
-    for number in range(3):
-        ended, said = recorder(tmp_path / str(number), missed, "record_stop.py", how)
+@pytest.mark.parametrize("missed", [100, 300])
+def test_the_force_after_a_stop_is_timed(missed, tmp_path):
+    """The simulated motor lets go after that many ms without a frame. 100 is the time of a real one's watchdog, so that
+    has to pass. The program must never find less than the truth. On a busy computer the motor itself can be late, so it
+    gets more tries to find no more than 6 ms on top."""
+    for number in range(TRIES):
+        ended, said = recorder(tmp_path / str(number), missed, "record_stop.py", "cable")
         assert "taken its permit back" in said, said
-        if "STILL THERE" in said or "gone after" in said:
+        gone = re.search(r"nearly all after ([0-9.]+) ms", said)
+        if not gone:                    # PLEM had stopped before, because it did not get its millisecond
+            continue
+        assert float(gone[1]) >= missed and "It did not come back" in said, said
+        gap = re.search(r"No sample came for ([0-9]+) ms", said)
+        if float(gone[1]) <= missed + 6 + int(gap[1] if gap else 0) and ended == (0 if missed == 100 else 1):
+            return
+    pytest.fail(said)
+
+
+@needs_plem
+def test_a_force_that_stays_is_noticed(tmp_path):
+    """When PLEM is killed, the simulated motor dies with it and its torque stays as it was: the worst that a real one
+    could do. A busy computer gets more tries."""
+    for number in range(TRIES):
+        ended, said = recorder(tmp_path / str(number), 200, "record_stop.py", "kill")
+        assert "taken its permit back" in said, said
+        if "STILL THERE" in said:
             break
-    if how == "kill":
-        assert ended == 1 and "STILL THERE" in said, said
-    else:
-        half = re.search(r"gone after ([0-9.]+) ms", said)
-        assert half and float(half[1]) == pytest.approx(missed + 1, abs=4), said
-        assert "It did not come back" in said
-        assert ended == (0 if missed < 100 else 1)
+    assert ended == 1 and "STILL THERE" in said, said

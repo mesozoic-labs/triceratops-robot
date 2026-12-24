@@ -26,6 +26,7 @@ from pathlib import Path
 
 DRIFT = 200e-6       # so far, at most, the two clocks run apart: 100 millionths for each crystal (assumed)
 SETTLED = 0.05       # s after a command until the torque counts as steady. As long before it counts as "before"
+GAP = 2e6            # ns between two samples of the load cell. They come every 0.5 ms, so then some are missing
 
 
 class BoardClock:
@@ -72,10 +73,14 @@ class BoardClock:
         return (low + high) / 2, (high - low) / 2
 
 
-def crossing(times: list[int], values: list[float], level: float, rising: bool, start: int) -> float | None:
-    """When the values first pass the level after start. Between two samples a straight line is assumed."""
+def crossing(times: list[int], values: list[float], level: float, rising: bool, start: int,
+             gap: float = float("inf")) -> float | None:
+    """When the values first pass the level after start. Between two samples a straight line is assumed. None if they
+    never do, or if the two samples are further apart than gap: then nobody knows when."""
     for i in range(max(1, bisect_left(times, start)), len(times)):
         if (values[i] >= level) if rising else (values[i] <= level):
+            if times[i] - times[i - 1] > gap:
+                return None
             a, b = values[i - 1], values[i]
             share = min(1.0, max(0.0, (level - a) / (b - a))) if a != b else 1.0
             return times[i - 1] + share * (times[i] - times[i - 1])
@@ -143,8 +148,8 @@ def delays(recording: Recording) -> tuple[list[Delay], int]:
         if first is None or None in (cell_low, cell_high, low, high) or cell_low == cell_high or low == high:
             lost += 1
             continue
-        times = [crossing(cell_times, cell, cell_low + share * (cell_high - cell_low), cell_high > cell_low, command)
-                 for share in (0.1, 0.5)]
+        times = [crossing(cell_times, cell, cell_low + share * (cell_high - cell_low), cell_high > cell_low, command,
+                          GAP) for share in (0.1, 0.5)]
         own = crossing(sent_times, reported, (low + high) / 2, high > low, command)
         if None in times or own is None or max(*times, own) > end:
             lost += 1

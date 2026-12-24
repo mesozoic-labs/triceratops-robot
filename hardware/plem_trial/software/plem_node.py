@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+import termios
 import threading
 import time
 from pathlib import Path
@@ -16,6 +18,13 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 REASON = "LIMIT_STOP_REASON_"
 NAMES = {v: k for k, v in vars(RtEvent).items() if k.isupper() and isinstance(v, int) and 64 <= v < 128}
 LIMITS = {v: k.removeprefix(REASON) for k, v in vars(RtEvent).items() if k.startswith(REASON)}
+
+
+def wait_for_enter(question: str) -> None:
+    """Only in a terminal. Without one nobody could answer."""
+    if sys.stdin.isatty():
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)        # an Enter from before the question is no answer to it
+        input(question)
 
 
 def connect(name: str, seconds: float) -> Bus:
@@ -49,7 +58,7 @@ class PlemNode:
     once, inside the library that carries the messages (Fast DDS), after some dozen starts."""
 
     def __init__(self, bus: Bus) -> None:
-        context = bus._context
+        self._bus, context = bus, bus._context
         self.node = rclpy.create_node("plem_trial", namespace=bus._ns, context=context)
         self.events: list[RtEvent] = []
         self.node.create_subscription(RtEvent, "plem_drive/rt_events", self.events.append,
@@ -86,6 +95,32 @@ class PlemNode:
                     return
             time.sleep(0.2)
         raise TimeoutError("PLEM does not listen to speeds or torques. Was it started in csv or cst mode?")
+
+    def senders(self) -> int:
+        """How many programs can send speeds or torques. Every Bus counts, this program's own as well."""
+        return self.node.count_publishers("stream_controller/commands")
+
+    def fault(self) -> str:
+        """Which drives report a fault and what they say. Empty if none does."""
+        return self._bus._in_fault()
+
+    def still_on(self) -> list[str]:
+        """The drives whose last word was "Operation enabled". One behind a cut cable has not heard of PLEM's stop."""
+        bus = self._bus
+        return [name for name, word in zip(bus.axes, bus.status.statusword) if word & 0x6F == 0x27]
+
+    def silent_for(self) -> float:
+        """Seconds since PLEM's last status. It sends ten in a second."""
+        return time.monotonic() - self._bus._status_at
+
+    def unit(self, drive: str) -> str:
+        """What a command to this drive means. The mode in which PLEM was started decides."""
+        return {"velocity": "rad/s", "effort": "N·m"}[self._bus._by_name[drive].command]
+
+    def torques(self) -> dict[str, float]:
+        """N·m at the output, as the drives report it."""
+        joints = self._bus._joints
+        return dict(zip(joints.name, joints.effort))
 
     def reasons(self, since_ns: int = 0) -> list[str]:
         """What PLEM reported since then, each thing once."""

@@ -17,8 +17,9 @@ important open question is what a drive does when the computer falls silent (P7)
 | manual | the maker's "EtherCAT control protocol V2.0", April 2026 |
 | description | the maker's file MT-Device_260424.xml, which tells an EtherCAT master what the drive offers. For firmware 26042402 |
 | maker's program | the maker's own example for the same EtherCAT master, "MyActuator_IGH(3) 260620", with logs of September 2025 |
-| object | a numbered value inside the drive, for example 0x6064, its position. `ethercat upload -p 0 0x6064 0` reads it |
-| `ethercat` | the command of the EtherCAT master. It works while PLEM is off, and most of it while PLEM runs |
+| object | a numbered value inside the drive, for example 0x6064, its position. `ethercat upload -p 0 -t int32 0x6064 0` reads it |
+| `ethercat` | the command of the EtherCAT master. It works while PLEM is off, and most of it while PLEM runs. If your user has no rights to it yet, put `sudo` in front |
+| `turn.py` | [our program](turn.py) that turns the motors which a running PLEM holds, and says what PLEM reads |
 
 ## In which order to find out
 
@@ -26,8 +27,8 @@ important open question is what a drive does when the computer falls silent (P7)
 | --- | --- | --- |
 | 1 | Power on, PLEM off. `ethercat slaves -v`, `ethercat pdos` | P10, P14 |
 | 2 | Read 0x6502, 0x6075, 0x6072, 0x605A to 0x605E, 0x6065, 0x6084, 0x6085, 0x10F1:2, 0x100A | P2, P5, P12, P15, P16 |
-| 3 | Turn the shaft by hand once around, along a mark. Read 0x6064 before and after. Then again across a power-off | P1, P3 |
-| 4 | Free shaft, `csv`, 0.2 rad/s: does it reach operation, release, turn, and which way? | P4, P6, P8, P9 |
+| 3 | Read 0x6064. Red button, voltmeter dark, OUTPUT off. Turn the output by hand a quarter turn, along a mark. Power on, read again | P1, P3 |
+| 4 | Free shaft, `csv`, 0.02 rad/s first, then 0.2: does it reach operation, release, turn, how fast, and which way? | P1, P4, P6, P8, P9 |
 | 5 | The same at 0.5 rad/s: pull the network cable, kill PLEM, freeze it. [stops.md](stops.md) says what to look for | P7, P13, P17 |
 | 6 | Output locked on the load cell, 0x6072 set first, `cst`: 1 and 2 N·m, both ways | P2, P12 |
 | 7 | Output locked, 0x6072 set first, `csp`: a slow move that cannot happen | P5, P11 |
@@ -66,8 +67,8 @@ important open question is what a drive does when the computer falls silent (P7)
 
   The drive files let PLEM compare the value at each start, and it warns if it is something else. The warning also
   describes how to store it for good. Do not do that: the limit would still be there when the motor is back on CAN.
-- **Test:** output locked, limit set, `cst` with 2 N·m on the load cell; then lower the limit to 1 N·m and see whether
-  the force follows.
+- **Test:** output locked, limit at 91, which is 1 N·m for an X4. Then `csv` at 0.1 rad/s against the arm, where PLEM
+  itself limits nothing: the load cell must stay below 1.2 N·m.
 
 ### P13. A drive without a brake is not supported
 
@@ -117,8 +118,12 @@ important open question is what a drive does when the computer falls silent (P7)
   acceleration multiply by the gear ratio to get at the motor, so the counts seem to belong to the output (our reading).
 - **In the files:** 131072 and 1. If the counts belong to the motor, `gear_ratio` is 36 for the X4 and 19.612 for the
   X6-P20-60-E, and `motor_rated_torque_nm` has to be divided by it.
-- **Test:** one turn by hand is 131072 counts, or 36 (19.6) times as many. If the files are wrong here, the shaft turns
-  36 times slower than asked, not faster.
+- **Test:** a quarter turn by hand, with the power off, is 32768 counts, or 36 (19.6) times as many. That only counts if
+  the drive knows its angle after a power-off (P3). Certain is the speed: at 0.2 rad/s one turn takes 31 s. If the files
+  are wrong here, the shaft turns 36 times slower than asked, not faster.
+- **The unit of the speed** is increments per second by the manual. If a drive counted something else, PLEM would not
+  notice, because it reads 0x606C in the same unit as it writes 0x60FF. So the very first turn is at 0.02 rad/s, and a
+  person looks whether the shaft creeps.
 
 ### P2. Unit of the torque
 
@@ -137,8 +142,7 @@ important open question is what a drive does when the computer falls silent (P7)
   turn while off.
 - **In the files** there are no position limits (`position: null`), because the shaft has no end stops. So the trial on
   the rig does not depend on it. A leg does.
-- **Test:** note 0x6064 at a mark. Power off, turn the shaft a quarter turn, back on: is the difference a quarter turn?
-  The same with one and a half turns.
+- **Test:** the quarter turn of P1 answers it for less than a turn. Then the same with one and a half turns.
 
 ### P4. Sign
 
@@ -152,8 +156,24 @@ important open question is what a drive does when the computer falls silent (P7)
 - **PLEM** does not act on it (reference, line 557). **The maker:** after 10 ms outside the window "an alarm is
   triggered". The default window is a whole turn.
 - **In the files:** 0.35 rad.
-- **Test:** output locked, 0x6072 set by hand, `csp` at 0.1 rad/s: after about 3.5 s the drive must report a fault, and
-  PLEM must stop. Then P11.
+- **Test:** output locked, 0x6072 at 273, and PLEM in `csp`. The move asks for 1 rad at 0.1 rad/s, which the arm does
+  not allow:
+
+  ```bash
+  python3 drive_file.py ../drives/rmd_x4.yaml --mode csp -o /tmp/x4_csp.yaml
+  plem-drive run /tmp/x4_csp.yaml --unapproved          # then, in a second terminal, the move
+  ```
+
+  ```bash
+  python3 -c 'from plem.drive import Bus
+  with Bus("rig_x4", timeout=30) as bus:
+      bus.reset(); bus.release()
+      bus.move_to({"x4": bus.positions["x4"] + 1.0}, velocity_scale=0.05)'
+  ```
+
+  After about 3.5 s the drive must report a fault and let go, and PLEM must stop. Wait 10 s: nothing may push again. If
+  the force is still there after 5 s, press the red button. The command itself ends half a minute later, with an error
+  that names the stop.
 
 ### P6. Mode display
 
@@ -174,18 +194,28 @@ important open question is what a drive does when the computer falls silent (P7)
 
 ### P11. A fault reset restarts the drive
 
-- **PLEM** sends the reset bit and waits for the state to change (`servo/device.cpp:448-471`). It does not know that a
-  drive may leave the line for a while.
+- **PLEM** sends the reset bit only to a drive that reports a fault (`servo/device.cpp:205-222` and `448-460`). Its
+  Python class then waits until no fault and no stop is left (`plem/drive/bus.py:456-480`). Neither knows that a drive
+  may leave the line for a while.
 - **The maker:** the reset is a "system reset", and "all runtime parameters will be restored to default values".
 - **What follows.** PLEM loses the drive, stops the whole line and needs a second reset when the drive is back. The
   EtherCAT master should write the start-up values again. That is documented and not measured (reference, line 679).
-  **The torque limit that was set by hand is gone (P12).** Tried on the simulated line, where the drive takes one second
-  to restart: the first reset was refused after 30 s, the second one worked, and the motor could be released again. A
-  file `fault_0` in `$SIM_DIR` makes such a fault.
+  **The torque limit that was set by hand is gone (P12).** So `turn.py` does not start while a drive reports a fault:
+  switch its power off, then set the limit again.
+- Tried on the simulated line, where the drive takes one second to restart: the first reset was refused after 30 s, the
+  second one worked, and the motor could be released again. A file `fault_0` in `$SIM_DIR` makes such a fault.
 - PLEM goes on sending a drive in fault the word for "work" and, by torque, its last torque. By the standard the drive
   ignores both.
-- **Test:** make a fault as in P5 and wait 10 s: nothing may move. Then reset, and read 0x6065 and 0x6072 before the
-  next release.
+- **Test:** the fault of P5. Then this, a second time if it fails:
+
+  ```bash
+  python3 -c 'from plem.drive import Bus
+  bus = Bus("rig_x4", timeout=30)
+  try: bus.reset()
+  finally: bus.close()'
+  ```
+
+  Read 0x6065 and 0x6072: is the first one 7301 again, and the second one 0? Set the limit before anything turns.
 
 ### P14. The list of values in each frame
 

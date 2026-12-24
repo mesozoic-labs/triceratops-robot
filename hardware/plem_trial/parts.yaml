@@ -133,7 +133,7 @@ steps:
         price: {low: 0, likely: 0, high: 0}
         checked: 2026-12-23
         link: ""
-        borrowed_from: motor rig (electrical/rig/bill.yaml, two of four spares)
+        borrowed_from: motor rig (electrical/rig/bill.yaml, which counts two for this trial)
         note: One wire in each. Then the Teensy cannot speak to the motor, and only one computer commands it
 
       - id: XT30-CAP
@@ -147,14 +147,23 @@ steps:
 
       - id: SMALL-SET
         quantity: 1
-        text: Foam tape and cable ties. They hold the plate on the rig's wooden board, within 0.4 m of the motor
+        text: Foam tape and cable ties. They hold the plate on the yellow tape at the left edge of the rig's board
         price: {low: 0, likely: 0, high: 0}
         checked: 2026-12-23
         link: ""
         borrowed_from: motor rig (electrical/rig/bill.yaml)
         note: >-
           The maker's picture of the plate shows no screw holes. Tie the network cable to the board, so that nobody
-          can pull at the thin EtherCAT cable
+          can pull at the thin EtherCAT cable. That one needs 0.35 to 0.46 m to get there from the motor (calculated)
+
+      - id: PAPER-STRIP
+        quantity: 1
+        text: Strip of stiff paper, 15 × 120 mm, and tape. It stands out from the face plate, so a film shows it turn
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-24
+        link: ""
+        borrowed_from: the household
+        note: The film needs a phone that takes 240 pictures a second
     sums:
       - {when: "the first look, with any PC that is there", low: 0, likely: 10.73, high: 57.37}
       - {when: "the whole step, a PC with a free slot is there", low: 27.99, likely: 65.93, high: 147.37}
@@ -198,49 +207,50 @@ steps:
         borrowed_from: motor rig (cad/rig)
         note: >-
           Read its label. The X6-P20-60-E has EtherCAT plugs with 4 contacts, the X6-P20-50-E-L with 5, like the X4.
-          Some of the parts below are needed for the first one only
+          That decides which plate and which cable it needs
 
       - id: ETHERCAT-CABLE-5PIN
         quantity: 1
-        text: >-
-          The second EtherCAT cable of the X4, at its plug OUT. It leads to the plate V2.0 below, or straight to the
-          plug IN of the X6 if that has 5 contacts too
+        text: The second EtherCAT cable of the X4, from its plug OUT to the plate V2.0 below
         price: {low: 0, likely: 0, high: 3.43}
         checked: 2026-12-23
         link: "https://www.pololu.com/product/5535"
         borrowed_from: the box of the X4, which holds two
-        note: The link is the same spare as in step 1
+        note: >-
+          The link is the same spare as in step 1. To an X6 with 5 contacts the cable could go straight, but with 0.5 m
+          it is too short for that, and there would be no plug to pull outside the tape
 
       - id: ETHERCAT-CABLE-4PIN
         quantity: 1
-        text: EtherCAT cable of the X6-P20-60-E, 0.48 m, plug SH1.0 with 4 contacts
+        text: EtherCAT cable of the X6-P20-60-E, 0.48 m, plug SH1.0 with 4 contacts, from its plug IN to the plate V1.0
         price: {low: 0, likely: 0, high: 1.50}
         checked: 2026-12-23
         link: "https://www.adafruit.com/products/5385"
         borrowed_from: the box of the X6, which holds two
-        only_if: the X6 has plugs with 4 contacts
-        note: The link is a spare with two plugs, 0.4 m, made for sensors. Nobody has tried it, and it is not twisted
+        note: >-
+          The link is a spare with two plugs, 0.4 m, made for sensors. Nobody has tried it, and it is not twisted. An
+          X6 with 5 contacts has a cable like that of the X4, and a spare for it costs $3.43
 
       - id: RJ45-PLATE-V2
         quantity: 1
         text: A second adapter plate V2.0, at the plug OUT of the X4
         price: {low: 0, likely: 19.95, high: 39.50}
-        checked: 2026-12-23
+        checked: 2026-12-24
         link: "https://openelab.com/collections/vendors?q=MyActuator"
         borrowed_from: ""
-        only_if: the X6 has plugs with 4 contacts
         note: >-
           The price is that of the maker's plate without a version. Ask for V2.0. 0 for a person who can solder thin
           wires: halves of one X4 cable and one X6 cable joined, T+ to T+, T- to T-, R+ to R+, R- to R-
 
       - id: RJ45-PLATE-V1
         quantity: 1
-        text: The maker's adapter plate V1.0, at the plug IN of the X6-P20-60-E
+        text: >-
+          The maker's adapter plate V1.0, at the plug IN of the X6-P20-60-E. An X6 with 5 contacts needs a third plate
+          V2.0 in its place, for the same price
         price: {low: 0, likely: 19.95, high: 39.50}
-        checked: 2026-12-23
+        checked: 2026-12-24
         link: "https://openelab.com/products/myactuator-rmd-x2-p28-actuator"
         borrowed_from: ""
-        only_if: the X6 has plugs with 4 contacts
         note: >-
           0 if the order of the rig's motors brought one plate for each kind of motor. Ask for that. The link is the
           page of a motor. It offers the plate alone as "RJ45 Adapter Plate V1.0 Only"
@@ -252,14 +262,13 @@ steps:
         checked: 2026-12-23
         link: "https://www.monoprice.com/product?p_id=11272"
         borrowed_from: ""
-        only_if: the X6 has plugs with 4 contacts
         note: A longer one does the same
 
       - id: POWER-LINK-0.4M
         quantity: 1
         text: >-
-          48 V from the free plug of the X4 to the X6: the 0.2 m cable from each motor's box, joined with the rig's
-          last two spare lever connectors
+          48 V from the free plug of the X4 to the X6: the 0.2 m cable from each motor's box, and between them 0.3 m of
+          the rig's 14 AWG wire in red and in black, joined with the rig's four spare lever connectors
         price: {low: 0, likely: 0, high: 22.99}
         checked: 2026-12-23
         link: "https://west3d.com/products/can-cable-3-meters-with-xt30-2-2"
@@ -267,7 +276,9 @@ steps:
         note: >-
           The maker draws the power as passing through one motor to the next. Measure without power that the two plugs
           of the X4 are joined, plus to plus and minus to minus. If not, the X6 needs a second MOTOR-LEAD-3M: that is
-          the high price. Put tape on the end of each of the four CAN wires
+          the high price. Tape covers the bare ends of the motors' four CAN wires. 713 and 714 stay in the connectors
+          of step 1. If the rig has used some of its spares, one costs about $1.50. Not verified: the far end of the
+          motors' cables. It has to be open, or gets cut off
 
       - id: WOOD-BLOCKS
         quantity: 1
@@ -283,15 +294,15 @@ steps:
 
       - id: CLAMP-F-150
         quantity: 2
-        text: The rig's two clamps, which now press that plate and its blocks on the table beside the rig
+        text: Two clamps that press that plate and its blocks on the table beside the rig
         price: {low: 0, likely: 0, high: 0}
         checked: 2026-12-24
         link: ""
         borrowed_from: motor rig (cad/rig)
         note: >-
-          With nothing on either output the rig stands without them. Its weight, about 11 kg, holds 32 N·m. The rotors
-          take 1 to 2 N·m at the acceleration that the drive files allow (both calculated). The clamps open 150 mm:
-          enough for a table top of 50 mm
+          Any two that open 100 mm do. If there are no others, take those of the rig: with nothing on either output it
+          stands without them. Its weight, about 11 kg, holds 32 N·m, and the rotors take 1 to 2 N·m at the
+          acceleration that the drive files allow (both calculated). They open 150 mm: enough for a table top of 50 mm
 
       - id: XT30-CAP
         quantity: 1
@@ -301,9 +312,18 @@ steps:
         link: ""
         borrowed_from: motor rig (electrical/rig/bill.yaml)
         note: ""
+
+      - id: FOOD-BOX
+        quantity: 1
+        text: Clear plastic box, large enough for the X6 with its paper strip, and tape. And a second paper strip
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-24
+        link: ""
+        borrowed_from: the kitchen
+        note: The clear sheet of the rig stands in front of the X4 only
     sums:
       - {when: the X6 has plugs with 4 contacts, low: 0, likely: 41.69, high: 124.61}
-      - {when: the X6 has plugs with 5 contacts, low: 0, likely: 0, high: 31.42}
+      - {when: the X6 has plugs with 5 contacts, low: 0, likely: 41.69, high: 126.54}
 
   - step: 4
     name: The supported computer and a leg on the stand

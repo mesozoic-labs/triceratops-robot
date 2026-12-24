@@ -24,7 +24,7 @@ from plem_msgs.msg import RtRawBatch
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 
 import delay
-from plem_node import PlemNode, connect
+from plem_node import PlemNode, connect, wait_for_enter
 from rig_board import RigBoard, Wrong, watch
 
 PERIOD = 0.002      # s between two commands. PLEM stops the motor about 100 ms after the last one
@@ -36,11 +36,11 @@ def prepare(bus: str, teensy: str | None) -> tuple[RigBoard, Bus]:
     if not port:
         raise Wrong("There is no Teensy. Is its USB cable plugged into this computer?")
     board = RigBoard(port)
-    if sys.stdin.isatty():
-        input("Is the output locked on the lever arm, and is nobody near it? Enter goes on, Ctrl-C ends. ")
+    wait_for_enter("Is the output locked on the lever arm, and is nobody near it? Enter goes on, Ctrl-C ends. ")
     try:
         board.power_on()
-        print("Now start PLEM in a second terminal, with a drive file in cst mode. This program waits for it.")
+        print("Now start PLEM in a second terminal, with a drive file in cst mode. Keep a hand at the red button: the "
+              "motor begins to push as soon as PLEM runs.")
         return board, connect(bus, 180)
     except BaseException:
         board.power_off()
@@ -105,6 +105,8 @@ def begin(bus: Bus, frames: Frames, board: RigBoard, commands: Commands) -> None
     """Switches the motor on, with 0 N·m. The recordings begin here."""
     if commands.axis not in bus.axes:
         raise Wrong(f"This bus has no drive {commands.axis}. It has {', '.join(bus.axes)}.")
+    if frames.senders() > 1:
+        raise Wrong("Another program can command this motor. End it first.")
     frames.column = bus.axes.index(commands.axis)
     frames.wait_for_stream()
     commands.start()

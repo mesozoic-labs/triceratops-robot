@@ -4,8 +4,8 @@
 # Made by software/drive_file.py from rmd_x4.yaml and rmd_x6.yaml. Change those, not this.
 # It has never run on a drive. Read ../software/premises.md before the first start.
 #
-# All of them report the same identity. PLEM cannot notice two swapped cables: before the first release,
-# turn each output by hand and see which name moves. [P10]
+# All of them report the same identity, so PLEM cannot notice two swapped cables. First read 0x6075, the
+# rated current, of each place in the line. Then turn one drive alone, slowly. Which one moves? [P10]
 #
 # Where a value comes from:
 #   [esi]      the maker's device description MT-Device_260424.xml, made for drive firmware 26042402

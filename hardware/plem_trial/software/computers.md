@@ -109,14 +109,18 @@ Jetson. The computer that was used here kept its kernel and its services as they
 7. Give your user the rights, from the folder of PLEM. Then log out and in again.
 
    ```bash
+   sudo usermod -aG dialout $USER         # the USB port of the rig's Teensy
    sudo groupadd -f realtime && sudo usermod -aG realtime $USER
    sudo cp setup/rt/99-plem-realtime.conf /etc/security/limits.d/
    echo 'KERNEL=="EtherCAT[0-9]*", MODE="0660", GROUP="realtime"' | sudo tee /etc/udev/rules.d/99-ethercat.rules
    ```
 
-8. `sudo systemctl enable --now ethercat`, then `ethercat master`: check "Link: UP" with the motor on.
+8. `sudo systemctl enable --now ethercat`, then `ethercat master`: check "Link: UP" with the motor on. Without point 7
+   put `sudo` in front of each `ethercat` command.
 9. Install ROS 2 Jazzy and build PLEM as its [install page][install] says in sections 5 and 6. The three changed lines
-   that these motors need are in [product_code_zero.patch](product_code_zero.patch).
+   that these motors need are in [product_code_zero.patch](product_code_zero.patch). Copy this repository to the PC as
+   well, in the version from which the rig's Teensy was flashed. The Teensy refuses a computer with another
+   configuration.
 10. **Keep ROS 2 on this computer.** Otherwise every ROS 2 program in the same network can find PLEM and move the motor.
     PLEM does not ask who sends a command.
 

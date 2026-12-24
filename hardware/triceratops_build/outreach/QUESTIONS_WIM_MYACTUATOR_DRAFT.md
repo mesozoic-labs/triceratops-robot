@@ -1,108 +1,117 @@
-# Draft messages: questions for WIM Robotics and MyActuator
+# Draft messages: questions for WIM and MyActuator
 
-18 Nov 2026. **Drafts for the owner to send; this session contacts no vendor.** Sources: `PLEM_FIT.md` section 5.4
-(the full PLEM questions), `CONSOLIDATION_PLAN.md` section 6 (the abridged list, with the demo-quadruped reframe),
-and `PARTS_PREMIUM.md` section 8 (the bench questions only the maker can answer).
+24 Dec 2026. **Drafts for the owner to send. Nobody has been contacted.** Sources: for WIM, M1 and M2 the
+[PLEM trial](../../plem_trial/README.md) and its page on
+[what PLEM takes for granted](../../plem_trial/software/premises.md); for M3 and M4 `PARTS_PREMIUM.md` section 8; for M5
+the motor rig (D70). `PLEM_FIT.md` section 5.4 has an older and longer list for WIM.
 
-**Why now.** A PLEM bench pilot runs only if WIM's and MyActuator's answers clear three blockers (PLEM_FIT.md,
-recommendation C): PLEM does not support brakeless drives, it runs only on the Jetson AGX Orin, and one bus carries at
-most 8 axes. The owner decided on 23 Dec 2026 to plan a trial (D7). Whether it goes ahead is decided by the end of
-February 2027, when the answers are in, and it stays off the critical path. The MyActuator questions also feed the
-foreleg bench plan and the parts list whatever happens to PLEM.
+**Why now.** The owner decided on 23 Dec 2026 to plan a small trial of PLEM (D7). Its steps 1 to 3 do not need the
+answers. The decision by the end of February 2027 does. Three things stand against PLEM on this robot: it does not
+support motors without brakes, WIM supports it only on the Jetson AGX Orin, and it moves at most 8 motors on one line.
+M3, M4 and M5 are for the motor rig and the parts list, whatever happens to PLEM.
 
 **How to send.**
-- WIM: privately, to the contact who pitched PLEM. PLEM's public repository has a "Drive support request" issue
-  template, but an issue there would be public.
-- MyActuator: the maker's technical support page (www.myactuator.com/service-page/technical-support) or contact page
-  (www.myactuator.com/contact), as the T. rex's `MAKER_QUESTIONS.md` suggests; take the addresses from the live pages
-  (not read in this session). Each MyActuator message stands alone and names no project, person or organisation, as
-  the T. rex's maker questions did.
-- **The T. rex's five maker questions** (`hardware/trex_form_study/stage2/design/servo_model/MAKER_QUESTIONS.md`)
-  apply to the same drives. If they have not been sent, send them in the same batch; its message 4 (which X6 ships
-  under the "RMD-X6-P20-60" listing) is the Triceratops bench's question 1 too, so it is not repeated below.
-- Tell the session the date sent, so the answers can be chased after two weeks and logged.
+- **In this order:** M5 first, because the order for the motor rig waits for it. Then WIM, M1 and M2 in January, so that
+  the answers are there in February. M3 and M4 after M5.
+- WIM: privately, to the contact who pitched PLEM. PLEM's public repository also has a form for this, "Drive support
+  request", but everybody can read what is written there.
+- MyActuator: through the maker's technical support page (www.myactuator.com/service-page/technical-support) or contact
+  page (www.myactuator.com/contact). Take the addresses from the live pages: they were not opened for this file. Each
+  message stands alone and names no project, person or organization.
+- The T. rex's own questions to the maker are not part of this batch. It stays in simulation until the Triceratops demos
+  are over (D6).
+- The message to WIM gives the robot's weight as about 18 kg. That is the aim of the lighter leg that is being
+  designed. Check the number before you send it.
+- Write down the date on which each message was sent, and ask again after two weeks without an answer.
 
 ---
 
-## To WIM Robotics (one message)
-
-*23 Dec 2026: do not send this one yet. It still describes the 75 cm robot and a T. rex for 2027. It is being rewritten
-for the trial (D7), the 60 cm robot (D2) and a T. rex that stays in simulation until the Triceratops demos are over
-(D6).*
+## To WIM (one message)
 
 ```
-Subject: PLEM on a slow demo quadruped: seven questions before a bench pilot
+Subject: PLEM with motors that have no brakes: a small trial, and seven questions
 
 Hello,
 
-Thank you for the PLEM and W-RC pitch. Our plans have changed since then: the near-term robot is now a
-four-legged Triceratops for live public demos in Q3 2027 (75 cm to the frill, 15 to 20 kg, a slow 0.30 m/s walk,
-three MyActuator drives per leg, twelve in all). The two-legged T. rex stays on our roadmap as a flagship for end
-2027 / early 2028. We would like to know whether a PLEM bench pilot makes sense for the quadruped. We read the open
-repository at v0.11.0; these are the questions it left open for us.
+Thank you for telling us about PLEM. Our plans have changed since then. The robot that we build first is a
+Triceratops, 60 cm tall and about 18 kg, with twelve MyActuator drives on 48 V: ten RMD-X4-P36-36-E-L and two
+RMD-X6-P20-60-E. None of them has a brake. It is to walk slowly, at 0.25 to 0.27 m/s, in public demos from July to
+September 2027, with our own controller over CAN. Our T. rex stays in simulation until those demos are over.
 
-1. Would you reframe the case around a demo quadruped in 2027, with the T. rex as the 2028 flagship case?
+Beside the robot we plan a small trial of PLEM on a test rig for our motors: one drive with a free output, the same
+drive locked on a load cell, then two drives on one line. No drive carries a load. The rig is designed and not built
+yet. We decide by the end of February 2027 whether to go on.
 
-2. Brakeless drives. Have you run MyActuator RMD-X V4 / V4.1 "-E" drives, or any other drive without a holding
-   brake, under PLEM? Our leg drives have no brakes, so a stop that disables the drives drops the robot about
-   400 mm. Is support planned for a stop that holds position under power, or sits the robot down damped, before
-   torque is removed?
+This is what we found with release 0.12.1 (commit 445a22d) on a computer, with no drive connected:
+- It builds unchanged on an ordinary x86-64 PC. Of its 1,560 tests 1,548 pass, 11 are skipped and 1 needs the network.
+- Drive files for both drives run on a simulated line in csp, csv and cst, after we had taken three checks for product
+  code 0 out of our copy.
 
-3. Axis count. Will one EtherCAT bus carry more than 8 axes? Has a two-bus setup run on one AGX Orin, and how
-   would a controller coordinate the two buses (a shared clock or cycle)?
+We did not find the answers to these questions in the repository:
 
-4. Compute. When will PLEM support the Jetson Orin NX and Orin Nano Super, and through which network port? Is the
-   Orin Nano devkit's built-in Realtek port usable with IgH's native r8169 driver?
+1. Product code 0. MyActuator's device description gives vendor 0x00202008 and product code 0 for all of its drives.
+   The file loader, the validation and the bus configuration refuse 0. Would you accept such drives in a release? We
+   can send our three changed lines as a pull request.
 
-5. Delay and user control. Is there a measured end-to-end delay from a user's controller (a Python stream or a
-   ros2_control controller) to the drive's target? Can a user's controller (a learned policy or a PD law) run
-   inside the real-time loop? Are the feed-forward objects 0x60B1 and 0x60B2 planned?
+2. Torque limit. In csv and csp PLEM leaves it to 0x6072 in the drive, and refuses that object in startup_sdo. By the
+   maker's papers it starts at 0 in our drives, which stands for the full stall current, and a fault reset puts it back
+   to 0. Could the drive file set this limit, so that PLEM writes it at each start and after each reset?
 
-6. Safety. For a brakeless legged robot, what do you recommend if Linux crashes? Is W-RC a product we can buy,
-   and can it drive a "sit, then cut power" sequence rather than a plain power cut? Do you support STO or FSoE
-   drives, or an external safety controller?
+3. Stops without a brake. The reference says that drives without one are not supported. Are you planning a stop that
+   holds a robot, or sets it down under power, before the torque goes? Would you advise us to build one on
+   DriveLoopConfig::Command? And what do you recommend where PLEM cannot act: a drive drops out, the cable breaks, the
+   computer hangs?
 
-7. Commercial terms. What does PLEM Pro add for legged robots (torque control, gravity compensation, whole-body
-   control), and how is it licensed and priced? What would your 3-day bring-up cost on a one-foreleg bench (three
-   drives), or would you do it as a joint case study? What release cadence and support do you commit to for the
-   open layer, including issues raised from platforms outside the supported one?
+4. Twelve drives. Are more than 8 axes on one bus planned, or several buses that share one clock? When do you expect
+   that to have run on real drives?
 
-We would run any pilot on two drives first, then on one foreleg, beside our CAN control path, and decide by the
-end of February 2027.
+5. Smaller computers. Is support planned for the Jetson Orin Nano Super or the Orin NX, and through which network port?
+
+6. Delay. The benchmark shows how steady the loop is. Have you also measured how long a command takes from a user's
+   program to the drive, or to its torque?
+
+7. Working together. What would each of these take, and what would it cost: a Jetson AGX Orin kit on loan, a joint test
+   of one of our motors, your 3-day bring-up for one leg with three drives?
+
+If motors without brakes are not where PLEM is going, that answer helps us too.
 
 Best regards,
 ```
 
 ---
 
-## To MyActuator (four messages, each standing alone)
+## To MyActuator (five messages, each standing alone)
 
-### M1. EtherCAT on the "-E" drives (PLEM_FIT.md 5.4, MyActuator question 1)
+### M1. EtherCAT: identity, counts and firmware (for the PLEM trial)
 
 ```
-Subject: RMD-X4-P36-36-E-L, RMD-X6-P20-60-E, RMD-X8-P20-150-E: EtherCAT cycle time, sync modes and units
+Subject: RMD-X4-P36-36-E-L and RMD-X6-P20-60-E over EtherCAT: identity, position counts, firmware
 
-Hello. I am considering running the RMD-X4-P36-36-E-L, RMD-X6-P20-60-E and RMD-X8-P20-150-E over EtherCAT.
-(1) What is the shortest EtherCAT cycle each part supports, and which sync modes does it support: Free Run,
-SM-synchronous, DC SYNC0?
-(2) In CiA 402, in which units are the torque and position objects? Does 0x6064 (position actual value) count the
-motor-side encoder or the output-side encoder, and is that position absolute across power cycles?
-(3) Please send the ESI (XML) file and the EtherCAT manual for these parts.
+Hello. I would like to run one RMD-X4-P36-36-E-L and one RMD-X6-P20-60-E on one EtherCAT line. I have read your EtherCAT
+control protocol V2.0 and the device description MT-Device_260424.xml. Four points are still open for me:
+(1) The description gives product code 0 and serial number 0 for every motor. Is that what the drives you ship today
+report? Can they get a product code of their own, so that a master can tell an X4 from an X6?
+(2) By the manual one revolution is 131072 increments. Is that one turn of the output, or of the motor before the gear?
+What does 0x6064 show after a power-off, if the output was turned meanwhile by less than one turn, and by more?
+(3) Which firmware do both drives ship with today, and how do I read its version over EtherCAT? The description gives
+5.12 for 0x100A. How do I update to 26042402, and does that change how the drives work over CAN?
+(4) The description gives 0x6502 = 0x6025. Are the bits for CSP, CSV and CST left out on purpose?
 Thank you.
 ```
 
-### M2. Fault reactions and the choice of bus (PLEM_FIT.md 5.4, MyActuator question 2)
+### M2. What the motor does when EtherCAT stops (for the PLEM trial)
 
 ```
-Subject: RMD-X "-E" drives: fault reactions over EtherCAT, and choosing CAN or EtherCAT
+Subject: RMD-X4-P36-36-E-L and RMD-X6-P20-60-E: what the motor does when EtherCAT stops
 
-Hello. For the RMD-X4-P36-36-E-L, RMD-X6-P20-60-E and RMD-X8-P20-150-E:
-(1) Which reactions do objects 0x605A (quick stop), 0x605C (disable operation), 0x605E (fault reaction) and 0x6007
-(abort connection) support?
-(2) When the EtherCAT sync-manager watchdog expires, what does the drive do: hold position under power, brake the
-motor by shorting its windings, or remove torque?
-(3) Is CAN or EtherCAT chosen by the wiring or by a setting? Can a drive configured for EtherCAT still accept CAN
-commands as a fallback?
+Hello. I would like to run the RMD-X4-P36-36-E-L and the RMD-X6-P20-60-E over EtherCAT. They have no brake, so I need to
+know how they stop. I did not find this in your EtherCAT control protocol V2.0.
+(1) The cable is pulled, or the master stops, while the motor runs in CSV or CST. After how many milliseconds does the
+drive react? Does it brake the shaft, let it coast or hold it? Can it start again by itself when the frames come back?
+(2) The manual explains 0x605A = 0. Which other values may 0x605A, 0x605C and 0x605E have, and what does the shaft do
+with each? The device description gives 0x10 for 0x605C and 0x20 for 0x605E.
+(3) The CAN command 0xB3 stores a time limit after which the motor stops without CAN messages. Does it also act while
+EtherCAT moves the motor? What does the drive do with a CAN motion command at that time?
 Thank you.
 ```
 
@@ -161,13 +170,16 @@ Before I have parts made that bolt to them:
 (1) The store listing "RMD-X6-P20-60" shows 0.78 kg and 50 N·m. Which unit ships today, the RMD-X6-P20-60-E (V4) or
 the RMD-X6-P20-50-E-L (V4.1)? Please send the 2D drawing of the unit that ships.
 (2) Is one of each in stock in Fremont, California, at what price, and when would they arrive?
-(3) Which cables come with each drive? I need the power and CAN lead with the XT30(2+2) plug.
+(3) Which cables come with each drive? I need the power and CAN lead with the XT30(2+2) plug, both EtherCAT cables
+(IN and OUT), and one RJ45 adapter plate for each drive: V2.0 for the X4, and V1.0 for the X6 if it is the
+RMD-X6-P20-60-E. What do the plates cost?
 (4) Your data sheets give a moment of inertia: 0.82 kg·cm² for the RMD-X4-P36-36-E-L and 0.66 kg·cm² for the
 RMD-X6-P20-60-E. Is that the rotor alone at the motor shaft, or the whole drive at the output?
 (5) Motion mode over CAN (0x400 + ID, protocol V4.4): what are the exact ranges of position, speed, kp, kd and torque
 for these two drives? The manual gives two different ranges for position (12.566 and 12.5 rad), kp (500 and 1000) and
 kd (5 and 50).
-(6) The store advertises 20 % off for educational and research institutions. What are the conditions?
+(6) Which firmware version do these two drives ship with today?
+(7) The store advertises 20 % off for educational and research institutions. What are the conditions?
 Thank you.
 ```
 
@@ -177,10 +189,16 @@ Thank you.
 
 | Question | Unblocks |
 |---|---|
-| WIM 2, 3, 4 | The three PLEM blockers; whether the trial (D7) goes ahead, by end Feb 2027 |
-| WIM 5, M1, M2 | Whether EtherCAT beats the four-bus CAN path on delay; the bench plan's PLEM rows |
-| WIM 6, M2 | The stop chain: whether a drive fault or a lost master ends in a hold or damped sit, not a drop |
-| WIM 7 | What the trial costs (D7; not in any total yet) |
+| WIM 1, M1 (1) | Whether PLEM can run these motors as released or only in our changed copy, and whether it can notice swapped cables |
+| WIM 2 | A torque limit without a setting by hand at every start |
+| WIM 3, M2 (1), (2) | Whether a robot without brakes can be stopped safely under PLEM. The decision by end Feb 2027 (D7) and step 4 of the trial rest on it |
+| WIM 4, 5 | Whether PLEM can move all twelve motors, from a computer that this robot can carry |
+| WIM 6 | A number to compare the delay of step 2 with |
+| WIM 7 | Whether step 4 is a loan, a joint test or a kit for $3,369 |
+| M1 (2) | The counts per turn in the drive files, and whether a leg could have position limits |
+| M1 (3) | Whether our drive files fit the motors as they ship, and whether an update means repeating the rig's tests over CAN |
+| M1 (4) | Whether PLEM's own approval test can accept these motors |
+| M2 (3) | Whether a motor that has run on CAN stops by itself under PLEM |
 | M3 | Whether 0.30 m/s is the X4's walking limit on 12S (E1); also the T. rex's X4 swing speeds if it moves to 12S |
 | M4 (1) | Whether an X6-80 can replace the front X8: 0.52 kg lighter per front leg, about 1.0 kg for the pair (parts list, 2.5) |
 | M4 (2) | The hind-knee and roll heat check, now judged against the X6-50-L's table as a stand-in |
@@ -188,6 +206,7 @@ Thank you.
 | M4 (4) | Which X6 the model and bench should use (bench question B2) |
 | M4 (5) | A possible -$0.85k on the drives |
 | M5 (1) | Whether the made parts for the X6 fit, before they are ordered |
-| M5 (2), (3), (6) | The price and date of the first order |
+| M5 (2), (3), (7) | The price and date of the first order. The adapter plates are for the PLEM trial and cost nothing extra if they come with the drives |
 | M5 (4) | Whether the X4's reflected inertia is 0.0106 or 0.1063 kg·m²; the rig measures it either way |
 | M5 (5) | The scale of the motion mode; the firmware keeps it locked until the rig has measured it |
+| M5 (6) | Whether the maker's documents that we use describe the drives that ship |

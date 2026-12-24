@@ -73,11 +73,12 @@ What of it is what:
 - **The bus** is negligible: the frame for two drives is on the cable for less than 0.02 ms (calculated).
 - **The drive** is the rest of "cable to load cell".
 - **The rig** is in it too, on both ways alike. The arm gives way: 0.072 ÷ f until 10 % have arrived, where f is the
-  frequency at which it swings, 0.4 to 1.5 ms ([rig](../../../cad/rig/README.md#delay)). The load cell's converter
+  frequency at which it swings, 0.4 to 1.8 ms ([rig](../../../cad/rig/README.md#delay)). The load cell's converter
   averages over 0.5 ms, which adds about 0.25 ms.
 
 Differences below about 0.3 ms cannot be seen: that is what the rig allows (estimated on its page). The program also
-says how well the clocks were known. On the busy computer used here it was 0.25 to 0.45 ms, at worst.
+says how well the clocks were known. On the busy computer used here it was 0.25 to 0.45 ms, at worst. A step without
+samples of the load cell where the force rises is left out, and the program says how many those were.
 
 [evidence]: https://github.com/WIM-Corporation/plem/blob/445a22d7fa4b1204358dae403b508a227763fd1a/docs/hardware-evidence.md
 

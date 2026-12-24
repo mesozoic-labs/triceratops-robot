@@ -3,7 +3,7 @@
 
     python3 record_stop.py rig_x4 x4 kill -o recording/       PLEM's process ends without a word
     python3 record_stop.py rig_x4 x4 freeze -o recording/     PLEM stands still for a second, as if the computer hung
-    python3 record_stop.py rig_x4 x4 cable -o recording/      you pull the network cable at the motor
+    python3 record_stop.py rig_x4 x4 cable -o recording/      you pull the network plug out of the adapter plate
 
 KEEP A HAND AT THE RED BUTTON. Everything is set up as for record_delay.py, and PLEM runs on this computer. The motor
 pushes with 1 N·m against the load cell, and then it happens. If the force is still there one second later, the program
@@ -33,7 +33,7 @@ WATCH = {"kill": 1.0, "freeze": 3.0, "cable": 10.0}     # s. With the cable the 
 def happen(how: str, bus: str, frames: Frames) -> int:
     """Makes it happen and lets a second pass. Returns the time in ns after which the drive got no new order."""
     if how == "cable":
-        print("PULL THE NETWORK CABLE AT THE MOTOR NOW.", flush=True)
+        print("PULL THE NETWORK PLUG OUT OF THE ADAPTER PLATE NOW.", flush=True)
         until = time.monotonic() + 60
         while frames.lost < 5:
             if time.monotonic() > until:
@@ -72,7 +72,7 @@ def record(bus: Bus, frames: Frames, board: RigBoard, args: argparse.Namespace) 
         gone = False
     if gone:
         if args.how == "cable":
-            print("Plug the cable in again.", flush=True)
+            print("Plug it in again.", flush=True)
         time.sleep(WATCH[args.how])
     return recording
 
@@ -103,9 +103,7 @@ def main() -> int:
         return 1
     except KeyboardInterrupt:
         return 1
-    print(result.in_words())
-    print("This is within our limit." if result.good() else
-          "STOP THE TRIAL HERE and read stops.md: this must not happen.")
+    print(result.in_words(), result.verdict(), sep="\n")
     return not result.good()
 
 

@@ -40,7 +40,9 @@ The [60 cm open-rib foreleg study](refinement60/README.md) contains the revised 
 | [DECISION_LOG.md](DECISION_LOG.md) | The owner's requirements and decisions (with the options put), constraints, findings (F), assumptions (A) |
 | [READINESS_REVIEW_2026_11_27.md](READINESS_REVIEW_2026_11_27.md) | Readiness review, 27 Nov 2026: will the adopted 60 cm design work as a real robot? A review of the records (simulation and desk, nothing measured; not a judged result): heat in a 35 C room, what only hardware can show, the order of work before the large spend, and the D45-D48 batch's files |
 | [pr669_review/](pr669_review/REVIEW.md) | Review of PR #669 (sound as a concept study), draft errata for its README and its PDF, checks run |
-| [outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md](outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md) | Draft questions for WIM Robotics (PLEM) and MyActuator, for the owner to send |
+| [outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md](outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md) | Draft questions for WIM (PLEM) and MyActuator, for the owner to send |
+| [outreach/QUESTIONS_RIG_SHOPS_DRAFT.md](outreach/QUESTIONS_RIG_SHOPS_DRAFT.md) | Draft questions for the shops that would sell the motor rig's clamp, load cell and laser-cut parts, for the owner to send |
+| [../plem_trial/README.md](../plem_trial/README.md) | The plan for a small trial of PLEM (D7): steps, costs, pass values and the decision by 28 Feb 2027 |
 | [sim/STAND_REPORT.md](sim/STAND_REPORT.md) | Task 3: the T20 and T15 models with the parts list's mass distribution; four-foot standing (all pass) |
 | [sim/CRAWL_REPORT.md](sim/CRAWL_REPORT.md) | Task 4: scripted crawl; fails with PR #669's foot, passes with a passive roll ankle (design proposal) |
 | [renders/](renders/README.md) | Task 9: labelled simulation stills and clips, due 8 Dec 2026 (60 cm since 22 Nov 2026; the 75 cm set kept) |
@@ -67,7 +69,7 @@ The simulation code is in [sim/](sim/): `build_model.py` (75 cm models, mass led
 results under `sim/results/`.
 
 Inputs, in `hardware/triceratops_kickoff/`: the checked parts list (`PARTS_PREMIUM.md`), the consolidation plan with the
-milestones and the open decisions (`CONSOLIDATION_PLAN.md`), the PLEM fit analysis (`PLEM_FIT.md`) and their reviews.
+milestones and the open decisions (`CONSOLIDATION_PLAN.md`), the PLEM fit analysis (`PLEM_FIT.md`, partly replaced by the [plan of the trial](../plem_trial/README.md)) and their reviews.
 PR #669's study folder, `hardware/triceratops_design_study/`, stays as its record.
 
 ## Reproducing the checks

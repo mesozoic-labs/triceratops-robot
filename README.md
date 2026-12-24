@@ -21,6 +21,7 @@ Start with the [build overview](hardware/triceratops_build/README.md) and the
 | [`electrical/`](electrical/) | Wiring and stop circuits, and what happens when something fails |
 | [`robot/`](robot/) | The definition of the robot that CAD, firmware and ROS 2 share |
 | [`hardware/triceratops_build/`](hardware/triceratops_build/) | The build: decisions, parts, budget, bench plan, simulations, reviews and renders |
+| [`hardware/plem_trial/`](hardware/plem_trial/) | The plan for a small trial of PLEM, another way to move the motors. The robot does not wait for it |
 | [`hardware/triceratops_kickoff/`](hardware/triceratops_kickoff/) | The first parts list and plan |
 | [`hardware/triceratops_design_study/`](hardware/triceratops_design_study/) | The 75 cm concept that came before |
 | `configs/triceratops_horridus/robot/` | The training settings that the build's tests read |
