@@ -1,0 +1,90 @@
+SPDX-License-Identifier: Apache-2.0
+SPDX-FileCopyrightText: 2025-2026 WIM Inc.
+
+Lets PLEM 0.12.1 work with a drive that reports product code 0.
+
+The MyActuator motors of this trial report vendor 0x00202008 and product code 0, for every model. PLEM 0.12.1 refuses
+that in three places. This patch takes the three checks away, for the product code only, and changes the two tests that
+ask for them. The number in the drive file must still be the one that the drive reports.
+
+This change is ours. WIM has not seen it and does not support it. Use it for the trial on the rig, nowhere else:
+
+    git -C plem checkout 445a22d7fa4b1204358dae403b508a227763fd1a
+    git -C plem apply /path/to/product_code_zero.patch
+
+diff --git a/plem_drive/src/loader/reader.cpp b/plem_drive/src/loader/reader.cpp
+index 2aa2de9..44b05bd 100644
+--- a/plem_drive/src/loader/reader.cpp
++++ b/plem_drive/src/loader/reader.cpp
+@@ -440,7 +440,7 @@ enum class PdoPolicy : uint8_t {
+ PdoPolicy read_slave(Mapping& m, bool dc_enable, models::SlaveSpec& slave, models::StartupSdoList& startup,
+                      models::StoredSdoList& stored) {
+     slave.vendor_id = identity(m, "vendor_id");
+-    slave.product_code = identity(m, "product_code");
++    slave.product_code = m.uint<uint32_t>("product_code");  // may be 0: some drives report that
+     // A mapping = the declared layout; the plain word `scanned` or `generated`
+     // = the other two policies (sync_count stays 0 here). Nothing else (null,
+     // a quoted word, another word) declares any.
+diff --git a/plem_drive/src/models/validation.cpp b/plem_drive/src/models/validation.cpp
+index 64d339b..89d8ece 100644
+--- a/plem_drive/src/models/validation.cpp
++++ b/plem_drive/src/models/validation.cpp
+@@ -30,9 +30,9 @@ core::Result<void> check_slaves(std::span<const models::SlaveSpec> slaves, std::
+             return core::Result<void>::error((where + ".ring_position (" + std::to_string(slave.ring_position) +
+                                               ") is negative — a SlaveSpec holds the resolved ring position"));
+         }
+-        if (slave.vendor_id == 0 || slave.product_code == 0) {
++        if (slave.vendor_id == 0) {
+             return core::Result<void>::error(
+-                (where + " identity is incomplete (vendor_id/product_code must be non-zero) — take both "
++                (where + " identity is incomplete (vendor_id must be non-zero) — take it "
+                          "from the drive's ESI or `ethercat slaves -v`"));
+         }
+         for (size_t prev = 0; prev < s; ++prev) {
+diff --git a/plem_drive/test/test_drive_model_file.cpp b/plem_drive/test/test_drive_model_file.cpp
+index 148fee2..6b20f11 100644
+--- a/plem_drive/test/test_drive_model_file.cpp
++++ b/plem_drive/test/test_drive_model_file.cpp
+@@ -919,7 +919,6 @@ TEST(DriveModelFile, RefusesWhatOnlyAFileCanGetWrong) {
+     expect_edits_refused(base,
+                          {
+                              {"vendor_id: 0x00c0ffee", "vendor_id: 0", "slaves[0].vendor_id"},
+-                             {"product_code: 0x00001001", "product_code: 0", "slaves[0].product_code"},
+                              {"name: bench_drive", "name: \"   \"", "model.name"},
+                              // an ASCII control character (here a line break)
+                              {"name: bench_drive", "name: \"bench\\ndrive\"", "model.name"},
+diff --git a/plem_fieldbus/include/plem/fieldbus/ethercat/config/configuration.hpp b/plem_fieldbus/include/plem/fieldbus/ethercat/config/configuration.hpp
+index e185f9e..9291be3 100644
+--- a/plem_fieldbus/include/plem/fieldbus/ethercat/config/configuration.hpp
++++ b/plem_fieldbus/include/plem/fieldbus/ethercat/config/configuration.hpp
+@@ -594,7 +594,7 @@ struct ServoInfo {
+     /// that drive keeps 0x6064 at 0 until its first enable, which a release
+     /// waiting for a nonzero word would never reach.
+     [[nodiscard]] bool is_valid() const noexcept {
+-        return axis_factors_valid(factors) && vendor_id != 0 && product_code != 0 && std::isfinite(min_torque_nm) &&
++        return axis_factors_valid(factors) && vendor_id != 0 && std::isfinite(min_torque_nm) &&
+                std::isfinite(max_torque_nm) && min_torque_nm < max_torque_nm && min_torque_nm <= 0.0 &&
+                max_torque_nm >= 0.0 && od_offset_on_channel_grid(od_offset) && slave_position >= 0 &&
+                slave_position <= 0xFFFF && operation_mode_supported(modes_of_operation) &&
+diff --git a/plem_fieldbus/test/test_servo_info.cpp b/plem_fieldbus/test/test_servo_info.cpp
+index 26abe3f..59336e8 100644
+--- a/plem_fieldbus/test/test_servo_info.cpp
++++ b/plem_fieldbus/test/test_servo_info.cpp
+@@ -199,7 +199,7 @@ TEST(ServoInfoValidationTest, InvalidVendorId) {
+     EXPECT_FALSE(info.is_valid());
+ }
+ 
+-TEST(ServoInfoValidationTest, InvalidProductCode) {
++TEST(ServoInfoValidationTest, ProductCodeZero) {
+     ServoSpec spec{100.0, 0.12, 65536, 50.0};
+     ServoInfo info{plem::fieldbus::test::kSyntheticVendorId,
+                    0,
+@@ -211,7 +211,7 @@ TEST(ServoInfoValidationTest, InvalidProductCode) {
+     info.modes_of_operation = plem::fieldbus::OperationMode::CYCLIC_SYNC_TORQUE;
+     info.slave_position = 0;
+     info.mode_display_timing = plem::fieldbus::ModeDisplayTiming::PRE_ENABLE;
+-    EXPECT_FALSE(info.is_valid());
++    EXPECT_TRUE(info.is_valid());
+ }
+ 
+ TEST(ServoInfoValidationTest, InvalidSpec) {

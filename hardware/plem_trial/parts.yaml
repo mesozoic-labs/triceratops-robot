@@ -1,0 +1,430 @@
+# Parts and computers for the PLEM trial, step by step. The plan itself is in README.md.
+#
+# Nothing in this list is approved for purchase. Nothing has been bought, connected or tried. Whether money is spent on
+# the trial is decided by the end of February 2027.
+#
+# Each step adds to the steps before it. What it borrows from the motor rig costs nothing here.
+#
+# id              the same as in electrical/rig/bill.yaml or in the bill of cad/rig, where it is the same part
+# price           US dollars for one piece, without tax and shipping. low: the best offer seen, likely: what to expect,
+#                 high: a dear shop. 0 means borrowed, or there already, or in the box of a motor
+# checked         the day on which the price was read. For a borrowed part, the day on which it stood in the list it
+#                 comes from. "estimated": nobody has offered this price
+# link            where the price under `likely` was read. If that is 0: where the price under `high` was read.
+#                 The shops' own pages could not be opened from where this was written. Every price comes from a search
+#                 result, so look at the page itself, its price, its stock and its data sheet before you order
+# borrowed_from   who has the part already. Empty: the trial buys it
+# only_if         leave the part out unless this is true
+# note            what is not certain
+# sums            of the whole step, made from the lines above it: quantity times price
+
+steps:
+  - step: 0
+    name: On a computer only
+    parts: []                       # any computer that can build the software
+    sums:
+      - {when: always, low: 0, likely: 0, high: 0}
+
+  - step: 1
+    name: One X4 with nothing on its output, on an ordinary PC
+    parts:
+      - id: MOTOR-RIG
+        quantity: 1
+        text: >-
+          The finished motor rig in its setup "free": guard, 48 V supply, stop button, contactor, clamp and Teensy
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: motor rig (cad/rig, electrical/rig)
+        note: >-
+          The rig's own tests over CAN come first. The trial changes nothing in its stop circuit. While PLEM moves the
+          motor, the Teensy gives its permit through electrical/rig/watch.py, in step 2 through
+          software/record_delay.py
+
+      - id: RMD-X4-P36-36-E-L
+        quantity: 1
+        text: The X4 of the motor rig, on its drive plate
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: motor rig (cad/rig)
+        note: Write down its firmware version. The maker's newest device description is for version 26042402
+
+      - id: ETHERCAT-CABLE-5PIN
+        quantity: 1
+        text: EtherCAT cable of the X4, 0.5 m, plug SH1.0 with 5 contacts
+        price: {low: 0, likely: 0, high: 3.43}
+        checked: 2026-12-23
+        link: "https://www.pololu.com/product/5535"
+        borrowed_from: the box of the X4, which holds two
+        note: >-
+          Not verified: whether both ends have a plug. One end goes into the motor, the other into the plate below.
+          The link is a spare with two plugs, 0.25 m. It fits by pitch and number of contacts, nobody has tried it,
+          and its cores are not twisted. Check with the meter that contact 1 leads to contact 1
+
+      - id: RJ45-PLATE-V2
+        quantity: 1
+        text: The maker's adapter plate V2.0, from the 5 contacts of the X4 to a network socket (RJ45)
+        price: {low: 0, likely: 0, high: 39.50}
+        checked: 2026-12-23
+        link: "https://rcdrone.top/collections/myactuator"
+        borrowed_from: the order of the rig's motors. The maker adds one plate to each order of "-E" motors
+        note: >-
+          Ask for it in that order. Another shop may leave it out. No shop price for V2.0 was found. Plates of this
+          maker cost $19.95 at openelab.com, 17.80 to 27.45 euros at openelab.io and $39.50 at rcdrone.top. Where a
+          version is named it is V1.0, for 4 contacts: wrong for this X4
+
+      - id: PATCH-CABLE-3M
+        quantity: 1
+        text: Network cable, Cat 5e or Cat 6, 3 m (10 ft), unshielded (UTP), from the computer to the plate
+        price: {low: 0, likely: 10.73, high: 14.44}
+        checked: 2026-12-23
+        link: "https://www.target.com/p/product/-/A-78063458"
+        borrowed_from: ""
+        note: >-
+          Any network cable at hand will do if it is unshielded. The plate's fifth contact is the motor's housing, and
+          the rig holds the motor on insulators. A shield could join it to the computer's earth
+
+      - id: NIC-I210-T1
+        quantity: 1
+        text: Network card with one port and the chip Intel I210, PCIe x1 (Intel I210-T1, I210T1 or I210T1BLK)
+        price: {low: 27.99, likely: 55.20, high: 90.00}
+        checked: 2026-12-24
+        link: "https://www.bhphotovideo.com/c/product/1032241-REG/intel_i210t1_i210_t1_ethernet_server.html"
+        borrowed_from: ""
+        only_if: >-
+          the first look has shown that the motor answers, and PLEM accepts it, if need be with
+          software/product_code_zero.patch
+        note: >-
+          The first look needs no card: it goes through the PC's own network port, with the driver "generic". The link
+          names brackets for tall and for low PCs. Used from $27.99 at ebay.com (item 316082750301), often with one
+          bracket only. New $56.25 to $58.75 at sabrepc.com, $63.99 at cdw.com, $90.00 at serversupply.com
+
+      - id: TRIAL-PC
+        quantity: 1
+        text: >-
+          Used office PC with a free PCIe slot, for example Dell OptiPlex 7060 SFF or Lenovo ThinkCentre M920s,
+          i5-8500, 16 GB, 256 GB
+        price: {low: 190.00, likely: 269.00, high: 336.99}
+        checked: 2026-12-24
+        link: "https://www.newegg.com/p/1VK-0001-6P173"
+        borrowed_from: ""
+        only_if: the Ubuntu PC of the motor rig has no free PCIe slot, because it is a laptop, and no other PC has one
+        note: >-
+          The link is the Dell, $336.99 from another seller at newegg.com. The Lenovo costs $190.00 at walmart.com
+          (item 5232283891) and up to $315.99 at swingcomputers.com. All are refurbished and low: the card needs its
+          low bracket. Not verified: how steadily such a PC keeps a cycle of 1 ms
+
+      - id: SSD-250GB
+        quantity: 1
+        text: Second disk for Ubuntu 24.04, 240 GB or more, so that a PC keeps its own system
+        price: {low: 29.99, likely: 54.99, high: 108.89}
+        checked: 2026-12-23
+        link: "https://shopsavvy.com/pc-parts/ssds"
+        borrowed_from: ""
+        only_if: another PC with a free PCIe slot is there and has to keep its own system
+        note: >-
+          Ubuntu's free real-time kernel gets no updates, so it is not for a PC of daily use. The first two are prices
+          of Best Buy on 31 October and 2 November 2026, $108.89 is at staples.com
+
+      - id: WAGO-221-415
+        quantity: 2
+        text: Lever connectors that hold the two CAN wires of the motor lead, 713 and 714, while PLEM moves the motor
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: motor rig (electrical/rig/bill.yaml, two of four spares)
+        note: One wire in each. Then the Teensy cannot speak to the motor, and only one computer commands it
+
+      - id: XT30-CAP
+        quantity: 1
+        text: Cover for the free power plug of the motor
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: motor rig (electrical/rig/bill.yaml)
+        note: By the maker's drawing the free plug carries the 48 V as well
+
+      - id: SMALL-SET
+        quantity: 1
+        text: Foam tape and cable ties. They hold the plate on the rig's wooden board, within 0.4 m of the motor
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: motor rig (electrical/rig/bill.yaml)
+        note: >-
+          The maker's picture of the plate shows no screw holes. Tie the network cable to the board, so that nobody
+          can pull at the thin EtherCAT cable
+    sums:
+      - {when: "the first look, with any PC that is there", low: 0, likely: 10.73, high: 57.37}
+      - {when: "the whole step, a PC with a free slot is there", low: 27.99, likely: 65.93, high: 147.37}
+      - {when: "the same, and it gets a second disk", low: 57.98, likely: 120.92, high: 256.26}
+      - {when: "the whole step with a used PC", low: 217.99, likely: 334.93, high: 484.36}
+
+  - step: 2
+    name: The same delay and torque measurements on the rig as over CAN
+    parts:
+      - id: LOADCELL-S-50KG
+        quantity: 1
+        text: Setup A of the motor rig, the locked lever arm on the load cell
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: motor rig (cad/rig)
+        note: ""
+
+      - id: TEENSY-4.1
+        quantity: 1
+        text: The rig's Teensy with its load-cell amplifier, plugged into the same PC with its USB cable
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: motor rig (electrical/rig/bill.yaml)
+        note: >-
+          In this step software/record_delay.py asks it for the permit and for the time of each sample. So the delay
+          needs no extra wire
+    sums:
+      - {when: always, low: 0, likely: 0, high: 0}
+
+  - step: 3
+    name: Two motors on one line
+    parts:
+      - id: RMD-X6-P20-60-E
+        quantity: 1
+        text: The X6 of the motor rig, on its drive plate, with nothing on its output
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: motor rig (cad/rig)
+        note: >-
+          Read its label. The X6-P20-60-E has EtherCAT plugs with 4 contacts, the X6-P20-50-E-L with 5, like the X4.
+          Some of the parts below are needed for the first one only
+
+      - id: ETHERCAT-CABLE-5PIN
+        quantity: 1
+        text: >-
+          The second EtherCAT cable of the X4, at its plug OUT. It leads to the plate V2.0 below, or straight to the
+          plug IN of the X6 if that has 5 contacts too
+        price: {low: 0, likely: 0, high: 3.43}
+        checked: 2026-12-23
+        link: "https://www.pololu.com/product/5535"
+        borrowed_from: the box of the X4, which holds two
+        note: The link is the same spare as in step 1
+
+      - id: ETHERCAT-CABLE-4PIN
+        quantity: 1
+        text: EtherCAT cable of the X6-P20-60-E, 0.48 m, plug SH1.0 with 4 contacts
+        price: {low: 0, likely: 0, high: 1.50}
+        checked: 2026-12-23
+        link: "https://www.adafruit.com/products/5385"
+        borrowed_from: the box of the X6, which holds two
+        only_if: the X6 has plugs with 4 contacts
+        note: The link is a spare with two plugs, 0.4 m, made for sensors. Nobody has tried it, and it is not twisted
+
+      - id: RJ45-PLATE-V2
+        quantity: 1
+        text: A second adapter plate V2.0, at the plug OUT of the X4
+        price: {low: 0, likely: 19.95, high: 39.50}
+        checked: 2026-12-23
+        link: "https://openelab.com/collections/vendors?q=MyActuator"
+        borrowed_from: ""
+        only_if: the X6 has plugs with 4 contacts
+        note: >-
+          The price is that of the maker's plate without a version. Ask for V2.0. 0 for a person who can solder thin
+          wires: halves of one X4 cable and one X6 cable joined, T+ to T+, T- to T-, R+ to R+, R- to R-
+
+      - id: RJ45-PLATE-V1
+        quantity: 1
+        text: The maker's adapter plate V1.0, at the plug IN of the X6-P20-60-E
+        price: {low: 0, likely: 19.95, high: 39.50}
+        checked: 2026-12-23
+        link: "https://openelab.com/products/myactuator-rmd-x2-p28-actuator"
+        borrowed_from: ""
+        only_if: the X6 has plugs with 4 contacts
+        note: >-
+          0 if the order of the rig's motors brought one plate for each kind of motor. Ask for that. The link is the
+          page of a motor. It offers the plate alone as "RJ45 Adapter Plate V1.0 Only"
+
+      - id: PATCH-CABLE-0.3M
+        quantity: 1
+        text: Network cable, Cat 5e or Cat 6, 0.3 m (1 ft), unshielded, between the two plates
+        price: {low: 0, likely: 1.79, high: 12.69}
+        checked: 2026-12-23
+        link: "https://www.monoprice.com/product?p_id=11272"
+        borrowed_from: ""
+        only_if: the X6 has plugs with 4 contacts
+        note: A longer one does the same
+
+      - id: POWER-LINK-0.4M
+        quantity: 1
+        text: >-
+          48 V from the free plug of the X4 to the X6: the 0.2 m cable from each motor's box, joined with the rig's
+          last two spare lever connectors
+        price: {low: 0, likely: 0, high: 22.99}
+        checked: 2026-12-23
+        link: "https://west3d.com/products/can-cable-3-meters-with-xt30-2-2"
+        borrowed_from: the boxes of both motors, and the motor rig
+        note: >-
+          The maker draws the power as passing through one motor to the next. Measure without power that the two plugs
+          of the X4 are joined, plus to plus and minus to minus. If not, the X6 needs a second MOTOR-LEAD-3M: that is
+          the high price. Put tape on the end of each of the four CAN wires
+
+      - id: WOOD-BLOCKS
+        quantity: 1
+        text: >-
+          Two blocks of wood, 90 mm high, as long as the drive plate of the X6. Two pieces of a 2 × 4 on their edge
+        price: {low: 0, likely: 0, high: 5}
+        checked: estimated
+        link: ""
+        borrowed_from: offcuts
+        note: >-
+          The plate lies on both. The motor hangs between them with its output up, and its plugs look out at the two
+          open ends
+
+      - id: CLAMP-F-150
+        quantity: 2
+        text: The rig's two clamps, which now press that plate and its blocks on the table beside the rig
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-24
+        link: ""
+        borrowed_from: motor rig (cad/rig)
+        note: >-
+          With nothing on either output the rig stands without them. Its weight, about 11 kg, holds 32 N·m. The rotors
+          take 1 to 2 N·m at the acceleration that the drive files allow (both calculated). The clamps open 150 mm:
+          enough for a table top of 50 mm
+
+      - id: XT30-CAP
+        quantity: 1
+        text: Cover for the free power plug of the X6
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: motor rig (electrical/rig/bill.yaml)
+        note: ""
+    sums:
+      - {when: the X6 has plugs with 4 contacts, low: 0, likely: 41.69, high: 124.61}
+      - {when: the X6 has plugs with 5 contacts, low: 0, likely: 0, high: 31.42}
+
+  - step: 4
+    name: The supported computer and a leg on the stand
+    parts:
+      - id: AGX-ORIN-DEVKIT-64GB
+        quantity: 1
+        text: NVIDIA Jetson AGX Orin Developer Kit, 64 GB (945-13730-0050-000, the kit with a power supply for the US)
+        price: {low: 2450, likely: 3369, high: 3499}
+        checked: 2026-12-24
+        link: >-
+          https://www.bhphotovideo.com/c/product/1994307-REG/nvidia_945137300050000_jetson_agx_orin_developer.html
+        borrowed_from: ""
+        only_if: steps 1 to 3 convince, WIM has an answer to the stop without brakes, and nobody lends one
+        note: >-
+          List price $3,499 (developer.nvidia.com/embedded/faq). In stock at bhphotovideo.com for $3,369, read twice,
+          the second time on 24 December. $3,399 at amazon.com on 17 December 2026. Pages with $1,999 are older than
+          the rise in July 2026. One in stock at arrow.com, then 12 weeks. Used or in an open box at ebay.com about
+          $2,450 to $2,950. Look at the memory of a used one: kits with 32 GB are offered for as much
+
+      - id: NIC-I210-T1
+        quantity: 1
+        text: The network card of step 1, now in the slot of the developer kit
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: step 1
+        note: PLEM 0.12.1 names this card for running at 1 kHz
+
+      - id: HIND-LEG
+        quantity: 1
+        text: The finished hind leg on its stand, three X4 with their EtherCAT cables, with its stop circuit and power
+        price: {low: 0, likely: 0, high: 0}
+        checked: 2026-12-23
+        link: ""
+        borrowed_from: the leg stage of the robot (cad/leg, electrical)
+        note: Held so that nothing falls when the motors go limp. All three motors have plugs with 5 contacts
+    sums:
+      - {when: the kit is bought, low: 2450, likely: 3369, high: 3499}
+      - {when: somebody lends it, low: 0, likely: 0, high: 0}         # plus shipping. Nobody has been asked
+
+# Steps 1 to 3 together, with an X6 that has plugs with 4 contacts.
+totals:
+  - {when: a PC with a free slot is there, low: 27.99, likely: 107.62, high: 271.98}
+  - {when: a used PC is bought, low: 217.99, likely: 376.62, high: 608.97}
+
+# Which computer shows what. How to set one up: software/computers.md.
+# "Supported" is the word of PLEM 0.12.1, docs/install.md:
+# https://github.com/WIM-Corporation/PLEM/blob/445a22d7fa4b1204358dae403b508a227763fd1a/docs/install.md
+computers:
+  - id: PC-OWN-PORT
+    text: A PC that is there, through its own network port
+    price: {low: 0, likely: 0, high: 0}
+    checked: 2026-12-23
+    link: ""
+    shows: >-
+      Whether the motor answers, who it says it is, which firmware it has, whether units and signs are right. A
+      freshly installed Ubuntu 24.04.5 is enough for it: with "generic" the master compiles for its kernel 7.0 as well
+      (tried here, not loaded)
+    cannot_show: >-
+      A steady 1 kHz. By the maker's description the motor gives up after 4 missed cycles, so a run can end early. The
+      EtherCAT master 1.6.13 has no driver of its own for the usual Intel (I217 to I219) and Realtek ports under
+      kernel 6.8. The frames then go through the Linux network stack, with the driver "generic". PLEM names that way
+      for evaluation and wiring checks. Its setup wizard stops at such a port, so the driver has to be set by hand
+      (read in setup.sh, not tried). PCs are not on its list of supported computers
+
+  - id: PC-I210
+    text: That PC, or a used one, with an Intel I210 card
+    price: {low: 27.99, likely: 55.20, high: 426.99}
+    checked: 2026-12-24
+    link: "https://www.bhphotovideo.com/c/product/1032241-REG/intel_i210t1_i210_t1_ethernet_server.html"
+    shows: >-
+      Everything in steps 1 to 3: every kind of stop, the delay from command to torque, lost frames at 1 kHz, two
+      motors on one line
+    cannot_show: >-
+      That PLEM runs on a computer that the robot can carry, and that WIM stands behind the result: it supports the
+      AGX Orin only. It needs a kernel 6.8, best the real-time one of Ubuntu 24.04, which is free (package
+      ubuntu-realtime). A freshly installed 24.04.5 starts with 7.0, and there the master has no driver for this card.
+      For both kernels 6.8 the driver compiles (tried here, not loaded). The likely price is the card alone, the high
+      one includes a used PC
+
+  - id: PC-I226
+    text: >-
+      A small PC whose own ports have the chip Intel I226, for example MeLE Quieter DL (Intel N150, 8 GB, 256 GB)
+    price: {low: 229.99, likely: 560.99, high: 580.99}
+    checked: 2026-12-23
+    link: "https://www.newegg.com/p/3C6-018V-044S8"
+    shows: The same as a PC with the I210 card, in a small box and without a card
+    cannot_show: >-
+      Whether this chip works with PLEM: its install page says that it was not tested. The EtherCAT master has a
+      driver for it under kernel 6.8. It costs more than a used PC with the card. Some versions of such small PCs have
+      Realtek ports instead. The low price is an offer at ebay.com (item 358142240952) whose processor is not clear
+
+  - id: ORIN-NANO-SUPER
+    text: The robot's own computer, NVIDIA Jetson Orin Nano Super Developer Kit
+    price: {low: 0, likely: 0, high: 399}
+    checked: 2026-12-23
+    link: "https://www.bhphotovideo.com/c/product/1994308-REG/nvidia_945137660000000_jetson_orin_nano_super.html"
+    shows: Whether the computer that the robot gets anyway could do this work beside its own
+    cannot_show: >-
+      Whose fault a failure is: PLEM's install page says that the drive software is not supported there. The built-in
+      port is a Realtek one, so the frames go through the Linux network stack. An Intel I210 card for an M.2 slot is
+      offered for $37.92 (ebay.com, item 298492667897). Not verified: whether it fits beside the disk and gets a
+      driver. The price is 0 when the robot's kit is there
+
+  - id: AGX-ORIN-64GB
+    text: The supported computer, NVIDIA Jetson AGX Orin Developer Kit
+    price: {low: 2450, likely: 3369, high: 3499}
+    checked: 2026-12-24
+    link: >-
+      https://www.bhphotovideo.com/c/product/1994307-REG/nvidia_945137300050000_jetson_agx_orin_developer.html
+    shows: What PLEM does with these motors where WIM supports it. A failure is then not the computer's
+    cannot_show: >-
+      That it fits this robot. It costs more than eight times as much as the robot's own computer. No computer adds
+      the brakes that these motors do not have, or lifts the limit of 8 axes on one bus
+
+  - id: LOAN
+    text: A developer kit on loan from WIM, or a joint test with one of our motors on their bench
+    price: {low: 0, likely: 0, high: 0}
+    checked: estimated
+    link: ""
+    shows: The same as the supported computer, and how WIM judges a motor without a brake
+    cannot_show: >-
+      Nothing can be planned on it. It is a question that the owner may ask. Nobody has asked, and nobody has offered.
+      Shipping, insurance and dates are open

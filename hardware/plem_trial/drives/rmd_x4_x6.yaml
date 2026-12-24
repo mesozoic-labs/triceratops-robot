@@ -1,0 +1,177 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Drive file for PLEM 0.12.1: 2 drives on one line, in the order of the cable from the computer.
+# Made by software/drive_file.py from rmd_x4.yaml and rmd_x6.yaml. Change those, not this.
+# It has never run on a drive. Read ../software/premises.md before the first start.
+#
+# All of them report the same identity. PLEM cannot notice two swapped cables: before the first release,
+# turn each output by hand and see which name moves. [P10]
+#
+# Where a value comes from:
+#   [esi]      the maker's device description MT-Device_260424.xml, made for drive firmware 26042402
+#   [manual]   the maker's EtherCAT manual V2.0 (14 April 2026), under the object's number
+#   [sheet]    the maker's parameter sheet, named in the drive's own file
+#   [example]  the maker's own program for the same EtherCAT master, "MyActuator_IGH(3) 260620.zip"
+#   [rig]      our choice for the motor rig, far below what the drive can do
+#   [P1] ...   nobody has published it. The question and the test for it are in ../software/premises.md
+#
+# Torque, speed and angle are at the output shaft. Counts are the drive's own.
+schema: cia402_drive/v1
+model: { name: rig_x4_x6 }
+bus: { name: rig_x4_x6, cycle_time_ns: 1000000, sync_mode: dc_sync0 }   # 1 ms [example]; [esi] allows 0.25. [P8] [P9]
+fault_reset: { policy: none, pulse_ms: 0 }   # [rig] Never by itself: a reset restarts this drive [manual]. [P11]
+slaves:
+  - ring_position: 0
+    vendor_id: 0x00202008       # [esi] [example]
+    product_code: 0x00000000    # [esi] [example] PLEM 0.12.1 refuses 0. Do not make up another number: [P10]
+    pdo_mapping:
+      sync_managers:
+        - sm: 2                 # [esi]
+          direction: output
+          watchdog: true        # [esi] The bit is set. After what time it acts, and what the motor then does: [P7]
+          pdos:
+            # [esi] The maker's default without 0x6072, maximum torque. PLEM would send it as 0 in every cycle, and 0
+            # means "up to the stall current" [manual]. Only firmware 26042402 lets a master change the mapping: [P14]
+            - index: 0x1600
+              entries:
+                - { index: 0x6040, subindex: 0, bits: 16 }   # controlword
+                - { index: 0x607a, subindex: 0, bits: 32 }   # target position
+                - { index: 0x60ff, subindex: 0, bits: 32 }   # target velocity
+                - { index: 0x6071, subindex: 0, bits: 16 }   # target torque
+                - { index: 0x6060, subindex: 0, bits: 8 }    # mode of operation
+                - { index: 0x2ffd, subindex: 0, bits: 8 }    # the maker's filler byte
+        - sm: 3                 # [esi]
+          direction: input
+          watchdog: false
+          pdos:
+            - index: 0x1a00     # [esi] The maker's default, unchanged
+              entries:
+                - { index: 0x6041, subindex: 0, bits: 16 }   # statusword
+                - { index: 0x6064, subindex: 0, bits: 32 }   # actual position
+                - { index: 0x606c, subindex: 0, bits: 32 }   # actual velocity
+                - { index: 0x6077, subindex: 0, bits: 16 }   # actual torque, computed by the drive from its current
+                - { index: 0x603f, subindex: 0, bits: 16 }   # the drive's error code
+                - { index: 0x6061, subindex: 0, bits: 8 }    # mode display
+                - { index: 0x2ffe, subindex: 0, bits: 8 }    # the maker's filler byte
+    # Distributed clocks. 0x300 is from [esi] and [example]. The drive's pulse comes 0.4 ms after the cycle begins:
+    # [example] says 4.4 ms, which is 0.4 ms in a cycle of 1 ms. write_cycle_time is left out, because 0x1C32:02 is
+    # read-only [esi]. [P9]
+    dc: { assign_activate: 0x0300, sync0_cycle_ns: 1000000, sync0_shift_ns: 400000 }
+    # Written at every start of the bus. A reset of the drive returns them to its own values [manual]: [P11]
+    startup_sdo:
+      # [rig] Interpolation time 1 x 10^-3 s, the bus cycle. The default 16 x 10^0 s [esi] cannot be right.
+      - { index: 0x60c2, subindex: 1, size: 1, value: 1 }
+      - { index: 0x60c2, subindex: 2, size: 1, value: 0xfd }     # -3
+      - { index: 0x605a, subindex: 0, size: 2, value: 0 }        # [manual] Quick stop: brake at 0x6085, then switch off
+      - { index: 0x6085, subindex: 0, size: 4, value: 417215 }   # [rig] 20 rad/s² at 131072 counts per turn: [P1]
+      - { index: 0x6084, subindex: 0, size: 4, value: 417215 }   # [rig] The same, in case 0x605C makes it brake: [P15]
+      - { index: 0x6065, subindex: 0, size: 4, value: 7301 }     # [rig] Following error 0.35 rad, 20 degrees: [P5]
+    # Only compared at the start. A difference is a warning in PLEM's log: write it down, do not store anything.
+    stored_sdo:
+      - { index: 0x6072, subindex: 0, size: 2, value: 273 }      # [rig] 3 N·m. PLEM cannot write it: [P12]
+      - { index: 0x605c, subindex: 0, size: 2, value: 0x10 }     # [esi] What the drive does when switched off: [P15]
+      - { index: 0x605e, subindex: 0, size: 2, value: 0x20 }     # [esi] What it does on a fault of its own: [P15]
+      - { index: 0x10f1, subindex: 2, size: 2, value: 4 }        # [esi] Missed cycles until it leaves operation: [P7]
+    axes:
+      - name: x4
+        channel: 1
+        mode_display_timing: pre_enable   # the stricter reading. If PLEM refuses the release, try post_enable: [P6]
+        factors:
+          # 1, although the gear is 36:1 [sheet]: the counts seem to belong to the output shaft. [P1]
+          gear_ratio: 1.0
+          encoder_resolution: 131072      # [manual] 131072 counts are one revolution. Of which shaft: [P1]
+          # 1000 per mille are the rated current [manual]: 6.1 A rms x 1.8 N·m/A rms [sheet]. The same sheet gives
+          # 10.5 N·m as the rated torque. [P2]
+          torque: { unit: rated_per_mille, motor_rated_torque_nm: 10.98 }
+          velocity: { velocity_factor: 1.0 }   # [manual] increments per second
+        flip: false                       # [P4]
+        zero_offset_count: 0              # [P3]
+        # One of three modes; the other two stay comments. software/drive_file.py --mode cst writes a copy with another.
+        # The free shaft has no end stops, so there is no position limit. 2 rad/s are 19 of the 83 rpm it is rated for
+        # [sheet].
+        # [csv] The drive holds a speed. The first thing to try, on the free shaft.
+        mode: csv
+        limits: { position: null, velocity_rad_s: 2.0, acceleration_rad_s2: 10.0 }
+        # [csp] The drive follows an angle. On the free shaft.
+        # mode: csp
+        # limits: { position: null, velocity_rad_s: 2.0, acceleration_rad_s2: 10.0 }
+        # [cst] The drive follows a torque. Only with the output locked on the lever arm: a free shaft races off.
+        # mode: cst
+        # limits: { position: null, velocity_rad_s: 2.0, torque_nm: { min: -2.0, max: 2.0 } }
+  - ring_position: 1
+    vendor_id: 0x00202008       # [esi] [example]
+    product_code: 0x00000000    # [esi] [example] The same as the X4's. PLEM 0.12.1 refuses 0: [P10]
+    pdo_mapping:
+      sync_managers:
+        - sm: 2                 # [esi]
+          direction: output
+          watchdog: true        # [esi] The bit is set. After what time it acts, and what the motor then does: [P7]
+          pdos:
+            # [esi] The maker's default without 0x6072, maximum torque. PLEM would send it as 0 in every cycle, and 0
+            # means "up to the stall current" [manual]. Only firmware 26042402 lets a master change the mapping: [P14]
+            - index: 0x1600
+              entries:
+                - { index: 0x6040, subindex: 0, bits: 16 }   # controlword
+                - { index: 0x607a, subindex: 0, bits: 32 }   # target position
+                - { index: 0x60ff, subindex: 0, bits: 32 }   # target velocity
+                - { index: 0x6071, subindex: 0, bits: 16 }   # target torque
+                - { index: 0x6060, subindex: 0, bits: 8 }    # mode of operation
+                - { index: 0x2ffd, subindex: 0, bits: 8 }    # the maker's filler byte
+        - sm: 3                 # [esi]
+          direction: input
+          watchdog: false
+          pdos:
+            - index: 0x1a00     # [esi] The maker's default, unchanged
+              entries:
+                - { index: 0x6041, subindex: 0, bits: 16 }   # statusword
+                - { index: 0x6064, subindex: 0, bits: 32 }   # actual position
+                - { index: 0x606c, subindex: 0, bits: 32 }   # actual velocity
+                - { index: 0x6077, subindex: 0, bits: 16 }   # actual torque, computed by the drive from its current
+                - { index: 0x603f, subindex: 0, bits: 16 }   # the drive's error code
+                - { index: 0x6061, subindex: 0, bits: 8 }    # mode display
+                - { index: 0x2ffe, subindex: 0, bits: 8 }    # the maker's filler byte
+    # Distributed clocks. 0x300 is from [esi] and [example]. The drive's pulse comes 0.4 ms after the cycle begins:
+    # [example] says 4.4 ms, which is 0.4 ms in a cycle of 1 ms. write_cycle_time is left out, because 0x1C32:02 is
+    # read-only [esi]. [P9]
+    dc: { assign_activate: 0x0300, sync0_cycle_ns: 1000000, sync0_shift_ns: 400000 }
+    # Written at every start of the bus. A reset of the drive returns them to its own values [manual]: [P11]
+    startup_sdo:
+      # [rig] Interpolation time 1 x 10^-3 s, the bus cycle. The default 16 x 10^0 s [esi] cannot be right.
+      - { index: 0x60c2, subindex: 1, size: 1, value: 1 }
+      - { index: 0x60c2, subindex: 2, size: 1, value: 0xfd }     # -3
+      - { index: 0x605a, subindex: 0, size: 2, value: 0 }        # [manual] Quick stop: brake at 0x6085, then switch off
+      - { index: 0x6085, subindex: 0, size: 4, value: 417215 }   # [rig] 20 rad/s² at 131072 counts per turn: [P1]
+      - { index: 0x6084, subindex: 0, size: 4, value: 417215 }   # [rig] The same, in case 0x605C makes it brake: [P15]
+      - { index: 0x6065, subindex: 0, size: 4, value: 7301 }     # [rig] Following error 0.35 rad, 20 degrees: [P5]
+    # Only compared at the start. A difference is a warning in PLEM's log: write it down, do not store anything.
+    stored_sdo:
+      - { index: 0x6072, subindex: 0, size: 2, value: 250 }      # [rig] 5 N·m. PLEM cannot write it: [P12]
+      - { index: 0x605c, subindex: 0, size: 2, value: 0x10 }     # [esi] What the drive does when switched off: [P15]
+      - { index: 0x605e, subindex: 0, size: 2, value: 0x20 }     # [esi] What it does on a fault of its own: [P15]
+      - { index: 0x10f1, subindex: 2, size: 2, value: 4 }        # [esi] Missed cycles until it leaves operation: [P7]
+    axes:
+      - name: x6
+        channel: 1
+        mode_display_timing: pre_enable   # the stricter reading. If PLEM refuses the release, try post_enable: [P6]
+        factors:
+          # 1, although the gear is 19.612:1 [sheet]: the counts seem to belong to the output shaft. [P1]
+          gear_ratio: 1.0
+          encoder_resolution: 131072      # [manual] 131072 counts are one revolution. Of which shaft: [P1]
+          # 1000 per mille are the rated current [manual]: 9.5 A rms x 2.1 N·m/A [sheet]. The sheet's rated torque is
+          # 20 N·m. For the RMD-X6-P20-50-E-L: 9.5 A rms x 1.8 N·m/A rms = 17.1 (its sheet, 24 September 2026). [P2]
+          torque: { unit: rated_per_mille, motor_rated_torque_nm: 19.95 }
+          velocity: { velocity_factor: 1.0 }   # [manual] increments per second
+        flip: false                       # [P4]
+        zero_offset_count: 0              # [P3]
+        # One of three modes; the other two stay comments. software/drive_file.py --mode cst writes a copy with another.
+        # The free shaft has no end stops, so there is no position limit. 2 rad/s are 19 of the 153 rpm it is rated for
+        # [sheet].
+        # [csv] The drive holds a speed. The first thing to try, on the free shaft.
+        mode: csv
+        limits: { position: null, velocity_rad_s: 2.0, acceleration_rad_s2: 10.0 }
+        # [csp] The drive follows an angle. On the free shaft.
+        # mode: csp
+        # limits: { position: null, velocity_rad_s: 2.0, acceleration_rad_s2: 10.0 }
+        # [cst] The drive follows a torque. Only with the output locked on the lever arm: a free shaft races off.
+        # mode: cst
+        # limits: { position: null, velocity_rad_s: 2.0, torque_nm: { min: -4.0, max: 4.0 } }
