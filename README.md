@@ -25,7 +25,9 @@ Films of the walking simulations are on the [`clips`](../../tree/clips) branch, 
 - **Here:** CAD, wiring, parts, bench data, firmware, ROS 2 packages and the setup of the onboard computer. The design
   studies here have their own simulation models, such as the candidate forelegs.
 - **In [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs):** the MuJoCo model that the robot is trained on
-  (`triceratops_horridus/robot`), its training code and its Colab notebooks.
+  (`triceratops_horridus/robot`), its training code and its Colab notebooks. The robot itself is designed here. What
+  changes how it moves, such as joint limits, weights and motor data, goes back to that model in bundles, because every
+  change means training again (D81 in the [decision log](hardware/triceratops_build/DECISION_LOG.md)).
 - **In [mesozoic-skins](https://github.com/mesozoic-labs/mesozoic-skins):** Blender sources and detailed skins.
 - **In [website](https://github.com/mesozoic-labs/website):** the source of [mesozoiclabs.com](https://mesozoiclabs.com).
 

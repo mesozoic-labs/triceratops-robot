@@ -26,8 +26,11 @@ Values that belong to one built robot, such as joint zeros and serial numbers, d
 
 ## Where the numbers come from
 
-The leg geometry, joint axes and ranges are those of the training model `triceratops_horridus/robot` in
+The leg geometry, the joint axes and their signs are those of the training model `triceratops_horridus/robot` in
 [mesozoic-labs](https://github.com/mesozoic-labs/mesozoic-labs), so a policy trained there means the same joint angles
-here. Drive data are the maker's. Limits, gains and voltages come from the
+here. The ranges are the same as well, except that the legs swing less far inward here, so that no two feet can meet.
+That model gets the new limits with the next bundle of changes (D81).
+
+Drive data are the maker's. Limits, gains and voltages come from the
 [build review of December 2026](https://github.com/mesozoic-labs/mesozoic-labs/blob/main/docs/reviews/TRICERATOPS_60CM_BUILD_REVIEW_2026_12.md)
 and the [decision log](../hardware/triceratops_build/DECISION_LOG.md). None of them has been measured on hardware yet.
