@@ -15,6 +15,7 @@ import cadquery as cq
 import ezdxf
 import ezdxf.bbox
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -325,6 +326,10 @@ def test_the_readme_names_the_sizes_of_the_model():
             "ring and screws",
         f"extra for about ${prices.sums()['brake'][1]:.0f}": "price of the brake",
     }
+    arm = Assembly("arm")
+    m.add_arm(arm, "X4", METRIC)
+    bare = sum(calc.weight(i) * cq.Shape.centerOfMass(i.shape).x for i in arm.items if i.group == "held")
+    numbers[f"the friction is less than {bare * calc.G / 1000:.1f} N·m"] = "arm without the load line"
     missing = [f"{what}: {words!r}" for words, what in numbers.items() if words not in text]
     assert not missing, "\n".join(missing)
 
@@ -386,6 +391,28 @@ def test_the_prices_stay_within_the_limits():
     # one shop's example, 4 x 2 in of 1/4 in aluminium: $7.23 as cut, about $13 with its edges and holes finished
     price = prices.laser_price(101.6, 50.8, 2 * (101.6 + 50.8), 6.35, "6061-T6 aluminium")
     assert 7.23 < price < 13
+
+
+def test_the_readme_says_how_thin_the_margin_is():
+    """The likely sum keeps the owner's limit. What the README says about dear offers has to be true as well."""
+    left = prices.whole_rig()[prices.LEFT][1]
+    rows = {key: row for group in prices.lines().values() for row in group for key in row["parts"]}
+    rows |= {row["id"]: row for row in yaml.safe_load(prices.ELECTRICS.read_text())["electrics"]}
+
+    def more(key: str) -> float:
+        return (1 + prices.TAX) * (rows[key]["high"] - rows[key]["price"])
+
+    pairs = sorted(more(key) for key in ("RMD-X4-P36-36-E-L", "LOADCELL-S-50KG", "ODRIVE-REGEN-CLAMP", "XALK178F"))
+    assert 0 < pairs[-1] < left < min(more("RMD-X6-P20-60-E"), pairs[0] + pairs[1])
+    text = plain(README)
+    assert f"but only by ${left:.0f}" in text
+    for key, name in (("LOADCELL-S-50KG", "load cell"), ("ODRIVE-REGEN-CLAMP", "clamp"), ("XALK178F", "stop button")):
+        assert f"a {name} for ${rows[key]['high']:.0f}" in text
+
+
+def test_a_rig_that_costs_too_much_is_caught(monkeypatch):
+    monkeypatch.setattr(prices, "TARGET", prices.whole_rig()[prices.EVERYTHING][1] - 1)
+    assert [x for x in prices.problems() if x.startswith("the whole rig")]
 
 
 def test_nothing_points_to_the_larger_bench():

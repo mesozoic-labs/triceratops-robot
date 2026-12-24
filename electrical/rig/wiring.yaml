@@ -69,7 +69,7 @@ devices:
        top: ["32", "31", "30", "29", "28", "27", "26", "25", "24", 3V3a, "12", "11", "10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "0", GND1],
        bottom: ["33", "34", "35", "36", "37", "38", "39", "40", "41", GND3, "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", 3V3b, GND2, VIN], right: [USB]}
   XD4: {name: 0 V block of the logic, kind: bar, bill: PTFIX-BU, place: plate, box: [206, 156, 34, 46], top: [F, "1", "2", "3", "4", "5", "6"], bottom: ["7", "8", "9", "10", "11", "12"]}
-  U3: {name: CAN module, kind: can_module, bill: CAN-UNIT-U085, place: plate, box: [304, 312, 65, 24], left: [5V, GND, TX, RX], right: [H, L, G]}
+  U3: {name: CAN module, kind: can_module, bill: CAN-UNIT-U085, place: plate, box: [316, 312, 65, 24], left: [5V, GND, TX, RX], right: [H, L, G]}
   U5: {name: Load-cell amplifier, kind: amplifier, bill: ADS1220-MODULE, place: plate, box: [304, 230, 46, 42], bottom: [DGND, DVDD, CLK, CS, SCLK, MOSI, MISO, DRDY], top: [AGND, AVDD, AIN0, AIN1]}
   U6: {name: USB isolator, kind: usb_isolator, bill: USB-ISOLATOR, place: plate, box: [362, 236, 62, 26], left: [device], right: [host]}
   XM: {name: Terminals of the measuring cables, kind: strip, bill: PT-2.5, place: plate, box: [288, 154, 44, 50], top: ["1", "2", "3", "4", "5", "6", "7", "8"]}

@@ -19,7 +19,7 @@ import yaml
 
 from electrical import calc
 from electrical.netlist import Wire, copper, load_wiring, reach, split
-from electrical.rig import failures, meter, sizing, solve
+from electrical.rig import failures, meter, orders, sizing, solve
 from electrical.rig.machine import LEADS_AWAY, Failure, Machine
 from electrical.rig.net import HERE, SETUP, Rig, load_rig
 
@@ -444,6 +444,12 @@ def turned(w: Rig) -> dict[str, str]:
     return {**dict(zip(top, reversed(bottom))), **dict(zip(bottom, reversed(top)))}
 
 
+def shifted(w: Rig, by: int) -> dict[str, str]:
+    """Where each pin of the Teensy lands if the board sits one hole too far along its adapter."""
+    rows = ([str(t) for t in w.devices["TA"][side]] for side in ("top", "bottom"))
+    return {pin: row[i + by] for row in rows for i, pin in enumerate(row) if 0 <= i + by < len(row)}
+
+
 def check_mistakes(w: Rig) -> list[str]:
     """Every wrong plug is found by the tests that mistakes.yaml names, every wrong order ends as it says."""
     out, rows = [], {r["id"]: r for kind in ("cold", "live") for b in meter.tests()[kind] for r in b["rows"]}
@@ -468,7 +474,16 @@ def check_mistakes(w: Rig) -> list[str]:
         if one.get("teensy") == "turned":
             out += [f"{one['id']}: {pin} lands on terminal {there}, which has a wire"
                     for pin, there in turned(w).items() if not pin.isdigit() and w.at(f"TA.{there}")]
+        if one.get("teensy") == "shifted":              # V12 or V13 must be wrong: 5 V or 3.3 V of the board meets 0 V
+            out += [f"{one['id']}: no supply pin meets 0 V, moved by {by}" for by in (1, -1)
+                    if not any(f"TA.{there}" in w.net("XD0.F") for pin, there in shifted(w, by).items()
+                               if pin in ("VIN", "3V3a", "3V3b"))]
     return out
+
+
+def check_orders(w: Rig) -> list[str]:
+    """Whatever somebody does, and in whatever order: no power without START, permit and a released red button."""
+    return [f"{what}: {', '.join(way)}" for what, way in orders.walk(w, enough=1)[1].items()]
 
 
 def check_failures(w: Rig) -> list[str]:
@@ -529,6 +544,7 @@ FAST = {
     "wrong plugs and wrong orders end as mistakes.yaml says": check_mistakes,
 }
 SLOW = {
+    "no order of switching brings power by itself": check_orders,
     "the emergency stop works with every single failure": check_failures,
     "swapped wires are found": check_swaps,
 }

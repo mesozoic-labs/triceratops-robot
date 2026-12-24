@@ -23,6 +23,7 @@ FILE = Path(__file__).with_name("prices.yaml")
 ELECTRICS = ROOT / "electrical/rig/bill.yaml"
 TAX, SHIPPING, TARGET = 0.08, 200.0, 3000.0         # sales tax; what the parcels may cost together; the owner's limit
 MECHANICS_MOST, BRAKE_MOST = 750.0, 40.0            # what the likely sums may be
+EVERYTHING, LEFT = "with 8 % sales tax and $200 for shipping", "left of the $3,000"
 
 # --- laser-cut parts --------------------------------------------------------------------------------------------------
 # No quote was asked for. The rates are chosen, not a shop's: 1/4 in plate at retail price ($37.69 for 12 × 12 in of
@@ -92,7 +93,8 @@ def whole_rig() -> dict[str, Range]:
     if parts := electrics():
         out["electrics"] = parts
         out["sum"] = add(out.values())
-        out["with 8 % sales tax and $200 for shipping"] = tuple((1 + TAX) * v + SHIPPING for v in out["sum"])
+        out[EVERYTHING] = tuple((1 + TAX) * v + SHIPPING for v in out["sum"])
+        out[LEFT] = tuple(TARGET - v for v in out[EVERYTHING])
     return out
 
 
@@ -120,6 +122,9 @@ def problems() -> list[str]:
     for what, most in (("mechanics", MECHANICS_MOST), ("brake", BRAKE_MOST)):
         if found[what][1] > most:
             out.append(f"{what}: ${found[what][1]:.0f} are likely, ${most:.0f} are allowed")
+    everything = whole_rig().get(EVERYTHING, (0.0, 0.0, 0.0))[1]
+    if everything > TARGET:
+        out.append(f"the whole rig: ${everything:,.0f} are likely, ${TARGET:,.0f} are allowed")
     return out
 
 
@@ -155,7 +160,7 @@ def report() -> str:
         out.append(table(("Part", "Order", "Low", "Likely", "High", "Price from", "Note"),
                          [*rows, ("together", "", *dollars(*total), "", "")]))
     out += ["", "**The whole rig**", "", table(("", "Low", "Likely", "High"), [
-        (name, *(f"{v:,.0f}" for v in values)) for name, values in whole_rig().items()])]
+        (name, *(f"{v:,.0f}".replace("-", "−") for v in values)) for name, values in whole_rig().items()])]
     return "\n".join(out)
 
 

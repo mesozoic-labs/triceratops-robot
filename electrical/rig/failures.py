@@ -3,10 +3,11 @@ touch. What happens to the motor's power, does the emergency stop still cut it, 
 
     python -m electrical.rig.failures           the table, and what is wrong with it
 
-machine.py plays the rig. Three questions for every failure:
+machine.py plays the rig. Four questions for every failure:
   works     A motor works when it happens. Is the power still on?
   stop      The emergency stop is pressed. The power must go, except for the cases in EXCEPTIONS.
   again     It is released and the fault cleared. The power must stay away until START.
+  harm      Does the Teensy get more than it stands, then, during the day's test or when the 24 V come (awake)?
 And then the day's test (DAY) with this failure in the rig: the first step that looks different is where it is found.
 What that test cannot see must be found by the tests without power.
 """
@@ -64,7 +65,7 @@ def list_of_failures(w: Rig) -> Iterator[Failure]:
     yield Failure("USB cable pulled, or the computer is off", off=("USB",), group="part")
     for c in w.contacts():
         pair = (c.a, c.b)
-        if pair in MAINS:
+        if pair in MAINS:                               # one that welds holds the other two: "K1 stays closed" below
             yield Failure(f"{c.name} does not close", opened=(pair,), group="contact")
             continue
         yield Failure(f"{c.name} stays open", opened=(pair,), group="contact")
@@ -83,6 +84,9 @@ def list_of_failures(w: Rig) -> Iterator[Failure]:
             yield Failure(f"{d} has a short", ohms=((d, 0.01),), group="part")
         if v["kind"] == "fuse":
             yield Failure(f"{d} blows", blown=(d,), group="part")
+    yield Failure("D1 is broken", ohms=(("D1", 1e12),), group="part")
+    yield Failure("D1 has a short", parts=(solve.Part("resistor", "D1.+", "D1.-", 0.02),), group="part")
+    yield Failure("The voltmeter H3 stays dark", dead=("H3",), group="part")
     yield Failure("The 24 V adapter gives nothing", off=("PS2",), group="part")
     yield Failure("The 48 V supply gives nothing", off=("PS1",), group="part")
     yield Failure("Somebody turns the supply up to 60 V, and its own limit of 52 V fails", supply=60.0, group="part")
@@ -149,10 +153,23 @@ def healthy_day() -> tuple:
 
 
 def day(failure: Failure, w: Rig) -> tuple:
+    return play(failure, w)[0]
+
+
+def play(failure: Failure, w: Rig) -> tuple[tuple, Machine]:
+    """The day's test with this failure in the rig from the start: what is seen in each step, and the rig after it."""
     m, out = Machine(failure, w), []
     for _, action, _ in DAY:
         out.append(action(m).seen())
-    return tuple(out)
+    return tuple(out), m
+
+
+def awake(failure: Failure, w: Rig) -> Machine:
+    """The failure is there from the start. The 24 V come while the red button is pressed and START held, then somebody
+    turns the button back. Relays 1 and 2 leave the pins 2 and 3 of the Teensy open for a moment, and whatever touches
+    these wires reaches the pins. orders.py --failures finds no other way that does more harm."""
+    m = Machine(failure.without(("PS2",)), w).press("S0").press("S2")
+    return m.breaks(failure).select().release("S0").release("S2")
 
 
 def study(failure: Failure, w: Rig) -> Result:
@@ -164,13 +181,17 @@ def study(failure: Failure, w: Rig) -> Result:
     off = not m.power
     m.clear()
     off &= not m.power
-    different = [name for (name, _, _), a, b in zip(DAY, day(failure, w), healthy_day()) if a != b]
+    looks, after = play(failure, w)
+    harm: dict[str, tuple[float, float]] = {}
+    for t, one in (pair for x in (m, after, awake(failure, w)) for pair in x.over.items()):
+        harm[t] = max(harm.get(t, (0.0, 0.0)), one, key=lambda x: abs(x[0]))
+    different = [name for (name, _, _), a, b in zip(DAY, looks, healthy_day()) if a != b]
     if different:
         found = different[0]
     else:
         rows = list(dict.fromkeys(r.row["id"] for r in meter.cold(w, failure) if not r.good))
         found = ", ".join(rows)
-    return Result(failure, works, stopped, off, m.over, found)
+    return Result(failure, works, stopped, off, harm, found)
 
 
 def problems(r: Result) -> list[str]:

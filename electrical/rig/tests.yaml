@@ -27,7 +27,7 @@ cold:                               # nothing has power, the Teensy is not in it
       - {id: T5, from: PS1.+, to: [K1.1, D1.+], do: "PS1: + is still the loose end of wire 101", ohm: [0, 0.5], look: "wires 101, 106, 129, fuse F1"}
       - {id: T6, from: PS1.+, to: K1.1, do: "Take F1 out. Put it back after the test", pulled: [F1], ohm: [1000000, null], look: "a wire goes around F1"}
       - {id: T7, from: K1.1, to: XD0.F, do: "Red probe on K1", ohm: [50000, null], look: "D1 the wrong way round"}
-      - {id: T8, text: "XD0: F, red probe, and K1: 1, black probe", do: "Set the meter to diode test", volt: [0.8, 1.3], by_hand: true, look: "D1, wires 129, 130"}
+      - {id: T8, from: XD0.F, to: K1.1, do: "Set the meter to diode test. Red probe on XD0, the black one on K1", volt: [0.8, 1.3], look: "D1, wires 129, 130"}
       - {id: T9, pairs: [[K1.1, K1.2], [K1.3, K1.4], [K1.5, K1.6]], ohm: [1000000, null], look: "K1 is stuck, or a strand of wire bridges it"}
       - {id: T10, pairs: [[K1.2, K1.3], [K1.4, K1.5], [K1.6, U2.IN+]], ohm: [0, 0.5], look: "wires 107, 108, 701"}
       - {id: T11, from: K1.1, to: U2.IN+, do: "Push K1 in with a screwdriver, at the small slide in its front", pressed: [K1], ohm: [0, 0.5], look: "wires 107, 108, 701"}

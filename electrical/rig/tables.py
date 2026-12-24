@@ -257,7 +257,7 @@ def sums(w: Rig) -> str:
         ["Of the likely sum: read in a shop's offer on the day in the table", dollars(basis["read"])],
         ["from the project's records, read the same way", dollars(basis["records"])],
         ["estimated", dollars(basis["estimated"])],
-        ["Of the likely sum: parts that the leg uses again", dollars(again)],
+        ["Of the likely sum: parts that the leg uses again, and wire and connectors left over", dollars(again)],
         ["only for the rig", dollars(check.total() - again)]])
 
 
@@ -313,19 +313,21 @@ def harm(w: Rig) -> str:
         if r.harm:
             volt, amps = max(v for v, _ in r.harm.values()), max(a for _, a in r.harm.values())
             hit = [t for t, (_, a) in r.harm.items() if a > LEADS_AWAY or amps <= LEADS_AWAY]
-            some[-round(amps, 4), round(volt, 1), points([f"TA.{t}" for t in hit]), found_by(r.found)].append(
+            by = ", ".join(dict.fromkeys(x.row["id"] for x in meter.cold(w, r.failure) if not x.good))
+            some[-round(min(amps, 1.1), 3), round(volt), points([f"TA.{t}" for t in hit]), by].append(
                 f"Wire {r.failure.text} is broken" if r.failure.group == "wire" else r.failure.text)
-    return table(["What fails", "What reaches the Teensy", "Into the pin", "Found by"],
-                 [["; ".join(what), f"up to {volt:.2g} V at {where}",
-                   "more than 1 A" if amps < -1 else f"{-1000 * amps:.1f} mA", by]
+    def much(amps: float) -> str:
+        return "more than 1 A" if amps > 1 else "less than 1 mA" if amps < 0.001 else f"{1000 * amps:.0f} mA"
+    return table(["What fails", "What reaches the Teensy", "Into the pin", "Found before it goes in, by"],
+                 [["; ".join(what), f"up to {volt:.2g} V at {where}", much(-amps), by]
                   for (amps, volt, where, by), what in sorted(some.items())])
 
 
 def mistakes(rows: Sequence[dict]) -> str:
     shows = any(m["found"] for m in rows)
     return table(["Mistake", "What it leads to if nobody notices", *(["Shown by"] if shows else []), "What to do"],
-                 [[m["what"], m["worst"], *([", ".join(m["found"]) or "nothing"] if shows else []), m["do"]]
-                  for m in rows])
+                 [[m["what"], m["worst"], *([", ".join(m["found"]) or m.get("seen", "nothing")] if shows else []),
+                   m["do"]] for m in rows])
 
 
 def sizes(w: Rig) -> str:
@@ -373,7 +375,7 @@ def moves(w: Rig) -> str:
         line = next((x for x in check.bill()["electrics"] if x["id"] == v["bill"]), None)
         other = leg.devices.get(d)
         if line and not line["again"]:
-            what = "stays with the rig"
+            what = "stays with the rig" + (f". The leg has `{other['bill']}` there" if other else "")
         elif other is None:
             what = "spare" if str(v["bill"]).startswith("WAGO") else "spare, the leg has another part in its place"
         elif other["bill"] != v["bill"]:
@@ -396,6 +398,47 @@ def wires_that_stay(w: Rig) -> str:
     return textwrap.fill(f"Wires {names(same)}: {len(same)} of {len(w.wires)}. The others go.", 118)
 
 
+def free_outlets(w: Rig, bar: str) -> int:
+    used = {end for x in w.wires.values() for end in (x.start, x.end)}
+    return sum(f"{bar}.{t}" not in used for side in ("top", "bottom") for t in w.devices[bar][side])
+
+
+def free_field(w: Rig, x: int, y: int) -> tuple[int, int]:
+    """Width and height in mm of the free place around a point of the mounting plate, 2 mm away from every part."""
+    boxes = [v["box"] for v in w.devices.values() if v["place"] == "plate"]
+    width, height = w.data["plate"]
+    field, growing = [x, y, x, y], {0: -1, 1: -1, 2: 1, 3: 1}       # left, top, right, bottom
+    while growing:
+        for side, step in list(growing.items()):
+            new = field.copy()
+            new[side] += step
+            left, top, right, bottom = new
+            if min(left, top) < 0 or right > width or bottom > height or any(
+                    bx < right + 2 and bx + bw > left - 2 and by < bottom + 2 and by + bh > top - 2
+                    for bx, by, bw, bh in boxes):
+                del growing[side]
+            else:
+                field = new
+    return field[2] - field[0], field[3] - field[1]
+
+
+ROOM = {"left of U2": (140, 60), "right of XM": (390, 140)}         # a point in each large free field of the plate
+
+
+def spare_amps() -> float:
+    """What the supply has left at its current limit while an X6 holds its torque limit."""
+    return sizing.LIMIT - max(watts for name, watts in sizing.loads() if "locked arm" in name) / sizing.SUPPLY
+
+
+def room(w: Rig) -> str:
+    bars = {"XD1": "XD1, 48 V behind K1", "XD0": "XD0, 0 V"}
+    rows = [[text, f"{free_outlets(w, bar)} outlets"] for bar, text in bars.items()]
+    for text, at in ROOM.items():
+        rows.append([f"Mounting plate, {text}", " × ".join(str(n // 5 * 5) for n in free_field(w, *at)) + " mm"])
+    rows.append(["48 V supply, while an X6 holds its torque limit", f"{spare_amps():.1f} A"])
+    return table(["Where", "Free"], rows)
+
+
 def tables() -> dict[str, Callable[[], str]]:
     w = load_rig()
     out: dict[str, Callable[[], str]] = {f"step-{s['id']}": lambda n=s["id"]: step(w, n) for s in w.data["steps"]}
@@ -403,7 +446,7 @@ def tables() -> dict[str, Callable[[], str]]:
         for i, block in enumerate(meter.tests()[kind], 1):
             out[f"{kind}-{i}"] = lambda b=block: tests(b)
     for one in (colors, devices, holes, cables, tools, day, found, monthly, cost, prices, sums, broken_wires,
-                broken_parts, touching, harm, sizes, levels, pins, moves, wires_that_stay):
+                broken_parts, touching, harm, sizes, levels, pins, moves, wires_that_stay, room):
         out[one.__name__.replace("_", "-")] = lambda f=one: f(w)
     for kind in ("wires", "orders"):
         out[f"wrong-{kind}"] = lambda k=kind: mistakes(check.mistakes()[k])

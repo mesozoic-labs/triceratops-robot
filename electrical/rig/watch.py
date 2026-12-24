@@ -30,6 +30,7 @@ FALLS = 40.0                        # V. Below that after a few seconds, the pow
 EMPTIES = 60.0                      # s until the bus is dark, at most. Without a motor about 8 s (calculated)
 PATIENCE = 60.0                     # s that the program waits for a hand
 SILENT = 0.5                        # s without a word from the board
+SITS = 3.0                          # s that the board gets to stop a motor whose program has gone. It needs about 1.1
 ROOM = (5.0, 45.0)                  # °C, what a thermistor can show before anything was warm
 STUCK = """
 
@@ -47,7 +48,8 @@ BLIND = "The board cannot see that the contactor is open. Go by the voltmeter: l
 STOPPED = ("The board has stopped and taken its permit back. When the reason is gone, end this program with Ctrl+C and "
            "start it again.")
 REASONS = {
-    "CONTACTOR_STUCK": "There was still power when the contactor had to be open. K1 may be welded: T9.",
+    "CONTACTOR_STUCK": "There was still power when the contactor had to be open. K1 may be welded: T9. The board goes "
+                       "on only after it has seen K1 open.",
     "BUS_OVERVOLTAGE": "The bus voltage was too high. Is the supply set to 48 V?"}
 
 
@@ -107,12 +109,15 @@ class Board:
             raise Wrong("This board was flashed from another version of the repository. Flash it again: chapter 7.")
         self.heard = self.port.now()
         self.wait(0.3)
+        self.wait(SITS, lambda s: s.state in ("SETUP", "OFF", "FAULT"))
         if self.now.state == "FAULT":
             self.answer(msg.Request(action=msg.Action.CLEAR))
             self.wait(0.3)
         if self.now.state not in ("SETUP", "OFF"):
             raise Wrong(" ".join((f"The board stays in the state {self.now.state}.", *self.now.reasons(),
-                                  "Switch OUTPUT off. Then pull the board's USB plug and plug it in again.")))
+                                  "Switch OUTPUT off. Start again when the reason is gone."
+                                  if self.now.state == "FAULT" else "Does another program run a motor? Switch OUTPUT "
+                                  "off. Then pull the board's USB plug and plug it in again.")))
 
     def wait(self, seconds: float, until: Callable[[Seen], bool] = lambda s: False) -> bool:
         """Listens for this long, or until the condition is true. A board that falls silent is Wrong."""
@@ -246,7 +251,8 @@ def output_on(b: Board, p: Person, motor: bool) -> None:
     need(low < s.bus < high, f"The board sees {s.bus:.1f} V, not {low:.0f} to {high:.0f} V. OUTPUT off. If the "
          "voltmeter shows 48 V, only the measuring is wrong: T47, T48, V29. If not: T3, T5, T10, T11, T14, T16, V24.")
     need(p.sees(f"The board sees {s.bus:.1f} V. Does the voltmeter on the box show about the same?"),
-         "The voltmeter is your sign that the power is off. Never use the rig without it: T3, T14.")
+         "The voltmeter is your sign that the power is off. Never use the rig without it: T3, T14. If both are right, "
+         "the voltmeter itself is broken.")
     if motor:
         need(b.wait(5.0, lambda s: s.motor),
              "The motor does not answer: T14, T15, T51 to T56, V31. A new motor has the CAN number 1.")
@@ -334,7 +340,8 @@ def main() -> int:
         print(f"{port} cannot be opened: {error.strerror or error}. See docs/guide/07-flash-the-teensy.md.")
         return 1
     failed = "the test was not finished"
-    for name in ("SIGTERM", "SIGHUP", "SIGBREAK"):      # ended from outside, or its window closed: as after Ctrl+C
+    # Ended from outside, or its window closed: as after Ctrl+C. That works even if the program was started deaf to it.
+    for name in ("SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), signal.default_int_handler)
     try:

@@ -47,7 +47,7 @@
 <text x="641.7" y="549.8" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD4</text>
 <text x="641.7" y="564.1" font-size="11" fill="#5b636d" text-anchor="middle">0 V block of the</text>
 <text x="641.7" y="577.5" font-size="11" fill="#5b636d" text-anchor="middle">logic</text>
-<rect x="858.3" y="913.7" width="173.8" height="64.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<rect x="890.4" y="913.7" width="173.8" height="64.2" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
 <rect x="858.3" y="694.4" width="123" height="112.3" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
 <text x="919.8" y="749" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U5</text>
 <text x="919.8" y="763.3" font-size="11" fill="#5b636d" text-anchor="middle">Load-cell amplifier</text>

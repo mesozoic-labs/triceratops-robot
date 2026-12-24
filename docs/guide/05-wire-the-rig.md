@@ -9,7 +9,7 @@ power whatever any program does, and a three-minute test that shows every day wh
 ![What is joined with what: supplies, contactor, relay module, Teensy, motor](images/rig-wiring/blocks.svg)
 
 <!-- table: cost -->
-**Cost:** $830 to $1,580, likely $1,030, before tax and shipping. Parts for $920 of it are
+**Cost:** $830 to $1,840, likely $1,090, before tax and shipping. Parts for $970 of it are
 used again in the leg. Motors, load cell and tools are not included.
 <!-- end -->
 
@@ -39,8 +39,8 @@ of the two needs anything from this chapter. Do them before part E.
    directly. No chip and no program is involved. The second one opens the coil once more through relay 1, and it tells
    the Teensy to stop the motor.
 2. **The Teensy's permit.** K1 stays closed only while the Teensy agrees. K1 opens when the USB cable is pulled, when
-   the bus rises above 54 V, and about one second after the Teensy's own program hangs. **It does not open when only the
-   computer freezes** while no motor works.
+   the bus rises above 54 V, and about one second after the Teensy's own program hangs. After each start the Teensy
+   agrees only once it has seen K1 open. **K1 does not open when only the computer freezes** while no motor works.
 3. **The motor itself.** When it hears nothing for 0.05 seconds, it lets go. No real motor has shown us this yet:
    chapter 9 tests it.
 4. **Your hand.** The OUTPUT button of the 48 V supply and the switch of the power strip work even when everything
@@ -268,7 +268,8 @@ Do this before you wire them.
 | Part | Do | Right when |
 | --- | --- | --- |
 | Thermal switch TH1 | Meter at its two blades. Then hold its metal cap into boiling water with pliers, the blades up and dry | Below 0.5 Ω. OL after half a minute in the water. Below 0.5 Ω again when it is cool. Then put it under one screw of R2, the cap flat on the plate |
-| Relay module KR | It has four relays with two changeover contacts each. We call the two of relay 1 `1A` and `1B`. Each has three terminals: C, NO and NC. Find them by the print, check with the meter, and stick tape with our names beside them. You need 1A-C, 1A-NO, 1B-C, 1B-NO, 2A-C, 2A-NC, 3A-C, 3A-NO, 3B-C and 3B-NO | C to NC below 0.5 Ω, C to NO shows OL |
+| Relay module KR | It has four relays with two changeover contacts each. We call the two of relay 1 `1A` and `1B`. Each has three terminals: C, NO and NC. Find them by the print, check with the meter, and stick tape with our names beside them. You need 1A-C, 1A-NO, 1B-C, 1B-NO, 2A-C, 2A-NC, 3A-C, 3A-NO, 3B-C and 3B-NO. V+ may be marked VCC | C to NC below 0.5 Ω, C to NO shows OL |
+| USB isolator U6 | Look for a small switch that sets the speed. Not every board has one. Set it to 12 Mbit/s, also called full speed or FS | 12 Mbit/s. On 1.5 Mbit/s the computer finds no board |
 | Clamp U2 | It has a row of small switches. The one marked `OTP EN` belongs to a temperature sensor that you do not have. Push it to OFF. If yours are only marked S1 to S4, push all four to OFF | OFF. Left on, the clamp may switch itself off and burn nothing. Its lamps show that in part F |
 | Resistors | Measure each one and put its name on a flag of tape | R6 100 kΩ, R14 5.1 kΩ, R18 4.7 kΩ, R11 1 kΩ, R12 and R13 120 Ω, R15 to R17 10 kΩ. Each within 2 % |
 | Emergency stop S0 | Open its yellow box. Meter at 11 and 12, then at 21 and 22 | Below 0.5 Ω, and OL while the button is pressed. A contact marked 13 and 14 is the wrong type |
@@ -427,6 +428,8 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 - One leg of R18 goes into XD2, the other one into the lever connector XR.
 - R11 stands between IN3 and GND of the relay module. Each of its legs shares a ferrule with the wire of that terminal.
 - **2A goes to NC,** all others to NO.
+- **1A-NO and 2A-NC lead to the Teensy. 3A-C, 3A-NO and 1B-C carry 24 V.** A strand between the two kinds can kill the
+  Teensy. Look at these five terminals from all sides.
 
 ### Step 08. 0 V of the Teensy, and the bus voltage
 
@@ -462,13 +465,14 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 | 774 | TA: GND2 | U3: GND | C22, black | 200 mm | TA: its own pin, U3: plug |
 | 775 | U3: H | WH: 2 | 20 AWG white | 500 mm | WH: bare, 11 mm |
 | 776 | U3: L | WL: 2 | 20 AWG blue | 450 mm | WL: bare, 11 mm |
-| 777 | U3: G | XD0: 8 | 20 AWG black | 500 mm |  |
+| 777 | U3: G | XD0: 8 | 20 AWG black | 550 mm |  |
 | 831 | TA: USB | U6: device | USB cable | 300 mm | TA: plug, U6: plug |
 <!-- end -->
 
 - Cable C22 has a white plug for the module and four pins for the adapter. **Count the contacts from the side that is
   marked GND on the module: GND, 5 V, TX, RX.** The colors in the table are those of the module's maker. Cables of
   others have yellow and white the other way round.
+- The screw terminals on the other side of the module are marked H, L, × and G. × stays empty.
 - Twist 775 and 776 around each other, about one turn per 20 mm.
 - Put the A plug of the short USB cable into U6. Its other end waits for the Teensy.
 
@@ -529,7 +533,8 @@ All wires of the box together:
 
 ## Part C. Cables
 
-**First put everything at its place.** The lengths of the cables are made for this one.
+**First put everything at its place.** The lengths of the cables are made for this one. Which way each cable takes on
+the rig, and what holds it, is in [chapter 4](04-build-the-rig.md#the-ways-of-the-cables).
 
 ![Where everything stands on the table](images/rig-wiring/table.svg)
 
@@ -641,7 +646,8 @@ longer and has an open end, it may take the place of this lead.
 | 105 | PE: c | FRAME: stud | 14 AWG green-yellow | 2500 mm | PE: ring lug M6, FRAME: ring lug M8 |
 <!-- end -->
 
-1. **The three ends at the supply stay loose until part F.** Tape each one.
+1. **The three ends at the supply stay loose until part F.** Tape each one. They will go to the big terminals at its
+   back. The small pair in front is for 5 A only (maker's manual).
 2. The ring lug for the frame already sits under the earth screw at the back of the rig. Take it off, crimp it onto wire
    105 and put it back between the two toothed washers. Tighten the screw to 20 N·m
    ([chapter 4, step 8](04-build-the-rig.md#step-8-table-stop-button-tape-earth-screw)).
@@ -657,9 +663,10 @@ This is the part that finds mistakes for free. Do every row, in this order, and 
 **First with eyes and fingers:**
 
 1. Tug at every wire once more. Tug twice at 114, 116 and 475: no test shows when one of them is loose.
-2. Take a flashlight and look at K1 between A1 and 1, 5 and 13, 6 and 14, at the relay module around V+, and at the
-   Teensy's adapter. No strand may stick out of a ferrule.
-3. Nothing metallic lies in the box: no strand, no chip, no screw.
+2. Take a flashlight and look at K1 between A1 and 1, 5 and 13, 6 and 14, at all terminals of the relay module, and at
+   the Teensy's adapter. No strand may stick out of a ferrule.
+3. Read both fuses. F1 holds the one marked 10 A and 80 V, F4 the one marked 1 A.
+4. Nothing metallic lies in the box: no strand, no chip, no screw.
 
 **Then with the meter:**
 
@@ -690,7 +697,7 @@ This is the part that finds mistakes for free. Do every row, in this order, and 
 | T5 | PS1: + is still the loose end of wire 101 | PS1: + | K1: 1; D1: + | below 0.5 Ω | wires 101, 106, 129, fuse F1 |
 | T6 | Take F1 out. Put it back after the test | PS1: + | K1: 1 | OL or above 1 MΩ | a wire goes around F1 |
 | T7 | Red probe on K1 | K1: 1 | XD0: F | OL or above 50 kΩ | D1 the wrong way round |
-| T8 | Set the meter to diode test | XD0: F, red probe | K1: 1, black probe | 0.8 to 1.3 V | D1, wires 129, 130 |
+| T8 | Set the meter to diode test. Red probe on XD0, the black one on K1 | XD0: F | K1: 1 | 0.8 to 1.3 V | D1, wires 129, 130 |
 | T9 |  | these pairs | K1: 1 and K1: 2; K1: 3 and K1: 4; K1: 5 and K1: 6 | OL or above 1 MΩ | K1 is stuck, or a strand of wire bridges it |
 | T10 |  | these pairs | K1: 2 and K1: 3; K1: 4 and K1: 5; K1: 6 and U2: IN+ | below 0.5 Ω | wires 107, 108, 701 |
 | T11 | Push K1 in with a screwdriver, at the small slide in its front | K1: 1 | U2: IN+ | below 0.5 Ω | wires 107, 108, 701 |
@@ -841,8 +848,10 @@ because the red button is released and K1 is open.
 ### E3. The Teensy
 
 1. Strip off. Wait 10 seconds.
-2. Put the Teensy into its adapter. **Its USB socket points to the right, toward U6.** All pins sit in their holes.
-3. Plug the short USB cable into it. Strip on. Then plug the extension into the computer.
+2. Put the Teensy into its adapter. **Its USB socket points to the right, toward U6.** Look along both sides: every pin
+   sits in a hole, and none stands beside the end of a row.
+3. Plug the short USB cable into it. Strip on. Then plug the extension into the computer. A lamp on the CAN module
+   lights up: it has power.
 
 <!-- table: live-2 -->
 | Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
@@ -886,7 +895,13 @@ because the red button is released and K1 is open.
 
 6. End it with Ctrl+C.
 
-**If it says that there is no board** or that the versions differ, [chapter 7](07-flash-the-teensy.md) helps.
+**If it says that the versions differ,** [chapter 7](07-flash-the-teensy.md) helps.
+
+**If it says that there is no board** although V12 and V13 are right, look at the switch of the isolator (A5). Then try
+without the isolator: strip off, join the short cable and the extension directly, start the program again. If the board
+answers now, your isolator does not get along with the Teensy.
+[This page](../../electrical/rig/README.md#what-nobody-has-checked-yet) names a faster one. Do not go on to part F
+without an isolator. If the board stays silent, [chapter 7](07-flash-the-teensy.md) helps.
 
 ## Part F. 48 V without a motor
 
@@ -895,13 +910,18 @@ because the red button is released and K1 is open.
 ### F1. Set the supply
 
 1. Nothing is connected to its terminals. Plug it into the strip. OUTPUT is off. Strip on.
-2. Set 48.0 V, a current limit of **1 A** and an over-voltage protection of **52 V**. Its manual says how. The lamp CC
-   on such a supply means: it has reached the current limit.
-3. Do test V23 below. Then OUTPUT off, strip off, and the supply's mains plug out.
-4. Connect wires 101, 102 and 103. **Look twice: red on +, black on −, green-yellow on the earth sign.** Go by the
-   signs, not by the colors of the terminals. Some makers have a black terminal for earth. Cover all bare metal of the
-   three terminals with insulating tape: they stay live when the red button is pressed.
-5. Plug the supply in again.
+2. Set 48.0 V, a current limit of **1 A** and an over-voltage protection of **52 V**. Its manual says how. On the
+   SPS-6015H the button OVP opens this setting, the current knob switches it on, the voltage knob sets it, and OVP
+   closes it (from a search result). The lamp CC on such a supply means: it has reached the current limit.
+3. **OUTPUT must never come on by itself.** Switch the strip off, count to ten, and switch it on. OUTPUT must be off. If
+   it is on, the supply is in a mode that the maker calls OPN. Hold the OUT button for 3 seconds to leave it, then try
+   again. Look whether the 48.0 V, the 1 A and the 52 V are still set. If your supply forgets them, write "Set me each
+   day" on it.
+4. Do test V23 below. Then OUTPUT off, strip off, and the supply's mains plug out.
+5. Connect wires 101, 102 and 103 at its back. **Look twice: red on +, black on −, green-yellow on the earth sign.** Go
+   by the signs, not by the colors of the terminals. Some makers have a black terminal for earth. Cover all bare metal
+   of the three terminals with insulating tape: they stay live when the red button is pressed.
+6. Plug the supply in again.
 
 ### F2. Measure
 
@@ -937,6 +957,9 @@ Then OUTPUT off, turn the red button back, and end the program with Ctrl+C.
 
 ### F3. The test of the day
 
+**Practice it first, if you like,** without the rig and without any voltage: on the
+[virtual board](../../firmware/README.md#the-virtual-board) of chapter 7.
+
 Close the door. This test comes at the start of every day on which you use the rig. It takes about three minutes:
 
 ```bash
@@ -962,6 +985,10 @@ It says what to do and checks what the board sees. Answer "n" when it asks for a
 **Right when** it ends with "All nine steps were right". If a step is wrong, it names the tests of this chapter that
 show where the mistake is.
 
+**If step 1 fails now and then, and all those tests are right,** there may be a film on the two watching contacts. They
+carry very little current. OUTPUT off. Press the red button and turn it back ten times, and push K1 in ten times. This
+rubs the film off.
+
 ### F4. Try the rest
 
 Start `watch.py permit` again. "Power on" means: OUTPUT is off, press START, then switch OUTPUT on. The door is closed
@@ -971,7 +998,7 @@ for rows 1 to 4. Open it for the others.
 | --- | --- | --- |
 | 1 | Power on, press the red button, wait until the voltmeter is dark, OUTPUT off, turn the button back. **Ten times** | The same each time. K1 opens at once |
 | 2 | Power on. Pull the USB plug out of the computer. OUTPUT off. Plug it in again and start the program again | K1 opens at once. Nothing starts by itself |
-| 3 | Power on. Switch the strip off. Wait until the voltmeter is dark, switch it on again | K1 opens at once and stays open. Without 24 V the board cannot see the contactor, and the program says so. If the line then ends with `CONTACTOR_STUCK`, the voltage only fell slowly: end the program and start it again. Look at the supply: if its OUTPUT comes back on by itself, write that on it |
+| 3 | Power on. Switch the strip off. Wait until the voltmeter is dark, switch it on again | K1 opens at once and stays open. Without 24 V the board cannot see the contactor, and the program says so. If the line then ends with `CONTACTOR_STUCK`, the voltage only fell slowly: end the program and start it again. Look at the supply: its OUTPUT must be off now. If it is on, see F1, point 3 |
 | 4 | Red button pressed. Press START | Nothing happens |
 | 5 | **Never do this row with a motor plugged in.** Set the over-voltage protection to 56 V. Red probe on XD1: F, black on XD0: F. Power on. Turn the voltage up slowly, about 0.2 V per second | K1 opens between 53 and 55 V, and the line ends with `BUS_OVERVOLTAGE`. **If it is still closed at 55 V,** turn back and look at T47 and T48. Afterwards end the program with Ctrl+C |
 | 6 | OUTPUT off. Set 48.0 V. Set the protection to 52 V. OUTPUT on, K1 stays open. Turn the voltage up slowly | The supply switches itself off at 52 V. If it is still on at 53 V, its protection is not set |
@@ -1019,12 +1046,16 @@ this number.
 
 ## Every day
 
-**Before the first test of the day:** nothing lies on START, the computer does not go to sleep by itself, and
-`watch.py test` has ended with "All nine steps were right".
+**Before the first test of the day:**
+
+- Nothing lies on START, and the computer does not go to sleep by itself.
+- The supply still stands at 48.0 V, limit 10 A, protection 52 V. Read the voltage with OUTPUT on **before you press
+  START**: K1 is open then, and the voltmeter in the door stays dark. OUTPUT off again.
+- `watch.py test` has ended with "All nine steps were right".
 
 | When | Order |
 | --- | --- |
-| Power on | the program gives its permit, then START, then OUTPUT on |
+| Power on | strip on, the program gives its permit, then START, then OUTPUT on |
 | After a stop | OUTPUT off, red button back, START, OUTPUT on |
 | Before you reach in | red button, the voltmeter goes dark, OUTPUT off |
 | At the end | the same, then strip off |
@@ -1056,8 +1087,8 @@ they find. Everything off, voltmeter dark, motor unplugged:
 
 ## If the power does not go
 
-The red button is pressed, and the voltmeter stays lit. The program's line then ends with `CONTACTOR_STUCK` after a few
-seconds.
+The red button is pressed, and the voltmeter stays lit. Two seconds after the stop the program's line ends with
+`CONTACTOR_STUCK`.
 
 1. **Switch OUTPUT off.**
 2. **Switch the power strip off.**

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from copy import copy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from electrical import calc
 from electrical.rig import solve
@@ -49,6 +49,10 @@ class Failure:
     group: str = ""                                     # wire, contact, part, core, neighbor
     shown: str = ""                                     # what shows it if none of the tests does
 
+    def without(self, off: tuple[str, ...]) -> Failure:
+        """The same failure, and these supplies give nothing."""
+        return replace(self, off=off)
+
 
 @dataclass
 class Machine:
@@ -63,6 +67,8 @@ class Machine:
         self.blown: set[str] = set()
         self.over: dict[str, tuple[float, float]] = {}  # terminals of the Teensy that ever got too much: V, and A
         self.mode, self.faults, self.output, self.chatters = "SETUP", "", False, False
+        self.opened = False                             # has_opened_: since its start the board saw K1 open once
+        self.jammed = False                             # contactor_stuck_: K1 did not open when it had to
         self.breaks(self.failure)
 
     def breaks(self, failure: Failure) -> Machine:
@@ -103,7 +109,7 @@ class Machine:
     def select(self) -> Machine:
         """The computer names the profile. Only then does the board give its permit, unless there is power already."""
         if self.mode == "SETUP":
-            self.mode, self.faults = ("FAULT", "CONTACTOR_STUCK") if self.live else ("OFF", "")
+            self.mode, self.faults = ("FAULT", "CONTACTOR_STUCK") if self.jammed else ("OFF", "")
         return self.settle()
 
     def deselect(self) -> Machine:
@@ -113,12 +119,13 @@ class Machine:
         return self.settle()
 
     def clear(self) -> Machine:
-        if self.mode == "FAULT" and self.bus <= BUS["trip"] and not self.live:
+        if self.mode == "FAULT" and self.bus <= BUS["trip"] and not self.jammed:
             self.mode, self.faults = "OFF", ""
         return self.settle()
 
     def arm(self) -> Machine:
-        if self.mode == "OFF" and not self.stop and self.closed and BUS["min"] <= self.bus <= BUS["clamp"]:
+        if self.mode == "OFF" and self.opened and not self.stop and self.closed \
+                and BUS["min"] <= self.bus <= BUS["clamp"]:
             self.mode = "ACTIVE"
         return self.settle()
 
@@ -130,10 +137,16 @@ class Machine:
         return self.board and "USB" not in self.failure.off and "board off" not in self.moved
 
     @property
+    def agrees(self) -> bool:
+        """What the firmware wants at its permit pin."""
+        return self.opened and self.mode not in ("SETUP", "FAULT")
+
+    @property
     def permit(self) -> bool | None:
+        """The level at the permit pin. None: the board has no power."""
         if not self.usb:
             return None
-        return self.failure.stuck if self.failure.stuck is not None else self.mode not in ("SETUP", "FAULT")
+        return self.agrees if self.failure.stuck is None else self.failure.stuck
 
     @property
     def stop(self) -> bool:
@@ -193,7 +206,7 @@ class Machine:
 
     @property
     def voltmeter(self) -> float:
-        return self.net.volt("H3.+", "H3.-")
+        return 0.0 if "H3" in self.failure.dead else self.net.volt("H3.+", "H3.-")
 
     @property
     def motor(self) -> float:
@@ -219,10 +232,10 @@ class Machine:
         self.chatters, seen = False, []
         for _ in range(60):
             self._solve()
-            state = (frozenset(self.moved), frozenset(self.blown), self.mode)
+            state = (frozenset(self.moved), frozenset(self.blown), self.mode, self.faults, self.opened, self.jammed)
             if state in seen:
                 circle = seen[seen.index(state):]
-                self.chatters = any("K1" in moved for moved, _, _ in circle)
+                self.chatters = any("K1" in moved for moved, *_ in circle)
                 break
             seen.append(state)
             if not any(step() for step in self._steps()):
@@ -292,18 +305,22 @@ class Machine:
         return self._set("K1", volt >= (DROP_OUT if "K1" in self.moved else PICK_UP))
 
     def _board(self) -> bool:
-        """controller.cpp: over-voltage, and power that does not go after a stop, in every state with a profile. The
-        rest while a motor works."""
-        if self.mode in ("SETUP", "FAULT") or not self.usb:
+        """controller.cpp: over-voltage, and power that does not go without the permit or after a stop, in every state
+        with a profile. The rest while a motor works. A fault stays until somebody clears it."""
+        if not self.usb:                                # when its power comes back, it starts from the beginning
+            self.mode, self.faults, self.opened, self.jammed = "SETUP", "", False, False
             return False
+        before = self.opened, self.jammed, self.mode, self.faults
+        self.opened |= not self.closed
+        self.jammed = self.closed and (self.jammed or self.live and (self.stop or not self.agrees))
         works = self.mode == "ACTIVE"
-        reasons = {"BUS_OVERVOLTAGE": self.bus > BUS["trip"], "CONTACTOR_STUCK": self.stop and self.live,
+        reasons = {"BUS_OVERVOLTAGE": self.bus > BUS["trip"], "CONTACTOR_STUCK": self.jammed,
                    "STOP_REQUEST": works and self.stop, "CONTACTOR_OPEN": works and not self.closed,
                    "BUS_UNDERVOLTAGE": works and self.bus < BUS["min"]}
-        self.faults = ", ".join(name for name, there in reasons.items() if there)
-        if self.faults:
-            self.mode = "FAULT"
-        return bool(self.faults)
+        if self.mode != "SETUP" and any(reasons.values()):
+            self.mode, known = "FAULT", self.faults.split(", ")
+            self.faults = ", ".join(name for name, there in reasons.items() if there or name in known)
+        return before != (self.opened, self.jammed, self.mode, self.faults)
 
     def _heat(self) -> bool:
         return self.net.amps.get("R2", 0.0) ** 2 * 2.0 > TOO_HOT and self._set("TH1", True)

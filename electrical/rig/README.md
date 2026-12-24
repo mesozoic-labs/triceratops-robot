@@ -19,6 +19,7 @@ rig is in [`cad/rig/`](../../cad/rig/README.md).
 - [Every single failure](#every-single-failure)
 - [Wrong wires, wrong orders](#wrong-wires-wrong-orders)
 - [Parts and prices](#parts-and-prices)
+- [Room for a servo of the head or the tail](#room-for-a-servo-of-the-head-or-the-tail)
 - [What moves into the box of the leg](#what-moves-into-the-box-of-the-leg)
 - [What nobody has checked yet](#what-nobody-has-checked-yet)
 - [Change something](#change-something)
@@ -49,6 +50,9 @@ other. Each of them alone opens K1:
   "closed". One that breaks behind it reads as "open", and then the board refuses to let a motor work.
 - **R18, 4.7 kΩ, stands before these two watching contacts.** If one of their wires touches the coil's line, it brings
   about 5 mA. The coil needs 224 mA.
+- **These two contacts carry little current:** 1.1 to 1.5 mA (calculated). For contact 21-22 of K1 the maker names 5 mA
+  at 17 V as the least. So a film on it can one day keep it from conducting. That reads as "closed" or as a stop, never
+  as "open": the rig then does not start. Chapter 5, part F3, says how to rub the film off.
 - **R11, 1 kΩ, keeps relay 3 off** while the Teensy is not there or restarts.
 - **K1's coil needs no extra part.** It has its own suppressor (maker). A contactor without one needs a P6KE30CA diode
   across A1 and A2, or the coil's voltage spike wears out the small relay contacts.
@@ -66,8 +70,9 @@ stand against that:
 2. **The motor still stops.** The red button also tells the Teensy, which takes the torque away. If the Teensy hangs,
    the motor hears nothing and lets go after 0.05 s. The second half is a promise of the maker until chapter 9 has
    tested it.
-3. **You see it.** The voltmeter in the door stays lit. The mirror contact reports it as well: 2.5 s after the stop the
-   board shows the fault `CONTACTOR_STUCK` and lets no motor work any more. The test of the day does not get past its
+3. **You see it.** The voltmeter in the door stays lit. The mirror contact reports it as well: 2 s after the stop the
+   board shows the fault `CONTACTOR_STUCK` and lets no motor work any more. After a restart it gives no permit before it
+   has seen K1 open, so contacts that welded in the last session show at once. The test of the day does not get past its
    first step.
 4. **Your hand.** OUTPUT and the switch of the strip cut the power in front of K1.
 
@@ -142,8 +147,8 @@ So let the energy grow in small steps, with every new motor and after every chan
    bus rises by more than 3 V here, it does not.** The red button still protects you, but a stop at high speed can then
    destroy the motor. Ask the maker of the clamp before you go on.
 
-Both rows together take about half an hour (estimated). [`sizing.py`](sizing.py) works them out for both motors, with any
-load up to the disc, and for what nobody knows yet: the inertia of the rotors, how warm the windings are, and the
+Both rows together take about half an hour (estimated). [`sizing.py`](sizing.py) works them out for both motors, with
+any load up to the disc, and for what nobody knows yet: the inertia of the rotors, how warm the windings are, and the
 capacitors in the motor.
 
 ### Current
@@ -200,11 +205,15 @@ profile is `bench`.
 <!-- end -->
 
 - **Power comes only over USB,** through the isolator U6. It keeps a fault on the 48 V side away from the computer, and
-  the motor's current out of the USB cable. The Teensy and its modules need about 0.17 A. The isolator passes 0.2 A
-  (from a buyer's review, not confirmed), and test V12 shows whether that is enough. Never connect a second 5 V supply.
-- **CAN module U3** has an isolated CAN side. Both end resistors of 120 Ω sit in the box, 3 m away from the motor. An
-  echo on this short line is over after 0.21 µs, and one bit lasts 1 µs (calculated). If a motor brings its own
-  resistor, one of the two comes out.
+  the motor's current out of the USB cable. The Teensy and its modules need about 0.17 A. The
+  converter on such an isolator is made for 0.2 A (shop listings), and test V12 shows whether that is enough. Never
+  connect a second 5 V supply.
+- **CAN module U3** runs on 5 V, but gives the Teensy only 3.3 V (maker's circuit diagram). Its CAN side is isolated.
+  The terminal G is the screen of the cable: inside the module 1 MΩ joins it with the isolated 0 V. Wire 777 ties it to
+  0 V, so that the motor and the module speak of the same voltages.
+- **Both end resistors** of 120 Ω sit in the box, 3 m away from the motor. The module has none (maker). An echo on this
+  short line is over after 0.21 µs, and one bit lasts 1 µs (calculated). If a motor brings its own resistor, one of the
+  two comes out.
 - **Bus voltage:** R6 and R14 divide it by 20.6. The Teensy's 3.3 V are its yardstick, so the reading is right to
   about 1 %. If wire 431, 764 or 765 breaks, or R6, or R14 has a short, the board reads 0 V or nonsense and no longer
   sees 54 V. A motor that works then stops: 0 V is too little, and nonsense does not agree with what the motor measures
@@ -229,20 +238,22 @@ The firmware is the same, so what is missing was looked up in its sources.
 **No signal is faked.** Pins without a partner stay open, or go where the firmware reads "none".
 
 **Power that does not go** is a fault for the firmware, with or without a supervisor board. If K1 still reads as closed
-2.5 s after a stop, or after the permit is gone, and there is voltage behind it, the board reports `CONTACTOR_STUCK` and
-lets no motor work until the power is gone. It cannot open a welded contactor: only your hand at OUTPUT or at the strip
-can cut the power then.
+2 s after a stop, or 0.3 s after the permit is gone, and there is voltage behind it, the board reports
+`CONTACTOR_STUCK`. It lets no motor work until it has seen K1 open. It cannot open a welded contactor: only your hand at
+OUTPUT or at the strip can cut the power then.
 
 ## Every single failure
 
 [`failures.py`](failures.py) breaks every wire, contact, relay, fuse, resistor and module of the rig, one at a time. It
 lets every two cores of a cable touch, every core and the frame, and every two neighboring terminals on K1, the
-relay module, the Teensy's adapter and the two rows of terminals. Each time it works out all voltages and asks three
-questions: is the power still on, does the red button cut it, and does it stay off after that?
+relay module, the Teensy's adapter and the two rows of terminals. Each time it works out all voltages and asks four
+questions: is the power still on, does the red button cut it, does it stay off after that, and does the Teensy get more
+than it stands?
 
 **The red button works with every one of these failures but two:**
 
-- **K1 is welded or jammed.** See [above](#one-contactor-and-what-that-means).
+- **K1 is welded or jammed.** One welded contact is enough for that. It holds the slide on which the other two sit, and
+  nobody promises that these then open. See [above](#one-contactor-and-what-that-means).
 - **The red button turns, but its contacts do not follow.** Both contacts hang on the same button. That is why chapter
   5 tests the button every day.
 
@@ -259,11 +270,11 @@ Where a failure shows first:
 | Test of the day, step 2: START without permit | 3 |
 | Test of the day, step 3: permit | 16 |
 | Test of the day, step 4: START | 38 |
-| Test of the day, step 7: OUTPUT on | 53 |
+| Test of the day, step 7: OUTPUT on | 55 |
 | Test of the day, step 8: emergency stop | 13 |
-| Only the tests without power | 80 |
+| Only the tests without power | 81 |
 | No test | 10 |
-| **All** | **326** |
+| **All** | **329** |
 <!-- end -->
 
 **What the test of the day cannot see,** but your safety needs, is in the monthly list of
@@ -352,6 +363,9 @@ so each one covers for the other. They carry only the braking current. 475 is th
 | R16 has a short | nothing, it goes on working | works |  | test of the day, step 1 |
 | R17 is broken | nothing, it goes on working | works |  | test of the day, step 1 |
 | R17 has a short | nothing, it goes on working | works |  | test of the day, step 1 |
+| D1 is broken | nothing, it goes on working | works |  | before power: T8 |
+| D1 has a short | power goes off | works |  | test of the day, step 7 |
+| The voltmeter H3 stays dark | nothing, it goes on working | works |  | test of the day, step 7 |
 | The 24 V adapter gives nothing | power goes off | works |  | test of the day, step 1 |
 | The 48 V supply gives nothing | power goes off | works |  | test of the day, step 7 |
 | Somebody turns the supply up to 60 V, and its own limit of 52 V fails | power goes off | works |  | test of the day, step 7 |
@@ -377,19 +391,27 @@ The five cases that no test finds do nothing: the cores are joined anyway, at XD
 ### Danger for the Teensy
 
 More than 3.3 V at one of its pins can kill it, unless a resistor in front keeps the current small. These single
-failures bring more:
+failures bring more, and part D of chapter 5 finds each of them before the Teensy goes into its adapter:
 
 <!-- table: harm -->
-| What fails | What reaches the Teensy | Into the pin | Found by |
+| What fails | What reaches the Teensy | Into the pin | Found before it goes in, by |
 | --- | --- | --- | --- |
-| R6 has a short | up to 48 V at TA: 14 | more than 1 A | test of the day, step 7 |
-| KR: V+ touches IN3 | up to 24 V at TA: 5, 24 to 27, 3V3a, 3V3b | more than 1 A | test of the day, step 2 |
-| Wire 744 is broken | up to 4.1 V at TA: 5 | 5.7 mA | test of the day, step 1 |
-| Wire 766 is broken; Wire 767 is broken; R14 is broken | up to 48 V at TA: 14 | 0.4 mA | test of the day, step 7 |
+| KR: 3A-NO touches 1A-NO | up to 24 V at TA: 2 | more than 1 A | T34 |
+| KR: 3A-C touches 1A-NO | up to 24 V at TA: 2 | more than 1 A | T43, T50 |
+| KR: 3A-C touches 2A-NC | up to 24 V at TA: 3 | more than 1 A | T20, T50 |
+| KR: 3A-NO touches 2A-NC | up to 24 V at TA: 3 | more than 1 A | T34 |
+| KR: V+ touches IN3 | up to 24 V at TA: 5, 24 to 27, 3V3a, 3V3b | more than 1 A | T20, T50 |
+| R6 has a short | up to 48 V at TA: 14 | more than 1 A | T48 |
+| KR: 1B-C touches 1A-NO | up to 24 V at TA: 2 | 188 mA | T43 |
+| KR: 1B-C touches 2A-NC | up to 24 V at TA: 3 | 188 mA | T31 |
+| Wire 744 is broken | up to 4 V at TA: 5 | 6 mA | T19, T46 |
+| Wire 766 is broken; Wire 767 is broken; R14 is broken | up to 48 V at TA: 14 | less than 1 mA | T47 |
 <!-- end -->
 
-- **The first two kill it.** T48 finds the one and T50 the other before the Teensy is in its adapter. A resistor like R6
-  hardly ever fails as a short. What T48 really finds is a wrong resistor, or a strand that goes around it.
+- **R6** hardly ever fails as a short. What T48 really finds is a wrong resistor, or a strand that goes around it.
+- **Relay module:** some of its contacts carry 24 V for the coil, others lead to the pins 2 and 3. If a strand joins
+  two of them, 24 V reach the pin until a relay joins it with 0 V and fuse F4 blows. That takes a few milliseconds,
+  which is too long.
 - **Wire 744** is the relay module's way to 0 V. Without it the current of the relays goes through R11 into pin 5, for
   the few milliseconds until they have dropped.
 - **R14 and its two wires:** the 100 kΩ of R6 let less than half a milliampere through, and the Teensy opens K1 at once.
@@ -400,12 +422,18 @@ failures bring more:
 What happens when somebody mixes something up, and which test shows it. [`check.py`](check.py) also swaps every two
 wires that end at the same part, and looks whether a test notices.
 
+**Every order of switching:** [`orders.py`](orders.py) does with the healthy rig whatever hands can do, in every order:
+strip, USB plug, 24 V, OUTPUT, permit, START, red button, the motor's plug. The rig then never gets into a state in
+which the motor has power while the red button is pressed, without the permit, or before somebody has pressed START.
+
 ### Wrong wires
 
 <!-- table: wrong-wires -->
 | Mistake | What it leads to if nobody notices | Shown by | What to do |
 | --- | --- | --- | --- |
 | Plus and minus of the 48 V supply swapped | The diode D1 carries the current: the supply shows under 2 V and its lamp for current limit. Nothing else gets power | V24 | OUTPUT off, change the two wires |
+| The supply lead at the small terminals in front of the supply, not at the big ones at its back | The front ones are for 5 A (maker's manual). They get hot, or the supply switches off | a look | Use the terminals at the back |
+| The two fuses swapped, or a car fuse for 32 V in F1 | Swapped: the 1 A in F1 blows as soon as a motor works. 32 V: it may keep burning when it should cut 48 V | a look, before part D | F1 holds the one marked 10 A and 80 V, F4 the one marked 1 A |
 | Plus and minus of the 24 V adapter swapped | −24 V at the relay module, which may destroy it | V2, V3 | V1 comes before the adapter is connected: do it |
 | Two cores of the emergency-stop cable swapped | The contactor does not close. No damage | T21, T37 | Go by the numbers on the contacts: 11 and 12, 21 and 22 |
 | Plus and minus of the motor lead swapped | −48 V at the motor, which destroys its electronics | T14, T15 | T14, T15 and V27, before any motor is plugged in |
@@ -418,6 +446,8 @@ wires that end at the same part, and looks whether a test notices.
 | The permit wire at another input of the relay module | The relays change their jobs: the contactor does not close, or the board takes its own missing permit for a stop | T46 | T46 and T50, before the Teensy goes in |
 | A wire on NC instead of NO at the relay module, or the other way round | The contactor does not close, or the board sees the opposite of what is true | T24, T31, T33, T43, T45 | Find each contact with the meter and mark it, as in step 05 and step 07 |
 | The Teensy the wrong way round in its adapter | It gets no 0 V and nothing works. Its supply pins meet only free terminals, so nothing breaks | V12 | USB out, turn it: its USB socket points to the USB isolator |
+| The Teensy one hole too far along its adapter | Its 5 V or 3.3 V meet 0 V: the board stays dead. The CAN module may get its supply the wrong way round | V12, V13 | Look along both sides before USB goes in: no pin stands beside its hole |
+| The speed switch of the USB isolator on 1.5 Mbit/s, if yours has one | The computer does not see the Teensy. No damage | `watch.py` finds no board | Set it to 12 Mbit/s, full speed |
 | The computer's USB cable straight into the Teensy, around the isolator U6 | Everything works. But a fault on the 48 V side can now reach the computer, and the motor's current gets a second way through it | nothing | The cable from the computer only fits into U6. Leave the inner cable in |
 | A second motor on the free plug of the first one | Both have the CAN number 1 and answer at the same time. Both may move | nothing | One motor at a time. Tape over the free plug |
 | The motor plugged in or pulled out while the voltmeter is lit | A spark burns the contacts. The motor's CAN side may die if 0 V makes contact last | nothing | Only when the voltmeter was lit, went dark, and OUTPUT is off |
@@ -436,7 +466,8 @@ wires that end at the same part, and looks whether a test notices.
 | The USB plug pulled, or the computer asleep, while a motor works | The contactor opens. The motor runs out by itself | Switch off the computer's sleep. Then begin again with OUTPUT off |
 | The computer freezes, or the program is killed, while no motor works | The permit stays, and K1 stays closed. The motor has 48 V, but no torque | Press the red button, then OUTPUT off |
 | The 24 V adapter pulled while a motor works | The contactor opens. It stays open when 24 V come back | OUTPUT off, then begin again |
-| The power strip off and on again, or a power cut | Nothing starts. But the supply may come back with OUTPUT on, see its manual | OUTPUT off before START |
+| The power strip off and on again, or a power cut | Nothing starts. But a supply in its mode OPN comes back with OUTPUT on | OUTPUT off before START. Part F shows how to leave that mode |
+| The program gives the permit while the strip is still off | Nothing starts. The board waits with its permit until it has seen the contactor open. For that it needs the 24 V | Strip on first. Then START |
 | OUTPUT off while a motor works | The board sees less than 40 V and stops. The contactor opens | Allowed at any time: it is your third way to stop |
 | Somebody turns the supply above 52 V while a motor works | The supply's own limit switches it off at 52 V. If that fails, the board opens the contactor at 54 V | Lock the supply's buttons. Set its limit as in part F |
 <!-- end -->
@@ -448,12 +479,12 @@ US dollars, before tax and shipping. Nothing is ordered.
 <!-- table: sums -->
 | What | US dollars |
 | --- | --- |
-| Low, likely, high | $834.97 / $1,029.39 / $1,584.64 |
-| Of the likely sum: read in a shop's offer on the day in the table | $735.56 |
-| from the project's records, read the same way | $223.52 |
+| Low, likely, high | $826.21 / $1,090.57 / $1,836.08 |
+| Of the likely sum: read in a shop's offer on the day in the table | $877.33 |
+| from the project's records, read the same way | $142.93 |
 | estimated | $70.31 |
-| Of the likely sum: parts that the leg uses again | $919.65 |
-| only for the rig | $109.74 |
+| Of the likely sum: parts that the leg uses again, and wire and connectors left over | $967.68 |
+| only for the rig | $122.89 |
 <!-- end -->
 
 - **read** means: seen in a shop's offer in a search result on that day. The shops' own pages could not be opened from
@@ -466,22 +497,22 @@ US dollars, before tax and shipping. Nothing is ordered.
 | ID | Pieces | What | Low | Likely | High | Price from | Used again |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `PSU-60V-15A` | 1 | Bench supply 0 to 60 V, 0 to 15 A, 900 W. Jesverty or KEHIPI SPS-6015H | $155.00 | $200.00 | $280.00 | [read 2026-12-23](https://www.amazon.com/dp/B0DMVPJCZ8) | yes |
-| `FUSE-FKS-10A` | 3 | Blade fuse 10 A, 80 V DC. Littelfuse 166.7000.5102 (FKS 80 V) | $5.55 | $10.05 | $17.43 | [read 2026-12-23](https://www.lcsc.com/product-detail/automotive-fuses_littelfuse-166-7000-5102_C3661992.html) |  |
+| `FUSE-FKS-10A` | 3 | Blade fuse 10 A, 80 V DC. Littelfuse 166.7000.5102 (FKS 80 V) | $5.55 | $10.05 | $23.64 | [read 2026-12-24](https://www.lcsc.com/product-detail/automotive-fuses_littelfuse-166-7000-5102_C3661992.html) |  |
 | `KBPC3510` | 1 | Bridge rectifier 35 A with blade terminals. EVVO or Comchip KBPC3510 | $3.49 | $3.49 | $12.47 | [read 2026-12-23](https://www.digikey.com/en/products/detail/evvo/KBPC3510/27691888) | yes |
-| `LC1D09BD` | 1 | Contactor, 3 poles, 24 V DC coil, 1 NO + 1 NC. Schneider Electric LC1D09BD | $68.02 | $68.02 | $151.00 | [records](https://www.kempstoncontrols.com/LC1D09BD/Schneider/sku/145866) | yes |
-| `ODRIVE-REGEN-CLAMP` | 1 | Regen clamp with screw terminals and its 2 Ω 50 W resistor. ODrive PWR-CLMP1-ST | $89.00 | $89.00 | $149.00 | [read 2026-12-24](https://shop.odriverobotics.com/products/odrive-regeneration-clamp) | yes |
-| `VOLTMETER-22` | 1 | Voltmeter for a 22 mm hole, 6 to 100 V DC, screw terminals | $3.19 | $5.00 | $9.99 | [read 2026-12-23](https://www.novatronicec.com/index.php/product/voltimetro-ad16-22dsv/) | yes |
-| `PTFIX-RD` | 2 | Distribution block, red, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273092 (PTFIX 6/12X2,5-NS35 RD) | $18.78 | $18.78 | $32.00 | [records](https://www.electricautomationnetwork.com/en/phoenixcontact/mstb-25-2-st-508-bd-so-3273092-phoenixcontact-distribution-block-ptfix-6-12x25-ns35-rd-3273092) | yes |
+| `LC1D09BD` | 1 | Contactor, 3 poles, 24 V DC coil, 1 NO + 1 NC. Schneider Electric LC1D09BD | $68.02 | $97.65 | $157.50 | [read 2026-12-24](https://livewiresupply.com/product/lc1d09bd/) | yes |
+| `ODRIVE-REGEN-CLAMP` | 1 | Regen clamp with screw terminals and its 2 Ω 50 W resistor. ODrive PWR-CLMP1-ST | $89.00 | $93.00 | $232.45 | [read 2026-12-24](https://shop.odriverobotics.com/products/odrive-regeneration-clamp) | yes |
+| `VOLTMETER-22` | 1 | Voltmeter for a 22 mm hole, 6 to 100 V DC, screw terminals | $3.19 | $5.00 | $9.99 | [read 2026-12-23](https://www.novatronicec.com/index.php/product/voltimetro-ad16-22dsv/) |  |
+| `PTFIX-RD` | 2 | Distribution block, red, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273092 (PTFIX 6/12X2,5-NS35 RD) | $11.52 | $18.78 | $32.00 | [records](https://www.electricautomationnetwork.com/en/phoenixcontact/mstb-25-2-st-508-bd-so-3273092-phoenixcontact-distribution-block-ptfix-6-12x25-ns35-rd-3273092) | yes |
 | `PTFIX-BU` | 3 | Distribution block, blue, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273090 (PTFIX 6/12X2,5-NS35 BU) | $24.21 | $24.21 | $48.00 | [records](https://us.wiautomation.com/phoenix-contact/general-automation/3273090-phoenix-contact-ptfix-6-12x2-5-ns35-bu) | yes |
-| `FUSE-HOLDER-ST4` | 2 | Fuse terminal for blade fuses, DIN rail. Phoenix Contact 3036372 (ST 4-FSI/C) | $14.36 | $14.36 | $26.00 | [records](https://rspsupply.com/p-826-phoenix-contact-3036372-fuse-modular-terminal-block-st-4-fsic.aspx) | yes |
-| `ADAPTER-24V-60W` | 1 | Desktop adapter 24 V DC, 2.5 A. Mean Well GST60A24-P1J | $18.60 | $18.60 | $28.00 | [records](https://www.jameco.com/z/GST60A24-P1J-MEAN-WELL-MEAN-WELL-GST60A24-P1J-60W-24V-AC-to-DC-Desktop-Switching-Power-Supply_2224411.html) | yes |
+| `FUSE-HOLDER-ST4` | 2 | Fuse terminal for blade fuses, DIN rail. Phoenix Contact 3036372 (ST 4-FSI/C) | $13.52 | $17.78 | $26.00 | [read 2026-12-24](https://www.electricautomationnetwork.com/en/phoenixcontact/fuse-modular-terminal-block-phoenix-contact-st-4-fsi-c-3036372) | yes |
+| `ADAPTER-24V-60W` | 1 | Desktop adapter 24 V DC, 2.5 A. Mean Well GST60A24-P1J | $13.74 | $18.60 | $28.00 | [records](https://www.jameco.com/z/GST60A24-P1J-MEAN-WELL-MEAN-WELL-GST60A24-P1J-60W-24V-AC-to-DC-Desktop-Switching-Power-Supply_2224411.html) | yes |
 | `MAINS-CORD-C13` | 1 | Mains cord with a C13 plug and earth | $3.00 | $6.00 | $10.00 | estimated | yes |
 | `POWER-STRIP-SWITCH` | 1 | Power strip with a switch, surge protection and earth | $10.00 | $20.00 | $30.00 | [read 2026-12-23](https://www.walmart.com/ip/CRST-Power-Strip-6-Outlet-Heavy-Duty-Surge-Protector-Individual-Switch-6ft-Extension-Cord-with-Flat-Plug-15A-Circuit-Breaker/254913745) | yes |
 | `FUSE-ATO-1A` | 3 | Blade fuse 1 A, 32 V. Littelfuse 0287001.PXCN | $1.05 | $1.50 | $3.00 | [read 2026-12-23](https://www.zoro.com/littelfuse-automotivefuse-blade-black-1a-32vdc-0287001pxcn/i/G021830843) |  |
 | `RELAY-4DPDT-24V` | 1 | Relay module, 4 relays with 2 changeover contacts each, 24 V DC, inputs from 2.5 V, DIN rail. CZH-LABS (Electronics-Salon) D-256T, 24 V version | $29.00 | $29.00 | $40.00 | [read 2026-12-23](https://www.czh-labs.com/products/electronics-salon-din-rail-mount-4-dpdt-signal-relay-interface-module-dc-24v-version-504) |  |
-| `KSD301-85C` | 1 | Thermal switch KSD301, opens at 85 °C, blade terminals, bag of 5 | $3.00 | $8.15 | $10.00 | [read 2026-12-23](https://www.neweggbusiness.com/p/9B-30D-007Z-00101) | yes |
-| `XALK178F` | 1 | Emergency-stop button in a yellow box, turn to release, 2 NC. Schneider Electric XALK178F | $36.00 | $42.79 | $60.00 | [records](https://www.kempstoncontrols.com/XALK178F/Schneider/sku/167934) | yes |
-| `XB5AA31` | 1 | Push button, green, 22 mm, 1 NO. Schneider Electric XB5AA31 | $7.15 | $7.15 | $20.00 | [records](https://us.wiautomation.com/schneider-electric/general-automation/signaling/XB5AA31) | yes |
+| `KSD301-85C` | 1 | Thermal switch KSD301, opens at 85 °C, blade terminals, bag of 5 | $3.00 | $8.15 | $10.00 | [read 2026-12-23](https://www.neweggbusiness.com/p/9B-30D-007Z-00101) |  |
+| `XALK178F` | 1 | Emergency-stop button in a yellow box, turn to release, 2 NC. Schneider Electric XALK178F | $36.00 | $42.79 | $143.33 | [records](https://www.kempstoncontrols.com/XALK178F/Schneider/sku/167934) | yes |
+| `XB5AA31` | 1 | Push button, green, 22 mm, 1 NO. Schneider Electric XB5AA31 | $7.15 | $22.34 | $33.11 | [read 2026-12-24](https://www.standardelectricsupply.com/Schneider-Electric-XB5AA31-Non-Illuminated-Pushbutton) | yes |
 | `PT-2.5` | 14 | Terminal, one wire on each side, DIN rail. Phoenix Contact 3209510 (PT 2,5) | $4.34 | $14.00 | $22.40 | [read 2026-12-23](https://lcsc.com/product-detail/Industrial-terminal-blocks_Phoenix-Contact-PT-2-5-3209510_C85523.html) | yes |
 | `END-STOPS` | 1 | 8 end stops for DIN rail and 2 end covers for the terminals PT-2.5 | $5.00 | $9.00 | $15.00 | estimated | yes |
 | `TEENSY-4.1` | 1 | Teensy 4.1 with pins fitted. PJRC TEENSY41_PINS | $35.50 | $35.50 | $45.00 | [read 2026-12-23](https://www.pjrc.com/store/teensy41_pins.html) | yes |
@@ -490,7 +521,7 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `M5-GROVE-PINS` | 1 | Cable from the CAN module's plug to single pins, 20 cm, 5 with pins and 5 with sockets. M5Stack A096 (Grove2Dupont) | $4.50 | $4.50 | $7.00 | [read 2026-12-23](https://shop.m5stack.com/products/grove2dupont-conversion-cable-20cm-5pairs) |  |
 | `ADS1220-MODULE` | 1 | Load-cell amplifier board, 24 bit, pins fitted. ShillehTek ADS1220, pre-soldered | $10.99 | $10.99 | $23.00 | [read 2026-12-23](https://shillehtek.com/products/ads1220-24-bit-adc-module-pre-soldered) | yes |
 | `JUMPER-F-M-300` | 1 | Jumper wires, socket to pin, 40 pieces, 30 cm. Adafruit 824 | $5.00 | $7.95 | $9.00 | [read 2026-12-23](https://www.adafruit.com/product/824) |  |
-| `USB-ISOLATOR` | 1 | USB isolator, full speed. ShillehTek board with ADuM3160 | $12.99 | $12.99 | $21.95 | [read 2026-12-23](https://shillehtek.com/products/adum3160-single-channel-usb-isolator-module) | yes |
+| `USB-ISOLATOR` | 1 | USB isolator, full speed. ShillehTek board with ADuM3160 | $12.99 | $12.99 | $69.99 | [read 2026-12-23](https://shillehtek.com/products/adum3160-single-channel-usb-isolator-module) | yes |
 | `USB-A-MICROB` | 1 | USB cable A to Micro-B, 0.3 m | $3.00 | $5.00 | $8.00 | estimated | yes |
 | `USB-A-EXTENSION` | 1 | USB extension, A plug to A socket, 1.8 m. Monoprice 13751 | $5.00 | $6.79 | $8.00 | [read 2026-12-23](https://www.monoprice.com/product?p_id=13751) | yes |
 | `NTC-10K-LUG` | 4 | Thermistor 10 kΩ on a ring lug M4, 2 m of lead. Amphenol RTS103C1R5M4L202 | $1.20 | $8.00 | $20.00 | [read 2026-12-23](https://www.digikey.at/en/products/detail/amphenol-advanced-sensors/RTS103C1R5M4L202/21724717) | yes |
@@ -502,7 +533,7 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `R-4K7` | 2 | Resistor 4.7 kΩ, 1 %, 0.25 W | $0.20 | $0.20 | $1.00 | estimated |  |
 | `BOX-500X400X200` | 1 | Steel wall box 500 × 400 × 200 mm (20 × 16 × 8 in) with mounting plate. VEVOR 20 × 16 × 8 in, carbon steel, IP65 | $84.90 | $95.00 | $124.90 | [read 2026-12-23](https://www.vevor.com/electrical-enclosure-c_10751/vevor-20x16x8-carbon-steel-electrical-enclosure-wall-mount-junction-box-ip65-p_010399775149) | yes |
 | `DIN-RAIL-35` | 1 | DIN rail 35 × 7.5 mm, slotted, 1 m. L-com DIN-35-1 | $5.00 | $12.14 | $15.00 | [read 2026-12-23](https://www.digikey.ca/en/products/detail/l-com/DIN-35-1/21289271) | yes |
-| `WAGO-221-415` | 10 | Lever connector for 5 wires. Wago 221-415 | $7.00 | $14.90 | $18.00 | [records](https://zoro.com/wago-splicing-connector-5-conductor-221-415/i/G510607598) | yes |
+| `WAGO-221-415` | 16 | Lever connector for 5 wires. Wago 221-415 | $11.20 | $23.84 | $28.80 | [records](https://zoro.com/wago-splicing-connector-5-conductor-221-415/i/G510607598) | yes |
 | `EARTH-STUD-M6` | 1 | Two screws M6 × 25 with 6 nuts and 10 toothed washers | $2.00 | $4.00 | $6.00 | estimated | yes |
 | `GLAND-SET` | 1 | Cable glands: 3 × M20, 3 × M16, 2 × M12, with nuts, and a rubber grommet for a 20 mm hole | $7.00 | $11.00 | $18.00 | estimated | yes |
 | `STANDOFF-M3` | 1 | Set of nylon standoffs M3 with screws and nuts, at least 16 of 10 mm | $5.00 | $8.00 | $12.00 | estimated | yes |
@@ -517,11 +548,40 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `FERRULE-KIT` | 1 | Wire-end ferrules 0.25 to 2.5 mm² with their crimping tool | $19.99 | $28.13 | $41.00 | [read 2026-12-24](https://www.ebay.com/itm/156927997960) | yes |
 | `LUG-KIT` | 1 | Crimp terminals: ring lugs for 14 AWG, 6 × M6, 2 × M8, 3 × M5 and 2 × M3, and insulated blade receptacles 6.3 mm, 4 for 14 AWG and 4 for 20 AWG | $6.00 | $10.55 | $15.00 | [read 2026-12-23](https://www.ebay.com/itm/385522778073) | yes |
 | `SMALL-SET` | 1 | Cable ties, adhesive tie mounts, wire numbers 0 to 9, thin tube for bare resistor legs, double-sided foam tape, insulating tape, masking tape | $8.00 | $14.00 | $22.00 | estimated | yes |
-| **Sum** |  |  | **$834.97** | **$1,029.39** | **$1,584.64** |  |  |
+| **Sum** |  |  | **$826.21** | **$1,090.57** | **$1,836.08** |  |  |
 <!-- end -->
 
 [`bill.yaml`](bill.yaml) also says for each part what a substitute must be able to do, and lists the tools. The motors
 and the load cell are in the list of [`cad/rig/`](../../cad/rig/README.md#prices).
+
+## Room for a servo of the head or the tail
+
+The robot is meant to show a mood, with a head and a tail on small servos
+([plan for expression](../../docs/expression.md)). The mechanics of the rig take such a servo with one new plate
+([other motors](../../cad/rig/README.md#other-motors-on-this-rig)). The box has room for its supply, until it becomes
+the box of the leg:
+
+<!-- table: room -->
+| Where | Free |
+| --- | --- |
+| XD1, 48 V behind K1 | 9 outlets |
+| XD0, 0 V | 2 outlets |
+| Mounting plate, left of U2 | 125 × 120 mm |
+| Mounting plate, right of XM | 105 × 110 mm |
+| 48 V supply, while an X6 holds its torque limit | 4.5 A |
+<!-- end -->
+
+**None of this is drawn, bought or checked.** What to keep to:
+
+- **A converter from 48 to 12 V, wired to XD1 and XD0.** Behind K1 the red button stops the servo too. The robot gets
+  such a converter anyway: `DCDC-12V` in [`../bill.yaml`](../bill.yaml), for 12 to 60 V at its input. At full load it
+  takes 2.5 A from the supply (calculated, 90 % efficiency). Servos for 5 V need a second converter behind the first.
+- **14 AWG up to the converter, and a fuse behind it.** The plan has 7.5 A for the neck and 4 A for the tail
+  ([`expression.yaml`](../../robot/expression.yaml), `power`).
+- **After a stop the servo lives on for one or two seconds,** until the capacitors behind K1 have fallen to about 12 V
+  (calculated).
+- **The servo's controller hangs on the computer's USB.** Give this cable an isolator of its own, like U6. Without one
+  it joins the computer with the 0 V of the rig.
 
 ## What moves into the box of the leg
 
@@ -537,28 +597,28 @@ Wires 101 to 108, 114 to 118, 129, 130, 137, 201, 202, 204, 302, 303, 309, 310, 
 | Part | What it is | In the list | When the leg is wired |
 | --- | --- | --- | --- |
 | **PS1** | 48 V supply | `PSU-60V-15A` | is used again |
-| **F1** | Fuse 1 (48 V) | `FUSE-FKS-10A` | stays with the rig |
+| **F1** | Fuse 1 (48 V) | `FUSE-FKS-10A` | stays with the rig. The leg has `FUSE-FKS-15A` there |
 | **D1** | Diode against a swapped supply | `KBPC3510` | moves onto the small plate TR-E-103 |
 | **K1** | Contactor | `LC1D09BD` | stays where it is |
 | **U2** | Regen clamp | `ODRIVE-REGEN-CLAMP` | stays where it is |
 | **R2** | Brake resistor 2 Ω | `ODRIVE-REGEN-CLAMP` | moves onto the small plate TR-E-103 |
 | **XD0** | 0 V star point | `PTFIX-BU` | stays where it is |
 | **XD1** | BUS + block | `PTFIX-RD` | stays where it is |
-| **H3** | Voltmeter | `VOLTMETER-22` | the leg's list has `LED-5MM-BEZEL` for H3 |
+| **H3** | Voltmeter | `VOLTMETER-22` | stays with the rig. The leg has `LED-5MM-BEZEL` there |
 | **PE** | Earth stud of the box | `EARTH-STUD-M6` | stays where it is |
 | **PS2** | 24 V adapter | `ADAPTER-24V-60W` | is used again |
-| **F4** | Fuse 4 (24 V) | `FUSE-ATO-1A` | stays with the rig |
+| **F4** | Fuse 4 (24 V) | `FUSE-ATO-1A` | stays with the rig. The leg has `FUSE-FKS-3A` there |
 | **XD2** | 24 V + block | `PTFIX-RD` | stays where it is |
 | **XD3** | 24 V − block | `PTFIX-BU` | stays where it is |
 | **KR** | Relay module | `RELAY-4DPDT-24V` | stays with the rig |
-| **TH1** | Thermal switch 85 °C | `KSD301-85C` | the leg's list has `F20A-85C` for TH1 |
+| **TH1** | Thermal switch 85 °C | `KSD301-85C` | stays with the rig. The leg has `F20A-85C` there |
 | **S0** | Emergency stop | `XALK178F` | is used again |
 | **S2** | START button | `XB5AA31` | stays where it is |
 | **XS** | Terminals of the stop cable | `PT-2.5` | stays where it is |
 | **XR** | Lever connector, watching contacts | `WAGO-221-415` | spare |
 | **TA** | Teensy 4.1 on its terminal adapter | `TEENSY-TERMINALS` | stays with the rig |
 | **XD4** | 0 V block of the logic | `PTFIX-BU` | stays where it is |
-| **U3** | CAN module | `CAN-UNIT-U085` | stays with the rig |
+| **U3** | CAN module | `CAN-UNIT-U085` | stays with the rig. The leg has `CAN-PAL-5708` there |
 | **U5** | Load-cell amplifier | `ADS1220-MODULE` | moves to another place on the plate |
 | **U6** | USB isolator | `USB-ISOLATOR` | moves to another place on the plate |
 | **XM** | Terminals of the measuring cables | `PT-2.5` | stays where it is |
@@ -588,36 +648,42 @@ These came from search results, or could not be found at all. Chapter 5 says whe
 
 | Part | Not known | What happens if it is different |
 | --- | --- | --- |
-| PS1, 48 V supply | Range of its over-voltage protection, whether OUTPUT comes back after a power cut, its terminals and mains cord | Part F tests the first two. Without a protection that can be set to 52 V, take another supply |
-| KR, relay module | Order and print of its terminals | You find them with the meter in A5 |
+| PS1, 48 V supply | How high its over-voltage protection can be set, its earth terminal and mains cord. Its manual describes a mode OPN: OUTPUT comes on with the mains | Part F tests the protection and OPN. Without a protection that can be set to 52 V, take another supply |
+| KR, relay module | Order of its terminals. The maker's sheet names them VCC, GND, IN, C, NO and NC, each with a number | You find them with the meter in A5 |
+| K1 and S0, contacts 21-22 | Whether 1.1 mA is enough for them for years. The maker names 5 mA as the least for K1. He has tested a contact for such buttons with 1 mA | The rig does not start: F3 |
+| F1, fuse 10 A for 80 V | How long the shops still have it. Its maker has ended the series (digikey.com) | OptiFuse ANR80-UL-10A has the same size, stands 80 V DC and breaks 1,000 A ([data sheet](https://www.optifuse.com/optifuse_ecommerce_tools/datasheets/ANR80.pdf), seen only as a search result). [jameco.com](https://www.jameco.com/z/ANR80-UL-10A-OptiFuse-Circuit-Protection-Fuse-Regular-Blade-UL-80V-10A_2697671.html) sells it in fives. Its price was not seen |
 | TA, Teensy adapter | Its size, the print of its terminals | The plate has room for 172 × 80 mm |
 | U5, U6 | Their size and screw holes | Foam tape instead of screws |
-| U2, clamp | Whether you can buy it now | [Other sources](#if-the-clamp-cannot-be-bought) |
+| U6, USB isolator | Whether a Teensy 4.1 works behind it. Its chip passes only 12 Mbit/s and slower. That is enough: the board's messages need about a quarter of it (calculated). [One builder](https://forum.pjrc.com/index.php?threads/usb-isolator-solution-for-teensy-4-0-vs-t3-6.71267/) loads programs and talks through such a chip with a Teensy 4.0, which has the same processor. [A collection of hints](https://gist.github.com/somebox/d969f8a97e5a4362af5049ed554a9e69) says that a Teensy 4.1 needs an isolator for 480 Mbit/s | `watch.py` finds no board although V12 is right. Then take the Hifime Hi-Speed USB Isolator v2, $59.99 to $69.99 at [hifimediy.com](https://hifimediy.com/product/hifime-high-speed-usb-isolator-v2/). It also gives 0.4 A |
+| U2, clamp | When you can buy it again at its maker's | [Other sources](#if-the-clamp-cannot-be-bought) |
 | U2, clamp | How big its capacitors are, and whether it works while K1 is open | [The first braking](#the-first-braking) shows both. Its rule holds from 0.1 to 1.6 mF |
 | R2, its resistor | How its leads end | Lever connectors or ring lugs, step 03 |
 | C21, motor lead | Colors of its cores, whether the shield reaches the plug | A5 measures the cores |
 | H3, voltmeter | The thickest wire that fits | A lever connector, step 03 |
 | Box | The usable size of its mounting plate | The rig needs 440 × 350 mm |
 | Motors | Whether they bring their own 120 Ω, whether their housing is joined with 0 V, how their two connectors are joined | V31 and part G measure it |
-| K1 | How fast it opens. About 0.02 s is usual | Part F: the voltmeter goes dark, and that counts |
+| K1 | How fast it opens in this circuit. Alone it takes 16 to 24 ms (maker), and the relays add a few | Part F: the voltmeter goes dark, and that counts |
 | 0.05 s until the motor lets go | Never seen on a real motor | Chapter 9 tests it |
 
 ### If the clamp cannot be bought
 
-In December 2026 the maker's US shop showed the clamp as sold out. **Ask for it before you order anything else.** Never
-let a motor brake without a clamp. Other sources, from search results, none of them tried:
+On 24 December 2026 the maker's shops in the US and in Europe showed the clamp as sold out, alone and in the kit with a
+48 V supply. **Ask for it before you order anything else.** Never let a motor brake without a clamp. These were on offer
+that day (search results, none of them tried):
 
 | Source | Price | What to know |
 | --- | --- | --- |
-| [The maker's EU shop](https://eu.odriverobotics.com/shop/odrive-regen-clamp) | EUR 89 | It says nothing about stock |
-| [The maker's kit KIT-PWR-01](https://shop.odriverobotics.com/products/odrive-regen-clamp-and-power-supply): the clamp with a 48 V supply | $149 | Ask whether its clamp has screw terminals. Its supply does not replace PS1: open mains terminals, no limits that you could set (usual for this type) |
-| [STP-DRVA-RC-050A](https://cdn.automationdirect.com/static/specs/cutsheet/STP-DRVA-RC-050A_cutsheet.pdf), a clamp of another make | $93 | For one motor only, too small for the leg. See below |
+| [dhm-online.com](https://www.dhm-online.com/en/research-robotics-and-advanced-systems/13865-odrive-regen-clamp-screw-terminals-odrive.html), Germany | EUR 217.16 | The same clamp with screw terminals and its resistor, "immediate availability" |
+| [STP-DRVA-RC-050A](https://www.automationdirect.com/adc/shopping/catalog/motion_control/stepper_systems/power_supplies_and_regen/stp-drva-rc-050a), a clamp of another make | $93, in stock | For one motor only, too small for the leg, which then needs its own. See below |
+| The maker's shops, [US](https://shop.odriverobotics.com/products/odrive-regeneration-clamp) and [EU](https://eu.odriverobotics.com/shop/odrive-regen-clamp) | $89, EUR 89 | Sold out |
 
 **With the STP-DRVA-RC-050A** the resistor R2, the wires 117 and 118 and test T17 fall away, and TH1 goes onto its case.
-It works from 10 to 80 V DC, and its built-in resistor of 10 Ω stands 50 W all the time (maker). At 50 V it burns
-250 W, enough for the 230 W that an X6 gives back for a moment (calculated). A clamp of this kind shows with its red
-lamp that it burns energy. Not known: from which voltage it works. The first braking shows that too: with a rise of
-more than 3 V it does not fit.
+Its terminals Vin+ and Vin− take the wires of IN+ and IN−, Vout+ and Vout− those of OUT+ and OUT−. It works from 10 to
+80 V DC. Its built-in resistor of 10 Ω stands 50 W all the time and 800 W for a moment (maker). At 50 V it burns 250 W,
+enough for the 230 W that an X6 gives back for a moment (calculated). The green lamp means that the supply is there, the
+red one that it burns energy (maker). Its sheet does not say from which voltage it works. A sheet of Applied Motion for
+such clamps says: about 1.2 V above the supply. The first braking shows it: with a rise of more than 3 V it does not
+fit.
 
 ## Change something
 
@@ -629,6 +695,7 @@ repository:
 python3 -m electrical.rig.check          # all checks, half a minute. With --fast: three seconds
 python3 -m electrical.rig.generate       # writes the pictures and tables again, half a minute
 python3 -m electrical.rig.failures       # every single failure and what it does
+python3 -m electrical.rig.orders         # every order of switching. With --failures: with each failure, 10 minutes
 python3 -m electrical.rig.meter          # what the meter has to show in each test
 python3 -m electrical.rig.sizing         # currents, voltages and times
 python3 -m pytest electrical/rig         # tests, under a minute
@@ -642,7 +709,7 @@ python3 -m pytest electrical/rig         # tests, under a minute
 | [`bill.yaml`](bill.yaml) | parts, prices, tools |
 | [`net.py`](net.py), [`solve.py`](solve.py) | what is joined with what, and the voltage at every terminal |
 | [`machine.py`](machine.py) | the rig in operation: relays, contactor, firmware, person |
-| [`check.py`](check.py), [`failures.py`](failures.py), [`meter.py`](meter.py), [`sizing.py`](sizing.py) | the checks |
+| [`check.py`](check.py), [`failures.py`](failures.py), [`orders.py`](orders.py), [`meter.py`](meter.py), [`sizing.py`](sizing.py) | the checks |
 | [`pictures.py`](pictures.py), [`circuits.py`](circuits.py), [`overview.py`](overview.py), [`tables.py`](tables.py), [`generate.py`](generate.py) | the drawings and tables |
 | [`watch.py`](watch.py) | shows what the board sees and leads through the test of the day. It needs no packages |
 
@@ -653,9 +720,12 @@ again.
 
 | What | From |
 | --- | --- |
-| Contactor: DC rating, coil, mirror contact | [catalog](https://docs.rs-online.com/2004/0900766b8147761e.pdf), [maker's answer FA126437](https://www.se.com/us/en/faqs/FA126437/) |
+| Contactor: DC rating, coil, mirror contact, opening time, least current | [catalog](https://docs.rs-online.com/2004/0900766b8147761e.pdf), [maker's answer FA126437](https://www.se.com/us/en/faqs/FA126437/), [data sheet](https://assets.alliedelec.com/v1584649223/Datasheets/653d6650390e7b02db52f004245d1b1a.pdf) |
+| A contact for such buttons, ZBE102 | [data sheet](https://www.se.com/in/en/product/ZBE102) |
 | Relay module: levels, currents, contacts | [data sheet](https://www.czh-labs.com/u_file/1812/file/24993e0189.pdf) |
 | Regen clamp: levels, lamps, temperature switch, order of the terminals | [maker's data sheet](https://docs.odriverobotics.com/v/latest/hardware/regen-clamp-datasheet.html), seen only as search results. The red lamp that stays on: [forum](https://discourse.odriverobotics.com/t/cant-disable-regen-clamp-overtemperature-protection-led/14790) |
 | Motor: plug, 15 A, 55 V, end resistor, capacitor | maker's manual V1.1 and data sheets, read with [`fetch_maker_files.py`](../../cad/common/fetch_maker_files.py) |
-| CAN module | [maker's shop](https://shop.m5stack.com/products/canbus-unitca-is3050g) and the maker's public files |
+| CAN module | [maker's shop](https://shop.m5stack.com/products/canbus-unitca-is3050g), [maker's circuit diagram](https://github.com/m5stack/m5-docs/blob/master/docs/en/unit/can.md) |
+| 48 V supply: terminals, its protection, the mode OPN | [a copy of its manual](https://manuals.plus/asin/B0DHFYBYVT) and [the maker's manual for a sister model](https://wsimg.jesverty.com/Upfile/438/Annex/2025/02/21/1740121456.pdf), seen only as search results |
+| Clamp of the other make | [data sheet](https://cdn.automationdirect.com/static/specs/cutsheet/STP-DRVA-RC-050A_cutsheet.pdf) and [Applied Motion's](https://www.electromate.com/media/assets/catalog-library/pdfs/applied-motion-products/AMP_Regen_Clamp_Specsheet.pdf), seen only as search results |
 | 60 V DC in a dry room | IEC 60364-4-41, not read, known from secondary sources |

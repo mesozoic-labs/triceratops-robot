@@ -75,9 +75,9 @@
 <text x="481.3" y="544.5" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">XD4</text>
 <text x="481.3" y="558.8" font-size="11" fill="#1b1f24" text-anchor="middle">0 V block of</text>
 <text x="481.3" y="572.2" font-size="11" fill="#1b1f24" text-anchor="middle">the logic</text>
-<rect x="650" y="829.8" width="135.4" height="50" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
-<text x="717.7" y="853.3" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">U3</text>
-<text x="717.7" y="867.6" font-size="11" fill="#1b1f24" text-anchor="middle">CAN module</text>
+<rect x="675" y="829.8" width="135.4" height="50" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
+<text x="742.7" y="853.3" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">U3</text>
+<text x="742.7" y="867.6" font-size="11" fill="#1b1f24" text-anchor="middle">CAN module</text>
 <rect x="650" y="659" width="95.8" height="87.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.4" rx="3"/>
 <text x="697.9" y="694.5" font-size="13" fill="#1b1f24" text-anchor="middle" font-weight="bold">U5</text>
 <text x="697.9" y="708.8" font-size="11" fill="#1b1f24" text-anchor="middle">Load-cell</text>

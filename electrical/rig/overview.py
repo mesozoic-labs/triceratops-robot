@@ -84,7 +84,8 @@ def table(w: Rig, title: str) -> str:
             s.text(cx, cy - 7 * len(lines) + 15 + 13 * i, line, 10, SOFT, "middle")
         return cx, cy
 
-    s.rect(20, head, 960, 440, "#fbf7ee", FAINT, 1.4, 6)
+    long, wide = 1550, 710                              # mm, the part of the table that the picture shows
+    s.rect(20, head, long * scale, wide * scale, "#fbf7ee", FAINT, 1.4, 6)
     s.text(28, head + 428, "table, at least 1.6 × 0.7 m", 11, SOFT)
     reach = lambda c: max(x.mm for x in w.wires.values() if x.cable == c) / 1000                        # noqa: E731
 
@@ -94,10 +95,10 @@ def table(w: Rig, title: str) -> str:
         s.text(*at, text, 10.5, INK, anchor, True, halo=True)
 
     supply = box(30, 60, 220, 150, "48 V supply PS1", "OUTPUT button in front", "#fdeeee")
-    west, wide, deep = 330, BOX[0], BOX[1]
-    plate = box(west, 40, wide, deep, "Electronics box", "START on top, voltmeter in the door, door toward you",
+    west, broad, deep = 330, BOX[0], BOX[1]
+    plate = box(west, 40, broad, deep, "Electronics box", "START on top, voltmeter in the door, door toward you",
                 "#eef4fb")
-    bx, by = 930, 30
+    bx, by = 930, wide - BOARD[1]                       # its front edge level with that of the table: chapter 4, step 8
     s.rect(20 + bx * scale, head + by * scale, BOARD[0] * scale, BOARD[1] * scale, "#f3e3c3", INK, 1.5, 4)
     middle = 20 + (bx + BOARD[0] / 2) * scale, head + (by + BOARD[1] / 2) * scale
     s.circle(*middle, 48 * scale, "#fff6e0", INK, 1.5)
@@ -111,7 +112,7 @@ def table(w: Rig, title: str) -> str:
     strip = box(30, 500, 330, 60, "Switched power strip", "", "#f4f5f7")
     computer = box(470, 430, 300, 200, "Computer", "you sit here", "#ebf7ef")
 
-    left, right = 20 + west * scale, 20 + (west + wide) * scale
+    left, right = 20 + west * scale, 20 + (west + broad) * scale
     end = 20 + 250 * scale
     lead([(end, supply[1] - 14), (left, supply[1] - 14)], POWER, f"{reach('C01'):g} m",
          ((end + left) / 2, supply[1] - 26))

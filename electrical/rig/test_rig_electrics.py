@@ -21,12 +21,13 @@ from functools import lru_cache
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from electrical import calc  # noqa: E402
-from electrical.rig import (check, circuits, failures, generate, meter, overview, sizing, solve, tables,  # noqa: E402
-                            watch)
+from electrical.rig import (check, circuits, failures, generate, meter, orders, overview, sizing, solve,  # noqa: E402
+                            tables, watch)
 from electrical.rig.machine import LEADS_AWAY, LIT, Failure, Machine  # noqa: E402
 from electrical.rig.net import Rig, load_rig  # noqa: E402
 from check_board import Computer, framing, msg  # noqa: E402   watch.py has put firmware/ on the path
@@ -95,6 +96,9 @@ def test_the_rig_passes(text):
     ("check_places", rewired(D1={"box": [130, 40, 32, 32]}), "D1 stands behind hole S of the door"),
     ("check_bill", rewired((106, "mm", 20000)), "14 AWG red"),
     ("check_bill", rewired(XR={"bill": "WAGO-221-412"}), "WAGO-221-412"),
+    ("check_orders", rewired((727, "to", "S2.4")), "closes without a hand on START: USB in, 24 V on, permit"),
+    ("check_orders", rewired((721, "to", "XS.2"), (725, "to", "XD3.4")), "the board reports CONTACTOR_STUCK"),
+    ("check_orders", rewired((724, "to", "K1.14")), "the contactor closes without a hand on START"),
 ])
 def test_a_wrong_rig_is_found(function, wiring, words):
     found = getattr(check, function)(wiring)
@@ -136,6 +140,8 @@ def test_a_swapped_supply_ends_in_the_diode():
     m = Machine(w=swapped(101, 102, "from")).select().start().switch(True)
     assert "PS1" in m.net.limited and m.net.volt("PS1.+", "PS1.-") < 2.0
     assert abs(m.voltmeter) < 2.0 and not m.too_much()
+    broken = Failure(ohms=(("D1", 1e12),))                          # then nothing would stand in the way: T8 shows it
+    assert [r.row["id"] for r in meter.cold(load_rig(), broken) if not r.good] == ["T8"]
 
 
 def test_the_study_of_failures_is_not_blind():
@@ -147,9 +153,18 @@ def test_the_study_of_failures_is_not_blind():
         "The Teensy hangs, its permit stays on: the emergency stop does not take the power"]
 
 
+def test_a_welded_contactor_shows_in_every_order():
+    """And nothing else than that: the rig with this failure is as bad as README.md says, not worse."""
+    states, found = orders.walk(load_rig(), WELDED)
+    assert states > 50 and set(found) == {"power without the board's permit", "power while the red button is pressed",
+                                          "the board reports CONTACTOR_STUCK"}
+
+
 def test_what_can_kill_the_teensy():
+    """orders.py --failures finds no other one, whatever somebody does."""
     harm = {r.failure.text: r.harm for r in failures.results() if r.harm}
-    assert set(harm) == {"R6 has a short", "KR: V+ touches IN3", "744", "766", "767", "R14 is broken"}
+    strands = {f"KR: {a} touches {b}" for a in ("3A-C", "3A-NO", "1B-C") for b in ("1A-NO", "2A-NC")}
+    assert set(harm) == {"R6 has a short", "KR: V+ touches IN3", "744", "766", "767", "R14 is broken"} | strands
     assert all(max(amps for _, amps in harm[one].values()) < LEADS_AWAY for one in ("766", "767", "R14 is broken"))
     after = failures.at_work(Failure(cut=(744,)), load_rig())       # README.md: only until the relays have dropped
     assert after.net.volt("TA.5", "TA.GND1") < 3.6 and not {"KR.1", "KR.2", "KR.3"} & after.moved
@@ -298,9 +313,10 @@ def named(text: str) -> set[str]:
 
 def test_the_program_points_at_a_test_that_is_wrong():
     """Where the program stops, it names tests of the chapter. At least one of them must be out of its limits then."""
-    # Here only the relay module itself or the program is left, and the text says so
+    # Here only the relay module, the voltmeter or the program is left, and the text says so
     blind = {"KR 1B-C to 1B-NO stays open", "KR 2A-C to 2A-NC stays open", "KR 3A-C to 3A-NO stays open",
-             "KR 3B-C to 3B-NO stays open", "Relay 3 (permit) stays off", "The Teensy hangs, its permit is off"}
+             "KR 3B-C to 3B-NO stays open", "Relay 3 (permit) stays off", "The Teensy hangs, its permit is off",
+             "The voltmeter H3 stays dark"}
     wrong = []
     for failure, (step, text) in all_guided().items():
         if step and text.strip() != watch.GONE and failure.text not in blind:
@@ -429,15 +445,17 @@ def test_the_program_without_24_volts(program):
 
 
 def test_the_program_says_how_to_go_on_after_a_fault(program):
-    """K1 welds while there is power, and somebody presses the red button. Then the program is started again: once with
-    the power still there, once after OUTPUT is off."""
+    """K1 welds while there is power, and somebody presses the red button. Then the program is started again: with the
+    power still there, after OUTPUT is off, and after somebody has put in another contactor."""
     now = [(0.0, lambda m: m.select().start().switch(True)), (0.0, lambda m: m.breaks(WELDED)),
            (0.0, lambda m: m.press("S0"))]
     code, said = program("permit", plan=now)
     assert code == 1 and "stays in the state FAULT. There was still power" in said
     away = 0.0, lambda m: m.switch(False)
     code, said = program("permit", plan=[*now, away, (3.0, ends)])
-    assert code == 0 and re.search(r"OFF +stop YES +contactor CLOSED +permit yes +0\.0 V", said)
+    assert code == 1 and "goes on only after it has seen K1 open. Switch OUTPUT off. Start again when" in said
+    code, said = program("permit", plan=[*now, away, (0.0, lambda m: m.breaks(Failure())), (3.0, ends)])
+    assert code == 0 and re.search(r"OFF +stop YES +contactor open +permit yes +0\.0 V", said)
     later = [(t + when, act) for t, (when, act) in zip((2.0, 4.0, 5.0), now)]
     code, said = program("permit", plan=[*later, (9.0, away[1]), (12.0, ends)])
     assert code == 0 and "FAULT   stop YES  contactor CLOSED  permit no   48.0 V" in said
@@ -446,7 +464,9 @@ def test_the_program_says_how_to_go_on_after_a_fault(program):
 
 @pytest.mark.parametrize("end", ENDS)
 def test_no_permit_stays_behind(program, end):
-    """Ctrl+C, ended from outside, or its window closed: the contactor opens."""
+    """Ctrl+C, ended from outside, or its window closed: the contactor opens. A shell starts programs in the background
+    deaf to Ctrl+C, and a program that cannot be ended would keep its permit."""
+    signal.signal(end, signal.SIG_IGN)
     code, said = program("permit", plan=[(2.0, lambda m: m.start()), (4.0, lambda m: signal.raise_signal(end))])
     assert code == 0 and "contactor CLOSED" in said and "taken its permit back" in said
     assert Cable.model.m.mode == "SETUP" and not Cable.model.m.closed
@@ -534,6 +554,10 @@ def test_the_program_and_the_chapter_talk_about_the_same():
     assert line in text, line
 
 
+# The 12 V for the servos of head and tail, and what their converter takes from the supply at full load
+SERVOS = yaml.safe_load((ROOT / "robot/expression.yaml").read_text())["power"]["rails"]["SERVO_12V"]
+SERVO_AMPS = SERVOS["volts"] * SERVOS["converter_amps"] / 0.9 / sizing.SUPPLY
+
 # Numbers in the texts that come from somewhere else. (document, words around them, what they must be)
 NUMBERS = [
     (README, r"opens K1 at ([\d.]+) V", calc.BUS["trip"]),
@@ -561,7 +585,10 @@ NUMBERS = [
     (README, r"enough for the ([\d.]+) W that an X6 gives back", round(calc.regeneration("X6")[0], -1)),
     (README, r"is over after ([\d.]+) µs", round(max(ns for _, _, ns in sizing.can_ringing()) / 1000, 2)),
     (README, r"modules need about ([\d.]+) A", round(sum(sizing.BOARD_AMPS.values()), 2)),
-    (README, r"The isolator passes ([\d.]+) A", sizing.USB_LIMIT),
+    (README, r"converter on such an isolator is made for ([\d.]+) A", sizing.USB_LIMIT),
+    (README, r"takes ([\d.]+) A from the supply", round(SERVO_AMPS, 1)),
+    (README, r"The plan has ([\d.]+) A for the neck", SERVOS["ports"]["neck"]["fuse"]),
+    (README, r"for the neck and ([\d.]+) A for the tail", SERVOS["ports"]["tail"]["fuse"]),
     (CHAPTER, r"bus rises above ([\d.]+) V", calc.BUS["trip"]),
     (CHAPTER, r"hears nothing for ([\d.]+) seconds", CONTROL["drive_timeout"]),
     (CHAPTER, r"current limit of \*\*([\d.]+) A\*\*", sizing.FIRST_LIMIT),
@@ -581,6 +608,13 @@ NUMBERS = [
 def test_the_numbers_in_the_texts_are_right(path, words, value):
     found = [float(x) for x in re.findall(words, by_hand(path)) if x]
     assert found and all(x == pytest.approx(value) for x in found), (found, value)
+
+
+def test_there_is_room_for_a_servo_of_head_or_tail():
+    w = load_rig()
+    assert min(tables.free_outlets(w, bar) for bar in ("XD0", "XD1")) >= 2
+    assert all(min(tables.free_field(w, *at)) >= 100 for at in tables.ROOM.values())
+    assert tables.spare_amps() > SERVO_AMPS
 
 
 def test_the_board_trips_where_the_chapter_says():
@@ -610,6 +644,10 @@ def test_the_firmware_does_what_the_texts_say():
     opens = float(re.search(r"kContactorOpens = ([\d.]+)F", source.read_text())[1])
     said = re.findall(r"([\d.]+) s after (?:a|the) stop", README.read_text())
     assert len(said) == 2 and all(float(x) == opens for x in said)
+    assert opens == 2.0 and "Two seconds after the stop" in CHAPTER.read_text()
+    permit = float(re.search(r"kPermitOpens = ([\d.]+)F", source.read_text())[1])
+    assert float(re.search(r"or ([\d.]+) s after the permit is gone", README.read_text())[1]) == permit
+    assert "outputs_.permit = has_opened_ &&" in source.read_text()      # machine.py: no permit before K1 was open once
 
 
 def test_the_mechanical_half_has_the_same_sizes():

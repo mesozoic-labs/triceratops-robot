@@ -18,6 +18,10 @@ from electrical.rig.machine import Failure, Machine
 from electrical.rig.net import HERE, Rig, load_rig
 
 
+PUSH = 3.0, 2000.0                  # V and ohm of a meter that is set to diode test: about 1 mA (usual)
+TWO_DIODES = 1.1                    # V that D1 drops at 1 mA. Two of its four diodes stand in a row (typical)
+
+
 @dataclass(frozen=True)
 class Reading:
     row: dict
@@ -73,10 +77,17 @@ def cold(w: Rig, failure: Failure = Failure()) -> list[Reading]:
         gone, ohms = {*pulled, *failure.blown}, dict(failure.ohms)
         parts = [solve.Part(p.kind, p.a, p.b, ohms.get(p.name, p.ohm), name=p.name) for p in solve.passive(w)
                  if p.name not in gone] + [p for p in failure.parts if p.kind == "resistor"]
-        net = solve.Network(w, closed, parts, {*without, *failure.cut}, failure.shorts, plugs=False,
-                            teensy=False)
-        values = net.ohms([(a, b) for _, a, b in some])
-        out += [Reading(row, a, b, "ohm", value) for (row, a, b), value in zip(some, values)]
+        joined = {*without, *failure.cut}, failure.shorts, False, False         # no motor, no Teensy
+        ohmic = [one for one in some if "ohm" in one[0]]
+        values = solve.Network(w, closed, parts, *joined).ohms([(a, b) for _, a, b in ohmic])
+        out += [Reading(row, a, b, "ohm", value) for (row, a, b), value in zip(ohmic, values)]
+        for row, a, b in some:
+            if "volt" in row:                           # the diode test: the meter pushes a little current from a to b
+                net = solve.Network(w, closed, [
+                    *parts, solve.Part("source", a, b, PUSH[1], PUSH[0]),
+                    solve.Part("diode", "D1.-", "D1.+", ohms.get("D1", 0.02), TWO_DIODES)], *joined)
+                net.solve()
+                out.append(Reading(row, a, b, "volt", net.volt(a, b)))
     order = [row["id"] for block in tests()["cold"] for row in block["rows"]]
     return sorted(out, key=lambda r: order.index(r.row["id"]))
 
@@ -86,7 +97,8 @@ ACTS = {"permit": Machine.select, "START": Machine.start, "START held": lambda m
         "OUTPUT on": lambda m: m.switch(True), "OUTPUT off": lambda m: m.switch(False), "S0": lambda m: m.press("S0"),
         "S0 back": lambda m: m.release("S0"), "arm": Machine.arm, "60 V": lambda m: m.breaks(Failure(supply=60.0)),
         "USB out": lambda m: m.breaks(Failure(off=("USB",))), "24 V out": lambda m: m.breaks(Failure(off=("PS2",))),
-        "strip off": lambda m: m.breaks(Failure(off=("PS1", "PS2"))), "strip on": lambda m: m.breaks(Failure())}
+        "strip off": lambda m: m.breaks(Failure(off=("PS1", "PS2"))), "strip on": lambda m: m.breaks(Failure()),
+        "board starts": lambda m: m.breaks(m.failure.without((*m.failure.off, "USB"))).breaks(m.failure)}
 
 
 def live(w: Rig, failure: Failure = Failure()) -> list[Reading]:

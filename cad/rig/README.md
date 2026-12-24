@@ -453,14 +453,16 @@ Ask the shop before you order the drives:
 | mechanics | 431 | 572 | 1,191 |
 | brake, an extra | 19 | 32 | 56 |
 | drives | 697 | 697 | 1,142 |
-| electrics | 835 | 1,029 | 1,585 |
-| sum | 1,982 | 2,331 | 3,974 |
-| with 8 % sales tax and $200 for shipping | 2,340 | 2,717 | 4,492 |
+| electrics | 826 | 1,091 | 1,836 |
+| sum | 1,973 | 2,392 | 4,226 |
+| with 8 % sales tax and $200 for shipping | 2,331 | 2,783 | 4,764 |
+| left of the $3,000 | 669 | 217 | −1,764 |
 
 <!-- end: prices -->
 
-The likely sum stays below $3,000. The high sum does not. It counts a dear load cell, dear laser parts and both drives
-from a shop that charges the import duty, all at once.
+**The likely sum stays below $3,000, but only by $217.** The X6 from another shop than the maker's uses that up alone.
+So do any two of these: the X4 from another shop, a load cell for $235, a clamp for $232, a stop button for $143. The
+high sum counts the dearest offer for every part, all at once.
 
 If it gets too dear, save in this order: leave out the brake; borrow the two clamps; have the aluminium parts quoted by
 two shops. The X4, the load cell and the rod ends go on to the leg, and the X6 to the robot. They are not lost. Two bars
@@ -716,8 +718,19 @@ Check these on the real parts, before or while you build.
 
 The face plate has six M6 threads on a circle of 80 mm. The insulators hold any plate with four 9 mm holes in a square
 of 130 mm. So one new plate and one new pair of spacers bring another motor onto the rig, for example a servo for the
-head or the tail of the robot ([`robot/expression.yaml`](../../robot/expression.yaml)). Those make 2 N·m at most. Take a
-smaller load cell for them, for example 5 kg: the one of 50 kg errs by 0.06 N·m in the 110 mm hole.
+head or the tail of the robot ([`robot/expression.yaml`](../../robot/expression.yaml)). Neither is drawn yet. Those
+servos make 2 N·m at most. Take a smaller load cell for them, for example 5 kg: the one of 50 kg errs by 0.06 N·m in the
+110 mm hole.
+
+- **Does the head stay up without power?** That hangs on the friction in the servo's gear, and nobody has measured it
+  ([plan for expression](../../docs/expression.md#without-power-everything-stays-where-it-is)). Fit the lever arm level,
+  without the load line, and leave the servo without power. Hook a luggage scale into the 110 mm hole. Pull straight up
+  until the arm moves, then straight down. Half the sum of both forces times 0.11 m is the friction. If the arm sinks by
+  itself, the friction is less than 0.1 N·m (calculated from its weight).
+- **The red button must stop the servo too.** These servos take 12 V or 5 V, and the box of chapter 5 gives 48 V.
+  [It has room for a converter](../../electrical/rig/README.md#room-for-a-servo-of-the-head-or-the-tail) behind the
+  contactor. With a supply of its own the red button does not reach the servo. Then plug that supply into the switched
+  strip: its switch is the stop.
 
 ## Sources
 

@@ -35,9 +35,9 @@
 <text x="107" y="481" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XR</text>
 <text x="107" y="495.3" font-size="11" fill="#5b636d" text-anchor="middle">Lever connector,</text>
 <text x="107" y="508.7" font-size="11" fill="#5b636d" text-anchor="middle">watching contacts</text>
-<rect x="680.1" y="1134.4" width="228.5" height="84.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="794.3" y="1175" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U3</text>
-<text x="794.3" y="1189.3" font-size="11" fill="#5b636d" text-anchor="middle">CAN module</text>
+<rect x="722.3" y="1134.4" width="228.5" height="84.4" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="836.5" y="1175" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U3</text>
+<text x="836.5" y="1189.3" font-size="11" fill="#5b636d" text-anchor="middle">CAN module</text>
 <rect x="680.1" y="846.1" width="161.7" height="147.7" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
 <text x="760.9" y="918.4" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U5</text>
 <text x="760.9" y="932.7" font-size="11" fill="#5b636d" text-anchor="middle">Load-cell amplifier</text>

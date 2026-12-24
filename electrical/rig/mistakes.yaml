@@ -3,13 +3,17 @@
 #
 # swap     pairs of wire ends that change places. Every pair must fail at least one of the tests in `found`
 # acts     what is done, in this order (meter.py knows the words). `power` says whether a motor then has 48 V
-# teensy   turned: the board sits the wrong way round in its adapter
-# found    tests of tests.yaml. Empty: nothing finds it, the rule in `do` must prevent it
+# teensy   turned: the board sits the wrong way round in its adapter. shifted: one hole too far to one side
+# found    tests of tests.yaml. Empty: nothing finds it, the rule in `do` must prevent it. `seen` says what else shows it
 # worst    what happens if somebody skips the tests and goes on
 
 wires:
   - {id: supply-leads, what: "Plus and minus of the 48 V supply swapped", swap: [[[101, from], [102, from]]], found: [V24],
      worst: "The diode D1 carries the current: the supply shows under 2 V and its lamp for current limit. Nothing else gets power", do: "OUTPUT off, change the two wires"}
+  - {id: supply-front, what: "The supply lead at the small terminals in front of the supply, not at the big ones at its back", found: [], seen: "a look",
+     worst: "The front ones are for 5 A (maker's manual). They get hot, or the supply switches off", do: "Use the terminals at the back"}
+  - {id: fuses, what: "The two fuses swapped, or a car fuse for 32 V in F1", found: [], seen: "a look, before part D",
+     worst: "Swapped: the 1 A in F1 blows as soon as a motor works. 32 V: it may keep burning when it should cut 48 V", do: "F1 holds the one marked 10 A and 80 V, F4 the one marked 1 A"}
   - {id: adapter-leads, what: "Plus and minus of the 24 V adapter swapped", swap: [[[201, from], [202, from]]], found: [V2, V3],
      worst: "−24 V at the relay module, which may destroy it", do: "V1 comes before the adapter is connected: do it"}
   - {id: stop-cores, what: "Two cores of the emergency-stop cable swapped", swap: [[[302, to], [309, to]], [[302, to], [310, from]], [[303, from], [309, to]], [[303, from], [310, from]]], found: [T21, T37],
@@ -34,6 +38,10 @@ wires:
      worst: "The contactor does not close, or the board sees the opposite of what is true", do: "Find each contact with the meter and mark it, as in step 05 and step 07"}
   - {id: teensy-turned, what: "The Teensy the wrong way round in its adapter", teensy: turned, found: [V12],
      worst: "It gets no 0 V and nothing works. Its supply pins meet only free terminals, so nothing breaks", do: "USB out, turn it: its USB socket points to the USB isolator"}
+  - {id: teensy-shifted, what: "The Teensy one hole too far along its adapter", teensy: shifted, found: [V12, V13],
+     worst: "Its 5 V or 3.3 V meet 0 V: the board stays dead. The CAN module may get its supply the wrong way round", do: "Look along both sides before USB goes in: no pin stands beside its hole"}
+  - {id: isolator-slow, what: "The speed switch of the USB isolator on 1.5 Mbit/s, if yours has one", found: [], seen: "`watch.py` finds no board",
+     worst: "The computer does not see the Teensy. No damage", do: "Set it to 12 Mbit/s, full speed"}
   - {id: no-isolator, what: "The computer's USB cable straight into the Teensy, around the isolator U6", found: [],
      worst: "Everything works. But a fault on the 48 V side can now reach the computer, and the motor's current gets a second way through it", do: "The cable from the computer only fits into U6. Leave the inner cable in"}
   - {id: second-motor, what: "A second motor on the free plug of the first one", found: [],
@@ -59,7 +67,9 @@ orders:
   - {id: adapter-out, what: "The 24 V adapter pulled while a motor works", acts: [permit, START, OUTPUT on, arm, 24 V out], power: false, found: [],
      worst: "The contactor opens. It stays open when 24 V come back", do: "OUTPUT off, then begin again"}
   - {id: strip-off, what: "The power strip off and on again, or a power cut", acts: [permit, START, OUTPUT on, arm, strip off, strip on], power: false, found: [],
-     worst: "Nothing starts. But the supply may come back with OUTPUT on, see its manual", do: "OUTPUT off before START"}
+     worst: "Nothing starts. But a supply in its mode OPN comes back with OUTPUT on", do: "OUTPUT off before START. Part F shows how to leave that mode"}
+  - {id: usb-first, what: "The program gives the permit while the strip is still off", acts: [strip off, board starts, permit, START, OUTPUT on, strip on], power: false, found: [],
+     worst: "Nothing starts. The board waits with its permit until it has seen the contactor open. For that it needs the 24 V", do: "Strip on first. Then START"}
   - {id: output-off, what: "OUTPUT off while a motor works", acts: [permit, START, OUTPUT on, arm, OUTPUT off], power: false, found: [],
      worst: "The board sees less than 40 V and stops. The contactor opens", do: "Allowed at any time: it is your third way to stop"}
   - {id: voltage-up, what: "Somebody turns the supply above 52 V while a motor works", acts: [permit, START, OUTPUT on, arm, 60 V], power: false, found: [],
