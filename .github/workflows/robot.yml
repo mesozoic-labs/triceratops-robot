@@ -1,0 +1,83 @@
+# Checks what a builder uses, on a clean computer: definition, wiring, prices, parts.
+# The older simulation studies have their own checks in tests.yml.
+name: Robot build files
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: robot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  files:
+    name: Definition and wiring
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install what the checks need
+        run: |
+          sudo apt-get update && sudo apt-get install -y ngspice
+          python -m pip install pyyaml==6.0.5 numpy==2.5.5 pytest==9.2.0 reuse
+      - name: Every file says who wrote it and under which license
+        run: reuse lint
+      - name: Robot definition and the files made from it
+        run: |
+          python robot/generate.py --check
+          python -m pytest -q robot/tests
+      - name: Wiring and stop circuit of the leg
+        run: |
+          python -m electrical.check
+          python -m electrical.generate --check
+          python -m pytest -q electrical --ignore=electrical/rig
+      # Its tests, and those of the PLEM trial, use a program of the firmware. They join when the firmware is in here.
+      - name: Wiring and failures of the motor rig
+        run: |
+          python -m electrical.rig.check
+          python -m electrical.rig.generate --check
+
+  cad:
+    name: Parts (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: motor rig
+            tests: cad/tests/test_rig.py
+            build: python -m cad.rig.build --check
+          # The leg's files for the workshop are not in the repository yet, so the two tests that read them wait.
+          - name: leg
+            tests: >-
+              cad/tests/test_leg.py
+              --deselect cad/tests/test_leg.py::test_the_files_for_the_workshop_are_up_to_date
+              --deselect cad/tests/test_leg.py::test_no_file_is_huge
+          - name: shared programs and room for expression
+            tests: cad/tests/test_common.py cad/tests/test_placeholders.py
+    env:
+      OMP_NUM_THREADS: 1        # more threads only make the small matrices slower
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: cad/requirements.txt
+      - run: python -m pip install -r cad/requirements.txt
+      - name: Parts fit, move and are strong enough
+        run: python -m pytest -q --durations=8 ${{ matrix.tests }}
+      - name: Files for the workshop are up to date
+        if: matrix.build
+        run: ${{ matrix.build }}
