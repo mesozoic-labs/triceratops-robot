@@ -1,0 +1,307 @@
+{
+  "made": {
+    "TR-L-101": 1,
+    "TR-L-102": 1,
+    "TR-L-103": 1,
+    "TR-L-104": 1,
+    "TR-L-105": 1,
+    "TR-L-201": 1,
+    "TR-L-202": 1,
+    "TR-L-203": 1,
+    "TR-L-205": 1,
+    "TR-L-206": 3,
+    "TR-L-208": 2,
+    "TR-L-209": 1,
+    "TR-L-210": 1,
+    "TR-L-301": 1,
+    "TR-L-302": 1,
+    "TR-L-303": 3,
+    "TR-L-304": 1,
+    "TR-L-401": 1,
+    "TR-L-402": 1,
+    "TR-L-403": 1,
+    "TR-L-404": 4,
+    "TR-L-501": 1,
+    "TR-L-502": 1,
+    "TR-L-503": 1,
+    "TR-L-504": 1,
+    "TR-L-601": 1,
+    "TR-L-602": 1,
+    "TR-L-603": 2,
+    "TR-L-604": 1,
+    "TR-L-701": 1,
+    "TR-L-702": 1,
+    "TR-L-703": 1,
+    "TR-L-704": 1,
+    "TR-L-705": 1,
+    "TR-L-708": 1
+  },
+  "bought": {
+    "6804-2RS": {
+      "quantity": 3,
+      "text": "Ball bearing 6804-2RS, 20 × 32 × 7",
+      "where": "close thigh 1, bulkhead 1, outer arm 1"
+    },
+    "6804-2RS-MAX": {
+      "quantity": 2,
+      "text": "Deep-groove ball bearing 20 × 32 × 7 mm without cage, largest number of balls, static rating 2.7 kN or more (Enduro 6804 LLU MAX, a bicycle part)",
+      "where": "knee drive 1, close thigh 1"
+    },
+    "BUSH-PTFE-8x10x10": {
+      "quantity": 1,
+      "text": "PTFE composite plain bushing 8 × 10 × 10 mm, steel or bronze back, static limit 250 N/mm² (ISO 3547: SKF PCM 081010 E or the same size of another maker)",
+      "where": "foot 1"
+    },
+    "CABLE-TIE-2.5x150": {
+      "quantity": 15,
+      "text": "Cable tie, 2.5 mm wide, 150 mm or longer",
+      "where": "cables 15"
+    },
+    "CABLE-TIE-4.8x300": {
+      "quantity": 1,
+      "text": "Cable tie, 4.8 mm wide, 300 mm long",
+      "where": "guards 1"
+    },
+    "DIN2093-8x4.2x0.4": {
+      "quantity": 4,
+      "text": "Disc spring 8 × 4.2 × 0.4 mm (DIN EN 16983, before: DIN 2093 A 8)",
+      "where": "foot 4"
+    },
+    "DIN2098-1.25x10x29.5": {
+      "quantity": 2,
+      "text": "Compression spring, wire 1.25 mm, mean diameter 10 mm, 5.5 active coils, free length 29.5 mm, 4.51 N/mm (DIN 2098)",
+      "where": "ankle 2"
+    },
+    "DIN985-M4-8": {
+      "quantity": 2,
+      "text": "Locknut M4, class 8",
+      "where": "foot 2"
+    },
+    "DIN988-20x28x0.5": {
+      "quantity": 6,
+      "text": "Shim ring 20 × 28 × 0.5 mm (DIN 988)",
+      "where": "hang rod 3, close thigh 3"
+    },
+    "GLUE-CYANOACRYLATE": {
+      "quantity": 1,
+      "text": "Superglue, smallest tube",
+      "where": "roll stops 1"
+    },
+    "GREASE-BEARING": {
+      "quantity": 1,
+      "text": "Bearing grease, smallest tube",
+      "where": "rod 1"
+    },
+    "HOOK-LOOP-20x300": {
+      "quantity": 1,
+      "text": "Hook-and-loop tape, 20 mm wide, self-adhesive, 300 mm of both sides",
+      "where": "covers 1"
+    },
+    "ISO10642-M3x8-10.9": {
+      "quantity": 10,
+      "text": "Flat-head screw M3 × 8, class 10.9",
+      "where": "bulkhead 4, outer arm 4, cable guides 2"
+    },
+    "ISO10642-M4x10-10.9": {
+      "quantity": 2,
+      "text": "Flat-head screw M4 × 10, class 10.9",
+      "where": "yoke frame 2"
+    },
+    "ISO10642-M4x20-10.9": {
+      "quantity": 6,
+      "text": "Flat-head screw M4 × 20, class 10.9",
+      "where": "foot 2, roll stops 4"
+    },
+    "ISO10642-M4x8-10.9": {
+      "quantity": 20,
+      "text": "Flat-head screw M4 × 8, class 10.9",
+      "where": "ankle 10, close link 10"
+    },
+    "ISO4035-M6-04": {
+      "quantity": 1,
+      "text": "Thin nut M6, used as a lock nut",
+      "where": "rod 1"
+    },
+    "ISO4035-M6-LH-04": {
+      "quantity": 1,
+      "text": "Thin nut M6 left-hand, used as a lock nut",
+      "where": "rod 1"
+    },
+    "ISO4762-M3x12-12.9": {
+      "quantity": 20,
+      "text": "Socket head screw M3 × 12, class 12.9",
+      "where": "crank 4, yoke frame 8, outer arm 8"
+    },
+    "ISO4762-M3x16-12.9": {
+      "quantity": 12,
+      "text": "Socket head screw M3 × 16, class 12.9",
+      "where": "hang yoke 6, hang leg 6"
+    },
+    "ISO4762-M3x6-12.9": {
+      "quantity": 3,
+      "text": "Socket head screw M3 × 6, class 12.9",
+      "where": "cable guides 3"
+    },
+    "ISO4762-M3x8-12.9": {
+      "quantity": 27,
+      "text": "Socket head screw M3 × 8, class 12.9",
+      "where": "knee drive 6, roll drive 6, yoke frame 7, pitch drive 6, cable guides 2"
+    },
+    "ISO4762-M4x12-12.9": {
+      "quantity": 6,
+      "text": "Socket head screw M4 × 12, class 12.9",
+      "where": "spine 3, bulkhead 3"
+    },
+    "ISO4762-M4x35-12.9": {
+      "quantity": 6,
+      "text": "Socket head screw M4 × 35, class 12.9",
+      "where": "close thigh 4, guards 2"
+    },
+    "ISO4762-M5x16-12.9": {
+      "quantity": 1,
+      "text": "Socket head screw M5 × 16, class 12.9",
+      "where": "hang rod 1"
+    },
+    "ISO4762-M6x12-12.9": {
+      "quantity": 4,
+      "text": "Socket head screw M6 × 12, class 12.9",
+      "where": "spine 4"
+    },
+    "ISO4762-M8x16-12.9": {
+      "quantity": 1,
+      "text": "Socket head screw M8 × 16, class 12.9",
+      "where": "knee axle 1"
+    },
+    "ISO7093-M8-200HV": {
+      "quantity": 1,
+      "text": "Large washer M8, 24 × 8.4 × 2 mm (ISO 7093-1)",
+      "where": "knee axle 1"
+    },
+    "ISO8734-3x10": {
+      "quantity": 6,
+      "text": "Dowel pin 3 m6 × 10, hardened",
+      "where": "knee drive 2, roll drive 2, pitch drive 2"
+    },
+    "ISO8734-3x12": {
+      "quantity": 13,
+      "text": "Dowel pin 3 m6 × 12, hardened",
+      "where": "crank 3, yoke frame 4, hang yoke 3, hang leg 3"
+    },
+    "ISO8734-4x10": {
+      "quantity": 3,
+      "text": "Dowel pin 4 m6 × 10, hardened",
+      "where": "crank 3"
+    },
+    "ISO8734-4x14": {
+      "quantity": 4,
+      "text": "Dowel pin 4 m6 × 14, hardened",
+      "where": "spine 4"
+    },
+    "ISO8734-4x20": {
+      "quantity": 2,
+      "text": "Dowel pin 4 m6 × 20, hardened",
+      "where": "roll drive 2"
+    },
+    "ISO8734-4x35": {
+      "quantity": 4,
+      "text": "Dowel pin 4 m6 × 35, hardened",
+      "where": "knee drive 4"
+    },
+    "ISO8734-4x8": {
+      "quantity": 2,
+      "text": "Dowel pin 4 m6 × 8, hardened",
+      "where": "foot 2"
+    },
+    "ISO8734-6x16": {
+      "quantity": 1,
+      "text": "Dowel pin 6 m6 × 16, hardened",
+      "where": "rod 1"
+    },
+    "ISO8734-6x20": {
+      "quantity": 1,
+      "text": "Dowel pin 6 m6 × 20, hardened",
+      "where": "rod 1"
+    },
+    "ISO8734-8x16": {
+      "quantity": 1,
+      "text": "Dowel pin 8 m6 × 16, hardened",
+      "where": "ankle 1"
+    },
+    "PU-ROD-D10-95A": {
+      "quantity": 1,
+      "text": "Polyurethane rod, 10 mm, 90 to 95 Shore A, 100 mm or longer: enough for all six stops of a leg",
+      "where": "stops 1"
+    },
+    "RETAINER-BEARING": {
+      "quantity": 1,
+      "text": "Retaining compound for bearings, a kind that comes off again with hand tools, smallest bottle",
+      "where": "bulkhead 1"
+    },
+    "RMD-X4-P36-36-E-L": {
+      "quantity": 3,
+      "text": "Drive MyActuator RMD-X4-P36-36-E-L",
+      "where": "knee drive 1, roll drive 1, pitch drive 1"
+    },
+    "ROD-END-M6-FEMALE-LEFT": {
+      "quantity": 1,
+      "text": "Rod end, female M6 left-hand thread, bore 6 mm, 30 mm from ball to end, static rating 8 kN or more (DIN ISO 12240-4 series E: SKF SIL 6 E)",
+      "where": "rod 1"
+    },
+    "ROD-END-M6-FEMALE-RIGHT": {
+      "quantity": 1,
+      "text": "Rod end, female M6 right-hand thread, bore 6 mm, 30 mm from ball to end, static rating 8 kN or more (DIN ISO 12240-4 series E: SKF SI 6 E)",
+      "where": "rod 1"
+    },
+    "ROD-GROUND-6H6x100": {
+      "quantity": 3,
+      "text": "Ground steel rod 6 mm h6, 100 mm long, both ends chamfered (silver steel or a loose-fit gauge pin)",
+      "where": "zero 3"
+    },
+    "THREADLOCK-MEDIUM": {
+      "quantity": 1,
+      "text": "Threadlocker, medium strength (undone with hand tools), smallest bottle",
+      "where": "ankle 1"
+    }
+  },
+  "option_x6": {
+    "hip pitch": {
+      "made": {
+        "TR-L-203": -1,
+        "TR-L-204": 1,
+        "TR-L-206": -1,
+        "TR-L-207": 1
+      },
+      "bought": {
+        "ISO10642-M4x8-10.9": 12,
+        "ISO4762-M3x10-12.9": 10,
+        "ISO4762-M3x12-12.9": 6,
+        "ISO4762-M3x16-12.9": -6,
+        "ISO4762-M3x8-12.9": -6,
+        "ISO8734-3x10": -2,
+        "RMD-X4-P36-36-E-L": -1,
+        "RMD-X6-P20-60-E": 1
+      }
+    },
+    "knee": {
+      "made": {
+        "TR-L-206": -1,
+        "TR-L-207": 1,
+        "TR-L-301": -1,
+        "TR-L-305": 1,
+        "TR-L-701": -1,
+        "TR-L-705": -1,
+        "TR-L-706": 1,
+        "TR-L-707": 1
+      },
+      "bought": {
+        "ISO10642-M4x8-10.9": 12,
+        "ISO4762-M3x10-12.9": 10,
+        "ISO4762-M3x12-12.9": -4,
+        "ISO4762-M3x8-12.9": -2,
+        "ISO8734-3x10": -2,
+        "RMD-X4-P36-36-E-L": -1,
+        "RMD-X6-P20-60-E": 1
+      }
+    }
+  }
+}

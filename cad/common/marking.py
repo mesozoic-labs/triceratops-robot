@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 
 import cadquery as cq
 
@@ -52,6 +53,7 @@ STROKES: dict[str, tuple[tuple[tuple[float, float], ...], ...]] = {
 }
 
 
+@lru_cache
 def _letter(letter: str, scale: float, width: float, depth: float) -> list[cq.Shape]:
     """The strokes of one letter as cutters, with the letter's lower left corner at 0."""
     out = []
@@ -74,7 +76,9 @@ def engrave(part: Part, text: str | tuple[str, ...], at: Vec, *, size: float = 5
     side = -1 if below else 1
     where = cq.Plane(origin=at, xDir=(side, 0, 0), normal=(0, 0, side)).location
     lines = (text,) if isinstance(text, str) else text
-    letters = {letter: _letter(letter, scale, width, depth) for letter in set("".join(lines).upper())}
+    # Copies: parts that shared the faces of a letter would also share their meshes, and spoil them for each other.
+    letters = {letter: [tool.copy() for tool in _letter(letter, scale, width, depth)]
+               for letter in set("".join(lines).upper())}
     tools = [tool.moved(where * cq.Location(cq.Vector(column * 5.6 * scale, row * 1.8 * size, 0)))
              for row, line in enumerate(reversed(lines)) for column, letter in enumerate(line.upper()) for tool in letters[letter]]
     # all at once: much faster than one after the other

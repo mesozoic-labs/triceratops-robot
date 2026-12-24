@@ -56,8 +56,8 @@ def slug(part: Part) -> str:
     return f"{part.number}_{re.sub(r'[^a-z0-9]+', '_', part.name.lower()).strip('_')}"
 
 
-def _step(part: Part, path: Path) -> None:
-    cq.exporters.export(part.solid, str(path))
+def _step(part: Part, path: Path, small: bool = False) -> None:
+    cq.exporters.export(part.solid, str(path), opt={"write_pcurves": False} if small else None)
     text = path.read_text()
 
     def quoted(words: str) -> str:
@@ -95,8 +95,8 @@ def _dxf(part: Part, path: Path) -> None:
     drawing.saveas(path)
 
 
-def _3mf(part: Part, path: Path) -> None:
-    cq.exporters.export(part.solid, str(path), tolerance=0.03, angularTolerance=0.1)
+def _3mf(part: Part, path: Path, small: bool = False) -> None:
+    cq.exporters.export(part.solid, str(path), tolerance=0.03, angularTolerance=0.4 if small else 0.1)
     with zipfile.ZipFile(path) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
     model = files["3D/3dmodel.model"].decode()
@@ -114,17 +114,20 @@ def _3mf(part: Part, path: Path) -> None:
             archive.writestr(zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
 
 
-def _stl(part: Part, path: Path) -> None:
-    cq.exporters.export(part.solid, str(path), tolerance=0.03, angularTolerance=0.1)
+def _stl(part: Part, path: Path, small: bool = False) -> None:
+    cq.exporters.export(part.solid, str(path), tolerance=0.03, angularTolerance=0.4 if small else 0.1)
     data = path.read_bytes()
     path.write_bytes(f"{part.number} {CREDIT} {LICENSE}".encode()[:80].ljust(80, b" ") + data[80:])
 
 
 def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset[str] = frozenset(),
-          views: dict[str, tuple[str, ...]] | None = None, packed: bool = False) -> list[str]:
+          views: dict[str, tuple[str, ...]] | None = None, packed: bool = False,
+          small: frozenset[str] = frozenset()) -> list[str]:
     """Writes the files of every part. With check=True it only reports what is out of date.
 
     flat: numbers of the parts that also get a DXF. views: extra drawing views by part number. packed: see drawing.draw.
+    small: parts with a lot of engraved text. Their files take a third of the room: small arcs get fewer corners, still
+    within 0.03 mm, and the STEP file leaves out the curves that every program can work out again.
     """
     revision = load()["design_revision"]
     stale = []
@@ -160,8 +163,10 @@ def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset
                 if name.endswith(".pdf"):
                     draw(part, str(path), revision=revision, extra_views=(views or {}).get(part.number, ()),
                          flat=part.number in flat, packed=packed)
+                elif name.endswith(".dxf"):
+                    _dxf(part, path)
                 else:
-                    {".step": _step, ".dxf": _dxf, ".3mf": _3mf, ".stl": _stl}[path.suffix](part, path)
+                    {".step": _step, ".3mf": _3mf, ".stl": _stl}[path.suffix](part, path, part.number in small)
         gone = set(old["parts"]) - set(new["parts"])
         if check:
             stale += [f"{folder}/{group}/{n} is no longer made" for n in gone]
