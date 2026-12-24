@@ -11,13 +11,12 @@ from __future__ import annotations
 import sys
 from collections.abc import Iterable, Mapping, Sequence
 
-from electrical.boards import load_boards, value
+from electrical.boards import load_boards, types, value
 from electrical.calc import GAUGES
 from electrical.netlist import Wiring, load_wiring
 
 # Coils at 20 °C in ohm. K1, K2: 5.4 W at 24 V (maker). K3, K5: about 1 W at 12 and 24 V (maker, series 55)
 COIL = {"K1": 107.0, "K2": 107.0, "K3": 140.0, "K5": 600.0}
-CAN_END = 120.0                     # ohm, on the CAN module, its switch on
 TOUCH = 0.01                        # ohm, a terminal, a closed contact, a fuse
 INFINITE = 20e6                     # ohm, from here on a multimeter shows "OL"
 BOARDS = {"IO": "TR-E-101", "SUP": "TR-E-102"}
@@ -46,14 +45,18 @@ class Meter:
                     self.edges.append((a, b, COIL[d]))
                 elif what == "resistor":
                     self.edges.append((a, b, w.devices[d]["ohms"]))
-        self.edges.append(("U3.H", "U3.L", CAN_END))
         for device, number in BOARDS.items():
             board = load_boards()[number]
-            net = {pin: f"{number}:{name}" for name, pins in board.data["nets"].items() for pin in pins}
+            net = {pin: f"{number}:{name}" for pin, name in board.pins.items()}
             self.edges += [(f"{device}.{pin[5:]}" if pin.startswith("lead.") else pin, name, TOUCH / 10)
                            for pin, name in net.items()]
-            self.edges += [(net[f"{p['id']}.1"], net[f"{p['id']}.2"], value(p["value"]))
-                           for p in board.parts if p["kind"].startswith("resistor")]
+            self.edges += [(i, f"{number}:{name}", TOUCH / 10) for i, name in board.test_points.items()]
+            for p in board.parts:
+                if p["kind"] in ("resistor", "ptc"):        # a fuse that resets itself is a resistor too
+                    ohms = value(p["value"]) if p["kind"] == "resistor" else sum(types()[p["type"]]["ohms"]) / 2
+                    self.edges.append((net[f"{p['id']}.1"], net[f"{p['id']}.2"], ohms))
+                elif p["kind"] == "dip switch":             # 120 ohm switched on for CAN line 0
+                    self.edges.append((net[f"{p['id']}.1"], net[f"{p['id']}.6"], TOUCH))
         # every point -> its neighbors and the conductance to each, in siemens
         self.near: dict[str, dict[str, float]] = {f"{d}.{t}": {} for d in w.devices_of(setup) for t in w.terminals(d)}
         for a, b, ohm in self.edges:

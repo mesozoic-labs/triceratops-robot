@@ -1,0 +1,245 @@
+# Every type of part on the boards: who makes it, how it is ordered, which pin is which pad, what it stands.
+#
+# number  the maker's part number. lcsc is the number of the supplier LCSC, which the maker JLCPCB fits from.
+# swap    what may be fitted instead. "no" means: ask first.
+# pads    name of the pin: number of the pad in the footprint. pins.yaml says where that comes from.
+# limits  the maker's absolute limits. Volts are against 0 V or across the part, power is at 70 °C or below.
+#         `pins` holds the most volts a single pin of a chip stands against 0 V. `holds` is the most current that a
+#         switch which protects itself lets through when its load is shorted.
+# catalog.yaml holds what the supplier's catalog said about each part, with the date.
+#
+# through pairs of pins between which a signal passes: from the gate of a transistor to its drain, for example.
+#
+# `like` takes everything from a family and changes what stands beside it.
+
+families:
+  R-0603: {kind: resistor, symbol: R, footprint: "Resistor_SMD:R_0603_1608Metric", maker: UNI-ROYAL, tolerance: 1 %,
+           limits: {power: 0.1, volts: 75}, pads: {1: 1, 2: 2}, swap: "any 0603, 1 %, 0.1 W"}
+  R-1206: {kind: resistor, symbol: R, footprint: "Resistor_SMD:R_1206_3216Metric", maker: UNI-ROYAL, tolerance: 1 %,
+           limits: {power: 0.25, volts: 200}, pads: {1: 1, 2: 2}, swap: "any 1206, 1 %, 0.25 W"}
+  C-0603: {kind: ceramic, symbol: C, footprint: "Capacitor_SMD:C_0603_1608Metric", pads: {1: 1, 2: 2},
+           swap: "any X7R or X5R, 0603, same value, at least the same voltage"}
+  PLUG-3.81: {kind: plug, symbol: plug, pitch: 3.81, flange: false, maker: Cixi Kefa, limits: {amps: 8, volts: 160},
+              swap: "Phoenix Contact MC 1,5/n-G-3,81 with its own plug"}
+  PLUG-3.81F: {kind: plug, symbol: plug, pitch: 3.81, flange: true, maker: Cixi Kefa, limits: {amps: 8, volts: 160},
+               swap: "Phoenix Contact MC 1,5/n-GF-3,81 with its own plug"}
+  PLUG-5.08F: {kind: plug, symbol: plug, pitch: 5.08, flange: true, maker: Cixi Kefa, limits: {amps: 12, volts: 250},
+               swap: "Phoenix Contact MSTB 2,5/n-GF-5,08 with its own plug"}
+  LED-0805: {kind: led, symbol: LED, footprint: "LED_SMD:LED_0805_2012Metric", pads: {K: 1, A: 2},
+             limits: {amps: 0.02, reverse: 5}, swap: "any 0805 of the same color"}
+
+types:
+  # resistors
+  R-100: {like: R-0603, value: "100", number: 0603WAF1000T5E, lcsc: C22775}
+  R-330: {like: R-0603, value: "330", number: 0603WAF3300T5E, lcsc: C23138}
+  R-470: {like: R-0603, value: "470", number: 0603WAF4700T5E, lcsc: C23179}
+  R-1k: {like: R-0603, value: 1k, number: 0603WAF1001T5E, lcsc: C21190}
+  R-2k2: {like: R-0603, value: 2.2k, number: 0603WAF2201T5E, lcsc: C4190}
+  R-3k9: {like: R-0603, value: 3.9k, number: 0603WAF3901T5E, lcsc: C23018}
+  R-5k1: {like: R-0603, value: 5.1k, number: 0603WAF5101T5E, lcsc: C23186}
+  R-10k: {like: R-0603, value: 10k, number: 0603WAF1002T5E, lcsc: C25804}
+  R-12k: {like: R-0603, value: 12k, number: 0603WAF1202T5E, lcsc: C22790}
+  R-22k: {like: R-0603, value: 22k, number: 0603WAF2202T5E, lcsc: C31850}
+  R-27k: {like: R-0603, value: 27k, number: 0603WAF2702T5E, lcsc: C22967}
+  R-100k: {like: R-0603, value: 100k, number: 0603WAF1003T5E, lcsc: C25803}
+  R-240k: {like: R-0603, value: 240k, number: 0603WAF2403T5E, lcsc: C4197}
+  R-16k: {like: R-0603, value: 16k, number: 0805W8F1602T5E, lcsc: C17490,
+          footprint: "Resistor_SMD:R_0805_2012Metric", limits: {power: 0.125, volts: 150},
+          swap: "any 0805, 1 %, 0.125 W"}
+  R-1-1206: {like: R-1206, value: "1", number: 1206W4F100KT5E, lcsc: C17928}
+  R-1k-1206: {like: R-1206, value: 1k, number: 1206W4F1001T5E, lcsc: C4410}
+  R-2k-1206: {like: R-1206, value: 2k, number: 1206W4F2001T5E, lcsc: C17944}
+  R-4k7-1206: {like: R-1206, value: 4.7k, number: 1206W4F4701T5E, lcsc: C17936}
+  R-10k-1206: {like: R-1206, value: 10k, number: 1206W4F1002T5E, lcsc: C17902}
+  R-1k-1210: {like: R-0603, value: 1k, maker: YAGEO, number: RC1210FR-071KL, lcsc: C83144,
+              footprint: "Resistor_SMD:R_1210_3225Metric", limits: {power: 0.5, volts: 200},
+              swap: "any 1210, 1 % or 5 %, 0.5 W"}
+  R-18-1W: {like: R-0603, value: "18", maker: FOJAN, number: FRC2512F18R0TS, lcsc: C2934052,
+            footprint: "Resistor_SMD:R_2512_6332Metric", limits: {power: 1, volts: 200},
+            swap: "YAGEO RC2512JK-0718RL, or any 2512, 1 % or 5 %, 1 W"}
+  R-120-2W: {like: R-0603, value: "120", maker: YAGEO, number: RC2512FK-7W120RL, lcsc: C7276687,
+             footprint: "Resistor_SMD:R_2512_6332Metric", limits: {power: 2, volts: 200},
+             swap: "any 2512, 1 %, 2 W"}
+  R-1k-0.1%: {like: R-0603, value: 1k, tolerance: 0.1 %, maker: YAGEO, number: RT0603BRD071KL, lcsc: C110776,
+              swap: "any 0603, 0.1 %, 25 ppm/K. Not 1 %: these set the trip voltage"}
+  R-3k9-0.1%: {like: R-0603, value: 3.9k, tolerance: 0.1 %, maker: YAGEO, number: RT0805BRD073K9L, lcsc: C865471,
+               footprint: "Resistor_SMD:R_0805_2012Metric", limits: {power: 0.125, volts: 150},
+               swap: "any 0805, 0.1 %, 25 ppm/K. Not 1 %: these set the trip voltage"}
+  R-5k1-0.1%: {like: R-0603, value: 5.1k, tolerance: 0.1 %, maker: YAGEO, number: RT1206BRD075K1L, lcsc: C706420,
+               footprint: "Resistor_SMD:R_1206_3216Metric", limits: {power: 0.25, volts: 200},
+               swap: "any 1206, 0.1 %, 25 ppm/K. Not 1 %: it sets the measured bus voltage"}
+
+  # capacitors
+  C-1n-50V: {like: C-0603, value: 1n, maker: Samsung, number: CL10B102KB8NNNC, lcsc: C1588, limits: {volts: 50}}
+  C-10n-50V: {like: C-0603, value: 10n, maker: Fenghua, number: 0603B103K500NT, lcsc: C57112, limits: {volts: 50}}
+  C-100n-50V: {like: C-0603, value: 100n, maker: YAGEO, number: CC0603KRX7R9BB104, lcsc: C14663, limits: {volts: 50}}
+  C-1u-50V: {like: C-0603, value: 1u, maker: Samsung, number: CL10A105KB8NNNC, lcsc: C15849, limits: {volts: 50}}
+  C-4u7-16V: {like: C-0603, value: 4.7u, maker: Samsung, number: CL10A475KO8NNNC, lcsc: C19666, limits: {volts: 16}}
+  C-100n-100V: {like: C-0603, value: 100n, maker: Samsung, number: CL21B104KCFNNNE, lcsc: C28233, limits: {volts: 100},
+                footprint: "Capacitor_SMD:C_0805_2012Metric", swap: "any X7R, 0805, 100 nF, 100 V"}
+  C-10u-25V: {like: C-0603, value: 10u, maker: Samsung, number: CL21A106KAYNNNE, lcsc: C15850, limits: {volts: 25},
+              footprint: "Capacitor_SMD:C_0805_2012Metric", swap: "any X5R or X7R, 0805, 10 µF, 25 V"}
+  C-22u-25V: {like: C-0603, value: 22u, maker: Samsung, number: CL21A226MAQNNNE, lcsc: C45783, limits: {volts: 25},
+              footprint: "Capacitor_SMD:C_0805_2012Metric", swap: "any X5R or X7R, 0805, 22 µF, at least 16 V"}
+  C-10u-50V: {like: C-0603, value: 10u, maker: Samsung, number: CL31A106KBHNNNE, lcsc: C13585, limits: {volts: 50},
+              footprint: "Capacitor_SMD:C_1206_3216Metric", swap: "any X5R or X7R, 1206, 10 µF, 50 V"}
+  C-100u-6V3: {kind: tantalum, symbol: CP, value: 100u, maker: Kyocera AVX, number: TAJB107K006RNJ, lcsc: C16133,
+               footprint: "Capacitor_Tantalum_SMD:CP_EIA-3528-21_Kemet-B", pads: {+: 1, "-": 2}, limits: {volts: 6.3},
+               swap: "any tantalum of size B (3528-21), 47 to 100 µF, at least 6.3 V. No ceramic: U105 needs its
+                 resistance"}
+  C-100u-63V: {kind: electrolytic, symbol: CP, value: 100u, maker: Ymin, number: VKMD1001J101MV, lcsc: C487384,
+               footprint: "Capacitor_SMD:CP_Elec_8x10", pads: {+: 1, "-": 2}, limits: {volts: 63, ripple: 0.9},
+               height: 10.5, swap: "Panasonic EEETG1J101UP, or any 100 µF ± 20 %, 63 V, 105 °C, 8 × 10 mm"}
+  C-220u-63V: {kind: electrolytic, symbol: CP, value: 220u, maker: Ymin, number: VKME1451J221MV, lcsc: C487391,
+               footprint: "Capacitor_SMD:CP_Elec_10x14.3", pads: {+: 1, "-": 2}, limits: {volts: 63, ripple: 1.2},
+               height: 15, swap: "Nichicon UCD1J221MNQ1MS, or any 220 µF ± 20 %, 63 V, 105 °C, 10 × 12.5 to 14.5 mm"}
+
+  # diodes
+  1N4148W: {kind: diode, symbol: D, value: 1N4148, maker: Semtech, number: 1N4148W, lcsc: C81598,
+            footprint: "Diode_SMD:D_SOD-123", pads: {K: 1, A: 2}, limits: {reverse: 75, amps: 0.15, power: 0.35},
+            swap: "any 1N4148W in SOD-123"}
+  SS14: {kind: diode, symbol: Schottky, value: SS14, maker: MDD, number: SS14, lcsc: C2480,
+         footprint: "Diode_SMD:D_SMA", pads: {K: 1, A: 2}, limits: {reverse: 40, amps: 1, power: 1},
+         swap: "any SS14 in SMA"}
+  SS34: {kind: diode, symbol: Schottky, value: SS34, maker: MDD, number: SS34, lcsc: C8678,
+         footprint: "Diode_SMD:D_SMA", pads: {K: 1, A: 2}, limits: {reverse: 40, amps: 3, power: 1.5},
+         swap: "any SS34 in SMA"}
+  M7: {kind: diode, symbol: D, value: M7, maker: MDD, number: M7, lcsc: C95872,
+       footprint: "Diode_SMD:D_SMA", pads: {K: 1, A: 2}, limits: {reverse: 1000, amps: 1, power: 1},
+       swap: "any M7 or S1M in SMA"}
+  BAV99: {kind: diode pair, symbol: BAV99, value: BAV99, maker: Nexperia, number: "BAV99,215", lcsc: C2500,
+          footprint: "Package_TO_SOT_SMD:SOT-23", pads: {A: 1, K: 2, COM: 3},
+          limits: {reverse: 75, amps: 0.15, power: 0.25},
+          swap: "any BAV99 in SOT-23"}
+  BZT52C5V6: {kind: zener, symbol: Zener, value: 5.6V, maker: hongjiacheng, number: BZT52C5V6, lcsc: C19077402,
+              footprint: "Diode_SMD:D_SOD-123", pads: {K: 1, A: 2}, limits: {power: 0.5},
+              swap: "any BZT52C5V6 in SOD-123"}
+  SMBJ24CA: {kind: two-way suppressor, symbol: TVS, value: SMBJ24CA, maker: hongjiacheng, number: SMBJ24CA,
+             lcsc: C19077579, footprint: "Diode_SMD:D_SMB", pads: {1: 1, 2: 2},
+             limits: {standoff: 24, joules: 0.6, power: 1},
+             swap: "any SMBJ24CA. Not SMBJ24A, which works one way only"}
+  SMBJ26A: {kind: suppressor, symbol: Zener, value: SMBJ26A, maker: hongjiacheng, number: SMBJ26A, lcsc: C19077580,
+            footprint: "Diode_SMD:D_SMB", pads: {K: 1, A: 2}, limits: {standoff: 26, joules: 0.6, power: 1},
+            swap: "any SMBJ26A. Not SMBJ26CA"}
+  LED-GREEN: {like: LED-0805, value: green, maker: KENTO, number: KT-0805G, lcsc: C2297, forward: 2.9}
+  LED-YELLOW: {like: LED-0805, value: yellow, maker: KENTO, number: KT-0805Y, lcsc: C2296, forward: 2.0}
+  LED-RED: {like: LED-0805, value: red, maker: NationStar, number: NCD0805R1, lcsc: C84256, forward: 1.9}
+
+  # transistors and switches
+  2N7002: {kind: mosfet, symbol: NMOS, value: 2N7002, maker: CJ, number: 2N7002, lcsc: C8545,
+           footprint: "Package_TO_SOT_SMD:SOT-23", pads: {G: 1, S: 2, D: 3},
+           through: [[G, D]],
+           limits: {vds: 60, vgs: 20, amps: 0.115, power: 0.225}, swap: "any 2N7002 in SOT-23"}
+  SI2319A: {kind: mosfet, symbol: PMOS, value: SI2319A, maker: UMW, number: SI2319A, lcsc: C545576,
+            footprint: "Package_TO_SOT_SMD:SOT-23", pads: {G: 1, S: 2, D: 3},
+            limits: {vds: 40, vgs: 20, amps: 3, power: 0.75},
+            swap: "Vishay SI2319DDS-T1-GE3 or SI2319CDS-T1-GE3. At least 40 V"}
+  MMBT3904: {kind: bjt, symbol: NPN, value: MMBT3904, maker: CJ, number: "MMBT3904(RANGE:100-300)", lcsc: C20526,
+             footprint: "Package_TO_SOT_SMD:SOT-23", pads: {B: 1, E: 2, C: 3},
+             limits: {vceo: 40, amps: 0.2, power: 0.2}, swap: "any MMBT3904 in SOT-23"}
+  MMBT3906: {kind: bjt, symbol: PNP, value: MMBT3906, maker: hongjiacheng, number: MMBT3906, lcsc: C7420354,
+             footprint: "Package_TO_SOT_SMD:SOT-23", pads: {B: 1, E: 2, C: 3},
+             limits: {vceo: 40, amps: 0.2, power: 0.2}, swap: "any MMBT3906 in SOT-23"}
+  NCV8402A: {kind: switch, symbol: NMOS, value: NCV8402A, maker: onsemi, number: NCV8402ASTT1G, lcsc: C77755,
+             footprint: "Package_TO_SOT_SMD:SOT-223-3_TabPin2", pads: {G: 1, D: 2, S: 3},
+             through: [[G, D]], limits: {vds: 42, vgs: 14, amps: 2, holds: 5, power: 1.1}, swap: "NCV8402ASTT3G"}
+  BT151S: {kind: thyristor, symbol: SCR, value: BT151S-500R, maker: WeEn, number: "BT151S-500R,118", lcsc: C909686,
+           footprint: "Package_TO_SOT_SMD:TO-252-2", pads: {K: 1, A: 2, G: 3}, limits: {volts: 500, amps: 12},
+           swap: "WeEn BT151S-650R"}
+
+  # chips
+  TL432B: {kind: reference, symbol: Reference, value: TL432B, maker: Texas Instruments, number: TL432BIDBZR,
+           lcsc: C485516, footprint: "Package_TO_SOT_SMD:SOT-23", pads: {REF: 1, K: 2, A: 3},
+           limits: {volts: 37, amps: 0.1, power: 0.3},
+           swap: "TL432BQDBZR. Has to be 0.5 %. Never TL431 in SOT-23: its pins 1 and 2 are the other way round"}
+  AMS1117-3.3: {kind: regulator, symbol: chip, value: AMS1117-3.3, maker: Advanced Monolithic Systems,
+                number: AMS1117-3.3, lcsc: C6186, footprint: "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+                pads: {GND: 1, OUT: 2, IN: 3}, left: [IN], right: [OUT], bottom: [GND],
+                limits: {pins: {IN: 15}, amps: 1, power: 1.2},
+                swap: "any 1117 with 3.3 V in SOT-223, for example Diodes AZ1117CH-3.3TRG1"}
+  TLE4250-2G: {kind: tracker, symbol: chip, value: TLE4250-2G, maker: Infineon, number: TLE4250-2G, lcsc: C976300,
+               footprint: "Package_TO_SOT_SMD:SOT-23-5", pads: {ADJ: 1, GND1: 2, I: 3, Q: 4, GND2: 5},
+               left: [I, ADJ], right: [Q], bottom: [GND1, GND2],
+               limits: {pins: {I: 40, Q: 40, ADJ: 40}, amps: 0.05, power: 0.3},
+               swap: "Texas Instruments TPS7B4250QDBVRQ1, same pins"}
+  LTV-817S: {kind: optocoupler, symbol: Opto, value: LTV-817S, maker: Lite-On, number: LTV-817S-TA1-C, lcsc: C109227,
+             footprint: "Package_DIP:SMDIP-4_W9.53mm", pads: {1: 1, 2: 2, 3: 3, 4: 4},
+             through: [[1, 4]], limits: {amps: 0.05, reverse: 6, vceo: 35, power: 0.2},
+             swap: "any 817 in SMD-4, class C or higher"}
+  LM339: {kind: comparator, symbol: LM339, value: LM339, maker: Texas Instruments, number: LM339DR, lcsc: C7948,
+          footprint: "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+          pads: {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12, 13: 13, 14: 14},
+          limits: {pins: {1: 36, 2: 36, 3: 36, 4: 36, 5: 36, 6: 36, 7: 36, 8: 36, 9: 36, 10: 36, 11: 36, 13: 36,
+                          14: 36}},
+          swap: "onsemi LM339DR2G, ST LM339DT"}
+  L293DD: {kind: driver, symbol: L293DD, value: L293D, maker: STMicroelectronics, number: L293DD013TR, lcsc: C21610,
+           footprint: "Package_SO:SOIC-20W_7.5x12.8mm_P1.27mm",
+           pads: {EN12: 1, IN1: 2, OUT1: 3, GND1: 4, GND2: 5, GND3: 6, GND4: 7, OUT2: 8, IN2: 9, VS: 10, EN34: 11,
+                  IN3: 12, OUT3: 13, GND5: 14, GND6: 15, GND7: 16, GND8: 17, OUT4: 18, IN4: 19, VSS: 20},
+           limits: {pins: {VS: 36, VSS: 36, EN12: 7, IN1: 7, IN2: 7}, amps: 0.6, peak: 1.2, power: 2}, swap: "no"}
+  TCAN1042HV: {kind: transceiver, symbol: chip, value: TCAN1042HV, maker: Texas Instruments, number: TCAN1042HVDR,
+               lcsc: C127869, footprint: "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+               pads: {TXD: 1, GND: 2, VCC: 3, RXD: 4, VIO: 5, CANL: 6, CANH: 7, STB: 8},
+               left: [TXD, RXD, STB], right: [CANH, CANL], top: [VCC, VIO], bottom: [GND],
+               through: [[TXD, CANH], [TXD, CANL], [RXD, CANH], [RXD, CANL]],
+               limits: {pins: {VCC: 7, VIO: 7, CANH: 70, CANL: 70}},
+               swap: "TCAN1042HVDRQ1, TCAN1042HGVDR. Its bus pins must stand 58 V or more"}
+  74AHCT125: {kind: logic, symbol: AHCT125, value: 74AHCT125, maker: Texas Instruments, number: SN74AHCT125DR,
+              lcsc: C155176, footprint: "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+              pads: {1OE: 1, 1A: 2, 1Y: 3, 2OE: 4, 2A: 5, 2Y: 6, GND: 7, 3Y: 8, 3A: 9, 3OE: 10, 4Y: 11, 4A: 12, 4OE: 13,
+                     VCC: 14},
+              through: [[1A, 1Y], [2A, 2Y], [3A, 3Y], [4A, 4Y]],
+              limits: {pins: {VCC: 7, 1A: 7, 2A: 7, 3A: 7, 4A: 7, 1OE: 7, 2OE: 7}},
+              swap: "Diodes 74AHCT125S14-13. AHCT or HCT, not AHC: its inputs get 3.3 V"}
+
+  # what protects and what plugs
+  PTC-0A1: {kind: ptc, symbol: PTC, value: 0.1 A, maker: LUTE, number: 1206L010/60NR, lcsc: C7542927,
+            footprint: "Fuse:Fuse_1206_3216Metric", pads: {1: 1, 2: 2}, ohms: [1.6, 15],
+            limits: {volts: 60, hold: 0.1, trip: 0.25}, swap: "TECHFUSE nSMD010, or any 1206 for 0.1 A and 60 V"}
+  PTC-0A5: {kind: ptc, symbol: PTC, value: 0.5 A, maker: LUTE, number: 1812L050/60GR, lcsc: C19078719,
+            footprint: "Fuse:Fuse_1812_4532Metric", pads: {1: 1, 2: 2}, ohms: [0.15, 1.4],
+            limits: {volts: 60, hold: 0.5, trip: 1.0}, swap: "TECHFUSE mSMD050-60V, or any 1812 for 0.5 A and 60 V"}
+  DIP-3: {kind: dip switch, symbol: DIP3, value: 3 switches, maker: CTS, number: 219-3MSTR, lcsc: C3012353,
+          footprint: "Button_Switch_SMD:SW_DIP_SPSTx03_Slide_6.7x9.18mm_W8.61mm_P2.54mm_LowProfile",
+          pads: {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6}, limits: {amps: 0.1, volts: 50},
+          swap: "CTS 219-3MST or 219-3LPST, or any 3-pole slide switch that carries 0.1 A, pitch 2.54 mm, row spacing
+            8.6 mm"}
+  JST-SH-4: {kind: socket, symbol: conn, value: Qwiic, maker: JST, number: BM04B-SRSS-TB(LF)(SN), lcsc: C160390,
+             footprint: "Connector_JST:JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical",
+             pads: {1: 1, 2: 2, 3: 3, 4: 4, MP: MP}, limits: {amps: 1, volts: 50}, swap: "no"}
+  JST-XH-3: {kind: socket, symbol: conn, value: XH, maker: JST, number: B3B-XH-A(LF)(SN), lcsc: C144394, hand: true,
+             footprint: "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical", pads: {1: 1, 2: 2, 3: 3},
+             limits: {amps: 3, volts: 250}, swap: "no"}
+  HEADER-16: {kind: header, symbol: conn, value: 1 × 16, maker: XFCN, number: PZ254V-11-16P, lcsc: C22465876,
+              hand: true, footprint: "Connector_PinHeader_2.54mm:PinHeader_1x16_P2.54mm_Vertical",
+              pads: {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11, 12: 12, 13: 13, 14: 14,
+                     15: 15, 16: 16},
+              limits: {amps: 3, volts: 100}, swap: "any straight pin header 1 × 16, pitch 2.54 mm"}
+  SOCKET-24: {kind: socket strip, symbol: none, value: 1 × 24, maker: Hong Cheng, number: HC-PM254-8.5H-1x24PZ,
+              lcsc: C41376163, hand: true, height: 8.5,
+              footprint: "Connector_PinSocket_2.54mm:PinSocket_1x24_P2.54mm_Vertical",
+              limits: {amps: 1, volts: 100}, swap: "any straight socket strip 1 × 24, pitch 2.54 mm, 8.5 mm high"}
+  TEENSY-4.1: {kind: module, symbol: Teensy, value: Teensy 4.1, maker: PJRC, number: TEENSY41_PINS, by_hand: true,
+               limits: {pins: {VIN: 5.5}}, swap: "no. Buy it with pins soldered on"}
+
+  # pluggable screw terminals: the half on the board. mate: the half with the screws, which the wires go into
+  PLUG-3.81-5: {like: PLUG-3.81, poles: 5, number: KF2EDGR-3.81-5P, lcsc: C441185,
+                mate: {number: KF2EDGK-3.81-5P, lcsc: C440861}}
+  PLUG-3.81-7: {like: PLUG-3.81, poles: 7, number: KF2EDGR-3.81-7P, lcsc: C441187,
+                mate: {number: KF2EDGK-3.81-7P, lcsc: C440863}}
+  PLUG-3.81-10: {like: PLUG-3.81, poles: 10, number: KF2EDGR-3.81-10P, lcsc: C441179,
+                 mate: {number: KF2EDGK-3.81-10P, lcsc: C440855}}
+  PLUG-3.81F-3: {like: PLUG-3.81F, poles: 3, number: KF2EDGRM-3.81-3P, lcsc: C441269,
+                 mate: {number: KF2EDGKM-3.81-3P, lcsc: C441119}}
+  PLUG-3.81F-4: {like: PLUG-3.81F, poles: 4, number: KF2EDGRM-3.81-4P, lcsc: C441270,
+                 mate: {number: KF2EDGKM-3.81-4P, lcsc: C441120}}
+  PLUG-3.81F-8: {like: PLUG-3.81F, poles: 8, number: KF2EDGRM-3.81-8P, lcsc: C441274,
+                 mate: {number: KF2EDGKM-3.81-8P, lcsc: C441124}}
+  PLUG-3.81F-9: {like: PLUG-3.81F, poles: 9, number: KF2EDGRM-3.81-9P, lcsc: C441275,
+                 mate: {number: KF2EDGKM-3.81-9P, lcsc: C441125}}
+  PLUG-5.08F-4: {like: PLUG-5.08F, poles: 4, number: KF2EDGRM-5.08-4P, lcsc: C441290,
+                 mate: {number: KF2EDGKM-5.08-4P, lcsc: C441140}}
+  PLUG-5.08F-5: {like: PLUG-5.08F, poles: 5, number: KF2EDGRM-5.08-5P, lcsc: C441291,
+                 mate: {number: KF2EDGKM-5.08-5P, lcsc: C441141}}
+  PLUG-5.08F-6: {like: PLUG-5.08F, poles: 6, number: KF2EDGRM-5.08-6P, lcsc: C441292,
+                 mate: {number: KF2EDGKM-5.08-6P, lcsc: C441142}}

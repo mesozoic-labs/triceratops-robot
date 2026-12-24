@@ -21,7 +21,7 @@ from robot.definition import ROOT
 BOARDS = ("IO", "SUP")
 # How the end of a wire is prepared, by kind of device. What is not listed gets a ferrule.
 ENDS = {"resistor": "solder", "led": "solder", "thermal": "solder", "current_sensor": "solder", "connector": "solder",
-        "adc": "solder", "can_transceiver": "solder", "bridge": "blade 6.3 mm", "fan": "splice",
+        "adc": "solder", "bridge": "blade 6.3 mm", "fan": "splice",
         "capacitor": "ring lug M5", "source48": "to fit the supply", "source24": "own cable", "usb_isolator": "plug",
         "computer": "plug", "thermistor": "splice", "load_cell": "own cable"}
 BARS = {"PE": "ring lug M6", "DOOR": "ring lug M6", "FRAME": "ring lug M6", "XV": "bare, 11 mm", "JP": "bare, 11 mm",
@@ -37,6 +37,10 @@ def point(end: str) -> str:
     device, terminal = split(end)
     if device == "U101":
         return f"Teensy socket: {terminal if not terminal.isdigit() else 'pin ' + terminal}"
+    boards = load_boards().values()
+    for b in boards:
+        if end in b.test_points:
+            return f"test point {end} ({b.test_points[end]})"
     if device.startswith("U20"):
         return f"{device}: {'pin ' if terminal.isdigit() else ''}{terminal}"
     return f"{device}: {terminal}"
@@ -75,8 +79,6 @@ def ending(w: Wiring, x: Wire, end: str) -> str:
         return "plug" if terminal == "USB" else ""
     if device in BARS:
         return BARS[device]
-    if kind == "can_transceiver" and terminal in "LGH":
-        return ""
     if str(w.devices[device]["bill"]).startswith("M12"):
         return "molded" if "LEAD" in w.devices[device]["bill"] else "own wire"
     return ENDS.get(kind, "")
@@ -150,34 +152,16 @@ def colors_table(w: Wiring) -> str:
 
 # --- boards ----------------------------------------------------------------------------------------------------------
 
-def parts_table(b: Board) -> str:
-    """Equal parts in one row."""
-    lists = yaml.safe_load(BILL.read_text())
-    bill = {line["id"]: line for line in [*lists["box"], *lists["boards"]]}
-    of: dict[str, list[str]] = {}
-    for p in b.parts:
-        of.setdefault(p["bill"], []).append(p["id"])
-    return table(["Part", "What", "Must be"], [[", ".join(ids), ohm(bill[i]["text"]), ohm(bill[i]["need"])]
-                                               for i, ids in of.items()])
-
-
 def terminals_table(w: Wiring, b: Board) -> str:
     """Every terminal of a board: what it carries and where its wire goes."""
     device, rows = b.data["terminals"], []
     ends = {own: (x, other) for x in w.of("leg") for own, other in ((x.start, x.end), (x.end, x.start))}
     for t in w.terminals(device):
-        if t == "USB":
+        if f"{device}.{t}" not in ends or t == "USB":
             continue
         x, other = ends[f"{device}.{t}"]
         rows.append([f"**{t}**", b.data["about"][t], point(other), x.id, f"{x.awg} AWG {x.color}"])
     return table(["Terminal", "Carries", "Goes to", "Wire", "Type"], rows)
-
-
-def nets_table(b: Board) -> str:
-    return table(["Net", "Joins"],
-                 [[name, ", ".join(f"terminal **{p[5:]}**" if p.startswith("lead.") else p.replace(".", " pin ")
-                                   for p in pins)]
-                                    for name, pins in b.data["nets"].items()])
 
 
 # --- tests -----------------------------------------------------------------------------------------------------------
@@ -279,6 +263,8 @@ def pins_table(w: Wiring) -> str:
         ends = {end for x in w.of("bench") for end in (x.start, x.end)
                 if f"IO.{lead}" in (x.start, x.end)} - {f"IO.{lead}"}
         rows.append((pins[name], [pins[name], f"`{name}`", lead, ", ".join(point(e) for e in sorted(ends or others))]))
+    for name in ("can0_tx", "can0_rx"):
+        rows.append((pins[name], [pins[name], f"`{name}`", "CAN0_H, CAN0_L", "X3: 4, X3: 5"]))
     return table(["Teensy pin", "Name in `robot.yaml`", "Lead of TR-E-101", "Goes to"], [r for _, r in sorted(rows)])
 
 
@@ -339,7 +325,7 @@ def robot_loads_table() -> str:
 
 def cost_table() -> str:
     """What the priced lines of the bill add up to."""
-    names = {"box": "electronics box", "boards": "parts of the two boards", "leg": "leg, on top of the box",
+    names = {"box": "electronics box", "leg": "leg, on top of the box",
              "bench": "full bench, on top of the box"}
     bill, rows = yaml.safe_load(BILL.read_text()), []
     for name, text in names.items():
@@ -388,7 +374,5 @@ def tables() -> dict[str, Callable[[], str]]:
     out |= {f"live-{s['id']}": lambda s=s: test_table(s["rows"], False) for s in tests()["live"]}
     for number, b in boards.items():
         n = number[-3:]
-        out |= {f"board-{n}-parts": lambda b=b: parts_table(b),
-                f"board-{n}-terminals": lambda b=b: terminals_table(w, b),
-                f"board-{n}-nets": lambda b=b: nets_table(b)}
+        out[f"board-{n}-terminals"] = lambda b=b: terminals_table(w, b)
     return out

@@ -1,0 +1,39 @@
+# What one order at JLCPCB costs, before shipping, duty and tax. The table in README.md is made from this file and from
+# catalog.yaml. Every printed circuit board carries TR-E-101 and TR-E-102, so two boards are two of each.
+#
+# order, board, kind, joint: US dollars once per order, for each fitted board, for each type of part, for each joint.
+# Three numbers: low, likely, high. One number: all three are the same.
+# parts: the prices in catalog.yaml times these three.
+date: 2026-12-24
+sizes: [2, 5]                       # fitted boards per order
+rows:
+  - what: Parts of both halves
+    parts: [1, 1, 1.2]
+    basis: "catalog.yaml, 22 Dec 2026. Without the Teensy and the plugs on the cables"
+  - what: Five bare boards, the smallest number they make
+    order: [25, 55, 110]
+    basis: >-
+      estimated. No price for this size was found. A
+      [comparison](https://pcbsync.com/pcb-prototype-services-comparison/) names $90 for ten boards of 100 × 80 mm with
+      4 layers, together as large as five of ours. JLCPCB raised its prices in
+      [June](https://jlcpcb.com/news/jlcpcb-pcb-pricing-notice) and
+      [August 2026](https://jlcpcb.com/news/jlcpcb-fr4-pcb-price-adjustment-august2026)
+  - what: Setup and stencil
+    order: [9.68, 9.68, 34.22]
+    basis: >-
+      [price page](https://jlcpcb.com/help/article/pcb-assembly-price): Economic $8.18 + $1.50. High: Standard
+      $25.56 + $8.66
+  - what: Loading fee, Extended parts soldered by the machine
+    kind: {surface: [1.53, 1.53, 3.07]}
+    basis: "price page: $3.07 for each type. Reported as halved since 19 Dec 2025, not verified"
+  - what: Loading fee, Extended parts with pins through the board
+    kind: {through: [0, 1.53, 3.07]}
+    basis: >-
+      one [buyer](https://z2amiller.github.io/pedalfx/docs/JLCPCBA.html) says that these carry no fee, not verified
+  - what: Solder joints of the machine
+    joint: {surface: 0.0016}
+    basis: price page
+  - what: Soldering by hand, for everything with pins through the board
+    order: 3.50
+    joint: {through: 0.0173}
+    basis: price page

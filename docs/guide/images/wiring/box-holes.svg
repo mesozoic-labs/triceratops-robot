@@ -38,12 +38,10 @@
 <text x="474.2" y="512.4" font-size="9" fill="#b9c0c8" text-anchor="middle">XV</text>
 <rect x="456.2" y="423" width="38.1" height="51.5" fill="#ffffff" stroke="#d5dade" stroke-width="1" rx="2"/>
 <text x="475.3" y="451.9" font-size="9" fill="#b9c0c8" text-anchor="middle">XD4</text>
-<rect x="512.2" y="499.2" width="197.1" height="60.5" fill="#ffffff" stroke="#d5dade" stroke-width="1" rx="2"/>
-<text x="610.8" y="532.6" font-size="9" fill="#b9c0c8" text-anchor="middle">IO</text>
-<rect x="512.2" y="577.6" width="197.1" height="60.5" fill="#ffffff" stroke="#d5dade" stroke-width="1" rx="2"/>
-<text x="610.8" y="611" font-size="9" fill="#b9c0c8" text-anchor="middle">SUP</text>
-<rect x="608.6" y="391.7" width="38.1" height="40.3" fill="#ffffff" stroke="#d5dade" stroke-width="1" rx="2"/>
-<text x="627.6" y="415" font-size="9" fill="#b9c0c8" text-anchor="middle">U3</text>
+<rect x="572.7" y="510.4" width="136.6" height="116.5" fill="#ffffff" stroke="#d5dade" stroke-width="1" rx="2"/>
+<text x="641" y="571.8" font-size="9" fill="#b9c0c8" text-anchor="middle">IO</text>
+<rect x="512.2" y="510.4" width="56" height="116.5" fill="#ffffff" stroke="#d5dade" stroke-width="1" rx="2"/>
+<text x="540.2" y="571.8" font-size="9" fill="#b9c0c8" text-anchor="middle">SUP</text>
 <rect x="666.8" y="387.2" width="42.6" height="44.8" fill="#ffffff" stroke="#d5dade" stroke-width="1" rx="2"/>
 <text x="688.1" y="412.8" font-size="9" fill="#b9c0c8" text-anchor="middle">U5</text>
 <rect x="619.8" y="445.4" width="69.4" height="29.1" fill="#ffffff" stroke="#d5dade" stroke-width="1" rx="2"/>

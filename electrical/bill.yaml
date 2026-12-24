@@ -1,7 +1,6 @@
 # What to buy for the electrics. Nothing here is approved for purchase.
 #
 # box     the electronics box. The leg and the full bench both need it
-# boards  what sits on TR-E-101 and TR-E-102. A board maker fits these parts. Buy them only if you wire the boards by hand
 # bench   what the full bench needs on top of `box`
 # leg     what the leg needs on top of `box`
 # robot   a plan, not a list to order from
@@ -85,15 +84,14 @@ box:
   - {id: LED-5MM-BEZEL, quantity: 1, text: "LED 5 mm, amber or red, bright, with a holder for an 8 mm hole", where: H3, maker: any, part_number: "", need: "bright at 4 mA, forward voltage about 2 V", price: null, currency: USD,
      date: 2026-12-23, source: "", note: "Not looked up. Any electronics shop"}
   # --- logic ---
-  - {id: TR-E-101, quantity: 1, text: "Controller board, built and fitted by a board maker", where: IO, maker: "made", part_number: TR-E-101, need: "circuit and terminals as in electrical/boards.yaml", price: null, currency: USD, date: 2026-12-23, source: "electrical/boards.yaml", note: "The printed board is not designed yet. Its parts are in the list `boards`"}
-  - {id: TR-E-102, quantity: 1, text: "Supervisor board, built and fitted by a board maker", where: SUP, maker: "made", part_number: TR-E-102, need: "circuit and terminals as in electrical/boards.yaml", price: null, currency: USD, date: 2026-12-23, source: "electrical/boards.yaml", note: "The printed board is not designed yet. Its parts are in the list `boards`"}
+  - {id: TR-E-101-102, quantity: 1, text: "Circuit board with controller and supervisor, made and fitted by a board maker", where: "IO, SUP", maker: "made", part_number: "TR-E-101-102, revision A", need: "the files in electrical/pcb/order/", price: 86, currency: USD,
+     date: 2026-12-24, source: "electrical/pcb/README.md", note: "Half of two fitted boards, the smallest order that makes sense: $173 together, between $123 and $314. Estimated, without shipping and duty"}
+  - {id: BOARD-PLUGS, quantity: 1, text: "Ten plugs for the cables at the board, one of each number in electrical/pcb/README.md", where: "IO, SUP", maker: Cixi Kefa, part_number: "KF2EDGK and KF2EDGKM", need: "the numbers of that table. Plugs of Phoenix Contact do not fit sockets of Cixi Kefa", price: 6.63, currency: USD,
+     date: 2026-12-22, source: "electrical/pcb/README.md", note: "Sum of the ten"}
   - {id: TR-E-103, quantity: 1, text: "Aluminium plate 220 × 92 × 4 mm, you drill it", where: "R1 to R4, D1, TH1", maker: "made", part_number: TR-E-103, need: "aluminium, 3 to 5 mm thick, flat", price: null, currency: USD,
      date: 2026-12-23, source: "docs/guide/12-wire-the-leg.md", note: "Not looked up. Any metal shop cuts it"}
-  - {id: TEENSY-4.1, quantity: 1, text: "Teensy 4.1 microcontroller board", where: U101, maker: PJRC, part_number: DEV-16771 (SparkFun), need: "Teensy 4.1, no other type", price: 31.50, currency: USD, date: 2026-12-23,
-     source: "https://www.sparkfun.com/teensy-4-1.html", note: "EUR 31.90 at berrybase.de"}
-  - {id: CAN-PAL-5708, quantity: 1, text: "CAN transceiver board with switchable 120 ohm", where: U3, maker: Adafruit, part_number: "5708",
-     need: "TJA1051T/3 or another transceiver whose bus pins stand ±58 V, 3.3 V logic, 1 Mbit/s, 120 ohm that can be switched off", price: 9.49, currency: EUR, date: 2026-12-23,
-     source: "https://learn.adafruit.com/adafruit-can-pal/pinouts", note: "Price from ebay.de. Do not take an SN65HVD230 board: its bus pins stand only 16 V. MIKROE-2627 is an isolated alternative (about $47)"}
+  - {id: TEENSY-4.1, quantity: 1, text: "Teensy 4.1 microcontroller board with pins", where: U101, maker: PJRC, part_number: DEV-16996 (SparkFun), need: "Teensy 4.1 with two strips of 24 pins", price: 35.95, currency: USD, date: 2026-12-24,
+     source: "https://www.sparkfun.com/teensy-4-1-headers.html", note: "Without pins it costs $31.50, and you solder the pins on"}
   - {id: ADS1220-MODULE, quantity: 1, text: "Load-cell amplifier board, 24 bit", where: U5, maker: ProtoCentral, part_number: PC-4107,
      need: "ADS1220, runs from 3.3 V, at least 1,000 samples per second, SPI and DRDY brought out", price: 23, currency: USD, date: 2026-12-23, source: "https://protocentral.com/product/ads1220-24-bit-4-channel-low-noise-adc-breakout-board/",
      note: "INR 1,995. The print on its terminals differs from our names: see docs/guide/12-wire-the-leg.md"}
@@ -136,11 +134,14 @@ box:
   - {id: WIRE-14AWG-BLACK, quantity: 8, text: "Silicone wire 14 AWG, black", where: "0 V", maker: Powerwerx, part_number: "", need: "as the red one", price: 1.48, currency: USD, date: 2026-12-23, source: "https://powerwerx.com/silicone-wire-14-50-red", note: "$11.23 for 25 ft (7.6 m)"}
   - {id: WIRE-14AWG-GREEN-YELLOW, quantity: 6, text: "Wire 14 AWG or 2.5 mm², green and yellow", where: earth, maker: any, part_number: "", need: "2 mm² or more, fine strands", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
   - {id: WIRE-16AWG-BLACK, quantity: 1, text: "Silicone wire 16 AWG, black", where: "bleeders", maker: any, part_number: "", need: "as the red one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
+  - {id: WIRE-18AWG-BROWN, quantity: 1, text: "Wire 18 AWG or 0.75 mm², brown", where: "24 V to the supervisor", maker: any, part_number: "", need: "0.75 mm², fine strands, 100 V or more", price: null, currency: USD, date: 2026-12-24, source: "", note: "Not looked up"}
   - {id: WIRE-20AWG-BROWN, quantity: 5, text: "Wire 20 AWG or 0.5 mm², brown", where: "24 V plus", maker: any, part_number: "", need: "0.5 mm², fine strands, 100 V or more", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
+  - {id: WIRE-18AWG-BLUE, quantity: 1, text: "Wire 18 AWG or 0.75 mm², blue", where: "0 V of the supervisor", maker: any, part_number: "", need: "0.75 mm², fine strands, 100 V or more", price: null, currency: USD, date: 2026-12-24, source: "", note: "Not looked up"}
   - {id: WIRE-20AWG-BLUE, quantity: 3, text: "Wire 20 AWG or 0.5 mm², blue", where: "24 V minus", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
   - {id: WIRE-20AWG-VIOLET, quantity: 8, text: "Wire 20 AWG or 0.5 mm², violet", where: "coils, start, feedback", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
   - {id: WIRE-20AWG-YELLOW, quantity: 2, text: "Wire 20 AWG or 0.5 mm², yellow", where: "stop circuit, channel 1", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
   - {id: WIRE-20AWG-WHITE, quantity: 2, text: "Wire 20 AWG or 0.5 mm², white", where: "stop circuit, channel 2", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
+  - {id: WIRE-18AWG-GREY, quantity: 1, text: "Wire 18 AWG or 0.75 mm², grey", where: "0 V of the supervisor", maker: any, part_number: "", need: "0.75 mm², fine strands, 100 V or more", price: null, currency: USD, date: 2026-12-24, source: "", note: "Not looked up"}
   - {id: WIRE-20AWG-GREY, quantity: 3, text: "Wire 20 AWG or 0.5 mm², grey", where: "0 V of the logic", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
   - {id: WIRE-20AWG-ORANGE, quantity: 1, text: "Wire 20 AWG or 0.5 mm², orange", where: "5 V", maker: any, part_number: "", need: "as the brown one", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
   - {id: WIRE-24AWG-GREEN, quantity: 25, text: "Wire 24 AWG, green", where: signals, maker: any, part_number: "", need: "0.2 mm², fine strands. A set with ten colors has all of the 24 AWG wires", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
@@ -158,48 +159,10 @@ box:
   - {id: LUG-M5, quantity: 2, text: "Ring lug M5 for 14 AWG", where: "C1", maker: "any", part_number: "", need: "for 2 mm² wire and the screws of your capacitor", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. M5 is usual for screw terminals of this size, not verified: measure"}
   - {id: LUG-SUPPLY, quantity: 3, text: "Lugs for 14 AWG that fit the terminals of your bench supply", where: "PS1: plus, minus, earth", maker: "any", part_number: "", need: "for 2 mm² wire", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. Measure the screws of the supply first"}
   - {id: TO220-PAD, quantity: 1, text: "Insulating pad and screw sleeve for a TO-220 case", where: TH1, maker: "any", part_number: "", need: "conducts heat, insulates 100 V", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. Needed only if the back of TH1 is joined to one of its legs: you measure it before you mount it"}
-  - {id: STANDOFF-M3, quantity: 24, text: "Nylon standoff M3 × 10 with screws", where: "the two boards 4 each, U1, U2, U3, U5 and U6 2 to 4 each", maker: any, part_number: "", need: "insulating", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. The holes of the modules are not verified, some may need M2.5"}
+  - {id: STANDOFF-M3, quantity: 24, text: "Nylon standoff M3 × 10 with screws", where: "the circuit board 8, U1, U2, U5 and U6 2 to 4 each", maker: any, part_number: "", need: "insulating", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. The holes of the modules are not verified, some may need M2.5"}
   - {id: SCREWS-BOX, quantity: 1, text: "Screws with nuts and washers: 12 × M4 × 12, 4 × M4 × 30, 4 × M4 × 50, 10 × M3 × 12, 1 × M5 × 25, and 8 aluminium or nylon spacers 15 mm for M4", where: "rails and C1, plate TR-E-103, fan, resistors and TH1, D1", maker: "any", part_number: "", need: "steel, zinc plated", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up. Compare the holes of R1 to R4, D1 and TH1 before you order"}
   - {id: SLEEVE-SET, quantity: 1, text: "Heat-shrink tube 2, 3, 6, 10 and 12 mm, cable ties, adhesive tie mounts, 5 m braided sleeve 10 mm, wire markers 0 to 9, heat paste", where: everywhere, maker: any, part_number: "", need: "", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
   - {id: METER, quantity: 1, text: "Multimeter with a continuity beeper", where: tests, maker: any, part_number: "", need: "CAT II 300 V or better, measures 0.1 ohm, 60 V DC and temperature or a separate thermometer", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-
-boards:
-  - {id: BREADBOARD-SOLDER, quantity: 2, text: "Solderable breadboard, full size", where: "TR-E-101, TR-E-102", maker: Adafruit, part_number: "1606",
-     need: "pattern of a normal breadboard, at least 58 columns, rows a to j, two rails along each edge that run through", price: 10.95, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.com/en/products/detail/adafruit-industries-llc/1606/5154675", note: "Number of columns and shape of the rails not verified. Count them before you solder"}
-  - {id: SOCKET-STRIP-24, quantity: 2, text: "Socket strip, 24 holes, 2.54 mm, and two pin strips for the Teensy", where: TR-E-101, maker: any, part_number: "", need: "2.54 mm pitch, cut to 24", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: IC-SOCKETS, quantity: 1, text: "Sockets: DIP-14, DIP-16, DIP-18, two DIP-4", where: "U102, U103, U104, U201, U202", maker: "any", part_number: "", need: "2.54 mm pitch, 7.62 mm wide", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: L293D, quantity: 1, text: "Driver chip L293D, DIP-16", where: U201, maker: Texas Instruments, part_number: L293DNE, need: "L293D with diodes inside, not L293", price: 7.59, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.com/product-detail/en/texas-instruments/L293DNE/296-9518-5-ND/379724", note: ""}
-  - {id: LM339N, quantity: 1, text: "Four comparators, DIP-14", where: U202, maker: Texas Instruments, part_number: LM339N, need: "LM339, open-collector outputs", price: 0.59, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.com/en/products/base-product/texas-instruments/296/LM339/370", note: ""}
-  - {id: TL431B, quantity: 1, text: "Voltage reference 2.495 V, 0.5 %, TO-92", where: U203, maker: Texas Instruments, part_number: TL431BCLP, need: "0.5 % or better: it sets the over-voltage trip", price: 0.65, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.com/en/products/detail/texas-instruments/TL431BCLP/1905964", note: "Check the order of its three legs in the data sheet of the one you buy"}
-  - {id: ULN2803A, quantity: 1, text: "Eight drivers, DIP-18", where: U104, maker: STMicroelectronics, part_number: ULN2803A, need: "ULN2803", price: 2.15, currency: USD, date: 2026-12-23, source: "https://www.digikey.com/en/products/detail/stmicroelectronics/ULN2803A/599591", note: ""}
-  - {id: PC817, quantity: 2, text: "Optocoupler, DIP-4", where: "U102, U103", maker: Sharp, part_number: PC817X3NSZ9F, need: "PC817, LTV-817 or EL817", price: 0.26, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.com/en/products/detail/sharp-socle-technology/PC817X3NSZ9F/7942025", note: ""}
-  - {id: BAT85, quantity: 5, text: "Small Schottky diode", where: "D101, D111 to D114", maker: Vishay, part_number: BAT85S-TR, need: "Schottky, 30 V, 200 mA", price: 0.29, currency: USD, date: 2026-12-23,
-     source: "https://www.digikey.com/en/products/detail/vishay-general-semiconductor-diodes-division/BAT85S-TR/3104128", note: ""}
-  - {id: "1N5819", quantity: 2, text: "Schottky diode 1 A, 40 V", where: "D201, D202", maker: any, part_number: "1N5819", need: "Schottky, 1 A, 40 V", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: "1N4007", quantity: 1, text: "Diode 1 A", where: D203, maker: any, part_number: "1N4007", need: "1N4001 to 1N4007", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: C-220U-63V, quantity: 1, text: "Capacitor 220 µF, 63 V", where: C201, maker: any, part_number: "", need: "220 µF ±20 %, 50 V or more, at most 10 mm across, 105 °C", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: C-100U-63V, quantity: 2, text: "Capacitor 100 µF, 63 V", where: "C202, C203", maker: any, part_number: "", need: "100 µF ±20 %, 50 V or more, at most 10 mm across, 105 °C", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: C-1U, quantity: 1, text: "Capacitor 1 µF, ceramic", where: C206, maker: any, part_number: "", need: "1 µF, 25 V or more, 5 mm between the legs", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: C-100N, quantity: 12, text: "Capacitor 100 nF, ceramic", where: "C101 and others", maker: any, part_number: "", need: "100 nF, 50 V", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: "R-5K1-0.1%", quantity: 1, text: "Resistor 5.1 kohm, 0.1 %", where: R105, maker: TE Connectivity, part_number: "series YR1B", need: "0.1 %", price: null, currency: USD, date: 2026-12-23, source: "", note: "Exact number not verified"}
-  - {id: "R-1K0-0.1%", quantity: 2, text: "Resistor 1 kohm, 0.1 %", where: "R213, R215", maker: TE Connectivity, part_number: "series YR1B", need: "0.1 %", price: null, currency: USD, date: 2026-12-23, source: "", note: "Exact number not verified"}
-  - {id: "R-3K9-0.1%", quantity: 2, text: "Resistor 3.9 kohm, 0.1 %", where: "R214, R216", maker: TE Connectivity, part_number: "series YR1B", need: "0.1 %", price: null, currency: USD, date: 2026-12-23, source: "", note: "Exact number not verified"}
-  - {id: R-10K, quantity: 8, text: "Resistor 10 kohm, 1 %", where: "both boards", maker: any, part_number: "", need: "1 %, 0.25 W. An assortment has all plain values", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-1K, quantity: 3, text: "Resistor 1 kohm, 1 %", where: "both boards", maker: any, part_number: "", need: "1 %, 0.25 W", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-22K, quantity: 5, text: "Resistor 22 kohm, 1 %", where: "both boards", maker: any, part_number: "", need: "1 %, 0.25 W", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-1K5, quantity: 1, text: "Resistor 1.5 kohm, 1 %", where: R208, maker: any, part_number: "", need: "1 %, 0.25 W", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-2K2, quantity: 1, text: "Resistor 2.2 kohm, 1 %", where: R203, maker: any, part_number: "", need: "1 %, 0.25 W", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-16K, quantity: 1, text: "Resistor 16 kohm, 1 %", where: R211, maker: any, part_number: "", need: "1 %, 0.25 W", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-27K, quantity: 1, text: "Resistor 27 kohm, 1 %", where: R210, maker: any, part_number: "", need: "1 %, 0.25 W", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-240K, quantity: 1, text: "Resistor 240 kohm, 1 %", where: R212, maker: any, part_number: "", need: "1 %, 0.25 W", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-1K8-0W6, quantity: 2, text: "Resistor 1.8 kohm, 0.6 W", where: "R101, R102", maker: any, part_number: "", need: "0.6 W metal film", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-18R-1W, quantity: 2, text: "Resistor 18 ohm, 1 W", where: "R205, R206", maker: any, part_number: "", need: "1 W, 5 %, fits 4 holes", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
-  - {id: R-68R-2W, quantity: 1, text: "Resistor 68 ohm, 2 W", where: R207, maker: any, part_number: "", need: "2 W, 5 %", price: null, currency: USD, date: 2026-12-23, source: "", note: "Not looked up"}
 
 bench:
   - {id: D4NS-1BF, quantity: 1, text: "Guard switch with 2 NC contacts, works with a key", where: S1, maker: Omron, part_number: D4NS-1BF,

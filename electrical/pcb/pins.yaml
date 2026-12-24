@@ -1,0 +1,119 @@
+# Which pad is which pin, as the makers say. electrical/pcb/check.py compares this table with parts.yaml, which the
+# board is made from, and with KiCad's own symbol library where that knows the part.
+#
+# pins    pad: [our name, the maker's name, the name in KiCad's symbol if it differs from the maker's]
+# kicad   the symbol in KiCad 9 that the check compares with. It is a second source: other people read the data sheet
+#         for it
+# source  the data sheet or product page. The PDF files themselves were out of reach when this was written, so their
+#         text was read through a web search in December 2026. Compare a part with its data sheet before you swap it.
+# Parts whose two pins are alike (resistors, ceramic capacitors, self-resetting fuses, two-way suppressors) are not in
+# the table. Neither are plugs, headers and sockets: the names of their poles are printed on the board.
+
+AMS1117-3.3:
+  source: http://www.advanced-monolithic.com/pdf/ds1117.pdf
+  kicad: Regulator_Linear:AMS1117-3.3
+  pins: {1: [GND, Adjust/Ground, GND], 2: [OUT, Output, VO], 3: [IN, Input, VI]}
+  note: The tab is pin 2, the output.
+TLE4250-2G:
+  source: https://www.mouser.com/datasheet/2/196/Infineon_TLE4250_2G_DataSheet_v01_10_EN-3363698.pdf
+  second: https://www.ti.com/document-viewer/lit/html/SLVSCA0C/pin_configuration_and_functions (TPS7B4250, same pins)
+  pins: {1: [ADJ, ADJ/EN], 2: [GND1, GND], 3: [I, I], 4: [Q, Q], 5: [GND2, GND]}
+TL432B:
+  source: https://www.ti.com/lit/gpn/tl432
+  kicad: Reference_Voltage:TL432DBZ
+  pins: {1: [REF, REF], 2: [K, CATHODE, K], 3: [A, ANODE, A]}
+  note: The TL431 in the same case has pins 1 and 2 the other way round.
+LM339:
+  source: https://www.st.com/resource/en/datasheet/lm139.pdf
+  kicad: Comparator:LM339
+  pins: {1: ["1", 2OUT, "~"], 2: ["2", 1OUT, "~"], 3: ["3", VCC, V+], 4: ["4", 1IN-, "-"], 5: ["5", 1IN+, +],
+         6: ["6", 2IN-, "-"], 7: ["7", 2IN+, +], 8: ["8", 3IN-, "-"], 9: ["9", 3IN+, +], 10: ["10", 4IN-, "-"],
+         11: ["11", 4IN+, +], 12: ["12", GND, V-], 13: ["13", 4OUT, "~"], 14: ["14", 3OUT, "~"]}
+L293DD:
+  source: https://www.st.com/en/motor-drivers/l293d.html
+  second: https://users.ece.utexas.edu/~valvano/Datasheets/L293D_ST.pdf (page 2, SO 12+4+4)
+  pins: {1: [EN12, ENABLE 1], 2: [IN1, INPUT 1], 3: [OUT1, OUTPUT 1], 4: [GND1, GND], 5: [GND2, GND], 6: [GND3, GND],
+         7: [GND4, GND], 8: [OUT2, OUTPUT 2], 9: [IN2, INPUT 2], 10: [VS, Vs], 11: [EN34, ENABLE 2], 12: [IN3, INPUT 3],
+         13: [OUT3, OUTPUT 3], 14: [GND5, GND], 15: [GND6, GND], 16: [GND7, GND], 17: [GND8, GND], 18: [OUT4, OUTPUT 4],
+         19: [IN4, INPUT 4], 20: [VSS, Vss]}
+  note: The L293D in the case with 16 pins has other numbers. This is the one with 20.
+TCAN1042HV:
+  source: https://www.ti.com/lit/pdf/SLLSES7
+  pins: {1: [TXD, TXD], 2: [GND, GND], 3: [VCC, VCC], 4: [RXD, RXD], 5: [VIO, VIO], 6: [CANL, CANL], 7: [CANH, CANH],
+         8: [STB, STB]}
+  note: Pin 5 is VIO in the types with a V in the name. TCAN1042H without V has nothing there and does not fit.
+74AHCT125:
+  source: https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf
+  kicad: 74xx:74AHCT125
+  pins: {1: [1OE, 1OE (low = on), "~"], 2: [1A, 1A, "~"], 3: [1Y, 1Y, "~"], 4: [2OE, 2OE (low = on), "~"],
+         5: [2A, 2A, "~"], 6: [2Y, 2Y, "~"], 7: [GND, GND], 8: [3Y, 3Y, "~"], 9: [3A, 3A, "~"],
+         10: [3OE, 3OE (low = on), "~"],
+         11: [4Y, 4Y, "~"], 12: [4A, 4A, "~"], 13: [4OE, 4OE (low = on), "~"], 14: [VCC, VCC]}
+LTV-817S:
+  source: http://www.us.liteon.com/downloads/LTV-817-827-847.PDF
+  kicad: Isolator:LTV-817S
+  pins: {1: ["1", Anode, "~"], 2: ["2", Cathode, "~"], 3: ["3", Emitter, "~"], 4: ["4", Collector, "~"]}
+2N7002:
+  source: https://www.onsemi.com/pub/Collateral/NDS7002A-D.PDF
+  kicad: Transistor_FET:2N7002
+  pins: {1: [G, Gate, G], 2: [S, Source, S], 3: [D, Drain, D]}
+SI2319A:
+  source: http://www.vishay.com/docs/66709/si2319cd.pdf
+  second: https://datasheetspdf.com/datasheet/Si2319DS.html
+  kicad: Transistor_FET:Si2319CDS
+  pins: {1: [G, G], 2: [S, S], 3: [D, D]}
+  note: Both sheets are Vishay's. The part in the list is a copy by UMW with the same pins.
+MMBT3904:
+  source: https://www.onsemi.com/pdf/datasheet/pzt3904-d.pdf
+  kicad: Transistor_BJT:MMBT3904
+  pins: {1: [B, Base, B], 2: [E, Emitter, E], 3: [C, Collector, C]}
+MMBT3906:
+  source: https://www.onsemi.com/pdf/datasheet/pzt3906-d.pdf
+  kicad: Transistor_BJT:MMBT3906
+  pins: {1: [B, Base, B], 2: [E, Emitter, E], 3: [C, Collector, C]}
+NCV8402A:
+  source: https://www.onsemi.com/pdf/datasheet/ncv8402-d.pdf
+  kicad: Transistor_FET_Other:NCV8402xST
+  pins: {1: [G, GATE, G], 2: [D, DRAIN, D], 3: [S, SOURCE, S]}
+  note: The tab is the drain.
+BT151S:
+  source: https://www.ween-semi.com/products/thyristors-triacs/scrs/365
+  second: https://datasheetspdf.com/amp/BT151S-500R.html
+  pins: {1: [K, cathode], 2: [A, anode], 3: [G, gate]}
+  note: The tab is the anode. Pin 2 is cut short and does not touch the board.
+BAV99:
+  source: https://www.nexperia.com/pip/BAV99
+  kicad: Diode:BAV99
+  pins: {1: [A, anode (diode 1), K], 2: [K, cathode (diode 2), A], 3: [COM, "cathode (diode 1), anode (diode 2)", K]}
+  note: KiCad's symbol draws it like this but names pins 1 and 2 the wrong way round. Its drawing and the maker agree.
+1N4148W:
+  source: https://www.vishay.com/docs/85748/1n4148w.pdf
+  kicad: Diode:1N4148W
+  pins: {1: [K, cathode (the band), K], 2: [A, anode, A]}
+SS14: {like: 1N4148W, source: https://www.vishay.com/docs/88746/ss12.pdf, kicad: Diode:SS14}
+SS34: {like: 1N4148W, source: https://www.vishay.com/docs/88751/ss32.pdf, kicad: Diode:SS34}
+M7: {like: 1N4148W, source: "KiCad's rule for a diode: pad 1 is the cathode", kicad: Device:D}
+BZT52C5V6: {like: 1N4148W,
+            source: https://diotec.com/tl_files/diotec/files/pdf/datasheets/bzt52b2v4.pdf, kicad: Device:D_Zener}
+SMBJ26A: {like: 1N4148W, source: https://www.diodes.com/part/view/SMBJ26A, kicad: Device:D_Zener}
+LED-GREEN: {like: 1N4148W, source: "KiCad's rule for a diode: pad 1 is the cathode", kicad: Device:LED}
+LED-YELLOW: {like: 1N4148W, source: "KiCad's rule for a diode: pad 1 is the cathode", kicad: Device:LED}
+LED-RED: {like: 1N4148W, source: "KiCad's rule for a diode: pad 1 is the cathode", kicad: Device:LED}
+C-100u-6V3:
+  source: "KiCad's rule for a capacitor: pad 1 is plus. On a tantalum capacitor the bar marks plus"
+  kicad: Device:C_Polarized
+  pins: {1: ["+", plus, "~"], 2: ["-", minus, "~"]}
+C-100u-63V: {like: C-100u-6V3,
+             source: "KiCad's rule for a capacitor: pad 1 is plus. On this kind the black mark is minus",
+             kicad: Device:C_Polarized}
+C-220u-63V: {like: C-100u-6V3,
+             source: "KiCad's rule for a capacitor: pad 1 is plus. On this kind the black mark is minus",
+             kicad: Device:C_Polarized}
+DIP-3:
+  source: "KiCad's rule for a switch in this case: pads are counted around, so 1 lies opposite 6"
+  kicad: Switch:SW_DIP_x03
+  pins: {1: ["1", switch 1, "~"], 2: ["2", switch 2, "~"], 3: ["3", switch 3, "~"], 4: ["4", switch 3, "~"],
+         5: ["5", switch 2, "~"], 6: ["6", switch 1, "~"]}
+TEENSY-4.1:
+  source: https://www.pjrc.com/store/teensy41.html
+  note: Its two rows are in boards.yaml under `sockets`, in the order printed on the module, from the USB plug on.

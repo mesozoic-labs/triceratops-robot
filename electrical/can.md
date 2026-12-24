@@ -19,14 +19,15 @@ to end, 120 Ω at both ends, no branches.**
 
 | End | Where | How |
 | --- | --- | --- |
-| first | CAN module U3 in the box | its small switch is on |
+| first | the circuit board in the box, line CAN0 | S101: the switch beside the digit 0 is on |
 | last | plug of the last drive: P19 on the leg, P12 on the bench | 120 Ω resistor between CANH and CANL, under shrink tube |
 
 With one drive only on the bench, leave the CAN lead as it is. P12 hangs free with its resistor and the line is still
 right. Tie it up so that its contacts touch nothing.
 
-**Test with a multimeter, power off:** CANH to CANL shows 60 Ω. 120 Ω means that one end is missing, 40 Ω that there
-is one too many, 0 Ω a short circuit. With power on and nobody talking, both wires stand at about 2.5 V against 0 V.
+**Test with a multimeter, power off:** CANH to CANL shows 60 to 64 Ω, because the end on the circuit board has 120 to
+137 Ω together with its fuse. 120 Ω or more means that one end is missing, about 40 Ω that there is one too many, 0 Ω a
+short circuit. With power on and nobody talking, both wires stand at about 2.5 V against 0 V.
 
 The manual of the drives says nothing about a resistor inside. If the meter shows 60 Ω without a drive and about 40 Ω
 with one, the drive has its own: then take the resistor out of its plug.
@@ -53,12 +54,12 @@ each core before you cut anything off.
 
 ## Protection of the Teensy
 
-The transceiver U3 stands between line and Teensy. Its bus contacts stand ±58 V (maker, from a search summary), so a
-CAN wire that touches the 48 V contact beside it in the plug costs a fault message and not the electronics. Common
+The transceivers U111 to U113 on the circuit board stand between the lines and the Teensy. Their bus contacts stand
+±70 V (maker), so a CAN wire that touches the 48 V contact beside it in the plug costs a fault message and not the
+electronics. [What else the terminals survive](pcb/README.md#what-each-terminal-survives) stands with the board. Common
 boards with an SN65HVD230 stand only 16 V. **Do not use one.**
 
-An isolated transceiver is not needed here, because the drives and the box share one 0 V. If the bench shows bus
-errors when the drives work hard, the MIKROE-2627 is the isolated board to try.
+An isolated transceiver is not needed here, because the drives and the box share one 0 V.
 
 ## How full the line is
 

@@ -15,10 +15,10 @@ of its parts move into the electronics box described here when the leg is built.
 | [`power.md`](power.md) | how 48 V reaches the drives, and what keeps it below their limit |
 | [`stop_circuit.md`](stop_circuit.md) | what a stop does, every single failure, which tests to repeat and when |
 | [`can.md`](can.md) | the CAN line, its two ends, the plug on the drives |
-| [`boards.md`](boards.md) | the two boards that a board maker builds: circuit, terminals, parts |
+| [`boards.md`](boards.md) | the circuit board with controller and supervisor: how it works, terminals, what it survives. [`pcb/README.md`](pcb/README.md) says how to order and test it |
 | [`robot.md`](robot.md) | the plan for the whole robot |
 | [`wiring.yaml`](wiring.yaml) | every device, terminal, cable and wire. All drawings and tables come from it |
-| [`boards.yaml`](boards.yaml) | circuit and terminals of the two boards as data |
+| [`boards.yaml`](boards.yaml) | circuit and terminals of the board as data |
 | [`tests.yaml`](tests.yaml) | every measurement of the guide with its limits |
 | [`bill.yaml`](bill.yaml) | what to buy, what a substitute must meet, price and source |
 
@@ -98,8 +98,8 @@ so the two 24 V inputs pass optocouplers and the 48 V input passes a divider.
 | 13 | `loadcell_sck` | SCK | U5: SCLK |
 | 14 | `bus_voltage` | VBUS | R6: 2 |
 | 15 | `bus_current` | IBUS | U1: OUT |
-| 22 | `can0_tx` | CAN_TX | U3: TX |
-| 23 | `can0_rx` | CAN_RX | U3: RX |
+| 22 | `can0_tx` | CAN0_H, CAN0_L | X3: 4, X3: 5 |
+| 23 | `can0_rx` | CAN0_H, CAN0_L | X3: 4, X3: 5 |
 | 24 | `thermistor_1` | T1 | XM: 1 |
 | 25 | `thermistor_2` | T2 | XM: 2 |
 | 26 | `thermistor_3` | T3 | XM: 3 |
@@ -111,15 +111,15 @@ so the two 24 V inputs pass optocouplers and the 48 V input passes a divider.
 <!-- table: cost -->
 | List | For | Lines with a price add up to | Lines | Without a price |
 | --- | --- | --- | --- | --- |
-| `box` | electronics box | USD 1,778 + EUR 153 + GBP 15 | 77 | 38 |
-| `boards` | parts of the two boards | USD 35 | 29 | 22 |
+| `box` | electronics box | USD 1,876 + EUR 143 + GBP 15 | 79 | 39 |
 | `leg` | leg, on top of the box | USD 91 + EUR 1 | 13 | 7 |
 | `bench` | full bench, on top of the box | USD 97 + GBP 11 + EUR 2 | 8 | 4 |
 <!-- end -->
 
-The leg needs `box`, `boards` and `leg`. What the board maker asks for building the two boards is not in it. The
-prices were read in search results, mostly without opening the shop's page. The lines without a price are mostly
-resistors, wire, screws and other things that any electronics shop sells. Tax and shipping are not included.
+The leg needs `box` and `leg`. The circuit board with its parts is one line of `box`, and
+[`pcb/README.md`](pcb/README.md#price) says how its price comes about. The prices were read in search results, mostly
+without opening the shop's page. The lines without a price are mostly resistors, wire, screws and other things that any
+electronics shop sells. Tax and shipping are not included.
 
 ## Change something
 
@@ -144,7 +144,7 @@ values in the test tables.
 
 | Open | Why it matters | How it gets settled |
 | --- | --- | --- |
-| The printed boards TR-E-101 and TR-E-102 | without them the box cannot be finished | a board maker builds them from [`boards.md`](boards.md). Not designed yet |
+| The circuit board TR-E-101-102 | without it the box cannot be finished | designed, not ordered and never tried. [`pcb/README.md`](pcb/README.md) says how to order it and how to test it before it goes into the box |
 | Type and contacts of the plug on the drives | it was read from the maker's 3D models only | the first drive on the motor rig shows it. [`can.md`](can.md#the-plug-on-the-drives) says what to measure |
 | Whether a drive joins its two connectors inside | one of them stays open and is live if they are joined | measure on the first drive, always cover the free one |
 | How long the contactors last | their maker allows 20 A at 48 V DC for a resistive load. Drives are not one, and nobody has tried | look at the contacts after the first hundred stops |

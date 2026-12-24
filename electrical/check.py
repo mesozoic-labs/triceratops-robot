@@ -28,8 +28,8 @@ DROP = 0.05                         # share of the supply voltage that may get l
 SUPPLY_TOP = 60.0                   # V, the bench supply turned all the way up
 RESISTOR_LEG = 40                   # mm. A wire this short is the resistor's own leg in a sleeve: it needs no fuse
 # A, what these sources give at most, or what comes back to their minus. Estimated from the 150 % of the 24 V adapter,
-# the 140 % of the 5 V converter and the 500 mA of the Teensy's regulator. The stop relay's outputs are behind fuse 4.
-SHORT_CIRCUIT = {"PS2.+": 3.75, "PS2.-": 3.75, "U4.+Vout": 4.2, "U4.-Vout": 4.2, "IO.3V3_CAN": 0.5, "KS.S11": 3.75,
+# the 140 % of the 5 V converter and the 50 mA of the board's 3.3 V for sensors. The stop relay's outputs are behind fuse 4.
+SHORT_CIRCUIT = {"PS2.+": 3.75, "PS2.-": 3.75, "U4.+Vout": 4.2, "U4.-Vout": 4.2, "IO.3V3_CUR": 0.05, "KS.S11": 3.75,
                  "KS.S21": 3.75,
                  "PS1.-": calc.SUPPLY_LIMIT}
 
@@ -40,7 +40,6 @@ PASSING = {"fuse": 0.006, "contactor": 0.0025, "current_sensor": 0.0012, "clamp"
 
 # Lead of the controller board -> its name in robot.yaml, and the terminals it must meet
 LEADS = {
-    "CAN_TX": ("can0_tx", {"U3.TX"}), "CAN_RX": ("can0_rx", {"U3.RX"}),
     "STOP": ("stop_request_n", {"KS.14"}), "FB": ("contactor_feedback_n", {"K2.14"}),
     "HB": ("supervisor_heartbeat", {"SUP.HB"}), "PERMIT": ("contactor_permit", {"SUP.PERMIT"}),
     "FAN": ("fan_pwm", {"FAN1.PWM"}), "LAMP_R": ("status_red", {"H1.X2"}), "LAMP_G": ("status_green", {"H2.X2"}),
@@ -53,12 +52,15 @@ LEADS = {
 
 # How many wires a terminal takes (maker, or what can be soldered)
 WIRES = defaultdict(lambda: 1, contactor=2, relay4=2, stop_relay=2, strip=2, resistor=2, bridge=2, lamp=2, one_no=1,
-                    connector=3,
-                    can_transceiver=2, current_sensor=2)
+                    connector=3, current_sensor=2)
 
 # Terminals that stay empty, with the reason
 EMPTY = {
-    "U3.G": "ground of the CAN module's terminal block: joined with U3.GND on the module",
+    **{f"IO.{t}": "for the robot" for t in (
+        "CAN1_H", "CAN1_L", "CAN1_0V", "CAN2_H", "CAN2_L", "CAN2_0V", "SERVO_EN", "0V_EN", "LIGHT_5V", "0V_LIGHT",
+        "NECK_1", "NECK_2", "NECK_3", "TAIL_1", "TAIL_2", "TAIL_3", "BACK_1", "BACK_2", "BACK_3", "0V_SPARE")},
+    **{f"IO.{t}": "0 V between two signals" for t in ("0V_VBUS", "0V_HB")},
+    "IO.0V_T": "the thermistors have their 0 V at XD4", "IO.CAN0_0V": "the shield of the CAN cable ends at XD4",
     "X3.2": "V+ of the CAN connector: the drives do not need it",
     "X3.3": "GND of the CAN connector: the drives have it on their power plug",
     "P3.1": "the shield ends at the box", "P3.2": "not used", "P3.3": "not used", "P24.1": "the shield ends at the box",
@@ -153,23 +155,7 @@ def check_numbers(w: Wiring) -> list[str]:
 
 def teensy_pins(lead: str) -> set[str]:
     """The Teensy pins that a lead of the controller board ends at, through resistors, optocouplers and drivers."""
-    board = load_boards()["TR-E-101"]
-    nets = board.data["nets"]
-    net_of = {pin: name for name, pins in nets.items() for pin in pins}
-    links = []
-    for p in board.parts:
-        i = p["id"]
-        if p["kind"].startswith("resistor"):
-            links.append((net_of[f"{i}.1"], net_of[f"{i}.2"]))
-        elif p["value"] == "PC817":
-            links.append((net_of[f"{i}.1"], net_of[f"{i}.4"]))
-        elif p["value"] == "ULN2803A":
-            links += [(net_of[f"{i}.{n}"], net_of[f"{i}.{19 - n}"]) for n in range(1, 9)
-                      if f"{i}.{n}" in net_of and f"{i}.{19 - n}" in net_of]
-    supplies = {"3V3", "0V", "5V"}
-    links = [(a, b) for a, b in links if not {a, b} & supplies]
-    return {pin.removeprefix("U101.") for net in reach(links, net_of[f"lead.{lead}"])
-            for pin in nets[net] if pin.startswith("U101.")}
+    return load_boards()["TR-E-101"].module_pins(lead)
 
 
 def check_pins(w: Wiring) -> list[str]:
@@ -183,29 +169,30 @@ def check_pins(w: Wiring) -> list[str]:
         joined = reach(copper(w, "bench"), f"IO.{lead}") - {f"IO.{lead}"}
         if joined != partners:
             out.append(f"IO.{lead} is joined with {sorted(joined)}, not with {sorted(partners)}")
-    unused = {n for n in pins if n.startswith(("can1", "can2", "imu"))}         # the robot's
+    for line in range(3):
+        for end in ("H", "L"):
+            if teensy_pins(f"CAN{line}_{end}") != {str(pins[f"can{line}_{x}"]) for x in ("tx", "rx")}:
+                out.append(f"IO.CAN{line}_{end} ends at Teensy pins {sorted(teensy_pins(f'CAN{line}_{end}'))}")
+    unused = {n for n in pins if n.startswith(("can", "imu"))}      # no terminal of its own, or the robot's
     for name in set(pins) - {n for n, _ in LEADS.values()} - unused:
         out.append(f"robot.yaml has a pin {name} that no wire of the bench uses")
     return out
 
 
 def check_voltages(w: Wiring) -> list[str]:
-    """No wire brings more than 3.3 V to a pin of the Teensy."""
+    """No wire brings a terminal of the controller more than it stands: 24 V for a minute (electrical/pcb/README.md)."""
     out = []
-    board = load_boards()["TR-E-101"]
-    direct = {name for name, pins in board.data["nets"].items() if any(p.startswith("U101.") for p in pins)}
-    sources = {"PS1.+": SUPPLY_TOP, "PS2.+": 25.2, "U4.+Vout": 5.5, "FAN1.PWM": 5.5, "IO.3V3_CAN": 3.3}
-    own_supply = {"U1": "VCC", "U3": "VCC", "U5": "VDD"}            # modules whose outputs go to the Teensy
+    sources = {"PS1.+": SUPPLY_TOP, "PS2.+": 25.2, "U4.+Vout": 5.5, "FAN1.PWM": 5.5, "IO.3V3_CUR": 3.3}
+    own_supply = {"U1": "VCC", "U5": "VDD"}            # modules whose outputs go to the Teensy
     for setup in SETUPS:
         closed = copper(w, setup, inside=("link", "fuse", "no", "nc", "quick", "slow", "diode"))
         through = {s: reach(closed, s) for s in sources if split(s)[0] in w.devices_of(setup)}
         for lead in LEADS:
             volts = max([v for s, v in sources.items() if f"IO.{lead}" in through.get(s, ())], default=0.0)
-            own = {net for net, pins in board.data["nets"].items() if f"lead.{lead}" in pins}
-            if own & direct and lead != "VBUS" and volts > 3.3:
-                out.append(f"{setup}: {volts} V can reach IO.{lead}, which goes straight to the Teensy")
+            if volts > 25.2:
+                out.append(f"{setup}: {volts} V can reach IO.{lead}, which stands 24 V")
         for device, supply in own_supply.items():
-            if device in w.devices_of(setup) and f"{device}.{supply}" not in through["IO.3V3_CAN"]:
+            if device in w.devices_of(setup) and f"{device}.{supply}" not in through["IO.3V3_CUR"]:
                 out.append(f"{setup}: {device} is not fed with 3.3 V, so its outputs may be too high for the Teensy")
     ratio = calc.ROBOT["controller"]["bus_voltage_divider"]
     if SUPPLY_TOP / ratio > 3.3:
@@ -226,7 +213,7 @@ def fault_currents(w: Wiring, setup: str) -> dict[int, float]:
     loads = {"drive": ("VCC", "GND"), "contactor": ("A1", "A2"), "relay4": ("A1", "A2"), "stop_relay": ("A1", "A2"),
              "dcdc": ("+Vin", "-Vin"), "capacitor": ("+", "-"), "fan": ("+", "-"), "board_io": ("5V", "0V"),
              "board_sup": ("24V", "0V"),
-             "can_transceiver": ("VCC", "GND"), "adc": ("VDD", "GND"), "bridge": ("+", "-"), "clamp": ("OUT+", "OUT-"),
+             "adc": ("VDD", "GND"), "bridge": ("+", "-"), "clamp": ("OUT+", "OUT-"),
              "lamp": ("X1", "X2"), "led": ("A", "K")}
     edges: dict[str, list[tuple[str, float]]] = defaultdict(list)
 
@@ -361,7 +348,7 @@ def check_ground(w: Wiring) -> list[str]:
 def can_chain(w: Wiring, setup: str, line: str) -> list[str]:
     """The devices along one CAN wire, from the box to the last resistor. Raises an error if it branches or if it
     reaches a terminal of the other wire."""
-    start = {"H": "U3.H", "L": "U3.L"}[line]
+    start = f"IO.CAN0_{line}"
     joined = neighbors([(x.start, x.end) for x in w.of(setup)] + w.mates(setup))
     way, before = [start], None
     while True:
@@ -402,9 +389,9 @@ def check_can(w: Wiring) -> list[str]:
 def check_colors(w: Wiring) -> list[str]:
     """The color of a wire says what it carries. Bought cables keep the colors of their cores."""
     out = []
-    plus = {"red": "PS1.+", "brown": "PS2.+", "orange": "U4.+Vout", "pink": "IO.3V3_CAN", "green-yellow": "PE.a"}
+    plus = {"red": "PS1.+", "brown": "PS2.+", "orange": "U4.+Vout", "pink": "IO.3V3_CUR", "green-yellow": "PE.a"}
     minus = {"black": {"XD0", "R4", "P11", "P12", "P23", "P17", "P18", "P19", "JN"}, "blue": {"XD3"},
-             "grey": {"XD4", "IO", "U3", "U5"}}
+             "grey": {"XD4", "IO", "U5"}}
     for setup in SETUPS:
         ways = {"red": ("link", "fuse", "no", "diode")}
         groups = {c: reach(copper(w, setup, inside=ways.get(c, ("link", "fuse"))), end)
@@ -466,7 +453,7 @@ def check_bill(w: Wiring) -> list[str]:
     bill = yaml.safe_load(BILL.read_text())
     amount = {setup: Counter() for setup in SETUPS}
     for setup in SETUPS:
-        for line in [*bill["box"], *bill["boards"], *bill[setup]]:
+        for line in [*bill["box"], *bill[setup]]:
             amount[setup][line["id"]] += line["quantity"]
     for setup in SETUPS:
         need = Counter()
@@ -477,7 +464,7 @@ def check_bill(w: Wiring) -> list[str]:
                 need[part] += len(w.terminals(d)) if v["kind"] == "strip" else 1
         need["FUSE-HOLDER-ST4"] = sum(w.devices[d]["kind"] == "fuse" for d in w.devices_of(setup))
         need["FINDER-94.04"] = sum(w.devices[d]["kind"] == "relay4" for d in w.devices_of(setup))
-        need.update(p["bill"] for b in load_boards().values() for p in b.parts)
+        need["TEENSY-4.1"] = 1
         need["XT60-F"] = max(need["XT60-F"], 2)
         need = Counter({k: 1 if k in ("ODRIVE-REGEN-CLAMP", "M12-LEAD-2M") else n for k, n in need.items()})
         for part, n in need.items():
@@ -515,7 +502,7 @@ CHECKS = {
     "the two boards: layout makes the circuit, terminals agree": check_boards,
     "values agree between the files, clamp below trip below 55 V": check_numbers,
     "every signal reaches its Teensy pin in robot.yaml": check_pins,
-    "nothing over 3.3 V reaches the Teensy": check_voltages,
+    "no terminal of the controller gets more than it stands": check_voltages,
     "wires stay cool, fuses protect them": check_fuses,
     "voltage drop to every drive": check_drop,
     "0 V: no single break cuts a board off, frame joined once": check_ground,

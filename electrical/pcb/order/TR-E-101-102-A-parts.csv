@@ -1,0 +1,80 @@
+Comment,Designator,Footprint,JLCPCB Part #,Manufacturer,MPN,Quantity,Soldered,Substitute
+100 resistor,"R167,R183,R184,R187,R188",R_0603_1608Metric,C22775,UNI-ROYAL,0603WAF1000T5E,5,surface,"any 0603, 1 %, 0.1 W"
+330 resistor,"R141,R142,R143,R144,R145,R146,R147,R191,R192",R_0603_1608Metric,C23138,UNI-ROYAL,0603WAF3300T5E,9,surface,"any 0603, 1 %, 0.1 W"
+470 resistor,"R136,R178",R_0603_1608Metric,C23179,UNI-ROYAL,0603WAF4700T5E,2,surface,"any 0603, 1 %, 0.1 W"
+1k resistor,"R131,R169,R170,R176,R232,R234,R320,R321,R328,R333,R334,R336,R337,R338,R339,R340,R341",R_0603_1608Metric,C21190,UNI-ROYAL,0603WAF1001T5E,17,surface,"any 0603, 1 %, 0.1 W"
+2.2k resistor,"R166,R168,R181,R182,R185,R186,R222",R_0603_1608Metric,C4190,UNI-ROYAL,0603WAF2201T5E,7,surface,"any 0603, 1 %, 0.1 W"
+3.9k resistor,R134,R_0603_1608Metric,C23018,UNI-ROYAL,0603WAF3901T5E,1,surface,"any 0603, 1 %, 0.1 W"
+5.1k resistor,R133,R_0603_1608Metric,C23186,UNI-ROYAL,0603WAF5101T5E,1,surface,"any 0603, 1 %, 0.1 W"
+10k resistor,"R103,R104,R111,R112,R113,R114,R121,R122,R123,R124,R125,R126,R127,R128,R130,R160,R161,R162,R163,R164,R165,R177,R193,R195,R204,R209,R223",R_0603_1608Metric,C25804,UNI-ROYAL,0603WAF1002T5E,27,surface,"any 0603, 1 %, 0.1 W"
+12k resistor,"R137,R174",R_0603_1608Metric,C22790,UNI-ROYAL,0603WAF1202T5E,2,surface,"any 0603, 1 %, 0.1 W"
+22k resistor,"R194,R202,R221",R_0603_1608Metric,C31850,UNI-ROYAL,0603WAF2202T5E,3,surface,"any 0603, 1 %, 0.1 W"
+27k resistor,R210,R_0603_1608Metric,C22967,UNI-ROYAL,0603WAF2702T5E,1,surface,"any 0603, 1 %, 0.1 W"
+100k resistor,"R138,R227,R230",R_0603_1608Metric,C25803,UNI-ROYAL,0603WAF1003T5E,3,surface,"any 0603, 1 %, 0.1 W"
+240k resistor,R212,R_0603_1608Metric,C4197,UNI-ROYAL,0603WAF2403T5E,1,surface,"any 0603, 1 %, 0.1 W"
+16k resistor,R211,R_0805_2012Metric,C17490,UNI-ROYAL,0805W8F1602T5E,1,surface,"any 0805, 1 %, 0.125 W"
+1 resistor,"R139,R235",R_1206_3216Metric,C17928,UNI-ROYAL,1206W4F100KT5E,2,surface,"any 1206, 1 %, 0.25 W"
+1k resistor,"R101,R102,R107,R108,R233",R_1206_3216Metric,C4410,UNI-ROYAL,1206W4F1001T5E,5,surface,"any 1206, 1 %, 0.25 W"
+2k resistor,"R132,R208",R_1206_3216Metric,C17944,UNI-ROYAL,1206W4F2001T5E,2,surface,"any 1206, 1 %, 0.25 W"
+4.7k resistor,"R106,R109,R225,R226,R229,R231",R_1206_3216Metric,C17936,UNI-ROYAL,1206W4F4701T5E,6,surface,"any 1206, 1 %, 0.25 W"
+10k resistor,"R175,R224,R228",R_1206_3216Metric,C17902,UNI-ROYAL,1206W4F1002T5E,3,surface,"any 1206, 1 %, 0.25 W"
+1k 0.5 W resistor,"R151,R152,R153,R154,R155,R156,R157,R201,R203",R_1210_3225Metric,C83144,YAGEO,RC1210FR-071KL,9,surface,"any 1210, 1 % or 5 %, 0.5 W"
+18 1 W resistor,"R205,R206",R_2512_6332Metric,C2934052,FOJAN,FRC2512F18R0TS,2,surface,"YAGEO RC2512JK-0718RL, or any 2512, 1 % or 5 %, 1 W"
+120 2 W resistor,"R171,R172,R173,R207,R217",R_2512_6332Metric,C7276687,YAGEO,RC2512FK-7W120RL,5,surface,"any 2512, 1 %, 2 W"
+1k 0.1 % resistor,"R213,R215",R_0603_1608Metric,C110776,YAGEO,RT0603BRD071KL,2,surface,"any 0603, 0.1 %, 25 ppm/K. Not 1 %: these set the trip voltage"
+3.9k 0.1 % resistor,"R214,R216",R_0805_2012Metric,C865471,YAGEO,RT0805BRD073K9L,2,surface,"any 0805, 0.1 %, 25 ppm/K. Not 1 %: these set the trip voltage"
+5.1k 0.1 % resistor,R105,R_1206_3216Metric,C706420,YAGEO,RT1206BRD075K1L,1,surface,"any 1206, 0.1 %, 25 ppm/K. Not 1 %: it sets the measured bus voltage"
+1n 50 V ceramic,C211,C_0603_1608Metric,C1588,Samsung,CL10B102KB8NNNC,1,surface,"any X7R or X5R, 0603, same value, at least the same voltage"
+10n 50 V ceramic,"C102,C213",C_0603_1608Metric,C57112,Fenghua,0603B103K500NT,2,surface,"any X7R or X5R, 0603, same value, at least the same voltage"
+100n 50 V ceramic,"C101,C111,C112,C113,C114,C131,C137,C143,C144,C145,C151,C152,C153,C154,C155,C156,C204,C207,C208,C209,C210",C_0603_1608Metric,C14663,YAGEO,CC0603KRX7R9BB104,21,surface,"any X7R or X5R, 0603, same value, at least the same voltage"
+1u 50 V ceramic,"C139,C206",C_0603_1608Metric,C15849,Samsung,CL10A105KB8NNNC,2,surface,"any X7R or X5R, 0603, same value, at least the same voltage"
+4.7u 16 V ceramic,C171,C_0603_1608Metric,C19666,Samsung,CL10A475KO8NNNC,1,surface,"any X7R or X5R, 0603, same value, at least the same voltage"
+100n 100 V ceramic,"C157,C205",C_0805_2012Metric,C28233,Samsung,CL21B104KCFNNNE,2,surface,"any X7R, 0805, 100 nF, 100 V"
+10u 25 V ceramic,"C134,C135,C138",C_0805_2012Metric,C15850,Samsung,CL21A106KAYNNNE,3,surface,"any X5R or X7R, 0805, 10 µF, 25 V"
+22u 25 V ceramic,"C132,C133,C142",C_0805_2012Metric,C45783,Samsung,CL21A226MAQNNNE,3,surface,"any X5R or X7R, 0805, 22 µF, at least 16 V"
+10u 50 V ceramic,"C130,C140,C161,C212",C_1206_3216Metric,C13585,Samsung,CL31A106KBHNNNE,4,surface,"any X5R or X7R, 1206, 10 µF, 50 V"
+100u 6.3 V tantalum,C136,CP_EIA-3528-21_Kemet-B,C16133,Kyocera AVX,TAJB107K006RNJ,1,surface,"any tantalum of size B (3528-21), 47 to 100 µF, at least 6.3 V. No ceramic: U105 needs its resistance"
+100u 63 V electrolytic,"C202,C203",CP_Elec_8x10,C487384,Ymin,VKMD1001J101MV,2,surface,"Panasonic EEETG1J101UP, or any 100 µF ± 20 %, 63 V, 105 °C, 8 × 10 mm"
+220u 63 V electrolytic,C201,CP_Elec_10x14.3,C487391,Ymin,VKME1451J221MV,1,surface,"Nichicon UCD1J221MNQ1MS, or any 220 µF ± 20 %, 63 V, 105 °C, 10 × 12.5 to 14.5 mm"
+1N4148 diode,"D102,D103,D137,D171",D_SOD-123,C81598,Semtech,1N4148W,4,surface,any 1N4148W in SOD-123
+SS14 diode,"D201,D202",D_SMA,C2480,MDD,SS14,2,surface,any SS14 in SMA
+SS34 diode,"D132,D206",D_SMA,C8678,MDD,SS34,2,surface,any SS34 in SMA
+M7 diode,D203,D_SMA,C95872,MDD,M7,1,surface,any M7 or S1M in SMA
+BAV99 diode pair,"D141,D142,D143,D144,D145,D146,D147,D148,D149,D150,D151,D152,D153",SOT-23,C2500,Nexperia,"BAV99,215",13,surface,any BAV99 in SOT-23
+5.6V zener,"D208,D209,D210,D211",D_SOD-123,C19077402,hongjiacheng,BZT52C5V6,4,surface,any BZT52C5V6 in SOD-123
+SMBJ24CA two-way suppressor,D130,D_SMB,C19077579,hongjiacheng,SMBJ24CA,1,surface,"any SMBJ24CA. Not SMBJ24A, which works one way only"
+SMBJ26A suppressor,"D204,D207",D_SMB,C19077580,hongjiacheng,SMBJ26A,2,surface,any SMBJ26A. Not SMBJ26CA
+green led,"D133,D221,D222",LED_0805_2012Metric,C2297,KENTO,KT-0805G,3,surface,any 0805 of the same color
+yellow led,"D134,D135,D223,D224",LED_0805_2012Metric,C2296,KENTO,KT-0805Y,4,surface,any 0805 of the same color
+red led,"D136,D225",LED_0805_2012Metric,C84256,NationStar,NCD0805R1,2,surface,any 0805 of the same color
+2N7002 mosfet,"Q113,Q114,Q121,Q131",SOT-23,C8545,CJ,2N7002,4,surface,any 2N7002 in SOT-23
+SI2319A mosfet,"Q101,Q102,Q203",SOT-23,C545576,UMW,SI2319A,3,surface,Vishay SI2319DDS-T1-GE3 or SI2319CDS-T1-GE3. At least 40 V
+MMBT3904 bjt,"Q115,Q204,Q205",SOT-23,C20526,CJ,MMBT3904(RANGE:100-300),3,surface,any MMBT3904 in SOT-23
+MMBT3906 bjt,"Q103,Q206",SOT-23,C7420354,hongjiacheng,MMBT3906,2,surface,any MMBT3906 in SOT-23
+NCV8402A switch,"Q111,Q112,Q202",SOT-223-3_TabPin2,C77755,onsemi,NCV8402ASTT1G,3,surface,NCV8402ASTT3G
+BT151S-500R thyristor,Q201,TO-252-2,C909686,WeEn,"BT151S-500R,118",1,surface,WeEn BT151S-650R
+TL432B reference,"U104,U107,U203,U204",SOT-23,C485516,Texas Instruments,TL432BIDBZR,4,surface,TL432BQDBZR. Has to be 0.5 %. Never TL431 in SOT-23: its pins 1 and 2 are the other way round
+AMS1117-3.3 regulator,U105,SOT-223-3_TabPin2,C6186,Advanced Monolithic Systems,AMS1117-3.3,1,surface,"any 1117 with 3.3 V in SOT-223, for example Diodes AZ1117CH-3.3TRG1"
+TLE4250-2G tracker,U106,SOT-23-5,C976300,Infineon,TLE4250-2G,1,surface,"Texas Instruments TPS7B4250QDBVRQ1, same pins"
+LTV-817S optocoupler,"U102,U103",SMDIP-4_W9.53mm,C109227,Lite-On,LTV-817S-TA1-C,2,surface,"any 817 in SMD-4, class C or higher"
+LM339 comparator,U202,SOIC-14_3.9x8.7mm_P1.27mm,C7948,Texas Instruments,LM339DR,1,surface,"onsemi LM339DR2G, ST LM339DT"
+L293D driver,U201,SOIC-20W_7.5x12.8mm_P1.27mm,C21610,STMicroelectronics,L293DD013TR,1,surface,ask first
+TCAN1042HV transceiver,"U111,U112,U113",SOIC-8_3.9x4.9mm_P1.27mm,C127869,Texas Instruments,TCAN1042HVDR,3,surface,"TCAN1042HVDRQ1, TCAN1042HGVDR. Its bus pins must stand 58 V or more"
+74AHCT125 logic,U108,SOIC-14_3.9x8.7mm_P1.27mm,C155176,Texas Instruments,SN74AHCT125DR,1,surface,"Diodes 74AHCT125S14-13. AHCT or HCT, not AHC: its inputs get 3.3 V"
+PTC 0.1 A ptc,"F111,F112,F113,F114",Fuse_1206_3216Metric,C7542927,LUTE,1206L010/60NR,4,surface,"TECHFUSE nSMD010, or any 1206 for 0.1 A and 60 V"
+PTC 0.5 A ptc,"F101,F102,F121,F122,F201",Fuse_1812_4532Metric,C19078719,LUTE,1812L050/60GR,5,surface,"TECHFUSE mSMD050-60V, or any 1812 for 0.5 A and 60 V"
+3 switches dip switch,S101,SW_DIP_SPSTx03_Slide_6.7x9.18mm_W8.61mm_P2.54mm_LowProfile,C3012353,CTS,219-3MSTR,1,surface,"CTS 219-3MST or 219-3LPST, or any 3-pole slide switch that carries 0.1 A, pitch 2.54 mm, row spacing 8.6 mm"
+Qwiic socket,"J121,J122",JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical,C160390,JST,BM04B-SRSS-TB(LF)(SN),2,surface,ask first
+XH socket,"J123,J124",JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,C144394,JST,B3B-XH-A(LF)(SN),2,through hole,ask first
+1 × 16 header,"J125,J126",PinHeader_1x16_P2.54mm_Vertical,C22465876,XFCN,PZ254V-11-16P,2,through hole,"any straight pin header 1 × 16, pitch 2.54 mm"
+1 × 24 socket strip,"J111,J112",PinSocket_1x24_P2.54mm_Vertical,C41376163,Hong Cheng,HC-PM254-8.5H-1x24PZ,2,through hole,"any straight socket strip 1 × 24, pitch 2.54 mm, 8.5 mm high"
+"5 poles, 3.81 mm plug",J102,Plug_3.81mm_5,C441185,Cixi Kefa,KF2EDGR-3.81-5P,1,through hole,"Phoenix Contact MC 1,5/n-G-3,81 with its own plug"
+"7 poles, 3.81 mm plug",J103,Plug_3.81mm_7,C441187,Cixi Kefa,KF2EDGR-3.81-7P,1,through hole,"Phoenix Contact MC 1,5/n-G-3,81 with its own plug"
+"10 poles, 3.81 mm plug",J108,Plug_3.81mm_10,C441179,Cixi Kefa,KF2EDGR-3.81-10P,1,through hole,"Phoenix Contact MC 1,5/n-G-3,81 with its own plug"
+"3 poles, 3.81 mm plug",J105,Plug_3.81mm_flange_3,C441269,Cixi Kefa,KF2EDGRM-3.81-3P,1,through hole,"Phoenix Contact MC 1,5/n-GF-3,81 with its own plug"
+"4 poles, 3.81 mm plug",J202,Plug_3.81mm_flange_4,C441270,Cixi Kefa,KF2EDGRM-3.81-4P,1,through hole,"Phoenix Contact MC 1,5/n-GF-3,81 with its own plug"
+"8 poles, 3.81 mm plug",J106,Plug_3.81mm_flange_8,C441274,Cixi Kefa,KF2EDGRM-3.81-8P,1,through hole,"Phoenix Contact MC 1,5/n-GF-3,81 with its own plug"
+"9 poles, 3.81 mm plug",J104,Plug_3.81mm_flange_9,C441275,Cixi Kefa,KF2EDGRM-3.81-9P,1,through hole,"Phoenix Contact MC 1,5/n-GF-3,81 with its own plug"
+"4 poles, 5.08 mm plug",J107,Plug_5.08mm_flange_4,C441290,Cixi Kefa,KF2EDGRM-5.08-4P,1,through hole,"Phoenix Contact MSTB 2,5/n-GF-5,08 with its own plug"
+"5 poles, 5.08 mm plug",J101,Plug_5.08mm_flange_5,C441291,Cixi Kefa,KF2EDGRM-5.08-5P,1,through hole,"Phoenix Contact MSTB 2,5/n-GF-5,08 with its own plug"
+"6 poles, 5.08 mm plug",J201,Plug_5.08mm_flange_6,C441292,Cixi Kefa,KF2EDGRM-5.08-6P,1,through hole,"Phoenix Contact MSTB 2,5/n-GF-5,08 with its own plug"

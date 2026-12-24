@@ -1,8 +1,9 @@
 # 12. Wire the leg
 
 **Status, December 2026: designed, calculated and simulated. Not approved for purchase, not bought, not built.** The
-two circuit boards TR-E-101 and TR-E-102 do not exist as printed boards yet. Without them you can build and wire the
-box, but not finish this chapter.
+circuit board TR-E-101-102 with controller and supervisor is designed, and nobody has ordered one yet. How to order it
+and how to test it stands in [`electrical/pcb/README.md`](../../electrical/pcb/README.md). Without it you can build and
+wire the box, but not finish this chapter.
 
 **What you will have at the end:** a steel box that feeds the three drives of the leg, two red buttons that cut this
 power whatever any program does, and the cables on the leg. Every stop has been tested ten times before a drive gets
@@ -10,7 +11,7 @@ power.
 
 ![Block diagram of the leg with its electronics box](images/wiring/blocks-leg.svg)
 
-**Cost:** the lists `box`, `boards` and `leg` in [`electrical/bill.yaml`](../../electrical/bill.yaml). [Chapter
+**Cost:** the lists `box` and `leg` in [`electrical/bill.yaml`](../../electrical/bill.yaml). [Chapter
 10](10-order-the-leg.md) orders them.
 
 **Why it is built this way:** [`electrical/README.md`](../../electrical/README.md).
@@ -184,11 +185,13 @@ The mounting plate still lies on the table, because the nuts sit behind it.
 3. **K3 and K5 look alike. K3 has the 12 V coil, K5 the 24 V coil.** Write "K3 12 V" and "K5 24 V" on relays and
    sockets now.
 4. Put a fuse of 15 A into F1, F2 and F3, and one of 3 A into F4. They must be marked 80 V, F4 may have 32 V.
-5. Screw nylon standoffs to the plate and put U1, U2, U3, U5, U6 and the two boards on them. U1, U3 and U5 come off
-   again when you solder their wires, so one screw each is enough for now.
-6. Put the capacitor C1 into its ring clamp, terminals up.
+5. Screw nylon standoffs to the plate and put U1, U2, U5 and U6 on them. U1 and U5 come off again when you solder
+   their wires, so one screw each is enough for now.
+6. The circuit board TR-E-101-102 gets eight standoffs and eight screws of nylon, without washers, because copper
+   begins beside its holes. Its left half is SUP in the pictures, its right half IO.
+7. Put the capacitor C1 into its ring clamp, terminals up.
 
-**Right when** no part moves when you push it, and nothing touches the back of a board.
+**Right when** no part moves when you push it, and nothing touches the back of the board.
 
 ### A5. The mounting plate goes into the box
 
@@ -215,8 +218,8 @@ Do this before you wire them. Later you cannot reach them well.
 
 | Module | Do | Right when |
 | --- | --- | --- |
-| Teensy | If it is new, flash it first, as in [chapter 7](07-flash-the-teensy.md): after the cut a USB cable alone no longer feeds it. Then cut the thin trace between the two pads marked VIN and VUSB on its underside, with a sharp knife. Otherwise the box and the computer feed each other. Leave it out of its socket | OL between the pads |
-| CAN module U3 | Switch its 120 Ω resistor on | 115 to 125 Ω between H and L |
+| Circuit board TR-E-101-102 | Test it on the table first, [step 1 to 7 of its page](../../electrical/pcb/README.md#when-the-boards-arrive). Then set S101, the block with three small switches: the one beside **0** on, those beside 1 and 2 off | the test is passed, and the meter shows 119 to 137 Ω between CAN0_H and CAN0_L |
+| Teensy | The test of the board has already asked you to cut the thin trace between the two pads marked VIN and VUSB on its underside. Without the cut the box and the computer feed each other. After it a USB cable alone no longer feeds the Teensy. So load the program of [chapter 7](07-flash-the-teensy.md) while it sits on the board on your table, with 5 V from the lab supply. Then take the Teensy out of its sockets | OL between the pads |
 | Stop relay KS | With no power on it, open the small cover on its front and set three switches. **mode:** two channels with detection of shorts across contacts, monitored start with falling edge. **n = 5** and **t = 0.3 s**: a delay of 1.5 s. Take each position from the tables in its manual, because nobody here has seen this relay yet. Its terminal blocks can be pulled off: write the names of the terminals on each block, and draw a line across block and relay | all three switches as in the manual. Parts E3 and E4 prove it |
 | Load-cell amplifier U5 | Compare its print with the names in step 18. VDD may be called 3V3 or AVDD, MOSI DIN, MISO DOUT. A+ and A− are the inputs AIN0 and AIN1. If there is no E+ and E−, join them with VDD and GND | every name found |
 | Fan | Cut off its plug. Usual colors: yellow +5 V, black 0 V, blue speed, green not used. Compare with the maker's sheet | |
@@ -227,8 +230,8 @@ Do this before you wire them. Later you cannot reach them well.
 
 Both supplies are unplugged and stay so until part E. The Teensy is not in its socket.
 
-U1, U3 and U5 come off their standoffs whenever you solder a wire to them. Each gets all its screws when its last wire
-is on: U1 after step 15, U3 after step 16, U5 after step 18.
+U1 and U5 come off their standoffs whenever you solder a wire to them. Each gets all its screws when its last wire is
+on: U1 after step 15, U5 after step 18.
 
 ### Step 01. 48 V main path
 
@@ -359,12 +362,12 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 | 206 | XD3: 2 | KS: A2 | 20 AWG blue | 400 mm |  |
 | 207 | XD2: 2 | U4: +Vin | 20 AWG brown | 200 mm |  |
 | 208 | XD3: 3 | U4: -Vin | 20 AWG blue | 250 mm |  |
-| 209 | XD2: 3 | SUP: 24V | 20 AWG brown | 550 mm |  |
-| 426 | XD3: 7 | SUP: 0V2 | 20 AWG blue | 600 mm |  |
+| 209 | XD2: 3 | SUP: 24V | 18 AWG brown | 350 mm |  |
+| 426 | XD3: 7 | SUP: 0V2 | 18 AWG blue | 300 mm |  |
 <!-- end -->
 
-- The two boards have two 0 V terminals each, 0V and 0V2. Both must be connected. With one of them missing, a broken
-  wire could keep a relay on.
+- Each half of the circuit board has two 0 V terminals, 0V and 0V2. Both must be connected. With one of them missing, a
+  broken wire could keep a relay on.
 
 ### Step 08. 5 V and 0 V of the logic
 
@@ -374,12 +377,12 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 | Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
 | --- | --- | --- | --- | --- | --- |
 | 401 | U4: +Vout | XV: 1 | 20 AWG orange | 250 mm | XV: bare, 11 mm |
-| 402 | XV: 2 | IO: 5V | 24 AWG orange | 150 mm | XV: bare, 11 mm |
-| 403 | XV: 3 | SUP: 5V | 24 AWG orange | 250 mm | XV: bare, 11 mm |
+| 402 | XV: 2 | IO: 5V | 24 AWG orange | 250 mm | XV: bare, 11 mm |
+| 403 | XV: 3 | SUP: 5V | 24 AWG orange | 200 mm | XV: bare, 11 mm |
 | 405 | U4: -Vout | XD4: F | 20 AWG grey | 350 mm |  |
-| 407 | XD4: 2 | IO: 0V | 20 AWG grey | 300 mm |  |
-| 408 | XD4: 3 | SUP: 0V | 20 AWG grey | 400 mm |  |
-| 427 | XD4: 12 | IO: 0V2 | 20 AWG grey | 450 mm |  |
+| 407 | XD4: 2 | IO: 0V | 20 AWG grey | 350 mm |  |
+| 408 | XD4: 3 | SUP: 0V | 18 AWG grey | 250 mm |  |
+| 427 | XD4: 12 | IO: 0V2 | 20 AWG grey | 250 mm |  |
 <!-- end -->
 
 - XV is a lever connector: no ferrule, open the lever, push 11 mm of bare wire in until it stops, close.
@@ -391,7 +394,7 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 <!-- table: step-09 -->
 | Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
 | --- | --- | --- | --- | --- | --- |
-| 210 | SUP: K3+ | TH1: 1 | 20 AWG violet | 450 mm | TH1: solder |
+| 210 | SUP: K3+ | TH1: 1 | 20 AWG violet | 350 mm | TH1: solder |
 | 211 | TH1: 2 | K3: A1 | 20 AWG violet | 300 mm | TH1: solder |
 | 212 | K3: A2 | XD3: 4 | 20 AWG blue | 350 mm |  |
 | 213 | XD2: 4 | K3: 31 | 20 AWG brown | 250 mm |  |
@@ -418,7 +421,7 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 | 229 | K5: 34 | K2: A1 | 20 AWG violet | 200 mm | K5: 34 also takes 228, K2: A1 also takes 220 |
 | 220 | K2: A1 | K5: A1 | 20 AWG violet | 250 mm | K2: A1 also takes 229 |
 | 221 | K5: A2 | XD3: 6 | 20 AWG blue | 250 mm |  |
-| 222 | K2: A2 | SUP: K2- | 20 AWG violet | 650 mm |  |
+| 222 | K2: A2 | SUP: K2- | 20 AWG violet | 500 mm |  |
 <!-- end -->
 
 - This line holds itself. START closes KS 23-24, K5 pulls in, and then its contact 31-34 keeps K5 and K2 on. Once K5
@@ -469,12 +472,12 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 | Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
 | --- | --- | --- | --- | --- | --- |
 | 320 | XD2: 7 | KS: 13 | 20 AWG brown | 300 mm |  |
-| 321 | KS: 14 | IO: STOP | 24 AWG green | 650 mm |  |
+| 321 | KS: 14 | IO: STOP | 24 AWG green | 500 mm |  |
 | 322 | XD2: 8 | K1: 13 | 20 AWG brown | 400 mm |  |
 | 323 | K1: 14 | K2: 13 | 20 AWG violet | 250 mm |  |
-| 324 | K2: 14 | IO: FB | 24 AWG green | 700 mm |  |
-| 410 | IO: HB | SUP: HB | 24 AWG green | 300 mm |  |
-| 411 | IO: PERMIT | SUP: PERMIT | 24 AWG green | 250 mm |  |
+| 324 | K2: 14 | IO: FB | 24 AWG green | 500 mm |  |
+| 410 | IO: HB | SUP: HB | 24 AWG green | 100 mm |  |
+| 411 | IO: PERMIT | SUP: PERMIT | 24 AWG green | 150 mm |  |
 <!-- end -->
 
 - Wires 321 and 324 carry 24 V. **They belong to STOP and FB, never to another terminal of the board.**
@@ -488,11 +491,11 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 | --- | --- | --- | --- | --- | --- |
 | 223 | XD2: 6 | H1: X1 | 20 AWG brown | 600 mm | H1: X1 also takes 224 |
 | 224 | H1: X1 | H2: X1 | 20 AWG brown | 300 mm | H1: X1 also takes 223 |
-| 225 | H1: X2 | IO: LAMP_R | 24 AWG green | 900 mm |  |
-| 226 | H2: X2 | IO: LAMP_G | 24 AWG green | 900 mm |  |
+| 225 | H1: X2 | IO: LAMP_R | 24 AWG green | 1000 mm |  |
+| 226 | H2: X2 | IO: LAMP_G | 24 AWG green | 950 mm |  |
 | 404 | XV: 4 | FAN1: + | 24 AWG orange | 650 mm | XV: bare, 11 mm, FAN1: splice |
 | 409 | XD4: 4 | FAN1: - | 24 AWG grey | 750 mm | FAN1: splice |
-| 412 | IO: FAN | FAN1: PWM | 24 AWG green | 850 mm | FAN1: splice |
+| 412 | IO: FAN | FAN1: PWM | 24 AWG green | 750 mm | FAN1: splice |
 <!-- end -->
 
 - Solder the three fan wires and cover them. The green one stays open: cut it short and put a tube over it.
@@ -504,9 +507,9 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 <!-- table: step-15 -->
 | Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
 | --- | --- | --- | --- | --- | --- |
-| 421 | IO: 3V3_CUR | U1: VCC | 24 AWG pink | 450 mm | U1: solder |
-| 422 | IO: 0V_CUR | U1: GND | 24 AWG grey | 450 mm | U1: solder |
-| 423 | U1: OUT | IO: IBUS | 24 AWG green | 450 mm | U1: solder |
+| 421 | IO: 3V3_CUR | U1: VCC | 24 AWG pink | 600 mm | U1: solder |
+| 422 | IO: 0V_CUR | U1: GND | 24 AWG grey | 600 mm | U1: solder |
+| 423 | U1: OUT | IO: IBUS | 24 AWG green | 550 mm | U1: solder |
 <!-- end -->
 
 - A terminal FAULT, if your module has one, stays empty.
@@ -518,13 +521,8 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 <!-- table: step-16 -->
 | Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
 | --- | --- | --- | --- | --- | --- |
-| 413 | IO: 3V3_CAN | U3: VCC | 24 AWG pink | 250 mm | U3: solder |
-| 414 | IO: 0V_CAN | U3: GND | 24 AWG grey | 250 mm | U3: solder |
-| 415 | IO: CAN_TX | U3: TX | 24 AWG green | 300 mm | U3: solder |
-| 416 | IO: CAN_RX | U3: RX | 24 AWG green | 300 mm | U3: solder |
-| 417 | U3: SLNT | U3: GND | 24 AWG grey | 150 mm | U3: solder |
-| 418 | U3: H | X3: 4 | C11, black | 300 mm | X3: own wire |
-| 419 | U3: L | X3: 5 | C11, grey | 300 mm | X3: own wire |
+| 418 | IO: CAN0_H | X3: 4 | C11, black | 300 mm | X3: own wire |
+| 419 | IO: CAN0_L | X3: 5 | C11, grey | 300 mm | X3: own wire |
 | 420 | XD4: 10 | X3: 1 | C11, brown | 450 mm | X3: own wire |
 | 424 | IO: USB | U6: device | USB cable | 300 mm | IO: plug, U6: plug |
 | 425 | U6: host | PC: USB | USB cable | 2000 mm | U6: plug, PC: plug |
@@ -543,11 +541,11 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 | Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
 | --- | --- | --- | --- | --- | --- |
 | 431 | XD1: 6 | R6: 1 | leg of R6 |  | tube over the bare leg |
-| 432 | R6: 2 | IO: VBUS | 24 AWG green | 350 mm | R6: solder |
+| 432 | R6: 2 | IO: VBUS | 24 AWG green | 450 mm | R6: solder |
 | 433 | XD1: 7 | R7: 1 | leg of R7 |  | tube over the bare leg |
-| 434 | R7: 2 | SUP: VBUS | 24 AWG green | 500 mm | R7: solder |
+| 434 | R7: 2 | SUP: VBUS | 24 AWG green | 450 mm | R7: solder |
 | 435 | D1: + | R8: 1 | leg of R8 |  | tube over the bare leg |
-| 436 | R8: 2 | SUP: VSUP | 24 AWG green | 450 mm | R8: solder |
+| 436 | R8: 2 | SUP: VSUP | 24 AWG green | 350 mm | R8: solder |
 | 437 | XD1: 5 | R5: 1 | leg of R5 |  | tube over the bare leg |
 | 438 | R5: 2 | H3: A | 24 AWG green | 550 mm | R5: solder, H3: solder |
 | 439 | H3: K | XD4: 11 | 24 AWG grey | 600 mm | H3: solder |
@@ -568,17 +566,17 @@ is on: U1 after step 15, U3 after step 16, U5 after step 18.
 <!-- table: step-18 -->
 | Wire | From | To | Type | Cut to | Ends, if not a plain ferrule |
 | --- | --- | --- | --- | --- | --- |
-| 441 | IO: 3V3_ADC | U5: VDD | 24 AWG pink | 300 mm | U5: solder |
-| 442 | IO: 0V_ADC | U5: GND | 24 AWG grey | 250 mm | U5: solder |
-| 443 | IO: CS | U5: CS | 24 AWG green | 350 mm | U5: solder |
-| 444 | IO: MOSI | U5: MOSI | 24 AWG green | 350 mm | U5: solder |
-| 445 | IO: MISO | U5: MISO | 24 AWG green | 350 mm | U5: solder |
-| 446 | IO: SCK | U5: SCLK | 24 AWG green | 350 mm | U5: solder |
-| 447 | IO: DRDY | U5: DRDY | 24 AWG green | 400 mm | U5: solder |
-| 451 | IO: T1 | XM: 1 | 24 AWG green | 300 mm |  |
-| 452 | IO: T2 | XM: 2 | 24 AWG green | 350 mm |  |
-| 453 | IO: T3 | XM: 3 | 24 AWG green | 350 mm |  |
-| 454 | IO: T4 | XM: 4 | 24 AWG green | 350 mm |  |
+| 441 | IO: 3V3_ADC | U5: VDD | 24 AWG pink | 200 mm | U5: solder |
+| 442 | IO: 0V_ADC | U5: GND | 24 AWG grey | 200 mm | U5: solder |
+| 443 | IO: CS | U5: CS | 24 AWG green | 250 mm | U5: solder |
+| 444 | IO: MOSI | U5: MOSI | 24 AWG green | 250 mm | U5: solder |
+| 445 | IO: MISO | U5: MISO | 24 AWG green | 250 mm | U5: solder |
+| 446 | IO: SCK | U5: SCLK | 24 AWG green | 250 mm | U5: solder |
+| 447 | IO: DRDY | U5: DRDY | 24 AWG green | 300 mm | U5: solder |
+| 451 | IO: T1 | XM: 1 | 24 AWG green | 400 mm |  |
+| 452 | IO: T2 | XM: 2 | 24 AWG green | 400 mm |  |
+| 453 | IO: T3 | XM: 3 | 24 AWG green | 400 mm |  |
+| 454 | IO: T4 | XM: 4 | 24 AWG green | 400 mm |  |
 | 455 | U5: E+ | XM: 5 | 24 AWG pink | 250 mm | U5: solder |
 | 456 | U5: E- | XM: 6 | 24 AWG grey | 250 mm | U5: solder |
 | 457 | U5: A+ | XM: 7 | 24 AWG green | 250 mm | U5: solder |
@@ -708,8 +706,8 @@ why no measurement notices when one of them is missing. See that each is there, 
 | 204 | XD3: 1 | XD0: 9 | 14 AWG black |
 | 406 | XD4: 1 | XD0: 10 | 14 AWG black |
 | 407 | XD4: 2 | IO: 0V | 20 AWG grey |
-| 408 | XD4: 3 | SUP: 0V | 20 AWG grey |
-| 426 | XD3: 7 | SUP: 0V2 | 20 AWG blue |
+| 408 | XD4: 3 | SUP: 0V | 18 AWG grey |
+| 426 | XD3: 7 | SUP: 0V2 | 18 AWG blue |
 | 427 | XD4: 12 | IO: 0V2 | 20 AWG grey |
 <!-- end -->
 
@@ -730,7 +728,7 @@ why no measurement notices when one of them is missing. See that each is there, 
 | C1 | PS1: EARTH is still the loose end of wire 103 | PE: a | DOOR: stud, FRAME: stud, PS1: EARTH | below 0.5 Ω | wires 103, 105, 137, toothed washers |
 | C2 |  | PE stud | bare spots of the mounting plate, of each wall and of TR-E-103 | below 0.5 Ω | toothed washers, paint under them |
 | C3 |  | XD0: F | PE: a, XD3: F, XD4: F, U2: IN-, U2: OUT-, C1: -, D1: -, X1: -, X2: - | below 0.5 Ω | steps 02, 03, 05, 06 |
-| C4 |  | XD0: F | IO: 0V, SUP: 0V, U1: GND, U3: GND, U5: GND, X3: 1 | below 0.5 Ω | steps 07, 08, 15, 16, 18 |
+| C4 |  | XD0: F | IO: 0V, SUP: 0V, U1: GND, U5: GND, X3: 1 | below 0.5 Ω | steps 07, 08, 15, 16, 18 |
 | C5 | Take wire 104 off the PE stud. Put it back after the test | XD0: F | PE: a | OL or above 100 kΩ | a 0 V wire touches metal, or an insulating washer is missing |
 | C6 |  | F1: 1 | K1: 1, D1: + | below 0.5 Ω | step 01, fuse F1 |
 | C7 | Red probe on F1 | F1: 1 | XD0: F | OL or above 50 kΩ | D1 the wrong way round |
@@ -775,12 +773,12 @@ why no measurement notices when one of them is missing. See that each is there, 
 | C46 |  | KS: 24 | K5: 34, K2: A1, K5: A1 | below 0.5 Ω | step 10, wires 220, 228, 229 |
 | C47 |  | KS: 14 | IO: STOP | below 0.5 Ω | wires 321 and 324 are swapped |
 | C48 |  | K2: 14 | IO: FB | below 0.5 Ω | wires 321 and 324 are swapped |
-| C49 |  | X3: 4 | X3: 5 | 115 to 125 Ω | switch on the CAN module, wires 418, 419 |
+| C49 |  | X3: 4 | X3: 5 | 118 to 140 Ω | S101: the switch beside 0, wires 418, 419 |
 | C50 |  | XD0: F | X3: 4, X3: 5 | OL or above 5 kΩ | a CAN wire is on G |
 | C51 | Red probe on XD2 or XV. Wait until the number stands still | XD0: F | XD2: F, XV: 1 | OL or above 100 Ω | a short: take half of the wires off XD2 or XV and measure again |
 | C52 |  | XD2: F | F1: 1, XD1: F, XV: 1 | OL or above 900 Ω | 24 V, 48 V and 5 V touch |
 | C53 |  | XV: 1 | F1: 1, XD1: F, Teensy socket: 3V3a | OL or above 900 Ω | 5 V, 48 V and 3.3 V touch |
-| C54 | Red probe on the second point | XD0: F | Teensy socket: pin 14, SUP: VBUS, SUP: VSUP | 4.6 to 5 kΩ | R5 is where R6, R7 or R8 belongs. 48 V would destroy the Teensy |
+| C54 | Red probe on the second point | XD0: F | IO: VBUS, SUP: VBUS, SUP: VSUP | 4.6 to 5 kΩ | R5 is where R6, R7 or R8 belongs. 48 V would destroy the Teensy |
 <!-- end -->
 
 **If a value is wrong,** do not go on. The last column says where to look. When you have found it, start again with
@@ -809,12 +807,12 @@ Look, listen and smell. If anything gets hot, smells or crackles: pull both main
 | V1 | XD2: F | XD3: F | 23.3 to 24.7 V | adapter, F4, step 20 |
 | V2 | KS: A1 | KS: A2 | 23.3 to 24.7 V | wires 205, 206 |
 | V3 | XV: 1 | XD4: F | 4.9 to 5.2 V | U4: turn its screw, or it is overloaded |
-| V4 | Teensy socket: VIN | Teensy socket: GND1 | 4.8 to 5.2 V | wires 402, 407 |
+| V4 | IO: 5V | IO: 0V | 4.8 to 5.2 V | wires 402, 407 |
 | V5 | Teensy socket: GND1 | Teensy socket: 2, 3, 14, 15, 24, 25, 26, 27, 3V3a | below 0.3 V | Do not put the Teensy in. A wire brings 5 or 24 V to its socket |
 | V6 | SUP: 5V | SUP: 0V | 4.8 to 5.2 V | wires 403, 408 |
 | V7 | SUP: 24V | SUP: 0V | 23 to 24.7 V | wire 209 |
-| V8 | U203: K | U203: A | 2.47 to 2.52 V | the supervisor board. Do not go on |
-| V9 | U202: pin 10 | U202: pin 12 | 0.85 to 0.95 V | the supervisor board. Do not go on |
+| V8 | test point TP201 (VREF) | test point TP210 (0V) | 2.47 to 2.52 V | the supervisor board. Do not go on |
+| V9 | test point TP202 (REF40) | test point TP210 (0V) | 0.85 to 0.96 V | the supervisor board. Do not go on |
 | V10 | K3: A1 | K3: A2 | below 0.5 V | the supervisor board. K3 must be off without a Teensy |
 | V11 | FAN1: + | FAN1: - | 4.8 to 5.2 V | wires 404, 409 |
 <!-- end -->
@@ -829,8 +827,9 @@ Look, listen and smell. If anything gets hot, smells or crackles: pull both main
 ### E2. The Teensy
 
 1. Pull the adapter. Wait 10 seconds.
-2. Put the Teensy into its sockets. Its USB socket points to the edge of the board that is marked USB.
-3. Plug the adapter in. Measure from `3V3_CAN` to `0V_CAN` on the board: 3.2 to 3.4 V. If not, pull the adapter at
+2. Put the Teensy into its sockets. **Its USB socket points to the edge of the board that is marked USB.** It also fits
+   the other way round, and that can kill it. A cable tie through the two slots beside the sockets holds it.
+3. Plug the adapter in. Measure from `3V3_CUR` to `0V_CUR` on the board: 3.2 to 3.4 V. If not, pull the adapter at
    once and go through V5 again.
 4. The green lamp blinks. If it stays dark, the Teensy has no program yet: [chapter 7](07-flash-the-teensy.md) says
    how to flash it inside the box.
@@ -880,7 +879,7 @@ Look, listen and smell. If anything gets hot, smells or crackles: pull both main
 | V31 | XD1: F | XD0: F | 47.3 to 48.5 V | step 01, the clamp's green lamp |
 | V32 | X1: + | X1: - | 47.3 to 48.5 V | F2, step 06 |
 | V33 | X2: + | X2: - | 47.3 to 48.5 V | F3, step 06 |
-| V34 | Teensy socket: pin 14 | Teensy socket: GND1 | 2.27 to 2.39 V | R6 and R105. Above 3 V: switch off at once |
+| V34 | test point TP109 (P14) | test point TP116 (0V) | 2.27 to 2.39 V | R6 and R105. Above 3 V: switch off at once |
 | V35 | SUP: VBUS | SUP: 0V | 2.19 to 2.29 V | R7, wires 433, 434 |
 | V36 | K1: A1 | K1: A2 | 23 to 24.7 V | wires 213 to 216 |
 | V37 | K2: A1 | K2: A2 | 21.5 to 24 V | wires 217 to 222, 227 to 229 |
@@ -893,6 +892,10 @@ Look, listen and smell. If anything gets hot, smells or crackles: pull both main
 
 **If you hear only one click,** the bus does not fill. Press the stop button at once: R1 gets hot otherwise. Look for
 a short on the bus, and at wires 119 to 122 and 221.
+
+**If the lamp 24V on the circuit board goes dark while the 48 V supply runs into its limit,** pull both mains plugs at
+once. 48 V have touched the 24 V side somewhere. The board has then joined 24 V with 0 V, so that every relay lets go,
+and the part that does this, Q201, gets hot within seconds. Find the place before you switch anything on again.
 
 ### E4. Every stop
 
@@ -1024,7 +1027,7 @@ GND.
 | H7 |  | P24: 4 | P23: +, P23: - | OL or above 1 MΩ | CAN touches power in a plug |
 | H8 |  | P24: 5 | P23: +, P23: - | OL or above 1 MΩ | CAN touches power in a plug |
 | H9 |  | P24: 1 | P23: +, P23: -, P24: 4, P24: 5 | OL or above 1 MΩ | the shield touches a core: cut it back and shrink a tube over it |
-| H10 | Plug P24 into the box. No drive on the harness | X3: 4 | X3: 5 | 57 to 63 Ω | one end resistor is missing or there are three |
+| H10 | Plug P24 into the box. No drive on the harness | X3: 4 | X3: 5 | 57 to 66 Ω | one end resistor is missing or there are three |
 <!-- end -->
 
 ### F4. Lay it on the leg
@@ -1063,7 +1066,7 @@ closer than 1 m.**
 8. Press each stop button once. The contactors open within 1.8 s.
 
 **If a drive is not found:** wrong number, or CANH and CANL swapped in its plug. With power off the line must have 57
-to 63 Ω between contacts 4 and 5.
+to 66 Ω between contacts 4 and 5.
 
 The stop with a leg that sits down first comes in [chapter 13](13-zero-and-test-the-leg.md), when the drives know
 their zero position. Then the power goes off 1.1 to 1.3 s after the button.
@@ -1080,7 +1083,7 @@ their zero position. Then the power goes off 1.1 to 1.3 s after the button.
 | Hot plate | In1 and In2 go dark between 80 and 90 °C |
 | Over-voltage | contactors open between 52.9 and 53.9 V |
 | Supply | 48.0 V, limit 15 A, protection 52 V |
-| CAN line, power off, drives plugged in | 57 to 63 Ω |
+| CAN line, power off, drives plugged in | 57 to 66 Ω |
 | Free plug of every drive | covered |
 | Wires 410 and 104 | back in their places, tight |
 | Box | closed and locked, no tool inside |

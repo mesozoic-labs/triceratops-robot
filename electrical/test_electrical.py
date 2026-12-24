@@ -17,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from electrical import calc, check, generate, plan, simulate, stop_model  # noqa: E402
-from electrical.boards import Board, load_boards  # noqa: E402
+from electrical.boards import load_boards  # noqa: E402
 from electrical.netlist import Wiring, load_wiring  # noqa: E402
 from electrical.pictures import board_circuit, circuit  # noqa: E402
 
@@ -59,9 +59,7 @@ def test_the_wiring_passes(text):
     ("check_terminals", rewired((132, "from", "XD1.2")), "XD1.2 has 2 wires"),
     ("check_terminals", rewired((421, GONE)), "U1.VCC has no wire"),
     ("check_pins", swapped(410, 411, "from"), "IO.HB is joined with"),
-    ("check_pins", swapped(415, 416, "from"), "IO.CAN_TX is joined with"),
-    ("check_voltages", rewired((410, "to", "XD2.9")), "25.2 V can reach IO.HB"),
-    ("check_voltages", rewired((416, "to", "XV.5")), "5.5 V can reach IO.CAN_RX"),
+    ("check_voltages", rewired((410, "to", "XD1.5")), "60.0 V can reach IO.HB"),
     ("check_voltages", rewired((421, "from", "XV.5")), "U1 is not fed with 3.3 V"),
     ("check_fuses", rewired((133, "awg", 20)), "wire 133"),
     ("check_fuses", rewired((611, "awg", 18)), "wire 611"),
@@ -116,19 +114,6 @@ def test_the_circuit_diagrams_show_the_boards():
     boards = load_boards()
     assert board_circuit.controller_circuit(boards["TR-E-101"], "").problems() == []
     assert board_circuit.supervisor_circuit(boards["TR-E-102"], "").problems() == []
-
-
-@pytest.mark.parametrize("number, change", [
-    ("TR-E-101", lambda d: d["wires"].pop(0)),                              # a wire forgotten
-    ("TR-E-102", lambda d: d["wires"].pop(5)),
-    ("TR-E-102", lambda d: d["nets"]["VREF"].remove("U202.5")),             # layout and circuit differ
-    ("TR-E-102", lambda d: next(p for p in d["parts"] if p["id"] == "D201")["pins"].reverse()),         # a diode turned
-    ("TR-E-101", lambda d: next(p for p in d["parts"] if p["id"] == "U102").update(pins=["f28"])),      # one hole off
-])
-def test_a_wrong_board_is_found(number, change):
-    data = copy.deepcopy(load_boards()[number].data)
-    change(data)
-    assert Board(number, data).problems()
 
 
 def test_the_wiring_diagrams_show_every_wire_of_stop_circuit_and_48_volts():

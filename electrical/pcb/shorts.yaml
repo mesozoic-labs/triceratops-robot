@@ -1,0 +1,397 @@
+# What one short or one open pin does to the two halves of the board. Simulated by electrical/pcb/shorts.py, not
+# measured.
+# power goes off:   K3 or K2 lets go at once, or they never close. That is safe, and everybody notices.
+# breaks the Teensy: more than 4 V on one of its pins. It dies, the heartbeat ends, and the power goes off.
+# no guard is lost: everything below still works.
+# lost:             these guards do nothing any more. Both stop switches still cut the power: `stop` holds the proof.
+#
+# Guards of the supervisor. heartbeat low, heartbeat high: K3 lets go when the heartbeat stands still. permit: K3 lets
+# go when the permit goes. over-voltage: K3 lets go. precharge: K2 waits until the bus is charged.
+# Guards of the controller. hangs low, hangs high: the heartbeat ends with the program. permit: the program can take the
+# permit away. stop request, feedback: the program sees the stop switch and the contactors. servo power: a stop takes
+# the power of neck, jaw and tail away.
+supervisor:
+  circuit: 5f9e4b97e86f
+  faults:
+    0V touches 1A: power goes off
+    0V touches 1Y: power goes off
+    0V touches 24V: power goes off
+    0V touches 24V_F: power goes off
+    0V touches 2Y: power goes off
+    0V touches 5V: power goes off
+    0V touches 5V_R: power goes off
+    0V touches BUS: power goes off
+    0V touches BUS80: power goes off
+    0V touches D221_A: no guard is lost
+    0V touches D222_A: no guard is lost
+    0V touches D223_A: no guard is lost
+    0V touches D223_K: no guard is lost
+    0V touches D224_A: no guard is lost
+    0V touches D225_A: no guard is lost
+    0V touches D225_K: no guard is lost
+    0V touches EN12: power goes off
+    0V touches EN34: power goes off
+    0V touches HB: power goes off
+    0V touches K2-: 'lost: precharge'
+    0V touches K3+: power goes off
+    0V touches OV_B: power goes off
+    0V touches OV_C: no guard is lost
+    0V touches OV_K: power goes off
+    0V touches OV_REF: no guard is lost
+    0V touches PERMIT: power goes off
+    0V touches PUMP: power goes off
+    0V touches PUMP_IN: power goes off
+    0V touches Q204_B: no guard is lost
+    0V touches Q205_B: no guard is lost
+    0V touches REF40: no guard is lost
+    0V touches RES: power goes off
+    0V touches SCR_G: no guard is lost
+    0V touches SUP: power goes off
+    0V touches SUP80: power goes off
+    0V touches V24: power goes off
+    0V touches V5: power goes off
+    0V touches V5_G: no guard is lost
+    0V touches VREF: power goes off
+    1A touches 1Y: power goes off
+    1A touches 2Y: power goes off
+    1A touches BUS: power goes off
+    1A touches BUS80: power goes off
+    1A touches D225_K: power goes off
+    1A touches EN12: power goes off
+    1A touches HB: no guard is lost
+    1A touches RES: power goes off
+    1A touches V24: power goes off
+    1A touches V5: power goes off
+    1Y touches EN34: power goes off
+    1Y touches PUMP_IN: no guard is lost
+    24V touches 24V_F: no guard is lost
+    24V touches EN34: 'lost: precharge'
+    24V touches OV_B: no guard is lost
+    24V touches OV_C: power goes off
+    24V touches OV_K: no guard is lost
+    24V touches OV_REF: power goes off
+    24V touches SCR_G: power goes off
+    24V_F touches V24: no guard is lost
+    2Y touches PUMP_IN: no guard is lost
+    5V touches 5V_R: no guard is lost
+    5V_R touches V5: no guard is lost
+    5V_R touches V5_G: no guard is lost
+    BUS touches BUS80: 'lost: over-voltage'
+    BUS touches REF40: 'lost: over-voltage'
+    BUS touches SUP: 'lost: over-voltage, precharge'
+    BUS touches SUP80: no guard is lost
+    BUS touches V5: power goes off
+    BUS touches VREF: 'lost: precharge'
+    BUS80 touches EN12: power goes off
+    BUS80 touches EN34: power goes off
+    BUS80 touches RES: power goes off
+    BUS80 touches SUP: 'lost: precharge'
+    BUS80 touches SUP80: 'lost: over-voltage'
+    BUS80 touches V5: power goes off
+    D221_A touches V24: power goes off
+    D222_A touches D223_A: no guard is lost
+    D222_A touches V5: no guard is lost
+    D223_A touches D223_K: no guard is lost
+    D223_A touches V5: no guard is lost
+    D223_K touches D225_K: no guard is lost
+    D223_K touches EN12: power goes off
+    D223_K touches Q204_B: no guard is lost
+    D223_K touches V5: no guard is lost
+    D224_A touches D225_A: no guard is lost
+    D224_A touches RES: power goes off
+    D225_A touches D225_K: no guard is lost
+    D225_A touches V5: no guard is lost
+    D225_K touches EN12: power goes off
+    D225_K touches Q205_B: no guard is lost
+    D225_K touches V5: no guard is lost
+    EN12 touches PERMIT: no guard is lost
+    EN12 touches Q204_B: power goes off
+    EN12 touches REF40: power goes off
+    EN12 touches RES: no guard is lost
+    EN12 touches SUP80: power goes off
+    EN12 touches V24: power goes off
+    EN12 touches V5: 'lost: permit, over-voltage'
+    EN12 touches VREF: no guard is lost
+    EN34 touches K2-: 'lost: precharge'
+    EN34 touches Q205_B: power goes off
+    EN34 touches RES: 'lost: precharge'
+    EN34 touches V24: power goes off
+    EN34 touches V5: 'lost: precharge'
+    EN34 touches VREF: no guard is lost
+    K2- touches REF40: no guard is lost
+    K2- touches V5: power goes off
+    K3+ touches OV_K: power goes off
+    K3+ touches RES: no guard is lost
+    OV_B touches OV_C: power goes off
+    OV_B touches OV_K: no guard is lost
+    OV_C touches OV_K: power goes off
+    OV_C touches SCR_G: no guard is lost
+    OV_K touches OV_REF: power goes off
+    PUMP touches PUMP_IN: 'lost: heartbeat high'
+    PUMP touches RES: power goes off
+    REF40 touches RES: power goes off
+    REF40 touches SUP: no guard is lost
+    REF40 touches SUP80: no guard is lost
+    REF40 touches V5: power goes off
+    REF40 touches VREF: power goes off
+    RES touches SUP: power goes off
+    RES touches SUP80: power goes off
+    RES touches V24: 'lost: heartbeat low, heartbeat high, permit, over-voltage'
+    RES touches V5: power goes off
+    RES touches VREF: power goes off
+    SUP touches SUP80: no guard is lost
+    SUP touches V5: power goes off
+    SUP touches VREF: no guard is lost
+    SUP80 touches V5: power goes off
+    V24 touches V5: power goes off
+    V5 touches V5_G: no guard is lost
+    V5 touches VREF: 'lost: over-voltage'
+    R221.1 open: no guard is lost
+    R222.1 open: power goes off
+    C211.1 open: no guard is lost
+    U204.K open: no guard is lost
+    U204.REF open: no guard is lost
+    U204.A open: no guard is lost
+    R231.1 open: no guard is lost
+    R232.1 open: power goes off
+    Q206.E open: no guard is lost
+    Q206.B open: power goes off
+    Q206.C open: no guard is lost
+    R233.1 open: no guard is lost
+    R234.1 open: no guard is lost
+    C213.1 open: no guard is lost
+    Q201.A open: no guard is lost
+    Q201.K open: no guard is lost
+    Q201.G open: no guard is lost
+    F201.1 open: power goes off
+    D206.A open: power goes off
+    D207.K open: no guard is lost
+    C203.+ open: power goes off
+    R235.1 open: power goes off
+    Q203.D open: power goes off
+    Q203.S open: power goes off
+    Q203.G open: no guard is lost
+    R223.1 open: no guard is lost
+    D208.K open: no guard is lost
+    C212.1 open: no guard is lost
+    R201.1 open: power goes off
+    R202.1 open: no guard is lost
+    D209.K open: no guard is lost
+    R203.1 open: power goes off
+    R204.1 open: no guard is lost
+    D210.K open: no guard is lost
+    U201.EN12 open: 'lost: permit, over-voltage'
+    U201.IN1 open: no guard is lost
+    U201.OUT1 open: no guard is lost
+    U201.IN2 open: no guard is lost
+    U201.OUT2 open: no guard is lost
+    U201.VS open: power goes off
+    U201.VSS open: power goes off
+    U201.EN34 open: no guard is lost
+    U201.IN3 open: no guard is lost
+    U201.IN4 open: no guard is lost
+    U201.GND1 open: no guard is lost
+    U201.GND2 open: no guard is lost
+    U201.GND3 open: no guard is lost
+    U201.GND4 open: no guard is lost
+    U201.GND5 open: no guard is lost
+    U201.GND6 open: no guard is lost
+    U201.GND7 open: no guard is lost
+    U201.GND8 open: no guard is lost
+    C204.1 open: no guard is lost
+    C205.1 open: no guard is lost
+    R205.1 open: no guard is lost
+    R206.1 open: no guard is lost
+    C201.+ open: power goes off
+    D201.A open: power goes off
+    D202.A open: power goes off
+    C202.+ open: no guard is lost
+    R207.1 open: no guard is lost
+    R217.1 open: no guard is lost
+    D203.A open: no guard is lost
+    R208.1 open: power goes off
+    U203.K open: 'lost: over-voltage'
+    U203.REF open: 'lost: over-voltage'
+    U203.A open: 'lost: over-voltage'
+    R210.1 open: no guard is lost
+    R211.1 open: power goes off
+    C210.1 open: no guard is lost
+    R212.1 open: no guard is lost
+    U202.1 open: no guard is lost
+    U202.2 open: 'lost: over-voltage'
+    U202.3 open: 'lost: over-voltage, precharge'
+    U202.4 open: 'lost: over-voltage'
+    U202.5 open: 'lost: over-voltage'
+    U202.6 open: no guard is lost
+    U202.7 open: no guard is lost
+    U202.8 open: 'lost: precharge'
+    U202.9 open: 'lost: precharge'
+    U202.10 open: no guard is lost
+    U202.11 open: no guard is lost
+    U202.12 open: no guard is lost
+    U202.13 open: no guard is lost
+    U202.14 open: 'lost: precharge'
+    C207.1 open: no guard is lost
+    C209.1 open: no guard is lost
+    R213.1 open: power goes off
+    R214.1 open: power goes off
+    C208.1 open: no guard is lost
+    R215.1 open: power goes off
+    R216.1 open: power goes off
+    R209.1 open: power goes off
+    C206.1 open: no guard is lost
+    D211.K open: no guard is lost
+    Q202.G open: power goes off
+    Q202.D open: power goes off
+    Q202.S open: power goes off
+    D204.K open: no guard is lost
+    R224.1 open: no guard is lost
+    D221.A open: no guard is lost
+    R225.1 open: no guard is lost
+    D222.A open: no guard is lost
+    R226.1 open: no guard is lost
+    D223.A open: no guard is lost
+    Q204.B open: no guard is lost
+    Q204.C open: no guard is lost
+    Q204.E open: no guard is lost
+    R227.1 open: no guard is lost
+    R228.1 open: no guard is lost
+    D224.A open: no guard is lost
+    R229.1 open: no guard is lost
+    D225.A open: no guard is lost
+    Q205.B open: no guard is lost
+    Q205.C open: no guard is lost
+    Q205.E open: no guard is lost
+    R230.1 open: no guard is lost
+controller:
+  circuit: 7f8eba381056
+  faults:
+    0V touches FB: power goes off
+    0V touches FB_A: power goes off
+    0V touches HB: power goes off
+    0V touches HB_C: power goes off
+    0V touches LED_FB: power goes off
+    0V touches LED_STOP: power goes off
+    0V touches P2: 'lost: stop request'
+    0V touches P3: 'lost: feedback'
+    0V touches P32: no guard is lost
+    0V touches P4: power goes off
+    0V touches P5: power goes off
+    0V touches PERMIT: power goes off
+    0V touches PERMIT_C: power goes off
+    0V touches SERVO_A: no guard is lost
+    0V touches SERVO_EN: no guard is lost
+    0V touches SERVO_G: no guard is lost
+    0V touches SERVO_N: no guard is lost
+    0V touches STOP: power goes off
+    0V touches STOP_A: power goes off
+    0V touches VCL: power goes off
+    3V3S touches P5: no guard is lost
+    3V3T touches P2: power goes off
+    3V3T touches P3: power goes off
+    3V3T touches P5: 'lost: permit'
+    3V3X touches P32: no guard is lost
+    3V3X touches P5: 'lost: permit'
+    3V3X touches SERVO_G: no guard is lost
+    5V_EXT touches P32: 'breaks the Teensy: the heartbeat ends'
+    5V_G touches P4: power goes off
+    5V_G touches P5: power goes off
+    5V_IO touches P2: 'breaks the Teensy: the heartbeat ends'
+    5V_IO touches P3: 'breaks the Teensy: the heartbeat ends'
+    5V_IO touches P32: 'breaks the Teensy: the heartbeat ends'
+    5V_IO touches P4: 'breaks the Teensy: the heartbeat ends'
+    5V_IO touches P5: 'breaks the Teensy: the heartbeat ends'
+    5V_MID touches P4: 'breaks the Teensy: the heartbeat ends'
+    5V_MID touches P5: 'breaks the Teensy: the heartbeat ends'
+    BEAT_1 touches P4: no guard is lost
+    BEAT_2 touches P4: power goes off
+    D135_A touches SERVO_N: 'lost: servo power'
+    FB touches FB_A: no guard is lost
+    FB_A touches LED_FB: no guard is lost
+    HB touches HB_C: no guard is lost
+    HB touches VCL: power goes off
+    HB_C touches P4: no guard is lost
+    HB_C touches VCL: power goes off
+    LAMP_G_G touches P32: no guard is lost
+    LED_FB touches P3: power goes off
+    LED_STOP touches P2: power goes off
+    LED_STOP touches STOP_A: no guard is lost
+    LIGHT_1S touches P32: no guard is lost
+    P1 touches P2: power goes off
+    P10 touches P2: power goes off
+    P14 touches P3: no guard is lost
+    P15 touches P2: no guard is lost
+    P2 touches P3: 'lost: stop request, feedback'
+    P2 touches P4: power goes off
+    P2 touches P5: power goes off
+    P2 touches P6: power goes off
+    P2 touches P7: power goes off
+    P2 touches P8: power goes off
+    P2 touches P9: 'lost: stop request'
+    P2 touches VCL: power goes off
+    P25 touches SERVO_N: no guard is lost
+    P26 touches SERVO_N: no guard is lost
+    P27 touches SERVO_N: no guard is lost
+    P3 touches P4: power goes off
+    P3 touches P5: power goes off
+    P3 touches VCL: power goes off
+    P31 touches P32: no guard is lost
+    P32 touches P6: no guard is lost
+    P32 touches P8: no guard is lost
+    P32 touches SERVO_G: no guard is lost
+    P32 touches SERVO_N: no guard is lost
+    P32 touches VIN: 'breaks the Teensy: the heartbeat ends'
+    P32 touches X20: no guard is lost
+    P32 touches X21: no guard is lost
+    P4 touches P5: power goes off
+    P5 touches P6: power goes off
+    P5 touches PERMIT_C: no guard is lost
+    P5 touches VCL: power goes off
+    P5 touches VIN: 'breaks the Teensy: the heartbeat ends'
+    PERMIT touches PERMIT_C: no guard is lost
+    PERMIT touches VCL: 'lost: permit'
+    PERMIT_C touches VCL: 'lost: permit'
+    SERVO_A touches SERVO_N: no guard is lost
+    SERVO_A touches STOP: no guard is lost
+    SERVO_EN touches SERVO_N: no guard is lost
+    SERVO_G touches SERVO_N: no guard is lost
+    STOP touches STOP_A: no guard is lost
+    R101.1 open: power goes off
+    R107.1 open: power goes off
+    D102.K open: no guard is lost
+    U102.1 open: power goes off
+    U102.2 open: power goes off
+    U102.3 open: power goes off
+    U102.4 open: power goes off
+    R103.1 open: no guard is lost
+    R102.1 open: power goes off
+    R108.1 open: power goes off
+    D103.K open: no guard is lost
+    U103.1 open: power goes off
+    U103.2 open: power goes off
+    U103.3 open: power goes off
+    U103.4 open: power goes off
+    R104.1 open: no guard is lost
+    R141.1 open: power goes off
+    D147.A open: no guard is lost
+    D147.K open: no guard is lost
+    D147.COM open: no guard is lost
+    R151.1 open: power goes off
+    R142.1 open: power goes off
+    D148.A open: no guard is lost
+    D148.K open: no guard is lost
+    D148.COM open: no guard is lost
+    R152.1 open: power goes off
+    D171.A open: no guard is lost
+    R174.1 open: no guard is lost
+    Q131.G open: no guard is lost
+    Q131.S open: no guard is lost
+    Q131.D open: no guard is lost
+    R175.1 open: no guard is lost
+    R176.1 open: no guard is lost
+    R177.1 open: no guard is lost
+    R178.1 open: no guard is lost
+stop:
+  wiring: 39a5108e9e27
+  trials: 6228
+  wrong: []

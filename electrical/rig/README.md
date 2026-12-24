@@ -623,7 +623,7 @@ Wires 101 to 108, 114 to 118, 129, 130, 137, 201, 202, 204, 302, 303, 309, 310, 
 | **XR** | Lever connector, watching contacts | `WAGO-221-415` | spare |
 | **TA** | Teensy 4.1 on its terminal adapter | `TEENSY-TERMINALS` | stays with the rig |
 | **XD4** | 0 V block of the logic | `PTFIX-BU` | stays where it is |
-| **U3** | CAN module | `CAN-UNIT-U085` | stays with the rig. The leg has `CAN-PAL-5708` there |
+| **U3** | CAN module | `CAN-UNIT-U085` | stays with the rig |
 | **U5** | Load-cell amplifier | `ADS1220-MODULE` | moves to another place on the plate |
 | **U6** | USB isolator | `USB-ISOLATOR` | moves to another place on the plate |
 | **XM** | Terminals of the measuring cables | `PT-2.5` | stays where it is |

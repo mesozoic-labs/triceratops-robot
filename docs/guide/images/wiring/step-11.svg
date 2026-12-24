@@ -97,15 +97,12 @@
 <rect x="711.8" y="198.9" width="118.1" height="159.7" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
 <text x="770.8" y="277.2" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">XD4</text>
 <text x="770.8" y="291.5" font-size="11" fill="#5b636d" text-anchor="middle">0 V logic block</text>
-<rect x="885.4" y="435" width="611.1" height="187.5" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="1191" y="527.2" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">IO</text>
-<text x="1191" y="541.5" font-size="11" fill="#5b636d" text-anchor="middle">Controller board TR-E-101</text>
-<rect x="885.4" y="678.1" width="611.1" height="187.5" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="1191" y="770.3" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">SUP</text>
-<text x="1191" y="784.6" font-size="11" fill="#5b636d" text-anchor="middle">Supervisor board TR-E-102</text>
-<rect x="1184" y="101.7" width="118.1" height="125" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
-<text x="1243.1" y="162.6" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U3</text>
-<text x="1243.1" y="176.9" font-size="11" fill="#5b636d" text-anchor="middle">CAN transceiver</text>
+<rect x="1072.9" y="469.8" width="423.6" height="361.1" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="1284.7" y="648.7" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">IO</text>
+<text x="1284.7" y="663" font-size="11" fill="#5b636d" text-anchor="middle">Controller half TR-E-101</text>
+<rect x="885.4" y="469.8" width="173.6" height="361.1" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
+<text x="972.2" y="648.7" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">SUP</text>
+<text x="972.2" y="663" font-size="11" fill="#5b636d" text-anchor="middle">Supervisor half TR-E-102</text>
 <rect x="1364.6" y="87.8" width="131.9" height="138.9" fill="#f0f2f4" stroke="#b9c0c8" stroke-width="1" rx="3"/>
 <text x="1430.6" y="155.7" font-size="13" fill="#5b636d" text-anchor="middle" font-weight="bold">U5</text>
 <text x="1430.6" y="170" font-size="11" fill="#5b636d" text-anchor="middle">Load-cell amplifier</text>

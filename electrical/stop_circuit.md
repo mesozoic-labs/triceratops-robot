@@ -69,7 +69,7 @@ the channels and the delay. So the same relay also serves the full bench. Turn t
 
 ## The supervisor board
 
-![Circuit of the supervisor board](../docs/guide/images/wiring/circuit-supervisor.svg)
+![Circuit of the supervisor board](../docs/guide/images/boards/circuit-supervisor.svg)
 
 **Watchdog.** The Teensy changes the heartbeat pin once in every pass of its control loop. Each change pushes a little
 charge through C201 into C202, and that charge holds K3. A pin that stands still, high or low, passes nothing through
@@ -158,11 +158,13 @@ What the table says in short:
 
 - **Failures inside the stop relay** other than a welded contact. The relay checks itself, that is what its
   certificate is for.
-- **Shorts on the two boards,** their terminals included. They depend on the layout, which does not exist yet.
+- **Shorts on the circuit board,** its terminals included. `python -m electrical.pcb.shorts` tries them. No short there
+  keeps a stop from cutting the power. [`boards.md`](boards.md#when-something-breaks-on-the-board) lists what else they
+  do.
 - **What 48 V does to the 24 V side.** If the two touch, the model lets every part live on, because a dead relay is
   the better case for a stop. In truth 48 V can destroy the stop relay, which is made for 24 V + 20 %. Ferrules, a tug
-  at every wire and the measurements before the first power keep the two apart. [`boards.md`](boards.md) asks for a
-  part that shorts the 24 V side in this case, so that every coil drops.
+  at every wire and the measurements before the first power keep the two apart. If they touch all the same, the
+  thyristor Q201 on the [circuit board](boards.md) shorts the 24 V side above 27.5 V, so that every coil drops.
 - **Two failures at once.** The tests below find the hidden ones before a second one comes.
 
 ## Tests to repeat

@@ -1,0 +1,472 @@
+# Where everything stands in the schematic. The circuit itself stands in ../boards.yaml.
+#
+# All places are in steps of 2.54 mm, x to the right, y down. A frame holds one block of boards.yaml, or parts that
+# belong to no block: plugs, test points, marks. `at` is its upper left corner on the sheet, `size` its width and
+# height. Places in a frame count from below its title and its note.
+#
+# parts:  place of the first pin, and the side to which the part points: right, down, left or up. "flip" mirrors it.
+#         The first pin is pin 1, the anode, the gate, the base, the plus. A chip with several gates has units A, B, C
+# ports:  the name of a net that goes on elsewhere: place and side of the text
+# alone:  pins that get the name of their net instead of a wire
+# wired:  supplies that are drawn as a wire all the same
+#
+# A supply (`rails` in boards.yaml) is not drawn as a wire, but as a name at each pin, unless the frame has a port for
+# it.
+
+TR-E-101:
+  paper: A2
+  marks: [132, 140]                 # upper left corner of the frame with the marks for KiCad's check
+  frames:
+    Terminals:
+      at: [4, 4]
+      size: [58, 32]
+      note: >-
+        The eight pluggable screw terminals. Left the name printed on the board, right the net.
+      parts:
+        J101: [7, 2, right]
+        J105: [7, 10, right]
+        J107: [7, 16, right]
+        J102: [21, 2, right]
+        J103: [21, 10, right]
+        J104: [35, 2, right]
+        J106: [35, 14, right]
+        J108: [49, 2, right]
+    Teensy 4.1 in two socket strips:
+      at: [4, 38]
+      size: [58, 36]
+      texts: [["Teensy 4.1\nplugs in here,\nUSB plug up", 14.6, 11]]
+      parts:
+        J111: [10, 1, left flip]
+        J112: [28, 1, right]
+        C143: [40, 2, down]
+        C144: [48, 2, down]
+    Three CAN lines:
+      at: [4, 76]
+      size: [58, 46]
+      ports: {P22: [3, 5, left], P23: [3, 6, left], CAN0_H: [16, 5, right], CAN0_L: [16, 6, right],
+              P1: [3, 17, left], P0: [3, 18, left], CAN1_H: [16, 17, right], CAN1_L: [16, 18, right],
+              P31: [3, 29, left], P30: [3, 30, left], CAN2_H: [16, 29, right], CAN2_L: [16, 30, right],
+              CAN_0V: [35, 26, left]}
+      alone: [S101.1, S101.2, S101.3, R171.2, R172.2, R173.2]
+      parts:
+        U111: [4, 5, right]
+        C151: [21, 4, down]
+        C152: [28, 4, down]
+        U112: [4, 17, right]
+        C153: [21, 16, down]
+        C154: [28, 16, down]
+        U113: [4, 29, right]
+        C155: [21, 28, down]
+        C156: [28, 28, down]
+        S101: [35, 10, right]
+        F111: [45, 6, right]
+        R171: [51, 6, right]
+        F112: [45, 11, right]
+        R172: [51, 11, right]
+        F113: [45, 16, right]
+        R173: [51, 16, right]
+        F114: [38, 27, down]
+        C157: [45, 27, down]
+    Test points:
+      at: [4, 124]
+      size: [58, 20]
+      note: Holes for the tip of a meter. The board prints the name of the net beside each.
+      alone: all
+      parts:
+        TP101: [9, 2, right]
+        TP102: [9, 4, right]
+        TP103: [9, 6, right]
+        TP104: [9, 8, right]
+        TP105: [9, 10, right]
+        TP106: [9, 12, right]
+        TP107: [26, 2, right]
+        TP108: [26, 4, right]
+        TP109: [26, 6, right]
+        TP110: [26, 8, right]
+        TP111: [26, 10, right]
+        TP112: [26, 12, right]
+        TP113: [43, 2, right]
+        TP114: [43, 4, right]
+        TP115: [43, 6, right]
+        TP116: [43, 8, right]
+        TP117: [43, 10, right]
+    5 V input with guard:
+      at: [64, 4]
+      size: [66, 28]
+      ports: {5V: [3, 3, left], 5V_IO: [61, 3, right], VIN: [59, 14, right]}
+      wired: [5V_MID]
+      alone: [Q101.G, D132.A]
+      parts:
+        R139: [5, 4, down]
+        C130: [5, 8, down]
+        D130: [11, 4, down]
+        Q101: [18, 6, up flip]
+        R133: [22, 9, down]
+        R134: [22, 16, down]
+        U104: [25, 15, right]
+        R131: [28, 4, down]
+        R132: [28, 9, down]
+        Q103: [31, 8, right]
+        C131: [40, 5, down]
+        R130: [40, 11, down]
+        Q102: [47, 6, up]
+        C132: [52, 4, down]
+        C133: [58, 4, down]
+        D132: [47, 14, right]
+        C134: [54, 15, down]
+    3.3 V for IMU, touch and header:
+      at: [64, 34]
+      size: [66, 18]
+      ports: {5V_IO: [3, 3, left], 3V3_EXT: [47, 3, right], 5V_EXT: [60, 3, right]}
+      wired: [3V3X]
+      alone: [F102.1]
+      parts:
+        C135: [5, 4, down]
+        U105: [11, 3, right]
+        C136: [22, 4, down]
+        C137: [28, 4, down]
+        F101: [36, 3, right]
+        C138: [42, 4, down]
+        F102: [56, 3, right]
+    3.3 V for current sensor and load-cell amplifier:
+      at: [64, 54]
+      size: [36, 22]
+      ports: {5V_IO: [3, 3, left], 3V3S: [31, 3, right]}
+      parts:
+        C139: [5, 4, down]
+        U106: [14, 3, right]
+        C140: [26, 4, down]
+    Clamp rail:
+      at: [102, 54]
+      size: [28, 22]
+      ports: {VCL: [24, 3, right]}
+      parts:
+        R136: [4, 3, right]
+        R137: [10, 4, down]
+        R138: [10, 9, down]
+        U107: [13, 8, right]
+        C142: [20, 4, down]
+    Lights, and the gates of the lamps:
+      at: [64, 78]
+      size: [66, 44]
+      ports: {P29: [3, 5, left], P35: [3, 16, left], LIGHT_5V: [5, 27, left], LIGHT_OE: [23, 29, right],
+              P7: [43, 5, left], LAMP_R_G: [51, 5, right], P8: [43, 16, left], LAMP_G_G: [51, 16, right]}
+      wired: [LIGHT_1V, LIGHT_2V]
+      alone: [U108.1OE, U108.2OE, F121.1, F122.1]
+      parts:
+        R161: [5, 6, down]
+        U108.A: [9, 5, right]
+        R191: [18, 5, right]
+        F121: [23, 2, right]
+        J123: [32, 4, left flip]
+        R162: [5, 17, down]
+        U108.B: [9, 16, right]
+        R192: [18, 16, right]
+        F122: [23, 13, right]
+        J124: [32, 15, left flip]
+        C161: [7, 28, down]
+        R193: [13, 28, down]
+        R194: [13, 33, down]
+        Q121: [16, 32, right]
+        R195: [19, 28, up]
+        U108.C: [44, 5, right]
+        U108.D: [44, 16, right]
+        U108.E: [44, 27, right]
+        C145: [54, 28, down]
+    Free pins and spare wires:
+      at: [64, 124]
+      size: [66, 34]
+      alone: all
+      tight: true
+      parts:
+        R320: [8, 2, right]
+        R321: [8, 4, right]
+        R328: [8, 6, right]
+        R333: [8, 8, right]
+        R334: [8, 10, right]
+        R336: [8, 12, right]
+        R337: [8, 14, right]
+        R338: [8, 16, right]
+        R339: [8, 18, right]
+        R340: [8, 20, right]
+        R341: [8, 22, right]
+        J125: [32, 3, left flip]
+        J126: [52, 3, left flip]
+    Stop request and contactor feedback:
+      at: [132, 4]
+      size: [36, 30]
+      ports: {STOP: [3, 5, left], P2: [31, 5, right], FB: [3, 15, left], P3: [31, 15, right]}
+      parts:
+        R101: [4, 5, right]
+        R107: [10, 5, right]
+        D102: [15, 9, up]
+        U102: [20, 5, right]
+        R103: [28, 4, up]
+        R102: [4, 15, right]
+        R108: [10, 15, right]
+        D103: [15, 19, up]
+        U103: [20, 15, right]
+        R104: [28, 14, up]
+    Servo power:
+      at: [132, 36]
+      size: [36, 23]
+      ports: {STOP: [3, 3, left], SERVO_EN: [27, 3, right], P32: [3, 7, left]}
+      parts:
+        D171: [4, 3, right]
+        R174: [11, 3, right]
+        Q131: [14, 7, right]
+        R175: [22, 3, right]
+        R176: [4, 7, right]
+        R177: [10, 8, down]
+    Bus voltage and bus current:
+      at: [132, 61]
+      size: [36, 25]
+      ports: {VBUS: [4, 3, left], P14: [27, 3, right], IBUS: [4, 12, left], P15: [27, 12, right]}
+      parts:
+        R105: [6, 4, down]
+        R109: [9, 3, right]
+        D141: [16, 4, down]
+        C101: [22, 4, down]
+        R106: [9, 12, right]
+        D142: [16, 13, down]
+        C102: [22, 13, down]
+    I2C sockets:
+      at: [132, 88]
+      size: [50, 21]
+      ports: {P18: [2, 6, left], P19: [2, 9, left], P17: [26, 6, left], P16: [26, 9, left]}
+      parts:
+        R181: [4, 5, up]
+        R182: [8, 5, up]
+        R183: [12, 6, right]
+        R184: [12, 9, right]
+        J121: [20, 4, left flip]
+        R185: [28, 5, up]
+        R186: [32, 5, up]
+        R187: [36, 6, right]
+        R188: [36, 9, right]
+        J122: [44, 4, left flip]
+    Lamps on the board:
+      at: [132, 111]
+      size: [36, 27]
+      ports: {P4: [3, 15, left]}
+      parts:
+        R168: [5, 2, right]
+        D133: [12, 2, right]
+        R169: [5, 6, right]
+        D134: [12, 6, right]
+        R170: [5, 10, right]
+        D135: [12, 10, right]
+        R178: [4, 15, right]
+        C171: [11, 15, right]
+        D136: [17, 16, down]
+        D137: [28, 19, up]
+    Thermistors:
+      at: [170, 4]
+      size: [56, 29]
+      ports: {T1: [3, 5, left], P24: [25, 5, right], T2: [30, 5, left], P25: [52, 5, right],
+              T3: [3, 17, left], P26: [25, 17, right], T4: [30, 17, left], P27: [52, 17, right]}
+      parts:
+        R111: [5, 4, up]
+        R121: [7, 5, right]
+        D143: [12, 6, down]
+        R125: [15, 5, right]
+        C111: [22, 6, down]
+        R112: [32, 4, up]
+        R122: [34, 5, right]
+        D144: [39, 6, down]
+        R126: [42, 5, right]
+        C112: [49, 6, down]
+        R113: [5, 16, up]
+        R123: [7, 17, right]
+        D145: [12, 18, down]
+        R127: [15, 17, right]
+        C113: [22, 18, down]
+        R114: [32, 16, up]
+        R124: [34, 17, right]
+        D146: [39, 18, down]
+        R128: [42, 17, right]
+        C114: [49, 18, down]
+    Heartbeat, permit and load-cell amplifier:
+      at: [170, 35]
+      size: [56, 45]
+      ports: {P4: [4, 5, left], HB: [20, 5, right], P5: [4, 14, left], PERMIT: [20, 14, right],
+              P9: [4, 23, left], DRDY: [20, 23, right],
+              P10: [31, 5, left], CS: [48, 5, right], P11: [31, 14, left], MOSI: [48, 14, right],
+              P12: [31, 23, left], MISO: [48, 23, right], P13: [31, 32, left], SCK: [48, 32, right]}
+      parts:
+        R141: [6, 5, right]
+        D147: [12, 6, down]
+        R151: [15, 5, right]
+        R142: [6, 14, right]
+        D148: [12, 15, down]
+        R152: [15, 14, right]
+        R147: [6, 23, right]
+        D153: [12, 24, down]
+        R157: [15, 23, right]
+        R143: [34, 5, right]
+        R160: [32, 4, up]
+        D149: [40, 6, down]
+        R153: [43, 5, right]
+        R144: [34, 14, right]
+        D150: [40, 15, down]
+        R154: [43, 14, right]
+        R145: [34, 23, right]
+        D151: [40, 24, down]
+        R155: [43, 23, right]
+        R146: [34, 32, right]
+        D152: [40, 33, down]
+        R156: [43, 32, right]
+    Lamps in the lid and fan speed:
+      at: [184, 88]
+      size: [42, 36]
+      ports: {P7: [4, 2, left], P8: [4, 9, left], LAMP_R_G: [16, 4, left], LAMP_R: [21, 2, right],
+              LAMP_G_G: [31, 4, left], LAMP_G: [36, 2, right], P6: [4, 21, left], FAN: [35, 15, right]}
+      parts:
+        R163: [5, 3, down]
+        Q111: [17, 4, right]
+        R164: [5, 10, down]
+        Q112: [32, 4, right]
+        R165: [6, 20, up]
+        Q113: [9, 21, right]
+        R166: [12, 17, up]
+        Q114: [29, 17, right]
+        Q115: [28, 21, left flip]
+        R167: [32, 21, down]
+
+TR-E-102:
+  paper: A3
+  marks: [4, 94]
+  frames:
+    Terminals:
+      at: [4, 4]
+      size: [28, 19]
+      note: Left the name printed on the board, right the net.
+      parts:
+        J201: [7, 2, right]
+        J202: [21, 2, right]
+    24 V input:
+      at: [34, 4]
+      size: [60, 32]
+      ports: {24V: [3, 3, left], V24: [57, 3, right]}
+      wired: [24V_F]
+      parts:
+        R221: [5, 9, down]
+        R222: [5, 17, down]
+        C211: [9, 17, down]
+        U204: [13, 16, right]
+        R232: [16, 4, down]
+        R231: [16, 9, down]
+        Q206: [19, 8, right]
+        R233: [22, 11, down]
+        R234: [22, 17, down]
+        C213: [26, 17, down]
+        Q201: [30, 16, right]
+        F201: [35, 3, right]
+        D206: [41, 3, right]
+        D207: [46, 7, up]
+        C203: [53, 4, down]
+    5 V input:
+      at: [4, 25]
+      size: [28, 18]
+      ports: {5V: [3, 3, left], V5: [25, 3, right]}
+      wired: [5V_R]
+      parts:
+        R235: [5, 3, right]
+        Q203: [12, 6, up flip]
+        R223: [12, 8, down]
+        D208: [17, 7, up]
+        C212: [22, 4, down]
+    Watchdog:
+      at: [4, 45]
+      size: [76, 28]
+      ports: {HB: [3, 4, left], PERMIT: [4, 14, left], K3+: [71, 5, right], EN12: [18, 14, right]}
+      parts:
+        R201: [4, 4, right]
+        R202: [8, 5, down]
+        D209: [13, 8, up]
+        R203: [5, 14, right]
+        R204: [9, 15, down]
+        D210: [14, 18, up]
+        U201: [19, 4, right]
+        C204: [38, 12, down]
+        C205: [44, 12, down]
+        R205: [36, 3, right]
+        R206: [36, 7, right]
+        C201: [44, 5, right]
+        D201: [49, 9, up]
+        D202: [51, 5, right]
+        C202: [56, 6, down]
+        R207: [62, 5, right]
+        R217: [62, 8, right]
+        D203: [68, 10, up]
+    Limits:
+      at: [96, 4]
+      size: [62, 38]
+      ports: {VREF: [15, 6, right], REF40: [19, 10, right], SUP: [12, 18, right], SUP80: [7, 24, right],
+              BUS: [26, 18, right], BUS80: [21, 24, right], EN12: [45, 4, right], EN34: [45, 16, right]}
+      alone: [U202.4, U202.5, U202.6, U202.7, U202.8, U202.9, U202.10, U202.11, R212.1]
+      parts:
+        R208: [5, 2, down]
+        U203: [5, 9, right]
+        R210: [12, 7, down]
+        R211: [12, 13, down]
+        C210: [17, 13, down]
+        R212: [25, 13, left]
+        R213: [4, 19, down]
+        R214: [4, 25, down]
+        C209: [10, 19, down]
+        R215: [18, 19, down]
+        R216: [18, 25, down]
+        C208: [24, 19, down]
+        U202.A: [36, 3, right]
+        U202.B: [36, 9, right]
+        U202.C: [36, 15, right]
+        U202.D: [36, 21, right]
+        U202.E: [51, 24, right]
+        C207: [56, 25, down]
+    Release of K2:
+      at: [82, 44]
+      size: [34, 24]
+      ports: {EN34: [3, 8, left], K2-: [30, 6, right]}
+      parts:
+        R209: [5, 4, down]
+        C206: [8, 9, down]
+        D211: [13, 12, up]
+        Q202: [17, 8, right]
+        D204: [26, 10, up]
+    Lamps on the board:
+      at: [68, 73]
+      size: [48, 24]
+      ports: {EN12: [4, 14, left], EN34: [28, 14, left]}
+      parts:
+        R224: [5, 2, right]
+        D221: [12, 2, right]
+        R225: [5, 6, right]
+        D222: [12, 6, right]
+        R226: [5, 10, right]
+        D223: [12, 10, right]
+        R227: [5, 14, right]
+        Q204: [12, 14, right]
+        R228: [29, 2, right]
+        D224: [36, 2, right]
+        R229: [29, 10, right]
+        D225: [36, 10, right]
+        R230: [29, 14, right]
+        Q205: [36, 14, right]
+    Test points:
+      at: [4, 78]
+      size: [60, 14]
+      note: Holes for the tip of a meter. The board prints the name of the net beside each.
+      alone: all
+      parts:
+        TP201: [9, 2, right]
+        TP202: [9, 4, right]
+        TP203: [9, 6, right]
+        TP204: [9, 8, right]
+        TP205: [26, 2, right]
+        TP206: [26, 4, right]
+        TP207: [26, 6, right]
+        TP208: [26, 8, right]
+        TP209: [43, 2, right]
+        TP210: [43, 4, right]
+        TP211: [43, 6, right]

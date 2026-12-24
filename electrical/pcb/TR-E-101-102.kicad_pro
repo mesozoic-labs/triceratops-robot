@@ -1,0 +1,562 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {
+        "zones": {
+          "min_clearance": 0.25
+        }
+      },
+      "meta": {
+        "version": 2
+      },
+      "rule_severities": {
+        "footprint_symbol_mismatch": "error",
+        "missing_footprint": "error",
+        "net_conflict": "error",
+        "extra_footprint": "error",
+        "duplicate_footprints": "error",
+        "isolated_copper": "warning",
+        "lib_footprint_issues": "ignore",
+        "lib_footprint_mismatch": "ignore"
+      },
+      "rules": {
+        "max_error": 0.005,
+        "min_clearance": 0.15,
+        "min_connection": 0.15,
+        "min_copper_edge_clearance": 0.4,
+        "min_hole_clearance": 0.25,
+        "min_hole_to_hole": 0.3,
+        "min_resolved_spokes": 2,
+        "min_text_height": 0.75,
+        "min_text_thickness": 0.11,
+        "min_through_hole_diameter": 0.3,
+        "min_track_width": 0.2,
+        "min_via_annular_width": 0.13,
+        "min_via_diameter": 0.5,
+        "use_height_for_length_calcs": true
+      }
+    }
+  },
+  "erc": {
+    "rule_severities": {}
+  },
+  "meta": {
+    "filename": "TR-E-101-102.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.5,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "supervisor",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.6,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.6,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "over 30 V",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.6,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.6,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "can",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "24 V",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 3,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "heartbeat",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "permit",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 5,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "servo",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 6,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "own beat",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 7,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "ground",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 8,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 9,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.8,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      }
+    ],
+    "meta": {
+      "version": 4
+    },
+    "net_colors": null,
+    "netclass_assignments": null,
+    "netclass_patterns": [
+      {
+        "netclass": "ground",
+        "pattern": "/controller/0V"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/3V3S"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/3V3X"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/3V3_EXT"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/5V"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/5V_D"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/5V_EXT"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/5V_IO"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/5V_MID"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN0_H"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN0_L"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN0_R"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN0_S"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN1_H"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN1_L"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN1_R"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN1_S"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN2_H"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN2_L"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN2_R"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN2_S"
+      },
+      {
+        "netclass": "can",
+        "pattern": "/controller/CAN_0V"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/DRDY"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/DRDY_C"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/FAN"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/FAN_N"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/FAN_S"
+      },
+      {
+        "netclass": "24 V",
+        "pattern": "/controller/FB"
+      },
+      {
+        "netclass": "24 V",
+        "pattern": "/controller/FB_A"
+      },
+      {
+        "netclass": "heartbeat",
+        "pattern": "/controller/HB"
+      },
+      {
+        "netclass": "heartbeat",
+        "pattern": "/controller/HB_C"
+      },
+      {
+        "netclass": "24 V",
+        "pattern": "/controller/LAMP_G"
+      },
+      {
+        "netclass": "24 V",
+        "pattern": "/controller/LAMP_R"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/LIGHT_1V"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/LIGHT_2V"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/LIGHT_5V"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/P0"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/P1"
+      },
+      {
+        "netclass": "permit",
+        "pattern": "/controller/P2"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/P22"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/P23"
+      },
+      {
+        "netclass": "permit",
+        "pattern": "/controller/P3"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/P30"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/P31"
+      },
+      {
+        "netclass": "heartbeat",
+        "pattern": "/controller/P4"
+      },
+      {
+        "netclass": "permit",
+        "pattern": "/controller/P5"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/P6"
+      },
+      {
+        "netclass": "own beat",
+        "pattern": "/controller/P9"
+      },
+      {
+        "netclass": "permit",
+        "pattern": "/controller/PERMIT"
+      },
+      {
+        "netclass": "permit",
+        "pattern": "/controller/PERMIT_C"
+      },
+      {
+        "netclass": "24 V",
+        "pattern": "/controller/SERVO_A"
+      },
+      {
+        "netclass": "servo",
+        "pattern": "/controller/SERVO_EN"
+      },
+      {
+        "netclass": "servo",
+        "pattern": "/controller/SERVO_G"
+      },
+      {
+        "netclass": "servo",
+        "pattern": "/controller/SERVO_N"
+      },
+      {
+        "netclass": "24 V",
+        "pattern": "/controller/STOP"
+      },
+      {
+        "netclass": "24 V",
+        "pattern": "/controller/STOP_A"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/controller/VIN"
+      },
+      {
+        "netclass": "ground",
+        "pattern": "/supervisor/0V"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/1Y"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/24V"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/24V_F"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/2Y"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/supervisor/5V"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/supervisor/5V_R"
+      },
+      {
+        "netclass": "heartbeat",
+        "pattern": "/supervisor/HB"
+      },
+      {
+        "netclass": "over 30 V",
+        "pattern": "/supervisor/K2-"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/K3+"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/OV_B"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/OV_C"
+      },
+      {
+        "netclass": "permit",
+        "pattern": "/supervisor/PERMIT"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/PUMP"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/PUMP_IN"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/RES"
+      },
+      {
+        "netclass": "supervisor",
+        "pattern": "/supervisor/V24"
+      },
+      {
+        "netclass": "power",
+        "pattern": "/supervisor/V5"
+      }
+    ]
+  },
+  "schematic": {
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "sheets": [],
+  "text_variables": {}
+}

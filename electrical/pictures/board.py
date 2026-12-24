@@ -1,220 +1,230 @@
-"""Pictures of the two soldered boards, hole by hole: first the insulated wires, then the parts and the leads."""
+"""Pictures of the printed circuit board: where each terminal, test point and lamp is, and which wire goes where.
+
+    board_map(title)                        the whole board
+    BoardPicture(board, title).parts()      one half of it
+    BoardPicture(board, title).wires()      one half with the wires of wiring.yaml at its terminals
+
+The places come from electrical/pcb/layout.yaml, the cases of the parts from the board that KiCad opens.
+"""
 
 from __future__ import annotations
 
-from electrical.boards import BOTTOM, RAIL_Y, ROW_Y, TEENSY_TOP, TOP, Board, Hole, body, pin_holes
+import math
+import re
+from functools import lru_cache
+
+from electrical.boards import Board, load_boards, types
+from electrical.netlist import Wiring, load_wiring
+from electrical.pcb.footprints import on_board
+from electrical.pcb.project import layout
+from electrical.pcb.sexpr import every, get
 from electrical.pictures.svg import FAINT, INK, PAPER, SOFT, WIRE, Svg, text_width
 
-STEP = 15.6                         # px between two holes
-LEFT = 40
-RAIL = {"+": "#d3222a", "-": "#1d63c4"}
-# Color of a wire by the net it belongs to: the same meaning as in wiring.yaml.
-NET_COLOR = {"0V": "grey", "3V3": "pink", "5V": "orange", "24V": "brown"}
+ORIGIN = (60.0, 45.0)               # corner of the board on the sheet of KiCad, as in electrical/pcb/board.py
+HALF = {"TR-E-102": ("SUPERVISOR", "#eaf1fb"), "TR-E-101": ("CONTROLLER", "#eef6ea")}
+DEVICE = {"TR-E-101": "IO", "TR-E-102": "SUP"}      # what wiring.yaml calls the halves
+LAMP = {"green": "#1f9a48", "yellow": "#e6bd00", "red": "#d3222a"}
+POINT, PLUG, SOCKET, PART = "#f3cf5b", "#5e9e6f", "#d9dde2", "#ffffff"
+NAMES = {"J111": "", "J112": "", "J121": "IMU", "J122": "TOUCH", "J123": "LIGHT 1", "J124": "LIGHT 2",
+         "J125": "J125 free pins", "J126": "J126 spare wires", "S101": "S101 120 Ω for CAN"}
+Box = tuple[float, float, float, float]
+
+
+def turn(x: float, y: float, degrees: float) -> tuple[float, float]:
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return x * c + y * s, y * c - x * s
+
+
+@lru_cache
+def cases() -> dict[str, Box]:
+    """The space that every part takes on the board: x1, y1, x2, y2 in mm from the upper left corner."""
+    out = {}
+    for name, node in on_board().items():
+        x, y, *a = (float(v) for v in every(node, "at")[0][1:])
+        points = [turn(float(p[1]), float(p[2]), a[0] if a else 0) for shape in ("fp_line", "fp_rect", "fp_poly")
+                  for one in every(node, shape) if get(one, "layer") == "F.CrtYd"
+                  for p in every(one, "start") + every(one, "end") + every(one, "pts", "xy")]
+        if points:
+            xs, ys = [p[0] + x - ORIGIN[0] for p in points], [p[1] + y - ORIGIN[1] for p in points]
+            out[name] = min(xs), min(ys), max(xs), max(ys)
+    return out
 
 
 class BoardPicture:
-    def __init__(self, board: Board, title: str):
-        self.b, self.title = board, title
-        self.columns = board.data["columns"]
-        self.net = {pin: name for name, pins in board.data["nets"].items() for pin in pins}
-        groups = board.strips()
-        self.of_strip = {groups[h.strip]: self.net[pin] for pin, h in board.pins.items() if pin in self.net}
-        self.groups = groups
-        self.head, self.foot = 112, 80
+    """One half of the board, or both when `board` is None."""
+
+    def __init__(self, board: Board | None, title: str, scale: float = 8.0):
+        self.title, self.scale, self.plan = title, scale, layout()
+        self.boards = [board] if board else [load_boards()[n] for n in HALF]
+        left, right = self.plan["gap"]
+        self.x1 = right if board and board.number == "TR-E-101" else 0
+        self.x2 = left if board and board.number == "TR-E-102" else self.plan["board"]["width"]
+        self.height = self.plan["board"]["height"]
 
     def at(self, x: float, y: float) -> tuple[float, float]:
-        return LEFT + (x - 1) * STEP, self.head + (y + 3) * STEP
+        return self.left + (x - self.x1) * self.scale, self.top + y * self.scale
 
-    def hole(self, h: Hole) -> tuple[float, float]:
-        return self.at(*h.xy)
+    def box(self, s: Svg, b: Box, fill: str, stroke: str = SOFT, width: float = 1, radius: float = 2) -> None:
+        (x1, y1), (x2, y2) = self.at(*b[:2]), self.at(*b[2:])
+        s.rect(x1, y1, x2 - x1, y2 - y1, fill, stroke, width, radius)
 
-    def color(self, h: Hole) -> str:
-        return NET_COLOR.get(self.of_strip.get(self.groups.get(h.strip, ""), ""), "green")
-
-    def base(self) -> Svg:
-        s = Svg(LEFT + self.columns * STEP + 26, self.head + 17 * STEP + self.foot, self.title)
-        s.text(8, 18, self.title, 15, bold=True)
-        (x0, y0), (x1, y1) = self.at(0.2, -3.8), self.at(self.columns + 0.8, 14.8)
-        s.rect(x0, y0, x1 - x0, y1 - y0, "#fbfaf5", INK, 1.2, 4)
-        for row, y in {**RAIL_Y, **ROW_Y}.items():
-            for column in range(1, self.columns + 1):
-                s.circle(*self.at(column, y), 2.1, "#d4d0c2", None)
-            for column, anchor in ((0.0, "end"), (self.columns + 1.0, "start")):
-                x, yy = self.at(column, y)
-                s.text(x + (-3 if anchor == "end" else 3), yy, row, 10, SOFT, anchor)
-        for rail, y in RAIL_Y.items():
-            (a, yy), (b, _) = self.at(0.6, y), self.at(self.columns + 0.4, y)
-            shift = -7 if rail in ("T+", "B-") else 7
-            s.line([(a, yy + shift), (b, yy + shift)], RAIL[rail[1]], 1.2)
-        for column in range(1, self.columns + 1):
-            if column == 1 or column % 5 == 0:
-                s.text(*self.at(column, -1), f"{column}", 9.5, INK, "middle", True)
-                s.text(*self.at(column, 12), f"{column}", 9.5, INK, "middle", True)
-        rails = self.b.data["rails"]
-        s.text(LEFT, 36, f"Rails: T+ and B+ {rails['T+']}" + ("" if rails["T+"] == rails["B+"]
-                                                              else f" and {rails['B+']}") + ", T- and B- 0 V",
-               11, SOFT)
-        return s
-
-    def wires(self) -> str:
-        self.head, self.foot = 66, 26
-        s = self.base()
-        self._wires(s)
-        return s.render()
-
-    def _wires(self, s: Svg) -> None:
-        for a, b in sorted(self.b.wires, key=lambda w: -abs(w[0].column - w[1].column)):
-            points = self._bow(a, b)
-            color = self.color(a)
-            s.line(points, PAPER, 5.4)
-            s.line(points, WIRE[color], 3)
-        for a, b in self.b.wires:
-            for h in (a, b):
-                s.circle(*self.hole(h), 3.6, WIRE[self.color(a)], INK, 0.9)
-
-    def _bow(self, a: Hole, b: Hole) -> list[tuple[float, float]]:
-        """A wire along a row is drawn as a bow, so that it does not hide the holes it passes."""
-        (x0, y0), (x1, y1) = self.hole(a), self.hole(b)
-        level = abs(y0 - y1) < 2.5 * STEP and abs(x1 - x0) > 1.5 * STEP
-        high = (0.35 + 0.035 * abs(a.column - b.column)) * STEP * (-1 if a.row in TOP + "fgh" or a.row[0] == "T"
-                                                                   else 1) if level else 0.0
-        if not level:
-            return [(x0, y0), (x1, y1)]
+    def poles(self) -> list[tuple[Board, str, str, float, float, str]]:
+        """Every pole: its half, plug, terminal, place, and the edge that its wire comes from."""
         out = []
-        for i in range(17):
-            t = i / 16
-            out.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + high * 4 * t * (1 - t)))
+        for b in self.boards:
+            for j, plug in b.plugs.items():
+                x, y, a = self.plan["places"][j]
+                for n, t in enumerate(plug["poles"]):
+                    dx, dy = turn(n * types()[plug["type"]]["pitch"], 0, a)
+                    out.append((b, j, t, x + dx, y + dy, {0: "bottom", 90: "right", 180: "top", 270: "left"}[a]))
         return out
 
+    def base(self, room: dict[str, float]) -> Svg:
+        """The board with everything but the terminals. `room` is the free space at the four edges in pixels."""
+        self.left, self.top = room["left"], room["top"]
+        wide, high = (self.x2 - self.x1) * self.scale, self.height * self.scale
+        s = Svg(self.left + wide + room["right"], self.top + high + room["bottom"], self.title)
+        s.text(10, 20, self.title, 16, bold=True)
+        s.rect(self.left, self.top, wide, high, PAPER, INK, 1.6, 10)
+        for b in self.boards:
+            (left, right), width = self.plan["gap"], self.plan["board"]["width"]
+            left, right = (0, left) if b.number == "TR-E-102" else (right, width)
+            self.box(s, (left + 0.4, 0.4, right - 0.4, self.height - 0.4), HALF[b.number][1], None, 0, 8)
+        mine = {p["id"] for b in self.boards for p in b.parts if not p["shows"] and p["id"] not in NAMES}
+        for i, one in sorted(cases().items()):
+            if i in mine:
+                self.part(s, i, one)
+        for x, y in self.plan["holes"]:
+            if self.x1 < x < self.x2:
+                s.circle(*self.at(x, y), 1.6 * self.scale, PAPER, INK, 1.2)
+                s.text(*self.at(x, y), "M3", 9, SOFT, "middle")
+        for x, y, w, h in self.plan["slots"]:
+            if self.x1 < x < self.x2:
+                self.box(s, (x - w / 2, y - h / 2, x + w / 2, y + h / 2), PAPER, INK)
+        self.sockets(s)
+        self.points(s)
+        return s
+
+    def part(self, s: Svg, i: str, b: Box) -> None:
+        self.box(s, b, PART, FAINT, 0.8)
+        wide, high = (b[2] - b[0]) * self.scale, (b[3] - b[1]) * self.scale
+        size = min(10.0, max(wide, high) / text_width(i, 1) * 0.86, min(wide, high) * 0.8)
+        if size >= 6:
+            s.text(*self.at((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), i, size, SOFT, "middle",
+                   angle=0 if wide >= high * 0.95 else -90)
+
+    def sockets(self, s: Svg) -> None:
+        """What is plugged onto the board without a screw."""
+        ids = [p["id"] for b in self.boards for p in b.parts if p["id"] in NAMES]
+        for i in [*ids, *(j for b in self.boards for rows in b.sockets.values() for j in rows)]:
+            if i in cases():
+                self.box(s, cases()[i], SOCKET, SOFT)
+        if "J111" not in {j for b in self.boards for rows in b.sockets.values() for j in rows}:
+            return
+        x1, y1, x2, y2 = cases()["J111"][0], cases()["J111"][1], cases()["J112"][2], cases()["J112"][3]
+        self.box(s, (x1, y1, x2, y2), "none", INK, 1.6, 4)
+        s.text(*self.at((x1 + x2) / 2, (y1 + y2) / 2 + 6), "Teensy 4.1", 17, INK, "middle", True, -90)
+        s.text(*self.at((x1 + x2) / 2, 2.2), "USB", 12, INK, "middle", True)
+        for i, text in NAMES.items():
+            if not text:
+                continue
+            a, b, c, d = cases()[i]
+            header = i in ("J125", "J126")
+            s.text(*self.at((a + c) / 2, d + 1.1 if header else b - 1.0), text, 11, INK, "middle", True)
+            if header:
+                x, y, _ = self.plan["places"][i]
+                for pin, net in self.boards[-1].part[i]["pins"].items():
+                    text = re.sub(r"^X(?=\d)|_EXT$", "", net).replace("_", " ")
+                    s.text(*self.at(x + 2.54 * (int(pin) - 1), y), text, 7 if len(text) < 6 else 5.6, INK, "middle",
+                           angle=-90)
+
+    def points(self, s: Svg) -> None:
+        """Test points and lamps with the names that are printed on the board."""
+        for b in self.boards:
+            for i, net in b.test_points.items():
+                x, y, _ = self.plan["places"][i]
+                s.circle(*self.at(x, y), 1.25 * self.scale, POINT, INK, 1)
+                s.text(*self.at(x, y), i[2:], 8, INK, "middle")
+                right = x < 47 or x > 49
+                s.text(*self.at(x + (1.6 if right else -1.6), y), net, 11, INK, "start" if right else "end")
+            for p in b.parts:
+                if p["shows"]:
+                    x, y, _ = self.plan["places"][p["id"]]
+                    s.circle(*self.at(x, y), 0.9 * self.scale, LAMP[str(p["value"])], INK, 1)
+                    s.text(*self.at(x + 1.8, y), p["shows"], 11, INK, bold=True)
+
+    def plugs(self, s: Svg) -> None:
+        for b in self.boards:
+            for j in b.plugs:
+                self.box(s, cases()[j], PLUG, INK, 1.2)
+        for b, j, _, x, y, edge in self.poles():
+            r = 0.95
+            self.box(s, (x - r, y - r, x + r, y + r), PAPER, INK, 1, 1)
+        for b in self.boards:
+            for j, plug in b.plugs.items():
+                x1, y1, x2, y2 = cases()[j]
+                x, y, a = self.plan["places"][j]
+                dx, dy = turn(0, 5.2 if types()[plug["type"]]["pitch"] < 4 else 6.2, a)
+                n, pitch = len(plug["poles"]), types()[plug["type"]]["pitch"]
+                mx, my = turn((n - 1) * pitch / 2, 0, a)
+                s.text(*self.at(x + dx + mx, y + dy + my), j, 13, PAPER, "middle", True, -90 if a in (90, 270) else 0)
+
+    def names(self, s: Svg, lines: dict[tuple[str, str], list[tuple[str, str | None]]], size: float = 12) -> None:
+        """What stands at each terminal, outside the board: text, and the color of the wire or None."""
+        for b, _, t, x, y, edge in self.poles():
+            for k, (text, color) in enumerate(lines[b.number, t]):
+                shift = (k - (len(lines[b.number, t]) - 1) / 2) * (size + 1)
+                flat = edge in ("left", "right")
+                px, py = self.at(x if not flat else (self.x2 if edge == "right" else self.x1), y if flat else
+                                 (0 if edge == "top" else self.height))
+                sx, sy = {"top": (shift, -14), "bottom": (shift, 14), "left": (-14, shift), "right": (14, shift)}[edge]
+                bold = color is None
+                if color:
+                    ex, ey = {"top": (0, -24), "bottom": (0, 24), "left": (-24, 0), "right": (24, 0)}[edge]
+                    s.wire([(px + sx, py + sy), (px + sx + ex, py + sy + ey)], color, 4)
+                    sx, sy = sx + ex * 1.25, sy + ey * 1.25
+                anchor = {"top": "start", "bottom": "end", "left": "end", "right": "start"}[edge]
+                s.text(px + sx, py + sy, text, size, INK, anchor, bold, 0 if flat else -90)
+
+    def legend(self, s: Svg, y: float) -> None:
+        x = self.left if s.width > 900 else 20
+        entries = [(POINT, "test point, 101 is TP101"), (LAMP["green"], "lamp"), (PLUG, "plug with screw terminals"),
+                   (SOCKET, "socket or row of pins"), (PAPER, "opening for a cable tie")]
+        for k, (color, text) in enumerate(entries):
+            if s.width < 900:
+                px, py = x + (k % 2) * 200, y + (k // 2) * 20
+            else:
+                px, py = x + sum(text_width(t, 12) + 44 for _, t in entries[:k]), y
+            (s.circle(px + 6, py, 6, color, INK, 1) if k < 2 else s.rect(px, py - 6, 12, 12, color, INK, 1, 1))
+            s.text(px + 18, py, text, 12, SOFT)
+
     def parts(self) -> str:
-        s = self.base()
-        for a, b in self.b.wires:                       # what is there already, faint
-            s.line(self._bow(a, b), "#dcd8cb", 2.4)
-        for p in self.b.parts:
-            self._part(s, p)
-        self._leads(s)
-        self._labels(s)
+        """Terminals, test points and lamps."""
+        s = self.base({"left": 24, "top": 130, "right": 110 if self.x2 > 60 else 24,
+                       "bottom": 130 if self.x2 > 60 else 150})
+        self.plugs(s)
+        self.names(s, {(b.number, t): [(t, None)] for b in self.boards for t in b.leads})
+        self.legend(s, s.height - (22 if s.width > 900 else 56))
         return s.render()
 
-    def _part(self, s: Svg, p: dict) -> None:
-        holes = pin_holes(p)
-        kind = p["kind"]
-        x0, y0, x1, y1 = body(p)
-        (left, top), (right, bottom) = self.at(x0, y0), self.at(x1, y1)
-        if kind == "teensy":
-            self._teensy(s, holes, left, top, right, bottom)
-            return
-        if kind.startswith("dip"):
-            s.rect(left, top + 5, right - left, bottom - top - 10, "#3a4048", INK, 1.2, 3)
-            for name, h in holes.items():
-                s.circle(*self.hole(h), 3.2, "#c9ced4", INK, 1)
-            x, y = self.hole(holes["1"])
-            s.circle(x - 1, y - 11, 2.4, PAPER, None)   # the dot at pin 1
-            s.text((left + right) / 2, (top + bottom) / 2 - 7, p["id"], 11, PAPER, "middle", True)
-            s.text((left + right) / 2, (top + bottom) / 2 + 7, p["value"], 9.5 if kind != "dip4" else 8, PAPER,
-                   "middle")
-            return
-        points = [self.hole(h) for h in holes.values()]
-        if kind == "to92":
-            s.rect(left, top, right - left, bottom - top, "#3a4048", INK, 1.2, 8)
-            for (x, y), name in zip(points, holes):
-                s.circle(x, y, 3.2, "#c9ced4", INK, 1)
-            s.text((left + right) / 2, bottom + 8, f"{p['id']} {p['value']}", 9.5, INK, "middle", True, halo=True)
-            return
-        s.line(points, "#7d858e", 2)
-        for x, y in points:
-            s.circle(x, y, 3, "#c9ced4", INK, 1)
-        cx, cy = (left + right) / 2, (top + bottom) / 2
-        if kind == "electrolytic":
-            s.circle(cx, cy, (right - left) / 2, "#2f5f9b", INK, 1.2)
-            x, y = points[0]
-            low = max(py for _, py in points) > cy + 1  # the plus hole is not on the middle line
-            s.text(x + (9 if low else -1), y - (0 if low else 11), "+", 14, PAPER, "middle", True)
-            for px, py in points:
-                s.circle(px, py, 2.4, "#c9ced4", None)
-            s.text(cx, cy + (18 if low else 11), p["id"], 10, PAPER, "middle", True)
-            if not low:
-                s.text(cx, cy + 21, f"{p['value']}F".replace("u", "µ"), 8.5, PAPER, "middle")
-            return
-        if kind.startswith("diode"):
-            s.rect(left, top, right - left, bottom - top, "#4a4f57", INK, 1, 2)
-            level = right - left > bottom - top
-            x, y = points[1]                            # the ring marks the cathode
-            if level:
-                edge = right - 5 if x > cx else left + 2
-                s.rect(edge, top, 3, bottom - top, "#e8e8e8", None)
-            else:
-                edge = bottom - 5 if y > cy else top + 2
-                s.rect(left, edge, right - left, 3, "#e8e8e8", None)
-        elif kind == "ceramic":
-            s.rect(left, top, right - left, bottom - top, "#e8a33d", INK, 1, 5)
-        elif p.get("stand"):
-            s.circle(cx, cy, 6.4, "#cfe3f1", INK, 1.1)
-        else:
-            s.rect(left, top, right - left, bottom - top, "#cfe3f1", INK, 1, 3)
+    def wires(self, w: Wiring | None = None) -> str:
+        """The wires that go into each terminal: number, and where the other end is."""
+        w = w or load_wiring()
+        lines: dict[tuple[str, str], list[tuple[str, str | None]]] = {}
+        for b in self.boards:
+            for t in b.leads:
+                here = f"{DEVICE[b.number]}.{t}"
+                some = [(f"{x.id} to {x.end if x.start == here else x.start}", x.color)
+                        for x in sorted(w.wires.values(), key=lambda x: x.id)
+                        if here in (x.start, x.end)]
+                lines[b.number, t] = [(f"{t}: {text}", color) for text, color in some] or [(f"{t}: free", None)]
+        s = self.base({"left": 24, "top": 250, "right": 260 if self.x2 > 60 else 24, "bottom": 250})
+        self.plugs(s)
+        self.names(s, lines, 11)
+        self.legend(s, s.height - (22 if s.width > 900 else 56))
+        return s.render()
 
-    def _labels(self, s: Svg) -> None:
-        """Number and value of the small parts: on the body if they fit, otherwise at the first free place beside it."""
-        taken = [self._frame(p) for p in self.b.parts]
-        taken += [(x - 4, y - 4, x + 4, y + 4) for x, y in map(self.hole, self.b.pins.values())]
-        for p in self.b.parts:
-            if p["kind"] in ("teensy", "to92", "electrolytic") or p["kind"].startswith("dip"):
-                continue
-            left, top, right, bottom = self._frame(p)
-            cx, cy, value = (left + right) / 2, (top + bottom) / 2, str(p["value"])
-            value = f"{value}F".replace("u", "µ") if p["kind"] == "ceramic" else value
-            ink = PAPER if p["kind"].startswith("diode") else INK
-            texts = (f"{p['id']} {value}", p["id"])
-            if p.get("stand"):                          # upright resistor: beside its long leg
-                (_, y0), (_, y1) = (self.hole(h) for h in pin_holes(p).values())
-                self._upright(s, cx + 10, (y0 + y1) / 2 + (4 if y1 < y0 else -4), p["id"], INK)
-                continue
-            level, long = right - left > bottom - top, max(right - left, bottom - top)
-            inside = next((t for t in texts if text_width(t, 9, True) <= long - 3), None)
-            if inside and level:
-                s.text(cx, cy, inside, 9, ink, "middle", True)
-            elif inside:
-                self._upright(s, cx, cy, inside, ink)
-            else:
-                w = text_width(p["id"], 9, True) / 2
-                spots = [(cx, top - 6), (cx, bottom + 7), (right + 4 + w, cy), (left - 4 - w, cy)]
-                free = [(x, y) for x, y in spots if not any(x + w > a and x - w < c and y + 4 > b and y - 4 < d
-                                                            for a, b, c, d in taken)]
-                x, y = (free or spots)[0]
-                taken.append((x - w, y - 5, x + w, y + 5))
-                s.text(x, y, p["id"], 9, INK, "middle", True, halo=True)
 
-    def _frame(self, p: dict) -> tuple[float, float, float, float]:
-        x0, y0, x1, y1 = body(p)
-        return *self.at(x0, y0), *self.at(x1, y1)
-
-    @staticmethod
-    def _upright(s: Svg, x: float, y: float, text: str, ink: str) -> None:
-        s.add("text", text, x=x + 3.2, y=y, font_size=9, fill=ink, text_anchor="middle", font_weight="bold",
-              transform=f"rotate(-90 {x + 3.2:.1f} {y:.1f})", paint_order="stroke" if ink == INK else None,
-              stroke=PAPER if ink == INK else None, stroke_width=2.5 if ink == INK else None)
-
-    def _teensy(self, s: Svg, holes: dict[str, Hole], left: float, top: float, right: float, bottom: float) -> None:
-        s.rect(left - 8, top - 6, right - left + 16, bottom - top + 12, "#1f6b4a", INK, 1.2, 4)
-        s.rect(left - 18, (top + bottom) / 2 - 12, 30, 24, "#c9ced4", INK, 1.2, 2)
-        s.text(left + 18, (top + bottom) / 2, "USB", 9.5, PAPER, bold=True)
-        s.text((left + right) / 2, (top + bottom) / 2, "U101 Teensy 4.1, in socket strips", 12, PAPER, "middle", True)
-        for name, h in holes.items():
-            x, y = self.hole(h)
-            s.circle(x, y, 3, "#c9ced4", INK, 1)
-            label = {"3V3a": "3V", "3V3b": "3V", "GND1": "G", "GND2": "G", "GND3": "G", "VIN": "5V"}.get(name, name)
-            s.text(x, y + (12 if name in TEENSY_TOP else -12), label, 8.5, PAPER, "middle")
-
-    def _leads(self, s: Svg) -> None:
-        """Leads go straight out of the board, with their name outside."""
-        for name, h in self.b.leads.items():
-            upper = h.row in TOP or h.row[0] == "T"
-            x, y = self.hole(h)
-            edge = self.at(0, -3.8 if upper else 14.8)[1] + (-6 if upper else 6)
-            color = WIRE[self.color(h)]
-            s.line([(x, y), (x, edge)], PAPER, 5)
-            s.line([(x, y), (x, edge)], color, 2.8)
-            s.circle(x, y, 3.6, color, INK, 0.9)
-            s.add("text", name, x=x + 3.7, y=edge + (-4 if upper else 4), font_size=10.5, fill=INK, font_weight="bold",
-                  text_anchor=None if upper else "end",
-                  transform=f"rotate(-90 {x + 3.7:.1f} {edge + (-4 if upper else 4):.1f})")
+def board_map(title: str) -> str:
+    """The whole board with the names of terminals, test points and lamps."""
+    return BoardPicture(None, title).parts()

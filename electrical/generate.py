@@ -18,7 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 from electrical import calc, tables
 from electrical.boards import load_boards
 from electrical.netlist import load_wiring
-from electrical.pictures import blocks, board_circuit, circuit, layout
+from electrical.pictures import blocks, circuit, layout
 from electrical.pictures.board import BoardPicture
 from electrical.pictures.box import BoxPicture
 from electrical.pictures.cables import leads, pin_to_pin
@@ -45,9 +45,7 @@ def picture(name: str) -> str:
         return leads(w, title, LEADS[step["id"]]) if step["id"] in LEADS else pin_to_pin(w, title, wires)
     if name.startswith("board-"):
         b = boards[f"TR-E-{name[6:9]}"]
-        what = "insulated wires" if name.endswith("wires") else "parts and leads"
-        drawing = BoardPicture(b, f"{b.number} {b.data['name']}: {what}")
-        return drawing.wires() if name.endswith("wires") else drawing.parts()
+        return BoardPicture(b, f"{b.number} {b.data['name']}: where each wire goes").wires()
     limits = {"supply": f"{calc.SUPPLY_VOLTAGE:g} V, limit {calc.SUPPLY_LIMIT:g} A, over-voltage {calc.SUPPLY_OVP:g} V",
               "clamp": f"brakes above supply + {calc.CLAMP_ON[1]:g} V"}
     robot = {"battery": "2 × 6S in series, with BMS", "tether": "48 V supply, for work on a cable",
@@ -61,25 +59,21 @@ def picture(name: str) -> str:
         "tr-e-103": lambda: layout.power_plate(w, "Aluminium plate TR-E-103"),
         "circuit-48v": lambda: circuit.main_circuit(w, "48 V side").s.render(),
         "circuit-stop": lambda: circuit.stop_circuit(w, "Stop circuit").s.render(),
-        "circuit-controller": lambda: board_circuit.controller_circuit(
-            boards["TR-E-101"], "Controller board TR-E-101: circuit").s.render(),
-        "circuit-supervisor": lambda: board_circuit.supervisor_circuit(
-            boards["TR-E-102"], "Supervisor board TR-E-102: circuit").s.render(),
         "blocks-bench": lambda: blocks.box_blocks(w, "bench", "Bench: block diagram",
                                                   {**limits, "delay": f"delay {DELAY['bench']:g} s"}),
         "blocks-leg": lambda: blocks.box_blocks(w, "leg", "Leg: block diagram",
                                                 {**limits, "delay": f"delay {DELAY['leg']:g} s"}),
         "blocks-robot": lambda: blocks.robot_blocks("Robot: block diagram, a plan", robot),
-        "can-lines": lambda: blocks.can_lines(w, "CAN lines", "CAN Pal"),
+        "can-lines": lambda: blocks.can_lines(w, "CAN lines", "switch 0 of S101 on"),
         "plugs": lambda: blocks.plugs("Which contact is which"),
     }[name]()
 
 
 def names() -> list[str]:
     steps = [f"step-{s['id']}" for s in load_wiring().data["steps"]]
-    boards = [f"board-{n[-3:]}-{part}" for n in load_boards() for part in ("wires", "parts")]
-    return [*steps, *boards, "box-layout", "box-holes", "tr-e-103", "circuit-48v", "circuit-stop", "circuit-controller",
-            "circuit-supervisor", "blocks-bench", "blocks-leg", "blocks-robot", "can-lines", "plugs"]
+    boards = [f"board-{n[-3:]}-wires" for n in load_boards()]
+    return [*steps, *boards, "box-layout", "box-holes", "tr-e-103", "circuit-48v", "circuit-stop", "blocks-bench",
+            "blocks-leg", "blocks-robot", "can-lines", "plugs"]
 
 
 def documents(full: bool) -> Iterator[tuple[str, str]]:

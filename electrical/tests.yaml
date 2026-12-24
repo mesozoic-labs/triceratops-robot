@@ -22,7 +22,7 @@ cold:
     - {id: C2, text: "PE stud and bare spots of the mounting plate, of each wall and of TR-E-103", ohm: [0, 0.5], by_hand: true,
        look: "toothed washers, paint under them"}
     - {id: C3, from: XD0.F, to: [PE.a, XD3.F, XD4.F, U2.IN-, U2.OUT-, C1.-, D1.-, X1.-, X2.-], ohm: [0, 0.5], look: "steps 02, 03, 05, 06"}
-    - {id: C4, from: XD0.F, to: [IO.0V, SUP.0V, U1.GND, U3.GND, U5.GND, X3.1], ohm: [0, 0.5], look: "steps 07, 08, 15, 16, 18"}
+    - {id: C4, from: XD0.F, to: [IO.0V, SUP.0V, U1.GND, U5.GND, X3.1], ohm: [0, 0.5], look: "steps 07, 08, 15, 16, 18"}
     - {id: C5, from: XD0.F, to: PE.a, do: "Take wire 104 off the PE stud. Put it back after the test", without: [104], ohm: [100000, null],
        look: "a 0 V wire touches metal, or an insulating washer is missing"}
     - {id: C6, from: F1.1, to: [K1.1, D1.+], ohm: [0, 0.5], look: "step 01, fuse F1"}
@@ -74,16 +74,16 @@ cold:
     - {id: C46, from: KS.24, to: [K5.34, K2.A1, K5.A1], ohm: [0, 0.5], look: "step 10, wires 220, 228, 229"}
     - {id: C47, from: KS.14, to: IO.STOP, ohm: [0, 0.5], look: "wires 321 and 324 are swapped"}
     - {id: C48, from: K2.14, to: IO.FB, ohm: [0, 0.5], look: "wires 321 and 324 are swapped"}
-    - {id: C49, from: X3.4, to: X3.5, ohm: [115, 125], look: "switch on the CAN module, wires 418, 419"}
+    - {id: C49, from: X3.4, to: X3.5, ohm: [118, 140], look: "S101: the switch beside 0, wires 418, 419"}
     - {id: C50, from: XD0.F, to: [X3.4, X3.5], ohm: [5000, null], look: "a CAN wire is on G"}
     - {id: C51, from: XD0.F, to: [XD2.F, XV.1], do: "Red probe on XD2 or XV. Wait until the number stands still", ohm: [100, null],
        look: "a short: take half of the wires off XD2 or XV and measure again"}
     - {id: C52, from: XD2.F, to: [F1.1, XD1.F, XV.1], ohm: [900, null], look: "24 V, 48 V and 5 V touch"}
     - {id: C53, from: XV.1, to: [F1.1, XD1.F, U101.3V3a], ohm: [900, null], look: "5 V, 48 V and 3.3 V touch"}
-    - {id: C54, from: XD0.F, to: [U101.14, SUP.VBUS, SUP.VSUP], do: "Red probe on the second point", ohm: [4600, 5000],
+    - {id: C54, from: XD0.F, to: [IO.VBUS, SUP.VBUS, SUP.VSUP], do: "Red probe on the second point", ohm: [4600, 5000],
        look: "R5 is where R6, R7 or R8 belongs. 48 V would destroy the Teensy"}
   bench:
-    - {id: B1, from: X3.4, to: X3.5, do: "Plug in the CAN lead C08. No drive on it", plugs: true, ohm: [57, 63], look: "R9 in the plug P12, step 22"}
+    - {id: B1, from: X3.4, to: X3.5, do: "Plug in the CAN lead C08. No drive on it", plugs: true, ohm: [57, 66], look: "R9 in the plug P12, step 22"}
   leg:
     - {id: H1, from: P23.+, to: [P17.VCC, P18.VCC, P19.VCC], ohm: [0, 0.5], look: "joint JP, solder in the plugs"}
     - {id: H2, from: P23.-, to: [P17.GND, P18.GND, P19.GND], ohm: [0, 0.5], look: "joint JN, solder in the plugs"}
@@ -94,7 +94,7 @@ cold:
     - {id: H7, from: P24.4, to: [P23.+, P23.-], ohm: [1000000, null], look: "CAN touches power in a plug"}
     - {id: H8, from: P24.5, to: [P23.+, P23.-], ohm: [1000000, null], look: "CAN touches power in a plug"}
     - {id: H9, from: P24.1, to: [P23.+, P23.-, P24.4, P24.5], ohm: [1000000, null], look: "the shield touches a core: cut it back and shrink a tube over it"}
-    - {id: H10, from: X3.4, to: X3.5, do: "Plug P24 into the box. No drive on the harness", plugs: true, ohm: [57, 63], look: "one end resistor is missing or there are three"}
+    - {id: H10, from: X3.4, to: X3.5, do: "Plug P24 into the box. No drive on the harness", plugs: true, ohm: [57, 66], look: "one end resistor is missing or there are three"}
 
 live:
   - id: A
@@ -104,19 +104,19 @@ live:
       - {id: V1, from: XD2.F, to: XD3.F, volt: [23.3, 24.7], look: "adapter, F4, step 20"}
       - {id: V2, from: KS.A1, to: KS.A2, volt: [23.3, 24.7], look: "wires 205, 206"}
       - {id: V3, from: XV.1, to: XD4.F, volt: [4.9, 5.2], look: "U4: turn its screw, or it is overloaded"}
-      - {id: V4, from: U101.VIN, to: U101.GND1, volt: [4.8, 5.2], look: "wires 402, 407"}
+      - {id: V4, from: IO.5V, to: IO.0V, volt: [4.8, 5.2], look: "wires 402, 407"}
       - {id: V5, from: U101.GND1, to: [U101.2, U101.3, U101.14, U101.15, U101.24, U101.25, U101.26, U101.27, U101.3V3a], volt: [-0.3, 0.3],
          look: "Do not put the Teensy in. A wire brings 5 or 24 V to its socket"}
       - {id: V6, from: SUP.5V, to: SUP.0V, volt: [4.8, 5.2], look: "wires 403, 408"}
       - {id: V7, from: SUP.24V, to: SUP.0V, volt: [23.0, 24.7], look: "wire 209"}
-      - {id: V8, from: U203.K, to: U203.A, volt: [2.47, 2.52], look: "the supervisor board. Do not go on"}
-      - {id: V9, from: U202.10, to: U202.12, volt: [0.85, 0.95], look: "the supervisor board. Do not go on"}
+      - {id: V8, from: TP201, to: TP210, volt: [2.47, 2.52], look: "the supervisor board. Do not go on"}
+      - {id: V9, from: TP202, to: TP210, volt: [0.85, 0.96], look: "the supervisor board. Do not go on"}
       - {id: V10, from: K3.A1, to: K3.A2, volt: [-0.5, 0.5], look: "the supervisor board. K3 must be off without a Teensy"}
       - {id: V11, from: FAN1.+, to: FAN1.-, volt: [4.8, 5.2], look: "wires 404, 409"}
   - id: B
     title: 48 V on, before START
     relays: [K3]
-    sources: {PS2.+: 24.0, U4.+Vout: 5.0, "TR-E-102:VREF": 2.495, IO.3V3_CAN: 3.3, PS1.+: 48.0}
+    sources: {PS2.+: 24.0, U4.+Vout: 5.0, "TR-E-102:VREF": 2.495, IO.3V3_CUR: 3.3, PS1.+: 48.0}
     rows:
       - {id: V21, from: K1.1, to: XD0.F, volt: [47.5, 48.5], look: "F1, step 01. About −2 V: 101 and 102 are swapped. Switch off, then swap them. D1 has protected the rest"}
       - {id: V22, from: K1.6, to: XD0.F, volt: [-0.5, 1.0], look: "K1 is stuck. Switch off"}
@@ -127,12 +127,12 @@ live:
     title: 48 V on, after START
     relays: [K3, K1, K2, K5, KS]
     clamp: true
-    sources: {PS2.+: 24.0, U4.+Vout: 5.0, "TR-E-102:VREF": 2.495, IO.3V3_CAN: 3.3, PS1.+: 48.0, SUP.K2-: 1.0}
+    sources: {PS2.+: 24.0, U4.+Vout: 5.0, "TR-E-102:VREF": 2.495, IO.3V3_CUR: 3.3, PS1.+: 48.0, SUP.K2-: 1.0}
     rows:
       - {id: V31, from: XD1.F, to: XD0.F, volt: [47.3, 48.5], look: "step 01, the clamp's green lamp"}
       - {id: V32, from: X1.+, to: X1.-, volt: [47.3, 48.5], look: "F2, step 06"}
       - {id: V33, from: X2.+, to: X2.-, volt: [47.3, 48.5], look: "F3, step 06"}
-      - {id: V34, from: U101.14, to: U101.GND1, volt: [2.27, 2.39], look: "R6 and R105. Above 3 V: switch off at once"}
+      - {id: V34, from: TP109, to: TP116, volt: [2.27, 2.39], look: "R6 and R105. Above 3 V: switch off at once"}
       - {id: V35, from: SUP.VBUS, to: SUP.0V, volt: [2.19, 2.29], look: "R7, wires 433, 434"}
       - {id: V36, from: K1.A1, to: K1.A2, volt: [23.0, 24.7], look: "wires 213 to 216"}
       - {id: V37, from: K2.A1, to: K2.A2, volt: [21.5, 24.0], look: "wires 217 to 222, 227 to 229"}

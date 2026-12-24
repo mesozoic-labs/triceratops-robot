@@ -102,9 +102,12 @@ devices:
   U4: {name: 24 V to 5 V converter, kind: dcdc, amps: 3, bill: DDR-15G-5, place: plate, box: [80, 134, 20, 90], top: [+Vin, -Vin], bottom: [+Vout, -Vout]}
   XV: {name: 5 V lever splice, kind: bar, bill: WAGO-221-415, place: plate, box: [206, 223, 32, 20], top: ["1", "2", "3", "4", "5"]}
   XD4: {name: "0 V logic block", kind: bar, bill: PTFIX-BU, place: plate, box: [206, 156, 34, 46], top: [F, "1", "2", "3", "4", "5", "6"], bottom: ["7", "8", "9", "10", "11", "12"]}
-  IO: {name: Controller board TR-E-101, kind: board_io, bill: TR-E-101, place: plate, box: [256, 224, 176, 54], top: ["5V", CAN_RX, CAN_TX, SCK, "3V3_CAN", "0V_CAN", "3V3_CUR", "0V_CUR", IBUS, VBUS, LAMP_R, LAMP_G, FAN, T1, T2, T3, T4], bottom: ["0V", HB, PERMIT, DRDY, CS, MOSI, MISO, "3V3_ADC", "0V_ADC", STOP, FB, "0V2"], left: [USB]}
-  SUP: {name: Supervisor board TR-E-102, kind: board_sup, bill: TR-E-102, place: plate, box: [256, 294, 176, 54], top: ["5V", K2-, K3+, VSUP], bottom: ["0V", "24V", PERMIT, HB, VBUS, "0V2"]}
-  U3: {name: CAN transceiver, kind: can_transceiver, bill: CAN-PAL-5708, place: plate, box: [342, 128, 34, 36], bottom: [VCC, GND, TX, RX, SLNT], top: [L, G, H]}
+  IO: {name: Controller half TR-E-101, kind: board_io, bill: TR-E-101-102, place: plate, box: [310, 234, 122, 104],
+       top: [FB, "0V2", STOP, "0V", "5V", USB, DRDY, SCK, MISO, MOSI, CS, "0V_ADC", "3V3_ADC", VBUS, "0V_VBUS", IBUS, "0V_CUR", "3V3_CUR"],
+       right: [CAN0_H, CAN0_L, CAN0_0V, CAN1_H, CAN1_L, CAN1_0V, CAN2_H, CAN2_L, CAN2_0V, "0V_LIGHT", LIGHT_5V, "0V_EN", SERVO_EN],
+       bottom: [HB, "0V_HB", PERMIT, LAMP_R, LAMP_G, FAN, "0V_T", T1, T2, T3, T4, NECK_1, NECK_2, NECK_3, TAIL_1, TAIL_2, TAIL_3, BACK_1, BACK_2, BACK_3, "0V_SPARE"]}
+  SUP: {name: Supervisor half TR-E-102, kind: board_sup, bill: "", place: plate, box: [256, 234, 50, 104],
+        top: ["K2-", "24V", "0V", "K3+", "0V2", "5V"], bottom: [VSUP, PERMIT, VBUS, HB]}
   U5: {name: Load-cell amplifier, kind: adc, bill: ADS1220-MODULE, place: plate, box: [394, 124, 38, 40], bottom: [VDD, GND, CS, MOSI, MISO, SCLK, DRDY], top: [E+, E-, A+, A-]}
   U6: {name: USB isolator, kind: usb_isolator, bill: USB-ISOLATOR, place: plate, box: [352, 176, 62, 26], right: [device], left: [host]}
   FAN1: {name: Fan, kind: fan, bill: NF-A8-5V-PWM, place: wall, box: [-50, 262, 30, 60], right: ["+", "-", PWM]}
@@ -182,7 +185,7 @@ steps:
   - {id: "13", title: "Stop request, contactor feedback, heartbeat and permit", view: plate, wires: [320, 321, 322, 323, 324, 410, 411]}
   - {id: "14", title: Lamps and fan, view: plate, wires: [223, 224, 225, 226, 404, 409, 412]}
   - {id: "15", title: Current sensor, view: plate, wires: [421, 422, 423]}
-  - {id: "16", title: CAN and USB, view: plate, wires: [413, 414, 415, 416, 417, 418, 419, 420, 424, 425]}
+  - {id: "16", title: CAN and USB, view: plate, wires: [418, 419, 420, 424, 425]}
   - {id: "17", title: Voltage sense wires and the BUS LIVE lamp, view: plate, wires: [431, 432, 433, 434, 435, 436, 437, 438, 439]}
   - {id: "18", title: Load-cell amplifier and thermistor terminals, view: plate, wires: [441, 442, 443, 444, 445, 446, 447, 451, 452, 453, 454, 455, 456, 457, 458]}
   - {id: "19", title: Cables of the emergency stop and the second stop switch, view: cables, wires: [302, 303, 309, 310, 304, 305, 311, 312]}
@@ -239,7 +242,7 @@ wires:
     - {id: 206, from: XD3.2, to: KS.A2, awg: 20, color: blue, mm: 0, amps: 0.2, for: stop relay}
     - {id: 207, from: XD2.2, to: U4.+Vin, awg: 20, color: brown, mm: 0, amps: 0.2, for: 5 V converter}
     - {id: 208, from: XD3.3, to: U4.-Vin, awg: 20, color: blue, mm: 0, amps: 0.2, for: 5 V converter}
-    - {id: 209, from: XD2.3, to: SUP.24V, awg: 20, color: brown, mm: 0, amps: 0.4, for: supervisor board}
+    - {id: 209, from: XD2.3, to: SUP.24V, awg: 18, color: brown, mm: 0, amps: 0.4, for: supervisor board}
     - {id: 210, from: SUP.K3+, to: TH1.1, awg: 20, color: violet, mm: 0, amps: 0.1, for: coil of K3 through the thermal switch}
     - {id: 211, from: TH1.2, to: K3.A1, awg: 20, color: violet, mm: 0, amps: 0.1, for: coil of K3 through the thermal switch}
     - {id: 212, from: K3.A2, to: XD3.4, awg: 20, color: blue, mm: 0, amps: 0.1, for: coil of K3}
@@ -295,20 +298,15 @@ wires:
     - {id: 405, from: U4.-Vout, to: XD4.F, awg: 20, color: grey, mm: 0, amps: 0.6, for: 0 V of the 5 V converter}
     - {id: 406, from: XD4.1, to: XD0.10, awg: 14, color: black, mm: 0, amps: 0.5, for: logic 0 V to the star point}
     - {id: 407, from: XD4.2, to: IO.0V, awg: 20, color: grey, mm: 0, amps: 0.3, for: controller board}
-    - {id: 408, from: XD4.3, to: SUP.0V, awg: 20, color: grey, mm: 0, amps: 0.4, for: supervisor board}
-    - {id: 426, from: XD3.7, to: SUP.0V2, awg: 20, color: blue, mm: 0, amps: 0.4, for: second way to 0 V for the supervisor board}
+    - {id: 408, from: XD4.3, to: SUP.0V, awg: 18, color: grey, mm: 0, amps: 0.4, for: supervisor board}
+    - {id: 426, from: XD3.7, to: SUP.0V2, awg: 18, color: blue, mm: 0, amps: 0.4, for: second way to 0 V for the supervisor board}
     - {id: 427, from: XD4.12, to: IO.0V2, awg: 20, color: grey, mm: 0, amps: 0.3, for: second way to 0 V for the controller board}
     - {id: 409, from: XD4.4, to: FAN1.-, awg: 24, color: grey, mm: 0, amps: 0.2, for: fan}
     - {id: 410, from: IO.HB, to: SUP.HB, awg: 24, color: green, mm: 0, amps: 0, for: heartbeat}
     - {id: 411, from: IO.PERMIT, to: SUP.PERMIT, awg: 24, color: green, mm: 0, amps: 0, for: permit}
     - {id: 412, from: IO.FAN, to: FAN1.PWM, awg: 24, color: green, mm: 0, amps: 0, for: fan speed}
-    - {id: 413, from: IO.3V3_CAN, to: U3.VCC, awg: 24, color: pink, mm: 0, amps: 0.1, for: CAN transceiver}
-    - {id: 414, from: IO.0V_CAN, to: U3.GND, awg: 24, color: grey, mm: 0, amps: 0.1, for: CAN transceiver}
-    - {id: 415, from: IO.CAN_TX, to: U3.TX, awg: 24, color: green, mm: 0, amps: 0, for: CAN send}
-    - {id: 416, from: IO.CAN_RX, to: U3.RX, awg: 24, color: green, mm: 0, amps: 0, for: CAN receive}
-    - {id: 417, from: U3.SLNT, to: U3.GND, awg: 24, color: grey, mm: 0, amps: 0, for: silent mode off}
-    - {id: 418, from: U3.H, to: X3.4, awg: 22, color: black, mm: 300, cable: C11, amps: 0.1, for: CAN high, twisted with 419}
-    - {id: 419, from: U3.L, to: X3.5, awg: 22, color: grey, mm: 300, cable: C11, amps: 0.1, for: CAN low, twisted with 418}
+    - {id: 418, from: IO.CAN0_H, to: X3.4, awg: 22, color: black, mm: 300, cable: C11, amps: 0.1, for: CAN high, twisted with 419}
+    - {id: 419, from: IO.CAN0_L, to: X3.5, awg: 22, color: grey, mm: 300, cable: C11, amps: 0.1, for: CAN low, twisted with 418}
     - {id: 420, from: XD4.10, to: X3.1, awg: 22, color: brown, mm: 450, cable: C11, amps: 0, for: shield of the CAN cable}
     - {id: 421, from: IO.3V3_CUR, to: U1.VCC, awg: 24, color: pink, mm: 0, amps: 0, for: current sensor}
     - {id: 422, from: IO.0V_CUR, to: U1.GND, awg: 24, color: grey, mm: 0, amps: 0, for: current sensor}

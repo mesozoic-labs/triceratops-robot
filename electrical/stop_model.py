@@ -8,7 +8,7 @@ modeled as logic with switching times. Where the behavior of the stop relay's ow
 takes the worse case. Failures inside the stop relay other than a welded contact are the maker's business: it is a
 certified part. With a welded contact it does not start again (maker, from a search summary of its manual).
 Where a short brings 48 V to the 24 V side, the model lets everything there live on, which is worse for a stop than a
-dead relay. Shorts on the two boards, terminals included, are not in it: they depend on the layout of the boards.
+dead relay. Shorts on the circuit board, terminals included, are tried by electrical/pcb/shorts.py.
 """
 
 from __future__ import annotations

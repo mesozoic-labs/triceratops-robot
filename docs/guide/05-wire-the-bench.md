@@ -89,7 +89,7 @@ here too. In addition:
 <!-- table: cold-bench -->
 | Test | Do first | One probe on | Other probe on, one after the other | Right | If not, look at |
 | --- | --- | --- | --- | --- | --- |
-| B1 | Plug in the CAN lead C08. No drive on it | X3: 4 | X3: 5 | 57 to 63 Ω | R9 in the plug P12, step 22 |
+| B1 | Plug in the CAN lead C08. No drive on it | X3: 4 | X3: 5 | 57 to 66 Ω | R9 in the plug P12, step 22 |
 <!-- end -->
 
 **With one drive on the bench** the CAN lead stays as it is. P12 hangs free with its resistor. Put its cap on and tie

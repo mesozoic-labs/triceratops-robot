@@ -41,8 +41,8 @@ def many(x: str | list[str]) -> list[str]:
 
 def exists(w: Wiring, end: str) -> None:
     device, terminal = split(end)
-    if not (device in w.devices and terminal in w.terminals(device)) and not any(end in b.pins
-                                                                                 for b in load_boards().values()):
+    if not (device in w.devices and terminal in w.terminals(device)) and not any(
+            end in b.pins or end in b.test_points for b in load_boards().values()):
         raise WiringError(f"tests.yaml: {end} does not exist")
 
 

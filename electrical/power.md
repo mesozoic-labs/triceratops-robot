@@ -165,20 +165,20 @@ and blows along the plate with the resistors.
 <!-- table: simulations -->
 | Netlist | Case | Result (simulated) | Within limits |
 | --- | --- | --- | --- |
-| watchdog | heartbeat 250 Hz, then stuck low | 12.0 V at the coil of K3, K3 lets go after 44 ms | yes |
-| watchdog | heartbeat 250 Hz, then stuck high | 12.0 V at the coil of K3, K3 lets go after 158 ms | yes |
-| watchdog | heartbeat 125 Hz, then stuck high | 11.3 V at the coil of K3, K3 lets go after 158 ms | yes |
-| watchdog | all tolerances against it: weak capacitors, low supply, high drops, warm coil | 10.6 V at the coil of K3 | yes |
-| watchdog | all tolerances the other way: is the coil overloaded, does it let go in time? | 12.6 V at the coil of K3, K3 lets go after 187 ms | yes |
-| watchdog | no heartbeat at all, pin held at 5 V | K3 stays off: one pulse of 32 mA when the permit comes, 69 mA are needed | yes |
-| watchdog | permit withdrawn while the heartbeat runs | K3 lets go after 44 ms | yes |
+| watchdog | heartbeat 250 Hz, then stuck low | 12.1 V at the coil of K3, K3 lets go after 42 ms | yes |
+| watchdog | heartbeat 250 Hz, then stuck high | 12.1 V at the coil of K3, K3 lets go after 152 ms | yes |
+| watchdog | heartbeat 125 Hz, then stuck high | 11.4 V at the coil of K3, K3 lets go after 151 ms | yes |
+| watchdog | all tolerances against it: weak capacitors, low supply, high drops, warm coil | 10.7 V at the coil of K3 | yes |
+| watchdog | all tolerances the other way: is the coil overloaded, does it let go in time? | 12.7 V at the coil of K3, K3 lets go after 181 ms | yes |
+| watchdog | no heartbeat at all, pin held at 5 V | K3 stays off: one pulse of 33 mA when the permit comes, 69 mA are needed | yes |
+| watchdog | permit withdrawn while the heartbeat runs | K3 lets go after 42 ms | yes |
 | watchdog | bus at 54.0 V | K3 stays off, at most 0.0 mA in its coil | yes |
 | watchdog | supply at 54.0 V | K3 stays off, at most 0.0 mA in its coil | yes |
-| start | normal start | K2 closes 0.37 s after START with 7.3 V across it, 81 A for a moment, R1 takes 7 J | yes |
-| start | supply limited to 1 A, as in the first tests | K2 closes 0.42 s after START with 7.3 V across it, 76 A for a moment, R1 takes 6 J | yes |
-| start | lowest supply voltage | K2 closes 0.37 s after START with 6.5 V across it, 75 A for a moment, R1 takes 5 J | yes |
+| start | normal start | K2 closes 0.37 s after START with 7.4 V across it, 82 A for a moment, R1 takes 7 J | yes |
+| start | supply limited to 1 A, as in the first tests | K2 closes 0.42 s after START with 7.4 V across it, 76 A for a moment, R1 takes 6 J | yes |
+| start | lowest supply voltage | K2 closes 0.37 s after START with 6.6 V across it, 74 A for a moment, R1 takes 5 J | yes |
 | start | supply far too low: K2 stays open | R1 takes 57 W at most and 4 J in the first second | yes |
-| start | short circuit on the bus: K2 stays open | R1 takes 108 W at most and 97 J in the first second | yes |
+| start | short circuit on the bus: K2 stays open | R1 takes 107 W at most and 97 J in the first second | yes |
 | brake | 603 W for 0.3 s, supply at 48 V | at most 50.9 V at the drive, the brake resistor takes 176 J | yes |
 | brake | 603 W for 0.3 s, supply at 49.2 V | at most 52.1 V at the drive, the brake resistor takes 176 J | yes |
 | overvoltage | supply turned up at 10 V per second | trip at 53.4 V, the bus reaches 54.1 V | yes |

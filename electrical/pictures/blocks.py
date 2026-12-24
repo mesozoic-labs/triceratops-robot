@@ -83,7 +83,6 @@ def box_blocks(w: Wiring, setup: str, title: str, limits: dict[str, str]) -> str
     b.block("SUP", 416, 214, 170, 90, "Supervisor board and relay K3",
             "heartbeat, permit, over-voltage trip, bus charged", "stop")
     b.block("IO", 416, 372, 170, 90, "Controller board", "Teensy 4.1", "logic")
-    b.block("U3", 632, 372, 140, 40, "CAN transceiver", "", "logic")
     b.block("U6", 206, 392, 164, 50, "USB isolator", "", "logic")
     b.block("PC", 206, 500, 164, 44, "Computer", "", "outside")
 
@@ -113,8 +112,7 @@ def box_blocks(w: Wiring, setup: str, title: str, limits: dict[str, str]) -> str
     b.link(b.side("KS", "bottom", 0.8), b.side("IO", "left", 0.25), SIGNAL, "stop request,\ncontactor feedback",
            via=((337, 382), (396, 382), (396, 394.5)), at=(330, 326), anchor="end")
     # signals and CAN
-    b.link((586, 392), (632, 392), CAN, both=True)
-    (x0, y0), first = b.side("U3", "right"), b.side(names[0][0], "right")       # the line begins at the first drive
+    (x0, y0), first = b.side("IO", "right", 0.22), b.side(names[0][0], "right")       # the line begins at the first drive
     b.link((x0, y0), first, CAN, "CAN, 1 Mbit/s", via=((986, y0), (986, first[1])), both=True, at=(884, y0 - 8))
     for (d, _), (e, _) in zip(names, names[1:]):
         b.link(b.side(d, "bottom", 0.5), b.side(e, "top", 0.5), CAN, both=True)
@@ -207,10 +205,10 @@ def can_lines(w: Wiring, title: str, transceiver: str) -> str:
         for i, gap in enumerate(gaps):
             s.text(8 + step * i + wide + (step - wide) / 2, y - 12, gap, 10.5, INK, "middle", halo=True)
 
-    chain(92, "Bench", [("U3", f"{transceiver}, switch on", "logic"), ("X3 and P3", "M12 at the box", "outside"),
+    chain(92, "Bench", [("J104", transceiver, "logic"), ("X3 and P3", "M12 at the box", "outside"),
                         ("P11", "drive under test", "drive"),
                         ("P12", "load drive", "drive")], (meters(418), meters(505), meters(507)), (0, 3))
-    chain(200, "Leg", [("U3", f"{transceiver}, switch on", "logic"), ("X3 and P24", "M12 at the box", "outside"),
+    chain(200, "Leg", [("J104", transceiver, "logic"), ("X3 and P24", "M12 at the box", "outside"),
                        ("P17", "roll drive", "drive"),
                        ("P18", "pitch drive", "drive"), ("P19", "flexion drive", "drive")],
           (meters(418), meters(619), meters(621), meters(623)), (0, 4))

@@ -1,0 +1,810 @@
+# What the catalog of LCSC and JLCPCB says about every part that parts.yaml names. Written by electrical/pcb/catalog.py.
+# class:  Basic and Preferred parts stand ready at the machine. Extended ones cost a fee per type and order.
+# status: Active means that the maker still makes the part.
+# price:  US dollars for one piece, from this quantity on.
+# says:   the ratings in the words of the catalog.
+source: https://github.com/yaqwsx/jlcparts
+commit: a300182
+date: '2026-12-22'
+parts:
+  C1588:
+    number: CL10B102KB8NNNC
+    maker: Samsung Electro Mechanics
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 6432787
+    price: {1: 0.009, 500: 0.0068}
+    says: 1nF 50V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+  C2296:
+    number: KT-0805Y
+    maker: Hubei KENTO Elec
+    class: Basic
+    status: Active
+    package: 0805
+    stock: 790864
+    price: {1: 0.0147, 500: 0.0117}
+    says: -40℃~+85℃ 1.8V~2.4V 120° 175mcd 40mW 584nm~594nm 596nm Discrete Diode Water Clear Yellow 0805 LED Indication - Discrete ROHS
+  C2297:
+    number: KT-0805G
+    maker: Hubei KENTO Elec
+    class: Basic
+    status: Active
+    package: 0805
+    stock: 2722958
+    price: {1: 0.0164, 500: 0.0128}
+    says: -40℃~+85℃ 100mW 120° 2.6V~3.1V 430mcd 513nm~528nm 525nm 5mA Discrete Diode Emerald Green Water Clear 0805 LED Indication - Discrete ROHS
+  C2480:
+    number: SS14
+    maker: MDD Microdiode Semiconductor
+    class: Basic
+    status: Active
+    package: SMA(DO-214AC)
+    stock: 1318854
+    price: {1: 0.0192, 500: 0.0152}
+    says: -55℃~+150℃ 1A 25A 300uA@40V 40V 550mV@1A Independent SMA(DO-214AC) Schottky Diodes ROHS
+  C2500:
+    number: BAV99,215
+    maker: Nexperia
+    class: Basic
+    status: Active
+    package: SOT-23
+    stock: 1125349
+    price: {1: 0.0122, 500: 0.0092}
+    says: 1 Pair Series Connection 1.25V@150mA 100V 215mA 250mW 4A 4ns 500nA@80V SOT-23 Switching Diodes ROHS
+  C4190:
+    number: 0603WAF2201T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 6762276
+    price: {1: 0.0018, 1000: 0.0014}
+    says: -55℃~+155℃ 100mW 2.2kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C4197:
+    number: 0603WAF2403T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Preferred
+    status: Active
+    package: '0603'
+    stock: 107191
+    price: {1: 0.0036, 1000: 0.0028}
+    says: -55℃~+155℃ 100mW 240kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C4410:
+    number: 1206W4F1001T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '1206'
+    stock: 2200011
+    price: {1: 0.0085, 500: 0.0066}
+    says: -55℃~+155℃ 1kΩ 200V 250mW Thick Film Resistor ±1% ±100ppm/℃ 1206 Chip Resistor - Surface Mount ROHS
+  C6186:
+    number: AMS1117-3.3
+    maker: Advanced Monolithic Systems
+    class: Basic
+    status: Active
+    package: SOT-223
+    stock: 1139974
+    price: {1: 0.2094, 50: 0.1633, 150: 0.1407, 500: 0.1205}
+    says: -40℃~+125℃ 0.003%Vout 1 1.1V@(800mA) 15V 1A 3.3V 5mA 72dB@(120Hz) Fixed Over Current Protection、Short Circuit Protection、Thermal shutdown Positive SOT-223 Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS
+  C7948:
+    number: LM339DR
+    maker: Texas Instruments
+    class: Extended
+    status: Active
+    package: SOIC-14
+    stock: 40667
+    price: {1: 0.1612, 50: 0.1263, 150: 0.1092, 500: 0.094}
+    says: -18V~-1V、1V~18V 0℃~+70℃ 1.3us 1.3us 25nA 2V~36V 2mV 36V 5nA 800uA Four channels Open Collector Rail-to-Rail Input, Rail-to-Rail Output TTL、CMOS SOIC-14 Comparators ROHS
+  C8545:
+    number: 2N7002
+    maker: Jiangsu Changjing Electronics Technology Co Ltd
+    class: Basic
+    status: Active
+    package: SOT-23
+    stock: 1830508
+    price: {1: 0.0176, 500: 0.0141}
+    says: 1 N-channel 115mA 2.5V 225mW 25pF 50pF 5pF 5Ω@10V 60V N-Channel ±20V SOT-23 MOSFETs ROHS
+  C8678:
+    number: SS34
+    maker: MDD Microdiode Semiconductor
+    class: Basic
+    status: Active
+    package: SMA(DO-214AC)
+    stock: 4004526
+    price: {1: 0.0351, 200: 0.0282, 600: 0.0251}
+    says: -55℃~+125℃ 3A 40V 500uA@40V 550mV@3A Independent SMA(DO-214AC) Schottky Diodes ROHS
+  C13585:
+    number: CL31A106KBHNNNE
+    maker: Samsung Electro Mechanics
+    class: Basic
+    status: Active
+    package: '1206'
+    stock: 2368794
+    price: {1: 0.2882, 100: 0.2249, 300: 0.1941}
+    says: 10uF 50V X5R ±10% 1206 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+  C14663:
+    number: CC0603KRX7R9BB104
+    maker: YAGEO
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 50349394
+    price: {1: 0.0141, 500: 0.0106}
+    says: 100nF 50V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+  C15849:
+    number: CL10A105KB8NNNC
+    maker: Samsung Electro Mechanics
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 9868521
+    price: {1: 0.0152, 500: 0.0119}
+    says: 1uF 50V X5R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+  C15850:
+    number: CL21A106KAYNNNE
+    maker: Samsung Electro Mechanics
+    class: Basic
+    status: Active
+    package: 0805
+    stock: 3710191
+    price: {1: 0.0692, 200: 0.051, 600: 0.0418}
+    says: 10uF 25V X5R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+  C16133:
+    number: TAJB107K006RNJ
+    maker: Kyocera AVX
+    class: Basic
+    status: Active
+    package: CASE-B-3528-21(mm)
+    stock: 533771
+    price: {1: 0.2659, 20: 0.2102, 60: 0.183, 200: 0.1587, 1000: 0.152}
+    says: -55℃~+125℃ 1.7Ω@100kHz 100uF 6.3V ±10% CASE-B-3528-21(mm) Tantalum Capacitors ROHS
+  C17490:
+    number: 0805W8F1602T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Preferred
+    status: Active
+    package: 0805
+    stock: 280902
+    price: {1: 0.0082, 1000: 0.0067}
+    says: -55℃~+155℃ 125mW 150V 16kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805 Chip Resistor - Surface Mount ROHS
+  C17902:
+    number: 1206W4F1002T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '1206'
+    stock: 2713082
+    price: {1: 0.0084, 1000: 0.0069}
+    says: -55℃~+155℃ 10kΩ 200V 250mW Thick Film Resistor ±1% ±100ppm/℃ 1206 Chip Resistor - Surface Mount ROHS
+  C17928:
+    number: 1206W4F100KT5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '1206'
+    stock: 146898
+    price: {1: 0.0235, 500: 0.0192}
+    says: -55℃~+155℃ 1Ω 200V 250mW Thick Film Resistor ±1% ±200ppm/℃ 1206 Chip Resistor - Surface Mount ROHS
+  C17936:
+    number: 1206W4F4701T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '1206'
+    stock: 3096459
+    price: {1: 0.0084, 1000: 0.0067}
+    says: -55℃~+155℃ 200V 250mW 4.7kΩ Thick Film Resistor ±1% ±100ppm/℃ 1206 Chip Resistor - Surface Mount ROHS
+  C17944:
+    number: 1206W4F2001T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '1206'
+    stock: 2019883
+    price: {1: 0.0078, 1000: 0.0062}
+    says: -55℃~+155℃ 200V 250mW 2kΩ Thick Film Resistor ±1% ±100ppm/℃ 1206 Chip Resistor - Surface Mount ROHS
+  C19666:
+    number: CL10A475KO8NNNC
+    maker: Samsung Electro Mechanics
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 2948420
+    price: {1: 0.0297, 100: 0.0214, 300: 0.0176, 1000: 0.0147}
+    says: 16V 4.7uF X5R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+  C20526:
+    number: MMBT3904(RANGE:100-300)
+    maker: Jiangsu Changjing Electronics Technology Co Ltd
+    class: Basic
+    status: Active
+    package: SOT-23
+    stock: 576019
+    price: {1: 0.0117, 500: 0.0093}
+    says: -55℃~+150℃ 1 NPN 100 100nA 200mA 200mW 300MHz 300mV 40V 6V NPN SOT-23 Bipolar (BJT) ROHS
+  C21190:
+    number: 0603WAF1001T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 24277749
+    price: {1: 0.002, 1000: 0.0016}
+    says: -55℃~+155℃ 100mW 1kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C21610:
+    number: L293DD013TR
+    maker: STMicroelectronics
+    class: Extended
+    status: Active
+    package: SOIC-20-300mil
+    stock: 982
+    price: {1: 2.4964, 10: 2.121, 30: 1.885, 100: 1.4834, 500: 1.3736, 1000: 1.3277}
+    says: 1.2A 2 4.5V~36V 4mA 600mA No SOIC-20-300mil Brushed DC Motor Drivers ROHS
+  C22775:
+    number: 0603WAF1000T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 11248464
+    price: {1: 0.0026, 1000: 0.002}
+    says: -55℃~+155℃ 100mW 100Ω 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C22790:
+    number: 0603WAF1202T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 1020565
+    price: {1: 0.0031, 1000: 0.0023}
+    says: -55℃~+155℃ 100mW 12kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C22967:
+    number: 0603WAF2702T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 614822
+    price: {1: 0.0047, 1000: 0.0038}
+    says: -55℃~+155℃ 100mW 27kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C23018:
+    number: 0603WAF3901T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 683408
+    price: {1: 0.0027, 1000: 0.0021}
+    says: -55℃~+155℃ 100mW 3.9kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C23138:
+    number: 0603WAF3300T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 3527043
+    price: {1: 0.0022, 1000: 0.0017}
+    says: -55℃~+155℃ 100mW 330Ω 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C23179:
+    number: 0603WAF4700T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 5676038
+    price: {1: 0.0023, 1000: 0.0018}
+    says: -55℃~+155℃ 100mW 470Ω 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C23186:
+    number: 0603WAF5101T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 23749760
+    price: {1: 0.0015, 1000: 0.0012}
+    says: -55℃~+155℃ 100mW 5.1kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C25803:
+    number: 0603WAF1003T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 19748113
+    price: {1: 0.0031, 1000: 0.0024}
+    says: -55℃~+155℃ 100kΩ 100mW 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C25804:
+    number: 0603WAF1002T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 32380385
+    price: {1: 0.0052, 1000: 0.0043}
+    says: -55℃~+155℃ 100mW 10kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C28233:
+    number: CL21B104KCFNNNE
+    maker: Samsung Electro Mechanics
+    class: Basic
+    status: Active
+    package: 0805
+    stock: 1179272
+    price: {1: 0.0335, 500: 0.0255}
+    says: 100V 100nF X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+  C31850:
+    number: 0603WAF2202T5E
+    maker: UNI ROYAL Uniroyal Elec
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 3458604
+    price: {1: 0.0042, 1000: 0.0032}
+    says: -55℃~+155℃ 100mW 22kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C45783:
+    number: CL21A226MAQNNNE
+    maker: Samsung Electro Mechanics
+    class: Basic
+    status: Active
+    package: 0805
+    stock: 3360923
+    price: {1: 0.2384, 200: 0.1815, 600: 0.1538}
+    says: 22uF 25V X5R ±20% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+  C57112:
+    number: 0603B103K500NT
+    maker: FH Guangdong Fenghua Advanced Tech
+    class: Basic
+    status: Active
+    package: '0603'
+    stock: 5976362
+    price: {1: 0.0102, 500: 0.008}
+    says: 10nF 50V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS
+  C77755:
+    number: NCV8402ASTT1G
+    maker: onsemi
+    class: Extended
+    status: Active
+    package: SOT-223-3
+    stock: 44349
+    price: {1: 0.5655, 10: 0.4459, 30: 0.3934, 100: 0.3295, 500: 0.2705, 1000: 0.2541}
+    says: -40℃~+150℃ 165mΩ 2A Low Side Switch Over Voltage Protection、Overcurrent Protection(OCP)、Overtemperature protection (OTP) SOT-223-3 Power Distribution Switches ROHS
+  C81598:
+    number: 1N4148W
+    maker: ST Semtech
+    class: Basic
+    status: Active
+    package: SOD-123
+    stock: 4633707
+    price: {1: 0.0124, 500: 0.0098}
+    says: 150mA 1A 1V@50mA 1uA@75V 400mW 4ns 75V Independent SOD-123 Switching Diodes ROHS
+  C83144:
+    number: RC1210FR-071KL
+    maker: YAGEO
+    class: Extended
+    status: Active
+    package: '1210'
+    stock: 43664
+    price: {1: 0.0309, 200: 0.0241, 600: 0.0205}
+    says: -55℃~+155℃ 1kΩ 200V 500mW Thick Film Resistor ±1% ±100ppm/℃ 1210 Chip Resistor - Surface Mount ROHS
+  C84256:
+    number: NCD0805R1
+    maker: Foshan NationStar Optoelectronics
+    class: Basic
+    status: Active
+    package: 0805
+    stock: 3971921
+    price: {1: 0.0135, 500: 0.0106}
+    says: -30℃~+85℃ 1.6V~2.6V 130° 195mcd 25mA 615nm~630nm 630nm 65mW Discrete Diode Red 0805 LED Indication - Discrete ROHS
+  C95872:
+    number: M7
+    maker: MDD Microdiode Semiconductor
+    class: Basic
+    status: Active
+    package: SMA(DO-214AC)
+    stock: 4659401
+    price: {1: 0.0103, 1000: 0.0085}
+    says: -55℃~+150℃ 1.1V@1A 1A 1kV 30A 5uA@1kV Independent SMA(DO-214AC) Diodes - General Purpose ROHS
+  C109227:
+    number: LTV-817S-TA1-C
+    maker: Lite On
+    class: Basic
+    status: Active
+    package: SMD-4P
+    stock: 214560
+    price: {1: 0.0794, 100: 0.0646, 300: 0.0571, 1000: 0.0446}
+    says: -30℃~+110℃ 1 1.2V 100mV@1mA,20mA 35V 3us 4us@2mA,100Ω 50% 50mA 50mA 5kV 600% 6V DC Phototransistor SMD-4P Transistor, Photovoltaic Output Optoisolators ROHS
+  C110776:
+    number: RT0603BRD071KL
+    maker: YAGEO
+    class: Extended
+    status: Active
+    package: '0603'
+    stock: 1815672
+    price: {1: 0.0297, 200: 0.025, 600: 0.0227}
+    says: -55℃~+155℃ 100mW 1kΩ 75V Thin Film Resistor ±0.1% ±25ppm/℃ 0603 Chip Resistor - Surface Mount ROHS
+  C127869:
+    number: TCAN1042HVDR
+    maker: Texas Instruments
+    class: Extended
+    status: Active
+    package: SOIC-8
+    stock: 1147
+    price: {1: 1.0589, 10: 0.8606, 30: 0.7606, 100: 0.6622, 500: 0.6032, 1000: 0.5737}
+    says: -55℃~+125℃ 2Mbps 4.5V~5.5V 45mA 5uA CAN Transceiver SOIC-8 CAN Transceivers ROHS
+  C144394:
+    number: B3B-XH-A(LF)(SN)
+    maker: JST
+    class: Extended
+    status: Active
+    package: 插件,P=2.5mm
+    stock: 152263
+    price: {1: 0.0546, 100: 0.045, 300: 0.0399, 1000: 0.0355}
+    says: -25℃~+85℃ 1 1x3P 2.5mm 250V 3 3A 3P 5.75mm 7mm 9.9mm Brass K Pin PA66 Through Hole Tin UL94V-0 White XH 插件,P=2.5mm Wire To Board Connector ROHS
+  C155176:
+    number: SN74AHCT125DR
+    maker: Texas Instruments
+    class: Extended
+    status: Active
+    package: SOIC-14
+    stock: 2513
+    price: {1: 0.4, 10: 0.3197, 30: 0.2803, 100: 0.2459, 500: 0.2361, 1000: 0.2295}
+    says: -40℃~+85℃ 1 20uA 4 4.5V~5.5V 7.5ns@5V,50pF 74AHCT 8mA 8mA Tri-State Unidirectional SOIC-14 Buffers, Drivers, Receivers, Transceivers ROHS
+  C160390:
+    number: BM04B-SRSS-TB(LF)(SN)
+    maker: JST
+    class: Extended
+    status: Active
+    package: SMD,P=1mm
+    stock: 36314
+    price: {1: 0.2551, 50: 0.2043, 150: 0.1794}
+    says: -25℃~+85℃ 1 1A 1mm 1x4P 3.6mm 4 4.25mm 4P 50V 6mm Auxiliary Solder Pin Copper alloy PA SR Surface Mount,Vertical Tin UL94V-0 White SMD,P=1mm Wire To Board Connector ROHS
+  C440855:
+    number: KF2EDGK-3.81-10P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=3.81mm
+    stock: 2003
+    price: {1: 0.6688, 10: 0.5393, 30: 0.4737, 100: 0.4016, 500: 0.3639, 1000: 0.3443}
+    says: -40℃~+105℃ 1 1.5 10 10P 16~22 1x10P 250V 3.81mm 7A Green Plug P=3.81mm Pluggable System Terminal Block ROHS
+  C440861:
+    number: KF2EDGK-3.81-5P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=3.81mm
+    stock: 6462
+    price: {1: 0.3479, 50: 0.2715, 150: 0.2387, 500: 0.201}
+    says: -40℃~+105℃ 1 1.5 16~22 1x5P 250V 3.81mm 5 5P 7A Green Plug P=3.81mm Pluggable System Terminal Block ROHS
+  C440863:
+    number: KF2EDGK-3.81-7P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=3.81mm
+    stock: 501
+    price: {1: 0.4819, 10: 0.3738, 30: 0.3279, 100: 0.2771, 500: 0.2525, 1000: 0.2361}
+    says: -40℃~+105℃ 1 1.5 16~22 1x7P 250V 3.81mm 7 7A 7P Green Plug P=3.81mm Pluggable System Terminal Block ROHS
+  C441119:
+    number: KF2EDGKM-3.81-3P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=3.81mm
+    stock: 4062
+    price: {1: 0.4672, 10: 0.3639, 30: 0.3197, 100: 0.2656, 500: 0.2459, 1000: 0.2312}
+    says: -40℃~+105℃ 1 1.5 16~28 1x3P 3 3.81mm 300V 3P 8A Green Plug Screw P=3.81mm Pluggable System Terminal Block ROHS
+  C441120:
+    number: KF2EDGKM-3.81-4P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=3.81mm
+    stock: 3047
+    price: {1: 0.5459, 10: 0.436, 30: 0.3803, 100: 0.3246, 500: 0.3033, 1000: 0.2853}
+    says: ''
+  C441124:
+    number: KF2EDGKM-3.81-8P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=3.81mm
+    stock: 623
+    price: {1: 1.0442, 10: 0.8458, 30: 0.7458, 100: 0.6032, 500: 0.5442, 1000: 0.5131}
+    says: -40℃~+105℃ 1 1.5 16~28 1x8P 3.81mm 300V 8 8A 8P Green Plug Screw P=3.81mm Pluggable System Terminal Block ROHS
+  C441125:
+    number: KF2EDGKM-3.81-9P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=3.81mm
+    stock: 69
+    price: {1: 1.0671, 10: 0.8835, 30: 0.7819, 100: 0.6672, 500: 0.6164, 1000: 0.5934}
+    says: -40℃~+105℃ 1 1.5 16~28 1x9P 3.81mm 300V 8A 9 9P Green Plug Screw P=3.81mm Pluggable System Terminal Block ROHS
+  C441140:
+    number: KF2EDGKM-5.08-4P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=5.08mm
+    stock: 5699
+    price: {1: 0.5639, 10: 0.4524, 30: 0.3984, 100: 0.3426, 500: 0.3082, 1000: 0.2918}
+    says: -40℃~+105℃ 1 12~24 15A 1x4P 2.5 320V 4 4P 5.08mm Green Plug Screw P=5.08mm Pluggable System Terminal Block ROHS
+  C441141:
+    number: KF2EDGKM-5.08-5P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=5.08mm
+    stock: 335
+    price: {1: 0.6836, 10: 0.5508, 30: 0.4836, 100: 0.418, 500: 0.3787, 1000: 0.3574}
+    says: -40℃~+105℃ 1 12~24 15A 1x5P 2.5 320V 5 5.08mm 5P Green Plug Screw P=5.08mm Pluggable System Terminal Block ROHS
+  C441142:
+    number: KF2EDGKM-5.08-6P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: P=5.08mm
+    stock: 470
+    price: {1: 0.7606, 10: 0.6065, 30: 0.5278, 100: 0.459, 500: 0.4131, 1000: 0.3885}
+    says: -40℃~+105℃ 1 12~24 15A 1x6P 2.5 320V 5.08mm 6 6P Green Plug Screw P=5.08mm Pluggable System Terminal Block ROHS
+  C441179:
+    number: KF2EDGR-3.81-10P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=3.81mm
+    stock: 4695
+    price: {1: 0.2362, 50: 0.1835, 150: 0.1607, 500: 0.1366}
+    says: -40℃~+105℃ 1 10 10P 1x10P 3.81mm 300V 8A Board Side/Socket - Closed Green Right-Angle 弯插,P=3.81mm Pluggable System Terminal Block ROHS
+  C441185:
+    number: KF2EDGR-3.81-5P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=3.81mm
+    stock: 2777
+    price: {1: 0.1472, 50: 0.122, 150: 0.1095, 500: 0.1022}
+    says: -40℃~+105℃ 1 1x5P 3.81mm 300V 5 5P 8A Board Side/Socket - Closed Green Right-Angle 弯插,P=3.81mm Pluggable System Terminal Block ROHS
+  C441187:
+    number: KF2EDGR-3.81-7P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=3.81mm
+    stock: 1231
+    price: {1: 0.1765, 50: 0.1395, 150: 0.1236, 500: 0.1017}
+    says: -40℃~+105℃ 1 1x7P 3.81mm 300V 7 7P 8A Board Side/Socket - Closed Green Right-Angle 弯插,P=3.81mm Pluggable System Terminal Block ROHS
+  C441269:
+    number: KF2EDGRM-3.81-3P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=3.81mm
+    stock: 2264
+    price: {1: 0.189, 50: 0.1467, 150: 0.1286, 500: 0.1094}
+    says: -40℃~+105℃ 1 1x3P 3 3.81mm 300V 3P 8A Board Side/Socket - Closed Green Right-Angle Screw 弯插,P=3.81mm Pluggable System Terminal Block ROHS
+  C441270:
+    number: KF2EDGRM-3.81-4P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=3.81mm
+    stock: 1191
+    price: {1: 0.3059, 50: 0.253, 150: 0.2303, 500: 0.2017}
+    says: -40℃~+105℃ 1 1x4P 3.81mm 300V 4 4P 8A Board Side/Socket - Closed Green Right-Angle Screw 弯插,P=3.81mm Pluggable System Terminal Block ROHS
+  C441274:
+    number: KF2EDGRM-3.81-8P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=3.81mm
+    stock: 457
+    price: {1: 0.4197, 10: 0.3246, 30: 0.2836, 100: 0.2328, 500: 0.223, 1000: 0.2099}
+    says: -40℃~+105℃ 1 1x8P 3.81mm 300V 8 8A 8P Board Side/Socket - Closed Green Right-Angle Screw 弯插,P=3.81mm Pluggable System Terminal Block ROHS
+  C441275:
+    number: KF2EDGRM-3.81-9P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=3.81mm
+    stock: 395
+    price: {1: 0.2656, 10: 0.259, 30: 0.2557, 100: 0.2525, 500: 0.2459, 1000: 0.2459}
+    says: -40℃~+105℃ 1 1x9P 3.81mm 300V 8A 9 9P Board Side/Socket - Closed Green Right-Angle Screw 弯插,P=3.81mm Pluggable System Terminal Block ROHS
+  C441290:
+    number: KF2EDGRM-5.08-4P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=5.08mm
+    stock: 1180
+    price: {1: 0.3054, 50: 0.2526, 150: 0.23, 500: 0.2017}
+    says: -40℃~+105℃ 1 15A 1x4P 300V 4 4P 5.08mm Board Side/Socket - Closed Green Right-Angle Screw 弯插,P=5.08mm Pluggable System Terminal Block ROHS
+  C441291:
+    number: KF2EDGRM-5.08-5P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=5.08mm
+    stock: 430
+    price: {1: 0.3012, 50: 0.2377, 150: 0.2105, 500: 0.1766}
+    says: -40℃~+105℃ 1 15A 1x5P 300V 5 5.08mm 5P Board Side/Socket - Closed Green Right-Angle Screw 弯插,P=5.08mm Pluggable System Terminal Block ROHS
+  C441292:
+    number: KF2EDGRM-5.08-6P
+    maker: Cixi Kefa Elec
+    class: Extended
+    status: Active
+    package: 弯插,P=5.08mm
+    stock: 627
+    price: {1: 0.3633, 50: 0.2892, 150: 0.2494, 500: 0.2099}
+    says: -40℃~+105℃ 1 15A 1x6P 300V 5.08mm 6 6P Board Side/Socket - Closed Green Right-Angle Screw 弯插,P=5.08mm Pluggable System Terminal Block ROHS
+  C485516:
+    number: TL432BIDBZR
+    maker: Texas Instruments
+    class: Extended
+    status: Active
+    package: SOT-23-3
+    stock: 27414
+    price: {1: 0.1136, 50: 0.0904, 150: 0.0789, 500: 0.07}
+    says: -40℃~+85℃ 100mA 2.495V~36V 2.495V~36V 700uA Adjustable Parallel ±0.5% SOT-23-3 Voltage Reference ROHS
+  C487384:
+    number: VKMD1001J101MV
+    maker: Ymin
+    class: Extended
+    status: Active
+    package: SMD,D8xL10mm
+    stock: 33146
+    price: {1: 0.222, 50: 0.1757, 150: 0.1558, 500: 0.131}
+    says: -55℃~+105℃ 10000hrs@105℃ 100uF 10mm 63V 8mm 902mA@100kHz ±20% SMD,D8xL10mm Aluminum Electrolytic Capacitors - SMD ROHS
+  C487391:
+    number: VKME1451J221MV
+    maker: Ymin
+    class: Extended
+    status: Active
+    package: SMD,D10xL14.5mm
+    stock: 5143
+    price: {1: 0.5065, 10: 0.4065, 30: 0.3639, 100: 0.3115, 350: 0.2689}
+    says: -55℃~+105℃ 1.2A@100kHz 10000hrs@105℃ 10mm 14.5mm 220uF 63V ±20% SMD,D10xL14.5mm Aluminum Electrolytic Capacitors - SMD ROHS
+  C545576:
+    number: SI2319A
+    maker: UMW Youtai Semiconductor Co Ltd
+    class: Extended
+    status: Active
+    package: SOT-23
+    stock: 65531
+    price: {1: 0.0591, 100: 0.0459, 300: 0.0394}
+    says: -55℃~+150℃ 1 P-Channel 1.25W 11.5nC@10V 1V 4.4A 40V 470pF 65pF 70mΩ@10V、95mΩ@4.5V 85pF SOT-23 MOSFETs ROHS
+  C706420:
+    number: RT1206BRD075K1L
+    maker: YAGEO
+    class: Extended
+    status: Active
+    package: '1206'
+    stock: 10261
+    price: {1: 0.0781, 100: 0.0661, 300: 0.0602, 1000: 0.0558}
+    says: -55℃~+155℃ 200V 250mW 5.1kΩ Thin Film Resistor ±0.1% ±25ppm/℃ 1206 Chip Resistor - Surface Mount ROHS
+  C865471:
+    number: RT0805BRD073K9L
+    maker: YAGEO
+    class: Extended
+    status: Active
+    package: 0805
+    stock: 22241
+    price: {1: 0.0538, 200: 0.0459, 600: 0.0415}
+    says: -55℃~+155℃ 125mW 150V 3.9kΩ Thin Film Resistor ±0.1% ±25ppm/℃ 0805 Chip Resistor - Surface Mount ROHS
+  C909686:
+    number: BT151S-500R,118
+    maker: WeEn Semiconductors
+    class: Extended
+    status: Active
+    package: DPAK
+    stock: 5434
+    price: {1: 1.0015, 10: 0.7917, 30: 0.6868, 100: 0.5819, 500: 0.5196, 1000: 0.4869}
+    says: -40℃~+125℃ 1 SCR 1.75V 12A 15mA 20mA 500V DPAK Thyristors (SCR)/Modules ROHS
+  C976300:
+    number: TLE4250-2G
+    maker: Infineon Technologies
+    class: Extended
+    status: Active
+    package: SCT595-5
+    stock: 6443
+    price: {1: 0.6049, 10: 0.4836, 30: 0.4311, 100: 0.3672, 500: 0.2885, 1000: 0.2705}
+    says: -40℃~+150℃@(Tj) 1 100mV@(10mA) 10uA 2.5V~36V 40V 48dB@(100Hz) 50mA Adjustable Over Current Protection、Over Temperature Protection、Enable、Short Circuit Protection Positive SCT595-5 Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS
+  C2934052:
+    number: FRC2512F18R0TS
+    maker: FOJAN
+    class: Extended
+    status: Active
+    package: '2512'
+    stock: 30958
+    price: {1: 0.0241, 200: 0.0217, 600: 0.0202}
+    says: -55℃~+155℃ 18Ω 1W 200V Thick Film Resistor ±1% ±100ppm/℃ 2512 Chip Resistor - Surface Mount ROHS
+  C3012353:
+    number: 219-3MSTR
+    maker: ''
+    class: Extended
+    status: Active
+    package: SMD,P=2.54mm
+    stock: 1046
+    price: {1: 1.2769, 10: 1.0458, 30: 0.9179, 100: 0.7753, 500: 0.7114, 1000: 0.6819}
+    says: -55℃~+85℃ 100mA 2.54mm 20V 3 SPST SMD,P=2.54mm DIP Switches ROHS
+  C7276687:
+    number: RC2512FK-7W120RL
+    maker: YAGEO
+    class: Extended
+    status: Active
+    package: '2512'
+    stock: 11625
+    price: {1: 0.1663, 50: 0.1443, 150: 0.1333, 500: 0.1249}
+    says: -55℃~+155℃ 120Ω 200V 2W Thick Film Resistor ±1% ±200ppm/℃ 2512 Chip Resistor - Surface Mount ROHS
+  C7420354:
+    number: MMBT3906
+    maker: hongjiacheng
+    class: Preferred
+    status: Active
+    package: SOT-23
+    stock: 780352
+    price: {1: 0.0118, 500: 0.0099}
+    says: -55℃~+150℃ 1 PNP 100 100nA 200mA 200mW 300MHz 300mV 40V 5V PNP SOT-23 Bipolar (BJT) ROHS
+  C7542927:
+    number: 1206L010/60NR
+    maker: LUTE
+    class: Extended
+    status: Active
+    package: '1206'
+    stock: 87296
+    price: {1: 0.0374, 200: 0.0299, 600: 0.0258}
+    says: -40℃~+85℃ 1.2mm 1.6Ω 1.9mm 100mA 15Ω 1s 250mA 3.6mm 40A 60V 700mW 1206 Resettable Fuses ROHS
+  C19077402:
+    number: BZT52C5V6
+    maker: hongjiacheng
+    class: Preferred
+    status: Active
+    package: SOD-123
+    stock: 2974409
+    price: {1: 0.0173, 500: 0.0135}
+    says: ''
+  C19077579:
+    number: SMBJ24CA
+    maker: hongjiacheng
+    class: Preferred
+    status: Active
+    package: DO-214AA(SMB)
+    stock: 429601
+    price: {1: 0.0489, 10: 0.0391, 30: 0.034, 100: 0.0304, 500: 0.0274, 1000: 0.0259}
+    says: ''
+  C19077580:
+    number: SMBJ26A
+    maker: hongjiacheng
+    class: Preferred
+    status: Active
+    package: DO-214AA(SMB)
+    stock: 33704
+    price: {1: 0.0496, 100: 0.0396, 300: 0.0345}
+    says: -55℃~+150℃ 14.25A@10/1000us 26V 31.9V 42.1V 5uA 600W@10/1000us IEC 61000-4-2 TVS Unidirectional DO-214AA(SMB) ESD and Surge Protection (TVS/ESD) ROHS
+  C19078719:
+    number: 1812L050/60GR
+    maker: LUTE
+    class: Extended
+    status: Active
+    package: '1812'
+    stock: 107430
+    price: {1: 0.0643, 100: 0.0522, 300: 0.0461}
+    says: -40℃~+85℃ 1.1mm 1.2W 1.4Ω 150ms 150mΩ 1A 3.41mm 4.73mm 40A 500mA 60V 1812 Resettable Fuses ROHS
+  C22465876:
+    number: PZ254V-11-16P
+    maker: XFCN
+    class: Extended
+    status: Active
+    package: 插件,P=2.54mm
+    stock: 6146
+    price: {1: 0.1036, 50: 0.0833, 200: 0.0732, 400: 0.0656}
+    says: -40℃~+105℃ 1 16P 1x16P 2.54mm 2.5mm 3A 3mm 6.1mm Black Brass Square pin Through Hole Plugin,P=2.54mm Pin Headers ROHS
+  C41376163:
+    number: HC-PM254-8.5H-1x24PZ
+    maker: Hong Cheng
+    class: Extended
+    status: Active
+    package: 插件,P=2.54mm
+    stock: 11414
+    price: {1: 0.262, 90: 0.2048, 270: 0.1823, 900: 0.1546}
+    says: ''

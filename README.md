@@ -18,7 +18,7 @@ Start with the [build overview](hardware/triceratops_build/README.md) and the
 | --- | --- |
 | [`docs/guide/`](docs/guide/) | The build guide. Written so far: how to [build](docs/guide/04-build-the-rig.md) and [wire](docs/guide/05-wire-the-rig.md) the motor rig, a table-top test stand for one motor, and how to [put the program on its controller](docs/guide/07-flash-the-teensy.md). The rig comes first because its tests decide which motors the robot gets |
 | [`cad/`](cad/), [`machine/`](machine/) | The parts as programs, and the drawings and files for the workshop |
-| [`electrical/`](electrical/) | Wiring and stop circuits, and what happens when something fails |
+| [`electrical/`](electrical/) | Wiring and stop circuits, what happens when something fails, and the [circuit board](electrical/pcb/README.md) for leg and robot with the files to order it |
 | [`firmware/`](firmware/) | The program that moves the motors and stops them when something goes wrong. It comes with a virtual board, so you can try it without any hardware |
 | [`robot/`](robot/) | The definition of the robot that CAD, firmware and ROS 2 share |
 | [`hardware/triceratops_build/`](hardware/triceratops_build/) | The build: decisions, parts, budget, bench plan, simulations, reviews and renders |

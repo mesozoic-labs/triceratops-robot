@@ -1,0 +1,932 @@
+# What the simulations of the two boards say. Written by electrical/pcb/results.py. Simulated, nothing is measured.
+# circuit  a mark of the circuit, the parts and the models that this belongs to
+# work     what every part stands when everything works, 5 V and 24 V 5 % too high: what, how much, the maker's limit
+# watts    the parts that turn 0.02 W or more into heat then
+# pump     the parts of the watchdog while the heartbeat beats: watts, amps, and the current for the coil of K3
+# wrong    a wrong voltage on a terminal for a minute: ok or not, and the part that comes nearest to its limit
+# moments  the protecting circuits, tried with sudden voltages
+# bench    the finished board on the workbench: lowest and highest volts at test points and terminals, which lamps are
+#          on, and the most amps that each supply gives
+# ohms     resistances between two terminals without any supply
+circuit: b1daf1b5edfe
+work:
+  TR-E-101:
+    U101: [V at pin VIN, 4.88, 5.5]
+    C143: [V, 3.28, 50]
+    C144: [V, 3.28, 50]
+    R139: [V, 1.0e-08, 200]
+    C130: [V, 5.24, 50]
+    Q101: [V at the gate, -5.2, 20]
+    D130: [V, 5.24, 24]
+    Q102: [V at the gate, -5.2, 20]
+    R130: [V, 9.18e-05, 75]
+    C131: [V, 5.2, 50]
+    Q103: [V, -5.2, 40]
+    R131: [V, 0.4, 75]
+    R132: [V, 0.8, 200]
+    U104: [V, 4.0, 37]
+    R133: [V, 2.95, 75]
+    R134: [V, 2.25, 75]
+    C132: [V, 5.15, 25]
+    C133: [V, 5.15, 25]
+    D132: [A, 0.0856, 3]
+    C134: [V, 4.88, 25]
+    C135: [V, 5.15, 25]
+    U105: [V at pin IN, 5.15, 15]
+    C136: [V, 3.3, 6.3]
+    C137: [V, 3.3, 50]
+    F101: [V, 0.0761, 60]
+    C138: [V, 3.22, 25]
+    F102: [V, 0.0761, 60]
+    C139: [V, 5.15, 50]
+    U106: [W, 0.0749, 0.3]
+    C140: [V, 3.27, 50]
+    R136: [W, 0.0115, 0.1]
+    U107: [V, 2.82, 37]
+    R137: [V, 0.324, 75]
+    R138: [V, 2.5, 75]
+    C142: [V, 2.82, 25]
+    R101: [W, 0.141, 0.25]
+    R107: [W, 0.141, 0.25]
+    D102: [V backward, 1.41, 75]
+    U102: [A, 0.0119, 0.05]
+    R103: [V, -3.28, 75]
+    R102: [W, 0.141, 0.25]
+    R108: [W, 0.141, 0.25]
+    D103: [V backward, 1.41, 75]
+    U103: [A, 0.0119, 0.05]
+    R104: [V, -3.28, 75]
+    R105: [V, 2.55, 200]
+    R109: [V, 1.23e-05, 200]
+    D141: [A, 0.0, 0.15]
+    C101: [V, 2.55, 50]
+    R106: [V, 0.0747, 200]
+    D142: [A, 1.6e-05, 0.15]
+    C102: [V, 3.22, 50]
+    R111: [V, -3.07, 75]
+    R121: [V, 3.02e-06, 75]
+    D143: [A, 0.0, 0.15]
+    R125: [V, 1.86e-06, 75]
+    C111: [V, 0.215, 50]
+    R112: [V, -3.07, 75]
+    R122: [V, 3.02e-06, 75]
+    D144: [A, 0.0, 0.15]
+    R126: [V, 1.86e-06, 75]
+    C112: [V, 0.215, 50]
+    R113: [V, -3.07, 75]
+    R123: [V, 3.02e-06, 75]
+    D145: [A, 0.0, 0.15]
+    R127: [V, 1.86e-06, 75]
+    C113: [V, 0.215, 50]
+    R114: [V, -3.07, 75]
+    R124: [V, 3.02e-06, 75]
+    D146: [A, 0.0, 0.15]
+    R128: [V, 1.86e-06, 75]
+    C114: [V, 0.215, 50]
+    R141: [V, 0.0502, 75]
+    D147: [A, 1.7e-05, 0.15]
+    R151: [V, 0.135, 200]
+    R142: [V, 0.0901, 75]
+    D148: [A, 8.0e-06, 0.15]
+    R152: [V, 0.266, 200]
+    R143: [V, 0.0216, 75]
+    R160: [V, -0.00163, 75]
+    D149: [A, 3.3e-05, 0.15]
+    R153: [V, 0.0323, 200]
+    R144: [V, 0.0216, 75]
+    D150: [A, 3.3e-05, 0.15]
+    R154: [V, 0.0323, 200]
+    R145: [V, -1.09e-06, 75]
+    D151: [A, 3.6e-05, 0.15]
+    R155: [V, -0.0353, 200]
+    R146: [V, 0.0216, 75]
+    D152: [A, 3.3e-05, 0.15]
+    R156: [V, 0.0323, 200]
+    R147: [V, -1.09e-06, 75]
+    D153: [A, 3.6e-05, 0.15]
+    R157: [V, -0.0353, 200]
+    R163: [V, 3.27, 75]
+    Q111: [V at the gate, 5.15, 14]
+    R164: [V, 3.27, 75]
+    Q112: [V at the gate, 5.15, 14]
+    R165: [V, -3.27, 75]
+    Q113: [V, 4.82, 60]
+    R166: [V, -0.33, 75]
+    Q114: [V at the gate, 4.2, 20]
+    R167: [W, 0.00378, 0.1]
+    Q115: [V, 4.82, 40]
+    U108: [V at pin VCC, 5.15, 7]
+    C145: [V, 5.15, 50]
+    R161: [V, 3.27, 75]
+    R162: [V, 3.27, 75]
+    R191: [V, 1.7e-06, 75]
+    R192: [V, 1.7e-06, 75]
+    C161: [V, 5.23, 50]
+    F121: [V, 0.452, 60]
+    F122: [V, 0.452, 60]
+    R193: [V, 1.63, 75]
+    R194: [V, 3.6, 75]
+    Q121: [V at the gate, 3.6, 20]
+    R195: [V, -5.15, 75]
+    D171: [A, 0.00092, 0.15]
+    R174: [V, 11.0, 75]
+    Q131: [V, 13.5, 60]
+    R175: [V, 9.21, 200]
+    R176: [V, -0.299, 75]
+    R177: [V, -2.99, 75]
+    U111: [V at pin VCC, 5.15, 7]
+    C151: [V, 5.15, 50]
+    C152: [V, 3.28, 50]
+    F111: [V, 0.124, 60]
+    R171: [W, 0.0267, 2]
+    U112: [V at pin VCC, 5.15, 7]
+    C153: [V, 5.15, 50]
+    C154: [V, 3.28, 50]
+    F112: [V, 0.124, 60]
+    R172: [W, 0.0267, 2]
+    U113: [V at pin VCC, 5.15, 7]
+    C155: [V, 5.15, 50]
+    C156: [V, 3.28, 50]
+    F113: [V, 0.124, 60]
+    R173: [W, 0.0267, 2]
+    S101: [A through switch 1, 0.0149, 0.1]
+    F114: [V, 0.0, 60]
+    C157: [V, 0.0, 100]
+    R181: [V, -1.45e-05, 75]
+    R182: [V, -1.45e-05, 75]
+    R183: [V, 3.3e-07, 75]
+    R184: [V, 3.3e-07, 75]
+    R185: [V, -1.45e-05, 75]
+    R186: [V, -1.45e-05, 75]
+    R187: [V, 3.3e-07, 75]
+    R188: [V, 3.3e-07, 75]
+    R320: [V, 1.62e-08, 75]
+    R321: [V, 1.62e-08, 75]
+    R328: [V, 1.62e-08, 75]
+    R333: [V, 1.62e-08, 75]
+    R334: [V, 1.62e-08, 75]
+    R336: [V, 1.62e-08, 75]
+    R337: [V, 1.62e-08, 75]
+    R338: [V, 1.62e-08, 75]
+    R339: [V, 1.62e-08, 75]
+    R340: [V, 1.62e-08, 75]
+    R341: [V, 1.62e-08, 75]
+    R168: [V, 2.36, 75]
+    D133: [A, 0.00107, 0.02]
+    R169: [W, 0.00179, 0.1]
+    D134: [A, 0.00134, 0.02]
+    R170: [W, 0.00182, 0.1]
+    D135: [A, 0.00135, 0.02]
+    R178: [V, 0.000416, 75]
+    C171: [V, 1.83, 16]
+    D136: [A, 1.0e-06, 0.02]
+    D137: [V backward, 1.45, 75]
+  TR-E-102:
+    R221: [V, 22.9, 75]
+    R222: [V, 2.29, 75]
+    C211: [V, 2.29, 50]
+    U204: [V, 22.9, 37]
+    R231: [V, 1.88, 200]
+    R232: [V, 0.4, 75]
+    Q206: [V, -25.2, 40]
+    R233: [V, 1.71e-05, 200]
+    R234: [V, 1.71e-05, 75]
+    C213: [V, 1.71e-05, 50]
+    F201: [V, 0.0152, 60]
+    D206: [A, 0.0196, 3]
+    D207: [V backward, 25.0, 26]
+    C203: [V, 25.0, 63]
+    R235: [W, 0.000867, 0.25]
+    Q203: [V at the gate, -5.22, 20]
+    R223: [V, 2.52e-05, 75]
+    D208: [W, 1.31e-08, 0.5]
+    C212: [V, 5.22, 50]
+    R201: [V, 0.136, 200]
+    R202: [V, 2.99, 75]
+    D209: [W, 8.93e-11, 0.5]
+    R203: [V, 0.284, 200]
+    R204: [V, 2.65, 75]
+    D210: [W, 7.0e-11, 0.5]
+    U201: [V at pin VS, 25.0, 36]
+    C204: [V, 5.22, 50]
+    C205: [V, 25.0, 100]
+    R205: [V, 0.00673, 200]
+    R206: [V, 0.00673, 200]
+    C201: [V, 23.7, 63]
+    D201: [V backward, 0.418, 40]
+    D202: [A, 0.000747, 1]
+    C202: [V, 0.208, 63]
+    R207: [V, 0.0623, 200]
+    R217: [V, 0.0623, 200]
+    D203: [V backward, 0.145, 1000]
+    R208: [W, 0.0037, 0.25]
+    U203: [V, 2.5, 37]
+    R210: [V, 1.6, 75]
+    R211: [V, 0.893, 150]
+    C210: [V, 0.893, 50]
+    R212: [V, -0.844, 75]
+    U202: [V at pin 3, 5.22, 36]
+    C207: [V, 5.22, 50]
+    C209: [V, 2.45, 50]
+    R213: [V, 0.5, 75]
+    R214: [V, 1.95, 150]
+    C208: [V, 2.45, 50]
+    R215: [V, 0.5, 75]
+    R216: [V, 1.95, 150]
+    R209: [V, 0.814, 75]
+    C206: [V, 4.4, 50]
+    D211: [W, 1.94e-10, 0.5]
+    Q202: [V at the gate, 4.4, 14]
+    D204: [V backward, 0.0494, 26]
+    R224: [W, 0.0488, 0.25]
+    D221: [A, 0.00221, 0.02]
+    R225: [V, 2.48, 200]
+    D222: [A, 0.000528, 0.02]
+    R226: [V, 3.21, 200]
+    D223: [A, 0.000683, 0.02]
+    Q204: [A, 0.000683, 0.2]
+    R227: [V, 1.99, 75]
+    R228: [V, -8.09e-07, 200]
+    D224: [A, 0.0, 0.02]
+    R229: [V, 3.33, 200]
+    D225: [A, 0.000708, 0.02]
+    Q205: [A, 0.000708, 0.2]
+    R230: [V, 3.74, 75]
+watts:
+  TR-E-101: {D132: 0.023, U105: 0.194, U106: 0.0749, R101: 0.141, R107: 0.141, R102: 0.141, R108: 0.141, R171: 0.0267, R172: 0.0267,
+    R173: 0.0267}
+  TR-E-102: {R221: 0.0239, R224: 0.0488}
+pump:
+  TR-E-102: {R205: 0.158, R206: 0.158, R207: 0.222, R217: 0.222, C201: 0.187, D201: 0.0875, D202: 0.0876, K3: 0.0861}
+wrong:
+  TR-E-101 5V 24 V at work:
+    ok: true
+    parts:
+    - [D130, V, 24.0, 24]
+  TR-E-101 5V 24 V no supply:
+    ok: true
+    parts:
+    - [D130, V, 24.0, 24]
+  TR-E-101 5V -5 V no supply:
+    ok: true
+    parts:
+    - [D130, V, -5.0, 24]
+  TR-E-101 5V -24 V no supply:
+    ok: true
+    parts:
+    - [D130, V, -24.0, 24]
+  TR-E-101 STOP 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 STOP 24 V no supply:
+    ok: true
+    parts:
+    - [R101, W, 0.128, 0.25]
+  TR-E-101 FB 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 FB 24 V no supply:
+    ok: true
+    parts:
+    - [R102, W, 0.128, 0.25]
+  TR-E-101 3V3_CUR/3V3_ADC 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.89, 5.5]
+  TR-E-101 3V3_CUR/3V3_ADC 24 V no supply:
+    ok: true
+    parts:
+    - [U106, V at pin Q, 24.0, 40]
+  TR-E-101 IBUS 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 IBUS 24 V no supply:
+    ok: true
+    parts:
+    - [R106, W, 0.114, 0.25]
+  TR-E-101 VBUS 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 VBUS 24 V no supply:
+    ok: true
+    parts:
+    - [R109, W, 0.114, 0.25]
+  TR-E-101 CS 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CS 24 V no supply:
+    ok: true
+    parts:
+    - [R153, W, 0.418, 0.5]
+  TR-E-101 MOSI 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 MOSI 24 V no supply:
+    ok: true
+    parts:
+    - [R154, W, 0.418, 0.5]
+  TR-E-101 MISO 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 MISO 24 V no supply:
+    ok: true
+    parts:
+    - [R155, W, 0.418, 0.5]
+  TR-E-101 SCK 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 SCK 24 V no supply:
+    ok: true
+    parts:
+    - [R156, W, 0.418, 0.5]
+  TR-E-101 DRDY 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 DRDY 24 V no supply:
+    ok: true
+    parts:
+    - [R157, W, 0.418, 0.5]
+  TR-E-101 CAN2_0V/CAN1_0V/CAN0_0V 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN2_0V/CAN1_0V/CAN0_0V 24 V no supply:
+    ok: true
+    parts:
+    - [F114, V, 24.0, 60]
+  TR-E-101 CAN2_0V/CAN1_0V/CAN0_0V 54 V at work:
+    ok: true
+    parts:
+    - [F114, V, 54.0, 60]
+  TR-E-101 CAN2_0V/CAN1_0V/CAN0_0V 54 V no supply:
+    ok: true
+    parts:
+    - [F114, V, 54.0, 60]
+  TR-E-101 CAN2_L 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN2_L 24 V no supply:
+    ok: true
+    parts:
+    - [U113, V at pin CANL, 24.0, 70]
+  TR-E-101 CAN2_L 54 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN2_L 54 V no supply:
+    ok: true
+    parts:
+    - [U113, V at pin CANL, 54.0, 70]
+  TR-E-101 CAN2_H 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN2_H 24 V no supply:
+    ok: true
+    parts:
+    - [U113, V at pin CANH, 24.0, 70]
+  TR-E-101 CAN2_H 54 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN2_H 54 V no supply:
+    ok: true
+    parts:
+    - [U113, V at pin CANH, 54.0, 70]
+  TR-E-101 CAN1_L 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN1_L 24 V no supply:
+    ok: true
+    parts:
+    - [U112, V at pin CANL, 24.0, 70]
+  TR-E-101 CAN1_L 54 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN1_L 54 V no supply:
+    ok: true
+    parts:
+    - [U112, V at pin CANL, 54.0, 70]
+  TR-E-101 CAN1_H 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN1_H 24 V no supply:
+    ok: true
+    parts:
+    - [U112, V at pin CANH, 24.0, 70]
+  TR-E-101 CAN1_H 54 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN1_H 54 V no supply:
+    ok: true
+    parts:
+    - [U112, V at pin CANH, 54.0, 70]
+  TR-E-101 CAN0_L 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN0_L 24 V no supply:
+    ok: true
+    parts:
+    - [U111, V at pin CANL, 24.0, 70]
+  TR-E-101 CAN0_L 54 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN0_L 54 V no supply:
+    ok: true
+    parts:
+    - [U111, V at pin CANL, 54.0, 70]
+  TR-E-101 CAN0_H 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN0_H 24 V no supply:
+    ok: true
+    parts:
+    - [U111, V at pin CANH, 24.0, 70]
+  TR-E-101 CAN0_H 54 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 CAN0_H 54 V no supply:
+    ok: true
+    parts:
+    - [U111, V at pin CANH, 54.0, 70]
+  TR-E-101 HB 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 HB 24 V no supply:
+    ok: true
+    parts:
+    - [R151, W, 0.418, 0.5]
+  TR-E-101 PERMIT 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 PERMIT 24 V no supply:
+    ok: true
+    parts:
+    - [R152, W, 0.418, 0.5]
+  TR-E-101 LAMP_R 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 LAMP_R 24 V no supply:
+    ok: true
+    parts:
+    - [Q111, V, 24.0, 42]
+  TR-E-101 LAMP_G 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 LAMP_G 24 V no supply:
+    ok: true
+    parts:
+    - [Q112, V, 24.0, 42]
+  TR-E-101 FAN 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 FAN 24 V no supply:
+    ok: true
+    parts:
+    - [Q114, V, 24.0, 60]
+  TR-E-101 T1 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 T1 24 V no supply:
+    ok: true
+    parts:
+    - [R111, W, 0.0567, 0.1]
+  TR-E-101 T2 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 T2 24 V no supply:
+    ok: true
+    parts:
+    - [R112, W, 0.0567, 0.1]
+  TR-E-101 T3 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 T3 24 V no supply:
+    ok: true
+    parts:
+    - [R113, W, 0.0567, 0.1]
+  TR-E-101 T4 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 T4 24 V no supply:
+    ok: true
+    parts:
+    - [R114, W, 0.0567, 0.1]
+  TR-E-101 SERVO_EN 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 SERVO_EN 24 V no supply:
+    ok: true
+    parts:
+    - [Q131, V, 24.0, 60]
+  TR-E-101 LIGHT_5V 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 LIGHT_5V 24 V no supply:
+    ok: true
+    parts:
+    - [Q121, V at the gate, 16.5, 20]
+  TR-E-101 LIGHT_5V -5 V no supply:
+    ok: true
+    parts:
+    - [Q121, V at the gate, -3.38, 20]
+  TR-E-101 LIGHT_5V -24 V no supply:
+    ok: true
+    parts:
+    - [Q121, V at the gate, -16.5, 20]
+  TR-E-101 NECK_1 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 NECK_1 24 V no supply:
+    ok: true
+    parts:
+    - [Q101, V at the gate, 0.0078, 20]
+  TR-E-101 NECK_2 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 NECK_2 24 V no supply:
+    ok: true
+    parts:
+    - [Q101, V at the gate, 0.0078, 20]
+  TR-E-101 NECK_3 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 NECK_3 24 V no supply:
+    ok: true
+    parts:
+    - [Q101, V at the gate, 0.0078, 20]
+  TR-E-101 TAIL_1 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 TAIL_1 24 V no supply:
+    ok: true
+    parts:
+    - [Q101, V at the gate, 0.0078, 20]
+  TR-E-101 TAIL_2 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 TAIL_2 24 V no supply:
+    ok: true
+    parts:
+    - [Q101, V at the gate, 0.0078, 20]
+  TR-E-101 TAIL_3 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 TAIL_3 24 V no supply:
+    ok: true
+    parts:
+    - [Q101, V at the gate, 0.0078, 20]
+  TR-E-101 BACK_1 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 BACK_1 24 V no supply:
+    ok: true
+    parts:
+    - [Q101, V at the gate, 0.0078, 20]
+  TR-E-101 BACK_2 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 BACK_2 24 V no supply:
+    ok: true
+    parts:
+    - [Q101, V at the gate, 0.0078, 20]
+  TR-E-101 BACK_3 24 V at work:
+    ok: true
+    parts:
+    - [U101, V at pin VIN, 4.88, 5.5]
+  TR-E-101 BACK_3 24 V no supply:
+    ok: true
+    parts:
+    - [Q101, V at the gate, 0.0078, 20]
+  TR-E-102 5V 24 V at work:
+    ok: true
+    parts:
+    - [D207, V backward, 25.0, 26]
+  TR-E-102 5V 24 V no supply:
+    ok: true
+    parts:
+    - [R208, W, 0.228, 0.25]
+  TR-E-102 5V -5 V no supply:
+    ok: true
+    parts:
+    - [Q203, V, -5.0, 40]
+  TR-E-102 5V -24 V no supply:
+    ok: true
+    parts:
+    - [Q203, V, -24.0, 40]
+  TR-E-102 K3+ 24 V at work:
+    ok: true
+    parts:
+    - [D207, V backward, 25.0, 26]
+  TR-E-102 K3+ 24 V no supply:
+    ok: true
+    parts:
+    - [D202, V backward, 23.8, 40]
+  TR-E-102 24V -5 V no supply:
+    ok: true
+    parts:
+    - [D206, V backward, 4.99, 40]
+  TR-E-102 24V -24 V no supply:
+    ok: true
+    parts:
+    - [R234, W, 0.0623, 0.1]
+  TR-E-102 K2- 24 V at work:
+    ok: true
+    parts:
+    - [D207, V backward, 25.0, 26]
+  TR-E-102 K2- 24 V no supply:
+    ok: true
+    parts:
+    - [D204, V backward, 24.0, 26]
+  TR-E-102 VSUP 24 V at work:
+    ok: true
+    parts:
+    - [D204, V backward, 25.2, 26]
+  TR-E-102 VSUP 24 V no supply:
+    ok: true
+    parts:
+    - [R214, W, 0.0936, 0.125]
+  TR-E-102 PERMIT 24 V at work:
+    ok: true
+    parts:
+    - [D207, V backward, 25.0, 26]
+  TR-E-102 PERMIT 24 V no supply:
+    ok: true
+    parts:
+    - [U201, V at pin EN12, 5.71, 7]
+  TR-E-102 VBUS 24 V at work:
+    ok: true
+    parts:
+    - [D207, V backward, 25.0, 26]
+  TR-E-102 VBUS 24 V no supply:
+    ok: true
+    parts:
+    - [R216, W, 0.0936, 0.125]
+  TR-E-102 HB 24 V at work:
+    ok: true
+    parts:
+    - [D207, V backward, 25.0, 26]
+  TR-E-102 HB 24 V no supply:
+    ok: true
+    parts:
+    - [U201, V at pin IN1, 5.72, 7]
+moments:
+  'guard: 4.75 V, low threshold, reference 2.48 V': {ok: true, out: 4.58, most: 4.58, across: 4.16, gate: 4.65, back: -0.0078}
+  'guard: 5 V, low threshold, reference 2.48 V': {ok: true, out: 4.83, most: 4.83, across: 4.26, gate: 4.9, back: -0.0078}
+  'guard: 5.25 V, low threshold, reference 2.48 V': {ok: true, out: 5.08, most: 5.08, across: 4.35, gate: 5.15, back: -0.0078}
+  'guard: 5.6 V, low threshold, reference 2.48 V': {ok: true, out: 5.42, most: 5.42, across: 4.48, gate: 5.49, back: -0.0078}
+  'guard: 6 V, low threshold, reference 2.48 V': {ok: true, out: 4.0e-05, most: 5.48, across: 5.73, gate: 2.55, back: -0.0078}
+  'guard: 12 V, low threshold, reference 2.48 V': {ok: true, out: 2.1e-09, most: 1.56e-05, across: 11.4, gate: 1.01, back: -0.0078}
+  'guard: 28.8 V, low threshold, reference 2.48 V': {ok: true, out: 4.99e-09, most: 2.02e-05, across: 28.2, gate: 0.525,
+    back: -0.0078}
+  'guard: 4.75 V, high threshold, reference 2.51 V': {ok: true, out: 4.58, most: 4.58, across: 4.74, gate: 4.65, back: -0.0078}
+  'guard: 5 V, high threshold, reference 2.51 V': {ok: true, out: 4.84, most: 4.84, across: 4.99, gate: 4.91, back: -0.0078}
+  'guard: 5.25 V, high threshold, reference 2.51 V': {ok: true, out: 5.09, most: 5.09, across: 5.23, gate: 5.16, back: -0.0078}
+  'guard: 5.6 V, high threshold, reference 2.51 V': {ok: true, out: 5.45, most: 5.45, across: 5.58, gate: 5.51, back: -0.0078}
+  'guard: 6 V, high threshold, reference 2.51 V': {ok: true, out: 1.02e-09, most: 4.12e-06, across: 5.8, gate: 2.83, back: -0.0078}
+  'guard: 12 V, high threshold, reference 2.51 V': {ok: true, out: 2.05e-09, most: 9.59e-06, across: 11.4, gate: 1.18, back: -0.0078}
+  'guard: 28.8 V, high threshold, reference 2.51 V': {ok: true, out: 4.99e-09, most: 2.02e-05, across: 28.2, gate: 0.546,
+    back: -0.0078}
+  'guard: 24 V suddenly, into the dead board, 0.2uH of wire': {ok: true, out: 4.15e-09, most: 5.35e-05, across: 23.4, gate: 0.0308,
+    back: -0.0078}
+  'guard: 24 V suddenly, onto the running board, 0.2uH of wire': {ok: true, out: 4.45e-05, most: 4.96, across: 23.4, gate: 4.89,
+    back: -0.0078}
+  'guard: 24 V suddenly, into the dead board, 1uH of wire': {ok: true, out: 4.15e-09, most: 5.58e-05, across: 24.1, gate: 0.0311,
+    back: -0.0078}
+  'guard: 24 V suddenly, onto the running board, 1uH of wire': {ok: true, out: 4.46e-05, most: 5.03, across: 23.4, gate: 4.89,
+    back: -0.0078}
+  'guard: 24 V suddenly, into the dead board, 3uH of wire': {ok: true, out: 4.15e-09, most: 5.93e-05, across: 26.2, gate: 0.0319,
+    back: -0.0078}
+  'guard: 24 V suddenly, onto the running board, 3uH of wire': {ok: true, out: 4.46e-05, most: 5.09, across: 23.4, gate: 4.89,
+    back: -0.0078}
+  'guard: 28.8 V suddenly, into the dead board, 0.2uH of wire': {ok: true, out: 4.98e-09, most: 6.3e-05, across: 28.2, gate: 0.0326,
+    back: -0.0078}
+  'guard: 28.8 V suddenly, onto the running board, 0.2uH of wire': {ok: true, out: 4.45e-05, most: 4.94, across: 28.2, gate: 4.88,
+    back: -0.0078}
+  'guard: 28.8 V suddenly, into the dead board, 1uH of wire': {ok: true, out: 4.98e-09, most: 6.54e-05, across: 29.0, gate: 0.0329,
+    back: -0.0078}
+  'guard: 28.8 V suddenly, onto the running board, 1uH of wire': {ok: true, out: 4.45e-05, most: 5.01, across: 28.2, gate: 4.89,
+    back: -0.0078}
+  'guard: 28.8 V suddenly, into the dead board, 3uH of wire': {ok: true, out: 4.98e-09, most: 6.82e-05, across: 30.9, gate: 0.0336,
+    back: -0.0078}
+  'guard: 28.8 V suddenly, onto the running board, 3uH of wire': {ok: true, out: 4.46e-05, most: 5.07, across: 28.2, gate: 4.89,
+    back: -0.0078}
+  'guard: 24 V suddenly, the wrong way round, 0.2uH of wire': {ok: true, out: -3.63e-10, most: -3.94e-12, across: -0.000888,
+    gate: 0.00718, back: 24.0}
+  'guard: 24 V suddenly, the wrong way round, 1uH of wire': {ok: true, out: -3.33e-10, most: -3.94e-12, across: 0.0198,
+    gate: 0.0067, back: 24.7}
+  'guard: 24 V suddenly, the wrong way round, 3uH of wire': {ok: true, out: -2.86e-10, most: -3.94e-12, across: 0.0785,
+    gate: 0.00595, back: 26.8}
+  'guard: supervisor: 28.8 V suddenly on its 5 V terminal, 0.2uH of wire': {ok: true, most: 28.6, back: -4.63e-25}
+  'guard: supervisor: 28.8 V suddenly on its 5 V terminal, 1uH of wire': {ok: true, most: 28.6, back: -4.22e-25}
+  'guard: supervisor: 28.8 V suddenly on its 5 V terminal, 3uH of wire': {ok: true, most: 28.6, back: -3.56e-25}
+  'guard: supervisor: -24 V suddenly on its 5 V terminal, 0.2uH of wire': {ok: true, most: -4.7e-25, back: 24.2}
+  'guard: supervisor: -24 V suddenly on its 5 V terminal, 1uH of wire': {ok: true, most: -4.7e-25, back: 24.6}
+  'guard: supervisor: -24 V suddenly on its 5 V terminal, 3uH of wire': {ok: true, most: -4.7e-25, back: 25.4}
+  'crowbar: the adapter rises slowly, reference 2.48 V': {ok: true, fires: 27.3, before: 4.93e-08}
+  'crowbar: the adapter rises slowly, reference 2.495 V': {ok: true, fires: 27.5, before: 4.93e-08}
+  'crowbar: the adapter rises slowly, reference 2.51 V': {ok: true, fires: 27.7, before: 4.93e-08}
+  'crowbar: 25.2 V plugged in, 0.3uH of wire': {ok: true, gate: 0.00914, end: 25.2, back: 8.77e-09}
+  'crowbar: 25.2 V plugged in, 1uH of wire': {ok: true, gate: 0.00207, end: 25.2, back: 8.77e-09}
+  'crowbar: 25.2 V plugged in, 3uH of wire': {ok: true, gate: 0.00102, end: 25.2, back: 8.77e-09}
+  'crowbar: -24 V plugged in, 0.3uH of wire': {ok: true, gate: -4.38e-18, end: -24.0, back: 24.7}
+  'crowbar: -24 V plugged in, 1uH of wire': {ok: true, gate: -4.38e-18, end: -24.0, back: 27.5}
+  'crowbar: -24 V plugged in, 3uH of wire': {ok: true, gate: -4.18e-18, end: -24.0, back: 34.2}
+  'crowbar: 48 V touch the 24 V, 0.3uH of wire': {ok: true, peak: 31.9, up: 0.001, down: 0.00101, end: 1.53, microseconds: 4.93}
+  'crowbar: 48 V touch the 24 V, 1uH of wire': {ok: true, peak: 30.0, up: 0.001, down: 0.00101, end: 1.53, microseconds: 3.41}
+  'crowbar: 48 V touch the 24 V, 3uH of wire': {ok: true, peak: 29.4, up: 0.00101, down: 0.00101, end: 1.53, microseconds: 1.27}
+bench:
+  supervisor, 24 V and 5 V:
+    volts:
+      TP201: [2.43, 2.56]
+      TP202: [0.9, 0.96]
+      TP203: [-0.01, 0.01]
+      TP204: [-0.01, 0.01]
+      TP205: [0.07, 0.09]
+      TP206: [0.0, 0.01]
+      TP207: [0.0, 0.01]
+      TP208: [22.11, 25.46]
+      TP209: [4.62, 5.33]
+    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'off'}
+    amps: {5V: 0.028, 24V: 0.02}
+  supervisor, PERMIT joined with 5V:
+    volts:
+      TP201: [2.43, 2.56]
+      TP202: [0.9, 0.96]
+      TP203: [-0.01, 0.01]
+      TP204: [-0.01, 0.01]
+      TP205: [0.07, 0.09]
+      TP206: [0.0, 0.01]
+      TP207: [4.19, 4.83]
+      TP208: [22.11, 25.46]
+      TP209: [4.62, 5.33]
+    lamps: {24V: 'on', 5V: 'on', PERMIT: 'on', K3: 'off', K2: 'off'}
+    amps: {5V: 0.03, 24V: 0.02}
+  supervisor, a cell of 1.5 V on VSUP and VBUS:
+    volts:
+      TP201: [2.43, 2.56]
+      TP202: [0.86, 0.92]
+      TP203: [1.16, 1.22]
+      TP204: [1.16, 1.22]
+      TP205: [3.9, 4.5]
+      TP206: [0.0, 0.01]
+      TP207: [0.0, 0.01]
+      TP208: [22.11, 25.46]
+      TP209: [4.62, 5.33]
+    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'on'}
+    amps: {5V: 0.029, 24V: 0.02}
+  supervisor, PERMIT and VSUP joined with 5V:
+    volts:
+      TP201: [2.43, 2.56]
+      TP202: [0.9, 0.96]
+      TP203: [-0.01, 0.01]
+      TP204: [3.7, 4.27]
+      TP205: [0.07, 0.09]
+      TP206: [0.0, 0.01]
+      TP207: [0.3, 0.35]
+      TP208: [22.11, 25.46]
+      TP209: [4.62, 5.33]
+    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'off'}
+    amps: {5V: 0.034, 24V: 0.02}
+  controller, 5 V, no Teensy:
+    volts:
+      TP101: [4.64, 5.35]
+      TP102: [4.64, 5.35]
+      TP103: [0.0, 0.01]
+      TP104: [3.23, 3.37]
+      TP105: [-0.01, 0.01]
+      TP106: [2.75, 2.9]
+      TP107: [0.0, 0.01]
+      TP108: [0.0, 0.01]
+      TP109: [0.0, 0.01]
+      TP110: [0.06, 0.07]
+      TP111: [0.0, 0.01]
+      TP112: [0.0, 0.01]
+      TP113: [0.0, 0.01]
+      TP114: [0.0, 0.01]
+      TP115: [-0.01, 0.01]
+      3V3_CUR: [-0.01, 0.01]
+      HB: [0.03, 0.04]
+      PERMIT: [0.12, 0.13]
+      SERVO_EN: [-0.01, 0.01]
+    lamps: {5V: 'on', TEENSY 3V3: 'off', 3V3: 'on', HEARTBEAT: 'off'}
+    amps: {5V: 0.03, LIGHT_5V: 0.0}
+  controller, 5 V, no Teensy, STOP and FB on 24 V:
+    volts:
+      TP101: [4.64, 5.35]
+      TP102: [4.64, 5.35]
+      TP103: [0.0, 0.01]
+      TP104: [3.23, 3.37]
+      TP105: [-0.01, 0.01]
+      TP106: [2.75, 2.9]
+      TP107: [0.0, 0.01]
+      TP108: [0.0, 0.01]
+      TP109: [0.0, 0.01]
+      TP110: [0.06, 0.07]
+      TP111: [0.0, 0.01]
+      TP112: [0.0, 0.01]
+      TP113: [0.0, 0.01]
+      TP114: [0.0, 0.01]
+      TP115: [0.0, 0.01]
+      3V3_CUR: [-0.01, 0.01]
+      HB: [0.03, 0.04]
+      PERMIT: [0.12, 0.13]
+      SERVO_EN: [0.0, 0.01]
+    lamps: {5V: 'on', TEENSY 3V3: 'off', 3V3: 'on', HEARTBEAT: 'off'}
+    amps: {5V: 0.03, LIGHT_5V: 0.0}
+  controller, with the Teensy, after its start:
+    volts:
+      TP101: [4.62, 5.33]
+      TP102: [4.35, 5.05]
+      TP103: [3.21, 3.35]
+      TP104: [3.23, 3.37]
+      TP105: [3.21, 3.35]
+      TP106: [2.75, 2.9]
+      TP107: [3.21, 3.35]
+      TP108: [3.21, 3.35]
+      TP109: [0.0, 0.01]
+      TP110: [0.06, 0.07]
+      TP111: [3.21, 3.35]
+      TP112: [3.21, 3.35]
+      TP113: [3.21, 3.35]
+      TP114: [3.21, 3.35]
+      TP115: [-0.01, 0.01]
+      3V3_CUR: [3.21, 3.35]
+      HB: [0.0, 0.01]
+      PERMIT: [0.0, 0.01]
+      SERVO_EN: [-0.01, 0.01]
+    lamps: {5V: 'on', TEENSY 3V3: 'on', 3V3: 'on', HEARTBEAT: 'off'}
+    amps: {5V: 0.114, LIGHT_5V: 0.0}
+  controller, with the Teensy, STOP and FB on 24 V, after p, s, b, b:
+    volts:
+      TP101: [4.61, 5.33]
+      TP102: [4.35, 5.05]
+      TP103: [3.21, 3.35]
+      TP104: [3.23, 3.37]
+      TP105: [3.21, 3.35]
+      TP106: [2.75, 2.9]
+      TP107: [0.0, 0.01]
+      TP108: [0.0, 0.01]
+      TP109: [0.0, 0.01]
+      TP110: [0.06, 0.07]
+      TP111: [3.21, 3.35]
+      TP112: [3.21, 3.35]
+      TP113: [3.21, 3.35]
+      TP114: [3.21, 3.35]
+      TP115: [23.38, 24.34]
+      3V3_CUR: [3.21, 3.35]
+      HB: [3.2, 3.34]
+      PERMIT: [3.2, 3.34]
+      SERVO_EN: [23.38, 24.34]
+    lamps: {5V: 'on', TEENSY 3V3: 'on', 3V3: 'on', HEARTBEAT: 'off'}
+    amps: {5V: 0.115, LIGHT_5V: 0.0}
+ohms:
+  TR-E-102 24V 0V: [1680.0, 14900.0]
+  TR-E-102 HB 0V: [4120.0, 23000.0]
+  TR-E-102 PERMIT 0V: [4060.0, 11000.0]
+  TR-E-102 VSUP 0V: [4900.0, 4900.0]
+  TR-E-102 VBUS 0V: [4900.0, 4900.0]
+  TR-E-102 K2- 0V: [1000.0, 251000.0]
+  TR-E-101 VBUS 0V_VBUS: [3570.0, 5080.0]
+  TR-E-101 CAN0_0V 0V: [8.3, 8.3]
+  TR-E-101 CAN0_H CAN0_L: [128.0, 128.0]
+  TR-E-101 CAN1_H CAN1_L: [128.0, 128.0]
+  TR-E-101 CAN2_H CAN2_L: [128.0, 128.0]
+  TR-E-101 SERVO_EN 0V_EN: [20100.0, 135000000.0]

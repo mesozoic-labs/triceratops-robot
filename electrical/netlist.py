@@ -30,10 +30,11 @@ RELAY4 = [*((f"{n}1", f"{n}4", "no") for n in "1234"), *((f"{n}1", f"{n}2", "nc"
 KINDS: dict[str, list[tuple[str, str, str]]] = {
     "source48": [], "source24": [], "strip": [], "connector": [], "capacitor": [], "lamp": [], "led": [], "dcdc": [],
     "bar": [],
-    "can_transceiver": [], "usb_isolator": [], "fan": [], "computer": [], "drive": [],
+    "usb_isolator": [], "fan": [], "computer": [], "drive": [],
     "thermistor": [], "load_cell": [],
-    "board_io": [("0V", t, "link") for t in ("0V2", "0V_CAN", "0V_ADC", "0V_CUR")]
-    + [("3V3_CAN", t, "link") for t in ("3V3_ADC", "3V3_CUR")],
+    "board_io": [("0V", t, "link") for t in ("0V2", "0V_ADC", "0V_CUR", "0V_VBUS", "0V_HB", "0V_T", "0V_EN",
+                                             "0V_LIGHT", "0V_SPARE")]
+    + [("CAN0_0V", t, "link") for t in ("CAN1_0V", "CAN2_0V")] + [("3V3_ADC", "3V3_CUR", "link")],
     "board_sup": [("0V", "0V2", "link")],
     "adc": [("VDD", "E+", "link"), ("GND", "E-", "link")],
     "fuse": [("1", "2", "fuse")],

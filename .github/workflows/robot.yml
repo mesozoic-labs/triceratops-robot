@@ -28,7 +28,7 @@ jobs:
       - name: Install what the checks need
         run: |
           sudo apt-get update && sudo apt-get install -y ngspice
-          python -m pip install pyyaml==6.0.5 numpy==2.5.5 pytest==9.2.0 reuse
+          python -m pip install pyyaml==6.0.5 numpy==2.5.5 scipy==1.18.1 pillow==13.0.0 pytest==9.2.0 reuse
       - name: Every file says who wrote it and under which license
         run: reuse lint
       - name: Robot definition and the files made from it
@@ -39,7 +39,10 @@ jobs:
         run: |
           python -m electrical.check
           python -m electrical.generate --check
-          python -m pytest -q electrical --ignore=electrical/rig
+          python -m pytest -q electrical --ignore=electrical/rig --ignore=electrical/pcb
+      # Without KiCad. Whoever changes the board runs `python -m electrical.pcb.check`, which needs it.
+      - name: Circuit board of leg and robot
+        run: python -m pytest -q -rs electrical/pcb
       - name: Wiring and failures of the motor rig
         run: |
           python -m electrical.rig.check
