@@ -75,11 +75,13 @@ jobs:
         run: |
           cmake --workflow --preset ${{ matrix.preset }} | tee "$RUNNER_TEMP/log.txt"
           ! grep -F "(Skipped)" "$RUNNER_TEMP/log.txt"
+      # The guide sends people without a compiler to the runs of main. Nobody has reviewed the others yet, so their
+      # file has another name, and a pull request offers none.
       - name: Offer the finished file for download
-        if: matrix.preset == 'teensy'
+        if: matrix.preset == 'teensy' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: trike-hex
+          name: ${{ github.ref == 'refs/heads/main' && 'trike-hex' || 'trike-hex-not-from-main' }}
           path: firmware/build/teensy/trike.hex
           if-no-files-found: error
 
