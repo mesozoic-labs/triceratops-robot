@@ -77,14 +77,19 @@ def see_through(solid: cq.Workplane) -> cq.Workplane:
     """The flat part as light sees it from +z: its outline, and only the openings that go right through.
 
     A laser cuts every line of a DXF right through the sheet. A blind hole must not be in it, and of a hole with a
-    counterbore only the narrow part."""
+    counterbore only the narrow part.
+    The part is cut between its steps and never at one: a cut along the floor of a blind hole returns that floor as a
+    piece of its own, and its rim would be cut out."""
     box = bounds(solid.val())
+    ends = (box.zmin + 0.004 * box.zlen, box.zmax - 0.004 * box.zlen)
+    steps = sorted({ends[0], *(z for z in (f.Center().z for f in solid.faces("|Z").vals()) if ends[0] < z < ends[1]), ends[1]})
     faces = []
-    for share in (0.004, 0.25, 0.5, 0.75, 0.996):
-        z = box.zmin + share * box.zlen
+    for z in (*ends, *((low + high) / 2 for low, high in zip(steps, steps[1:]) if high - low > 0.01)):
         faces += [face.translate(cq.Vector(0, 0, -z)) for face in solid.section(z).faces().vals()]
-    whole = faces[0].fuse(*faces[1:]).clean()
-    return cq.Workplane(obj=cq.Compound.makeCompound(whole.Faces()))
+    whole = faces[0].fuse(*faces[1:]).clean().Faces()
+    if len(whole) != len(solid.solids().vals()):
+        raise RuntimeError(f"the cutting file would show {len(whole)} pieces: a line inside the part would cut it apart")
+    return cq.Workplane(obj=cq.Compound.makeCompound(whole))
 
 
 def _dxf(part: Part, path: Path) -> None:

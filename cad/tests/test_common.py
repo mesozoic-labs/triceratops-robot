@@ -322,6 +322,23 @@ def test_a_cutting_file_shows_only_what_goes_right_through(tmp_path):
     assert sum(e.dxftype() == "ARC" for e in lines) == 4 + 2 and sum(e.dxftype() == "LINE" for e in lines) == 4 + 2
 
 
+@pytest.mark.parametrize("side", ("+z", "-z"))
+@pytest.mark.parametrize("deep", (0.03, 1.5, 3.0, 4.5, 5.97))
+def test_a_blind_hole_of_any_depth_stays_out_of_a_cutting_file(tmp_path, side, deep):
+    """Pin holes 3 mm deep in a plate of 6 mm once stood in the file, twice each: the program had cut along their floor."""
+    part = plate()
+    start = 6.0 if side == "-z" else 0.0
+    part.hole((20, 20, start), side, 5, deep)
+    part.hole((-20, 20, start), side, 5, 6, through=True)
+    part.hole((20, -20, start), side, 9, deep)                                      # a step, and a narrow hole below it
+    part.hole((20, -20, start), side, 5, 6, through=True)
+    export._dxf(part, tmp_path / "p.dxf")
+    lines = ezdxf.readfile(tmp_path / "p.dxf").modelspace()
+    assert sorted((round(e.dxf.center.x), round(e.dxf.center.y), round(2 * e.dxf.radius, 2)) for e in lines
+                  if e.dxftype() == "CIRCLE") == [(-20, 20, 5), (20, -20, 5)]
+    assert sum(e.dxftype() == "LINE" for e in lines) == 4
+
+
 def test_every_kind_of_file_carries_the_credit(tmp_path):
     part = plate()
     for write in (export._step, export._dxf, export._stl, export._3mf):
