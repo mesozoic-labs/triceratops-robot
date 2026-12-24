@@ -4,7 +4,7 @@
     python -m cad.rig.build --check     run the checks and say which files are out of date; writes nothing
 
 It writes machine/rig/ (what a workshop gets, and the plans for the wooden board), cad/rig/bill.json (what to make and
-to buy), cad/rig/constants.json (numbers for the test programs), three parts of cad/rig/README.md and the tables in
+to buy), cad/rig/constants.json (numbers for the test programs), four parts of cad/rig/README.md and the tables in
 docs/guide/04-build-the-rig.md. Text between two marker comments is written by this program: change the model, not the
 text. The pictures have their own command, cad.rig.pictures.
 """
@@ -50,7 +50,8 @@ def texts() -> dict[Path, str]:
     out = {HERE / "bill.json": as_json(m.bill()), HERE / "constants.json": as_json(calc.constants())}
     readme = HERE / "README.md"
     page = readme.read_text()
-    for name, content in (("made parts", made_table()), ("prices", prices.report()), ("calculations", calc.report())):
+    for name, content in (("decision", calc.decision()), ("made parts", made_table()), ("prices", prices.report()),
+                          ("calculations", calc.report())):
         page = fill(page, name, content)
     guide = fill(GUIDE.read_text(), "tightening", calc.tightening())
     for step, found in m.by_step().items():

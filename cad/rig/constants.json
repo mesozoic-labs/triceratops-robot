@@ -43,6 +43,48 @@
       "X6": 0.526
     }
   },
+  "needed": {
+    "robot_mass": 18.5,
+    "motor_rise": 71.0,
+    "light_rotor": {
+      "inertia": 0.039,
+      "hind_knee": {
+        "cool": 8.0,
+        "least": 7.2
+      },
+      "hind_hip_pitch": {
+        "cool": 6.4,
+        "least": 5.8
+      },
+      "front_hip_pitch": {
+        "cool": 5.0,
+        "least": 4.5
+      },
+      "front_knee": {
+        "cool": 7.7,
+        "least": 7.0
+      }
+    },
+    "heavy_rotor": {
+      "inertia": 0.106,
+      "hind_knee": {
+        "cool": 8.8,
+        "least": 7.9
+      },
+      "hind_hip_pitch": {
+        "cool": 6.8,
+        "least": 6.2
+      },
+      "front_hip_pitch": {
+        "cool": 6.4,
+        "least": 5.8
+      }
+    },
+    "X6_at_hind_knee": {
+      "cool": 9.1,
+      "least": 8.2
+    }
+  },
   "sheet": {
     "metric": {
       "added_inertia": {

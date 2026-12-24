@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from cad.common import frame as fr  # noqa: E402
 from cad.common.assembly import Assembly  # noqa: E402
+from cad.common.drives import DRIVES  # noqa: E402
 from cad.common.part import bounds  # noqa: E402
 from cad.rig import bought, build, calc, check, leg_heat, prices  # noqa: E402
 from cad.rig import model as m  # noqa: E402
@@ -190,6 +191,42 @@ def test_the_test_programs_get_the_right_numbers():
         assert sheet["added_inertia"]["disc_with_ring_and_screws"] == pytest.approx(whole, rel=0.005)
 
 
+def test_what_the_hold_test_decides_by_hand():
+    """What an X4 has to hold on the rig: the torque of the walk, more because the leg cools less well, and more because
+    the motor may get less warm there. The page and the numbers for the test programs must say the same."""
+    text, data = plain(README), json.loads((ROOT / "cad/rig/constants.json").read_text())["needed"]
+    leg = calc.on_the_leg("hind knee", "X4")[0]
+    assert 0.92 < leg < 0.95                                                    # "6 % less torque there"
+    for walk, rotor in ((calc.WALK[calc.PLANNED]["hind knee"], "light"), (calc.WALK_HEAVY["hind knee"], "heavy")):
+        cool, least = (round(walk / leg / math.sqrt((motor - 30) / 71), 1) for motor in (75, 85))
+        assert data[f"{rotor}_rotor"]["hind_knee"] == {"cool": cool, "least": least}
+        assert f"{cool} N·m or more" in text and f"{least} to {cool} N·m" in text
+    assert calc.both(calc.WALK_TODAY, "hind knee")[0] == 9.4 and "hold 9.4 N·m, more than the maker promises" in text
+    assert data["X6_at_hind_knee"] == {"cool": 9.1, "least": 8.2} and "hold 9.1 N·m, 8.2 at the very least" in text
+    price = {row["parts"][0]: row["price"] for group in prices.lines().values() for row in group}
+    dearer = 2 * (price["RMD-X6-P20-60-E"] - price["RMD-X4-P36-36-E-L"])
+    heavier = 2 * (DRIVES["X6"].mass - DRIVES["X4"].mass)
+    assert f"add {heavier:.1f} kg, about ${round(dearer, -1):.0f} and" in text
+    # heavier robots and heavier rotors never need less
+    for joint in calc.JOINTS:
+        assert sorted(calc.WALK.values(), key=lambda walk: walk[joint]) == list(calc.WALK.values()), joint
+    assert all(calc.WALK_HEAVY[joint] > calc.WALK[calc.PLANNED][joint] for joint in calc.WALK_HEAVY)
+    assert calc.HOLD["X4"] == 8.5 and calc.DATA["X4"]["continuous_torque_by_rpm"][10] == 8.0     # "no margin"
+
+
+def test_both_holes_of_the_arm_show_what_the_gear_gives():
+    """The page says 2 b - a, because the rig itself gives twice as much with the short lever as with the long one."""
+    text, short, long = plain(README), calc.locked_stiffness(110), calc.locked_stiffness(160)
+    assert long / short == pytest.approx(2, rel=0.02)
+    assert f"({short / 1000:.1f} and {long / 1000:.1f} kN·m/rad" in text
+    for gear in (3000.0, 8600.0, 20000.0):
+        a, b = 1 / gear + 1 / short, 1 / gear + 1 / long
+        assert 2 * b - a == pytest.approx(1 / gear, rel=0.01)
+    assert f"it is {math.degrees(1 / 8600):.4f}° for each" in text.replace("that is", "it is")
+    assert f"about {math.degrees(1 / long):.4f}°" in text
+    assert f"which is {math.degrees(21 / 8600):.2f}° at 21 N·m" in text
+
+
 FIRST = load()["control"]["bringup_limits"]
 SIZE_OF_CELL = "{:g} to {:g} mm high, at most {:g} mm wide and {:g} mm thick".format(*bought.CELLS, *bought.CELL_MOST)
 
@@ -275,11 +312,12 @@ def test_the_readme_names_the_sizes_of_the_model():
                  for joint in ("hip pitch", "hind knee"))
     limit, hot = ({n: calc.speeds(n)["the controller's limit"] for n in m.ARM}, load()["temperature_c"])
     small = math.hypot(calc.CELL_ERROR, calc.CELL_DRIFT) * calc.CELL_N * m.ARM["X4"] / 1000
+    cool, least = calc.both(calc.WALK[calc.PLANNED]["hind knee"], "hind knee")
+    apart = round(100 * (1 - least / cool))
     numbers = {
         f"it allows {FIRST['torque']:g} N·m and {FIRST['speed_rpm']} rpm": "before the calibration",
         f"warns at {hot['warn']} °C and stops the drive at {hot['limit']} °C": "too hot",
-        f"take {hot['limit']} °C minus its warmest room: with 30 °C that is {hot['limit'] - 30} K, and "
-        f"{100 * (1 - math.sqrt((hot['limit'] - 30) / calc.RISE)):.0f} % less torque": "hold on the robot",
+        f"The robot's own limits, {hot['warn']} and {hot['limit']} °C in a warm room, are already in": "hold on the robot",
         f"limit, {limit['X4']:g} rpm with an X4 and {limit['X6']:g} rpm with an X6": "braking",
         f"errs by {small:.2f} N·m in the {m.ARM['X4']:.0f} mm hole": "small motors",
         f"At {trip['X4']:g} rpm (X4) or {trip['X6']:g} rpm (X6) the controller": "speed at which it switches off",
@@ -293,11 +331,11 @@ def test_the_readme_names_the_sizes_of_the_model():
         "the arm then swings at {:.0f} Hz and not at {:.0f}".format(*heavy): "longer lever for the heavy rotor",
         f"a drive holds {hip[0]} % less torque there": "hip pitch",
         f"a drive holds {knee[0]} % less torque there": "hind knee",
-        f"take {hip[0]} % off what the rig shows for a hip pitch and {knee[0]} % for a hind knee": "decision",
-        f"take {hip[0]} % off at a hip pitch and {knee[0]} % at a hind knee": "table of questions",
+        f"{cool} N·m and {least} N·m must be told apart, and they are {apart} % apart": "table of questions",
         f"hardly moves, it is {hip[1]} % and {knee[1]} %": "the leg's plates at their worst",
         f"without any resistance would lose {hip[2]} % and {knee[2]} %": "the same, and all heat reaches the plate",
-        f"the step from 7.5 to 5.9 N·m is {100 * (1 - 5.9 / 7.5):.0f} %": "the two cases of the review",
+        f"the {cool} and {least} N·m between which the rig has to [decide](#what-the-answers-decide) are {apart} % apart":
+            "the same, below",
         f"| {SIZE_OF_CELL}, M8 threads |": "load cell",
         f"| {bought.BRACKETS[0]:g} to {bought.BRACKETS[1]:g} mm thick at the screw |": "brackets",
         f"{m.HOUSING_Y - z.top - sheet:.0f} mm in front of the disc": "sheet to disc",

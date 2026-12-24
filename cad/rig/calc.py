@@ -90,6 +90,25 @@ LEG = {"hip pitch": {"X4": (0.365, 0.323), "X6": (0.381, 0.331)},
 RISE = 71.0                             # K, from the room to the X4's own sensor after 90 minutes at 8.5 N·m (maker)
 K_ALU, K_STEEL, K_POLYESTER, K_CORK = 167.0, 50.0, 0.3, 0.07    # W/mK. The last two assumed
 
+# N·m that a drive gives for long while the robot walks: root mean square over the worst of many simulated walks, by the
+# weight of the robot (kg, everything on board). Worked out on 24 December 2026 for the guided walk on a flat floor,
+# with the center of mass 26 mm ahead of the middle between front and hind hips, a light rotor in the X4 and 10 % of
+# the torque lost in a knee's rod (assumed).
+WALK = {16.5: {"hind knee": 5.16, "hind hip pitch": 4.38, "front hip pitch": 3.61, "front knee": 5.09},
+        17.5: {"hind knee": 5.56, "hind hip pitch": 4.64, "front hip pitch": 3.73, "front knee": 5.43},
+        18.5: {"hind knee": 5.96, "hind hip pitch": 4.89, "front hip pitch": 3.86, "front knee": 5.77},
+        20.0: {"hind knee": 6.55, "hind hip pitch": 5.27, "front hip pitch": 4.06, "front knee": 6.28}}
+PLANNED = 18.5                          # kg that the robot is planned to weigh
+WALK_HEAVY = {"hind knee": 6.53, "hind hip pitch": 5.25, "front hip pitch": 4.89}   # the same at 18.5 kg, heavy rotor
+WALK_X6 = 6.77                          # an X6 at the hind knee of a robot that weighs 19.4 kg because of it
+WALK_TODAY = 7.02                       # hind knee at 18.5 kg with the center of mass only 20 mm ahead
+ROTORS = {"light": 0.039, "heavy": 0.106}                           # kg·m2 at the output, as in those walks
+# Where the leg's cooling was worked out for that joint, and its drive. Nobody has drawn the front leg: as a hind knee.
+JOINTS = {"hind knee": ("hind knee", "X4"), "hind hip pitch": ("hip pitch", "X4"),
+          "front hip pitch": ("hip pitch", "X4"), "front knee": ("hind knee", "X6")}
+ROOM = 30.0                             # °C, a warm room
+WARN, STOP = (float(load()["temperature_c"][name]) for name in ("warn", "limit"))
+
 # Cork on steel, dry. One table gives 0.35 for standing contact; the range is an estimate.
 CORK_MU = (0.25, 0.35, 0.50)
 BRAKE = {"X4": DATA["X4"]["continuous_torque_by_rpm"][30], "X6": HOLD["X6"]}        # N·m wanted at 30 rpm
@@ -470,6 +489,40 @@ def on_the_leg(joint: str, name: str) -> tuple[float, float, float]:
         (inside, likely), (inside, worst), (0.0, worst)))
 
 
+def needed(torque: float, joint: str, motor: float, drive: str | None = None) -> float:
+    """N·m that a drive has to hold on this rig, RISE warmer than the room, so that its motor gets no warmer than
+    `motor` °C when it gives `torque` for long on the leg, in a warm room. The leg's poorer cooling is in it."""
+    place, planned = JOINTS[joint]
+    return torque / on_the_leg(place, drive or planned)[0] / math.sqrt((motor - ROOM) / RISE)
+
+
+def both(torque: float, joint: str, drive: str | None = None) -> tuple[float, float]:
+    """The same for the temperature at which the controller warns, and for the one at which it stops the drive."""
+    return tuple(round(needed(torque, joint, motor, drive), 1) for motor in (WARN, STOP))
+
+
+def decision() -> str:
+    """The two tables of the README that say what the hold test decides."""
+    planned = WALK[PLANNED]
+    rows = []
+    for walk in (planned, WALK_HEAVY):
+        safe, limit = both(walk["hind knee"], "hind knee")
+        hips = both(walk["hind hip pitch"], "hind hip pitch")[1]
+        rows.append((f"{safe} N·m or more", f"{limit} to {safe} N·m", f"{hips} to {limit} N·m", "less"))
+    lighter = max(kg for kg in WALK if kg < PLANNED)
+    gets = ("X4 on all six joints, as planned",
+            f"X4 on all six, but the robot rests in between, or it weighs {lighter:g} kg at most",
+            "X6 on the two hind knees", "X6 on the two hind hips as well, or a robot that only crawls")
+    first = table(("The robot gets", f"if the X4's rotor is light ({ROTORS['light']} kg·m² at the output, or less) and "
+                   "the X4 holds", f"or if it is heavy (near {ROTORS['heavy']} kg·m²) and the X4 holds"),
+                  list(zip(gets, *rows)))
+    names = [f"{joint[0].upper()}{joint[1:]}, {drive}" for joint, (_, drive) in JOINTS.items()]
+    second = table(("The robot weighs", *names),
+                   [(f"{kg:g} kg", *("{} / {}".format(*both(walk[joint], joint)) for joint in JOINTS))
+                    for kg, walk in WALK.items()])
+    return f"{first}\n\nFor other weights, in N·m, to stay cool / at the very least (light rotor):\n\n{second}"
+
+
 # --- brake ------------------------------------------------------------------------------------------------------------
 
 def friction_radius() -> float:
@@ -606,6 +659,13 @@ def constants() -> dict:
             "rig": {name: round(heat_paths()[f"drive plate {name}, painted"] + CASE, 3) for name in DRIVES},
             **{joint.replace(" ", "_"): {name: round(likely + CASE, 3) for name, (likely, _) in cools.items()}
                for joint, cools in LEG.items()}},
+        "needed": {     # N·m to hold on this rig, the motor motor_rise K above the room. The leg's cooling is in it
+            "robot_mass": PLANNED, "motor_rise": RISE,
+            **{f"{name}_rotor": {"inertia": ROTORS[name],
+                                 **{joint.replace(" ", "_"): dict(zip(("cool", "least"), both(torque, joint)))
+                                    for joint, torque in walk.items()}}
+               for name, walk in (("light", WALK[PLANNED]), ("heavy", WALK_HEAVY))},
+            "X6_at_hind_knee": dict(zip(("cool", "least"), both(WALK_X6, "hind knee", "X6")))},
         "sheet": {},
     }
     for s in (METRIC, INCH):
