@@ -3,6 +3,17 @@
 cmake_minimum_required(VERSION 3.22)
 project(trike_firmware C CXX)
 
+# A number that was changed in a YAML file reaches the board only through robot/generate.py.
+file(STRINGS core/include/trike/robot_config.hpp generated LIMIT_COUNT 5)
+foreach(source robot.yaml link.yaml)
+  file(SHA256 ${CMAKE_CURRENT_SOURCE_DIR}/../robot/${source} now)
+  if(NOT "// ${source} ${now}" IN_LIST generated)
+    message(FATAL_ERROR "robot/${source} has changed. First run: python3 robot/generate.py")
+  endif()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../robot/${source}
+    core/include/trike/robot_config.hpp)
+endforeach()
+
 option(TRIKE_SANITIZE "Check memory and undefined behavior while running" OFF)
 option(TRIKE_TESTS "Build the tests too" ON)
 

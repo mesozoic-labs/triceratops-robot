@@ -37,6 +37,9 @@ struct Truth {
   bool timeout_echo = true;   // answer to 0xB3: the command again (text of 2.32) or zeros (its example)
   bool timeout_works = true;  // false: it goes on for ever, whatever 0xB3 says
   int unknown_command = -1;   // it ignores this one, as an older drive firmware might. 0x400: the motion mode
+  bool deaf = false;          // it answers questions only. It goes on with its last order and does not let go either
+  bool angle_stuck = false;   // 0x92 tells for ever the angle of the moment when this began, as with a broken encoder
+  bool speed_stuck = false;   // every answer tells for ever the speed of the moment when this began
   double rom_time = 0.0;      // s it hears nothing while it writes its ROM. Estimated: the manual does not mention it
   bool rom_first = false;     // it writes first and answers then, or the other way round
 };
@@ -128,6 +131,8 @@ class VirtualDrive {
   double next_zero_ = 0.0;  // as well (2.9, 2.10)
 
   double angle_ = 0.0;  // as the drive counts it
+  double told_ = 0.0;   // with 0x92
+  double told_speed_ = 0.0;
   double speed_ = 0.0;
   double torque_ = 0.0;
   double ramp_ = 0.0;  // of its own speed loop

@@ -15,7 +15,8 @@ that you will have seen the same program work with motors that exist only in you
 | Teensy 4.1 | `TEENSY-4.1` | from the list of the motor rig |
 | USB cable, A to Micro-B | `USB-A-MICROB` | It must carry data. Many cables that came with a charger do not |
 | Computer with Ubuntu 24.04 | | from [chapter 6](06-set-up-the-computer.md). Another system: see [below](#other-computers) |
-| Internet | | for about 10 MB, and for the packages of parts A and B |
+| Internet | | 137 MB of packages for part A and 574 MB for part B, on a computer that has none of them yet |
+| Room on the disk | | 0.5 GB for part A and 3.1 GB for part B |
 
 ## Safety
 
@@ -30,9 +31,10 @@ The virtual board is the same program with simulated motors. Later chapters use 
 tried on the virtual board first.
 
 1. Open a terminal in the folder of this repository. Install what the virtual board needs. Packages that are there
-   already stay as they are.
+   already stay as they are. The first line fetches the list of packages. Without it a new Ubuntu finds none.
 
    ```bash
+   sudo apt update
    sudo apt install build-essential cmake git python3
    ```
 
@@ -51,13 +53,14 @@ tried on the virtual board first.
        0.002 s  BOOT  POWER
    ```
 
-3. Open a second terminal in the same folder. Ask the board how it is. This only asks, nothing moves.
+3. Open a second terminal in the same folder. Ask the board how it is. Nothing moves.
 
    ```bash
    python3 firmware/check_board.py
    ```
 
-   Right when `Configuration` ends with `the same as here`, and `Control cycles` shows 495 to 505 per second.
+   Right when the first line says `VIRTUAL board`, `Configuration` ends with `the same as here`, and `Control cycles`
+   shows 495 to 505 per second. Every tool names its board in its first line: `VIRTUAL board` or `Teensy`.
 
 4. Go back to the first terminal, type `quit` and press Enter.
 
@@ -80,8 +83,8 @@ tried on the virtual board first.
    Right when you see these lines near the end. The sizes may differ a little.
 
    ```text
-   Flash  89 KB of 7936 KB
-   RAM1   code 67 KB, variables 32 KB, left for the stack 384 KB of 512 KB
+   Flash  92 KB of 7936 KB
+   RAM1   code 70 KB, variables 33 KB, left for the stack 383 KB of 512 KB
    RAM2   12 KB of 512 KB
    ...
    100% tests passed, 0 tests failed out of 1
@@ -92,11 +95,18 @@ tried on the virtual board first.
 
 The result is the file `firmware/build/teensy/trike.hex`.
 
-**Without a compiler:** GitHub builds the same file after every change and keeps it for 90 days. Open the
-[list of these runs](https://github.com/mesozoic-labs/triceratops-robot/actions/workflows/robot.yml), choose the
-newest one with a green tick, and download `trike-hex` at the bottom of its page. You need a GitHub account. Unpack the
-file and open it with the Teensy Loader, as described for [Windows](#other-computers). It fits only if the folder on
-your computer has the same version: part D shows that.
+**Without a compiler:** GitHub builds the same file after every change and keeps it for 90 days. You need a GitHub
+account.
+
+1. Open the list of the
+   [successful runs of the branch `main`](https://github.com/mesozoic-labs/triceratops-robot/actions/workflows/robot.yml?query=branch%3Amain+event%3Apush+is%3Asuccess).
+   Take no other run: only what is in `main` has been checked.
+2. Open the newest one. Its page shows the version, seven characters such as `889e9b9`. Write them down.
+3. Download `trike-hex` at the bottom of the page, and unpack it. If the file is called `trike-hex-not-from-main`, it is
+   the wrong run.
+4. Open it with the Teensy Loader, as described for [Windows](#other-computers).
+5. In part D the line `Board` must show the same seven characters. **If it does not, another program guards your
+   motors.** `Configuration` alone does not show that: it compares the settings, not the program.
 
 ## Part C: Copy it into the Teensy
 
@@ -144,25 +154,26 @@ to.
 2. Compare. This is the answer of the emulated chip with nothing but the USB cable. Your numbers will be others.
 
    ```text
-   Port             /dev/ttyACM0
+   Port             Teensy at /dev/ttyACM0
    Board            Teensy, firmware 889e9b9
-   Configuration    0xECE5D682, the same as here
+   Configuration    0x12345678, the same as here
    Running for      5 s, started by POWER
    Control cycles   500 per second, the longest took 35 us
    State            SETUP
+   Warnings         none
    Stop requested   yes
-   Contactor        open
+   Contactor        open, permit no
    Bus voltage      14.4 V
    ...
    ```
 
    | Line | Right |
    | --- | --- |
-   | Board | `Teensy`, then the version of the repository. `-dirty` behind it means that you have changed files |
+   | Port, Board | `Teensy`, then the version of the repository. `-dirty` behind it means that you have changed files |
    | Configuration | ends with `the same as here`. The number itself does not matter |
-   | Control cycles | 495 to 505 per second, the longest took less than 1000 us |
+   | Control cycles | 495 to 505 per second. The longest, from its start signal to its end, took less than 1000 us |
    | State | `SETUP` |
-   | Stop requested, Contactor | `yes` and `open`. A wire that is not there counts as a stop |
+   | Stop requested, Contactor | `yes`, and `open, permit no`. A wire that is not there counts as a stop |
    | All others | Any number or `none`. Without wires they mean nothing |
 
 3. Pull the USB cable out, plug it in again and ask once more. The answer must be the same.
@@ -172,9 +183,21 @@ to.
    [part E of chapter 12](12-wire-the-leg.md#part-e-first-power-without-drives) for the leg. A Teensy that has worked
    there before goes back to its place.
 
-**From now on:** whenever `robot/robot.yaml`, `robot/link.yaml` or the folder `firmware/` has changed, repeat parts B, C
-and D. The board refuses to work with a computer that has another configuration. The zeros of a leg that are stored in
-its Teensy should survive this (not tried). If they do not, the board refuses to arm and names the joints.
+   Below the table the program names everything that is wrong, with the reason. Here nothing may stand there.
+
+**From now on:**
+
+- **After a new version of the repository** (`git pull`), repeat parts B, C and D.
+- **After you have changed `robot/robot.yaml` or `robot/link.yaml` yourself,** the numbers first have to get into the
+  program. Do this in the folder of the repository, then parts B, C and D. Without it the build stops and says so.
+
+  ```bash
+  sudo apt install python3-yaml
+  python3 robot/generate.py
+  ```
+
+The board refuses to work with a computer that has another configuration. The zeros of a leg that are stored in its
+Teensy should survive a new program (not tried). If they do not, the board refuses to arm and names the joints.
 
 ## What the lights mean
 
@@ -192,14 +215,20 @@ same.
 
 | You see | Do this |
 | --- | --- |
+| `Unable to locate package` | `sudo apt update`, then the same command again |
+| `robot/robot.yaml has changed`, and the build stops | See ["From now on"](#part-d-check-it) in part D |
 | `Waiting for Teensy device...` stays after you pressed the button | The computer does not see the Teensy. Take another cable. Use a socket of the computer, not a hub. If the Teensy is in the rig, take it out and flash it on the table: we do not know yet whether copying works through the USB isolator |
 | The same, and the Teensy is in the box of the leg | There it gets no power from USB: switch the 24 V adapter on. The 48 V supply stays unplugged. Then connect the computer straight to the Teensy, without the isolator |
 | `Found device but unable to open`, or `check USB permissions` | Pull the USB cable out and plug it in again. The package `teensy-loader-cli` contains the rule that lets you use the Teensy, but it works only for a Teensy plugged in later |
 | `There is no board` | Run `lsusb -d 16c0:`. A line with `16c0:0483`: the program runs, so wait a few seconds and ask again. `16c0:0478`: the Teensy waits for a program, repeat part C. No line: cable or power |
-| `/dev/ttyACM0 cannot be opened: Permission denied` | As two rows above. If it stays: `sudo usermod -aG dialout $USER`, then log out and in again |
-| `No answer` | Another program is on the Teensy, or another program on the computer uses the port. Close everything that talks to the board. Then repeat part C |
+| `There is more than one board` | Name the port that you mean behind the command: `python3 firmware/check_board.py /dev/ttyACM0` |
+| `cannot be opened: Permission denied` | Pull the USB cable out and plug it in again. If it stays: `sudo usermod -aG dialout $USER`, then log out and in again |
+| `cannot be opened: Another program uses it` | Only one program at a time may talk to the board. Find the other one, for example `watch.py` or `trike_bench` in another terminal, and end it with Ctrl+C |
+| `It is no serial port` | The name behind the command is wrong. Leave it away, then the program looks for the board itself |
+| `No answer`, or bytes that the program does not know | Another device, or another program is on the Teensy. Then repeat part C |
 | `NOT the same as here` | The Teensy has another version than the folder on your computer. Repeat parts B and C |
-| `it should be 500` behind the control cycles | The computer is too busy to listen, or the board is late. Close other programs and try again |
+| `it should be 500` behind the control cycles | The board itself is late. It does not depend on how busy your computer is. Do not use it with a motor, and [tell us](https://github.com/mesozoic-labs/triceratops-robot/issues) |
+| `State FAULT, because of ...` | The board has stopped for the reason that stands below the table. It stays so until a program of a later chapter clears it, or until it is without power for a moment |
 | The build stops at a warning | Your compiler is newer than ours. See [the firmware's README](../../firmware/README.md#build-and-test) |
 | Nothing at all works any more | Press the button and repeat part C. The part of the Teensy that takes new programs is a separate chip, so a bad program cannot lock you out |
 
@@ -228,9 +257,9 @@ The robot needs Ubuntu later, for ROS 2. This chapter also works elsewhere, but 
 ## Check before you go on
 
 - [ ] The virtual board has answered (part A).
-- [ ] `check_board.py` shows `Teensy` and `the same as here`.
+- [ ] `check_board.py` shows `Teensy` and `the same as here`. With a file from GitHub: the seven characters of its run.
 - [ ] 495 to 505 control cycles per second, the longest shorter than 1000 us.
-- [ ] State `SETUP`, stop requested `yes`, contactor `open`, with nothing but the USB cable connected.
+- [ ] State `SETUP`, stop requested `yes`, contactor `open, permit no`, with nothing but the USB cable connected.
 - [ ] The same again after the cable has been out.
 
 Next, one of these:

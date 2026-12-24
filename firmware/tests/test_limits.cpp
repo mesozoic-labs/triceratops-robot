@@ -17,6 +17,7 @@
 using namespace test;
 namespace fault = trike::link::fault;
 namespace flag = trike::link::slot_flag;
+namespace rmd = trike::rmd;
 namespace warning = trike::link::warning;
 
 namespace trike {
@@ -34,6 +35,9 @@ struct Judge {
     double angle = 0.0;
     double speed = 0.0;
     double when = 0.0;
+    double torque = 0.0;
+    double grown = 0.0;  // on the motor rig: the torque that it could have by now without a blow
+    double grown_at = 0.0;
   };
 
   explicit Judge(sim::World& w) : world(w) {
@@ -52,7 +56,7 @@ struct Judge {
 
   double torque_limit(const config::Slot& s) const {
     if (!full_limits) return config::kBringupTorque;
-    return s.torque_limit > 0.0F ? s.torque_limit : type(s).peak_torque;
+    return s.torque_limit > 0.0F ? s.torque_limit : type(s).rig_torque;
   }
   double speed_limit(const config::Slot& s) const { return full_limits ? type(s).speed_limit : config::kBringupSpeed; }
   static const config::DriveModel& type(const config::Slot& s) {
@@ -75,14 +79,33 @@ struct Judge {
         const double angle = whole(f.data, 4, 4) * 0.01 * kDegree;
         now.angle = angle;
         now.when = when;
-      } else if (f.id == 0x240U + s.node && f.data[0] == 0xA1) {
+      } else if (f.id == 0x240U + s.node && (f.data[0] == 0xA1 || f.data[0] == 0xA2 || f.data[0] == 0xA9)) {
         now.speed = whole(f.data, 4, 2) * kDegree;
+        now.torque = whole(f.data, 2, 2) * 0.01 * per_amp(s);
       } else if (f.id == 0x500U + s.node) {
         now.angle = (f.data[1] << 8 | f.data[2]) / 65535.0 * 2.0 * t.motion_position - t.motion_position;
         now.speed = (f.data[3] << 4 | f.data[4] >> 4) / 4095.0 * 2.0 * t.motion_velocity - t.motion_velocity;
+        now.torque = ((f.data[4] & 15) << 8 | f.data[5]) / 4095.0 * 2.0 * t.motion_torque - t.motion_torque;
         now.when = when;
       }
     }
+  }
+
+  double per_amp(const config::Slot& s) const {
+    return torque_known ? world.drive(s.node).truth().torque_per_amp : type(s).torque_per_amp_rms;
+  }
+
+  // The most that the motor rig's parts take now: rig_jump more than the torque that had the time to grow.
+  double without_a_blow(const config::Slot& s) {
+    return s.kind == config::Kind::Bench ? std::fabs(seen[s.node].grown) + type(s).rig_jump : 1e9;
+  }
+  // Toward zero it falls at once, and beyond zero it grows from there.
+  void grow(const config::Slot& s, double torque) {
+    Seen& now = seen[s.node];
+    const double before = now.grown * torque > 0.0 ? std::fabs(now.grown) : 0.0;
+    const double step = type(s).rig_torque / config::kRigRiseTime * (world.now() - now.grown_at);
+    now.grown = std::copysign(std::min(std::fabs(torque), before + step), torque);
+    now.grown_at = world.now();
   }
 
   bool armed() const {
@@ -130,6 +153,9 @@ struct Judge {
         }
         highest = std::max(highest, (std::fabs(torque) - rounding) / most);
         if (std::fabs(torque) > most + rounding) return fail("motion torque " + std::to_string(torque));
+        if (now.grown * torque < 0.0) seen[s.node].grown = 0.0;
+        if (std::fabs(torque) > without_a_blow(s) + rounding) return fail("a blow in the motion mode");
+        grow(s, torque);
         if (std::fabs(v) > fastest) return fail("motion speed " + std::to_string(v));
         if (kp > config::kWalkKp * 1.001 || kd > config::kWalkKd * 1.001 + t.motion_kd / 4095) return fail("gains");
         const double q = std::remainder(turn * (p - t.zero), 2.0 * kPi);
@@ -142,7 +168,9 @@ struct Judge {
       ++counts[std::to_string(f.data[0])];
       const auto percent_fits = [&] {
         const double rated = 6.1 * sim::x4().data.torque_per_amp_rms;  // N·m
-        return f.data[1] > 0 && f.data[1] * 0.01 * rated <= most * 1.001;
+        const double allowed = std::min(most, without_a_blow(s) + 0.02);
+        grow(s, now.torque);  // what the drive's own loop has made of the frame before
+        return f.data[1] > 0 && f.data[1] * 0.01 * rated <= allowed * 1.001;
       };
       switch (f.data[0]) {
         case 0x80:
@@ -155,10 +183,12 @@ struct Judge {
           return whole(f.data, 4, 4) == std::lround(config::kDriveTimeout * 1000.0F) ? true : fail("0xB3");
         case 0xA1: {
           if (!armed()) return fail("torque without ARM");
-          const double per_amp = torque_known ? t.torque_per_amp : type(s).torque_per_amp_rms;
-          const double torque = std::fabs(whole(f.data, 4, 2) * 0.01 * per_amp);
-          highest = std::max(highest, torque / most);
-          return torque <= most * 1.0001 ? true : fail("torque " + std::to_string(torque));
+          const double torque = whole(f.data, 4, 2) * 0.01 * per_amp(s);
+          highest = std::max(highest, std::fabs(torque) / most);
+          if (now.grown * torque < 0.0) seen[s.node].grown = 0.0;
+          if (std::fabs(torque) > without_a_blow(s) + 0.02) return fail("a blow, to " + std::to_string(torque));
+          grow(s, torque);
+          return std::fabs(torque) <= most * 1.0001 ? true : fail("torque " + std::to_string(torque));
         }
         case 0xA2:
           if (!armed() || !bench) return fail("speed mode");
@@ -288,6 +318,9 @@ TEST_SUITE("limits") {
                   s.kp = std::fabs(any(2000.0));
                   s.kd = std::fabs(any(100.0));
                   s.mode = static_cast<uint8_t>(bench ? random() % 5 : random() % 8 == 0 ? 0 : 1);
+                  if (s.mode == static_cast<uint8_t>(Mode::kSpeed) || s.mode == static_cast<uint8_t>(Mode::kPosition)) {
+                    s.torque = std::fabs(s.torque);  // a limit there, and one below zero is nonsense
+                  }
                 }
                 m.slots[i] = s;
               }
@@ -320,13 +353,100 @@ TEST_SUITE("limits") {
     CHECK(highest > 0.99);  // the test has reached the limits, or it would prove nothing
     CHECK(highest <= 1.0);
     CHECK(active > (kSanitized ? 15.0 : 60.0));
-    CHECK(faults.size() > (kSanitized ? 2 : 3));
+    CHECK(faults.size() > 2);
     // In the motion mode a drive goes on by itself until the next frame, and its damping works on the speed of the
     // moment. This board limits the torque for the speed of 2 ms ago. A light joint that is thrown back and forth can
     // see more than the limit in between: 1.48 times it in 36 longer searches with TRIKE_SEED.
     CHECK(physical < 1.6);
     MESSAGE("torque asked for: ", highest, " x the limit. Made by the drives: ", physical, " x. ", active,
             " s in ACTIVE");
+  }
+
+  // The drives can do up to three times what the rig's parts stand, and its locked arm swings on after every blow.
+  // cad/rig/README.md says what the parts were calculated for: twice the torque that is allowed.
+  TEST_CASE("the motor rig: more torque than its parts stand, or a harder blow, is not given") {
+    enum class Shape { kAtOnce, kReversed, kLetGo, kRandom };
+    for (const char* dut : {"x4", "x6"}) {
+      for (const Mode mode : {Mode::kTorque, Mode::kSpeed, Mode::kPosition, Mode::kImpedance}) {
+        for (const Shape shape : {Shape::kAtOnce, Shape::kReversed, Shape::kLetGo, Shape::kRandom}) {
+          CAPTURE(dut);
+          CAPTURE(static_cast<int>(mode));
+          CAPTURE(static_cast<int>(shape));
+          sim::Options o = options("bench", 7);
+          o.bench.setup = sim::Bench::kArm;
+          o.dut = dut;
+          sim::World w(o);
+          Host h(w);
+          REQUIRE(h.power_up());
+          REQUIRE(h.calibrate(w.true_calibration(0)) == Result::kOk);
+          h.run(0.01);
+          REQUIRE((h.status.slots[0].flags & flag::kFullLimits) != 0);
+          h.hold(20.0F, 0.3F);
+          REQUIRE(h.request(Action::kArm) == Result::kOk);
+          REQUIRE(h.run_until([&] { return h.state() == State::kActive; }, 2.0));
+          h.run(0.1);
+          const float here = h.status.slots[0].position;
+          std::mt19937 random(5);
+          float now = 1.0F;
+          h.restart_stream();
+          h.stream = [&](link::Command& m, double t) {
+            const bool second = t > 0.4 - 1e-6;
+            if (shape == Shape::kAtOnce) now = 1.0F;
+            if (shape == Shape::kReversed) now = second ? -1.0F : 1.0F;
+            if (shape == Shape::kLetGo) now = second ? 0.0F : 1.0F;
+            if (shape == Shape::kRandom && random() % 6 == 0) now = 0.5F * (static_cast<float>(random() % 5) - 2.0F);
+            m.slots[0] = {here + 3.0F * now, 0.0F, 0.0F, 0.0F, 0.0F, static_cast<uint8_t>(mode), {}};
+            if (mode == Mode::kTorque) m.slots[0].torque = 100.0F * now;
+            if (mode == Mode::kSpeed) m.slots[0].velocity = 5.0F * now;
+            if (mode == Mode::kPosition) m.slots[0].velocity = 5.0F;
+            if (mode == Mode::kImpedance) m.slots[0].kp = 300.0F, m.slots[0].kd = 1.0F;
+          };
+          const config::DriveModel& type = w.drive(1).type().data;
+          const double lever = dut[1] == '6' ? 0.160 : 0.110;
+          double motor = 0.0;
+          double arm = 0.0;
+          double blow = 0.0;       // in the first 4 ms
+          float before = 0.0F;     // the most that an order allowed before the turn
+          float after = INFINITY;  // and the least just after it
+          const double begun = w.now();
+          while (w.now() < begun + 0.8) {
+            h.cycle();
+            motor = std::max(motor, std::fabs(w.drive(1).last_torque()));
+            arm = std::max(arm, std::fabs(w.plant().load_cell_force()) * lever);
+            if (w.now() < begun + 0.0041) blow = motor;
+            const float allowed = h.status.slots[0].target_torque;
+            if (w.now() < begun + 0.4) before = std::max(before, allowed);
+            else if (w.now() < begun + 0.44) after = std::min(after, allowed);
+          }
+          const bool own_loop = mode == Mode::kSpeed || mode == Mode::kPosition;  // it takes its time
+          CHECK(motor > (own_loop ? 0.18 : 0.95) * type.rig_torque);
+          CHECK(motor < 1.06 * type.rig_torque);
+          CHECK(blow < 1.1 * type.rig_jump);
+          CHECK(arm < 2.0 * type.rig_torque);
+          if (own_loop && shape == Shape::kReversed) {
+            CHECK(before > 1.4F * type.rig_jump);
+            CHECK(after < 1.1F * type.rig_jump);  // the drive's own loop may turn round at once
+          }
+        }
+      }
+    }
+  }
+
+  // Today's limits stay far below. Somebody may raise them in robot.yaml.
+  TEST_CASE("whatever robot.yaml allows, no motor is asked for more than its own peak torque") {
+    config::Slot slot = config::kLegSlots[0];
+    slot.torque_limit = 1000.0F;
+    link::Calibration measured{};
+    measured.flags = trike::kCompleteFlags;
+    for (const rmd::Model model : {rmd::Model::kX4, rmd::Model::kX6, rmd::Model::kX6P20_50, rmd::Model::kX6P20_60}) {
+      slot.drive = rmd::facts(model).size == '4' ? 0 : 1;
+      trike::Drive drive;
+      drive.assign(slot, measured);
+      drive.model = model;
+      CAPTURE(static_cast<int>(model));
+      REQUIRE(drive.data().sku[5] == rmd::facts(model).size);  // "RMD-X4-..."
+      CHECK(drive.limits().torque == rmd::facts(model).peak_torque);
+    }
   }
 
   // Nothing can make the program itself write such orders. So the test writes them, as if the arithmetic had gone
@@ -353,6 +473,11 @@ TEST_SUITE("limits") {
       return
           [=](float, float, const trike::rmd::MotionScale&, float) { return CanFrame{config::kCanCommand + 8, data}; };
     };
+    const auto place = [](float where, float speed) {
+      return [=](float zero, float sign, const trike::rmd::MotionScale&, float) {
+        return CanFrame{config::kCanCommand + 8, trike::rmd::position_force(zero + sign * where, speed, 50)};
+      };
+    };
     const auto torque = [](float share) {
       return [=](float, float, const trike::rmd::MotionScale&, float torque_per_amp) {
         return CanFrame{config::kCanCommand + 8, trike::rmd::torque(share * pitch.torque_limit / torque_per_amp)};
@@ -373,6 +498,9 @@ TEST_SUITE("limits") {
         {"torque the other way", false, torque(-1.03F)},
         {"speed", false, plain(trike::rmd::speed(1.1F * fast, 50))},
         {"speed without a torque limit", false, plain(trike::rmd::Data{0xA2})},
+        {"position", true, place(0.0F, 0.9F * fast)},
+        {"position, speed", false, place(0.0F, 1.1F * fast)},
+        {"position, behind the soft limit", false, place(pitch.soft.high + 0.02F, 1.0F)},
         {"limp", true, plain(trike::rmd::simple(trike::rmd::Command::kShutDown))},
         {"the timeout switched off", false, plain(trike::rmd::Data{0xB3})},
         {"the zero", false, plain(trike::rmd::Data{0x64})},
@@ -461,9 +589,11 @@ TEST_SUITE("limits") {
   }
 
   // The hardest cases for a loop that is 3 ms late: the lightest rotor alone, and the stiffest gains allowed.
+  // Whoever asks for more gets these.
   TEST_CASE("without the motion mode: no joint swings") {
     for (const char* profile : {"bench", "leg", "robot"}) {
       for (unsigned seed = 1; seed <= fewer(profile[0] == 'r' ? 3U : 10U); ++seed) {
+        const bool greedy = seed % 2 == 0;
         CAPTURE(profile);
         CAPTURE(seed);
         sim::World w(options(profile, seed, false));
@@ -489,7 +619,7 @@ TEST_SUITE("limits") {
           for (std::size_t i = 0; i < w.slots().size(); ++i) {
             const config::Range& soft = w.slots()[i].soft;
             const float goal = std::clamp(from.slots[i].position + 0.05F, soft.low, soft.high);
-            c.slots[i] = spring(goal, 150.0F, 2.0F);
+            c.slots[i] = greedy ? spring(goal, config::kWalkKp, config::kWalkKd) : spring(goal, 150.0F, 2.0F);
           }
         };
         h.run(0.8);

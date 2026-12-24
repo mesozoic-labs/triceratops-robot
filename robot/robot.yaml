@@ -123,14 +123,23 @@ joints:
 leg_clash_guard:
   min_distance: 0.110
 
+# The most torque that the parts of a leg stand at a drive's output, N·m. No joint of that leg may be allowed more, and
+# a stronger drive does not change it. The front legs have no number yet, because nobody has designed them.
+leg_strength:
+  hind: 36.0                      # cad/leg/README.md, "An X6 is stronger than this leg"
+
 # What the firmware can be asked to run. A profile lists the drives that must answer before anything is enabled.
 #   bench  one drive under test and, for some tests, a second one as the load, on the motor test rig. Either may be an X4
-#          or an X6: the firmware reads the model from the drive and allows up to that drive's peak torque.
+#          or an X6: the firmware reads the model from the drive and takes the limits that the rig's parts have for it.
 #   leg    one hind leg on the leg stand, all three drives on one bus
 #   robot  all twelve
 profiles:
   bench:
     id: 1
+    # Up to `torque` (N·m) every part of the rig holds twice as much (cad/rig/README.md). On the locked arm a jump
+    # swings on by nearly as much again. So the ordered torque may grow by `jump` at once, and beyond that only so fast
+    # that zero to `torque` takes `rise_time` (s). Towards zero nothing is slowed down.
+    limits: {torque: {X4: 21.0, X6: 37.8}, jump: {X4: 8.0, X6: 15.0}, rise_time: 0.2}
     slots:
       - {name: dut,  node: 1, bus: 0, required: true}
       - {name: load, node: 2, bus: 0, required: false}
@@ -155,7 +164,7 @@ control:
   gains:                          # N·m/rad and N·m·s/rad at the joint
     stand: {kp: 150, kd: 5}
     walk: {kp: 500, kd: 5}
-    damp: {kp: 0, kd: 4}
+    damp: {kp: 0, kd: 2}          # sitting down, no stiffness. With 4 a robot in an odd stance needed even longer
   gain_ramp_time: 0.5
   host_timeout: 0.10              # no command for this long: sit down gently, then switch off
   host_gone: 10.0                 # no message at all for this long while no motor works: the contactor opens. A
@@ -163,6 +172,10 @@ control:
   drive_timeout: 0.05             # each drive cuts its own output after this long without a command (0xB3)
   drive_stale: 0.02               # a reply older than this counts as a lost drive
   sit_time: 1.0
+  # A joint with stiffness that is this far from its target (rad) for this long (s) and comes no nearer, while its motor
+  # pushes with this share of its torque limit or more, does not follow: something holds it, or its zero belongs to
+  # another drive. Leg and robot only. A proposal, not tried on hardware.
+  blocked_joint: {angle: 0.15, time: 0.5, torque: 0.5}
   # New hardware starts here. The firmware opens the full limits only for drives with a complete calibration.
   bringup_limits: {torque: 3.0, speed_rpm: 20}
   # The manual gives two different scalings for the drives' position-damping mode. It stays locked until the bench has

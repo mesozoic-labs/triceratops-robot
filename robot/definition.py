@@ -80,6 +80,8 @@ def check(d: dict) -> None:
              f"{n}: a stop may not sit outside the range the training model uses")
         drive = d["drives"][j["drive"]]
         need(j["torque_limit"] <= 0.70 * drive["peak_torque"] + 1e-9, f"{n}: torque limit above 70 % of the drive's peak")
+        strength = d["leg_strength"].get(d["legs"][j["leg"]]["end"], math.inf)
+        need(j["torque_limit"] <= strength, f"{n}: torque limit above the {strength} N·m that this leg's parts stand")
         drive_sign(j)
     for bus in {j["bus"] for j in joints}:
         need(sum(j["bus"] == bus for j in joints) == 4, f"bus {bus} must carry four drives")
@@ -88,6 +90,11 @@ def check(d: dict) -> None:
         need(0 < len(slots) <= 12, f"profile {name}: 1 to 12 drives")
         ids = [(s["bus"], s["node"]) for s in slots]
         need(len(set(ids)) == len(ids), f"profile {name}: the same CAN ID twice on one bus")
+    rig = d["profiles"]["bench"]["limits"]
+    for name, drive in d["drives"].items():
+        need(0 < rig["jump"][name] <= rig["torque"][name] <= drive["peak_torque"],
+             f"rig limits of an {name}: jump, torque and the drive's peak must rise in this order")
+    need(rig["rise_time"] > 0, "rig limits: the torque needs time to rise")
     geo = d["geometry"]
     for end in ("fore", "hind"):
         g = geo[end]

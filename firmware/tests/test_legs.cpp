@@ -132,22 +132,25 @@ TEST_SUITE("legs") {
   }
 
   TEST_CASE("legs that somebody presses together: the robot sits down. While it sits that is no fault") {
-    for (const bool sitting : {false, true}) {
+    for (const int run : {0, 1, 2, 3}) {
+      const bool sitting = run % 2 != 0;
+      const std::size_t front = run < 2 ? 1 : 4;  // hip pitch of the left or of the right legs
       CAPTURE(sitting);
+      CAPTURE(front);
       sim::World w(options("robot", 4));
       Host h(w);
       REQUIRE(h.activate());
       h.stream = [&](link::Command& c, double t) {
         const float knee = static_cast<float>(-30.0 * kDegree * std::min(t, 1.0));
-        for (std::size_t i = 0; i < 12; ++i) c.slots[i] = spring(0.0F, i == 1 || i == 7 ? 3.0F : 300.0F, 5.0F);
-        c.slots[2].position = c.slots[8].position = knee;
+        for (std::size_t i = 0; i < 12; ++i) c.slots[i] = spring(0.0F, i % 6 == front ? 3.0F : 300.0F, 5.0F);
+        c.slots[front + 1].position = c.slots[front + 7].position = knee;
       };
       h.restart_stream();
       h.run(1.5);
       REQUIRE(h.state() == State::kActive);
       if (sitting) CHECK(h.request(Action::kSit) == Result::kOk);
-      w.command("hand fl_pitch 34");
-      w.command("hand rl_pitch -34");
+      w.command(std::string("hand ") + w.slots()[front].name + " 34");
+      w.command(std::string("hand ") + w.slots()[front + 6].name + " -34");
       REQUIRE(h.run_until([&] { return h.state() == (sitting ? State::kOff : State::kFault); }, 2.0));
       CHECK(leg_distance(w) < 0.095);
       CHECK(h.status.faults == (sitting ? 0U : fault::kPositionLimit));

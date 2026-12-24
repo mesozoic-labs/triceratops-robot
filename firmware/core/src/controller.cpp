@@ -42,9 +42,12 @@ constexpr float kGone = 0.5F;                 // s of silence after which anothe
 constexpr float kJustStarted = 0.5F;     // s. Manual 2.32: do not write the timeout right after a drive has started
 constexpr float kProbeTime = 0.02F;      // s for the answers to the motion-mode check before arming
 constexpr float kFirstTarget = 0.15F;    // rad between a joint and its first target
+constexpr float kRounding = 1.001F;      // room for a computer that turns 20 rpm into rad/s in its own way
 constexpr float kArmingPatience = 0.5F;  // s to wait for the computer once the gains are up
 constexpr float kAngleJump = 0.2F;       // rad an angle may differ from where the joint must be
 constexpr float kAnglesAgree = 0.02F;    // rad between the drive's two ways to report its angle, plus 1 %
+constexpr float kAngleOff = 0.1F;        // rad between an angle and what the speed says, plus 10 % of the way
+constexpr float kTurningTime = 1.0F;     // s over which these two are compared
 constexpr float kPastStop = 3.0F * rmd::kDegree;
 constexpr uint32_t kLateSlots = 5;     // missed control cycles in about 0.1 s
 constexpr float kWarningTime = 0.25F;  // s a warning stays visible, so that a slow reader sees it too
@@ -88,10 +91,7 @@ Controller::Controller(Board& board, const Start& start)
       heard_(now_) {
   load_since_ = now_;
   notice(Event::kBoot, static_cast<float>(start.reset_cause));
-  const uint32_t damaged = store_.load();
-  for (uint8_t node = 1; node <= kStoredNodes; ++node) {
-    if ((damaged & 1U << (node - 1U)) != 0) notice(Event::kCalibrationDamaged, static_cast<float>(node));
-  }
+  if (const auto whole = store_.load()) notice(Event::kCalibrationDamaged, static_cast<float>(*whole));
 }
 
 // --- the cycle -------------------------------------------------------------------------------------------------------
@@ -149,6 +149,7 @@ void Controller::run_state() {
       // A computer that hangs, or whose program was killed, must not leave the power on until somebody comes by.
       if (!alone_ && since(heard_) > patience_) {
         alone_ = true;
+        withdraw_permit();
         notice(Event::kHostLost, since(heard_) * 1000.0F);
       }
       break;
@@ -156,7 +157,7 @@ void Controller::run_state() {
       const float beyond = since(entered_) - config::kGainRampTime;
       if (beyond < 0.0F) break;
       if (commands_since_arming_ >= 2 && since(command_time_) <= config::kHostTimeout) {
-        if (first_targets_are_near()) {
+        if (first_command_is_quiet()) {
           enter(State::kActive);
           take_goals();
         }
@@ -183,9 +184,18 @@ void Controller::enter(State next) {
   entered_ = now_;
   notice(Event::kStateChanged, static_cast<float>(next));
   test_ = TimeoutTest{};
+  turning_.fill({});
+  if (next == State::kFault || next == State::kSetup) withdraw_permit();
   if (next == State::kArming) hold_still();
   if (next == State::kOff || next == State::kFault) go_limp();
   if (next != State::kOff && access_.waiting) answer_access(Result::kWrongState, access_.message.data);
+}
+
+// The permit comes back only when the contactor was seen open. Otherwise the relays might not have noticed a short
+// break, and a program could go on without a person at the START button.
+void Controller::withdraw_permit() {
+  has_opened_ = false;
+  open_cycles_ = 0;
 }
 
 void Controller::raise(uint32_t bit, uint8_t slot) {
@@ -228,8 +238,8 @@ void Controller::watch_inputs() {
   if (!contactor_stuck_) settle(closed && too_late, contactor_stuck_, stuck_cycles_, kBadNews);
   else settle(inputs_.contactor_closed, contactor_stuck_, stuck_cycles_, kGoodNews);  // even if somebody cut the supply
   if (contactor_stuck_ && state_ != State::kSetup) raise(fault::kContactorStuck);
-  // A board that has just started must see the contactor open before it permits any power. Otherwise contacts that were
-  // welded in the last session would show only at the next stop.
+  // A board that has just started must see the contactor open too. Otherwise contacts that were welded in the last
+  // session would show only at the next stop.
   if (!has_opened_) settle(!inputs_.contactor_closed, has_opened_, open_cycles_, kGoodNews);
   for (std::size_t i = 0; i < inputs_.load_cell_count; ++i) {
     // A running mean over about 0.1 s, for the tare.
@@ -290,23 +300,33 @@ void Controller::watch_presence() {
       if (d.is_bench()) d.calibration = uncalibrated(d.slot->node);
     }
   }
+  uint32_t twins = 0;
+  for (uint8_t i = 0; i < count(); ++i) {
+    if (!drives_[i].has_twin()) continue;
+    twins |= 1U << i;
+    if ((twins_ & 1U << i) == 0) notice(Event::kSameId, static_cast<float>(drives_[i].slot->node), i);
+  }
+  twins_ = twins;
 }
 
 void Controller::watch_drives() {
+  unsigned there = 0;
   unsigned lost = 0;
   uint8_t which = kNoSlot;
   for (uint8_t i = 0; i < count(); ++i) {
     if (!drives_[i].active || test_.slot == i) continue;
     // It must answer the commands, not only the questions beside them.
-    const bool obeys = since(std::max(drives_[i].received, entered_)) <= config::kDriveStale;
+    const bool obeys = since(std::max(drives_[i].obeyed, entered_)) <= config::kDriveStale;
     if (drives_[i].online && obeys) {
+      ++there;
       watch_drive(i);
     } else {
       ++lost;
       which = i;
     }
   }
-  if (lost == 1) raise(fault::kDriveLost, which);
+  // Without one drive the others can still sit down. If nobody is left who could, only the contactor stops the motor.
+  if (lost == 1) raise(there > 0 ? fault::kDriveLost : fault::kDrivesLost, which);
   if (lost > 1) raise(fault::kDrivesLost);
   if (state_ != State::kSitting && legs_too_close()) raise(fault::kPositionLimit);
 }
@@ -330,9 +350,13 @@ void Controller::watch_drive(uint8_t i) {
 
   const bool mismatch = d.motion_in_use && d.angle_mismatch > kAnglesAgree + kPastStop + 0.01F * std::fabs(d.angle);
   mismatch_count_[i] = mismatch ? static_cast<uint8_t>(std::min(mismatch_count_[i] + 1, 200)) : uint8_t{0};
-  if (d.angle_jump > kAngleJump || mismatch_count_[i] >= cycles(0.2F)) raise(fault::kSensorLost, i);
+  if (d.angle_jump > kAngleJump || mismatch_count_[i] >= cycles(0.2F) || !knows_angle(i)) raise(fault::kSensorLost, i);
+  d.angle_jump = 0.0F;
 
   if (state_ == State::kSitting) return;  // it sinks onto its stops now, and that is right
+  // Not on the rig, where the arm is locked on purpose, and not while a hand may hold the joint: 3 N·m break nothing.
+  const bool strong = !d.is_bench() && d.complete();
+  if (strong && state_ == State::kActive && since(d.followed) > config::kBlockedTime) raise(fault::kJointBlocked, i);
   const float q = d.joint_angle(d.angle);
   const config::Range& soft = d.slot->soft;
   const config::Range& stop = d.slot->stop;
@@ -341,6 +365,26 @@ void Controller::watch_drive(uint8_t i) {
   const float low = was_inside_[i] ? stop.low : std::min(stop.low, armed_at_[i] - kPastStop);
   const float high = was_inside_[i] ? stop.high : std::max(stop.high, armed_at_[i] + kPastStop);
   if (q < low || q > high) raise(fault::kPositionLimit, i);
+}
+
+// This board steers by the angle. If it is old, or stands still while the drive turns, the joint never seems to get
+// nearer to its target and is pushed on and on.
+bool Controller::knows_angle(uint8_t i) {
+  const Drive& d = drives_[i];
+  if (since(std::max(d.angle_time, entered_)) > config::kDriveStale) return false;
+  Turning& t = turning_[i];
+  if (d.motion_in_use) {  // here the drive steers by itself
+    t = Turning{};
+    return true;
+  }
+  if (t.began == 0 || since(t.began) > kTurningTime) t = {now_, now_, d.angle, 0.0F, 0.0F};
+  t.turned += d.velocity * since(t.at);
+  t.at = now_;
+  t.fastest = std::max(t.fastest, std::fabs(d.velocity));
+  const float off = std::fabs(d.difference(d.angle, t.from) - t.turned);
+  const float room = kAngleOff + 0.1F * std::fabs(t.turned) + config::kDriveStale * t.fastest;  // it may come late
+  if (off > room) drives_[i].contradicts = true;
+  return off <= room;
 }
 
 // --- arming ----------------------------------------------------------------------------------------------------------
@@ -365,7 +409,7 @@ Result Controller::ready(uint32_t& detail) const {
       ++silent;
       continue;
     }
-    if (!d.model_matches()) in_the_way |= fault::kWrongDrive;
+    if (!d.model_matches() || d.has_twin()) in_the_way |= fault::kWrongDrive;
     if (d.errors != 0) in_the_way |= fault::kDriveError;
     if (static_cast<float>(d.temperature) >= config::kTemperatureLimit) in_the_way |= fault::kDriveHot;
     if (!within(d.voltage - volts, kVoltageMismatch)) in_the_way |= fault::kSensorLost;
@@ -398,7 +442,10 @@ void Controller::continue_arming() {
 
     case Arming::kAsked: {
       const Result result = ready(detail);
-      if (result != Result::kOk) return end_arming(result, detail);
+      if (result != Result::kOk) {
+        twins_ = 0;  // tell it again: perhaps nobody listened when they were found
+        return end_arming(result, detail);
+      }
       for (uint8_t i = 0; i < count(); ++i) {
         const Drive& d = drives_[i];
         if (!d.online) continue;
@@ -474,19 +521,28 @@ void Controller::continue_arming() {
   }
 }
 
-bool Controller::first_targets_are_near() {
+// Whoever has just armed a drive may still have a hand on it.
+bool Controller::first_command_is_quiet() {
   for (uint8_t i = 0; i < count(); ++i) {
     const Drive& d = drives_[i];
     const link::SlotCommand& c = command_.slots[i];
-    if (!d.active) continue;
-    const auto mode = static_cast<Mode>(c.mode);
-    const bool has_target = (mode == Mode::kImpedance && c.kp > 0.0F) || mode == Mode::kPosition;
-    if (sensible(d, c) && (!has_target || within(c.position - d.position(now_), kFirstTarget))) continue;
+    if (!d.active || (sensible(d, c) && is_quiet(d, c))) continue;
     notice(Event::kCommandRejected, static_cast<float>(i), i);
     raise(fault::kBadCommand, i);
     return false;
   }
   return true;
+}
+
+bool Controller::is_quiet(const Drive& d, const link::SlotCommand& c) const {
+  const auto mode = static_cast<Mode>(c.mode);
+  if (mode == Mode::kIdle) return true;
+  const bool has_target = (mode == Mode::kImpedance && c.kp > 0.0F) || mode == Mode::kPosition;
+  if (has_target && !within(c.position - d.position(now_), kFirstTarget)) return false;
+  if (mode != Mode::kTorque && !within(c.velocity, config::kBringupSpeed * kRounding)) return false;
+  const bool is_limit = mode == Mode::kSpeed || mode == Mode::kPosition;  // and 0 stands for the highest one
+  const float torque = is_limit && c.torque <= 0.0F ? d.limits().torque : c.torque;
+  return within(torque, config::kBringupTorque * kRounding);
 }
 
 // --- messages from the computer --------------------------------------------------------------------------------------
@@ -539,6 +595,12 @@ void Controller::select_profile(const link::SelectProfile& m, uint16_t sequence)
     if (p.id == m.profile) chosen = &p;
   }
   if (chosen == nullptr && m.profile != 0) return ack(Type::kSelectProfile, sequence, Result::kBadArgument);
+  // Nobody would speak to these drives any more. One that is not limp yet would go on with its last order.
+  uint32_t awake = 0;
+  for (uint8_t i = 0; i < count(); ++i) {
+    if (chosen != profile_ && drives_[i].online && !drives_[i].limp_confirmed) awake |= 1U << i;
+  }
+  if (awake != 0) return ack(Type::kSelectProfile, sequence, Result::kWrongState, awake);
   patience_ = m.silence == 0 ? config::kHostGone : std::min(0.1F * static_cast<float>(m.silence), config::kHostGone);
   if (chosen != profile_) {
     profile_ = chosen;
@@ -648,6 +710,7 @@ bool Controller::sensible(const Drive& d, const link::SlotCommand& c) const {
   const auto mode = static_cast<Mode>(c.mode);
   if (mode == Mode::kIdle) return true;
   if (!d.is_bench() && mode != Mode::kImpedance) return false;
+  if ((mode == Mode::kSpeed || mode == Mode::kPosition) && c.torque < 0.0F) return false;  // it is a limit there
   return within(c.position, d.is_bench() ? d.slot->soft.high : kNonsenseAngle) &&
          within(c.velocity, kNonsenseVelocity) && within(c.torque, kNonsenseTorque) && c.kp >= 0.0F &&
          within(c.kp, kNonsenseKp) && c.kd >= 0.0F && within(c.kd, kNonsenseKd);
@@ -723,7 +786,7 @@ void Controller::ack(Type type, uint16_t sequence, Result result, uint32_t detai
 }
 
 void Controller::notice(Event event, float value, uint8_t slot) {
-  if (notice_count_ == notices_.size()) return;
+  if (notice_count_ >= (event == Event::kFaultSet ? notices_.size() : kOrdinaryNotices)) return;
   notices_[(notice_first_ + notice_count_++) % notices_.size()] = {value, static_cast<uint8_t>(event), slot, {}};
 }
 
@@ -809,7 +872,9 @@ void Controller::set_outputs() {
   const auto milliseconds = static_cast<uint32_t>((now_ - entered_) / 1000U);
   const bool slow = milliseconds % 1000 < 500;
   if (beats()) outputs_.heartbeat = !outputs_.heartbeat;
-  outputs_.permit = has_opened_ && !alone_ && state_ != State::kSetup && state_ != State::kFault;
+  // A break that is shorter than the slowest relay needs would not open the contactor, and hide that it did not.
+  const bool willing = has_opened_ && !alone_ && state_ != State::kSetup && state_ != State::kFault;
+  outputs_.permit = willing && (outputs_.permit || since(permitted_) > kPermitOpens);
   outputs_.fan = state_ == State::kSetup ? 0.0F : 0.4F;
   for (uint8_t i = 0; i < count(); ++i) {
     if (drives_[i].online && static_cast<float>(drives_[i].temperature) > config::kTemperatureWarn - 20.0F)

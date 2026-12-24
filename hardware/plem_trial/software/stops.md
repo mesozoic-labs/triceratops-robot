@@ -6,7 +6,7 @@ motor to hold the load. These motors have none.
 **In four cases PLEM cannot stop the motor:** its program is killed, the computer freezes, the network cable is out, or
 the drive itself has a fault. Then only the drive decides when the torque goes. Its maker has not written that down.
 Until the tests at the end of this page have shown it, count on a motor that goes on turning, and keep a hand at the red
-button.
+button. Only a frozen computer opens the contactor too, and that takes 2 seconds.
 
 **In one case nothing stops although you may expect it:** by angle, PLEM knows the whole move. If the program that asked
 for it dies, the motor finishes the move and goes on holding.
@@ -39,7 +39,7 @@ Each stop goes to **all** motors on the line, whichever of them caused it.
 | Frames get lost for longer | Nothing. PLEM decides after 5 ms, but its word needs a frame that arrives | with the first frame that arrives after about 6 ms | the drive, as long as none arrives |
 | The network cable is pulled | Drives behind the break: nothing at all. Drives before it: the words | after about 6 ms, before the break only | **the drive** behind the break |
 | PLEM is killed | The last target, then no more. The EtherCAT master in the kernel notices the dead program and asks the drives to leave operation | never | **the drive** |
-| The computer freezes | The last target, then nothing at all | when it is back: too late | **the drive** |
+| The computer freezes | The last target, then nothing at all | when it is back: too late | **the drive**, or 2 s later the contactor |
 | A drive reports a fault | It has already stopped itself. PLEM leaves it alone: it goes on receiving `0x000F` and, by torque, its last torque. By the standard it ignores both. The other drives get the words | to the others after about 4 ms | **that drive**. PLEM for the others |
 | The red button | No word, but no more power for all motors. What is left in the capacitors can last 0.25 s for a motor that only pushes (calculated) | not needed | the contactor |
 
@@ -105,8 +105,8 @@ longest. **They show PLEM and the busy computer used here, not a motor.**
 - **The time limit from CAN** may decide: our own firmware has written 50 ms into drives that were on the rig
   ([P17](premises.md#p17-our-own-firmware-leaves-a-time-limit-in-the-drive)).
 - **The power** ends everything. The contactor opens with the red button, and when the Teensy hangs or loses its USB
-  power. It does not open when only PLEM fails, because nothing on the rig knows PLEM. While `watch.py permit` runs, the
-  permit stays, so a frozen PC leaves the motor under power.
+  power. A frozen PC is silent to the Teensy too, so the contactor opens 2 seconds later. When only PLEM fails,
+  `watch.py` or our program goes on talking, and the contactor stays closed: nothing on the rig knows PLEM.
 - **One safety net is missing** compared with CAN. There the Teensy also takes the torque away when somebody presses the
   red button, which helps if the contactor sticks
   ([rig](../../../electrical/rig/README.md#one-contactor-and-what-that-means)). Here it cannot. So look at the voltmeter

@@ -1,8 +1,10 @@
 // What was measured on each drive, and how it survives a power cut.
 //
 // A record belongs to a CAN ID, not to a slot, so the calibration of the hind leg stays valid when the leg moves from
-// its stand to the robot. Each record is stored twice with its own checksum. Both copies are written and read back
-// before a save counts as done, so a power cut in the middle leaves at least one good copy.
+// its stand to the robot. The records of all drives are one set with one checksum: a mix of old and new zeros would
+// look sound and be wrong. The memory holds the set twice. A save first writes the copy that is not in use and reads it
+// back, and only then the other one. So wherever the power is cut, also twice in a row, a whole set is left, old or
+// new.
 //
 // Bench drives are not stored: a bench drive is changed often, and a stranger's zero or direction is worse than none.
 #pragma once
@@ -10,6 +12,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
 #include "trike/board.hpp"
 #include "trike/link_messages.hpp"
@@ -38,36 +41,38 @@ class CalibrationStore {
  public:
   explicit CalibrationStore(Board& board) : board_(board) {}
 
-  // Reads the memory. Returns the CAN IDs (bit 0 = ID 1) whose record was damaged in both copies.
-  uint32_t load();
+  // Reads the memory. If a copy is damaged it returns how many are whole: 1, and that one is used, or 0.
+  std::optional<unsigned> load();
 
   // The record of a CAN ID from 1 to kStoredNodes.
-  const link::Calibration& of(uint8_t node) const { return records_[node - 1U].calibration; }
+  const link::Calibration& of(uint8_t node) const { return set_.records[node - 1U]; }
   void set(const link::Calibration& calibration);  // in RAM only, until save()
 
   enum class Progress : uint8_t { kIdle, kBusy, kDone, kFailed };
-  void save();      // starts writing what has changed
+  void save();      // starts writing what has changed. Until it is over, set() must not be called
   Progress poll();  // call once per cycle; kDone and kFailed are reported once
 
  private:
-  struct Record {
+  struct Set {
     uint32_t layout;
-    uint32_t generation;  // counts the saves of this record
-    link::Calibration calibration;
+    uint32_t number;  // counts the saves: the copy with the higher one is the newer
+    std::array<link::Calibration, kStoredNodes> records;
     uint32_t checksum;
   };
-  static_assert(sizeof(Record) == 52, "Record must have no padding");
+  static_assert(sizeof(Set) == 492, "Set must have no padding");
+  static_assert(sizeof(Set) <= kStorageHalf);
 
-  static uint32_t checksum(const Record& record);
-  static std::size_t place(std::size_t index, std::size_t copy);
+  static uint32_t checksum(const Set& set);
 
   Board& board_;
-  std::array<Record, kStoredNodes> records_{};
-  uint32_t changed_ = 0;  // a bit for each record that differs from the memory
+  Set set_{};
+  bool changed_ = false;    // since it was loaded or saved
+  std::size_t in_use_ = 1;  // the copy that holds the newest whole set
   bool saving_ = false;
-  bool writing_ = false;
-  std::size_t index_ = 0;
-  std::size_t copy_ = 0;
+  bool written_ = false;   // the word at at_, a moment ago
+  std::size_t copy_ = 0;   // that is being written,
+  std::size_t at_ = 0;     // and how far
+  std::size_t whole_ = 0;  // copies that this save has finished
 };
 
 }  // namespace trike

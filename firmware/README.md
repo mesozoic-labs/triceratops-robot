@@ -35,19 +35,20 @@ python3 firmware/check_board.py
 ```
 
 ```text
-Port             /tmp/trike_board
-Board            virtual board, firmware virtual board
-Configuration    0xECE5D682, the same as here
+Port             VIRTUAL board at /tmp/trike_board
+Board            VIRTUAL board, firmware virtual board
+Configuration    0x12345678, the same as here
 Running for      25 s, started by POWER
 Control cycles   500 per second, the longest took 0 us
 State            SETUP
+Warnings         none
 Stop requested   yes
-Contactor        open
+Contactor        open, permit no
 ...
 ```
 
-The number after `Configuration` changes with every edit of `robot.yaml` or `link.yaml`. "The same as here" is what
-counts.
+"The same as here" is what counts. The number itself is a fingerprint of `robot.yaml` and `link.yaml`: it changes with
+every edit of them, as soon as `python3 robot/generate.py` has run. Without that no build starts.
 
 Everything that talks to the real board talks to this one in the same way: it opens `/tmp/trike_board` instead of
 `/dev/ttyACM0`. [More about the virtual board](#the-virtual-board).
@@ -64,7 +65,8 @@ stateDiagram-v2
     [*] --> SETUP : power on, reset
     SETUP --> OFF : SelectProfile
     OFF --> ARMING : ARM, all checks passed
-    ARMING --> ACTIVE : stiff, commands arrive
+    OFF --> FAULT : hard fault
+    ARMING --> ACTIVE : stiff, quiet commands arrive
     ARMING --> SITTING : SIT, gentle fault
     ACTIVE --> SITTING : SIT, gentle fault
     ACTIVE --> FAULT : hard fault
@@ -76,28 +78,34 @@ stateDiagram-v2
 | State | The drives | Permit for the contactor | Lights |
 | --- | --- | --- | --- |
 | SETUP | get nothing at all | no | green blinks |
-| OFF | limp. The board asks for their angle 94 times and for their condition 16 times a second | yes, once the contactor has been open since the board started, and as long as the computer says something now and then | green |
+| OFF | limp. The board asks for their angle 94 times and for their condition 16 times a second | yes, as long as the computer says something now and then. After a start, a fault or a silence first the contactor must have been seen open, and 0.3 s must have passed | green |
 | ARMING | hold their place, while the stiffness grows from zero | yes | red |
 | ACTIVE | follow the computer | yes | red and green |
 | SITTING | brake softly, like a door closer. The robot sinks | yes | red |
 | FAULT | limp | no, so the contactor opens | red blinks |
 
-A hard fault leads to FAULT from every armed state. `LIMP` leads from every armed state straight to OFF, or to FAULT if
-something was wrong: the drives go limp and the robot drops. Calibration, `DriveAccess` and saving work in OFF only.
+A hard fault leads to FAULT from every state but SETUP. `LIMP` leads from every armed state straight to OFF, or to FAULT
+if something was wrong: the drives go limp and the robot drops. Calibration, `DriveAccess` and saving work in OFF only,
+and only when every drive has confirmed that it let go.
 
-**After a stop nothing starts by itself.** Somebody has to release the stop, send `CLEAR`, press START and send `ARM`.
-Then every joint holds the place where it is.
+**After a stop or a fault nothing starts by itself.** Somebody has to release the stop, send `CLEAR`, press START and
+send `ARM`. Then every joint holds the place where it is. No program can do without the hand at START: once the board
+has taken its permit back, it gives it again only after the contactor has been open for 20 ms, and never within 0.3 s.
 
 ### What ARM checks
 
 ARM is refused, with the reason, unless all of this is true:
 
 - The computer and the board were built from the same `robot.yaml` and `link.yaml`. This is checked before, with
-  `SelectProfile`.
-- Nobody asks for a stop, and the contactor is closed. It was open at least once since the board started.
+  `SelectProfile`. Nothing can be built after an edit of these files until `robot/generate.py` has run.
+- Nobody asks for a stop, and the contactor is closed. Somebody has pressed START since the board last took its permit
+  back.
 - The bus has 40.0 V (`bus_voltage.min`) to 52.5 V (`bus_voltage.clamp`), and every drive measures the same within 4 V.
 - Every drive of the profile answers, is the right model, reports no error and is colder than 85 °C
   (`temperature_c.limit`).
+- No two motors have the same CAN ID. Two answers to one question, several times in a row, show it (`SAME_ID`). On a
+  real line two equal IDs can also disturb each other so much that nobody understands anything. So connect a new motor
+  alone until it has its own ID: they all come with 1.
 - On the leg and the robot: every joint has a zero and a confirmed direction and is not past its stops (`hard_deg`),
   and no front leg lies against a hind leg.
 - Every drive has confirmed that it will switch itself off 0.05 s (`drive_timeout`) after the last command. The board
@@ -106,8 +114,14 @@ ARM is refused, with the reason, unless all of this is true:
 - Where the drive's motion mode is in use, both ways in which a drive reports its angle agree, and the drive's own zero
   is less than about 10.5 rad away from the joint's. The motion mode reaches only two turns either way.
 
-Then the board holds every joint and raises the stiffness over 0.5 s (`gain_ramp_time`). It becomes ACTIVE only if
-commands arrive whose targets are within 0.15 rad of the joints.
+Then the board holds every joint and raises the stiffness over 0.5 s (`gain_ramp_time`). It becomes ACTIVE only if the
+first command is quiet, because somebody may still have a hand at the joint. For every drive that means:
+
+- the target is within 0.15 rad of the joint, and the speed is at most 20 rpm (`bringup_limits.speed_rpm`);
+- the torque is at most 3.0 N·m (`bringup_limits.torque`). In SPEED and POSITION this is the torque that the command
+  allows. 0 allows everything, so it is not quiet.
+
+A louder first command is a gentle fault, `BAD_COMMAND`. The following ones may be as loud as the limits allow.
 
 ## Safety
 
@@ -121,21 +135,51 @@ limp drives and FAULT at once.
 | Somebody presses a stop, or a wire of the stop line breaks | sits | 4 ms |
 | The computer is silent | sits | 0.1 s (`host_timeout`) |
 | The computer has said nothing at all while the drives are off: it hangs, or its program was killed | takes its permit back, so the contactor opens. This is no fault. The next message gives the permit back, and a person presses START | what the program asked for as `silence`, 10 s (`host_gone`) at most |
-| A command contains no number, nonsense, or a first target far from the joint | sits, and does not follow it | at once |
-| One drive does not answer | sits with the others | 0.02 s (`drive_stale`) |
-| Two or more drives do not answer | cuts | 0.02 s (`drive_stale`) |
+| A command contains no number, nonsense or a torque limit below zero, or the first one after ARM is not [quiet](#what-arm-checks) | sits, and does not follow it | at once |
+| One drive does not answer, or it answers questions but takes no orders, and others are left to sit down with | sits with the others. A drive that takes no orders goes on with its last one, so it is told to let go (0x80) | 0.02 s (`drive_stale`) |
+| Two or more drives do not answer, or the only one that works. **On the motor rig that is every lost drive.** | cuts, so the contactor opens. Nobody else could brake that motor | 0.02 s (`drive_stale`) |
+| A drive obeys, but no longer tells its angle | sits | 0.02 s (`drive_stale`) |
+| An angle does not change as fast as the drive says that it turns: it is frozen, or this firmware reads the scale or the sign of the speed wrongly | sits, but lets this drive go: braking by a wrong speed is pushing. In the simulation a free X4 then turned on for up to 0.8 rad. **If that comes as soon as the first real motor turns, our idea of its speed is wrong, not the motor** | after 0.1 to 0.2 rad on the wrong way |
+| A drive goes on answering, but does not confirm that it let go (0x80): in OFF, or after it has taken no orders. It may still push | cuts, in OFF too | 0.1 s |
 | A drive reports an error or 85 °C (`temperature_c.limit`) | sits | 0.16 s at most |
 | The bus falls below 40.0 V (`bus_voltage.min`) | sits | 20 ms |
 | The bus rises above 54.0 V (`bus_voltage.trip`) | cuts, in OFF too | 4 ms |
 | The contactor opens | cuts | 4 ms |
 | The contactor still reads as closed after a stop. The line of the motor rig reads "closed" without its 24 V too, so there the bus must also have more than 40.0 V (`bus_voltage.min`) | cuts, takes its permit back and stops its heartbeat. `CLEAR` is refused until the contactor has opened. The stop circuit, the contactor or its feedback is broken, so switch the supply off and find out | 2 s |
 | The same after the board has taken its permit back, or after it has started | the same | 0.3 s |
+| Leg and robot, with a complete calibration: a stiff joint stays more than 0.15 rad (`blocked_joint.angle`) from its target and comes no nearer, although its motor gives half of its torque limit or more. Something holds it, it carries too much, or its zero belongs to another drive. A proposal, not tried on hardware | sits | 0.5 s (`blocked_joint.time`) |
 | A joint passes its `stop_deg`, or two legs come closer than 95 mm | sits | 2 ms |
 | A joint turns 1.5 times as fast as allowed | cuts | 4 ms |
 | An angle jumps, a sensor contradicts the drives, or a drive no longer tells how warm it is | sits | 2 ms, 0.5 s, 1 s |
 | A CAN controller switches itself off, after a short on the bus | cuts | 2 ms |
 | Five control cycles are missed within about 0.1 s | cuts | at the fifth |
 | The board finds an order of its own that breaks a limit | cuts, before the order is sent | at once |
+
+**What the blocked joint does not show:** a wrong zero that keeps the joint less than 0.15 rad from its target, or that
+costs less than half of the torque. In our simulation of a leg with another drive's zero, 19 of 87 armed runs pressed a
+joint into its stop, 15 of them unnoticed, with up to 12.7 N·m. So look at every joint before its first move: does it
+stand where the computer says?
+
+**What nobody notices on the motor rig:** a drive that obeys, but answers for ever with the same angle and the speed
+zero. A locked arm looks just like that, so the board cannot tell. A free motor then turns on until somebody presses
+the stop button. Keep a hand at it.
+
+### How the robot sits down
+
+SITTING only brakes. Every joint gets a damping of 2.0 N·m·s/rad (`gains.damp.kd`) and no target. After 1.0 s
+(`sit_time`) the motors let go, whether the robot is down or not. In a physics simulation of a robot of 21 kg, with a
+stiff trunk and the legs of [`robot/bodies.yaml`](../robot/bodies.yaml), somebody pressed the stop 74 times while it
+stood in a stance drawn at random. The normal height of the body is 0.32 m (`chassis.origin_height`).
+
+| Height before | Runs | Not down yet when the motors let go | What was left to fall: middle, most | Fastest in that rest |
+| --- | --- | --- | --- | --- |
+| below 0.31 m | 40 | 6 | 4 mm, 17 mm | 0.12 m/s |
+| 0.31 to 0.34 m | 15 | 4 | 6 mm, 23 mm | 0.20 m/s |
+| above 0.34 m | 19 | 15 | 27 mm, 75 mm | 0.51 m/s |
+
+So it is soft from a normal stance. From a high or an odd one, **the last piece is a drop of some centimeters,** and
+joints reach their rubber stops with up to 7 rad/s. [What a better way of sitting needs](#open-points) comes with the
+design of the trunk.
 
 ### If the board itself fails
 
@@ -151,6 +195,7 @@ hangs there, the drives switch themselves off, and the contactor opens when the 
 | The USB cable comes off, or the computer hangs | The board sits down, as for a silent computer, and the contactor opens. If the drives were off already, it opens after 10 s (`host_gone`) at most. The board of the motor rig gets its power over this cable: when it comes off, the board goes dark and the contactor opens at once |
 | The power stays on although the board has taken its permit back: a wire touches 5 V, or a relay sticks | The board notices after 0.3 s and stops its heartbeat as well. The supervisor board needs both signals. If that does not help either, and on the motor rig, which has no supervisor board, the stop button and the supply's switch are left |
 | The CAN cable comes off | The drives switch themselves off. The board notices, cuts and takes the permit back |
+| The brake clamp of the motor rig is dead | **This program cannot save the motor.** A motor that brakes lifts the bus from 48 V to 55 V within a few milliseconds, because the rig stores little energy (0.83 mF). `BUS_OVERVOLTAGE` at 54 V then comes too late: in the simulation the bus reached 63 V. Only [the first braking](../electrical/rig/README.md#the-first-braking), in small steps, shows that the clamp works |
 | A CAN bus is blocked for a moment | Orders that could not leave in time are thrown away. An old order never reaches a drive later |
 | The board's microsecond clock starts again at zero, every 71 minutes | Nothing. Tested |
 
@@ -179,7 +224,8 @@ and compares.
 | --- | --- |
 | Place | Targets stay inside `soft_deg`. Close to it a joint may only be as fast as it can still brake with 50 rad/s² |
 | Speed | `speed_limit_rpm` of the drive. From half of that on, less and less torque is allowed along the motion, and none at the limit. A joint of a leg that goes faster all the same, because the leg falls, is braked |
-| Torque | `torque_limit` of the joint, or the drive's `peak_torque` in the profile `bench` |
+| Torque | `torque_limit` of the joint |
+| Torque on the motor rig | What the rig's parts were calculated for: 21.0 N·m (`limits.torque.X4`) and 37.8 N·m (`limits.torque.X6`). It may jump by 8.0 N·m (`limits.jump.X4`) or 15.0 N·m (`limits.jump.X6`). Beyond that it grows only so fast that zero to full takes 0.2 s (`limits.rise_time`). It may always fall at once |
 | New drives | Until zero, direction, torque scale and motion mode are all confirmed, a drive gets 3.0 N·m (`bringup_limits.torque`) and 20 rpm (`bringup_limits.speed_rpm`) at most |
 | Stiffness | kp 500 (`gains.walk.kp`), kd 5 (`gains.walk.kd`). While the motion mode is locked: kp 150 (`gains.stand.kp`), kd 2, because then every correction takes about 3 ms |
 | Legs | Targets never bring a front and a hind leg closer than 0.11 m (`leg_clash_guard.min_distance`), measured from the side between the lines from knee to ankle. They approach that only as fast as the legs can still brake. Closer than that, torque and speed commands fade away and damping takes over |
@@ -192,17 +238,25 @@ How well the limits hold, from the simulation:
 
 - **Joints with stiffness stay off their stops, and legs off each other.** The targets of all twelve joints were thrown
   from end to end, two to ten times a second, with kp 300 and 500. In 1,800 runs of 6 s no joint passed its stop and no
-  legs touched. The closest that two legs came was 107 mm. They touch at 95 mm.
+  legs touched. The closest that two legs came was 108 mm. They touch at 95 mm.
 - **Joints without stiffness can pass their stop,** and then the robot sits down. A torque alone goes on pushing, and so
   does the weight of the leg. The board brakes when a joint would pass its soft limit within 0.07 s. So after a push of
   10 N·m it arrives there with 2.2 rad/s at most, not with 8 to 9 rad/s. After 21 N·m, the full torque, it is 4.4 rad/s,
   and 6.1 rad/s if the command asks for a speed in the same direction too. In 1,200 runs with random torques and speeds
-  no legs touched, but nearly every run ended on a stop.
+  no legs touched, but every run ended on a stop.
 - **For 2 ms a joint can get up to 1.5 times its torque limit.** In the motion mode a drive goes on by itself between
   two orders, and its damping works on the speed of the moment. It takes a blow, or a computer that throws a light joint
   back and forth.
 - **While the robot sits down, the leg guard is off.** The legs are only damped then, so a hand between them can push
   them apart.
+- **On the motor rig the arm feels a little more than the motor gives,** because it swings on after every change. With
+  the hardest commands of our tests the X4's arm felt 24.5 N·m and the X6's 47.9 N·m. Their parts were calculated for
+  twice the allowed torque, so 42 and 75.6 N·m. **What the board cannot prevent is shaking:** a program that turns the
+  torque round in step with the arm's own swing builds it up, although each blow is small. In the simulation 8 N·m
+  became 28 N·m, 57 times a second, and 15 N·m became 65 N·m, 45 times a second. How long the real arm swings on is not
+  known before the test `delay` of [chapter 9](../docs/guide/09-test-the-motors.md) has measured it. Until then no
+  program may turn the torque round more often than every 0.3 s while the arm is locked. In the motion mode the drive
+  also goes on by itself between two orders, as on the leg.
 
 ## How a joint gets its torque
 
@@ -286,18 +340,26 @@ Type a command into its terminal, or send it from another one: `echo stop > /tmp
 | `status`, `help`, `quit` | one line about now, the list of commands, the end |
 
 **Practice the motor rig's test of the day** ([chapter 5](../docs/guide/05-wire-the-rig.md)): start the board with
-`--profile bench --setup arm --missing 2 --start-by-hand` and run `python3 electrical/rig/watch.py test` in a second
-terminal. Whatever it asks your hands to do, type into the first one: `supply off`, `start`, `supply on`, `stop`,
-`release`.
+`--profile bench --setup arm --missing 2 --start-by-hand`, and run this in a second terminal:
+
+```bash
+python3 electrical/rig/watch.py test /tmp/trike_board
+```
+
+Its first line must say `VIRTUAL board`. The port behind the command makes sure of that even if the real board is
+plugged in. Whatever the program asks your hands to do, type into the first terminal: `supply off`, `start`,
+`supply on`, `stop`, `release`.
 
 It cannot show what the real drives do beyond their manual. Times to start, to answer and to write the ROM, warming up,
 friction and inertias are estimates.
 
 ## Build and test
 
-All commands run in this folder, `firmware/`. They need CMake 3.25 or newer. Ubuntu 24.04 has everything:
+All commands run in this folder, `firmware/`. They need CMake 3.25 or newer. Ubuntu 24.04 has everything. The first line
+fetches the list of packages, which a new Ubuntu does not have:
 
 ```bash
+sudo apt update
 # for the PC
 sudo apt install build-essential cmake git python3
 # for the Teensy as well
@@ -306,7 +368,7 @@ sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-ea
 
 | Command | What it does |
 | --- | --- |
-| `cmake --workflow --preset host` | builds the library, the virtual board and the tests, and runs the tests. Half a minute after the first time |
+| `cmake --workflow --preset host` | builds the library, the virtual board and the tests, and runs the tests. A good minute after the first time |
 | `cmake --workflow --preset sanitize` | the same with every memory access and every calculation checked |
 | `cmake --workflow --preset teensy` | builds `build/teensy/trike.hex`, reports its size, and starts it in an emulated Teensy |
 | `cmake --build --preset flash` | writes it into the Teensy. On Windows use the [Teensy Loader](../docs/guide/07-flash-the-teensy.md#other-computers) |
@@ -315,6 +377,7 @@ The first build for the Teensy fetches the Teensy's own libraries from GitHub, a
 emulated Teensy needs two Python packages. Without them it says `Skipped`:
 
 ```bash
+sudo apt install python3-venv
 python3 -m venv ~/teensy-test && source ~/teensy-test/bin/activate
 pip install unicorn pyyaml
 cmake --fresh --preset teensy && cmake --workflow --preset teensy
@@ -333,25 +396,26 @@ command that breaks a limit takes other random numbers with `TRIKE_SEED=5` in fr
 
 | | Used | There is |
 | --- | --- | --- |
-| Flash memory | 89 KB | 7,936 KB |
-| Fast memory (RAM1): program and variables | 128 KB, plus the stack | 512 KB |
+| Flash memory | 92 KB | 7,936 KB |
+| Fast memory (RAM1): program and variables | 129 KB, plus the stack | 512 KB |
 | Slow memory (RAM2) | 12 KB | 512 KB |
 | Computing time of one cycle with 12 drives | 0.45 ms at most, calculated | 2 ms |
 
-The computing time is calculated, not measured: the emulated chip counted 104,000 instructions and 229 accesses to slow
+The computing time is calculated, not measured: the emulated chip counted 107,000 instructions and 229 accesses to slow
 registers in the longest cycle. With a cautious 2 clocks for each instruction, up to 28 for a division and 50 for each
-access that is 0.38 ms at 600 MHz, plus 0.06 ms for the analog inputs. A real board reports its true time in `Status`,
-and `check_board.py` shows the longest.
+access that is 0.39 ms at 600 MHz, plus 0.06 ms for the analog inputs. A real board measures its own time. `Status`
+holds two parts of it: how late the work of a cycle began, because USB and CAN are read first (`loop_late_us`), and how
+long it took (`loop_time_us`). Only the sum counts, and `check_board.py` shows the largest.
 
 ## Change something
 
 | To change | Do this |
 | --- | --- |
-| A limit, a gain, a time, a CAN ID, a pin | Edit [`robot/robot.yaml`](../robot/robot.yaml), run `python robot/generate.py`, run the tests, build, flash. The tests take their numbers from there too. They fail if the new ones do not fit together, and `documents` names every text that still says the old number. The computer needs the same version: a board with another configuration refuses every profile |
+| A limit, a gain, a time, a CAN ID, a pin | Edit [`robot/robot.yaml`](../robot/robot.yaml), run `python3 robot/generate.py`, run the tests, build, flash. It needs `sudo apt install python3-yaml`. If you forget it, the build stops and says so. The tests take their numbers from there too. They fail if the new ones do not fit together, and `documents` names every text that still says the old number. The computer needs the same version: a board with another configuration refuses every profile |
 | A message, a fault, a warning | Edit [`robot/link.yaml`](../robot/link.yaml), then the same |
 | Behavior | Edit `core/`. Write the test first: the files in `tests/` read like a list of what the board promises. Then run all three workflows |
 | How a virtual drive behaves, after a real one did something else | Edit `sim/virtual_drive.cpp`, and add the observation to `tests/test_sim.cpp` |
-| What the virtual legs weigh, after a new design | Nothing to write: `python robot/generate.py` takes the masses from [`robot/bodies.yaml`](../robot/bodies.yaml). Then run the tests |
+| What the virtual legs weigh, after a new design | Nothing to write: `python3 robot/generate.py` takes the masses from [`robot/bodies.yaml`](../robot/bodies.yaml). Then run the tests |
 | The format of the code | `clang-format -i <the files you changed>`, version 18 |
 
 Rules of `core/`: no Arduino, no memory from the heap after the start, no exceptions, no waiting. Everything outside
@@ -368,16 +432,25 @@ In Python, [`check_board.py`](check_board.py) is the smallest program that talks
 [`tests/python_host.py`](tests/python_host.py) arms it and streams commands. [`LINK.md`](LINK.md) describes every
 message. What such a program does, in this order:
 
-1. Open the port in raw mode and write one zero byte. It ends what another program may have left unfinished.
+1. Open the port for itself alone, in raw mode, and write one zero byte. The byte ends what another program may have
+   left unfinished. Two programs on one port would steer the motor in turns, and the board cannot tell them apart. Our
+   tools lock it with `flock`, as pyserial does with `exclusive=True`, and say so if somebody else has it.
 2. Send `Hello`, and ignore everything until the `Identity` comes. What arrives before it may be old.
 3. Compare `config_hash` and send `SelectProfile`. Set its `silence` to 20, and from then on say something at least
    twice a second, also while you wait for a person. `Hello` will do. If the program dies or the computer freezes while
    the drives are off, the board takes its permit back 2 s later. A program that does not ask gets 10 s (`host_gone`).
-4. Wait until the contactor is closed, nobody requests a stop, and every drive is `ONLINE` and `MODEL_MATCHES`.
-5. Send `ARM`. When the state becomes `ARMING`, start a stream of `Command` at 100 Hz whose first targets are the
-   angles of that moment. In `ACTIVE` the board follows the stream.
+   The answer `WRONG_STATE` shortly after a run means that a drive has not confirmed yet that it let go. Ask again.
+   After 0.1 s the board knows whether it does.
+4. Ask a person to press START, wait until the contactor is closed, nobody requests a stop, and every drive is `ONLINE`
+   and `MODEL_MATCHES`. START does nothing in the first 0.3 s after the board has started or has taken its permit back.
+5. Send `ARM`. When the state becomes `ARMING`, start a stream of `Command` at 100 Hz (`host_hz`) whose first targets
+   are the angles of that moment. The first one that counts must be [quiet](#what-arm-checks). In `ACTIVE` the board
+   follows the stream. It draws a line over the time from one command to the next, so a stream that is much faster than
+   100 Hz makes a joint lag, and at 500 Hz it stands still.
 6. If a message gets no `Ack`, send it again. An `Ack` can take 1 s, for `SAVE_CALIBRATION` 3 s. The board sends each
    one only once, and it is lost if the computer has not read the port for a while.
+7. After a fault read `Status.faults` and show them **before** sending `CLEAR`, which deletes them. Then go back to
+   step 4: only START brings the power back.
 
 ## Tested, and not tested
 
@@ -386,29 +459,66 @@ message. What such a program does, in this order:
 | Every message to and from the drives | against the worked examples in the maker's manual |
 | Every state, every refusal, every fault | each in a test of its own, with virtual drives |
 | The limits | random and hostile commands for 90 s of simulated armed time, judged by a second program that reads the bus |
-| The tests themselves | about 400 small faults put into the code, one by one. Where no test noticed one, we wrote a test, or found that the fault changes nothing that matters |
+| The tests themselves | more than 600 small faults put into the code, one by one. Where no test noticed one, we wrote a test, or found that the fault changes nothing that matters |
 | A stop at every moment of a session | from before the first message to after the last |
 | Silence of the computer, lost drives, a hung loop, a restart in motion, a brown-out, a blocked bus, a bus-off, the clock's wrap | on the virtual board |
-| Calibration in damaged memory, and a power cut at every byte of a write | with a memory that breaks on demand |
+| Calibration in damaged memory, and a power cut at every byte of a write, also twice in a row | with a memory that breaks on demand |
+| The rig's table of failures: every broken wire and stuck contact, one at a time | [`electrical/rig/`](../electrical/rig/README.md) |
 | The virtual board as a program | through its port, in real time, from Python |
 | The image for the Teensy: start, watchdog, CAN with all twelve drives, USB, analog inputs, load cell, memory, a full session with a stop | in an emulated Teensy whose CAN, USB and memory are our own models of the chip's manual |
 
 | Waits for hardware | Where |
 | --- | --- |
 | Anything on a real Teensy: timing, USB, noise on the inputs, a week without a restart | [chapter 7](../docs/guide/07-flash-the-teensy.md) |
-| That a drive switches itself off when commands stop | motor rig, `TEST_TIMEOUT` |
+| That the board starts and stays awake although a CAN input hangs at 0 V, as it does without a transceiver. The emulated chip does | see below |
+| The first run of a real motor. It has to show three things before anybody raises a limit | see below |
 | The scaling of the motion mode, the torque per amp, the inertia, how fast a drive answers and starts | motor rig |
+| How long the arm on the load cell swings on after a push | motor rig, `delay` |
 | The names that real drives give in answer to 0xB5. Until they are known, a person confirms the label | motor rig |
 | That a drive accepts an order and a question only 0.12 ms apart | motor rig |
 | Bus load and lost frames with real cables | motor rig, then the leg |
 | Values of the current sensor and the thermistors. The bus voltage is right to about 1 % at best, because it is measured against the Teensy's 3.3 V | electrical box |
 | The motion sensor of the robot (BNO085) | **not written yet.** The board reports that there is none. Only the profile `robot` needs it |
 
+**The first run of a real motor.** The board holds it to 3.0 N·m (`bringup_limits.torque`) and 20 rpm
+(`bringup_limits.speed_rpm`). The clear sheet is in its place, and one hand lies on the stop button. It has to show, on
+paper:
+
+| | What this drive must do | If it does not |
+| --- | --- | --- |
+| a | tell its angle (0x92) while it gets torque orders (0xA1) | the board would steer it blind |
+| b | really let go after 0x80, also out of the motion mode. It must stop pulling, not only answer. **Look at the shaft and at the amperes:** the board believes the answer | neither `LIMP` nor a fault stops it. Only the contactor does |
+| c | pass `TEST_TIMEOUT`: switch itself off when nobody talks to it | nothing stops it when the board or the CAN cable fails |
+
+**Before all three are written down, nobody raises the limits,** and no leg gets this motor. `first-motion` in
+[chapter 9](../docs/guide/09-test-the-motors.md) does all three and keeps the paper.
+
+**A CAN input at 0 V.** Pull the USB cable out of the new board, with nothing else connected to it. Join pin 0 to GND
+through 1 kilohm, plug the cable in, and run `check_board.py` twice. Then the same with pin 30. "Running for" must go on
+counting, and "started by" must not say `WATCHDOG`. On the motor rig pin 30 is always open, so this is not a rare case.
+
+## Open points
+
+- **Sitting down.** A brake alone cannot do it well for every stance: more damping is still not down after 1 s, less
+  damping falls faster. A better way leads each foot along a planned path until the belly rests on the ground, and only
+  then lets go. It needs from the design of the trunk: where the robot may rest, how high that is, and what it stands
+  on. And it needs an answer for each fault: what if one drive is missing, or a leg does not know its angle?
+- **A drive that says it let go, and still pulls.** The board sees no difference in OFF. It could ask for the current
+  (0x9C) there. Whether that is worth it, (b) above will show.
+- **Shaking the arm of the motor rig.** The load cell feels it. The board could cut when the cell shows more than the
+  parts were calculated for. For that it needs the cell's scale, which the board does not know today.
+- **A wrong zero that keeps a joint close to its target** is not noticed, see [above](#what-ends-a-run). The feet could
+  tell it: do all four stand on the same floor?
+
 ## Choices that may surprise you
 
+- **After a fault nothing but START brings the power back,** although a fault can be gone in a moment. The board gives
+  its permit again only when the contactor has been open. So `CLEAR` right after a fault moves nothing.
 - **CLEAR works while a stop is still pressed.** The stop relay needs the board's permit before START can pull it in,
   and in FAULT there is no permit. ARM stays refused until the stop is released and the contactor closed.
 - **In OFF the permit stays on** while a stop is pressed, for the same reason.
+- **The board takes orders for the motors only when every drive has confirmed that it let go.** `SelectProfile`,
+  calibration and saving are refused with `WRONG_STATE` for that moment, and `DriveAccess` waits by itself.
 - **The calibration of the profile `bench` is not saved.** It belongs to the drive that is mounted now. When that drive
   is gone for half a second, it is forgotten.
 - **A calibration belongs to a CAN ID, not to a drive.** The protocol has no serial number, so the board cannot see that
@@ -418,10 +528,13 @@ message. What such a program does, in this order:
   the command, in its permanent memory too.
 - **A joint that rests on its rubber stop is drawn 2 degrees inward** while the board arms, to its soft limit. In the
   simulation a limp leg always rests on its roll stop, so expect this small motion each time.
+- **The calibration of all drives is stored twice, each time as a whole.** A power cut while it is written leaves the
+  whole old set or the whole new one, never a mixture. `CALIBRATION_DAMAGED` says that one copy was lost. Then compare
+  the zeros with your notes.
 - **SAVE_CALIBRATION may stop the board for up to 0.4 s,** about once in a hundred times, while the chip erases a piece
   of its flash memory. The heartbeat stops for that long, and the supervisor board waits only 0.05 to 0.2 s, so the
   contactors may open. Nothing is lost: the calibration is saved. **Press START again.** That is why it works in OFF
-  only.
+  only. The first save writes everything and takes about 2 s, the later ones less.
 - **Our own code sends the CAN frames,** although the FlexCAN_T4 library sets up the controllers. The library would keep
   an order until the bus is free again and send it late. This code throws it away, and works around three known faults
   of the chip (`teensy/can_port.cpp` names them).

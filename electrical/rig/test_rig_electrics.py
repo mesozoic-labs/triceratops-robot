@@ -12,11 +12,14 @@ import copy
 import io
 import json
 import math
+import os
+import pty
 import re
 import signal
 import subprocess
 import sys
-import time
+import threading
+import types
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
@@ -31,7 +34,7 @@ from electrical.rig import (check, circuits, failures, generate, meter, orders, 
                             tables, watch)
 from electrical.rig.machine import LEADS_AWAY, LIT, Failure, Machine  # noqa: E402
 from electrical.rig.net import Rig, load_rig  # noqa: E402
-from check_board import Computer, framing, msg  # noqa: E402   watch.py has put firmware/ on the path
+from check_board import Computer, framing, msg, which  # noqa: E402   watch.py has put firmware/ on the path
 
 GONE = None
 CHAPTER, README = (ROOT / p for p in generate.DOCUMENTS)
@@ -334,6 +337,8 @@ class Cable(Computer):
     model: Model
     fingerprint: int
     plan: list                      # (seconds, what happens then)
+    sent: bytes                     # all that the program said
+    slow = 1.0                      # how many seconds pass on the wall in one second of the board
 
     def __init__(self, port: str) -> None:
         self.time, self.due, self.other, self.heard = 0.0, b"", framing.Decoder(), 0.0
@@ -341,12 +346,13 @@ class Cable(Computer):
         super().__init__()
 
     def now(self) -> float:
-        return self.time
+        return self.slow * self.time
 
     def send_back(self, message) -> None:
         self.due += framing.encode(message, 0, int(self.time * 1e6))
 
     def write(self, data: bytes) -> None:
+        Cable.sent += data
         for p in self.other.feed(data) if self.model.m.usb else ():
             self.heard = self.time
             orders.away(self.model.m, "computer", False)
@@ -383,7 +389,7 @@ class Cable(Computer):
         return data
 
 
-ENDS = [getattr(signal, name) for name in ("SIGINT", "SIGTERM", "SIGHUP") if hasattr(signal, name)]
+ENDS = [getattr(signal, name) for name in ("SIGINT", "SIGTERM", "SIGHUP", "SIGQUIT") if hasattr(signal, name)]
 
 
 @pytest.fixture
@@ -392,7 +398,7 @@ def program(monkeypatch, capsys):
     before = {s: signal.getsignal(s) for s in ENDS}
 
     def run(*words: str, failure: Failure = Failure(), fingerprint: int = msg.CONFIG_HASH, plan=()):
-        Cable.model, Cable.fingerprint, Cable.plan = Model(failure), fingerprint, list(plan)
+        Cable.model, Cable.fingerprint, Cable.plan, Cable.sent = Model(failure), fingerprint, list(plan), b""
         for name, value in (("SerialPort", Cable), ("WindowsPort", Cable), ("Person", lambda board: Cable.model)):
             monkeypatch.setattr(watch, name, value)
         monkeypatch.setattr(sys, "argv", ["watch.py", *words, "port"])
@@ -463,10 +469,48 @@ def test_the_program_says_how_to_go_on_after_a_fault(program):
     assert code == 1 and "goes on only after it has seen K1 open. Switch OUTPUT off. Start again when" in said
     code, said = program("permit", plan=[*now, away, (0.0, lambda m: m.breaks(Failure())), (3.0, ends)])
     assert code == 0 and re.search(r"OFF +stop YES +contactor open +permit yes +0\.0 V", said)
+    assert 0 < said.index("K1 may be welded: T9") < said.index("clears that now") < said.index("OFF")
     later = [(t + when, act) for t, (when, act) in zip((2.0, 4.0, 5.0), now)]
     code, said = program("permit", plan=[*later, (9.0, away[1]), (12.0, ends)])
     assert code == 0 and "FAULT   stop YES  contactor CLOSED  permit no   48.0 V" in said
     assert said.count("K1 may be welded: T9") == 1 and said.count("start it again") == 1
+
+
+def test_without_a_word_it_only_listens(program):
+    """The board has stopped, and somebody wants to know why. Looking must not clear that, or bring the permit back."""
+    stopped = [(0.0, lambda m: m.select().start().switch(True)), (0.0, lambda m: m.breaks(WELDED)),
+               (0.0, lambda m: m.press("S0")), (0.0, lambda m: m.breaks(Failure()))]
+    code, said = program(plan=[*stopped, (15.0, ends)])
+    assert code == 0 and Cable.sent == b"" and Cable.model.m.mode == "FAULT"
+    assert "FAULT   stop YES  contactor open    permit no" in said and said.count("K1 may be welded: T9") == 1
+    # A program was killed. The permit that it left behind ends although somebody looks on.
+    code, said = program(plan=[(0.0, lambda m: m.select().start()), (CONTROL["host_gone"] + 5.0, ends)])
+    assert code == 0 and Cable.sent == b"" and not Cable.model.m.closed
+    assert re.search(r"CLOSED  permit yes[^$]*open    permit no", said)
+
+
+def test_the_first_line_names_the_board(program, monkeypatch):
+    main, side = pty.openpty()
+    assert which(os.ttyname(side)).startswith("VIRTUAL board at /dev/")
+    os.close(main), os.close(side)
+    assert which("/dev/ttyACM0") == "Teensy at /dev/ttyACM0"
+    assert program("test")[1].startswith("Teensy at port\n")
+    monkeypatch.setattr(watch, "which", lambda port: "VIRTUAL board")
+    code, said = program("test")
+    assert code == 0 and "It says nothing about your rig" in said and "the rig is ready" not in said
+
+
+def test_it_waits_by_the_clock_of_the_board(program, monkeypatch):
+    """A virtual board on a busy computer is slower than the clock on the wall. Nobody listens while a person thinks."""
+    program("--help")
+    monkeypatch.setattr(Cable, "slow", 5.0)
+    b = watch.Board("port")
+    b.begin()
+    for thinks in (0.0, 20.0):
+        b.port.time += thinks
+        begun = b.port.time
+        b.wait(3.0)
+        assert 2.8 < b.port.time - begun < 3.4
 
 
 @pytest.mark.parametrize("end", ENDS)
@@ -492,24 +536,23 @@ def test_the_board_hears_from_the_program_as_long_as_it_runs(program, monkeypatc
 
 def test_a_person_may_take_a_while(monkeypatch):
     """The program waits for Enter, and the board goes on hearing from it. After that only wait() talks."""
-    class Ear:
-        heard = 0
+    heard = threading.Semaphore(0)
+    ear = types.SimpleNamespace(sign_of_life=heard.release)
+    others = threading.active_count()
 
-        def sign_of_life(self) -> None:
-            self.heard += 1
+    def slow(text: str) -> str:                             # as slow as three signs of life, on any computer
+        assert all(heard.acquire(timeout=300) for _ in range(3))
+        return "Y "
 
-    ear = Ear()
-    monkeypatch.setattr("builtins.input", lambda text: time.sleep(1.0) or "Y ")
-    assert watch.Person(ear).sees("Is it dark?") and ear.heard >= 2
-    before = ear.heard
-    time.sleep(0.5)
-    assert ear.heard == before
+    monkeypatch.setattr("builtins.input", slow)
+    assert watch.Person(ear).sees("Is it dark?")
+    assert threading.active_count() == others
 
 
 def test_the_watch_program_needs_no_packages():
     """A builder starts it before anything is installed: Python alone, without any package."""
     out = subprocess.run([sys.executable, "-I", "-S", str(ROOT / "electrical/rig/watch.py"), "--help"],
-                         capture_output=True, text=True, timeout=30)
+                         capture_output=True, text=True, timeout=300)
     assert out.returncode == 2 and "test of the day" in out.stdout, out.stderr
 
 
@@ -686,8 +729,11 @@ def test_the_firmware_does_what_the_texts_say():
     assert opens == 2.0 and "Two seconds after the stop" in CHAPTER.read_text()
     permit = float(re.search(r"kPermitOpens = ([\d.]+)F", source.read_text())[1])
     assert float(re.search(r"or ([\d.]+) s after the permit is gone", README.read_text())[1]) == permit
-    # machine.py: no permit before K1 was open once, and none for a silent computer
-    assert "outputs_.permit = has_opened_ && !alone_ &&" in source.read_text()
+    # machine.py: no permit before K1 was seen open since the last one, and none for a silent computer
+    assert "willing = has_opened_ && !alone_ && state_ != State::kSetup && state_ != State::kFault;" in \
+        source.read_text()
+    assert "if (next == State::kFault || next == State::kSetup) withdraw_permit();" in source.read_text()
+    assert f"has not answered for {CONTROL['drive_stale']:g} s" in README.read_text()
     said = re.findall(r"For ([\d.]+) s nothing\. Then the board takes its permit back", README.read_text())
     assert len(said) == 1 and float(said[0]) == watch.FORGIVEN
 

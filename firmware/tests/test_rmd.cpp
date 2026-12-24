@@ -125,6 +125,12 @@ TEST_SUITE("rmd") {
     CHECK(rmd::identify("X6") == rmd::Model::kX6);
     CHECK(rmd::identify("") == rmd::Model::kUnknown);
     CHECK(rmd::facts(rmd::Model::kX6).peak_torque == rmd::facts(rmd::Model::kX6P20_50).peak_torque);  // the weaker one
+    CHECK(rmd::facts(rmd::Model::kX6).peak_torque < rmd::facts(rmd::Model::kX6P20_60).peak_torque);
+    // A drive nobody knows: no more torque than any of them, and a limit in percent is taken of the largest current.
+    for (const rmd::Model m : {rmd::Model::kX4, rmd::Model::kX6P20_50, rmd::Model::kX6P20_60}) {
+      CHECK(rmd::facts(rmd::Model::kUnknown).peak_torque <= rmd::facts(m).peak_torque);
+      CHECK(rmd::facts(rmd::Model::kUnknown).rated_current >= rmd::facts(m).rated_current);
+    }
   }
 
   TEST_CASE("functions, 2.36") {

@@ -20,6 +20,8 @@ constexpr config::DriveModel cautious_model() {
     m.speed_limit = std::min(m.speed_limit, other.speed_limit);
     m.torque_per_amp_rms = std::max(m.torque_per_amp_rms, other.torque_per_amp_rms);
     m.torque_range = std::min(m.torque_range, other.torque_range);
+    m.rig_torque = std::min(m.rig_torque, other.rig_torque);
+    m.rig_jump = std::min(m.rig_jump, other.rig_jump);
   }
   return m;
 }
@@ -55,6 +57,9 @@ void Drive::forget() {
   current = 0.0F;
   limp_confirmed = false;
   limp_requests = 0;
+  limp_wanted = 0;
+  status_answers = 0;
+  doubles = 0;
 }
 
 uint8_t Drive::next_name_part() {
@@ -73,14 +78,22 @@ void Drive::on_sent(uint8_t first_byte, Purpose purpose, uint64_t when) {
   if (awaited != 0) ++missed;
   awaited = online ? first_byte : uint8_t{0};  // nobody expects an answer from a drive without power
   if (purpose == Purpose::kCommand) sent = when;
+  if (first_byte == static_cast<uint8_t>(rmd::Command::kReadStatus1)) {
+    doubles = status_answers > 1 ? static_cast<uint8_t>(std::min(doubles + 1, 200)) : uint8_t{0};
+    status_answers = 0;
+  }
 }
 
 void Drive::on_answer(const rmd::Data& data, uint64_t when) {
   last_answer = when;
+  bool asked = false;
   for (std::size_t i = 0; i < awaited_.size(); ++i) {
     if (awaited_[i] != data[0]) continue;
+    asked = true;
     awaited_[i] = 0;
-    if (i == static_cast<std::size_t>(Purpose::kCommand)) received = when;
+    if (i != static_cast<std::size_t>(Purpose::kCommand)) break;
+    received = when;
+    if (data[0] != static_cast<uint8_t>(rmd::Command::kShutDown)) obeyed = when;
     break;
   }
   if (rmd::writes_rom(rmd::command_of(data))) rom_written = when;
@@ -92,12 +105,11 @@ void Drive::on_answer(const rmd::Data& data, uint64_t when) {
         angle_mismatch = std::fabs(difference(now, angle + velocity * elapsed));
         break;
       }
-      angle_jump = 0.0F;
       if (angle_time != 0 && elapsed > 0.0F) {
         // Only the motion commands report a speed. While the drive is limp it comes from the angle itself.
         const float moved = difference(now, angle);
         if (seconds(velocity_time, when) > config::kDriveStale) velocity = moved / elapsed;
-        angle_jump = std::fabs(moved - velocity * elapsed);
+        angle_jump = std::max(angle_jump, std::fabs(moved - velocity * elapsed));  // two answers may come in one cycle
       }
       angle = now;
       angle_time = when;
@@ -109,6 +121,7 @@ void Drive::on_answer(const rmd::Data& data, uint64_t when) {
       voltage = s.voltage;
       errors = s.errors;
       status_time = when;
+      status_answers = static_cast<uint8_t>(std::min(status_answers + 1, 200));
       break;
     }
     case rmd::Command::kReadStatus2:
@@ -130,7 +143,7 @@ void Drive::on_answer(const rmd::Data& data, uint64_t when) {
     case rmd::Command::kReadModel: {
       const rmd::NamePart part = rmd::read_name(data);
       const auto arrived = static_cast<uint8_t>(part.count == 0 ? 0U : part.whole ? 7U : 1U << part.first / 5U);
-      if ((arrived & ~name_parts) == 0) break;  // nothing new
+      if (!asked || (arrived & ~name_parts) == 0) break;  // another motor's name, or nothing new
       std::copy_n(part.letters.begin(), part.count, name.begin() + part.first);
       name_parts |= arrived;
       if (name_known()) model = rmd::identify(name.data());
@@ -150,7 +163,7 @@ void Drive::on_motion_answer(const rmd::Data& data, uint64_t when) {
   last_answer = when;
   if (awaited_[static_cast<std::size_t>(Purpose::kCommand)] == kMotionFrame) {
     awaited_[static_cast<std::size_t>(Purpose::kCommand)] = 0;
-    received = when;
+    received = obeyed = when;
   }
   const rmd::MotionReply r = rmd::read_motion_reply(data, motion_scale());
   if (!motion_in_use) {  // an answer to the question before arming. The output may turn, so its speed counts
@@ -160,7 +173,9 @@ void Drive::on_motion_answer(const rmd::Data& data, uint64_t when) {
     angle_mismatch = std::fabs(difference(r.position, angle + velocity * seconds(angle_time, when)));
     return;
   }
-  angle_jump = angle_time != 0 ? std::fabs(r.position - angle - r.velocity * seconds(angle_time, when)) : 0.0F;
+  if (angle_time != 0) {
+    angle_jump = std::max(angle_jump, std::fabs(r.position - angle - r.velocity * seconds(angle_time, when)));
+  }
   angle = r.position;
   velocity = r.velocity;
   current = r.torque / torque_per_amp();
@@ -185,7 +200,7 @@ Limits Drive::limits() const {
   if (!complete()) return {config::kBringupTorque, config::kBringupSpeed};
   const config::DriveModel& row = data();
   const float peak = std::min(row.peak_torque, rmd::facts(model).peak_torque);
-  return {is_bench() ? peak : std::min(slot->torque_limit, peak), row.speed_limit};
+  return {std::min(is_bench() ? row.rig_torque : slot->torque_limit, peak), row.speed_limit};
 }
 
 float Drive::torque_per_amp() const {

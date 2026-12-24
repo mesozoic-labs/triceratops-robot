@@ -16,8 +16,11 @@ namespace pin = config::pin;
 
 constexpr int kUsbBuffer = 2048;  // the core sends in pieces of this size
 static_assert(link::kMaxEncoded <= kUsbBuffer);
+static_assert(E2END + 1 == kEepromSize);
 
 float share_of_supply(uint8_t analog_pin) { return static_cast<float>(analogRead(analog_pin)) / 4096.0F; }
+
+uint8_t* storage(std::size_t at) { return reinterpret_cast<uint8_t*>(eeprom_address(at)); }
 
 }  // namespace
 
@@ -49,7 +52,7 @@ void TeensyBoard::start_cycle() {
   const uint32_t now = micros();
   for (CanPort& port : can_ports) port.start_cycle(now);
   if (write_left_ > 0) {  // one byte in each cycle, because interrupts are off while the flash memory is written
-    eeprom_write_byte(reinterpret_cast<uint8_t*>(write_at_++), *write_data_++);
+    eeprom_write_byte(storage(write_at_++), *write_data_++);
     --write_left_;
   }
 }
@@ -104,7 +107,7 @@ void TeensyBoard::apply(const Outputs& outputs) {
 }
 
 void TeensyBoard::storage_read(std::size_t at, uint8_t* data, std::size_t size) {
-  eeprom_read_block(data, reinterpret_cast<const void*>(at), size);
+  for (std::size_t i = 0; i < size; ++i) data[i] = eeprom_read_byte(storage(at + i));
 }
 
 void TeensyBoard::storage_write(std::size_t at, const uint8_t* data, std::size_t size) {

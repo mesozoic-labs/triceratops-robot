@@ -23,9 +23,10 @@ namespace trike {
 inline constexpr uint32_t kPeriodUs = 1'000'000U / config::kLoopHz;
 
 // Faults that cut the drives at once. All others let the robot sit down first.
-inline constexpr uint32_t kLimpFaults =
-    link::fault::kContactorStuck | link::fault::kDrivesLost | link::fault::kBusOvervoltage | link::fault::kOverspeed |
-    link::fault::kLoopLate | link::fault::kCanError | link::fault::kContactorOpen | link::fault::kInternal;
+inline constexpr uint32_t kLimpFaults = link::fault::kContactorStuck | link::fault::kDrivesLost |
+                                        link::fault::kDriveNotLimp | link::fault::kBusOvervoltage |
+                                        link::fault::kOverspeed | link::fault::kLoopLate | link::fault::kCanError |
+                                        link::fault::kContactorOpen | link::fault::kInternal;
 
 // While the motion mode is locked, IMPEDANCE is worked out here, about 3 ms behind the joint. Higher gains than these
 // would make a light joint swing: with the smallest inertia the X4 may have (0.0106 kg m2) kd = 2 keeps 55 degrees of
@@ -69,6 +70,7 @@ class Controller {
   }
 
   void enter(link::State next);
+  void withdraw_permit();
   void raise(uint32_t fault, uint8_t slot = kNoSlot);
   void warn(uint32_t warning);
   void watch_inputs();
@@ -76,6 +78,7 @@ class Controller {
   void watch_presence();
   void watch_drives();
   void watch_drive(uint8_t index);
+  bool knows_angle(uint8_t index);
   void run_state();
 
   link::Result ready(uint32_t& detail) const;
@@ -94,7 +97,8 @@ class Controller {
   void run_saving();
   bool busy() const { return arming_ != Arming::kNo || saving_ || access_.waiting; }
   bool sensible(const Drive& drive, const link::SlotCommand& command) const;
-  bool first_targets_are_near();
+  bool first_command_is_quiet();
+  bool is_quiet(const Drive& drive, const link::SlotCommand& command) const;
 
   template <typename T>
   void send(const T& message);
@@ -173,7 +177,7 @@ class Controller {
   uint64_t heard_;      // when the computer said something that this board understands for the last time
   float patience_ = config::kHostGone;  // s without a word from it in OFF, until the board takes its permit back
   bool alone_ = false;                  // that has happened
-  bool has_opened_ = false;             // since this board started
+  bool has_opened_ = false;             // the contactor, since the board had to do without its permit
   uint32_t open_cycles_ = 0;
   uint32_t low_voltage_cycles_ = 0;
   uint32_t high_voltage_cycles_ = 0;
@@ -181,6 +185,15 @@ class Controller {
   std::array<std::array<uint8_t, 3>, 4> leg_slots_{};  // for each leg the slots of roll, pitch and flexion, or kNoSlot
   std::array<uint8_t, config::kMaxSlots> overspeed_cycles_{};
   std::array<uint8_t, config::kMaxSlots> mismatch_count_{};
+  struct Turning {  // whether the angle of a drive changes as its speed says
+    uint64_t at = 0;
+    uint64_t began = 0;
+    float from = 0.0F;     // the angle when it began, rad
+    float turned = 0.0F;   // what the speed adds up to since then, rad
+    float fastest = 0.0F;  // rad/s
+  };
+  std::array<Turning, config::kMaxSlots> turning_{};
+  uint32_t twins_ = 0;  // a bit for each CAN ID that two drives have, once the computer knows it
   std::array<bool, config::kMaxSlots> was_inside_{};  // has been inside its soft limits since arming
   std::array<float, config::kMaxSlots> armed_at_{};   // where it was at arming
 
@@ -225,7 +238,8 @@ class Controller {
   float cell_mean_ = NAN;  // of about the last 0.1 s, before the tare
   float cell_zero_ = 0.0F;
 
-  std::array<link::Notice, 32> notices_{};
+  static constexpr std::size_t kOrdinaryNotices = 32;
+  std::array<link::Notice, kOrdinaryNotices + 32> notices_{};  // the rest is kept for faults, so that none gets lost
   std::size_t notice_first_ = 0;
   std::size_t notice_count_ = 0;
 

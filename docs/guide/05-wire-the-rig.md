@@ -39,9 +39,10 @@ of the two needs anything from this chapter. Do them before part E.
    directly. No chip and no program is involved. The second one opens the coil once more through relay 1, and it tells
    the Teensy to stop the motor.
 2. **The Teensy's permit.** K1 stays closed only while the Teensy agrees. K1 opens when the USB cable is pulled, when
-   the bus rises above 54 V, and about one second after the Teensy's own program hangs. When the computer freezes, K1
-   opens too: after about one second if a motor works, **after 2 seconds if no motor works.** After each start the
-   Teensy agrees only once it has seen K1 open.
+   the bus rises above 54 V, when a working motor falls silent, and about one second after the Teensy's own program
+   hangs. When the computer freezes, K1 opens too: after about one second if a motor works, and
+   **after 2 seconds if no motor works.** Whenever the Teensy has taken its permit back, and after each start, it agrees
+   again only once it has seen K1 open.
 3. **The motor itself.** When it hears nothing for 0.05 seconds, it lets go. No real motor has shown us this yet:
    chapter 9 tests it.
 4. **Your hand.** The OUTPUT button of the 48 V supply and the switch of the power strip work even when everything
@@ -878,10 +879,13 @@ because the red button is released and K1 is open.
    python3 electrical/rig/watch.py
    ```
 
-   It shows one line a second. This only asks, nothing moves. Right when it looks like this. The temperatures are those
-   of your room:
+   It shows one line a second. It only listens: it sends nothing to the board, and nothing moves. Right when it looks
+   like this. The first line names your port. The temperatures are those of your room:
 
    ```text
+   Teensy at /dev/ttyACM0
+   This only listens. It sends nothing, so it changes nothing. Ctrl+C ends it.
+
    SETUP   stop no   contactor open    permit no    0.0 V  21 21 21 -- C  load cell 0.012 mV/V  motor silent
    ```
 
@@ -896,7 +900,8 @@ because the red button is released and K1 is open.
 
 6. End it with Ctrl+C.
 
-**If it says that the versions differ,** [chapter 7](07-flash-the-teensy.md) helps.
+**If it says that something talks "not in words that this program knows",** or that another program uses the port,
+[chapter 7](07-flash-the-teensy.md#if-it-does-not-work) helps.
 
 **If it says that there is no board** although V12 and V13 are right, look at the switch of the isolator (A5). Then try
 without the isolator: strip off, join the short cable and the extension directly, start the program again. If the board
@@ -960,7 +965,8 @@ Then OUTPUT off, turn the red button back, and end the program with Ctrl+C.
 ### F3. The test of the day
 
 **Practice it first, if you like,** without the rig and without any voltage: on the
-[virtual board](../../firmware/README.md#the-virtual-board) of chapter 7.
+[virtual board](../../firmware/README.md#the-virtual-board). Its first line then says `VIRTUAL board`. If it says
+`Teensy`, you are talking to the real rig.
 
 Close the door. This test comes at the start of every day on which you use the rig. It takes about three minutes:
 
@@ -1007,7 +1013,7 @@ for rows 1 to 4. Open it for the others.
 | 7 | Set 48.0 V again and check the 52 V | |
 
 **If the line shows `FAULT`,** the board has stopped and gives no permit. The program says why. When the reason is gone,
-end the program and start it again: that clears the fault.
+end the program and start it again with the word `permit` or `test`. That clears the fault, and K1 waits for START.
 
 **If the power stays on in any row,** go to [If the power does not go](#if-the-power-does-not-go).
 

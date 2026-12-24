@@ -29,7 +29,8 @@ constexpr uint8_t kRegisters[4] = {
 constexpr float kNominalPeriod = 505.9F;  // us: 2072 cycles of the chip's 4.096 MHz clock (maker)
 constexpr uint32_t kRetry = 1'000'000;    // us
 
-const SPISettings kBusSettings(2'000'000, MSBFIRST, SPI_MODE1);
+// Slow enough for half a meter of wire and the resistors that protect the inputs (electrical/boards.md).
+const SPISettings kBusSettings(1'000'000, MSBFIRST, SPI_MODE1);
 
 struct Sample {
   uint32_t time_us;
@@ -49,7 +50,7 @@ void deselect() {
   SPI.endTransaction();
 }
 
-// The chip has a new value. Three bytes take 12 us, during which a CAN interrupt may come first.
+// The chip has a new value. Three bytes take 24 us, during which a CAN interrupt may come first.
 void fetch() {
   const uint32_t now = micros();
   select();

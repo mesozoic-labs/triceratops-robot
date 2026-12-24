@@ -8,6 +8,7 @@ add_executable(trike_tests
   test_limits.cpp
   test_link.cpp
   test_rmd.cpp
+  test_runaway.cpp
   test_sim.cpp
   test_states.cpp
   test_teensy.cpp
@@ -17,8 +18,8 @@ target_link_libraries(trike_tests PRIVATE trike_sim doctest::doctest)
 target_compile_definitions(trike_tests PRIVATE DOCTEST_CONFIG_TREAT_CHAR_STAR_AS_STRING
                            $<$<BOOL:${TRIKE_SANITIZE}>:TRIKE_SANITIZED>)
 
-foreach(suite rmd link kinematics calibration memory simulator states arming faults failures bench access limits legs
-              teensy)
+foreach(suite rmd link kinematics calibration memory simulator states arming faults failures runaway bench access limits
+              legs teensy)
   add_test(NAME ${suite} COMMAND trike_tests --test-suite=${suite} --minimal)
 endforeach()
 

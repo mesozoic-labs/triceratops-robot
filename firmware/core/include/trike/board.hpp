@@ -13,6 +13,10 @@ namespace trike {
 
 inline constexpr std::size_t kBuses = 3;
 
+// The memory that survives a power cut has two halves of this many bytes. Whatever happens while one half is being
+// written, the other one keeps what it holds.
+inline constexpr std::size_t kStorageHalf = 2048;
+
 struct CanFrame {
   uint32_t id;  // 11 bits
   rmd::Data data;

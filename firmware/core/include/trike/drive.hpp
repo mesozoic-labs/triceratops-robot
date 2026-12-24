@@ -58,6 +58,7 @@ class Drive {
   bool model_matches() const;
   // It may hear nothing while it writes its ROM. It is back when it has answered a question after that.
   bool hears() const { return angle_time > rom_written; }
+  bool has_twin() const { return doubles >= 3; }  // another drive has the same CAN ID and answers too
   bool complete() const { return (calibration.flags & kCompleteFlags) == kCompleteFlags; }
   const config::DriveModel& data() const;  // the row of robot.yaml that fits it
   Limits limits() const;
@@ -86,21 +87,26 @@ class Drive {
   uint64_t last_answer = 0;
   uint64_t sent = 0;      // the last command
   uint64_t received = 0;  // the last answer to a command
+  uint64_t obeyed = 0;    // the same without the command to let go
   uint16_t missed = 0;
   float angle = 0.0F;     // rad
   float velocity = 0.0F;  // rad/s
   float current = 0.0F;   // A
   uint64_t angle_time = 0;
   uint64_t velocity_time = 0;
-  float angle_jump = 0.0F;      // how far the last angle was from where it should have been, rad
+  float angle_jump = 0.0F;  // how far an angle was from where it should have been, rad. The worst since the last look
   float angle_mismatch = 0.0F;  // between the two ways of reading it, rad
+  bool contradicts = false;     // since arming its speed has not fitted its angle, so nobody may brake by it
   float voltage = NAN;
   int8_t temperature = 0;
   uint16_t errors = 0;
   uint64_t status_time = 0;  // when it last told its errors
   uint64_t rom_written = 0;  // when it last confirmed a command that writes its ROM
   bool limp_confirmed = false;
-  uint8_t limp_requests = 0;  // sent since it was last told to go limp
+  uint8_t limp_requests = 0;   // sent since it was last told to go limp
+  uint64_t limp_wanted = 0;    // since when it has been speaking without confirming that
+  uint8_t status_answers = 0;  // to the last question for its condition
+  uint8_t doubles = 0;         // so many of these questions in a row got more than one answer
 
   std::array<char, 16> name{};
   uint8_t name_parts = 0;  // a bit for each third of the name that has arrived
@@ -121,6 +127,9 @@ class Drive {
   Target goal;          // and ends here: the computer's last command
   Target target;        // now, after every limit
   float applied_torque = 0.0F;
+  float pushes = 0.0F;    // which way, by its sign
+  float ramp = 0.0F;      // on the rig: follows the torque, see follow() in controller_drives.cpp
+  uint64_t followed = 0;  // when the joint was last near its target, or had torque to spare
 
  private:
   std::array<uint8_t, 3> awaited_{};  // for each purpose the first byte of the answer still to come, 0 for none

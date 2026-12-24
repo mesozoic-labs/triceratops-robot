@@ -26,9 +26,10 @@ struct Box {
   double pump;    // the supervisor board stays awake this long after the last beat
   double relays;  // then the relays and the contactor open
   double delay;   // and this much later after a stop, so that the leg can sit down. On the rig 0
+  double permit;  // on the rig the relay at the permit lets go first. A shorter break changes nothing. Estimated
 };
-constexpr Box kNormalBox{0.05, 0.01, 1.5};
-constexpr Box kSlowBox{0.2, 0.03, 1.75};
+constexpr Box kNormalBox{0.05, 0.01, 1.5, 0.005};
+constexpr Box kSlowBox{0.2, 0.03, 1.75, 0.015};
 
 // The 48 V side of electrical/power.md. No current flows back into the supply. The clamp puts its resistor across the
 // bus from the moment the bus is this much above the clamp's input until it is almost back. When the contactor opens,
@@ -40,7 +41,9 @@ constexpr double kClampOff = 0.5;     // V
 constexpr double kClampNeeds = 10.0;  // V, or it does nothing
 constexpr double kClampEmpty = 0.4;   // s, 1000 ohm x 0.4 mF at its input
 constexpr double kBrakeOhms = 2.0;
-constexpr double kCapacitor = 0.0055;     // F, on the bus
+constexpr double kCapacitor = 0.0055;  // F, on the bus
+// F. The rig has only what is in the clamp (0.8 mF, not measured) and in the drive (electrical/rig/README.md).
+constexpr double kRigCapacitor = 0.00083;
 constexpr double kSamplePeriod = 0.0005;  // s, load cell
 constexpr float kAir = 25.0F;             // degrees C
 
@@ -57,7 +60,7 @@ World::World(const Options& options)
     : options_(options),
       random_(options.seed),
       buses_{CanBus{config::kCanBitrate}, CanBus{config::kCanBitrate}, CanBus{config::kCanBitrate}},
-      storage_(4284, 0xFF) {
+      storage_(2 * trike::kStorageHalf, 0xFF) {
   const config::Profile& profile = profile_named(options.profile);
   slots_.assign(profile.slots, profile.slots + profile.count);
   const bool bench = on_rig();
@@ -187,8 +190,9 @@ uint32_t World::now_us() { return clock_at(std::max(time_, awake_at_)); }  // no
 // The leg has a supervisor board. Each change of the heartbeat keeps it awake for a moment, if the permit is there. The
 // motor rig has only a relay at the permit, which needs its 24 V.
 bool World::board_agrees() const {
-  if (on_rig()) return (outputs_.permit || (permit_stuck_ && board_has_power())) && adapter_on_;
-  return time_ - fed_at_ <= (options_.slow_box ? kSlowBox : kNormalBox).pump;
+  const Box& box = options_.slow_box ? kSlowBox : kNormalBox;
+  if (on_rig()) return time_ - permitted_at_ <= box.permit && adapter_on_;
+  return time_ - fed_at_ <= box.pump;
 }
 
 // Emergency stop, guard, heartbeat and permit in one loop. If one of them opens it, only the start button closes it.
@@ -197,8 +201,10 @@ void World::run_stop_circuit() {
     beat_ = outputs_.heartbeat;
     if (outputs_.permit || permit_stuck_) fed_at_ = time_;
   }
+  const bool permitted = adapter_on_ && (outputs_.permit || (permit_stuck_ && board_has_power()));
+  if (permitted) permitted_at_ = time_;
   const bool person_agrees = !stop_pressed_ && !guard_open_;
-  if (board_agrees()) agreed_at_ = time_;
+  if (on_rig() ? permitted : board_agrees()) agreed_at_ = time_;
   if (relay_ && !(person_agrees && board_agrees())) {
     relay_ = false;
     relay_off_at_ = time_;
@@ -238,7 +244,7 @@ void World::run_supply(double step) {
   if (volts_ > clamp_input_ + kClampOn) braking_ = true;
   if (volts_ < clamp_input_ + kClampOff || volts_ < kClampNeeds) braking_ = false;
   const double lost = volts_ / (braking_ ? kBrakeOhms : 1000.0);
-  volts_ += (supply_current_ - power / std::max(volts_, 10.0) - lost) * step / kCapacitor;
+  volts_ += (supply_current_ - power / std::max(volts_, 10.0) - lost) * step / (on_rig() ? kRigCapacitor : kCapacitor);
   volts_ = std::max(volts_, 0.0);
   if (forced_volts_ && contactor_) volts_ = *forced_volts_;
 }

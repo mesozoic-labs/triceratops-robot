@@ -149,6 +149,7 @@ double VirtualDrive::torque(double output_angle, double output_speed, double now
   if (powered_) forget_turns_ = false;
   angle_ = truth_.direction * output_angle + truth_.zero - rom_zero_ - turns_;
   speed_ = truth_.direction * output_speed;
+  if (!truth_.speed_stuck) told_speed_ = speed_;
   if (!powered_) return 0.0;
 
   while (!coming_.empty() && coming_.front().when <= now) {
@@ -211,7 +212,7 @@ Bytes VirtualDrive::status2(uint8_t command) const {
   Bytes r{command};
   put_little(r, 1, 1, clip(winding_, -128, 127));
   put_little(r, 2, 2, clip(torque_ / truth_.torque_per_amp * 100.0, -32768, 32767));
-  put_little(r, 4, 2, clip(speed_ / kDegree, -32768, 32767));
+  put_little(r, 4, 2, clip(told_speed_ / kDegree, -32768, 32767));
   put_little(r, 6, 2, static_cast<long>(std::remainder(angle_ / kDegree, 65536.0)));
   return r;
 }
@@ -223,7 +224,7 @@ bool VirtualDrive::receive(uint32_t id, const Bytes& d, double now, uint32_t& re
 
   if (id == 0x400U + static_cast<unsigned>(node_)) {  // motion mode, chapter 4
     last_frame_ = now;
-    if (truth_.unknown_command == 0x400) return false;
+    if (truth_.unknown_command == 0x400 || truth_.deaf) return false;
     const auto part = [](unsigned code, double full, unsigned bits) { return full * code / ((1U << bits) - 1.0); };
     order.mode = Mode::kMotion;
     const double turns = 2.0 * kPi * truth_.motion_turns;
@@ -237,7 +238,7 @@ bool VirtualDrive::receive(uint32_t id, const Bytes& d, double now, uint32_t& re
       return static_cast<unsigned>(clip((value / full + 1.0) * 0.5 * ((1U << bits) - 1.0), 0.0, (1U << bits) - 1.0));
     };
     const unsigned p = code(angle_ + turns, truth_.motion_position, 16);
-    const unsigned v = code(speed_, truth_.motion_velocity, 12);
+    const unsigned v = code(told_speed_, truth_.motion_velocity, 12);
     const unsigned t = code(torque_, truth_.motion_torque, 12);
     reply_id = 0x500U + static_cast<unsigned>(node_);
     const unsigned bytes[] = {static_cast<unsigned>(node_), p >> 8, p, v >> 4, (v & 15) << 4 | t >> 8, t};
@@ -247,7 +248,8 @@ bool VirtualDrive::receive(uint32_t id, const Bytes& d, double now, uint32_t& re
 
   if (id != 0x140U + static_cast<unsigned>(node_)) return false;
   last_frame_ = now;
-  if (d[0] == truth_.unknown_command) return false;
+  const bool moves = d[0] == 0x80 || (d[0] >= 0xA1 && d[0] <= 0xA9);
+  if (d[0] == truth_.unknown_command || (truth_.deaf && moves)) return false;
   reply_id = 0x240U + static_cast<unsigned>(node_);
   r = {d[0]};
   switch (d[0]) {
@@ -281,7 +283,8 @@ bool VirtualDrive::receive(uint32_t id, const Bytes& d, double now, uint32_t& re
       r = d;
       return true;
     case 0x92:  // 2.11, many turns, 0.01 degree
-      put_little(r, 4, 4, std::lround(angle_ / kDegree * 100.0));
+      if (!truth_.angle_stuck) told_ = angle_;
+      put_little(r, 4, 4, std::lround(told_ / kDegree * 100.0));
       return true;
     case 0x94:  // 2.12, one turn from -180 to 180 degrees since V4.4. It was 0 to 360 before
       put_little(r, 4, 4, std::lround(std::remainder(angle_, 2.0 * kPi) / kDegree * 100.0));

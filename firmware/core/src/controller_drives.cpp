@@ -57,17 +57,39 @@ constexpr float kNoKp = 0.05F;
 constexpr uint32_t kIdleCycles = 4;     // a limp drive gets a frame every 8 ms
 constexpr uint32_t kStatusCycles = 10;  // each bus carries one extra question every 20 ms
 constexpr uint8_t kLimpRequests = 10;   // in a row, until the drive confirms
+constexpr float kLimpTime = 0.1F;       // s to confirm. By then it has been asked a dozen times
+constexpr float kNoPower = 0.1F;        // s of silence after which a limp drive has no power
 constexpr uint32_t kLoadWindowUs = 100'000;
 constexpr uint32_t kBitsPerFrame = 125;  // 8 data bytes: 111 bits, and up to 24 more for bit stuffing
 constexpr uint8_t kBusyPercent = 70;
 
 constexpr float kAccessTime = 0.1F;  // s for a drive to answer a question
 
+constexpr float kAcross = 0.05F;  // rad. A target so far on the other side of the joint sends the motor back
+
 // How much more a frame may ask for than allowed, from the rounding of its own numbers.
 constexpr float kRounding = 0.001F;
 
 // What brakes a joint that must not go on.
 float damping(const Drive& d) { return d.motion_in_use ? config::kStandKd : kBoardKdMax; }
+
+// The locked arm of the motor rig swings on after each jump of the torque. So a drive there gets at most rig_jump more
+// than Drive::ramp. That follows the torque towards zero at once, and away from it only so fast that zero to rig_torque
+// takes rise_time (profiles.bench.limits in robot.yaml).
+float follow(const Drive& d, float torque) {
+  const float step = d.data().rig_torque / config::kRigRiseTime * kCycle;
+  const float before = d.ramp * torque > 0.0F ? std::fabs(d.ramp) : 0.0F;
+  return std::copysign(std::min(std::fabs(torque), before + step), torque);
+}
+
+// False while the joint is far from its target and comes no nearer, although the motor pushes hard toward it.
+bool follows(const Drive& d, float asked, bool held_back, uint64_t now) {
+  const float way = d.target.position - d.position(now);
+  if (d.target.kp < kNoKp || std::fabs(way) < config::kBlockedAngle || way * asked <= 0.0F) return true;
+  if (!held_back && std::fabs(asked) < config::kBlockedTorque * d.limits().torque) return true;
+  const float toward = way > 0.0F ? d.joint_velocity() : -d.joint_velocity();
+  return toward > config::kBlockedAngle / config::kBlockedTime;
+}
 
 uint8_t torque_percent(const Drive& d, float torque) {
   const float rated = rmd::facts(d.model).rated_current * d.data().torque_per_amp_rms;
@@ -123,6 +145,7 @@ void Controller::go_limp() {
     d.applied_torque = 0.0F;
     d.limp_confirmed = false;
     d.limp_requests = 0;
+    d.limp_wanted = 0;
   }
 }
 
@@ -142,6 +165,10 @@ void Controller::hold_still() {
     }
     d.angle_jump = 0.0F;
     d.angle_mismatch = 0.0F;
+    d.contradicts = false;
+    d.ramp = 0.0F;
+    d.pushes = 0.0F;
+    d.followed = now_;
     const float here = d.position(now_);
     armed_at_[i] = here;
     was_inside_[i] = false;
@@ -176,7 +203,8 @@ Target Controller::next_target(const Drive& d) {
   Target t = d.goal;
 
   if (state_ == State::kSitting) {
-    t = {Mode::kImpedance, here, 0.0F, 0.0F, 0.0F, config::kDampKd};
+    // Braking by a wrong speed is pushing. So a drive that contradicts itself is let go, and the others brake.
+    t = d.contradicts ? Target{} : Target{Mode::kImpedance, here, 0.0F, 0.0F, 0.0F, config::kDampKd};
   } else if (state_ == State::kArming) {
     t.kp *= std::min(since(entered_) / config::kGainRampTime, 1.0F);
   } else if (t.mode == Mode::kImpedance) {
@@ -357,6 +385,7 @@ float Controller::allowed_torque(const Drive& d, float asked) const {
   const float room = way > 0.0F ? stop.high - q : q - stop.low;
   const float band = way > 0.0F ? stop.high - soft.high : soft.low - stop.low;
   if (band > 0.0F) most *= std::clamp(room / band, 0.0F, 1.0F);
+  if (d.is_bench()) most = std::min(most, std::max(way * d.ramp, 0.0F) + d.data().rig_jump);
   return way * std::min(std::fabs(asked), most);
 }
 
@@ -364,9 +393,14 @@ CanFrame Controller::command_frame(Drive& d) {
   const uint32_t id = config::kCanCommand + d.slot->node;
   const Target& t = d.target;
   if (t.mode == Mode::kSpeed || t.mode == Mode::kPosition) {
-    // The drive's own loops. They are told how much torque they may use.
-    const Limits limits = d.limits();
-    d.applied_torque = t.torque > 0.0F ? t.torque : limits.torque;
+    // The drive's own loops. They are told how much torque they may use, and what they do use shows how that may grow.
+    const float ahead = t.position - d.position(now_);
+    const float way = t.mode == Mode::kSpeed ? t.velocity : std::fabs(ahead) > kAcross ? ahead : 0.0F;
+    if (way * d.pushes < 0.0F) d.ramp = 0.0F;
+    if (way != 0.0F) d.pushes = way;
+    const float most = std::min(d.limits().torque, std::fabs(d.ramp) + d.data().rig_jump);
+    d.ramp = follow(d, d.joint_torque());
+    d.applied_torque = t.torque > 0.0F ? std::min(t.torque, most) : most;
     const uint8_t percent = torque_percent(d, d.applied_torque);
     if (t.mode == Mode::kSpeed) return {id, rmd::speed(d.sign() * t.velocity, percent)};
     return {id, rmd::position_force(d.drive_angle(t.position), std::fabs(t.velocity), percent)};
@@ -384,8 +418,12 @@ CanFrame Controller::command_frame(Drive& d) {
   float share = share_of(asked);
   // The joint moves on while the drive is alone, and its spring stretches: 10 N·m more at 8 rad/s with kp = 500.
   if (d.motion_in_use) share = std::min(share, share_of(asked - s * m.kp * d.velocity * kAlone));
-  if (std::fabs(asked) * (1.0F - share) > kRounding) warn(warning::kTorqueClamped);
+  const bool held_back = std::fabs(asked) * (1.0F - share) > kRounding;
+  if (held_back) warn(warning::kTorqueClamped);
   d.applied_torque = asked * share;
+  if (follows(d, asked, held_back, now_)) d.followed = now_;
+  if (d.applied_torque != 0.0F) d.pushes = d.applied_torque;
+  if (d.is_bench()) d.ramp = follow(d, d.applied_torque);
   if (!d.motion_in_use) return {id, rmd::torque(s * d.applied_torque / d.torque_per_amp())};
 
   // In this mode the drive makes the torque by itself. It is held at the limit by making it softer.
@@ -465,8 +503,10 @@ void Controller::on_can(uint8_t bus, const CanFrame& frame, uint32_t received_us
     if (d.slot->bus != bus) continue;
     if (frame.id == config::kCanReply + d.slot->node) {
       d.on_answer(frame.data, when);
+      if (!by_hand) continue;
+      d.status_answers = 0;  // one more than this board had asked for
       // It may hold another timeout now than the one this board writes before arming.
-      if (by_hand) d.timeout_answer = Drive::TimeoutAnswer::kNone;
+      d.timeout_answer = Drive::TimeoutAnswer::kNone;
     }
     if (frame.id == config::kCanMotionReply + d.slot->node && frame.data[0] == d.slot->node) {
       d.on_motion_answer(frame.data, when);
@@ -491,7 +531,15 @@ void Controller::command_drives() {
       d.motion_in_use = d.has(flag::kMotionConfirmed) && same_way && d.in_motion_range(d.angle_at(now_)) &&
                         d.in_motion_range(d.drive_angle(d.target.position));
     }
-    if (!give_order(i, command_frame(d))) return;
+    // A drive that takes no orders goes on with its last one, and our questions keep it awake. Perhaps it still lets go
+    // when it is told to. Every other time it is told to brake: it may be back.
+    const bool deaf = state_ == State::kSitting && since(d.obeyed) > config::kDriveStale;
+    if (!deaf) d.limp_confirmed = false;
+    if (deaf && d.online && !d.limp_confirmed && since(std::max(d.obeyed, entered_)) > kLimpTime) {
+      return raise(link::fault::kDriveNotLimp, i);
+    }
+    const CanFrame let_go{config::kCanCommand + d.slot->node, rmd::simple(rmd::Command::kShutDown)};
+    if (!give_order(i, deaf && loop_count_ % 2 == 0 ? let_go : command_frame(d))) return;
   }
   poll_drives();
 }
@@ -505,7 +553,8 @@ bool Controller::give_order(uint8_t i, const CanFrame& frame) {
   }
   const uint16_t missed = d.missed;
   if (put(d.slot->bus, frame)) {
-    d.on_sent(d.motion_in_use ? kMotionFrame : frame.data[0], Purpose::kCommand, full_time(board_.now_us()));
+    const bool motion = frame.id == config::kCanMotionCommand + d.slot->node;
+    d.on_sent(motion ? kMotionFrame : frame.data[0], Purpose::kCommand, full_time(board_.now_us()));
   }
   if (d.missed != missed) warn(warning::kReplyMissed);
   return true;
@@ -563,6 +612,10 @@ void Controller::idle_turn(Drive& d, uint8_t i) {
 void Controller::idle_drives() {
   for (uint8_t i = 0; i < count(); ++i) {
     Drive& d = drives_[i];
+    // Our questions keep a drive awake. If it does not let go, it goes on with its last order for as long as we ask.
+    if (d.limp_confirmed || since(d.last_answer) > kNoPower) d.limp_wanted = 0;
+    else if (d.limp_wanted == 0) d.limp_wanted = now_;
+    else if (state_ == State::kOff && since(d.limp_wanted) > kLimpTime) return raise(link::fault::kDriveNotLimp, i);
     if (!d.limp_confirmed && d.limp_requests < kLimpRequests) {
       ++d.limp_requests;
       send_to(d, rmd::simple(rmd::Command::kShutDown), Purpose::kCommand);
@@ -638,6 +691,7 @@ void Controller::run_access() {
   if (saving_) return;
   for (uint8_t i = 0; i < count(); ++i) {
     const Drive& d = drives_[i];
+    if (d.online && !d.limp_confirmed) return;  // it may still be going on with its last order
     const bool same = d.slot->node == m.node && d.slot->bus == m.bus;
     if (same && d.online && !d.hears()) return;  // still busy with the last one
   }
@@ -696,7 +750,9 @@ bool Controller::run_timeout_test(uint8_t i) {
   }
   if (d.velocity_time < test_.asked_at) {
     if (since(test_.asked_at) < config::kDriveStale) return true;
-    raise(link::fault::kDriveLost, i);
+    const auto works = [](const Drive& other) { return other.active; };
+    const bool alone = std::count_if(drives_.begin(), drives_.end(), works) == 1;
+    raise(alone ? link::fault::kDrivesLost : link::fault::kDriveLost, i);
     return false;
   }
   const bool quiet = std::fabs(test_.by_speed ? d.velocity : d.current) < 0.25F * test_.before;

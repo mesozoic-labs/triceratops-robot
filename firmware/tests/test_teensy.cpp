@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cmath>
+#include <set>
 #include <vector>
 
 #include "about.hpp"
@@ -270,6 +271,18 @@ TEST_SUITE("teensy") {
       CHECK(value == 5);
       CHECK_FALSE(ring.pop(value));
     }
+  }
+
+  TEST_CASE("the two halves of the storage share no sector of the flash memory") {
+    std::set<std::size_t> places;
+    std::set<std::size_t> sectors[2];
+    for (std::size_t at = 0; at < 2 * kStorageHalf; ++at) {
+      const std::size_t place = eeprom_address(at);
+      CHECK(place < kEepromSize);
+      CHECK(places.insert(place).second);
+      sectors[at / kStorageHalf].insert(place / 4 % kFlashSectors);  // as eeprom.c of the Teensy core counts them
+    }
+    for (const std::size_t sector : sectors[0]) CHECK(sectors[1].count(sector) == 0);
   }
 
   TEST_CASE("volts, amps and degrees") {

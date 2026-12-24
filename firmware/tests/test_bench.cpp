@@ -103,11 +103,15 @@ TEST_SUITE("bench") {
     }
   }
 
-  // robot.yaml knows the strong X6. A weak one fits its place as well, and must not get more than it stands.
-  TEST_CASE("a weaker motor of the same size keeps to its own peak torque") {
-    for (const bool weak : {false, true}) {
-      sim::World w(bench(sim::Bench::kArm, 3, "x6"));
-      w.drive(1).truth().name = weak ? "X6-P20-50-E-L" : "X6-P20-60-E";
+  TEST_CASE("the rig's parts limit the torque, whatever the motor could do") {
+    struct Row {
+      const char* dut;
+      const char* name;
+    };
+    for (const Row& row : {Row{"x4", "X4-P36-36-E-L"}, {"x6", "X6-P20-60-E"}, {"x6", "X6-P20-50-E-L"}}) {
+      CAPTURE(row.name);
+      sim::World w(bench(sim::Bench::kArm, 3, row.dut));
+      w.drive(1).truth().name = row.name;
       Host h(w);
       REQUIRE(h.power_up());
       REQUIRE(h.calibrate(w.true_calibration(0)) == Result::kOk);
@@ -116,9 +120,10 @@ TEST_SUITE("bench") {
       REQUIRE(h.request(Action::kArm) == Result::kOk);
       REQUIRE(h.run_until([&] { return h.state() == State::kActive; }, 1.0));
       command(h, Mode::kTorque, 70.0F);
-      h.run(0.2);
-      const auto model = weak ? trike::rmd::Model::kX6P20_50 : trike::rmd::Model::kX6P20_60;
-      CHECK(h.status.slots[0].target_torque == about(trike::rmd::facts(model).peak_torque, 0.001));
+      h.run(config::kRigRiseTime + 0.05);
+      const float most = w.drive(1).type().data.rig_torque;
+      CHECK(most < w.drive(1).type().data.peak_torque);
+      CHECK(h.status.slots[0].target_torque == about(most, 0.001));
       CHECK(h.has_warning(warning::kTorqueClamped));
     }
   }
@@ -435,8 +440,8 @@ TEST_SUITE("bench") {
     CHECK((h.status.slots[0].flags & (flag::kZeroed | flag::kOnline)) == (flag::kZeroed | flag::kOnline));
     CHECK(h.select(0) == Result::kOk);
     CHECK(h.select(1) == Result::kOk);
-    h.run(0.5);
-    CHECK((h.status.slots[0].flags & (flag::kZeroed | flag::kOnline)) == flag::kOnline);
+    REQUIRE(h.run_until([&] { return h.has_power() && (h.status.slots[0].flags & flag::kOnline) != 0; }, 3.0));
+    CHECK((h.status.slots[0].flags & flag::kZeroed) == 0);
   }
 
   TEST_CASE("the second drive may be missing, and takes no part if it comes late") {
@@ -461,9 +466,14 @@ TEST_SUITE("bench") {
     w.command("unplug 2");  // it was no part of the run, so nothing happens
     h.run(0.5);
     CHECK(h.state() == State::kActive);
+    // Nobody is left who could sit down, and the motor may still turn. So the contactor opens at once.
     w.command("unplug 1");
     h.run(config::kDriveStale + 0.01);
-    CHECK(h.state() == State::kSitting);
+    CHECK(h.state() == State::kFault);
+    CHECK(h.has_fault(fault::kDrivesLost));
+    CHECK_FALSE(h.has_fault(fault::kDriveLost));
+    CHECK(h.saw(Event::kFaultSet, 3.0F));
+    CHECK_FALSE(w.outputs().permit);
   }
 
   TEST_CASE("does the drive switch itself off when nobody speaks to it?") {
@@ -517,6 +527,67 @@ TEST_SUITE("bench") {
     CHECK(std::fabs(h.status.slots[0].velocity) > 0.2F);
     CHECK(h.request(Action::kTestTimeout, 0) == Result::kNotReady);
     CHECK(h.state() == State::kActive);
+  }
+
+  // The disc has lost half its speed when the question comes. That proves nothing: a drive that pushes on could do the
+  // same against a brake.
+  TEST_CASE("a motor that has only become slower has not shown that it lets go") {
+    sim::World w(bench(sim::Bench::kDisc, 5));
+    w.plant().axes[0].friction = 0.3;
+    w.plant().axes[0].damping = 0.03;
+    Host h(w);
+    REQUIRE(h.activate());
+    command(h, Mode::kSpeed, 2.0F);
+    h.run(0.8);
+    CHECK(h.request(Action::kTestTimeout, 0) == Result::kOk);
+    double rest = 0.0;
+    CHECK(h.run_until([&] {
+      if (h.state() != State::kActive) return true;
+      rest = std::fabs(w.plant().axes[0].speed) / 2.0;
+      return false;
+    }));
+    h.run(0.01);
+    CHECK(rest > 0.3);
+    CHECK(rest < 0.7);
+    CHECK(h.saw(Event::kTimeoutTested, 0.0F));
+    CHECK((h.status.slots[0].flags & flag::kTimeoutConfirmed) == 0);
+  }
+
+  // Nobody knows this drive, but a person has read its label and vouches for it. So it gets the smallest of all limits.
+  TEST_CASE("a drive with an unknown name gets the smallest limits of the table") {
+    for (const char* type : {"x4", "x6"}) {
+      CAPTURE(type);
+      sim::World w(bench(sim::Bench::kFree, 5, type));
+      w.drive(1).truth().name = "RMD-Y9-5";
+      Host h(w);
+      REQUIRE(h.select(1) == Result::kOk);
+      h.run(3.0);
+      link::Calibration c = w.true_calibration(0);
+      c.flags |= flag::kModelMatches;
+      REQUIRE(h.calibrate(c) == Result::kOk);
+      h.hold(10.0F, 0.5F);
+      REQUIRE(h.request(Action::kArm) == Result::kOk);
+      REQUIRE(h.run_until([&] { return h.state() == State::kActive; }, 2.0));
+      command(h, Mode::kSpeed, 50.0F);
+      double fastest = 0.0;
+      double strongest = 0.0;
+      w.on_board_frame = [&](std::size_t, const trike::CanFrame& f) {
+        if (f.id != config::kCanCommand + 1U || f.data[0] != 0xA2) return;
+        const trike::rmd::Order order = trike::rmd::read_order(f.data);
+        fastest = std::max(fastest, std::fabs(static_cast<double>(order.velocity)));
+        strongest = std::max(strongest, static_cast<double>(order.torque_percent) / 100.0);
+      };
+      h.run(1.0);
+      double least_speed = 1e9, least_torque = 1e9;
+      for (const config::DriveModel& m : config::kDrives) {
+        least_speed = std::min(least_speed, static_cast<double>(m.speed_limit));
+        least_torque = std::min(least_torque, static_cast<double>(m.rig_torque));
+      }
+      CHECK(fastest == about(least_speed, 0.02));
+      // The percentage is one of the rated current of the drive that it really is.
+      const sim::DriveType& real = w.drive(1).type();
+      CHECK(strongest * real.rated_current * w.drive(1).truth().torque_per_amp < 1.1 * least_torque);
+    }
   }
 
   TEST_CASE("the timeout test is refused where the output could run away") {

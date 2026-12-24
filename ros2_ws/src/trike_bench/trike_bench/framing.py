@@ -1,39 +1,44 @@
-"""Packets on the USB serial line: COBS( header | payload | crc32 ) 0x00. The same format as firmware/core/src/link.cpp."""
+"""Packets on the USB serial line: COBS( header | payload | crc32 ) 0x00. As in firmware/core/src/link.cpp."""
 
 from __future__ import annotations
 
 import ctypes
+import re
 import zlib
 from dataclasses import dataclass
 
 from . import link_messages as msg
 
 MAX_PACKET = 2048
+ZEROS = re.compile(rb"\x01+")
 
 
 def cobs_encode(data: bytes) -> bytes:
-    out, run = bytearray(), bytearray()
-    for byte in data:
-        if byte:
-            run.append(byte)
-        if not byte or len(run) == 254:
-            out.append(len(run) + 1)
-            out += run
-            run.clear()
-    out.append(len(run) + 1)
-    return bytes(out + run)
+    out = bytearray()
+    for part in data.split(b"\0"):
+        while len(part) >= 254:
+            out += b"\xff" + part[:254]
+            part = part[254:]
+        out.append(len(part) + 1)
+        out += part
+    return bytes(out)
 
 
 def cobs_decode(data: bytes) -> bytes:
-    out, at = bytearray(), 0
-    while at < len(data):
+    out, at, size = bytearray(), 0, len(data)
+    while at < size:
         code = data[at]
+        if code == 1:                               # each of these stands for one zero. A Status has rows of them
+            end = ZEROS.match(data, at).end()
+            out += bytes(end - at - (end == size))
+            at = end
+            continue
         end = at + code
-        if code == 0 or end > len(data):
+        if code == 0 or end > size:
             raise ValueError("broken COBS packet")
         out += data[at + 1:end]
         at = end
-        if code != 0xFF and at < len(data):
+        if code != 0xFF and at < size:
             out.append(0)
     return bytes(out)
 

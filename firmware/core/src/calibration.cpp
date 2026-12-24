@@ -9,7 +9,9 @@
 namespace trike {
 namespace {
 
-constexpr uint32_t kLayout = 1;  // raise it whenever Record or link::Calibration changes
+constexpr uint32_t kLayout = 2;    // raise it whenever Set or link::Calibration changes
+constexpr std::size_t kWord = 4;   // bytes that are written at a time
+constexpr int kWordsPerCycle = 8;  // to read and compare. A Teensy needs up to 15 us for each byte
 
 bool between(float value, float low, float high) { return value >= low && value <= high; }  // false for NaN
 
@@ -42,92 +44,80 @@ bool plausible(const link::Calibration& c, const config::DriveModel& model) {
   return true;
 }
 
-uint32_t CalibrationStore::checksum(const Record& record) {
-  return link::crc32(reinterpret_cast<const uint8_t*>(&record), offsetof(Record, checksum));
+uint32_t CalibrationStore::checksum(const Set& set) {
+  return link::crc32(reinterpret_cast<const uint8_t*>(&set), offsetof(Set, checksum));
 }
 
-std::size_t CalibrationStore::place(std::size_t index, std::size_t copy) {
-  return (copy * kStoredNodes + index) * sizeof(Record);
-}
-
-uint32_t CalibrationStore::load() {
-  uint32_t damaged = 0;
-  changed_ = 0;
-  for (std::size_t i = 0; i < kStoredNodes; ++i) {
-    Record best{};
-    bool found = false;
-    bool blank = true;
-    unsigned newest = 0;  // copies that hold the newest record
-    for (std::size_t copy = 0; copy < 2; ++copy) {
-      Record r{};
-      auto* bytes = reinterpret_cast<uint8_t*>(&r);
-      board_.storage_read(place(i, copy), bytes, sizeof(r));
-      if (std::all_of(bytes, bytes + sizeof(r), [](uint8_t b) { return b == 0xFF; })) continue;  // never written
-      blank = false;
-      const bool good = r.checksum == checksum(r) && r.layout == kLayout && r.calibration.node == i + 1;
-      if (!good) continue;
-      if (!found || r.generation > best.generation) {
-        best = r;
-        found = true;
-        newest = 0;
-      }
-      if (r.generation == best.generation) ++newest;
+std::optional<unsigned> CalibrationStore::load() {
+  set_ = Set{};
+  set_.layout = kLayout;
+  for (uint8_t i = 0; i < kStoredNodes; ++i) set_.records[i] = uncalibrated(static_cast<uint8_t>(i + 1U));
+  set_.checksum = checksum(set_);
+  changed_ = false;
+  unsigned whole = 0;
+  unsigned damaged = 0;
+  for (std::size_t copy = 0; copy < 2; ++copy) {
+    Set read{};
+    auto* bytes = reinterpret_cast<uint8_t*>(&read);
+    board_.storage_read(copy * kStorageHalf, bytes, sizeof(read));
+    if (std::all_of(bytes, bytes + sizeof(read), [](uint8_t b) { return b == 0xFF; })) continue;  // never written
+    if (read.layout != kLayout || read.checksum != checksum(read)) {
+      ++damaged;
+      continue;
     }
-    if (!found) {
-      best = Record{kLayout, 0, uncalibrated(static_cast<uint8_t>(i + 1)), 0};
-      if (!blank) damaged |= 1U << i;
-    } else if (newest < 2) {
-      changed_ |= 1U << i;  // one copy is old or damaged: the next save repairs it
-    }
-    records_[i] = best;
+    if (whole++ > 0 && read.number <= set_.number) continue;
+    set_ = read;
+    in_use_ = copy;
   }
-  return damaged;
+  if (damaged == 0) return std::nullopt;
+  return whole;
 }
 
 void CalibrationStore::set(const link::Calibration& calibration) {
-  const std::size_t i = calibration.node - 1U;
-  records_[i].calibration = calibration;
-  changed_ |= 1U << i;
+  set_.records[calibration.node - 1U] = calibration;
+  changed_ = true;
 }
 
 void CalibrationStore::save() {
+  if (changed_) {
+    ++set_.number;
+    set_.checksum = checksum(set_);
+    changed_ = false;
+  }
   saving_ = true;
-  writing_ = false;
-  index_ = 0;
-  copy_ = 0;
+  written_ = false;
+  copy_ = 1 - in_use_;
+  at_ = 0;
+  whole_ = 0;
 }
 
+// Goes through both copies word by word. What is right already is not written again.
 CalibrationStore::Progress CalibrationStore::poll() {
   if (!saving_) return Progress::kIdle;
   if (board_.storage_busy()) return Progress::kBusy;
-  Record& record = records_[index_];
-  if (writing_) {  // a write has just ended: is it really there?
-    writing_ = false;
-    Record back{};
-    board_.storage_read(place(index_, copy_), reinterpret_cast<uint8_t*>(&back), sizeof(back));
-    if (std::memcmp(&back, &record, sizeof(back)) != 0) {
-      saving_ = false;
-      return Progress::kFailed;
+  for (int i = 0; i < kWordsPerCycle; ++i) {
+    const uint8_t* wanted = reinterpret_cast<const uint8_t*>(&set_) + at_;
+    uint8_t there[kWord];
+    board_.storage_read(copy_ * kStorageHalf + at_, there, kWord);
+    if (std::memcmp(there, wanted, kWord) != 0) {
+      if (written_) {  // it did not take what was written
+        saving_ = false;
+        return Progress::kFailed;
+      }
+      board_.storage_write(copy_ * kStorageHalf + at_, wanted, kWord);
+      written_ = true;
+      return Progress::kBusy;
     }
-    if (++copy_ == 2) {
-      changed_ &= ~(1U << index_);
-      copy_ = 0;
-      ++index_;
-    }
-  }
-  while (index_ < kStoredNodes && (changed_ & 1U << index_) == 0) ++index_;
-  if (index_ == kStoredNodes) {
+    written_ = false;
+    at_ += kWord;
+    if (at_ < sizeof(Set)) continue;
+    in_use_ = copy_;  // whole
+    copy_ = 1 - copy_;
+    at_ = 0;
+    if (++whole_ < 2) continue;
     saving_ = false;
     return Progress::kDone;
   }
-  Record& next = records_[index_];
-  if (copy_ == 0) {
-    next.layout = kLayout;
-    ++next.generation;
-    next.checksum = checksum(next);
-  }
-  board_.storage_write(place(index_, copy_), reinterpret_cast<const uint8_t*>(&next), sizeof(next));
-  writing_ = true;
   return Progress::kBusy;
 }
 

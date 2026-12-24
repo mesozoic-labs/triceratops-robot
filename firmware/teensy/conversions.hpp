@@ -1,9 +1,12 @@
-// From what the chips report to volts, amps and degrees. No hardware in here, so that a PC can test it.
+// From what the chips report to volts, amps and degrees, and where the storage lies. No hardware in here, so that a PC
+// can test it.
 #pragma once
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 
+#include "trike/board.hpp"
 #include "trike/robot_config.hpp"
 
 namespace trike::teensy {
@@ -43,6 +46,18 @@ inline int32_t cell_code(uint8_t high, uint8_t middle, uint8_t low) {
   const uint32_t raw =
       static_cast<uint32_t>(high) << 24 | static_cast<uint32_t>(middle) << 16 | static_cast<uint32_t>(low) << 8;
   return static_cast<int32_t>(raw) / 256;  // keeps the sign
+}
+
+// The Teensy has no EEPROM. Its core plays one in 63 sectors of the flash memory: bytes 0 to 3 are in the first sector,
+// 4 to 7 in the second, and byte 252 is in the first again. A full sector is erased and written anew, and a power cut
+// at that moment loses every byte in it. So each half of the storage gets 31 sectors for itself.
+inline constexpr std::size_t kFlashSectors = 63;
+inline constexpr std::size_t kEepromSize = 4284;
+constexpr std::size_t eeprom_address(std::size_t at) {
+  constexpr std::size_t kOfOneHalf = kFlashSectors / 2;
+  const std::size_t word = at % kStorageHalf / 4;
+  const std::size_t sector = word % kOfOneHalf + kOfOneHalf * (at / kStorageHalf);
+  return 4 * (kFlashSectors * (word / kOfOneHalf) + sector) + at % 4;
 }
 
 }  // namespace trike::teensy

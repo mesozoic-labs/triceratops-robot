@@ -36,6 +36,16 @@ from rig_board import msg  # noqa: E402
 FILES = ("rmd_x4.yaml", "rmd_x6.yaml", "rmd_x4_x6.yaml")
 COUNTS_PER_RAD = 131072 / (2 * math.pi)
 TRIES = 6           # at most, where a busy computer may not give PLEM or a recorder every millisecond
+LONG = 60.0         # s, at most. What has to come may be late on a busy computer
+
+
+def comes_true(condition) -> bool:
+    end = time.monotonic() + LONG
+    while time.monotonic() < end:
+        if condition():
+            return True
+        time.sleep(0.02)
+    return False
 
 
 def load(name: str, mode: str | None = None) -> dict:
@@ -221,9 +231,10 @@ def test_each_trouble_gets_its_name(said, inputs, volts, warm, state, faults):
 
 def test_the_board_gives_power_and_tells_force_and_time(simulated_board, tmp_path, capsys):
     (tmp_path / "torque").write_bytes(sim_teensy.CURVE.pack(0, 0, 1.0, 1.0, 0.5))
+    begun = time.monotonic_ns()
     board = rig_board.RigBoard(simulated_board)
     board.power_on(10)
-    time.sleep(1.5)
+    assert comes_true(lambda: len(board.cell) > 2000 and len(board.clock) > 20 or board.problem)
     assert board.problem == ""
     cell, clock = list(board.cell), delay.BoardClock(list(board.clock))
     values = [value for _, value in cell]
@@ -231,15 +242,22 @@ def test_the_board_gives_power_and_tells_force_and_time(simulated_board, tmp_pat
     times = [clock(us) for us, _ in cell]
     gaps = sorted(b - a for a, b in zip(times, times[1:]))
     assert gaps[len(gaps) // 2] == pytest.approx(sim_teensy.SAMPLE_US * 1000, abs=3000)     # no sample twice
-    assert clock.error_at(cell[-1][0]) < 5e6 and 0 < time.monotonic_ns() - times[-1] < 2e9
+    assert begun - clock.error_at(cell[0][0]) < times[0]
+    assert times[-1] < time.monotonic_ns() + clock.error_at(cell[-1][0])
     (tmp_path / "red_button").touch()
-    until = time.monotonic() + 10
-    while not board.problem and time.monotonic() < until:
-        time.sleep(0.01)
-    assert board.problem == "somebody pressed the red button"
+    assert comes_true(lambda: board.problem) and board.problem == "somebody pressed the red button"
     board.power_off()
-    assert "taken its permit back" in capsys.readouterr().out
+    said = capsys.readouterr().out
+    assert said.startswith(f"VIRTUAL board at {simulated_board}\n") and "taken its permit back" in said
     assert board._board.wait(5, lambda s: not s.permit)
+
+
+def test_nobody_else_gets_the_port(simulated_board):
+    """Two programs would take each other's answers away."""
+    board = rig_board.RigBoard(simulated_board)
+    with pytest.raises(rig_board.Wrong, match="Another program uses it"):
+        rig_board.RigBoard(simulated_board)
+    board.power_off()
 
 
 # ----- the drive files ------------------------------------------------------------------------------------------------
@@ -328,9 +346,8 @@ def test_the_simulated_motors_do_what_they_are_told(name, mode):
         try:
             works = run.begin(stop_times.COMMAND.get(mode, 0.0))
             wanted = pytest.approx(run.goals or run.command, abs=0.02)
-            until = time.monotonic() + 12
-            while works and reached() != wanted and time.monotonic() < until:
-                time.sleep(0.05)
+            if works:
+                comes_true(lambda: reached() == wanted or not bus.status.operation_enabled)
             works = works and bus.status.operation_enabled
             seen, reasons = reached(), run.plem.reasons()
         finally:
@@ -427,8 +444,9 @@ def test_turn_leaves_a_stopped_motor_alone(tmp_path):
             _, too_fast = said_by("turn.py", "sim_rig_x4", "x4=2.5", when={})
             _, said = said_by("turn.py", "sim_rig_x4", "x4=0.5", "--seconds", "8",
                               when={"    2 s ": cut.touch, "    5 s ": lambda: cut.unlink(missing_ok=True)})
+            before = len(words_on_the_line(folder))
             fault.touch()
-            time.sleep(1)
+            assert comes_true(lambda: any(int(row["statusword"], 16) & 8 for row in words_on_the_line(folder)[before:]))
             fault.unlink()
             ended, with_fault = said_by("turn.py", "sim_rig_x4", "x4=0.5", when={})
         if "NO ANSWER FROM x4" in said:

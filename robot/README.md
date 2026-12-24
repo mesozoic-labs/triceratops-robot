@@ -16,8 +16,15 @@ Every number that more than one part of the project needs stands here, once.
 ## Change something
 
 1. Edit `robot.yaml`, `link.yaml` or `expression.yaml`.
-2. Run `python robot/generate.py` from the root of the repository. It needs Python 3.10 or newer and `pip install pyyaml`.
-3. Commit the YAML file and the generated files together. `python robot/generate.py --check` says if they do not match.
+2. Run `python3 robot/generate.py` from the root of the repository. It needs Python 3.10 or newer and PyYAML. On Ubuntu:
+
+   ```bash
+   sudo apt update
+   sudo apt install python3-yaml
+   python3 robot/generate.py
+   ```
+
+3. Commit the YAML file and the generated files together. `python3 robot/generate.py --check` says if they do not match.
 
 `robot.yaml` and `link.yaml` together have a fingerprint. It is built into the firmware and into the ROS 2 driver, and
 the Teensy refuses to move anything if the two differ. **So after a change here, flash the Teensy again.** Only `status`

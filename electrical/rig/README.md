@@ -52,6 +52,10 @@ other. Each of them alone opens K1:
   computer freezes or the program is killed, the board takes the permit back: after 2 s while no motor works, after
   about 1 s while one works. The 2 s are what `watch.py` asks for. A program that asks for nothing gets 10 s. When the
   computer is back, so is the permit, but K1 waits for START.
+- **Only START brings the power back.** After a fault or a silence the board gives its permit again only when it has
+  seen K1 open. So no program can go on because a relay was too slow to notice a short break.
+- **A motor that falls silent loses its 48 V.** It is the only one at work here, and nobody else could brake it. The
+  board takes its permit back as soon as the motor has not answered for 0.02 s.
 - **R18, 4.7 kΩ, stands before these two watching contacts.** If one of their wires touches the coil's line, it brings
   about 5 mA. The coil needs 224 mA.
 - **These two contacts carry little current:** 1.1 to 1.5 mA (calculated). For contact 21-22 of K1 the maker names 5 mA
@@ -295,15 +299,15 @@ year. A dead clamp shows in [the first braking](#the-first-braking).
 <!-- table: broken-wires -->
 | While a motor works | Broken wire | Shown by |
 | --- | --- | --- |
-| power goes off | 101, 102, 106 to 108, 115, 201, 202, 204, 302, 303, 309, 310, 406, 431, 701, 711, 712, 720 to 726, 729 to 734, 743, 744, 751 to 755, 764 to 767 | the test of the day |
-| motor stops, power stays on | 713, 714, 771 to 776 | the test of the day |
+| power goes off | 101, 102, 106 to 108, 115, 201, 202, 204, 302, 303, 309, 310, 406, 431, 701, 711 to 714, 720 to 726, 729 to 734, 743, 744, 751 to 755, 764 to 767, 771 to 776 | the test of the day |
 | nothing, it goes on working | 114, 116, 475 | no test |
 | nothing, it goes on working | 103 to 105, 117, 118, 129, 130, 137, 471 to 474, 715, 756, 757, 761 to 763, 768, 777 to 781, 794, 797, 803 to 805, 821 | only the tests before power |
 | nothing, it goes on working | 461 to 466, 702, 703, 727, 728, 741, 742, 791 to 793, 795, 796, 798 to 802, 811 to 820 | the test of the day |
 <!-- end -->
 
-"Motor stops, power stays on" means that the bus messages do not get through. 114 and 116 are joined inside the clamp,
-so each one covers for the other. They carry only the braking current. 475 is the screen of the load cell's cable.
+When 713, 714 or one of 771 to 776 breaks, the bus messages do not get through, and the board switches off. 114 and 116
+are joined inside the clamp, so each one covers for the other. They carry only the braking current. 475 is the screen of
+the load cell's cable.
 
 ### Broken parts and contacts
 
@@ -357,9 +361,9 @@ so each one covers for the other. They carry only the braking current. 475 is th
 | R6 is broken | power goes off | works |  | test of the day, step 7 |
 | R6 has a short | power goes off | works |  | test of the day, step 7 |
 | R12 is broken | nothing, it goes on working | works |  | before power: T52 |
-| R12 has a short | motor stops, power stays on | works |  | test of the day, step 7 |
+| R12 has a short | power goes off | works |  | test of the day, step 7 |
 | R13 is broken | nothing, it goes on working | works |  | before power: T52 |
-| R13 has a short | motor stops, power stays on | works |  | test of the day, step 7 |
+| R13 has a short | power goes off | works |  | test of the day, step 7 |
 | R14 is broken | power goes off | works |  | test of the day, step 7 |
 | R14 has a short | power goes off | works |  | test of the day, step 7 |
 | R15 is broken | nothing, it goes on working | works |  | test of the day, step 1 |
@@ -374,7 +378,7 @@ so each one covers for the other. They carry only the braking current. 475 is th
 | The 24 V adapter gives nothing | power goes off | works |  | test of the day, step 1 |
 | The 48 V supply gives nothing | power goes off | works |  | test of the day, step 7 |
 | Somebody turns the supply up to 60 V, and its own limit of 52 V fails | power goes off | works |  | test of the day, step 7 |
-| The Teensy hangs, its permit stays on | nothing, it goes on working | works |  | test of the day, step 2 |
+| The Teensy hangs, its permit stays on | motor stops, power goes off after 1 s | works |  | test of the day, step 2 |
 | The Teensy hangs, its permit is off | power goes off | works |  | test of the day, step 4 |
 | The clamp's switch has a short: the brake resistor is always on | power goes off | works |  | test of the day, step 7 |
 | The clamp's diode has a short | nothing, it goes on working | works |  | before power: T13 |

@@ -4,6 +4,7 @@ The feet are checked here with a small kinematic model of their own, written apa
 """
 
 import copy
+import json
 import math
 import shutil
 import subprocess
@@ -49,10 +50,31 @@ def changed(path: str, value):
     ("chassis.origin_height", 0.330),           # feet above the floor
     ("bus_voltage.trip", 56.0),                 # above what the drives survive
     ("controller.pins.fan", 2),                 # a pin used twice
+    ("profiles.bench.limits.torque.X6", 61.0),  # more than the drive can do: then it is no limit
+    ("profiles.bench.limits.jump.X4", 22.0),    # a jump beyond the limit
+    ("profiles.bench.limits.rise_time", 0.0),   # the torque of the rig would jump again
 ])
 def test_a_wrong_value_is_refused(path, value):
     with pytest.raises(DefinitionError):
         check(changed(path, value))
+
+
+def test_a_stronger_drive_in_a_hind_leg_gets_no_more_than_the_leg_stands():
+    knee = next(i for i, j in enumerate(D["joints"]) if j["name"] == "rl_flexion")
+    stronger = changed(f"joints.{knee}.drive", "X6")
+    stronger["joints"][knee]["torque_limit"] = D["leg_strength"]["hind"]
+    check(stronger)
+    stronger["joints"][knee]["torque_limit"] += 0.1
+    with pytest.raises(DefinitionError):
+        check(stronger)
+
+
+def test_the_motor_rig_gets_no_more_than_its_parts_were_calculated_for():
+    parts = json.loads((ROOT / "cad/rig/constants.json").read_text())
+    limits = D["profiles"]["bench"]["limits"]
+    for drive in D["drives"]:
+        assert limits["torque"][drive] == parts["most_torque"][drive]
+        assert limits["jump"][drive] == parts["most_jump"][drive]
 
 
 def test_fingerprint_follows_the_design_but_not_the_progress():

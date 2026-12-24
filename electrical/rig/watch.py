@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shows what the board of the motor rig sees, and leads through the test of the day. It never sends a motor command.
 
-    python3 electrical/rig/watch.py              one line a second. End it with Ctrl+C
+    python3 electrical/rig/watch.py              one line a second. It only listens. End it with Ctrl+C
     python3 electrical/rig/watch.py permit       the same, and the board gives its permit until this ends
     python3 electrical/rig/watch.py test         the test of the day, about three minutes
     python3 electrical/rig/watch.py test PORT    on this port, for example /dev/ttyACM0 or COM3
@@ -24,14 +24,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "firmware"))
 
-from check_board import SerialPort, WindowsPort, find_port, msg, number  # noqa: E402
+from check_board import (DARK, WHY, SerialPort, WindowsPort, cannot_open, find_port, msg, names,  # noqa: E402
+                         number, which)
 
-DARK, FULL = 10.0, (46.0, 50.0)     # V on the bus: "off", and "on"
+FULL = (46.0, 50.0)                 # V on the bus: "on". Less than DARK means "off"
 OPENS = 1.0                         # s after which the contactor must be open
 FALLS = 40.0                        # V. Below that after a few seconds, the power really goes away
 EMPTIES = 60.0                      # s until the bus is dark, at most. Without a motor about 8 s (calculated)
 PATIENCE = 60.0                     # s that the program waits for a hand
-SILENT = 0.5                        # s without a word from the board
+SILENT = 1.0                        # s without a word from the board
 SITS = 3.0                          # s that the board gets to stop a motor whose program has gone. It needs about 1.1
 FORGIVEN = 2.0                      # s without a word from this program, after which the board takes its permit back
 ROOM = (5.0, 45.0)                  # °C, what a thermistor can show before anything was warm
@@ -48,12 +49,16 @@ STUCK = """
 GONE = ("The board does not talk any more. Its USB cable, the isolator, or a short at its 5 V or 3.3 V: V12, V13, T51, "
         "T57. Or the computer went to sleep. Without the board the contactor opens. Go by the voltmeter.")
 BLIND = "The board cannot see that the contactor is open. Go by the voltmeter: lit means keep out."
-STOPPED = ("The board has stopped and taken its permit back. When the reason is gone, end this program with Ctrl+C and "
-           "start it again.")
+OTHER = ("Something talks at this port, but not in words that this program knows. Another device, or a board that was "
+         "flashed from another version of the repository: flash it again, chapter 7.")
+STOPPED = ("The board has stopped and taken its permit back. When you know the reason and it is gone, end this program "
+           "with Ctrl+C and start it again with the word permit or test. That clears it.")
 REASONS = {
+    **WHY,
     "CONTACTOR_STUCK": "There was still power when the contactor had to be open. K1 may be welded: T9. The board goes "
                        "on only after it has seen K1 open.",
-    "BUS_OVERVOLTAGE": "The bus voltage was too high. Is the supply set to 48 V?"}
+    "CONTACTOR_OPEN": "The contactor opened while the motor worked. The strip was off for a moment, or a wire in the "
+                      "circuit of K1 is loose: T18 to T34."}
 
 
 @dataclass(frozen=True)
@@ -78,15 +83,14 @@ class Seen:
                 + (f"  because of {self.faults}" if self.faults else ""))
 
     def reasons(self) -> list[str]:
-        return [REASONS[name] for name in self.faults.split(", ") if name in REASONS]
+        return [REASONS.get(name, name) for name in self.faults.split(", ") if name]
 
 
 def seen(s: msg.Status, cell: float) -> Seen:
     inputs = msg.Input(s.inputs)
     return Seen(msg.State(s.state).name, msg.Input.STOP_REQUESTED in inputs, msg.Input.CONTACTOR_CLOSED in inputs,
                 msg.Input.CONTACTOR_PERMITTED in inputs, s.bus_voltage, tuple(s.case_temperature), cell,
-                s.profile != 0 and bool(s.slots[0].flags & msg.SlotFlag.ONLINE),
-                ", ".join(f.name for f in msg.Fault if s.faults & f))
+                s.profile != 0 and bool(s.slots[0].flags & msg.SlotFlag.ONLINE), names(msg.Fault, s.faults))
 
 
 class Wrong(Exception):
@@ -96,24 +100,28 @@ class Wrong(Exception):
 # hardware/plem_trial/software/rig_board.py uses Board, seen, Wrong, FULL and SILENT too
 
 class Board:
-    """The board on its port, with the last thing it said."""
+    """The board on its port, with the last thing it said. Before begin() this only listens."""
 
     def __init__(self, port: str) -> None:
         self.port = (WindowsPort if os.name == "nt" else SerialPort)(port)
         self.now = Seen()
         self.cell = math.nan
         self.heard = self.port.now()
+        self.time = 0.0                 # s, by the board's own clock: a virtual board on a busy computer is slow
+        self._last = 0                  # µs
 
     def begin(self) -> None:
         who = self.port.hello()
         if who is None:
-            raise Wrong("No answer. Either another program runs on this board, or it has no firmware yet: chapter 7.")
+            raise Wrong("No answer. Perhaps this is another device. If it is the Teensy, it has no program yet, or its "
+                        "program stands still: chapter 7.")
         if who.config_hash != msg.CONFIG_HASH:
             raise Wrong("This board was flashed from another version of the repository. Flash it again: chapter 7.")
         self.heard = self.port.now()
         self.wait(0.3)
         self.wait(SITS, lambda s: s.state in ("SETUP", "OFF", "FAULT"))
         if self.now.state == "FAULT":
+            print("The board had stopped before:", *self.now.reasons(), "This program clears that now.\n", sep="\n   ")
             self.answer(msg.Request(action=msg.Action.CLEAR))
             self.wait(0.3)
         if self.now.state not in ("SETUP", "OFF"):
@@ -124,7 +132,7 @@ class Board:
 
     def wait(self, seconds: float, until: Callable[[Seen], bool] = lambda s: False) -> bool:
         """Listens for this long, or until the condition is true. A board that falls silent is Wrong."""
-        end = self.port.now() + seconds
+        end = self.time + seconds
         while True:
             try:
                 self.port.run(0.02)
@@ -134,14 +142,17 @@ class Board:
                 if isinstance(p.message, msg.Status):
                     self.heard = self.port.now()
                     self.cell = next((v for v in reversed(p.message.load_cell) if not math.isnan(v)), self.cell)
+                    # Nobody listens while a person thinks. Such a gap must not end the next wait.
+                    self.time += min(1e-6 * ((p.header.time_us - self._last) % (1 << 32)), 0.1)
+                    self._last = p.header.time_us
             self.port.packets.clear()                   # they would fill the memory
             if self.port.now() - self.heard > SILENT:
-                raise Wrong(GONE)
+                raise Wrong(OTHER if self.port.came and not self.port.status else GONE)
             if self.port.status:
                 self.now = seen(self.port.status, self.cell)
                 if until(self.now):
                     return True
-            if self.port.now() >= end:
+            if self.time >= end:
                 return False
 
     def answer(self, message) -> msg.Result:
@@ -157,9 +168,12 @@ class Board:
 
     def choose(self, profile: str) -> None:
         """`bench` makes the board give its permit, "" takes it back. Both only work while no motor is armed."""
-        number_ = msg.PROFILES[profile][0] if profile else 0
-        result = self.answer(msg.SelectProfile(config_hash=msg.CONFIG_HASH, profile=number_,
-                                               silence=round(FORGIVEN / 0.1)))
+        message = msg.SelectProfile(config_hash=msg.CONFIG_HASH, silence=round(FORGIVEN / 0.1),
+                                    profile=msg.PROFILES[profile][0] if profile else 0)
+        result = self.answer(message)
+        if result == msg.Result.WRONG_STATE and self.now.state != "FAULT":
+            self.wait(0.3)                              # a motor has not confirmed yet that it let go
+            result = self.answer(message)
         if result != msg.Result.OK:
             raise Wrong(f"The board does not change its profile: {result.name}.")
 
@@ -328,7 +342,7 @@ def test(b: Board, p: Person) -> str:
     return ""
 
 
-def watch(b: Board, now: Callable[[], float]) -> None:
+def watch(b: Board) -> None:
     """One line a second, and a warning when there is power although there must be none."""
     must_be_off_since = None
     while True:
@@ -338,8 +352,8 @@ def watch(b: Board, now: Callable[[], float]) -> None:
         if s.closed and not was.closed and s.permit and b.wait(0.1, lambda s: s.bus > FALLS):
             print("   OUTPUT was on when you pressed START. That burns the contacts. First START, then OUTPUT on.")
         if s.stop or not s.permit or not s.closed:
-            must_be_off_since = now() if must_be_off_since is None else must_be_off_since
-            late = now() - must_be_off_since
+            must_be_off_since = b.time if must_be_off_since is None else must_be_off_since
+            late = b.time - must_be_off_since
             if s.bus > DARK and (s.closed and late > OPENS or s.bus > FALLS and late > 5.0 or late > EMPTIES):
                 print(STUCK)
             elif s.closed and late > OPENS:
@@ -358,29 +372,30 @@ def main() -> int:
         print(__doc__)
         return 2
     port = given[0] if given else find_port()
-    if not port:
-        print("There is no board. Is the USB cable plugged in? See docs/guide/07-flash-the-teensy.md.")
-        return 1
     try:
         b = Board(port)
     except OSError as error:
-        print(f"{port} cannot be opened: {error.strerror or error}. See docs/guide/07-flash-the-teensy.md.")
+        print(cannot_open(port, error))
         return 1
+    print(which(port))
     failed = "the test was not finished"
     # Ended from outside, or its window closed: as after Ctrl+C. That works even if the program was started deaf to it.
-    for name in ("SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"):
+    for name in ("SIGINT", "SIGTERM", "SIGHUP", "SIGQUIT", "SIGBREAK"):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), signal.default_int_handler)
     try:
-        b.begin()
+        if mode:
+            b.begin()
         if mode == "test":
             step = test(b, Person(b))
             failed = f"the step \"{step}\" is not right" if step else ""
+        elif mode:
+            b.choose("bench")
+            print("Ctrl+C ends this and takes the permit back.\n")
+            watch(b)
         else:
-            if mode:
-                b.choose("bench")
-            print("Ctrl+C ends this" + (" and takes the permit back.\n" if mode else ".\n"))
-            watch(b, b.port.now)
+            print("This only listens. It sends nothing, so it changes nothing. Ctrl+C ends it.\n")
+            watch(b)
     except Wrong as wrong:
         print(f"\n{wrong}")
         return 1
@@ -397,6 +412,10 @@ def main() -> int:
         if failed:
             print(f"\nSwitch OUTPUT off. The rig is not ready: {failed}. Find the reason, then begin the test again.")
             return 1
+        if which(port).startswith("VIRTUAL"):
+            print("\nAll nine steps were right. That was practice with the VIRTUAL board. "
+                  "It says nothing about your rig.")
+            return 0
         print("\nAll nine steps were right: the rig is ready. Switch OUTPUT off.\n"
               "Each time: START while OUTPUT is off, then OUTPUT on. After a stop: OUTPUT off first.")
         return 0

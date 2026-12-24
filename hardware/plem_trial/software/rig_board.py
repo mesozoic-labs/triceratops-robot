@@ -42,7 +42,11 @@ def trouble(status: msg.Status) -> str:
 class RigBoard(threading.Thread):
     def __init__(self, port: str) -> None:
         super().__init__(daemon=True)
-        self._board = watch.Board(port)
+        try:
+            self._board = watch.Board(port)
+        except OSError as error:
+            raise Wrong(watch.cannot_open(port, error)) from None
+        print(watch.which(port))
         self._board.begin()
         self._running = True
         self.problem = ""                               # if there is one, the motor has to stop

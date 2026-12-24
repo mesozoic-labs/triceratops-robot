@@ -833,21 +833,30 @@ Look, listen and smell. If anything gets hot, smells or crackles: pull both main
    once and go through V5 again.
 4. The green lamp blinks. If it stays dark, the Teensy has no program yet: [chapter 7](07-flash-the-teensy.md) says
    how to flash it inside the box.
-5. Connect the computer through the USB isolator and ask the board what it sees. `python3 firmware/check_board.py`
-   only asks, and nothing moves. No other program may use the board at that moment.
+5. Connect the computer through the USB isolator and ask the board what it sees: `python3 firmware/check_board.py`.
+   Nothing moves. The first line must say `Teensy at`, not `VIRTUAL board at`. No other program may use the board at
+   that moment.
 
 | Line | Right | If not, look at |
 | --- | --- | --- |
 | Stop requested | yes | wires 320, 321 |
-| Contactor | open | wires 322 to 324 |
+| Contactor | open, permit no | wires 322 to 324 |
 | Bus voltage | below 1 V | wires 431, 432 |
 | Bus current | between −2 and 2 A. The zero of the sensor is not exact | wires 421 to 423 |
 | Load cell | a number, or "none" if you have connected no load cell | wires 441 to 447, 455 to 458 |
 | Thermistors | four times the temperature of the room, within 3 °C. "none" is an open wire | wires 451 to 454, step 21 |
 
 6. **Press START. Nothing may happen,** because no profile is chosen yet.
-7. Choose the profile `leg` on the computer, as you chose `bench` for the rig. You hear one click: K3. The green lamp
-   stays on, In1 and In2 light, and the fan turns slowly.
+7. Choose the profile `leg`, in the Python environment of [chapter 6](06-set-up-the-computer.md):
+
+   ```bash
+   python -m trike_bench watch --profile leg
+   ```
+
+   You hear one click: K3. The green lamp stays on, In1 and In2 light, and the fan turns slowly. The program shows once
+   a second what the board sees. **Let it run from here to the end of part E.** The board gives its permit only as long
+   as this program runs: when it ends, or the computer goes to sleep, K3 lets go and the power goes off. "Choose the
+   profile again" means below: end the program with Ctrl+C, unless it has ended by itself, and start it again.
 
 **If K3 does not click,** measure V25 below and look at heartbeat, permit and TH1.
 
@@ -887,8 +896,9 @@ Look, listen and smell. If anything gets hot, smells or crackles: pull both main
 | V39 | IO: FB | XD4: F | 23 to 24.7 V | wires 322 to 324 |
 <!-- end -->
 
-6. Ask the board again with `check_board.py`: stop requested **no**, contactor **closed**, bus voltage 47 to 49 V. If
-   it is the other way round, wires 321 and 324 are swapped.
+6. Read the line of the program that is still running: `stop line closed`, `contactor CLOSED`, `bus` 47 to 49 V. If the
+   stop line reads open, look at V38. If the contactor reads open, look at V39. If these two wires are swapped, nothing
+   shows it here, because both carry 24 V now. Tests C47 and C48 of part D tell them apart.
 
 **If you hear only one click,** the bus does not fill. Press the stop button at once: R1 gets hot otherwise. Look for
 a short on the bus, and at wires 119 to 122 and 221.
@@ -901,6 +911,10 @@ and the part that does this, Q201, gets hot within seconds. Find the place befor
 
 In this chapter the power goes off about 1.5 s after a stop, because the relay waits for the leg to sit down. When
 drives are working, the Teensy ends this wait as soon as the leg sits.
+
+The program from E2 goes on running. Its line has to follow: the stop line opens with the button, the contactor a moment
+later. If the line ends with `STOPPED`, the board has found a fault and says which one. Then end the program, find the
+reason, and start it again.
 
 | | Do | Right |
 | --- | --- | --- |
@@ -950,8 +964,8 @@ no 48 V.
 
 1. Plug PS1 in again. Set its over-voltage protection to 56 V, 48 V, limit 1 A. Output on, press START.
 2. Turn the voltage up slowly, about 0.2 V per second, and watch the meter between XD1 and XD0. Between 52.9 and 53.9
-   V the contactors must open. **If they are still closed at 54.5 V, turn back and switch off.** The supervisor board
-   is broken.
+   V the contactors must open. **If they open later or not at all, turn back and switch off.** The supervisor board is
+   broken. The Teensy opens them too, at its own limit of 54 V: then the program's line ends with `STOPPED`.
 3. Set 48.0 V and **52 V** protection again. Write on the supply: "48 V, limit 15 A, protection 52 V".
 
 ### E6. Close the box

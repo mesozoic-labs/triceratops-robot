@@ -161,22 +161,67 @@ def test_a_stuck_contactor_blocks_the_next_start(broken):
     assert stop_model.trial("leg", failure(broken), "emergency stop", short_cut).starts_again
 
 
-def running(setup: str, armed: bool) -> stop_model.Chain:
+def switched_on(setup: str, broken: str | None = None) -> stop_model.Chain:
+    """The adapter is in, the profile chosen, and the Teensy has had time to give its permit."""
     c = stop_model.Chain(load_wiring(), setup, stop_model.NOTHING)
-    c.run(0.3)
+    c.active = failure(broken, setup) if broken else None
+    c.run(0.5)
+    return c
+
+
+def running(setup: str, armed: bool) -> stop_model.Chain:
+    c = switched_on(setup)
     c.start()
     if armed:
         c.arm()
     c.run(0.3)
-    assert c.powered
+    assert c.powered and (c.state == "ACTIVE") == armed
     return c
+
+
+@pytest.mark.parametrize("broken, armed, seconds, state", [
+    ("contactor feedback reads 'open'", True, 0.3, "FAULT"),        # at once, and the leg falls
+    ("stop request reads 'stop'", True, 1.4, "FAULT"),              # the leg sits down first
+    ("stop request reads 'stop'", False, 2.4, "FAULT"),             # CONTACTOR_STUCK
+])
+def test_a_wrong_signal_to_the_teensy_ends_the_power(broken, armed, seconds, state):
+    c = running("leg", armed)
+    c.active = failure(broken)
+    c.run(seconds)
+    assert not c.powered and c.state == state
+
+
+def test_a_feedback_that_always_reads_closed_is_found():
+    """At the next stop. And a Teensy that has just started gives no permit before it has seen the contactors open."""
+    broken = "contactor feedback reads 'closed'"
+    c = running("leg", True)
+    c.active = failure(broken)
+    c.run(3.0)
+    assert c.powered and c.state == "ACTIVE"
+    c.ask("emergency stop", True)
+    c.run(3.0)
+    assert not c.powered and c.told_stuck
+    c.clear()
+    assert c.state == "FAULT"
+    assert switched_on("leg").permit and not switched_on("leg", broken).permit
+
+
+def test_only_start_brings_the_power_back():
+    """The firmware gives its permit again 0.3 s after a fault at the earliest. Even the slowest relays have let go by
+    then, and the stop relay waits for START."""
+    c = running("leg", True)
+    c.ask("Teensy withdraws its permit", True)
+    c.clear()
+    c.run(5.0)
+    assert not c.powered and c.permit
+    c.start()
+    assert c.powered
 
 
 @pytest.mark.parametrize("setup", ["bench", "leg"])
 def test_nothing_starts_while_start_is_held_down(setup):
     """Part E3 of chapter 12, step 4: a button that sticks must not start anything."""
-    c = stop_model.Chain(load_wiring(), setup, stop_model.NOTHING)
-    c.run(0.3)
+    c = switched_on(setup)
     c.pressed.add("S2")
     c.run(2.0)
     assert not c.powered and not any(c.relays[k] for k in ("K1", "K2", "K5"))
@@ -212,7 +257,7 @@ def test_power_stays_off_after_a_short_dropout(seconds, armed):
     for _ in range(60):
         c.run(0.05)
         assert not c.powered
-    c.state = "OFF"
+    c.clear()
     c.run(0.1)
     c.start()
     assert c.powered

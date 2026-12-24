@@ -61,8 +61,11 @@ class Can:
     FRAME_US = 125.0
     MAIN_AFTER_RESET = 0x5900000F
 
-    def __init__(self, chip: Teensy, base: int, irq: int) -> None:
+    def __init__(self, chip: Teensy, base: int, irq: int, pad: int) -> None:
         self.chip, self.base = chip, base
+        self.wire = "transceiver"  # on its input. "open": nothing there. "low": it touches 0 V
+        self._kept = False         # the level of an open input
+        chip.on_write(pad, self._write_pad)
         self.on_frame: Callable[[int, bytes], None] = lambda identifier, data: None
         self.blocked = False       # every frame fails, and is tried again and again
         self.bus_off = False
@@ -78,6 +81,11 @@ class Can:
             chip.on_write(base + 0x80 + 16 * box, lambda value: self.chip.soon(self._arbitrate))
         chip.line(irq, lambda: bool(self.flags & self.mask))
 
+    def _write_pad(self, value: int) -> None:
+        """A pull-up makes an open input high. Without one the pad only keeps the level that it had."""
+        if value & 1 << 13:
+            self._kept = bool(value >> 14 & 3)
+
     def _write_main(self, value: int) -> None:
         if value & 1 << 25:                                  # reset
             self.main = self.MAIN_AFTER_RESET
@@ -85,7 +93,10 @@ class Can:
             self.bus_off, self.sending = False, None
             self.fifo.clear()
             return
-        halted = value & 1 << 28 and value & 1 << 30 and self.sending is None and not self.bus_off
+        # Nobody knows whether a real controller halts while its input is low. This one never does, unless it is halted.
+        low = self.wire == "low" or self.wire == "open" and not self._kept
+        deaf = low and not self.main & 1 << 24
+        halted = value & 1 << 28 and value & 1 << 30 and self.sending is None and not self.bus_off and not deaf
         self.main = value & ~(1 << 20 | 1 << 24 | 1 << 27) | (1 << 24 | 1 << 27 if halted else 0)
         if not halted:
             self.chip.soon(self._arbitrate)
@@ -163,7 +174,7 @@ class Usb:
         self.reading = True
         self.output = bytearray()  # what the program has sent
         self.packet, self.rate = 512, 40.0
-        self._sending = False
+        self._sending = self._receiving = False
         self._status = self._setup = self._complete = self._primed = self._interrupts = 0
         self._next: dict[int, int] = {}
         self._input: list[bytes] = []
@@ -227,15 +238,23 @@ class Usb:
             size = status >> 16 & 0x7FFF
             self._sending = True
             self.chip.after(size / self.rate, lambda: self._sent(transfer, pointer, size))
-        for bit in (0, 3):                                                # from the computer
-            source = self._control if bit == 0 else self._input
-            while self._primed >> bit & 1 and (source or bit == 0):
-                transfer = self._next[bit]
-                _, status, pointer = struct.unpack("<3I", self.chip.get(transfer, 12))
-                room = status >> 16 & 0x7FFF
-                data = source.pop(0) if source else b""
-                self.chip.put(pointer, data) if data else None
-                self._finish(bit, transfer, room - len(data))
+        while self._primed & 1:                                           # a control request
+            self._take(0, self._control.pop(0) if self._control else b"")
+        if self._primed >> 3 & 1 and self._input and not self._receiving:   # data from the computer
+            self._receiving = True
+            self.chip.after(len(self._input[0]) / self.rate, self._received)
+
+    def _take(self, bit: int, data: bytes) -> None:
+        transfer = self._next[bit]
+        _, status, pointer = struct.unpack("<3I", self.chip.get(transfer, 12))
+        self.chip.put(pointer, data) if data else None
+        self._finish(bit, transfer, (status >> 16 & 0x7FFF) - len(data))
+
+    def _received(self) -> None:
+        self._receiving = False
+        if self._primed >> 3 & 1:
+            self._take(3, self._input.pop(0))
+        self._move()
 
     def _sent(self, transfer: int, pointer: int, size: int) -> None:
         self._sending = False
@@ -353,6 +372,7 @@ class Teensy:
         self.on_output: Callable[[int, bool], None] = lambda pin, level: None
         self.wiring: Callable[[int, bool], None] = lambda pin, level: None     # what an output switches outside
         self.erased: list[int] = []
+        self.on_erase: Callable[[], None] = lambda: None
         self.erase_time = 45_000.0           # us, typical. 400,000 at worst (maker of the flash memory)
         self._events: list = []
         self._order = itertools.count()
@@ -390,7 +410,8 @@ class Teensy:
             uc.hook_add(UC_HOOK_CODE, action, begin=self.symbols[name], end=self.symbols[name] + 1)
 
         self._ports(reset_status)
-        self.can = [Can(self, 0x401D0000, 36), Can(self, 0x401D4000, 37), Can(self, 0x401D8000, 154)]
+        self.can = [Can(self, 0x401D0000, 36, 0x401F8310), Can(self, 0x401D4000, 37, 0x401F82B8),
+                    Can(self, 0x401D8000, 154, 0x401F8298)]
         self.usb = Usb(self)
         self.amplifier = LoadCellAmplifier(self)
         for pin in self.PINS:
@@ -687,5 +708,6 @@ class Teensy:
         sector = uc.reg_read(UC_ARM_REG_R0) & ~0xFFF
         self.put(sector, b"\xff" * 4096)
         self.erased.append(sector)
+        self.on_erase()
         self.soon(lambda: setattr(self, "now", self.now + self.erase_time))
         uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR))

@@ -143,6 +143,8 @@ def in_words(m: Machine) -> str:
         return "the contactor chatters"
     if not m.power:
         return "power goes off"
+    if m.failure.stuck:                                 # no more messages, and then the chip's watchdog restarts it
+        return "motor stops, power goes off after 1 s"
     if m.mode == "FAULT" or not m.answers:              # without messages the motor cuts itself off after 50 ms
         return "motor stops, power stays on"
     return "nothing, it goes on working"

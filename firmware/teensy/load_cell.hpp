@@ -13,7 +13,7 @@ class LoadCell {
   void begin();
 
   // Once per control cycle: hands over what has come since the last one. While no amplifier answers, it looks for one
-  // once a second, which takes about 0.1 ms.
+  // once a second, which takes about 0.2 ms.
   void read(Inputs& inputs, uint32_t now_us);
 
  private:

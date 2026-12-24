@@ -75,8 +75,8 @@ the channels and the delay. So the same relay also serves the full bench. Turn t
 charge through C201 into C202, and that charge holds K3. A pin that stands still, high or low, passes nothing through
 a capacitor. K3 lets go 0.05 to 0.2 s after the last change.
 
-**Permit.** A second pin switches the pump on. The Teensy takes it away when it finds a fault, and after it has sat
-the leg down.
+**Permit.** A second pin switches the pump on. The Teensy takes it away when it finds a fault, after it has sat the leg
+down, and when the computer falls silent while no drive works.
 
 **Over-voltage.** Two comparators watch the supply side and the bus against a 0.5 % reference. Above the trip voltage
 they take the permit away, whatever the Teensy says.
@@ -90,8 +90,8 @@ has more than about 37 V.
 | --- | --- | --- | --- |
 | stop request | KS to Teensy | 24 V on the wire, pin low: go on. No voltage, pin high: a stop has begun. Sit down, then withdraw the permit | reads "stop" |
 | contactor feedback | K1 and K2 to Teensy | 24 V on the wire, pin low: both contactors are closed. No voltage, pin high: at least one is open | reads "open" |
-| heartbeat | Teensy to supervisor | changes in every pass of the loop, in every state. Never from an interrupt that goes on when the loop hangs | power goes off |
-| permit | Teensy to supervisor | high: power allowed. Low in SETUP and after a fault | power goes off |
+| heartbeat | Teensy to supervisor | changes in every pass of the loop, in every state. It stands still only while the contactors do not open although they have to (`CONTACTOR_STUCK`): then it is the second way to open them. Never from an interrupt that goes on when the loop hangs | power goes off |
+| permit | Teensy to supervisor | high: power allowed. Low in SETUP, after a fault, and while the computer says nothing and no drive works. Once it was low, it goes up again only when the Teensy has seen a contactor open, and after 0.3 s at the earliest. So power never comes back without START | power goes off |
 
 The pins stand in the [README](README.md#teensy-pins).
 
@@ -119,14 +119,15 @@ and a hot resistor plate. It asks once for long and once for 0.4 s. A row stands
 | The holding contact of K5 does not close, or its wire is broken | Nothing. The next stop of the leg comes without the delay | 0.07 s, 0.08 s | Next stop of the leg: the contactors open at once |
 | The holding contact of K5 is stuck closed | Nothing. If K3 drops out for a moment only, the power of the leg can come back until the delay is over | 0.07 s, 1.29 s | Monthly test of K5's contacts |
 | One contact of K3 is welded | Nothing. K3's other contacts cut the power. With 41-44 welded, the leg behaves as in the row above | 0.07 s, 1.29 s | Monthly test of K3's contacts |
-| K3 stays on, or its driver or C201 is shorted | Nothing. Both stop switches work, **the watchdog does not** | 0.07 s, 1.78 s | Test before each session: START before the profile is chosen must do nothing. Monthly test: heartbeat held at 5 V |
+| K3 stays on, or its driver is shorted | Nothing. Both stop switches work, **the watchdog and the permit do not** | 0.07 s, 1.78 s | Test before each session: START before the profile is chosen must do nothing. Next stop of the leg with working drives: the Teensy reports `CONTACTOR_STUCK` |
+| C201 is shorted | Nothing. Both stop switches and the permit work, **the watchdog does not**: when the Teensy hangs, power stays on until the watchdog of its own chip restarts it | 0.07 s, 1.29 s | Monthly test: heartbeat held at 5 V |
 | The Teensy hangs | K3 drops out within 0.2 s, the drives stop by themselves after 0.05 s | already off | At once |
-| The permit is stuck high | Nothing. Heartbeat and both stop switches still cut the power | 0.07 s, 1.78 s | Test before each session: START before the profile is chosen must do nothing |
+| The permit is stuck high | Nothing. When the Teensy wants the power off, it stops its heartbeat too, 0.3 s later. Both stop switches work | 0.07 s, 1.59 s | Test before each session: START before the profile is chosen must do nothing. Next stop of the leg with working drives: the Teensy reports `CONTACTOR_STUCK` |
 | A wire between the Teensy and the supervisor board is broken, or the permit is stuck low | K3 drops out, power goes off | already off | At once |
-| The stop request to the Teensy is broken | The Teensy reads "stop": it sits the leg down and power goes off | already off | At once |
+| The stop request to the Teensy is broken | The Teensy reads "stop": it sits the leg down and power goes off. While no drive works, power goes after 2 s | already off | At once |
 | The stop request reads "go on" for ever | Nothing. In a stop the leg is not sat down, power goes when the relay's delay is over | 0.07 s, 1.78 s | Next stop: the Teensy reports an open contactor instead of a stop |
-| The contactor feedback to the Teensy is broken | The Teensy reads "open": it sits the leg down and power goes off | already off | At once |
-| The contactor feedback reads "closed" for ever | Nothing. ARM still needs voltage on the bus | 0.07 s, 1.29 s | The computer shows a closed contactor while power is off |
+| The contactor feedback to the Teensy is broken | The Teensy reads "open": **it takes torque and power away at once, and the leg falls.** While no drive works, nothing happens, and ARM is refused | already off | At once, or at the next ARM |
+| The contactor feedback reads "closed" for ever | Nothing until the next stop | 0.07 s, 1.29 s | Next stop or fault: the Teensy reports `CONTACTOR_STUCK`. After a restart it gives no permit |
 | 24 V or 5 V is lost, or a wire that brings it is broken | Every coil drops out, power goes off | already off | At once |
 | One of the wires that join the 0 V sides is broken | Nothing. A second way carries on | 0.07 s, 1.29 s | Yearly check of all terminals |
 | 48 V is lost, or a wire of the main path is broken | Power is gone | already off | At once |

@@ -67,7 +67,8 @@ class Machine:
         self.blown: set[str] = set()
         self.over: dict[str, tuple[float, float]] = {}  # terminals of the Teensy that ever got too much: V, and A
         self.mode, self.faults, self.output, self.chatters = "SETUP", "", False, False
-        self.opened = False                             # has_opened_: since its start the board saw K1 open once
+        self.opened = False                             # has_opened_: the board saw K1 open since it last withdrew
+        self.wanted = False                             # its permit, or since its start. wanted: the last `willing`
         self.jammed = False                             # contactor_stuck_: K1 did not open when it had to
         self.breaks(self.failure)
 
@@ -142,9 +143,14 @@ class Machine:
         return self.usb and "computer" not in self.failure.off
 
     @property
+    def willing(self) -> bool:
+        """Nothing stands against the permit. In controller.cpp `alone_` means that the computer is silent."""
+        return self.mode not in ("SETUP", "FAULT") and (self.talks or self.mode != "OFF")
+
+    @property
     def agrees(self) -> bool:
-        """What the firmware wants at its permit pin. In controller.cpp `alone_` means that the computer is silent."""
-        return self.opened and self.mode not in ("SETUP", "FAULT") and (self.talks or self.mode != "OFF")
+        """What the firmware wants at its permit pin."""
+        return self.opened and self.willing
 
     @property
     def permit(self) -> bool | None:
@@ -313,16 +319,18 @@ class Machine:
         """controller.cpp: over-voltage, and power that does not go without the permit or after a stop, in every state
         with a profile. The rest while a motor works. A fault stays until somebody clears it."""
         if not self.usb:                                # when its power comes back, it starts from the beginning
-            self.mode, self.faults, self.opened, self.jammed = "SETUP", "", False, False
+            self.mode, self.faults, self.opened, self.jammed, self.wanted = "SETUP", "", False, False, False
             return False
         before = self.opened, self.jammed, self.mode, self.faults
+        self.opened &= self.willing or not self.wanted
+        self.wanted = self.willing
         self.opened |= not self.closed
         self.jammed = self.closed and (self.jammed or self.live and (self.stop or not self.agrees))
         works = self.mode == "ACTIVE"
         reasons = {"BUS_OVERVOLTAGE": self.bus > BUS["trip"], "CONTACTOR_STUCK": self.jammed,
                    "HOST_TIMEOUT": works and not self.talks,
                    "STOP_REQUEST": works and self.stop, "CONTACTOR_OPEN": works and not self.closed,
-                   "BUS_UNDERVOLTAGE": works and self.bus < BUS["min"]}
+                   "BUS_UNDERVOLTAGE": works and self.bus < BUS["min"], "DRIVES_LOST": works and not self.answers}
         if self.mode != "SETUP" and any(reasons.values()):
             self.mode, known = "FAULT", self.faults.split(", ")
             self.faults = ", ".join(name for name, there in reasons.items() if there or name in known)

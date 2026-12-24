@@ -11,11 +11,19 @@ from check_board import Computer, SerialPort, msg  # noqa: E402, F401
 
 
 class Host(Computer):
+    def wait(self, seconds: float) -> None:
+        """By the board's own clock. On a busy computer the virtual board is slower than the clock on the wall."""
+        self.run(0.05)
+        begun = self.clock
+        self.run(10.0 + 20.0 * seconds, lambda: (self.clock - begun) % (1 << 32) >= 1e6 * seconds)
+
     def request(self, action: msg.Action, argument: int = 0) -> msg.Result:
         return msg.Result(self.answer(msg.Request(action=action, argument=argument)).result)
 
     def select(self, profile: str, silence: int = 0) -> msg.Result:
-        message = msg.SelectProfile(config_hash=msg.CONFIG_HASH, profile=msg.PROFILES[profile][0], silence=silence)
+        """"" chooses none, and so takes the permit back."""
+        number = msg.PROFILES[profile][0] if profile else 0
+        message = msg.SelectProfile(config_hash=msg.CONFIG_HASH, profile=number, silence=silence)
         return msg.Result(self.answer(message).result)
 
     @property

@@ -90,7 +90,7 @@ TEST_SUITE("faults") {
         {"bus above the trip level", [](sim::World& w) { w.command(order("voltage", config::kBusTrip + 0.5)); },
          fault::kBusOvervoltage, false, 0.01},
         {"supply sags", [](sim::World& w) { w.command(order("voltage", config::kBusMin - 1.0)); },
-         fault::kBusUndervoltage, true, 0.05},
+         fault::kBusUndervoltage, true, 0.03},
         {"voltage divider broken", [](sim::World& w) { w.command("sensor 43"); }, fault::kSensorLost, true, 0.7},
         {"voltage wire off", [](sim::World& w) { w.command("sensor nan"); }, fault::kSensorLost, true, 0.7},
         {"CAN controller gave up", [](sim::World& w) { w.command("bus 0 off"); }, fault::kCanError, false, 0.01},
@@ -161,6 +161,19 @@ TEST_SUITE("faults") {
     }
   }
 
+  TEST_CASE("every CAN bus with a drive on it counts, not only the first") {
+    for (const char* bus : {"0", "1", "2"}) {
+      CAPTURE(bus);
+      sim::World w(options("robot"));
+      Host h(w);
+      REQUIRE(h.activate());
+      w.command(std::string("bus ") + bus + " off");
+      h.run(0.01);
+      CHECK(h.state() == State::kFault);
+      CHECK(h.has_fault(fault::kCanError));
+    }
+  }
+
   TEST_CASE("an angle that jumps stops the robot also while the board computes the torques") {
     sim::World w(options("leg", 7));
     Host h(w);
@@ -205,6 +218,28 @@ TEST_SUITE("faults") {
       CHECK(h.has_fault(fault::kPositionLimit));
       CHECK(h.status.slots[1].position > w.slots()[1].stop.high);
     }
+  }
+
+  // It may be drawn in from there. But if it goes on outward, nobody waits until it has been inside once.
+  TEST_CASE("a joint that was armed past its stop may not go farther out") {
+    sim::World w(options("leg", 7));
+    Host h(w);
+    REQUIRE(h.power_up());
+    const config::Slot& slot = w.slots()[1];
+    link::Calibration c = w.true_calibration(1);
+    c.drive_zero -= static_cast<float>(c.direction) * slot.stop.high;  // so the real stop is not in the way
+    CHECK(h.calibrate(c) == Result::kOk);
+    w.command(order("hand rl_pitch", 2.0));
+    h.run(1.0);
+    REQUIRE(h.status.slots[1].position > slot.stop.high);
+    REQUIRE(h.status.slots[1].position < slot.hard.high);
+    const float begun = h.status.slots[1].position;
+    h.hold();
+    REQUIRE(h.request(Action::kArm) == Result::kOk);
+    w.command(order("hand rl_pitch", 15.0));
+    REQUIRE(h.run_until([&] { return h.status.faults != 0; }, 0.5));
+    CHECK(h.has_fault(fault::kPositionLimit));
+    CHECK(h.status.slots[1].position < begun + 6.0F * static_cast<float>(kDegree));
   }
 
   TEST_CASE("a contactor that does not open is noticed after every stop, and nothing runs before it is mended") {
@@ -526,7 +561,7 @@ TEST_SUITE("faults") {
     h.run(0.1);
     CHECK_FALSE(w.outputs().permit);
     w.command("contactor free");
-    REQUIRE(h.run_until([&] { return w.outputs().permit; }, 0.05));
+    REQUIRE(h.run_until([&] { return w.outputs().permit; }, 0.2));  // 0.3 s after the board's start
     REQUIRE(h.run_until([&] { return h.has_power() && h.all_online(); }, 3.0));
     h.run(0.5);
     h.hold();
@@ -728,6 +763,33 @@ TEST_SUITE("faults") {
     CHECK((forged(0, 8) & fault::kSensorLost) != 0);  // from the right place it counts, and the jump is seen
   }
 
+  // A computer that is late for a moment is no fault. But a speed that it asked for goes on only for three periods.
+  TEST_CASE("a gap in the stream: nothing is pushed on") {
+    sim::World w(options("leg", 4));
+    Host h(w);
+    REQUIRE(h.activate());
+    const auto still = h.stream;
+    h.stream = [&](link::Command& c, double t) {
+      still(c, t);
+      c.slots[1] = spring(0.0F, 0.0F, 5.0F);
+      c.slots[1].velocity = -0.5F;  // away from the soft limit, where it hangs
+    };
+    const link::Calibration c = w.true_calibration(1);
+    const trike::rmd::MotionScale scale{c.motion_position_range, c.motion_velocity_range, c.motion_torque_range,
+                                        c.motion_kp_max, c.motion_kd_max};
+    double wanted = 0.0;
+    w.on_board_frame = [&](std::size_t, const trike::CanFrame& f) {
+      if (f.id == config::kCanMotionCommand + 8U) wanted = trike::rmd::read_motion(f.data, scale).velocity;
+    };
+    h.restart_stream();
+    h.run(0.2);
+    CHECK(std::fabs(wanted) == about(0.5, 0.05));
+    h.stream = nullptr;
+    h.run(0.05);
+    CHECK(std::fabs(wanted) < 0.02);
+    CHECK(h.state() == State::kActive);
+  }
+
   TEST_CASE("one drive lost, then another one while it sits") {
     sim::World w(options("robot"));
     Host h(w);
@@ -817,7 +879,9 @@ TEST_SUITE("faults") {
       const auto state = [&] { return static_cast<State>(board.status.state); };
       controller.on_host(selection.data(), selection.size());
       if (!started_closed) {
-        run(20);
+        run(149);
+        CHECK_FALSE(says(link::input::kContactorPermitted));  // 0.3 s must have passed as well
+        run(5);
         CHECK(says(link::input::kContactorPermitted));
         in.stop_requested = true;
         in.contactor_closed = true;
@@ -828,7 +892,7 @@ TEST_SUITE("faults") {
         run(20);
         CHECK(state() == State::kOff);
       }
-      for (int i = 0; i < 100; ++i) {
+      for (int i = 0; i < 200; ++i) {
         in.contactor_closed = i % 10 == 0;  // 18 ms open
         run(1);
         CHECK_FALSE(says(link::input::kContactorPermitted));
@@ -954,8 +1018,8 @@ TEST_SUITE("failures") {
       bool power_stays;
       bool restarts;
     };
-    // 30 ms are over before anyone else notices, 200 ms open the stop circuit, 2 s restart the chip.
-    for (const Case& c : {Case{0.03, true, false}, Case{0.2, false, false}, Case{2.0, false, true}}) {
+    // 16 ms are the shortest that count. 200 ms open the stop circuit, 2 s restart the chip.
+    for (const Case& c : {Case{0.016, true, false}, Case{0.2, false, false}, Case{2.0, false, true}}) {
       CAPTURE(c.seconds);
       sim::World w(options("leg", 11));
       Host h(w);
@@ -1046,7 +1110,7 @@ TEST_SUITE("failures") {
     Host h(w);
     w.command("supply off");
     REQUIRE(h.select(1) == Result::kOk);
-    h.run(0.1);
+    REQUIRE(h.run_until([&] { return w.outputs().permit; }, 0.4));
     w.command("start");
     h.run(1.0);
     CHECK(w.contactor());

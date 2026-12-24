@@ -215,6 +215,27 @@ TEST_SUITE("states") {
     }
   }
 
+  // What the drives are told while they sit: no stiffness, and the damping of robot.yaml, no more and no less.
+  TEST_CASE("the order for sitting is the damping of robot.yaml") {
+    sim::World w(options("leg", 3));
+    Host h(w);
+    REQUIRE(h.activate());
+    const link::Calibration c = w.true_calibration(1);
+    const trike::rmd::MotionScale scale{c.motion_position_range, c.motion_velocity_range, c.motion_torque_range,
+                                        c.motion_kp_max, c.motion_kd_max};
+    unsigned frames = 0;
+    CHECK(h.request(Action::kSit) == Result::kOk);
+    w.on_board_frame = [&](std::size_t, const trike::CanFrame& f) {
+      if (f.id != config::kCanMotionCommand + 8U) return;
+      const trike::rmd::Motion m = trike::rmd::read_motion(f.data, scale);
+      CHECK(m.kp == 0.0F);
+      CHECK(std::fabs(m.kd - config::kDampKd) <= scale.kd / 4095.0F);
+      ++frames;
+    };
+    h.run(0.5 * config::kSitTime);
+    CHECK(frames > 100);
+  }
+
   // The table "what the lights mean" in chapter 7 of the guide.
   TEST_CASE("lights and fan in every state") {
     sim::World w(options("leg", 3));
@@ -834,10 +855,11 @@ TEST_SUITE("states") {
   }
 
   TEST_CASE("a command that is no number, or no sane one, is a fault and never a motion") {
-    const float bad_numbers[] = {NAN, INFINITY, -INFINITY, 1e30F, -1e30F, 1e6F};
+    const float bad_numbers[] = {NAN, INFINITY, -INFINITY, 1e30F, -1e30F, 1e6F, -1.0F};
     for (int field = 0; field < 7; ++field) {
       for (const float bad : bad_numbers) {
         if (field >= 5 && bad != 1e6F) continue;
+        if (bad == -1.0F && field != 3 && field != 4) continue;  // a spring that pushes, a damper that drives
         CAPTURE(field);
         CAPTURE(bad);
         sim::World w(options("leg", 3));
@@ -936,6 +958,8 @@ TEST_SUITE("arming") {
          Result::kNotReady, fault::kDriveLost},
         {"a drive turned on its flange", [](sim::World& w) { w.drive(8).truth().zero += 2.5; }, Result::kNotReady,
          fault::kPositionLimit},
+        {"the same, the other way", [](sim::World& w) { w.drive(8).truth().zero -= 2.5; }, Result::kNotReady,
+         fault::kPositionLimit},
         {"bus off", [](sim::World& w) { w.command("bus 0 off"); }, Result::kNotReady, fault::kCanError},
         {"no answer to 0xB3", [](sim::World& w) { w.drive(8).truth().unknown_command = 0xB3; }, Result::kNoReply,
          1U << 1},
@@ -943,6 +967,8 @@ TEST_SUITE("arming") {
          Result::kNoReply, 1U << 2},
         {"another scale in the motion mode", [](sim::World& w) { w.drive(9).truth().motion_position = 11.0; },
          Result::kAnglesDisagree, 1U << 2},
+        {"two angles that are 3 degrees apart", [](sim::World& w) { w.drive(8).truth().motion_turns = 3.0 / 360.0; },
+         Result::kAnglesDisagree, 1U << 1},
     };
     for (const Case& c : cases) {
       CAPTURE(c.what);

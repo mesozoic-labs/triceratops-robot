@@ -13,6 +13,7 @@ dead relay. Shorts on the circuit board, terminals included, are tried by electr
 
 from __future__ import annotations
 
+import re
 import sys
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
@@ -20,6 +21,7 @@ from dataclasses import dataclass, field
 
 from electrical import calc
 from electrical.netlist import SIDES, Wiring, load_wiring, split
+from robot.definition import ROOT
 
 STEP = 0.005                        # s
 SIT = calc.ROBOT["control"]["sit_time"]
@@ -27,6 +29,9 @@ SILENCE = calc.ROBOT["control"]["drive_timeout"]            # s, a drive without
 DELAY = {"bench": 0.0, "leg": 1.5}  # s, what the two switches of the stop relay are set to
 RELAY_TIME = {"contactor": (0.063, 0.024), "relay4": (0.015, 0.010)}        # s, to close and to open (maker)
 START_TIME = 0.33                   # s, longest time from START to the relay's contacts (maker)
+FIRMWARE = (ROOT / "firmware/core/src/controller.cpp").read_text(encoding="utf-8")
+STOP_OPENS, PERMIT_OPENS = (float(re.search(rf" k{name}Opens = ([\d.]+)F;", FIRMWARE)[1])      # s after a stop, and after
+                            for name in ("Contactor", "Permit"))    # the permit has gone: then the contactors must be open
 MINUS = ("IO.0V", "IO.0V2")
 
 
@@ -74,8 +79,9 @@ class Chain:
         self.ks_on, self.ks_since, self.start_at, self.loop = False, -99.0, None, False
         self.pump, self.sink, self.watched = 0.0, False, True
         self.pressed: set[str] = set()                      # emergency stop, second switch, START, thermal switch
-        self.state, self.entered, self.hangs, self.permit, self.low_since = "OFF", 0.0, False, True, None
         self.cache: dict = {}
+        self.sees = (False, False, 0.0)                     # what the Teensy reads: stop, contactors closed, V
+        self.restart()
 
     # --- what is joined ----------------------------------------------------------------------------------------------
 
@@ -158,7 +164,8 @@ class Chain:
         stop = self.stuck("stop request", not opto("IO.STOP"))
         contactor = self.stuck("feedback", opto("IO.FB"))
         self.teensy(alive, stop, contactor, teensy_bus)
-        beating = alive and not self.hangs and self.stuck("heartbeat", True) and same("IO.HB", "SUP.HB")
+        beats = alive and not self.hangs and not self.told_stuck
+        beating = beats and self.stuck("heartbeat", True) and same("IO.HB", "SUP.HB")
         permit = self.stuck("permit", alive and self.permit) and same("IO.PERMIT", "SUP.PERMIT")
 
         # supervisor board
@@ -214,23 +221,40 @@ class Chain:
         self.quick = self.ks_on or self.time - self.ks_since < 0.045
         self.slow = self.ks_on or (on and self.time - self.ks_since < delay)
 
+    def restart(self) -> None:
+        """The Teensy starts, and the computer chooses the profile again. It gives its permit when it has seen the
+        contactors open, and not before PERMIT_OPENS."""
+        self.state, self.entered, self.hangs, self.low_since = "OFF", 0.0, False, None
+        self.permit = self.opened = self.jammed = self.told_stuck = False   # told_stuck: CONTACTOR_STUCK, until CLEAR
+        self.permitted = self.unstopped = self.time         # when it last gave its permit, and last read no stop
+
     def teensy(self, alive: bool, stop: bool, contactor: bool, bus: float) -> None:
-        """What controller.cpp does with these inputs. A Teensy that hangs leaves its pins as they are."""
+        """What controller.cpp does with these inputs in the profile leg, while the computer talks to it. A Teensy that
+        hangs leaves its pins as they are."""
         if not alive:
-            self.state, self.permit = "OFF", True           # it starts anew, and the computer selects the profile again
+            self.restart()
             return
         if self.hangs:
             return
+        self.sees = stop, contactor, bus
+        self.permitted = self.time if self.permit else self.permitted
+        self.unstopped = self.unstopped if stop else self.time
+        late = self.time - self.permitted > PERMIT_OPENS or self.time - self.unstopped > STOP_OPENS
+        self.jammed = contactor and (self.jammed or late)
         low = self.state == "ACTIVE" and bus < calc.BUS["min"]
         self.low_since = (self.low_since if self.low_since is not None else self.time) if low else None
         sagged = self.low_since is not None and self.time - self.low_since > 0.02
-        if self.state == "ACTIVE" and (stop or not contactor or sagged):
+        was = self.state
+        if self.state == "ACTIVE" and (stop or sagged):
             self.state, self.entered = "SITTING", self.time
         elif self.state == "SITTING" and self.time - self.entered >= SIT:
             self.state = "FAULT"
-        if bus > calc.BUS["trip"]:                          # the firmware's own limit, beside the comparators
-            self.state = "FAULT"
-        self.permit = self.state != "FAULT"
+        self.told_stuck |= self.jammed
+        if self.jammed or bus > calc.BUS["trip"] or self.state in ("ACTIVE", "SITTING") and not contactor:
+            self.state = "FAULT"                            # hard faults: the drives go limp at once
+        self.opened = not contactor or self.opened and not (was != self.state == "FAULT")
+        willing = self.opened and self.state != "FAULT"
+        self.permit = willing and (self.permit or self.time - self.permitted > PERMIT_OPENS)
 
     def run(self, seconds: float) -> None:
         for _ in range(round(seconds / STEP)):
@@ -251,8 +275,13 @@ class Chain:
         self.run(1.5)
 
     def arm(self) -> None:
-        if self.state == "OFF" and not self.hangs and self.bus > calc.BUS["min"]:
+        stop, contactor, bus = self.sees
+        if self.state == "OFF" and not self.hangs and not stop and contactor and bus > calc.BUS["min"]:
             self.state = "ACTIVE"
+
+    def clear(self) -> None:
+        if self.state == "FAULT" and not self.hangs and not self.jammed and self.sees[2] <= calc.BUS["trip"]:
+            self.state, self.told_stuck = "OFF", False
 
     def ask(self, demand: str, on: bool) -> None:
         if demand in ("emergency stop", "second switch opened", "resistor plate too hot"):
@@ -261,10 +290,10 @@ class Chain:
         elif demand == "Teensy hangs":
             self.hangs = on
             if not on:
-                self.state, self.permit = "OFF", True
+                self.restart()                              # by the watchdog of its chip
         elif demand == "Teensy withdraws its permit":
-            self.state = "FAULT" if on else self.state
-            self.permit = not on
+            if on:
+                self.state, self.permit, self.opened = "FAULT", False, False
         else:
             self.supply = 56.0 if on else calc.SUPPLY_VOLTAGE
 
@@ -279,16 +308,16 @@ def limit(setup: str, demand: str) -> float:
 def trial(setup: str, failure: Failure, demand: str, w: Wiring | None = None) -> Result:
     """Start, arm, let the failure come, ask for a stop, end the demand, clear, start again."""
     c = Chain(w or load_wiring(), setup, failure)
-    c.run(0.3)
+    c.run(0.5)
     c.start()
     c.arm()
     c.run(0.3)
-    ran = c.powered
+    ran = c.powered and c.state == "ACTIVE"
     c.active = failure
     c.run(2.5)
     cut_by_failure = not c.powered
     if cut_by_failure:                                      # somebody clears the fault and tries again
-        c.state = "OFF"
+        c.clear()
         c.run(0.1)
         c.start()
         c.arm()
@@ -308,9 +337,8 @@ def trial(setup: str, failure: Failure, demand: str, w: Wiring | None = None) ->
     c.ask(demand, False)
     c.run(0.7)
     came_back = c.powered and seconds is not None
-    if c.state == "FAULT":
-        c.state = "OFF"
-    c.run(0.7)
+    c.clear()
+    c.run(DELAY[setup] * 1.15 + 0.7)                        # the stop relay takes no START before its delay is over
     came_back = came_back or (c.powered and seconds is not None)
     c.start()
     starts_again, went_off, flickered = c.powered, False, False
@@ -320,7 +348,7 @@ def trial(setup: str, failure: Failure, demand: str, w: Wiring | None = None) ->
         c.ask(demand, True)
         c.run(0.4)
         c.ask(demand, False)
-        c.state = "OFF" if c.state == "FAULT" else c.state
+        c.clear()
         for _ in range(round((DELAY[setup] * 1.15 + 1.0) / STEP)):
             c.step()
             went_off = went_off or not c.powered
@@ -457,7 +485,7 @@ def never(what: str, *contacts: str) -> tuple[str, ...]:
 STILL = "Yearly check of all terminals"
 AGAIN = "Next start: it does not start"
 PROFILE = "Test before each session: START before the profile is chosen must do nothing"
-SITS = "it sits the leg down and power goes off"
+STUCK = "Next stop of the leg with working drives: the Teensy reports `CONTACTOR_STUCK`"
 GROUPS = (
     Group("A wire or contact of the emergency stop, the second stop switch or K3's two channel contacts is open",
           "Power goes off", "At once", True, True, span(301, 314),
@@ -502,27 +530,35 @@ GROUPS = (
           "Nothing. K3's other contacts cut the power. With 41-44 welded, the leg behaves as in the row above",
           "Monthly test of K3's contacts", False, False, (),
           never("opens", "K3 11-14", "K3 21-24", "K3 31-34", "K3 41-44"), None),
-    Group("K3 stays on, or its driver or C201 is shorted",
-          "Nothing. Both stop switches work, **the watchdog does not**",
-          PROFILE + ". Monthly test: heartbeat held at 5 V", False, False, (),
-          ("K3 stays on", "K3's driver is shorted", "the watchdog no longer needs a beat")),
+    Group("K3 stays on, or its driver is shorted",
+          "Nothing. Both stop switches work, **the watchdog and the permit do not**",
+          f"{PROFILE}. {STUCK}", False, False, (), ("K3 stays on", "K3's driver is shorted")),
+    Group("C201 is shorted",
+          "Nothing. Both stop switches and the permit work, **the watchdog does not**: when the Teensy hangs, power stays "
+          "on until the watchdog of its own chip restarts it",
+          "Monthly test: heartbeat held at 5 V", False, False, (), ("the watchdog no longer needs a beat",)),
     Group("The Teensy hangs",
           f"K3 drops out within {calc.WATCHDOG_HOLD:g} s, the drives stop by themselves after {SILENCE:g} s", "At once",
           True, True, (), ("Teensy hangs",)),
-    Group("The permit is stuck high", "Nothing. Heartbeat and both stop switches still cut the power", PROFILE,
-          False, False, (), ("Teensy: permit stays high",)),
+    Group("The permit is stuck high",
+          f"Nothing. When the Teensy wants the power off, it stops its heartbeat too, {PERMIT_OPENS:g} s later. Both stop "
+          "switches work", f"{PROFILE}. {STUCK}", False, False, (), ("Teensy: permit stays high",)),
     Group("A wire between the Teensy and the supervisor board is broken, or the permit is stuck low",
           "K3 drops out, power goes off", "At once", True, True, (410, 411), ("Teensy: permit stays low",)),
-    Group("The stop request to the Teensy is broken", f'The Teensy reads "stop": {SITS}', "At once", True, None,
+    Group("The stop request to the Teensy is broken",
+          'The Teensy reads "stop": it sits the leg down and power goes off. While no drive works, power goes after '
+          f"{STOP_OPENS:g} s", "At once", True, None,
           (320, 321), (*never("closes", "KS 13-14"), "stop request reads 'stop'")),
     Group('The stop request reads "go on" for ever',
           "Nothing. In a stop the leg is not sat down, power goes when the relay's delay is over",
           "Next stop: the Teensy reports an open contactor instead of a stop", False, None, (),
           (*never("opens", "KS 13-14"), "stop request reads 'go on'")),
-    Group("The contactor feedback to the Teensy is broken", f'The Teensy reads "open": {SITS}', "At once", True, None,
+    Group("The contactor feedback to the Teensy is broken",
+          'The Teensy reads "open": **it takes torque and power away at once, and the leg falls.** While no drive works, '
+          "nothing happens, and ARM is refused", "At once, or at the next ARM", True, None,
           span(322, 324), (*never("closes", "K1 13-14", "K2 13-14"), "contactor feedback reads 'open'")),
-    Group('The contactor feedback reads "closed" for ever', "Nothing. ARM still needs voltage on the bus",
-          "The computer shows a closed contactor while power is off", False, False, (),
+    Group('The contactor feedback reads "closed" for ever', "Nothing until the next stop",
+          "Next stop or fault: the Teensy reports `CONTACTOR_STUCK`. After a restart it gives no permit", False, True, (),
           ("contactor feedback reads 'closed'",)),
     Group("24 V or 5 V is lost, or a wire that brings it is broken", "Every coil drops out, power goes off", "At once",
           True, True, (*span(201, 203), *span(207, 209), *span(401, 403), 405), ("24 V lost", "5 V lost")),

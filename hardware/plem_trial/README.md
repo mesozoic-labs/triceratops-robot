@@ -69,7 +69,7 @@ an X4 needs the clamp. The rig's first braking shows that it works, so that come
 
 **With PLEM one protection is missing.** Over CAN the Teensy also takes the torque away when somebody presses the
 button. Here it only gives its permit for the contactor and watches the 48 V. It sees neither PLEM nor the speed. If the
-computer freezes, the power stays on until you press the button. If the contactor sticks, only OUTPUT helps.
+computer freezes, the Teensy opens the contactor 2 seconds later. If the contactor sticks, only OUTPUT helps.
 
 ### At the rig
 

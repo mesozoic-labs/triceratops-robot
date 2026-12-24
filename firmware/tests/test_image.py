@@ -168,6 +168,18 @@ class ImageTest(unittest.TestCase):
             self.assertEqual(rate, 1e6)
             self.assertAlmostEqual(sample_point, 0.75, delta=0.05)
 
+    def test_can_inputs_without_a_transceiver(self) -> None:
+        """The motor rig uses one of the three. The library waits without a limit until a controller has halted."""
+        for wire in ("open", "low"):
+            chip = self.start()
+            for can in chip.can[1:]:
+                can.wire = wire
+            c, _ = self.bench(chip)
+            self.assertEqual(c.hello().reset_cause, msg.ResetCause.POWER)
+            self.activate(c)
+            for can in chip.can:
+                self.assertEqual(can.timing()[0], 1e6)
+
     def test_it_says_who_it_is_and_what_it_sees(self) -> None:
         chip = self.start()
         chip.volts[THERMISTOR] = 1.65          # as large as its pull-up: 25 degrees
@@ -287,6 +299,41 @@ class ImageTest(unittest.TestCase):
             self.assertEqual(c.answer(msg.Request(action=msg.Action.SAVE_CALIBRATION), 60.0).result, msg.Result.OK)
             self.assertEqual(bool(chip.erased), flash is not None)
             flash = self.worn(bytearray(chip.get(0x60000000, 8 << 20)))
+
+    def zeros(self, chip: Teensy) -> list[float]:
+        """What the board knows about the leg's joints after a start."""
+        c = self.connect(chip)
+        self.assertEqual(c.select("leg"), msg.Result.OK)
+        found = []
+        for i in range(3):
+            c.packets.clear()
+            c.send(msg.ReadCalibration(slot=i))
+            self.assertTrue(c.run(0.5, lambda: bool(c.all(msg.Calibration))))
+            found.append(round(c.all(msg.Calibration)[0].drive_zero, 4))
+        return found
+
+    def test_the_power_fails_while_a_full_memory_is_erased(self) -> None:
+        """The worst moment: all bytes of a sector are gone. The other copy of the calibration has to be whole."""
+        start, size = 0x7C0000, 63 * 4096
+        flash = None
+        cuts: list[bytes] = []
+        for zero in (0.1, 0.2):
+            chip = self.start(flash=flash)
+            chip.on_erase = lambda chip=chip: cuts.append(chip.get(0x60000000 + start, size))
+            c = self.connect(chip)
+            self.assertEqual(c.select("leg"), msg.Result.OK)
+            for i, (_, node, _) in enumerate(msg.PROFILES["leg"][1]):
+                self.assertEqual(c.answer(self.calibration(i, node, zero)).result, msg.Result.OK)
+            self.assertEqual(c.answer(msg.Request(action=msg.Action.SAVE_CALIBRATION), 60.0).result, msg.Result.OK)
+            flash = self.worn(bytearray(chip.get(0x60000000, 8 << 20)))
+        self.assertGreater(len(cuts), 6)
+        seen = set()
+        for at in range(0, len(cuts), max(1, len(cuts) // 6)):
+            flash[start:start + size] = cuts[at]
+            zeros = self.zeros(self.start(flash=flash))
+            self.assertIn(zeros, ([0.1] * 3, [0.2] * 3))
+            seen.add(zeros[0])
+        self.assertEqual(seen, {0.1, 0.2})       # before the first copy was whole, and after
 
     @staticmethod
     def worn(flash: bytearray) -> bytearray:
