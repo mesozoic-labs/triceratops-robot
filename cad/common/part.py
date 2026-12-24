@@ -81,8 +81,8 @@ class Part:
 
     def __init__(self, number: str, name: str, solid: cq.Workplane, *, material: str, process: str, quantity: int = 1,
                  finish: str = "", stock: str = "", notes: tuple[str, ...] = ()) -> None:
-        if process not in ("mill", "turn", "print", "cut", "rout"):
-            raise ValueError(f"{number}: process must be mill, turn, print, cut or rout")
+        if process not in ("mill", "turn", "print", "cut", "rout", "hand", "scissors"):
+            raise ValueError(f"{number}: process must be mill, turn, print, cut, rout, hand or scissors")
         if material not in DENSITY:
             raise ValueError(f"{number}: unknown material {material!r}. Use one of: {', '.join(DENSITY)}")
         self.number, self.name, self.solid = number, name, solid
@@ -146,5 +146,5 @@ class Part:
 DENSITY = {
     "6061-T6 aluminium": 2.70, "7075-T6 aluminium": 2.81, "4140 steel": 7.85, "303 stainless steel": 8.0,
     "S235 steel": 7.85, "PA12 nylon (MJF)": 1.01, "TPU (MJF)": 1.10, "polycarbonate": 1.20, "POM": 1.41,
-    "plywood": 0.68, "neoprene foam with fabric": 0.25,
+    "plywood": 0.68, "softwood": 0.50, "neoprene foam with fabric": 0.25,
 }

@@ -1,0 +1,66 @@
+# What somebody can plug, wire or switch wrongly, what then happens, and what finds it before it does harm. README.md shows
+# this as a table. check.py proves every row that has a proof:
+#
+# swap     pairs of wire ends that change places. Every pair must fail at least one of the tests in `found`
+# acts     what is done, in this order (meter.py knows the words). `power` says whether a motor then has 48 V
+# teensy   turned: the board sits the wrong way round in its adapter
+# found    tests of tests.yaml. Empty: nothing finds it, the rule in `do` must prevent it
+# worst    what happens if somebody skips the tests and goes on
+
+wires:
+  - {id: supply-leads, what: "Plus and minus of the 48 V supply swapped", swap: [[[101, from], [102, from]]], found: [V24],
+     worst: "The diode D1 carries the current: the supply shows under 2 V and its lamp for current limit. Nothing else gets power", do: "OUTPUT off, change the two wires"}
+  - {id: adapter-leads, what: "Plus and minus of the 24 V adapter swapped", swap: [[[201, from], [202, from]]], found: [V2, V3],
+     worst: "−24 V at the relay module, which may destroy it", do: "V1 comes before the adapter is connected: do it"}
+  - {id: stop-cores, what: "Two cores of the emergency-stop cable swapped", swap: [[[302, to], [309, to]], [[302, to], [310, from]], [[303, from], [309, to]], [[303, from], [310, from]]], found: [T21, T37],
+     worst: "The contactor does not close. No damage", do: "Go by the numbers on the contacts: 11 and 12, 21 and 22"}
+  - {id: motor-power, what: "Plus and minus of the motor lead swapped", swap: [[[711, from], [712, from]], [[711, to], [712, to]]], found: [T14, T15],
+     worst: "−48 V at the motor, which destroys its electronics", do: "T14, T15 and V27, before any motor is plugged in"}
+  - {id: power-on-can, what: "A power core of the motor lead at a CAN connector", swap: [[[711, from], [713, from]], [[711, from], [714, from]], [[712, from], [713, from]], [[712, from], [714, from]]], found: [T14, T15, T52, T54],
+     worst: "48 V at the CAN side of the motor or at the CAN module: both may die", do: "T52 to T54 and V28, before any motor is plugged in"}
+  - {id: can-cores, what: "CAN high and CAN low swapped", swap: [[[713, from], [714, from]], [[775, to], [776, to]]], found: [T53],
+     worst: "The motor does not answer. No damage", do: "Change them at WH and WL"}
+  - {id: can-signals, what: "Send and receive of the CAN module swapped. Some cables have other colors", swap: [[[772, from], [773, from]]], found: [T55],
+     worst: "The motor does not answer. No damage", do: "Go by the place in the plug, not by the color"}
+  - {id: can-supply, what: "5 V and 0 V of the CAN module swapped", swap: [[[771, from], [774, from]]], found: [T55],
+     worst: "The CAN module may die", do: "T55, before the Teensy goes in"}
+  - {id: amplifier-shifted, what: "The jumper wires at the amplifier shifted by one pin", swap: [[[793, to], [796, to]], [[792, to], [795, to]], [[798, to], [801, to]]], found: [T59, T60, T62],
+     worst: "3.3 V the wrong way round at the amplifier, which may destroy it", do: "T59 to T62, before the Teensy goes in"}
+  - {id: cell-cores, what: "Cores of the load cell in the wrong places", swap: [[[471, from], [473, from]], [[472, from], [474, from]]], found: [T57, T58],
+     worst: "The load cell shows nonsense. No damage", do: "Measure the cores: T57 and T58 show about the same, all other pairs less"}
+  - {id: relay-inputs, what: "The permit wire at another input of the relay module", swap: [[[755, to], [732, to]], [[755, to], [742, to]]], found: [T46],
+     worst: "The relays change their jobs: the contactor does not close, or the board takes its own missing permit for a stop", do: "T46 and T50, before the Teensy goes in"}
+  - {id: relay-contacts, what: "A wire on NC instead of NO at the relay module, or the other way round", found: [T24, T31, T33, T43, T45],
+     worst: "The contactor does not close, or the board sees the opposite of what is true", do: "Find each contact with the meter and mark it, as in step 05 and step 07"}
+  - {id: teensy-turned, what: "The Teensy the wrong way round in its adapter", teensy: turned, found: [V12],
+     worst: "It gets no 0 V and nothing works. Its supply pins meet only free terminals, so nothing breaks", do: "USB out, turn it: its USB socket points to the USB isolator"}
+  - {id: no-isolator, what: "The computer's USB cable straight into the Teensy, around the isolator U6", found: [],
+     worst: "Everything works. But a fault on the 48 V side can now reach the computer, and the motor's current gets a second way through it", do: "The cable from the computer only fits into U6. Leave the inner cable in"}
+  - {id: second-motor, what: "A second motor on the free plug of the first one", found: [],
+     worst: "Both have the CAN number 1 and answer at the same time. Both may move", do: "One motor at a time. Tape over the free plug"}
+  - {id: plug-under-power, what: "The motor plugged in or pulled out while the voltmeter is lit", found: [],
+     worst: "A spark burns the contacts. The motor's CAN side may die if 0 V makes contact last", do: "Only when the voltmeter was lit, went dark, and OUTPUT is off"}
+
+orders:
+  - {id: start-first, what: "START before the board has given its permit", acts: [START], power: false, found: [],
+     worst: "Nothing happens", do: "`watch.py permit`, or the test program, gives the permit"}
+  - {id: output-first, what: "OUTPUT on, then START", acts: [permit, OUTPUT on, START], power: true, found: [],
+     worst: "It works, but the contacts of K1 close on empty capacitors: about 350 A for less than 0.1 ms, each time (calculated)", do: "START first, then OUTPUT on. After a stop: OUTPUT off first"}
+  - {id: start-held, what: "START held down while the emergency stop is turned back", acts: [permit, OUTPUT on, S0, START held, S0 back], power: true, found: [],
+     worst: "The contactor closes at once", do: "Let go of START as soon as the contactor clicks. Nothing may lie on the button"}
+  - {id: start-in-stop, what: "START while the emergency stop is pressed", acts: [permit, OUTPUT on, S0, START], power: false, found: [],
+     worst: "Nothing happens", do: "Turn the red button back first"}
+  - {id: stop-back, what: "The emergency stop turned back, OUTPUT still on", acts: [permit, START, OUTPUT on, S0, S0 back], power: false, found: [],
+     worst: "Nothing starts. 48 V wait in front of the contactor", do: "OUTPUT off, then START, then OUTPUT on"}
+  - {id: usb-out, what: "The USB plug pulled, or the computer asleep, while a motor works", acts: [permit, START, OUTPUT on, arm, USB out], power: false, found: [],
+     worst: "The contactor opens. The motor runs out by itself", do: "Switch off the computer's sleep. Then begin again with OUTPUT off"}
+  - {id: computer-frozen, what: "The computer freezes, or the program is killed, while no motor works", acts: [permit, START, OUTPUT on], power: true, found: [],
+     worst: "The permit stays, and K1 stays closed. The motor has 48 V, but no torque", do: "Press the red button, then OUTPUT off"}
+  - {id: adapter-out, what: "The 24 V adapter pulled while a motor works", acts: [permit, START, OUTPUT on, arm, 24 V out], power: false, found: [],
+     worst: "The contactor opens. It stays open when 24 V come back", do: "OUTPUT off, then begin again"}
+  - {id: strip-off, what: "The power strip off and on again, or a power cut", acts: [permit, START, OUTPUT on, arm, strip off, strip on], power: false, found: [],
+     worst: "Nothing starts. But the supply may come back with OUTPUT on, see its manual", do: "OUTPUT off before START"}
+  - {id: output-off, what: "OUTPUT off while a motor works", acts: [permit, START, OUTPUT on, arm, OUTPUT off], power: false, found: [],
+     worst: "The board sees less than 40 V and stops. The contactor opens", do: "Allowed at any time: it is your third way to stop"}
+  - {id: voltage-up, what: "Somebody turns the supply above 52 V while a motor works", acts: [permit, START, OUTPUT on, arm, 60 V], power: false, found: [],
+     worst: "The supply's own limit switches it off at 52 V. If that fails, the board opens the contactor at 54 V", do: "Lock the supply's buttons. Set its limit as in part F"}

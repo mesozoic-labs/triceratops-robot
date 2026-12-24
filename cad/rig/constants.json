@@ -1,0 +1,62 @@
+{
+  "note": "Calculated from the CAD model by cad/rig/calc.py, not measured. Units: m, kg, kg m2, N, N m, N m/rad.",
+  "most_torque": {
+    "X4": 21.0,
+    "X6": 37.8
+  },
+  "most_jump": {
+    "from": 2.0,
+    "X4": 8.0,
+    "X6": 15.0
+  },
+  "lever": {
+    "X4": 0.11,
+    "X6": 0.16,
+    "brake": 0.11
+  },
+  "weight_torque": {
+    "X4": 0.365,
+    "X6": 0.483,
+    "brake": 0.257
+  },
+  "load_cell": {
+    "rated_load": 490.5,
+    "rated_output_mv_per_v": 2.0,
+    "safe_overload": 1.5
+  },
+  "locked_stiffness": {
+    "X4, 110 mm lever": 9500.0,
+    "X6, 160 mm lever": 17500.0,
+    "X4, 160 mm lever": 17500.0
+  },
+  "sheet": {
+    "metric": {
+      "added_inertia": {
+        "adapter_X4": 0.0001607,
+        "adapter_X6": 0.0001951,
+        "disc_with_ring_and_screws": 0.04865,
+        "arm_with_ring_and_screws": 0.00157
+      },
+      "disc": {
+        "mass": 3.773,
+        "outer_diameter": 0.32,
+        "bore": 0.0084,
+        "inertia": 0.04833
+      }
+    },
+    "inch": {
+      "added_inertia": {
+        "adapter_X4": 0.0001695,
+        "adapter_X6": 0.0002031,
+        "disc_with_ring_and_screws": 0.05148,
+        "arm_with_ring_and_screws": 0.001657
+      },
+      "disc": {
+        "mass": 3.993,
+        "outer_diameter": 0.32,
+        "bore": 0.0084,
+        "inertia": 0.05115
+      }
+    }
+  }
+}

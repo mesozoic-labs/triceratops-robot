@@ -1,0 +1,152 @@
+# What to measure on the finished rig, and what the meter must show. The tables of docs/guide/05-wire-the-rig.md are made
+# from this file. meter.py works out every value from wiring.yaml, and check.py fails if one lies outside the limits here.
+#
+# id         T: without power, V: with power
+# from, to   where the two probes go. A list means: one after the other. On the volt rows `from` gets the red probe
+# pairs      instead of from and to: [one probe, other probe], pair after pair
+# ohm, volt  [lowest, highest]. null at the top: "OL" (no connection) or anything above the lowest
+# do         what to do first. The next row starts from the normal state again
+# pressed    S0 emergency stop, S2 START, K1 the contactor pushed in by hand
+# without    a wire that is taken off for this test
+# pulled     fuses that are taken out for this test
+# look       where the mistake is when the value is wrong
+# text       replaces the names of the probes, "and" between them. by_hand: true means that meter.py cannot work it out
+# acts       only for `live`: what has been done before, in this order: permit (the computer selects the profile), START,
+#            OUTPUT on, S0 (stop pressed). `board: false` means that the Teensy is not in its adapter, `motor: true` that
+#            the plug of the motor is in
+
+cold:                               # nothing has power, the Teensy is not in its adapter, no motor is plugged in
+  - block: Earth and 0 V
+    rows:
+      - {id: T1, from: PE.a, to: [PS1.EARTH, DOOR.stud, FRAME.stud], do: "PS1: EARTH is still the loose end of wire 103", ohm: [0, 0.5], look: "wires 103, 105, 137, toothed washers"}
+      - {id: T2, text: "PE and a bare spot of the mounting plate, of each wall and of the door", ohm: [0, 0.5], by_hand: true, look: "toothed washers, paint under them"}
+      - {id: T3, from: XD0.F, to: [PE.a, PS1.-, XD3.F, XD4.F, U2.IN-, U2.OUT-, D1.-, H3.-], do: "PS1: − is still the loose end of wire 102", ohm: [0, 0.5], look: "steps 02, 03, wire 102"}
+      - {id: T4, from: XD0.F, to: PE.a, do: "Take wire 104 off the PE stud. Put it back after the test", without: [104], ohm: [100000, null], look: "0 V touches metal somewhere"}
+  - block: 48 V path
+    rows:
+      - {id: T5, from: PS1.+, to: [K1.1, D1.+], do: "PS1: + is still the loose end of wire 101", ohm: [0, 0.5], look: "wires 101, 106, 129, fuse F1"}
+      - {id: T6, from: PS1.+, to: K1.1, do: "Take F1 out. Put it back after the test", pulled: [F1], ohm: [1000000, null], look: "a wire goes around F1"}
+      - {id: T7, from: K1.1, to: XD0.F, do: "Red probe on K1", ohm: [50000, null], look: "D1 the wrong way round"}
+      - {id: T8, text: "XD0: F, red probe, and K1: 1, black probe", do: "Set the meter to diode test", volt: [0.8, 1.3], by_hand: true, look: "D1, wires 129, 130"}
+      - {id: T9, pairs: [[K1.1, K1.2], [K1.3, K1.4], [K1.5, K1.6]], ohm: [1000000, null], look: "K1 is stuck, or a strand of wire bridges it"}
+      - {id: T10, pairs: [[K1.2, K1.3], [K1.4, K1.5], [K1.6, U2.IN+]], ohm: [0, 0.5], look: "wires 107, 108, 701"}
+      - {id: T11, from: K1.1, to: U2.IN+, do: "Push K1 in with a screwdriver, at the small slide in its front", pressed: [K1], ohm: [0, 0.5], look: "wires 107, 108, 701"}
+      - {id: T12, from: K1.1, to: XD0.F, do: "Keep K1 pushed in. Red probe on K1", pressed: [K1], ohm: [1000, null], look: "plus and minus are swapped at the clamp"}
+      - {id: T13, from: XD1.F, to: U2.IN+, do: "Red probe on XD1. Wait until the number stands still", ohm: [1000, null], look: "a wire goes around the clamp, or IN and OUT are swapped"}
+      - {id: T14, from: XD1.F, to: [U2.OUT+, H3.+, P11.VCC], ohm: [0, 0.5], look: "wires 115, 702, 711"}
+      - {id: T15, from: XD0.F, to: P11.GND, ohm: [0, 0.5], look: "wire 712"}
+      - {id: T16, from: XD1.F, to: XD0.F, do: "Red probe on XD1. The number climbs while the clamp's capacitors fill", ohm: [1000, null], look: "a short on the 48 V side: take 115, 702, 711 off one after the other"}
+      - {id: T17, from: U2.BR1, to: U2.BR2, ohm: [1.8, 2.4], look: "R2, wires 117, 118"}
+  - block: "Coil's line: 24 V, stop button, thermal switch, relays, START, coil"
+    rows:
+      - {id: T18, from: F4.1, to: [XD2.F, XS.1, KR.V+], do: "F4: 1 is still without wire 201", ohm: [0, 0.5], look: "wires 720, 721, 743, fuse F4"}
+      - {id: T19, from: XD3.F, to: [KR.GND, KR.3B-NO], ohm: [0, 0.5], look: "wires 744, 734"}
+      - {id: T20, from: XD2.F, to: XD3.F, do: "Red probe on XD2", ohm: [1000, null], look: "a short on the 24 V side"}
+      - {id: T21, from: XS.1, to: XS.2, ohm: [0, 1], look: "wires 302, 303, turn the emergency stop to release it"}
+      - {id: T22, from: XS.1, to: [XS.2, KR.3A-C, K1.13, K1.A1], do: "Press the emergency stop", pressed: [S0], ohm: [1000000, null], look: "302 and 303 are not on 11 and 12, or 24 V reaches the line behind the button"}
+      - {id: T23, from: XS.2, to: KR.3A-C, ohm: [0, 0.5], look: "TH1, wires 722, 723"}
+      - {id: T24, from: KR.3A-C, to: KR.3A-NO, ohm: [1000000, null], look: "you found NC instead of NO"}
+      - {id: T25, from: KR.3A-NO, to: K1.13, ohm: [0, 0.5], look: "wire 724"}
+      - {id: T26, from: K1.13, to: K1.14, ohm: [1000000, null], look: "START is stuck, or K1"}
+      - {id: T27, from: K1.13, to: K1.14, do: "Hold START", pressed: [S2], ohm: [0, 1], look: "wires 727, 728"}
+      - {id: T28, from: K1.13, to: K1.14, do: "Push K1 in", pressed: [K1], ohm: [0, 1], look: "the wires are not on 13 and 14"}
+      - {id: T29, from: K1.14, to: K1.A2, ohm: [85, 130], look: "wire 729, the coil"}
+      - {id: T30, from: K1.A2, to: KR.1B-C, ohm: [0, 0.5], look: "wire 725"}
+      - {id: T31, from: KR.1B-C, to: [KR.1B-NO, KR.3B-NO, XD0.F], ohm: [1000000, null], look: "1B: you found NC instead of NO. The others: a strand of wire, or the coil's minus side touches 0 V"}
+      - {id: T32, from: KR.1B-NO, to: KR.3B-C, ohm: [0, 0.5], look: "wire 726"}
+      - {id: T33, from: KR.3B-C, to: KR.3B-NO, ohm: [1000000, null], look: "you found NC instead of NO"}
+      - {id: T34, pairs: [[KR.1A-NO, KR.1B-NO], [KR.1A-NO, KR.3A-NO], [KR.3A-C, KR.1B-C], [KR.3A-C, KR.1B-NO], [KR.3A-NO, KR.1B-NO], [KR.3A-NO, XD0.F]], ohm: [1000, null], look: "a strand of wire joins two terminals of the relay module"}
+  - block: Watching contacts
+    rows:
+      - {id: T35, pairs: [[K1.21, K1.13], [K1.21, K1.14], [K1.21, K1.5], [K1.1, K1.A1], [K1.2, K1.A2], [K1.5, K1.13], [K1.6, K1.14]], ohm: [20000, null], look: "a strand of wire joins two terminals of K1. That would bring 48 V into the 24 V side"}
+      - {id: T36, from: XD2.F, to: [XS.4, K1.21], ohm: [4500, 4900], look: "R18, wires 730, 731, 733, 741"}
+      - {id: T37, from: XS.4, to: KR.IN1, ohm: [0, 1], look: "wires 309, 310, 732"}
+      - {id: T38, from: XS.4, to: KR.IN1, do: "Press the emergency stop", pressed: [S0], ohm: [20000, null], look: "309 and 310 are not on 21 and 22"}
+      - {id: T39, from: K1.21, to: KR.IN2, ohm: [0, 1], look: "wire 742"}
+      - {id: T40, from: K1.21, to: KR.IN2, do: "Push K1 in", pressed: [K1], ohm: [20000, null], look: "the wires are not on 21 and 22"}
+      - {id: T41, from: XS.2, to: [XD2.F, XS.4, XS.5], do: "Press the emergency stop", pressed: [S0], ohm: [20000, null], look: "two cores of the stop cable touch"}
+  - block: Terminals of the Teensy
+    rows:
+      - {id: T42, from: XD0.F, to: [TA.GND1, TA.GND2, TA.GND3, TA.15, KR.1A-C, KR.2A-C], ohm: [0, 0.5], look: "wires 761 to 763, 768, 752, 753"}
+      - {id: T43, from: TA.2, to: [XD0.F, KR.1B-C, KR.3A-C], ohm: [1000000, null], look: "0 V: wire 751 is on NC. The others: a strand of wire at the relay module"}
+      - {id: T44, from: TA.2, to: KR.1A-NO, ohm: [0, 0.5], look: "wire 751"}
+      - {id: T45, from: TA.3, to: XD0.F, ohm: [0, 1], look: "wire 754 is on NO, or 753"}
+      - {id: T46, from: TA.5, to: XD0.F, ohm: [950, 1050], look: "R11, wire 755"}
+      - {id: T47, from: TA.14, to: XD0.F, ohm: [4900, 5200], look: "R14"}
+      - {id: T48, from: TA.14, to: XD1.F, do: "Red probe on XD1. Wait until the number stands still", ohm: [90000, 106000], look: "R6, wires 431, 764, 765"}
+      - {id: T49, from: XD1.F, to: [TA.2, TA.5, TA.VIN, TA.3V3a, TA.22, TA.24], do: "Red probe on XD1", ohm: [1000, null], look: "48 V touches a wire of the Teensy"}
+      - {id: T50, from: XD2.F, to: [TA.2, TA.3, TA.5, TA.VIN, TA.3V3a, TA.22, TA.24], do: "Red probe on XD2", ohm: [1000, null], look: "24 V touches a wire of the Teensy"}
+      - {id: T51, pairs: [[TA.3V3a, TA.12], [TA.12, TA.11], [TA.11, TA.10], [TA.10, TA.9], [TA.GND3, TA.13], [TA.13, TA.14], [TA.14, TA.15], [TA.22, TA.23], [TA.23, TA.3V3b], [TA.GND2, TA.VIN]], do: "Neighbors at the Teensy's adapter that both carry a wire", ohm: [1000, null], look: "a strand of wire joins two terminals"}
+  - block: CAN and motor lead
+    rows:
+      - {id: T52, from: P11.CANH, to: P11.CANL, ohm: [57, 63], look: "120: one resistor is missing. OL: wires 713, 714, 778 to 781"}
+      - {id: T53, pairs: [[P11.CANH, U3.H], [P11.CANL, U3.L]], ohm: [0, 1], look: "CAN high and low are swapped: wires 713, 714, 775, 776"}
+      - {id: T54, from: P11.CANH, to: [P11.VCC, P11.GND], do: "Red probe on CAN high", ohm: [10000, null], look: "a core of the motor lead is in a wrong terminal"}
+      - {id: T55, pairs: [[U3.GND, XD0.F], [U3.5V, TA.VIN], [U3.TX, TA.22], [U3.RX, TA.23]], do: "Pull the plug out of the CAN module and probe its contacts. Put it back after the test", ohm: [0, 1], look: "wires 771 to 774: count the contacts from the GND side"}
+      - {id: T56, from: XD0.F, to: [P11.SH, U3.G], ohm: [0, 0.5], look: "wires 715, 777. A lead whose shield ends in the plug shows OL: that is right"}
+  - block: Load cell and thermistors
+    rows:
+      - {id: T57, from: XM.5, to: XM.6, ohm: [300, 1200], look: "load cell: its red and black cores"}
+      - {id: T58, from: XM.7, to: XM.8, ohm: [300, 1200], look: "load cell: its green and white cores"}
+      - {id: T59, from: XM.5, to: [TA.3V3b, U5.DVDD, U5.AVDD], ohm: [0, 0.5], look: "wires 791 to 794"}
+      - {id: T60, from: XM.6, to: [XD4.F, U5.DGND, U5.AGND, U5.CLK], ohm: [0, 0.5], look: "wires 795, 796, 797, 805"}
+      - {id: T61, pairs: [[XM.7, U5.AIN0], [XM.8, U5.AIN1]], ohm: [0, 0.5], look: "wires 803, 804"}
+      - {id: T62, pairs: [[TA.10, U5.CS], [TA.11, U5.MOSI], [TA.12, U5.MISO], [TA.13, U5.SCLK], [TA.9, U5.DRDY]], ohm: [0, 0.5], look: "wires 798 to 802"}
+      - {id: T63, from: XD4.F, to: [TA.24, TA.25, TA.26], do: "At 15 to 30 °C", ohm: [5000, 10500], look: "that thermistor, its two leads, its resistor"}
+      - {id: T64, from: TA.3V3a, to: [TA.24, TA.25, TA.26], do: "At 15 to 30 °C", ohm: [5000, 10500], look: "that thermistor, its resistor, wire 814"}
+      - {id: T65, from: TA.27, to: TA.3V3a, ohm: [0, 0.5], look: "wires 814, 821"}
+
+live:                               # with power, block after block
+  - block: "24 V, the Teensy not in its adapter"
+    board: false
+    rows:
+      - {id: V1, text: "the adapter's wire marked yellow, red probe, and the one marked blue, black probe", do: "Before step 16, with the two ends held apart", volt: [23, 25.5], by_hand: true, look: "minus sign: change the marks. No voltage: mains plug, adapter"}
+      - {id: V2, from: XD2.F, to: XD3.F, volt: [23, 25.5], look: "fuse F4, wires 201, 202, 720"}
+      - {id: V3, from: KR.V+, to: KR.GND, volt: [23, 25.5], look: "wires 743, 744"}
+      - {id: V4, from: KR.IN1, to: KR.GND, volt: [10, 24], look: "R18, wires 730 to 733, 309, 310"}
+      - {id: V5, from: KR.IN1, to: KR.GND, do: "Press the emergency stop: one relay clicks", pressed: [S0], volt: [0, 0.5], look: "309 and 310 are not on 21 and 22"}
+      - {id: V6, from: KR.IN2, to: KR.GND, volt: [10, 24], look: "wires 741, 742"}
+      - {id: V7, from: KR.IN2, to: KR.GND, do: "Push K1 in: one relay clicks", pressed: [K1], volt: [0, 0.5], look: "741 and 742 are not on 21 and 22"}
+      - {id: V8, from: KR.IN3, to: KR.GND, volt: [0, 0.1], look: "R11, wires 755 to 757"}
+      - {id: V9, from: KR.3A-C, to: XD3.F, volt: [23, 25.5], look: "wires 721, 302, 303, 722, 723, TH1"}
+      - {id: V10, from: KR.3A-C, to: XD3.F, do: "Press the emergency stop", pressed: [S0], volt: [0, 0.5], look: "302 and 303 are not on 11 and 12"}
+      - {id: V11, from: [TA.2, TA.3, TA.5, TA.9, TA.10, TA.11, TA.12, TA.13, TA.14, TA.22, TA.23, TA.24, TA.25, TA.26, TA.27, TA.3V3a, TA.3V3b, TA.VIN], to: TA.GND1, volt: [0, 0.05], look: "24 V reaches the Teensy's terminals: do not put it in"}
+  - block: "The Teensy in its adapter, USB plugged in"
+    rows:
+      - {id: V12, from: TA.VIN, to: TA.GND1, volt: [4.5, 5.3], look: "USB isolator, both USB cables. Under 4.5: the isolator is too weak"}
+      - {id: V13, from: [TA.3V3a, TA.3V3b, TA.27], to: TA.GND1, volt: [3.2, 3.4], look: "a short at a 3.3 V wire: pull the USB plug at once"}
+      - {id: V14, from: TA.2, to: TA.GND1, volt: [0, 0.4], look: "wires 751, 752"}
+      - {id: V15, from: TA.2, to: TA.GND1, do: "Press the emergency stop", pressed: [S0], volt: [2.9, 3.4], look: "751 is on NC"}
+      - {id: V16, from: TA.3, to: TA.GND1, volt: [2.9, 3.4], look: "754 is on NO, or it touches 0 V"}
+      - {id: V17, from: TA.3, to: TA.GND1, do: "Push K1 in", pressed: [K1], volt: [0, 0.4], look: "wires 753, 754"}
+      - {id: V18, from: TA.5, to: TA.GND1, volt: [0, 0.1], look: "a program that is not ours drives this pin: chapter 7"}
+      - {id: V19, from: [TA.24, TA.25, TA.26], to: TA.GND1, do: "At 15 to 30 °C", volt: [1.3, 2.1], look: "that thermistor and its resistor"}
+      - {id: V20, from: TA.14, to: TA.GND1, volt: [0, 0.02], look: "wire 765, R14"}
+      - {id: V21, from: XM.5, to: XM.6, volt: [3.2, 3.4], look: "wires 791, 794, 805"}
+      - {id: V22, from: [XM.7, XM.8], to: XM.6, volt: [1.5, 1.8], look: "the load cell's green and white cores"}
+  - block: "48 V at 1 A, no motor"
+    rows:
+      - {id: V23, text: "the supply's own terminals: +, red probe, and −, black probe", do: "Before you screw wires 101 and 102 to it. OUTPUT on, then off again", volt: [47.9, 48.1], by_hand: true, look: "set it again"}
+      - {id: V24, from: K1.1, to: XD0.F, do: "OUTPUT on, START not pressed. Then OUTPUT off again", acts: [OUTPUT on], volt: [47.5, 48.5], look: "0 to 2 V and the lamp CC: 101 and 102 are swapped. 0 V: fuse F1"}
+      - {id: V25, from: KR.IN3, to: KR.GND, do: "The board gives its permit: `watch.py permit`. OUTPUT stays off", acts: [permit], volt: [2.9, 3.4], look: "0 V: wires 755 to 757. 3 V and no click: the relay module"}
+      - {id: V26, from: XD1.F, to: XD0.F, do: "START, then OUTPUT on", acts: [permit, START, OUTPUT on], volt: [47, 48.5], look: "wires 107, 108, 701, 115"}
+      - {id: V27, from: P11.VCC, to: P11.GND, do: "At the plug of the motor lead", acts: [permit, START, OUTPUT on], volt: [47, 48.5], look: "minus sign: 711 and 712 are swapped. Never plug a motor in"}
+      - {id: V28, from: [P11.CANH, P11.CANL], to: P11.GND, do: "At the plug of the motor lead", acts: [permit, START, OUTPUT on], volt: [-0.5, 5], look: "48 V on a CAN core: never plug a motor in"}
+      - {id: V29, from: TA.14, to: TA.GND1, acts: [permit, START, OUTPUT on], volt: [2.27, 2.39], look: "R6, R14: other values"}
+      - {id: V30, from: XD1.F, to: XD0.F, do: "Press the emergency stop, OUTPUT stays on. Wait until the voltmeter is dark: some seconds, a minute at most", acts: [permit, START, OUTPUT on, S0], volt: [0, 6], look: "K1 did not open: OUTPUT off, power strip off, look for the reason"}
+  - block: "One motor"
+    motor: true
+    rows:
+      - {id: V31, from: WH.2, to: WL.2, do: "Everything off, 10 seconds after the voltmeter went dark. Then plug in the motor", ohm: [57, 63], look: "38 to 42: the motor has its own resistor. Take R13 out, then it is 57 to 63. 118 to 122: R12 or R13 is loose"}
+      - {id: V32, from: XD1.F, to: XD0.F, do: "START, then OUTPUT on", acts: [permit, START, OUTPUT on], volt: [47, 48.5], look: "lamp CC on the supply: OUTPUT off, pull the motor's plug, test again without it"}
+
+monthly:                            # what the test of the day cannot see. Everything off, voltmeter dark, motor unplugged
+  - {id: T1, do: "", finds: "the earth wire of the supply, the door or the frame is off"}
+  - {id: T3, do: "", finds: "0 V has lost its joint with earth, wire 104"}
+  - {id: T13, finds: "the clamp lets braking energy back into the supply"}
+  - {id: T17, finds: "the brake resistor is broken or loose. Then nothing burns the braking energy"}
+  - {id: T22, finds: "contact 11-12 of the emergency stop does not open any more"}
+  - {id: T24, finds: "relay 3 is stuck: the permit does not open the plus side of the coil any more"}
+  - {id: T31, finds: "relay 1 is stuck: contact 21-22 of the emergency stop does not open the minus side any more"}
+  - {id: T33, finds: "relay 3 is stuck: the permit does not open the minus side any more"}
+  - {id: T46, finds: "resistor R11 is loose. A broken wire could then count as a permit"}

@@ -101,7 +101,8 @@ def load_cell(height: float = 76.2) -> Bought:
     shape = cq.Workplane("XY").box(w, t, h)
     for side in (-1, 1):
         shape = shape.cut(cq.Workplane("XY").box(38, t, 3).translate((side * (w / 2 - 19), 0, side * (h / 2 - 15))))
-    shape = shape.cut(cq.Workplane("XZ").rect(20, h - 54).extrude(t, both=True).edges("|Y").fillet(6))
+    window = cq.Workplane("XZ").rect(20, h - 54).extrude(t, both=True)
+    shape = shape.cut(window.edges("|Y").fillet(min(6.0, h / 2 - 28)))            # a low cell has a low window
     threads = []
     for side in (-1, 1):
         end = cq.Workplane("XY").workplane(offset=side * h / 2)

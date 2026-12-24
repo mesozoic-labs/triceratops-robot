@@ -143,8 +143,8 @@ class Assembly:
                 one, two = self.items[a], self.items[b]
                 if only is not None and one.name not in only and two.name not in only:
                     continue
-                kinds = {type(one.thing), type(two.thing)}
-                if Screw in kinds and kinds & {Part, Drive}:
+                pair = (one.thing, two.thing)
+                if any(isinstance(t, Screw) for t in pair) and any(isinstance(t, (Part, Drive)) for t in pair):
                     continue
                 if (one.name, two.name) in skip or (two.name, one.name) in skip or not _touch(boxes[a], boxes[b]):
                     continue

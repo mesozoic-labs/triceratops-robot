@@ -12,7 +12,7 @@ from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
 
 # One colour per kind of thing. `new` marks what an assembly step adds.
 COLOURS = {"mill": "#b8c4d0", "turn": "#9aa7b4", "cut": "#c9d2da", "rout": "#c9d2da", "print": "#e0a15a",
-           "drive": "#3c4450",
+           "hand": "#dcc297", "drive": "#3c4450",
            "bought": "#d8d0b8", "screw": "#6f7780", "new": "#2f7fd1", "old": "#d5d9dd"}
 
 

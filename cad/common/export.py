@@ -121,10 +121,10 @@ def _stl(part: Part, path: Path) -> None:
 
 
 def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset[str] = frozenset(),
-          views: dict[str, tuple[str, ...]] | None = None) -> list[str]:
+          views: dict[str, tuple[str, ...]] | None = None, packed: bool = False) -> list[str]:
     """Writes the files of every part. With check=True it only reports what is out of date.
 
-    flat: numbers of the parts that also get a DXF. views: extra drawing views by part number.
+    flat: numbers of the parts that also get a DXF. views: extra drawing views by part number. packed: see drawing.draw.
     """
     revision = load()["design_revision"]
     stale = []
@@ -159,7 +159,7 @@ def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset
                 path = target / name
                 if name.endswith(".pdf"):
                     draw(part, str(path), revision=revision, extra_views=(views or {}).get(part.number, ()),
-                         flat=part.number in flat)
+                         flat=part.number in flat, packed=packed)
                 else:
                     {".step": _step, ".dxf": _dxf, ".3mf": _3mf, ".stl": _stl}[path.suffix](part, path)
         gone = set(old["parts"]) - set(new["parts"])
