@@ -706,5 +706,10 @@ plate with both hands.
 
 ## After the tests
 
-The X4, the load cell and its rod ends go into the leg and its stand, the X6 into the robot. The rest of the rig is for
-whoever tests the next motor: [other motors on this rig](../../cad/rig/README.md#other-motors-on-this-rig).
+**Do not give any part away yet.** The X4 goes into the first leg and the X6 into the robot. The board, the profiles,
+the brackets, the clear sheet, the load cell, two clamps and the steel disc become the stand for the first leg: [what
+the stand takes from the rig](../../cad/stand/README.md#what-the-stand-takes-from-the-rig).
+
+What is left is for whoever tests the next motor: [other motors on this
+rig](../../cad/rig/README.md#other-motors-on-this-rig). That person needs a new frame, or you build the leg's stand from
+new profiles and keep the rig whole.

@@ -1,0 +1,41 @@
+# What the stand costs on top of the motor rig, in US dollars without tax and shipping. prices.py adds it up.
+#
+# What the rig leaves (cad/rig/bill.json, packs from cad/rig/prices.yaml) does not stand here.
+#
+# basis: read       a shop's price in a search result on that date; the page itself could not be opened from here
+#        estimated  no price was seen: what such parts usually cost
+# low and high: what else was seen, or a guess where the note says so
+# pieces: how many are in what you order, where they are counted
+
+stand:
+  - {parts: [PLYWOOD-18-610x610], buy: "1 panel 2 × 2 ft, 3/4 in", pieces: 1, low: 15.89, price: 16.21, high: 26.83,
+     basis: read, date: 2026-12-24,
+     source: "https://homedepot.com/p/Columbia-Forest-Products-3-4-in-x-2-ft-x-2-ft-PureBond-Birch-Plywood-Project-Panel-4582/311925829",
+     note: "The same panel as for the rig's board. Offcuts do as well: the largest piece is 360 × 344 mm"}
+  - {parts: [SLOTNUT-S8-M6], buy: "1 pack of 30", pieces: 30, low: 10, price: 15.99, high: 25.14, basis: read,
+     date: 2026-12-24, source: "https://www.walmart.com/c/kp/spring-nut",
+     note: "Roll-in nuts with a ball for 8 mm slots, seen in a list of offers. Four of the six hold the leg. Low: a pack of
+            10, estimated. High: six single ones, 80/20 40-3914, $4.19 each at zoro.com"}
+  - {parts: [SLOTNUT-S8-M8], buy: "1 pack of 25", pieces: 25, low: 7.49, price: 11.99, high: 37.45, basis: read,
+     date: 2026-12-24,
+     source: "https://www.walmart.com/ip/Uxcell-M8-Roll-in-Spring-T-Nut-with-Spring-Sheet-Carbon-Steel-for-3030-4040-Series-8mm-Slot-25-Pack/750063646",
+     note: "The rig's pack of 25 is four short. Low: one pack of 4, zoro.com G7572014"}
+  - {parts: [CLAMP-F-150], buy: "1", pieces: 1, low: 9.04, price: 10.98, high: 24.05, basis: read, date: 2026-12-24,
+     source: "https://www.homedepot.com/p/DEWALT-6-in-600-lbs-Bar-Clamp-with-2-1-2-in-Throat-Depth-DWHT83827/303120291",
+     note: "The same as the rig's two, whose price was halved here. Two long wood screws into the table do as well"}
+  - {parts: [ISO4762-M6x12-12.9], buy: "1 pack of 100", pieces: 100, low: 5.69, price: 5.99, high: 38.45, basis: read,
+     date: 2026-12-24,
+     source: "https://zoro.com/zoro-select-m6-100-socket-head-cap-screw-black-oxide-steel-12-mm-length-100-pk-m070000600012/i/G9009156",
+     note: "The leg needs four of the same screw: one pack is enough for both. Low: while it is on sale"}
+  - {parts: [DIN6797-A-M6], buy: "1 pack of 100", pieces: 100, low: 3, price: 5.55, high: 9, basis: read, date: 2026-12-24,
+     source: "https://www.zoro.com/zoro-select-external-tooth-lock-washer-for-screw-size-m6-spring-steel-zinc-plated-finish-100-pk-m373020600001/i/G9901827",
+     note: "The electronics box needs ten of the same kind. Low and high estimated"}
+  - {parts: [DIAL-GAUGE-MAGNET], buy: "1 set", pieces: 1, low: 17.99, price: 17.99, high: 35.98, basis: read,
+     date: 2026-12-24,
+     source: "https://www.walmart.com/ip/Dial-Indicator-with-Magnetic-Base-And-Point-Precision-Inspection-Set-Dial-Test-Indicator-Long-Arms-0-10mm-Professional-Gauge/14634856332",
+     note: "Only for the last test. High: a set in inches at ebay.com. Your calipers do for a rough answer"}
+  - {parts: [GLUE-WOOD], buy: "1 bottle, 8 oz", pieces: 1, low: 3.29, price: 3.92, high: 7.49, basis: read,
+     date: 2026-12-24, source: "https://homedepot.com/p/Titebond-8-oz-Original-Wood-Glue-5063/202180088",
+     note: "Low: this offer. Likely: the same bottle at walmart.com. High: the waterproof kind"}
+  - {parts: [WOODSCREW-4x30, WOODSCREW-4x16], buy: "2 small packs", low: 4, price: 8, high: 12, basis: estimated,
+     date: 2026-12-24, source: "", note: "Look first what the rig's packs have left"}

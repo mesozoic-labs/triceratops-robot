@@ -1,0 +1,39 @@
+{
+ "note": "Calculated from the CAD model by cad/stand/calc.py, not measured. Units: m, degrees. x goes to the toe side and y to the guard side, both from the hip. Heights count from the top of the base board and are true for 18 mm plywood and a load cell 76 mm high: ask the person who built the stand.",
+ "hip_height": {
+  "A": 0.59,
+  "B": 0.4693,
+  "C": [0.3633, 0.4693],
+  "D": {
+   "30": 0.398,
+   "45": 0.383
+  }
+ },
+ "foot_plate": {
+  "top": 0.1493,
+  "x": [-0.16, 0.2],
+  "y": [-0.142, 0.202],
+  "cell_share": {
+   "-0.05": 0.859,
+   "0": 0.682,
+   "0.05": 0.505
+  }
+ },
+ "bar": {
+  "near_side_x": 0.03,
+  "top": 0.112,
+  "y": [-0.064, 0.052],
+  "walk_hip": 0.316,
+  "hip_over_bar": {
+   "30": 0.286,
+   "45": 0.271
+  },
+  "roll_deg": 6.0
+ },
+ "sit": {
+  "hip_over_plate": 0.23,
+  "stop_over_plate": 0.214,
+  "pitch_back_deg": 14
+ },
+ "zone": 1.0
+}

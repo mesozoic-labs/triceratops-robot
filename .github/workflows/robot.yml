@@ -106,6 +106,9 @@ jobs:
               --deselect cad/tests/test_leg.py::test_every_link_leads_somewhere
               --deselect cad/tests/test_leg.py::test_the_files_for_the_workshop_are_up_to_date
               --deselect cad/tests/test_leg.py::test_no_file_is_huge
+          - name: leg stand
+            tests: cad/tests/test_stand.py
+            build: python -m cad.stand.build --check
           - name: shared programs and room for expression
             tests: cad/tests/test_common.py cad/tests/test_placeholders.py
     env:
