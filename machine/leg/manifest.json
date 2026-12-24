@@ -1,0 +1,1126 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-L-601": {
+      "name": "Foot core",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "30 mm × 25 mm bar",
+      "notes": [
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        66.0,
+        24.0,
+        26.5
+      ],
+      "volume_cm3": 11.52,
+      "mass_g": 31.1,
+      "files": [
+        "TR-L-601_foot_core.step",
+        "TR-L-601_foot_core.pdf"
+      ],
+      "signature": "90d520b7a418095e",
+      "shape": [
+        11519.563,
+        6085.229,
+        -33.0,
+        33.0,
+        -12.0,
+        12.0,
+        -18.0,
+        8.5,
+        0.212,
+        -0.12,
+        -11.379,
+        174.0,
+        28.3,
+        -470.0
+      ]
+    },
+    "TR-L-602": {
+      "name": "Sole carrier",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "4 mm plate",
+      "notes": [
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        79.0,
+        39.0,
+        4.0
+      ],
+      "volume_cm3": 9.48,
+      "mass_g": 25.6,
+      "files": [
+        "TR-L-602_sole_carrier.step",
+        "TR-L-602_sole_carrier.pdf",
+        "TR-L-602_sole_carrier.dxf"
+      ],
+      "signature": "5aac722f3327e746",
+      "shape": [
+        9484.448,
+        6344.751,
+        -39.5,
+        39.5,
+        -19.5,
+        19.5,
+        -22.5,
+        -18.5,
+        -0.134,
+        -0.0,
+        -20.487,
+        86.0,
+        15.0,
+        -201.0
+      ]
+    },
+    "TR-L-403": {
+      "name": "Rod stud",
+      "material": "4140 steel",
+      "process": "turn",
+      "quantity": 1,
+      "finish": "black oxide or zinc plated",
+      "stock": "8 mm hexagon bar",
+      "notes": [
+        "Quenched and tempered to 28 to 34 HRC (as 42CrMo4 +QT, like class 8.8 or better).",
+        "M6 × 1 right-hand, 14.2 mm long, at the end marked with a groove; M6 × 1 LEFT-HAND at the other end. 6g both."
+      ],
+      "size_mm": [
+        9.2,
+        8.0,
+        58.0
+      ],
+      "volume_cm3": 2.42,
+      "mass_g": 19.0,
+      "files": [
+        "TR-L-403_rod_stud.step",
+        "TR-L-403_rod_stud.pdf"
+      ],
+      "signature": "37481398784a975c",
+      "shape": [
+        2420.315,
+        1480.451,
+        -4.619,
+        4.619,
+        -4.0,
+        4.0,
+        0.0,
+        58.0,
+        0.0,
+        -0.0,
+        29.093,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-501": {
+      "name": "Lower link outer plate",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "3 mm plate",
+      "notes": [
+        "Mirror image of TR-L-502.",
+        "Rod pin hole 28 ±0.02 from the knee bore.",
+        "Ankle hole 184.00 ±0.03 from the knee bore.",
+        "Windows: corner radius 4, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        237.1,
+        47.8,
+        3.0
+      ],
+      "volume_cm3": 13.05,
+      "mass_g": 36.7,
+      "files": [
+        "TR-L-501_lower_link_outer_plate.step",
+        "TR-L-501_lower_link_outer_plate.pdf",
+        "TR-L-501_lower_link_outer_plate.dxf"
+      ],
+      "signature": "ebe91e68fa2333f6",
+      "shape": [
+        13049.492,
+        11990.325,
+        -36.113,
+        200.943,
+        -28.227,
+        19.586,
+        0.0,
+        3.0,
+        89.692,
+        -1.52,
+        1.525,
+        13216.986,
+        -403.568,
+        42.0
+      ]
+    },
+    "TR-L-503": {
+      "name": "Lower link core",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "12 mm plate",
+      "notes": [
+        "Thickness 12 +0/-0.05 mm, both faces parallel within 0.02 mm.",
+        "M4 threads: right through, or 6 mm deep from each side.",
+        "Inner corners: radius 3.2 mm. Four small round corners above the ankle: drilled Ø3.2.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        206.8,
+        41.1,
+        12.0
+      ],
+      "volume_cm3": 27.22,
+      "mass_g": 76.5,
+      "files": [
+        "TR-L-503_lower_link_core.step",
+        "TR-L-503_lower_link_core.pdf",
+        "TR-L-503_lower_link_core.dxf"
+      ],
+      "signature": "6735907c68994179",
+      "shape": [
+        27221.956,
+        16811.523,
+        -13.0,
+        193.823,
+        -28.053,
+        13.0,
+        0.0,
+        12.0,
+        86.332,
+        -2.637,
+        6.0,
+        7943.598,
+        -306.946,
+        936.0
+      ]
+    },
+    "TR-L-502": {
+      "name": "Lower link inner plate",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "3 mm plate",
+      "notes": [
+        "Mirror image of TR-L-501, but with other fits for the two pins.",
+        "Rod pin hole 28 ±0.02 from the knee bore.",
+        "Ankle hole 184.00 ±0.03 from the knee bore.",
+        "Windows: corner radius 4, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        237.1,
+        47.8,
+        3.0
+      ],
+      "volume_cm3": 13.05,
+      "mass_g": 36.7,
+      "files": [
+        "TR-L-502_lower_link_inner_plate.step",
+        "TR-L-502_lower_link_inner_plate.pdf",
+        "TR-L-502_lower_link_inner_plate.dxf"
+      ],
+      "signature": "f30b6f6d9c8bed91",
+      "shape": [
+        13049.492,
+        11990.325,
+        -36.113,
+        200.943,
+        -28.227,
+        19.586,
+        0.0,
+        3.0,
+        89.692,
+        -1.52,
+        1.475,
+        13216.986,
+        -403.568,
+        366.0
+      ]
+    },
+    "TR-L-301": {
+      "name": "Upper link outer plate X4",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "The outside carries the drive: flat within 0.05 mm.",
+        "Knee bore 98 ±0.02 from the middle of the drive's dowels.",
+        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        257.4,
+        99.6,
+        6.0
+      ],
+      "volume_cm3": 47.9,
+      "mass_g": 134.6,
+      "files": [
+        "TR-L-301_upper_link_outer_plate_x4.step",
+        "TR-L-301_upper_link_outer_plate_x4.pdf",
+        "TR-L-301_upper_link_outer_plate_x4.dxf"
+      ],
+      "signature": "636a823cca76ffcb",
+      "shape": [
+        47898.302,
+        32824.436,
+        -25.0,
+        232.441,
+        -56.31,
+        43.316,
+        0.0,
+        6.0,
+        97.523,
+        -3.599,
+        2.489,
+        46218.445,
+        -3297.912,
+        726.0
+      ]
+    },
+    "TR-L-206": {
+      "name": "Hub disc",
+      "material": "6061-T6 aluminium",
+      "process": "turn",
+      "quantity": 3,
+      "finish": "as machined, edges broken 0.2 to 0.5 mm",
+      "stock": "40 mm round bar",
+      "notes": [
+        "Both faces parallel within 0.03 mm.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        34.5,
+        34.5,
+        4.5
+      ],
+      "volume_cm3": 3.06,
+      "mass_g": 8.3,
+      "files": [
+        "TR-L-206_hub_disc.step",
+        "TR-L-206_hub_disc.pdf"
+      ],
+      "signature": "5bd16cf77d77bb39",
+      "shape": [
+        3061.213,
+        2441.943,
+        -17.25,
+        17.25,
+        -17.25,
+        17.25,
+        0.0,
+        4.5,
+        -0.0,
+        -0.0,
+        2.25,
+        -24.317,
+        -97.531,
+        247.5
+      ]
+    },
+    "TR-L-401": {
+      "name": "Crank, hub half",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "as machined, edges broken 0.2 to 0.5 mm",
+      "stock": "20 mm plate",
+      "notes": [
+        "Pin hole 28 ±0.02 from the dowels' center.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        54.2,
+        34.5,
+        17.0
+      ],
+      "volume_cm3": 8.65,
+      "mass_g": 24.3,
+      "files": [
+        "TR-L-401_crank_hub_half.step",
+        "TR-L-401_crank_hub_half.pdf"
+      ],
+      "signature": "98e9c80998635511",
+      "shape": [
+        8645.157,
+        4812.319,
+        -17.25,
+        37.0,
+        -17.25,
+        17.25,
+        0.0,
+        17.0,
+        4.838,
+        -0.031,
+        5.334,
+        500.663,
+        -42.558,
+        1151.0
+      ]
+    },
+    "TR-L-402": {
+      "name": "Crank, bearing half",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "as machined, edges broken 0.2 to 0.5 mm",
+      "stock": "12 mm plate",
+      "notes": [
+        "Journal Ø20 g6, square to the flat face within 0.02 mm.",
+        "Pin hole 28 ±0.02 from the journal.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        50.0,
+        26.0,
+        11.5
+      ],
+      "volume_cm3": 5.9,
+      "mass_g": 16.6,
+      "files": [
+        "TR-L-402_crank_bearing_half.step",
+        "TR-L-402_crank_bearing_half.pdf"
+      ],
+      "signature": "0f0482b19c015a04",
+      "shape": [
+        5897.879,
+        3565.007,
+        -13.0,
+        37.0,
+        -13.0,
+        13.0,
+        0.0,
+        11.5,
+        8.184,
+        0.079,
+        3.934,
+        308.0,
+        -10.912,
+        11.5
+      ]
+    },
+    "TR-L-303": {
+      "name": "Stop block",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 3,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "20 mm × 16 mm bar",
+      "notes": [
+        "A urethane plug, 10 mm × 8 mm, stands out 2.25 mm: pocket depth ±0.1.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        20.0,
+        14.2,
+        25.0
+      ],
+      "volume_cm3": 5.59,
+      "mass_g": 15.1,
+      "files": [
+        "TR-L-303_stop_block.step",
+        "TR-L-303_stop_block.pdf"
+      ],
+      "signature": "1ff0486da7de7555",
+      "shape": [
+        5586.108,
+        3085.768,
+        -10.0,
+        10.0,
+        -0.0,
+        14.25,
+        0.0,
+        25.0,
+        0.067,
+        6.847,
+        12.5,
+        5.5,
+        73.55,
+        37.5
+      ]
+    },
+    "TR-L-304": {
+      "name": "Stop block, short plug",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "20 mm × 16 mm bar",
+      "notes": [
+        "A urethane plug, 10 mm × 5.5 mm, stands out 1.6 mm: pocket depth ±0.1.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        20.0,
+        14.2,
+        25.0
+      ],
+      "volume_cm3": 5.87,
+      "mass_g": 15.9,
+      "files": [
+        "TR-L-304_stop_block_short_plug.step",
+        "TR-L-304_stop_block_short_plug.pdf"
+      ],
+      "signature": "757fa50cb7d6ce17",
+      "shape": [
+        5870.893,
+        3004.401,
+        -10.0,
+        10.0,
+        -0.0,
+        14.25,
+        0.0,
+        25.0,
+        0.063,
+        7.005,
+        12.5,
+        5.5,
+        73.55,
+        37.5
+      ]
+    },
+    "TR-L-302": {
+      "name": "Upper link inner plate",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "The two bearing bores 98 ±0.02 from each other.",
+        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        257.4,
+        85.6,
+        6.0
+      ],
+      "volume_cm3": 45.21,
+      "mass_g": 127.0,
+      "files": [
+        "TR-L-302_upper_link_inner_plate.step",
+        "TR-L-302_upper_link_inner_plate.pdf",
+        "TR-L-302_upper_link_inner_plate.dxf"
+      ],
+      "signature": "e58d04fe8299ae5e",
+      "shape": [
+        45205.972,
+        30676.492,
+        -25.0,
+        232.441,
+        -42.325,
+        43.316,
+        0.0,
+        6.0,
+        85.907,
+        -2.198,
+        3.561,
+        30365.388,
+        -1940.859,
+        0.0
+      ]
+    },
+    "TR-L-504": {
+      "name": "Knee axle",
+      "material": "7075-T6 aluminium",
+      "process": "turn",
+      "quantity": 1,
+      "finish": "as machined, edges broken 0.2 to 0.5 mm",
+      "stock": "25 mm round bar",
+      "notes": [
+        "Collar Ø24 × 3, body Ø20 h6 × 34.6 long.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        24.0,
+        24.0,
+        37.6
+      ],
+      "volume_cm3": 9.51,
+      "mass_g": 26.7,
+      "files": [
+        "TR-L-504_knee_axle.step",
+        "TR-L-504_knee_axle.pdf"
+      ],
+      "signature": "10fca9872d17d760",
+      "shape": [
+        9505.15,
+        4304.314,
+        -12.0,
+        12.0,
+        -12.0,
+        12.0,
+        -3.0,
+        34.6,
+        0.0,
+        -0.0,
+        16.503,
+        0.0,
+        0.0,
+        28.6
+      ]
+    },
+    "TR-L-102": {
+      "name": "Roll plate",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "The face without counterbores carries the drive: flat within 0.05 mm.",
+        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        111.0,
+        96.4,
+        6.0
+      ],
+      "volume_cm3": 24.91,
+      "mass_g": 67.3,
+      "files": [
+        "TR-L-102_roll_plate.step",
+        "TR-L-102_roll_plate.pdf",
+        "TR-L-102_roll_plate.dxf"
+      ],
+      "signature": "84af341cc626bc6a",
+      "shape": [
+        24912.235,
+        16272.599,
+        -56.0,
+        55.0,
+        -48.203,
+        48.203,
+        0.0,
+        6.0,
+        -14.16,
+        -2.719,
+        2.673,
+        -8019.072,
+        -93.897,
+        1026.0
+      ]
+    },
+    "TR-L-104": {
+      "name": "Roll stop block, outward",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "14 or 15 mm plate",
+      "notes": [
+        "The 10 mm urethane rod stands out 2.77 mm: recess depth ±0.1.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        18.0,
+        26.0,
+        14.0
+      ],
+      "volume_cm3": 4.71,
+      "mass_g": 12.7,
+      "files": [
+        "TR-L-104_roll_stop_block_outward.step",
+        "TR-L-104_roll_stop_block_outward.pdf"
+      ],
+      "signature": "2369c7ee2c1a5ad1",
+      "shape": [
+        4714.354,
+        2585.401,
+        -9.5,
+        8.5,
+        -0.0,
+        26.0,
+        0.0,
+        14.0,
+        -0.536,
+        11.459,
+        6.873,
+        -15.5,
+        48.0,
+        84.0
+      ]
+    },
+    "TR-L-105": {
+      "name": "Roll stop block, inward",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "14 or 15 mm plate",
+      "notes": [
+        "The 10 mm urethane rod stands out 2.43 mm: recess depth ±0.1.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        18.0,
+        26.0,
+        14.0
+      ],
+      "volume_cm3": 4.65,
+      "mass_g": 12.6,
+      "files": [
+        "TR-L-105_roll_stop_block_inward.step",
+        "TR-L-105_roll_stop_block_inward.pdf"
+      ],
+      "signature": "447a69ea9c77a9e3",
+      "shape": [
+        4653.677,
+        2586.364,
+        -8.5,
+        9.5,
+        -0.0,
+        26.0,
+        0.0,
+        14.0,
+        0.543,
+        11.353,
+        6.871,
+        15.5,
+        48.0,
+        84.0
+      ]
+    },
+    "TR-L-101": {
+      "name": "Hip spine",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "10 mm plate",
+      "notes": [
+        "The face without counterbores bolts to the robot: flat within 0.1 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        106.5,
+        68.0,
+        10.0
+      ],
+      "volume_cm3": 40.62,
+      "mass_g": 109.7,
+      "files": [
+        "TR-L-101_hip_spine.step",
+        "TR-L-101_hip_spine.pdf"
+      ],
+      "signature": "9c5baf4ea3fd467f",
+      "shape": [
+        40621.231,
+        18376.671,
+        -51.5,
+        55.0,
+        -34.0,
+        34.0,
+        0.0,
+        10.0,
+        1.12,
+        -0.36,
+        5.069,
+        1577.5,
+        225.0,
+        475.0
+      ]
+    },
+    "TR-L-201": {
+      "name": "Yoke rear wall",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "The outboard edge carries the outer arm: straight and square within 0.05 mm.",
+        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        132.8,
+        89.9,
+        6.0
+      ],
+      "volume_cm3": 28.93,
+      "mass_g": 81.3,
+      "files": [
+        "TR-L-201_yoke_rear_wall.step",
+        "TR-L-201_yoke_rear_wall.pdf",
+        "TR-L-201_yoke_rear_wall.dxf"
+      ],
+      "signature": "3a299fc6eefaf71b",
+      "shape": [
+        28933.752,
+        17096.86,
+        -44.827,
+        88.0,
+        -45.94,
+        44.0,
+        0.0,
+        6.0,
+        36.157,
+        -2.034,
+        2.944,
+        13599.712,
+        737.624,
+        882.0
+      ]
+    },
+    "TR-L-209": {
+      "name": "Roll stop pad",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        17.5,
+        13.0,
+        6.0
+      ],
+      "volume_cm3": 0.82,
+      "mass_g": 2.2,
+      "files": [
+        "TR-L-209_roll_stop_pad.step",
+        "TR-L-209_roll_stop_pad.pdf"
+      ],
+      "signature": "f54c8ad614d52c1f",
+      "shape": [
+        820.273,
+        804.337,
+        27.0,
+        44.5,
+        -6.5,
+        6.5,
+        0.0,
+        6.0,
+        37.145,
+        0.0,
+        2.373,
+        111.0,
+        0.0,
+        15.4
+      ]
+    },
+    "TR-L-203": {
+      "name": "Pitch drive plate X4",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "The face without counterbores carries the drive: flat within 0.05 mm.",
+        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        88.0,
+        99.6,
+        6.0
+      ],
+      "volume_cm3": 27.46,
+      "mass_g": 77.2,
+      "files": [
+        "TR-L-203_pitch_drive_plate_x4.step",
+        "TR-L-203_pitch_drive_plate_x4.pdf",
+        "TR-L-203_pitch_drive_plate_x4.dxf"
+      ],
+      "signature": "62c376d9b910a099",
+      "shape": [
+        27464.57,
+        18603.682,
+        -44.0,
+        44.0,
+        -53.626,
+        46.0,
+        0.0,
+        6.0,
+        -1.115,
+        2.926,
+        3.251,
+        642.557,
+        2064.563,
+        1380.0
+      ]
+    },
+    "TR-L-202": {
+      "name": "Yoke front wall",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        69.0,
+        72.0,
+        6.0
+      ],
+      "volume_cm3": 13.3,
+      "mass_g": 37.4,
+      "files": [
+        "TR-L-202_yoke_front_wall.step",
+        "TR-L-202_yoke_front_wall.pdf",
+        "TR-L-202_yoke_front_wall.dxf"
+      ],
+      "signature": "95a420306c1e5f75",
+      "shape": [
+        13304.738,
+        8406.049,
+        -25.0,
+        44.0,
+        -34.0,
+        38.0,
+        0.0,
+        6.0,
+        16.395,
+        0.829,
+        2.885,
+        2091.0,
+        -3.683,
+        396.0
+      ]
+    },
+    "TR-L-205": {
+      "name": "Yoke top plate",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "The outboard edge carries the outer arm: straight and square within 0.05 mm.",
+        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        97.0,
+        44.0,
+        6.0
+      ],
+      "volume_cm3": 16.17,
+      "mass_g": 45.4,
+      "files": [
+        "TR-L-205_yoke_top_plate.step",
+        "TR-L-205_yoke_top_plate.pdf",
+        "TR-L-205_yoke_top_plate.dxf"
+      ],
+      "signature": "6e963513e9256761",
+      "shape": [
+        16169.515,
+        10196.627,
+        -44.0,
+        53.0,
+        -20.0,
+        24.0,
+        0.0,
+        6.0,
+        3.528,
+        1.045,
+        2.774,
+        -321.6,
+        698.3,
+        303.0
+      ]
+    },
+    "TR-L-208": {
+      "name": "Trunnion",
+      "material": "7075-T6 aluminium",
+      "process": "turn",
+      "quantity": 2,
+      "finish": "as machined, edges broken 0.2 to 0.5 mm",
+      "stock": "50 mm round bar",
+      "notes": [
+        "Register Ø34 h6 × 5.5 long, flange 3.5 thick, journal Ø20 g6 × 10 long.",
+        "Register and journal turned in one setting: runout 0.02 mm.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        48.0,
+        48.0,
+        19.0
+      ],
+      "volume_cm3": 8.31,
+      "mass_g": 23.4,
+      "files": [
+        "TR-L-208_trunnion.step",
+        "TR-L-208_trunnion.pdf"
+      ],
+      "signature": "cba4731326e43f5f",
+      "shape": [
+        8313.034,
+        6149.11,
+        -24.0,
+        24.0,
+        -24.0,
+        24.0,
+        -5.5,
+        13.5,
+        -0.0,
+        -0.0,
+        1.916,
+        -0.0,
+        -57.983,
+        65.5
+      ]
+    },
+    "TR-L-103": {
+      "name": "Front bulkhead",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        78.0,
+        68.0,
+        6.0
+      ],
+      "volume_cm3": 13.66,
+      "mass_g": 36.9,
+      "files": [
+        "TR-L-103_front_bulkhead.step",
+        "TR-L-103_front_bulkhead.pdf",
+        "TR-L-103_front_bulkhead.dxf"
+      ],
+      "signature": "f68bd99b731c6245",
+      "shape": [
+        13657.097,
+        8954.562,
+        -56.0,
+        22.0,
+        -34.0,
+        34.0,
+        0.0,
+        6.0,
+        -25.785,
+        0.0,
+        2.834,
+        -1802.0,
+        45.0,
+        270.0
+      ]
+    },
+    "TR-L-210": {
+      "name": "Yoke outer arm",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
+      "stock": "6 mm plate",
+      "notes": [
+        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05."
+      ],
+      "size_mm": [
+        100.0,
+        88.0,
+        6.0
+      ],
+      "volume_cm3": 18.68,
+      "mass_g": 52.5,
+      "files": [
+        "TR-L-210_yoke_outer_arm.step",
+        "TR-L-210_yoke_outer_arm.pdf",
+        "TR-L-210_yoke_outer_arm.dxf"
+      ],
+      "signature": "49a78649d5cef240",
+      "shape": [
+        18677.029,
+        12546.346,
+        -50.0,
+        50.0,
+        -44.0,
+        44.0,
+        0.0,
+        6.0,
+        -13.458,
+        10.18,
+        3.19,
+        -1406.0,
+        772.0,
+        0.0
+      ]
+    },
+    "TR-L-703": {
+      "name": "Knee boot",
+      "material": "neoprene foam with fabric",
+      "process": "scissors",
+      "quantity": 1,
+      "finish": "as cut",
+      "stock": "2 mm wetsuit material",
+      "notes": [
+        "Upper edge 270 mm, lower edge 190 mm, height 150 mm: draw it with a ruler.",
+        "Worked out from the model, not tried."
+      ],
+      "size_mm": [
+        270.0,
+        150.0,
+        2.0
+      ],
+      "volume_cm3": 69.08,
+      "mass_g": 17.3,
+      "files": [
+        "TR-L-703_knee_boot.step",
+        "TR-L-703_knee_boot.pdf",
+        "TR-L-703_knee_boot.dxf"
+      ],
+      "signature": "16bc975d6c5df266",
+      "shape": [
+        69077.092,
+        70592.995,
+        -135.0,
+        135.0,
+        -0.0,
+        150.0,
+        0.0,
+        2.0,
+        0.0,
+        79.779,
+        1.0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

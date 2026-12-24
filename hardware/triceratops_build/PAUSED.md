@@ -34,8 +34,9 @@ The drafts, reports and instructions lie in [paused-2026-12-24.tar.xz](paused-20
 | Body | Demands and electric parts are drafts. No concept yet | `work/body/`, `brief/BODY.md` |
 | Pages for mesozoiclabs.com/build | Researched, tried and designed. Nothing is in the website's repository | `work/website/`, `brief/WEBSITE.md` |
 
-The files for the shop and the printer of the heavy leg (`machine/leg`, `print/leg`) are left out on purpose.
-`python -m cad.leg.build` makes them again.
+`machine/leg` and `print/leg` hold the files of the heavy leg. **Do not order or print them.** The lighter leg replaces
+them, and the printed cable guide TR-L-704 has no channel for its cables. `python -m cad.leg.build` makes these files
+from the drawings.
 
 ## How to go on
 

@@ -1,0 +1,88 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-L-707": {
+      "name": "Front guard X6",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed or dyed black",
+      "stock": "",
+      "notes": [
+        "Only for a knee with an X6.",
+        "Not load-bearing."
+      ],
+      "size_mm": [
+        176.8,
+        80.8,
+        29.6
+      ],
+      "volume_cm3": 29.65,
+      "mass_g": 29.9,
+      "files": [
+        "TR-L-707_front_guard_x6.3mf",
+        "TR-L-707_front_guard_x6.stl",
+        "TR-L-707_front_guard_x6.step"
+      ],
+      "signature": "dc3465025f6cfced",
+      "shape": [
+        29646.714,
+        26680.302,
+        49.527,
+        226.313,
+        -37.75,
+        43.0,
+        -14.8,
+        14.8,
+        136.649,
+        27.917,
+        1.64,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-706": {
+      "name": "Knee bumper X6",
+      "material": "TPU (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Only for a knee with an X6.",
+        "Shore hardness about 88 A."
+      ],
+      "size_mm": [
+        86.4,
+        86.4,
+        33.0
+      ],
+      "volume_cm3": 19.25,
+      "mass_g": 21.2,
+      "files": [
+        "TR-L-706_knee_bumper_x6.3mf",
+        "TR-L-706_knee_bumper_x6.stl",
+        "TR-L-706_knee_bumper_x6.step"
+      ],
+      "signature": "97bad32a9a39545c",
+      "shape": [
+        19252.071,
+        15311.101,
+        -43.2,
+        43.2,
+        -43.2,
+        43.2,
+        -69.5,
+        -36.5,
+        0.001,
+        -0.036,
+        -59.372,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

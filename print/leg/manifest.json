@@ -1,0 +1,325 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-L-604": {
+      "name": "Load cell dummy",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Thickness 5.5 ±0.15."
+      ],
+      "size_mm": [
+        19.8,
+        19.8,
+        5.5
+      ],
+      "volume_cm3": 1.67,
+      "mass_g": 1.7,
+      "files": [
+        "TR-L-604_load_cell_dummy.3mf",
+        "TR-L-604_load_cell_dummy.stl",
+        "TR-L-604_load_cell_dummy.step"
+      ],
+      "signature": "22323d515123d81b",
+      "shape": [
+        1665.67,
+        989.64,
+        -9.9,
+        9.9,
+        -9.9,
+        9.9,
+        0.0,
+        5.5,
+        0.017,
+        -0.0,
+        2.724,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-603": {
+      "name": "Sole",
+      "material": "TPU (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed, vapor smoothed if offered",
+      "stock": "",
+      "notes": [
+        "Wear part: order spares.",
+        "Shore hardness about 88 A."
+      ],
+      "size_mm": [
+        87.3,
+        47.3,
+        20.0
+      ],
+      "volume_cm3": 33.78,
+      "mass_g": 37.2,
+      "files": [
+        "TR-L-603_sole.3mf",
+        "TR-L-603_sole.stl",
+        "TR-L-603_sole.step"
+      ],
+      "signature": "108c3c5cf01bb530",
+      "shape": [
+        33776.009,
+        12183.869,
+        -43.664,
+        43.664,
+        -23.664,
+        23.664,
+        -36.0,
+        -16.0,
+        -0.002,
+        -0.0,
+        -26.078,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-404": {
+      "name": "Ball spacer",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 4,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        10.0,
+        10.0,
+        2.9
+      ],
+      "volume_cm3": 0.13,
+      "mass_g": 0.1,
+      "files": [
+        "TR-L-404_ball_spacer.3mf",
+        "TR-L-404_ball_spacer.stl",
+        "TR-L-404_ball_spacer.step"
+      ],
+      "signature": "063064672050107d",
+      "shape": [
+        134.997,
+        240.677,
+        -5.0,
+        5.0,
+        -5.0,
+        5.0,
+        0.0,
+        2.85,
+        -0.0,
+        0.0,
+        1.425,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-701": {
+      "name": "Front guard X4",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed or dyed black",
+      "stock": "",
+      "notes": [
+        "Not load-bearing."
+      ],
+      "size_mm": [
+        176.8,
+        80.8,
+        29.6
+      ],
+      "volume_cm3": 32.02,
+      "mass_g": 32.3,
+      "files": [
+        "TR-L-701_front_guard_x4.3mf",
+        "TR-L-701_front_guard_x4.stl",
+        "TR-L-701_front_guard_x4.step"
+      ],
+      "signature": "f9ff35687153ab23",
+      "shape": [
+        32016.089,
+        28286.369,
+        49.527,
+        226.313,
+        -37.75,
+        43.0,
+        -14.8,
+        14.8,
+        134.674,
+        28.274,
+        0.516,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-702": {
+      "name": "Rear strip",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed or dyed black",
+      "stock": "",
+      "notes": [
+        "Not load-bearing."
+      ],
+      "size_mm": [
+        89.0,
+        35.0,
+        22.9
+      ],
+      "volume_cm3": 6.24,
+      "mass_g": 6.3,
+      "files": [
+        "TR-L-702_rear_strip.3mf",
+        "TR-L-702_rear_strip.stl",
+        "TR-L-702_rear_strip.step"
+      ],
+      "signature": "22c8e34c5849ad0b",
+      "shape": [
+        6236.703,
+        6045.838,
+        50.25,
+        139.25,
+        -37.75,
+        -2.75,
+        -10.6,
+        12.3,
+        100.194,
+        -20.466,
+        0.574,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-705": {
+      "name": "Knee bumper X4",
+      "material": "TPU (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Shore hardness about 88 A."
+      ],
+      "size_mm": [
+        61.4,
+        61.4,
+        27.0
+      ],
+      "volume_cm3": 13.21,
+      "mass_g": 14.5,
+      "files": [
+        "TR-L-705_knee_bumper_x4.3mf",
+        "TR-L-705_knee_bumper_x4.stl",
+        "TR-L-705_knee_bumper_x4.step"
+      ],
+      "signature": "0bbcbd439ca9d8f1",
+      "shape": [
+        13212.615,
+        10517.47,
+        -30.7,
+        30.7,
+        -30.7,
+        30.7,
+        -63.0,
+        -36.0,
+        0.001,
+        -0.034,
+        -54.369,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-704": {
+      "name": "Cable guide",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "The right leg needs it mirrored."
+      ],
+      "size_mm": [
+        38.7,
+        53.6,
+        9.5
+      ],
+      "volume_cm3": 6.87,
+      "mass_g": 6.9,
+      "files": [
+        "TR-L-704_cable_guide.3mf",
+        "TR-L-704_cable_guide.stl",
+        "TR-L-704_cable_guide.step"
+      ],
+      "signature": "8a26fd074c458be7",
+      "shape": [
+        6873.311,
+        3852.701,
+        -26.5,
+        12.223,
+        -24.108,
+        29.5,
+        -0.0,
+        9.5,
+        -12.505,
+        0.779,
+        4.779,
+        -18.6,
+        -10.7,
+        28.5
+      ]
+    },
+    "TR-L-708": {
+      "name": "Cable bracket",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "The right leg needs it mirrored."
+      ],
+      "size_mm": [
+        86.5,
+        74.0,
+        22.3
+      ],
+      "volume_cm3": 20.34,
+      "mass_g": 20.5,
+      "files": [
+        "TR-L-708_cable_bracket.3mf",
+        "TR-L-708_cable_bracket.stl",
+        "TR-L-708_cable_bracket.step"
+      ],
+      "signature": "7cc4fe5bdcf21946",
+      "shape": [
+        20340.482,
+        13310.1,
+        -55.5,
+        31.0,
+        -37.0,
+        37.0,
+        0.0,
+        22.3,
+        -10.943,
+        -3.086,
+        5.191,
+        -93.0,
+        -22.5,
+        12.0
+      ]
+    }
+  }
+}
