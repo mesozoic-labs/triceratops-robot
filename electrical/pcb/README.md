@@ -191,24 +191,56 @@ have answered. Look into your mail and into "Order History" every day. [This](#w
 ### Check the preview
 
 Print `TR-E-101-102-A-drawing.pdf` in its real size, or open it beside the preview. **A red dot marks pin 1 of every
-part that must not be turned round.** Go through the board from left to right and compare every red dot:
+part that must not be turned round.** Look at the board from above, with the plug J201 at the top left, so that you can
+read the print. The preview draws the same view. Then go through this table and tick each row. Do not trust your memory
+of the first rows: tick one part number after the other.
 
-| Part | This must lie at the red dot |
-| --- | --- |
-| Chip (U) | the small dot or the notch in its case |
-| Transistor (Q) and small three-legged part (D) | three legs cannot be mixed up: each lies on its own pad |
-| Diode (D), lamp (D221 and others) | the band, or the green mark: the cathode |
-| Can (C201, C202, C203 and others) | plus. The black mark on the can is minus and lies on the other side |
-| Tantalum capacitor (C136) | plus: the bar on its case |
-| Switches (S101) | switch 1 |
-| Plug (J) | pole 1. The openings point away from the board, over its edge |
+<!-- made: preview -->
 
-**What can go wrong here.** Each part maker decides which way a part lies on its tape, and KiCad has its own rule. Our
-placement file already holds the corrections that two open tools use for JLCPCB
+| Parts | Case | Look for | It points | Right |
+| --- | --- | --- | --- | --- |
+| D133, D134, D135, D136, D221, D222, D223, D224, D225 | lamp | the green mark | **right** | ☐ |
+| D132, D137, D208 | flat diode | the light band | **right** | ☐ |
+| D102, D103, D171, D207, D209, D210, D211 | flat diode | the light band | **down** | ☐ |
+| D203, D204, D206 | flat diode | the light band | **left** | ☐ |
+| D201, D202 | flat diode | the light band | **up** | ☐ |
+| C203 | round can | the black half of the top | **left** | ☐ |
+| C201 | round can | the black half of the top | **right** | ☐ |
+| C202 | round can | the black half of the top | **up** | ☐ |
+| C136 | yellow block | the bar | **left** | ☐ |
+| U106 | case with five legs | the side with two legs | **right** | ☐ |
+| D141, D142, D143, D144, D145, D146, D147, D148, D149, D150, D151, D152, D153, Q101, Q131, Q203 | three legs | the single leg | **up** | ☐ |
+| Q102, Q113, Q114 | three legs | the single leg | **down** | ☐ |
+| Q103, Q204, Q205, U107, U203 | three legs | the single leg | **right** | ☐ |
+| Q115, Q121, Q206, U104, U204 | three legs | the single leg | **left** | ☐ |
+| U105 | three legs and a wide one | the wide leg | **right** | ☐ |
+| Q111, Q112 | three legs and a wide one | the wide leg | **down** | ☐ |
+| Q202 | three legs and a wide one | the wide leg | **up** | ☐ |
+| Q201 | two legs and a metal plate | the metal plate | **up** | ☐ |
+| U108, U111, U112, U113, U202 | chip | the dot at pin 1 | **upper left** | ☐ |
+| U201 | chip | the dot at pin 1 | **lower right** | ☐ |
+| U102, U103 | chip with four legs | the dot at pin 1 | **upper right** | ☐ |
+| S101 | three switches | the number 1 | **upper left** | ☐ |
+| J121, J122 | small socket | the four small legs | **down** | ☐ |
+| J123, J124 | white socket with three pins | the wall with two slots | **right** | ☐ |
+| J101, J102, J103, J201 | green plug | the opening, over the edge | **up** | ☐ |
+| J104, J107 | green plug | the opening, over the edge | **right** | ☐ |
+| J105, J106, J108, J202 | green plug | the opening, over the edge | **down** | ☐ |
+
+<!-- made end -->
+
+The band of a diode and the green mark of a lamp are the cathode. The black half on top of a round can is minus, and the
+print on the board shows plus. The bar of the yellow block C136 is plus. Resistors, ceramic capacitors, the suppressor
+D130 and the fuses have no direction. The test points and holes stay empty.
+
+**Look at three parts twice: Q201, U106 and S101.** The assembler has its own drawing of every case, which may lie
+differently from ours. Our placement file already holds the difference. Three open tools
 ([Fabrication-Toolkit](https://github.com/bennymeg/Fabrication-Toolkit),
-[JLCKicadTools](https://github.com/matthewlai/JLCKicadTools)). They were not checked against JLCPCB itself, so expect
-that a few parts are drawn turned by 90 or 180 degrees. Often all parts with the same kind of case are turned the same
-way.
+[JLCKicadTools](https://github.com/matthewlai/JLCKicadTools), [KiBot](https://github.com/INTI-CMNB/KiBot)) and an [open
+library](https://github.com/CDFER/JLCPCB-Kicad-Library) with the assembler's drawings agree on the transistors, the
+chips and the cans. For Q201 and U106 they do not agree, and of S101 the library only holds a sister. We chose the more
+likely way. Nothing was checked against JLCPCB itself. So expect that a few parts are drawn turned by 90 or 180 degrees,
+or a little beside their place. Often all parts with the same kind of case are turned the same way.
 
 If a part is turned, write its name and the right way into the remark field of the order, for example: "Please turn U201
 by 180 degrees. Pin 1 must lie at the dot that is printed on the board." The page itself says that its preview is only a
@@ -260,9 +292,11 @@ Both come on top of the table, and both change often. Look at the numbers that t
   ([one order](https://forum.pedalpcb.com/threads/jlcpcb-and-tariffs.25071/post-326725)), and $32.70 for five bare ones.
 - **Duty, United States:** several trade pages say that boards from China cost **37.5 %** of their value when parts are
   fitted, and 12.5 % when they are bare, since 24 July 2026 ([MCL](https://www.mclpcb.com/?p=8498),
-  [ourpcb](https://www.ourpcb.com/blog/china-us-pcb-tariffs-2026)). Some of the exclusions end on 9 January 2027. These
-  pages belong to board makers, and they do not agree in every detail. For private buyers JLCPCB
-  [collects the duty with the order](https://jlcpcb.com/help/article/us-tariff-policy-faq), so the page shows it.
+  [ourpcb](https://www.ourpcb.com/blog/china-us-pcb-tariffs-2026)). Some of the exclusions end on 9 January 2027
+  ([notice of the trade office](https://public-inspection.federalregister.gov/2026-22925.pdf), read through search
+  results), so an order after that day may cost more. The trade pages belong to board makers, and they do not agree in
+  every detail. For private buyers JLCPCB [collects the duty with the
+  order](https://jlcpcb.com/help/article/us-tariff-policy-faq), so the page shows it.
 - **Example:** two boards for $175 with $30 for shipping and $66 for duty come to about $270.
 - **Other countries:** your own value added tax and duty. In the European Union there is value added tax from the first
   euro on.
@@ -345,12 +379,12 @@ stands still: some capacitors have to fill up first.
 
 | Tips at | The meter shows | What it measures |
 | --- | --- | --- |
-| 24V and 0V | 1.65 kΩ to 15.2 kΩ | R221 and R222 |
+| 24V and 0V | 1.65 kΩ to 24.7 kΩ | R221 and R222 |
 | HB and 0V | 4.04 kΩ to 23.5 kΩ | R201 and R202 |
 | PERMIT and 0V | 3.98 kΩ to 11.2 kΩ | R203 and R204 |
 | VSUP and 0V | 4.8 kΩ to 5 kΩ | R213 and R214 |
 | VBUS and 0V | 4.8 kΩ to 5 kΩ | R215 and R216 |
-| K2- and 0V | 980 Ω to 256 kΩ | R212 and R211, beside Q202 and D204 |
+| K2- and 0V | 980 Ω to 261 kΩ | R212 and R211, beside Q202 and D204 |
 
 <!-- made end -->
 
@@ -360,7 +394,7 @@ stands still: some capacitors have to fill up first.
 
 | Tips at | The meter shows | What it measures |
 | --- | --- | --- |
-| VBUS and 0V_VBUS | 3.5 kΩ to 5.18 kΩ | R105 |
+| VBUS and 0V_VBUS | 3.5 kΩ to 5.2 kΩ | R105 |
 | CAN0_0V and 0V | 1.57 Ω to 15.3 Ω | F114 |
 | SERVO_EN and 0V_EN | more than 19.7 kΩ | D171 blocks the way to STOP |
 | CAN0_H and CAN0_L | 119 Ω to 137 Ω | R171 and F111, the switch beside 0 on |
@@ -369,23 +403,24 @@ stands still: some capacitors have to fill up first.
 
 <!-- made end -->
 
-Then set the meter to its beeper:
+Then switch S101 off, all three, and set the meter to its beeper:
 
 | Tips at | Right is |
 | --- | --- |
 | 0V and 0V2 of the same half | beeps |
 | 0V of the controller and 0V of the supervisor | silent. The halves are joined only by the wires of the box |
-| Any two neighboring terminals of a plug | silent, on all ten plugs |
+| Any two neighboring terminals of a plug | silent, on all ten plugs. Some meters beep at up to 150 Ω, and then a switch of S101 that is still on makes them beep between `_H` and `_L` |
 | 24V and 0V, 5V and 0V, on both halves | silent, or one short beep while a capacitor fills up |
 
 ### Step 3. The supervisor on its own
 
-1. First output: 24.0 V, limit 0.1 A. Second output: 5.0 V, limit 0.1 A. Both off.
+1. First output: 24.0 V, limit 0.1 A. Second output: 5.0 V, limit 0.15 A. Both off.
 2. Wire J201: first output plus to `24V`, minus to `0V`. Second output plus to `5V`, minus to `0V2`.
 3. Switch both on. **Right when** neither output runs into its limit, and the lamps 24V and 5V light.
 4. Black tip of the meter to test point TP210, red tip to one test point after the other. The table gives the lowest and
    the highest voltage that a good board can show when the supply is up to 5 % off. "Under 0.2" means anything from -0.2
-   to 0.2 V. Then do columns B, C and D.
+   to 0.2 V. TP201 has the narrowest limits, because the limit for too much voltage is made from it. Then do columns B
+   to E.
 
 | Column | What you join |
 | --- | --- |
@@ -393,36 +428,41 @@ Then set the meter to its beeper:
 | B | a wire from `PERMIT` to `5V` |
 | C | the 1.5 V cell: plus to `VSUP` and to `VBUS`, minus to `0V`. No wire at `PERMIT` |
 | D | a wire from `PERMIT` and one from `VSUP` to `5V`. No cell |
+| E | a wire from `PERMIT` and one from `VBUS` to `5V`. Nothing at `VSUP` |
 
 <!-- made: bench-102 -->
 
-| Place | Name | A | B | C | D |
-| --- | --- | --- | --- | --- | --- |
-| TP201 | VREF | 2.43 to 2.56 | 2.43 to 2.56 | 2.43 to 2.56 | 2.43 to 2.56 |
-| TP202 | REF40 | 0.90 to 0.96 | 0.90 to 0.96 | 0.86 to 0.92 | 0.90 to 0.96 |
-| TP203 | BUS80 | under 0.2 | under 0.2 | 1.16 to 1.22 | under 0.2 |
-| TP204 | SUP80 | under 0.2 | under 0.2 | 1.16 to 1.22 | 3.70 to 4.27 |
-| TP205 | EN34 | under 0.2 | under 0.2 | 3.90 to 4.50 | under 0.2 |
-| TP206 | RES | under 0.2 | under 0.2 | under 0.2 | under 0.2 |
-| TP207 | EN12 | under 0.2 | 4.19 to 4.83 | under 0.2 | 0.30 to 0.35 |
-| TP208 | V24 | 22.11 to 25.46 | 22.11 to 25.46 | 22.11 to 25.46 | 22.11 to 25.46 |
-| TP209 | V5 | 4.62 to 5.33 | 4.62 to 5.33 | 4.62 to 5.33 | 4.62 to 5.33 |
-| lamp | 24V | **on** | **on** | **on** | **on** |
-| lamp | 5V | **on** | **on** | **on** | **on** |
-| lamp | PERMIT | off | **on** | off | off |
-| lamp | K3 | off | off | off | off |
-| lamp | K2 | off | off | **on** | off |
-| supply | 5V, at most | 0.05 A | 0.05 A | 0.05 A | 0.05 A |
-| supply | 24V, at most | 0.05 A | 0.05 A | 0.05 A | 0.05 A |
+| Place | Name | A | B | C | D | E |
+| --- | --- | --- | --- | --- | --- | --- |
+| TP201 | VREF | 2.47 to 2.52 | 2.47 to 2.52 | 2.47 to 2.52 | 2.47 to 2.52 | 2.47 to 2.52 |
+| TP202 | REF40 | 0.89 to 0.97 | 0.89 to 0.97 | 0.86 to 0.93 | 0.89 to 0.97 | 0.89 to 0.97 |
+| TP203 | BUS80 | under 0.2 | under 0.2 | 0.88 to 1.36 | under 0.2 | 3.66 to 4.31 |
+| TP204 | SUP80 | under 0.2 | under 0.2 | 0.88 to 1.36 | 3.66 to 4.31 | under 0.2 |
+| TP205 | EN34 | under 0.2 | under 0.2 | 2.90 to 4.54 | under 0.2 | under 0.2 |
+| TP206 | RES | under 0.2 | under 0.2 | under 0.2 | under 0.2 | under 0.2 |
+| TP207 | EN12 | under 0.2 | 4.15 to 4.88 | under 0.2 | 0.02 to 0.70 | 0.02 to 0.70 |
+| TP208 | V24 | 21.88 to 25.71 | 21.88 to 25.71 | 21.88 to 25.71 | 21.88 to 25.71 | 21.88 to 25.71 |
+| TP209 | V5 | 4.57 to 5.38 | 4.57 to 5.38 | 4.57 to 5.38 | 4.57 to 5.38 | 4.57 to 5.38 |
+| lamp | 24V | **on** | **on** | **on** | **on** | **on** |
+| lamp | 5V | **on** | **on** | **on** | **on** | **on** |
+| lamp | PERMIT | off | **on** | off | off | off |
+| lamp | K3 | off | off | off | off | off |
+| lamp | K2 | off | off | **on** | off | off |
+| supply | 5V, at most | 0.10 A | 0.10 A | 0.10 A | 0.10 A | 0.10 A |
+| supply | 24V, at most | 0.05 A | 0.05 A | 0.05 A | 0.05 A | 0.05 A |
 
 <!-- made end -->
 
-Column D is the proof that too much voltage takes the permit away: the lamp PERMIT must stay **off**.
+Columns D and E are the proof that too much voltage takes the permit away, whether it comes from the supply (`VSUP`) or
+from the drives (`VBUS`). The lamp PERMIT must stay **off** in both. TP207 shows about 0.3 V then, and up to 0.7 V is
+still a good chip. **No later test finds a fault in only one of the two,** because in the box both voltages rise
+together.
 
 **Now the guard against 48 V on the 24 V side.** Take every wire but the two supplies off. Set the limit of the first
-output to 0.5 A. Turn its voltage up slowly. Between 27 and 28 V the voltage must fall to about 1 V all at once, and the
-supply runs into its limit. That is right: Q201 has joined 24 V with 0 V, so that every coil in the box would drop.
-Switch the output off within ten seconds and back to 24.0 V. When you switch it on again, everything works as before.
+output to 0.5 A. Turn its voltage up slowly. Between 26.5 and 28.5 V the voltage must fall to about 1 V all at once, and
+the supply runs into its limit. That is right: Q201 has joined 24 V with 0 V, so that every coil in the box would drop.
+Switch the output off within ten seconds and back to 24.0 V. When you switch it on again, everything works as before. If
+nothing has happened at 29 V, turn back: this board must not go into a box.
 
 ### Step 4. The controller without its Teensy
 
@@ -443,9 +483,11 @@ sockets kills it.
 2. **Then cut the thin trace between the pads VIN and VUSB on the underside of the Teensy** with a sharp knife.
    Otherwise the board can push current into the USB socket of the computer. From now on the USB cable alone does not
    feed the Teensy.
-3. Both outputs off. Push the Teensy into its two sockets. **Its USB socket points to the print "USB" at the edge of the
-   board.** It also fits the other way round. Then 5 V reach a pin that is made for 3.3 V, and that can kill it. All 48
-   pins sit in holes, none beside them.
+3. Both outputs off. Hold the Teensy over its two sockets. **Its USB socket lies over the frame with the print "USB", at
+   the edge of the board.** Now compare the four corners before you press: the names that are printed on the Teensy are
+   the ones printed on the board, GND and VIN beside the USB socket, 32 and 33 at the other end. Then push it in. All 48
+   pins sit in holes, none beside them. It also fits the other way round, and one hole beside its place. Then 5 V reach
+   a pin that is made for 3.3 V, and that can kill the Teensy. Nothing else on the board breaks from it (calculated).
 4. Hold it with a cable tie through the two slots beside the sockets. Pull it only so tight that the Teensy does not
    bend.
 5. Set the limit of the 5 V output to 0.5 A. Switch on. The lamp TEENSY 3V3 lights now too.
@@ -465,25 +507,25 @@ sockets kills it.
 
 | Place | Name | A | B | C | D |
 | --- | --- | --- | --- | --- | --- |
-| TP101 | 5V_IO | 4.64 to 5.35 | 4.64 to 5.35 | 4.62 to 5.33 | 4.61 to 5.33 |
-| TP102 | VIN | 4.64 to 5.35 | 4.64 to 5.35 | 4.35 to 5.05 | 4.35 to 5.05 |
-| TP103 | 3V3T | under 0.2 | under 0.2 | 3.21 to 3.35 | 3.21 to 3.35 |
-| TP104 | 3V3X | 3.23 to 3.37 | 3.23 to 3.37 | 3.23 to 3.37 | 3.23 to 3.37 |
-| TP105 | 3V3S | under 0.2 | under 0.2 | 3.21 to 3.35 | 3.21 to 3.35 |
-| TP106 | VCL | 2.75 to 2.90 | 2.75 to 2.90 | 2.75 to 2.90 | 2.75 to 2.90 |
-| TP107 | P2 | under 0.2 | under 0.2 | 3.21 to 3.35 | under 0.2 |
-| TP108 | P3 | under 0.2 | under 0.2 | 3.21 to 3.35 | under 0.2 |
+| TP101 | 5V_IO | 4.59 to 5.40 | 4.59 to 5.40 | 4.57 to 5.38 | 4.57 to 5.38 |
+| TP102 | VIN | 4.59 to 5.40 | 4.59 to 5.40 | 4.31 to 5.10 | 4.31 to 5.10 |
+| TP103 | 3V3T | under 0.2 | under 0.2 | 3.18 to 3.39 | 3.18 to 3.39 |
+| TP104 | 3V3X | 3.20 to 3.40 | 3.20 to 3.40 | 3.20 to 3.40 | 3.20 to 3.40 |
+| TP105 | 3V3S | under 0.2 | under 0.2 | 3.18 to 3.39 | 3.18 to 3.39 |
+| TP106 | VCL | 2.72 to 2.92 | 2.72 to 2.92 | 2.72 to 2.92 | 2.72 to 2.92 |
+| TP107 | P2 | under 0.2 | under 0.2 | 3.18 to 3.39 | under 0.2 |
+| TP108 | P3 | under 0.2 | under 0.2 | 3.18 to 3.39 | under 0.2 |
 | TP109 | P14 | under 0.2 | under 0.2 | under 0.2 | under 0.2 |
 | TP110 | P15 | under 0.2 | under 0.2 | under 0.2 | under 0.2 |
-| TP111 | P24 | under 0.2 | under 0.2 | 3.21 to 3.35 | 3.21 to 3.35 |
-| TP112 | P25 | under 0.2 | under 0.2 | 3.21 to 3.35 | 3.21 to 3.35 |
-| TP113 | P26 | under 0.2 | under 0.2 | 3.21 to 3.35 | 3.21 to 3.35 |
-| TP114 | P27 | under 0.2 | under 0.2 | 3.21 to 3.35 | 3.21 to 3.35 |
-| TP115 | SERVO_N | under 0.2 | under 0.2 | under 0.2 | 23.38 to 24.34 |
-| J102.1 | terminal 3V3_CUR | under 0.2 | under 0.2 | 3.21 to 3.35 | 3.21 to 3.35 |
-| J105.1 | terminal HB | under 0.2 | under 0.2 | under 0.2 | 3.20 to 3.34 |
-| J105.3 | terminal PERMIT | under 0.2 | under 0.2 | under 0.2 | 3.20 to 3.34 |
-| J107.1 | terminal SERVO_EN | under 0.2 | under 0.2 | under 0.2 | 23.38 to 24.34 |
+| TP111 | P24 | under 0.2 | under 0.2 | 3.18 to 3.39 | 3.18 to 3.39 |
+| TP112 | P25 | under 0.2 | under 0.2 | 3.18 to 3.39 | 3.18 to 3.39 |
+| TP113 | P26 | under 0.2 | under 0.2 | 3.18 to 3.39 | 3.18 to 3.39 |
+| TP114 | P27 | under 0.2 | under 0.2 | 3.18 to 3.39 | 3.18 to 3.39 |
+| TP115 | SERVO_N | under 0.2 | under 0.2 | under 0.2 | 21.98 to 25.81 |
+| J102.1 | terminal 3V3_CUR | under 0.2 | under 0.2 | 3.18 to 3.39 | 3.18 to 3.39 |
+| J105.1 | terminal HB | under 0.2 | under 0.2 | under 0.2 | 3.16 to 3.37 |
+| J105.3 | terminal PERMIT | under 0.2 | under 0.2 | under 0.2 | 3.16 to 3.37 |
+| J107.1 | terminal SERVO_EN | under 0.2 | under 0.2 | under 0.2 | 21.98 to 25.81 |
 | lamp | 5V | **on** | **on** | **on** | **on** |
 | lamp | TEENSY 3V3 | off | off | **on** | **on** |
 | lamp | 3V3 | **on** | **on** | **on** | **on** |
@@ -545,15 +587,20 @@ Switch off first. Then go through this list from top to bottom:
 3. **Do the same with the second board.** The same wrong value on both boards means a mistake in the order or in the
    design: a part that was turned or mixed up. A wrong value on one board means a bad solder joint or a bad part.
 4. **Look at the parts of that group** with the magnifying glass. [`boards.md`](../boards.md) lists every group with its
-   parts and shows how they are joined.
+   parts and shows how they are joined. About thirty small parts have no name printed beside them, because there was no
+   room. [The drawing](order/TR-E-101-102-A-drawing.pdf) shows all names.
 
 | What you see | Look at |
 | --- | --- |
 | The supply runs into its limit at once | a part that is turned: D201 to D208 and C201 to C203 on the supervisor, D130 and U104 on the controller. A bridge of solder at the plug |
 | Lamp 24V dark, 24 V at the terminal | F201 and D206. TP208 must show nearly 24 V |
 | Lamp 5V dark, 5 V at the terminal | supervisor: Q203 and R235. Controller: Q101, Q102, U104. TP101 must show nearly 5 V |
-| TP201 higher than its limit | U203 has an open pin. At 0.7 V: it is turned round |
+| TP201 a few hundredths of a volt outside its limits | the meter, on its best range. Then U203: it must be a TL432B, whose voltage is right to 0.5 %. Other letters are less exact |
+| TP201 much too high | U203 has an open pin, or it is missing. At 5 V: a bridge of solder over R208 |
+| TP201 much too low | a bridge of solder at U203 or R210. R208 is another value |
 | TP202 at about 1.6 V | R210 and R211 are mixed up |
+| TP205 at 5 V, or the lamp K2 on, in column A | a bridge of solder between pins 2 and 3 of U202 |
+| TP207 above 0.7 V in column D or E | an open pin or a bridge of solder at U202, pins 7 to 14 |
 | TP207 at about 0.7 V in column B | D210 is turned round |
 | TP106 at nearly 5 V | U107 has an open pin. **Do not plug in the Teensy** |
 | TP104 at 0 V | U105 or its capacitor C136. Take everything off J121, J122 and J125 first |
@@ -603,12 +650,16 @@ supply, and its fuse opens.
 | --- | --- | --- | --- | --- | --- |
 | 5V | yes | - | yes | yes | R208: 0.228 of 0.25 W |
 | K3+ | yes | - | - | - | D202: 23.8 of 40 V backward |
-| 24V | its own | Q201 fires | yes | yes | R234: 0.0623 of 0.1 W |
+| 24V | its own | Q201 fires | yes | yes | R234: 0.0902 of 0.1 W |
 | K2- | yes | - | - | - | D204: 24 of 26 V backward |
 | VSUP, VBUS | yes | - | - | - | R214: 0.0936 of 0.125 W |
 | PERMIT, HB | yes | - | - | - | U201: 5.72 of 7 V |
 
 <!-- made end -->
+
+**One thing is open.** While the board has no supply, 24 V on one of the signal terminals drive up to 8 mA into the
+Teensy's pin, and the Teensy is dark (calculated). The maker of its chip names no limit for a pin without supply. So
+take a wrong wire off before you switch the 5 V on again.
 
 **What the board does not stand:**
 
@@ -618,8 +669,10 @@ supply, and its fuse opens.
 - −24 V on `VSUP` or `VBUS` of the supervisor.
 - 24 V between `CAN_H` and `CAN_L` of a line whose 120 Ω are on: the resistor gets up to 4 W until its fuse opens.
   Measure the 120 Ω after such an accident.
-- 48 V on the `24V` terminal for longer than a few seconds. Q201 joins them with 0 V at once and holds on. Switch the
-  supply off, because Q201 gets hot.
+- 48 V on the `24V` terminal for longer than a few seconds. Q201 joins them with 0 V at once and holds on, and it gets
+  hot. When the 48 V come from behind the first contactor, the box ends that by itself within 0.1 s. When they come from
+  in front of it, **nothing ends it but you: switch the 48 V supply off.** [Why, and how the box keeps them
+  away](../boards.md#when-48-v-touch-the-24-v-side).
 
 ## Change something
 
@@ -638,7 +691,7 @@ After a change:
 
 ```bash
 python -m electrical.pcb.schematic          # writes the KiCad schematic
-python -m electrical.pcb.board --route      # writes the board, tracks laid again: needs a C++ compiler, 15 minutes
+python -m electrical.pcb.board --route      # writes the board, tracks laid again: needs a C++ compiler, 3 minutes
 python -m electrical.pcb.order --pictures   # writes everything in order/
 python -m electrical.pcb.results            # simulates everything again: about an hour
 python -m electrical.pcb.shorts             # tries every short circuit between neighbors: one to two hours

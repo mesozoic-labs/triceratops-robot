@@ -12,6 +12,7 @@ import io
 import re
 import shutil
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -25,7 +26,8 @@ for needed in ("scipy", "PIL"):
 from electrical import boards  # noqa: E402
 from electrical.boards import Board, load_boards, types  # noqa: E402
 from electrical.netlist import Wiring  # noqa: E402
-from electrical.pcb import board, catalog, check, heat, order, project, results, shorts, simulate, tables  # noqa: E402
+from electrical.pcb import (board, catalog, check, heat, order, project, results, router, shorts,  # noqa: E402
+                            simulate, tables)
 from electrical.pictures import board_circuit  # noqa: E402
 
 CONTROLLER, SUPERVISOR = "TR-E-101", "TR-E-102"
@@ -40,6 +42,7 @@ def has_kicad() -> bool:
 
 kicad = pytest.mark.skipif(not has_kicad(), reason="KiCad 9 is not installed")
 ngspice = pytest.mark.skipif(not shutil.which("ngspice"), reason="ngspice is not installed")
+compiler = pytest.mark.skipif(not any(map(shutil.which, ("g++", "clang++"))), reason="no C++ compiler is installed")
 
 
 @pytest.mark.parametrize("one", [pytest.param(c, id=c.name, marks=[kicad] if c.kicad else []) for c in check.CHECKS])
@@ -153,6 +156,41 @@ def test_a_track_that_comes_too_close_is_found(monkeypatch):
         shorts.neighbors.cache_clear()
 
 
+def test_a_supply_area_inside_the_board_counts_as_a_neighbor(monkeypatch):
+    """A via of K3+ beside the area of V24. If the two touched, K3 would stay on whatever the program does.
+
+    The rules keep them 1 mm apart, and then nobody has to try them. So the test takes a weaker rule.
+    """
+    monkeypatch.setattr(shorts, "ROOM", 0.5)
+    x, y = max(next(a["points"] for a in project.layout()["areas"] if a["net"] == "V24"))
+    try:
+        for more, found in ([], False), ([("via", "/supervisor/K3+", (x + 0.8, y))], True):
+            monkeypatch.setattr(shorts, "routes", lambda: [*board.routes(), *more])
+            shorts.neighbors.cache_clear()
+            assert found == any({p.a, p.b} == {"K3+", "V24"} for p in shorts.neighbors("supervisor"))
+    finally:
+        shorts.neighbors.cache_clear()
+
+
+def test_the_poles_of_a_plug_count_as_neighbors():
+    names = {f.name for f in shorts.supervisor_faults()}
+    assert {"PERMIT touches SUP", "BUS touches PERMIT", "BUS touches HB", "0V touches K3+"} <= names
+
+
+@compiler
+@pytest.mark.parametrize("top, way", [(4, True), (0, False)], ids=["a gap at the edge", "a wall across the board"])
+def test_the_router_reports_a_net_without_a_way(top, way):
+    """Two pads of net A on a board of 10 mm, and between them a wall of net B on both layers."""
+    given = "\n".join(["board 10 10 0.1", "class 0.2", "class 0.2", "gap 0 0 0.2", "gap 1 0 0.2", "gap 1 1 0.2",
+                       "net A 0 0 0", "net B 0 0 0", "shape 0 1 1 1 0 4 1.5 4.5 2.5 5.5",
+                       "shape 0 1 1 1 0 4 7.5 4.5 8.5 5.5", f"shape 1 3 0 0 0 4 4.9 {top} 5.1 10"]) + "\n"
+    if way:
+        assert router.solve(given).startswith("A F.Cu 0.2 ")
+    else:
+        with pytest.raises(project.ToolError, match="no way"):
+            router.solve(given)
+
+
 def test_too_much_current_is_found():
     name, net, start, end, amps, limit = next(w for w in project.layout()["currents"] if w[0] == "red lamp")
     assert heat.solve(board.halves(net), start, end, 6 * amps)[1] > limit
@@ -220,18 +258,56 @@ def test_the_load_cell_amplifier_keeps_up_with_its_clock():
     assert not simulate.echo(5 * half_a_meter) < 0.5 / clock
 
 
+@ngspice
+@pytest.mark.parametrize("number, resistor, tries", [(CONTROLLER, "R131", simulate.guard),
+                                                     (SUPERVISOR, "R232", simulate.crowbar)])
+def test_a_reference_that_takes_current_too_early_is_tried(monkeypatch, number, resistor, tries):
+    """Its maker allows 0.7 mA below the threshold. With 1 kOhm that alone would open the transistor beside it."""
+    weak = changed(number, lambda data: part(data, resistor).__setitem__(0, "R-1k"))
+    assert not next(tries()).wrong
+    monkeypatch.setattr(simulate, "load_boards", lambda: {**load_boards(), number: weak})
+    assert any(moment.wrong for moment, _ in zip(tries(), range(3)))
+
+
+@ngspice
+def test_the_workbench_shows_what_the_table_says():
+    name, case = next(iter(results.BENCH.items()))
+    found, known = results.try_bench(case), results.load_results()["bench"][name]
+    assert found["lamps"] == known["lamps"]
+    for point, limits in known["volts"].items():
+        assert found["volts"][point] == pytest.approx(limits, rel=0.02, abs=0.02), point
+
+
 def test_an_open_input_is_tried_high_and_low():
     ways = [len(shorts.in_the_air(load_boards()[SUPERVISOR], shorts.Fault(broken=pin)))
-            for pin in ("U201.EN12", "U202.4", "R207.1")]
+            for pin in ("U201.EN12", "U202.8", "R207.1")]
     assert ways == [2, 2, 1]
+
+
+def test_a_fault_that_joins_both_inputs_of_a_comparator_is_known():
+    """Only its offset decides then, so the study has to try both signs."""
+    board = load_boards()[SUPERVISOR]
+    pairs = [("BUS", "VREF"), ("REF40", "SUP"), ("SUP", "VREF"), ("BUS", "SUP80")]
+    assert all(shorts.undecided(board, shorts.Fault(p)) for p in pairs)
+    assert not shorts.undecided(board, shorts.Fault(("BUS", "SUP")))
 
 
 @ngspice
 @pytest.mark.parametrize("fault, verdict", [
     (shorts.Fault(), "no guard is lost"), (shorts.Fault(("0V", "K2-")), "lost: precharge"),
-    (shorts.Fault(("0V", "K3+")), shorts.OFF)], ids=["none", "K2- on 0 V", "K3+ on 0 V"])
+    (shorts.Fault(("0V", "K3+")), shorts.OFF), (shorts.Fault(broken="U203.K"), "lost: over-voltage")],
+    ids=["none", "K2- on 0 V", "K3+ on 0 V", "the reference comes loose while K2 is on"])
 def test_the_study_of_shorts_sees_a_lost_guard(fault, verdict):
     assert shorts.supervisor_verdict(fault) == verdict
+
+
+def test_a_study_of_a_board_that_does_not_work_is_refused(monkeypatch):
+    """With the power off anyway, every fault would look harmless."""
+    half = replace(shorts.STUDIES["supervisor"], verdict=lambda fault: shorts.OFF)
+    monkeypatch.setitem(shorts.STUDIES, "supervisor", half)
+    monkeypatch.setattr(shorts, "save", lambda *what: pytest.fail("it must not write anything"))
+    with pytest.raises(SystemExit, match="does not work"):
+        shorts.study("supervisor")
 
 
 # --- the files for the maker, and the documents ----------------------------------------------------------------------
@@ -243,6 +319,11 @@ def test_every_part_is_ordered_and_placed_once():
     wanted = sorted(i for b in load_boards().values() for i in b.fitted())
     assert sorted(ordered) == sorted(placed) == wanted
     assert all(int(row["Quantity"]) == len(row["Designator"].split(",")) for row in parts)
+
+
+def test_every_part_with_a_direction_can_be_ticked():
+    ticked = [i for *_, some in order.ways() for i in some]
+    assert sorted(ticked) == sorted(i for i in board.fitted() if order.marked(i))
 
 
 def test_an_old_table_is_found(tmp_path, monkeypatch):

@@ -5,7 +5,7 @@
 <rect x="24" y="48" width="284.5" height="193" fill="none" stroke="#b9c0c8" stroke-width="1.5" rx="6"/>
 <rect x="328.8" y="48" width="609.6" height="325.1" fill="none" stroke="#b9c0c8" stroke-width="1.5" rx="6"/>
 <rect x="24" y="261.4" width="284.5" height="182.9" fill="none" stroke="#b9c0c8" stroke-width="1.5" rx="6"/>
-<rect x="24" y="464.6" width="772.2" height="284.5" fill="none" stroke="#b9c0c8" stroke-width="1.5" rx="6"/>
+<rect x="24" y="464.6" width="772.2" height="264.2" fill="none" stroke="#b9c0c8" stroke-width="1.5" rx="6"/>
 <rect x="958.7" y="48" width="629.9" height="386.1" fill="none" stroke="#b9c0c8" stroke-width="1.5" rx="6"/>
 <rect x="816.5" y="454.4" width="345.4" height="243.8" fill="none" stroke="#b9c0c8" stroke-width="1.5" rx="6"/>
 <rect x="674.2" y="749" width="487.7" height="243.8" fill="none" stroke="#b9c0c8" stroke-width="1.5" rx="6"/>
@@ -15,8 +15,8 @@
 <text x="30" y="73.9" font-size="7.7" fill="#5b636d">Left the name printed on the board, right the net.</text>
 <text x="334.8" y="61.8" font-size="11.9" fill="#1b1f24" font-weight="bold">24 V input</text>
 <text x="334.8" y="73.9" font-size="7.7" fill="#5b636d">Q201 shorts the 24 V of the whole box when they pass 27.5 V, for example because 48 V touch them. Every coil then</text>
-<text x="334.8" y="83.9" font-size="7.7" fill="#5b636d">drops. The stop relay is made for 28.8 V at most. Switch off at once: Q201 gets hot. F201 resets itself. D206</text>
-<text x="334.8" y="93.9" font-size="7.7" fill="#5b636d">blocks a reversed supply.</text>
+<text x="334.8" y="83.9" font-size="7.7" fill="#5b636d">drops. The stop relay is made for 28.8 V at most. Switch the 48 V off at once: Q201 gets hot, and 48 V from in</text>
+<text x="334.8" y="93.9" font-size="7.7" fill="#5b636d">front of the first contactor end in no other way. F201 resets itself. D206 blocks a reversed supply.</text>
 <text x="30" y="275.1" font-size="11.9" fill="#1b1f24" font-weight="bold">5 V input</text>
 <text x="30" y="287.3" font-size="7.7" fill="#5b636d">Q203 blocks a reversed supply. Everything behind it</text>
 <text x="30" y="297.3" font-size="7.7" fill="#5b636d">stands 24 V. R235 calms the voltage when a long wire</text>
@@ -529,7 +529,7 @@
 <path d="M491.4 149.6L491.4 154.7" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M491.4 180.1L491.4 175" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="498.6" y="163.2" font-size="6.9" fill="#8a2b1d" font-weight="bold">R232</text>
-<text x="498.6" y="171.2" font-size="6.9" fill="#5b636d">1k</text>
+<text x="498.6" y="171.2" font-size="6.9" fill="#5b636d">470</text>
 <rect x="487.3" y="205.5" width="8.1" height="20.3" fill="#fdf6dc" stroke="#1b1f24" stroke-width="1.3"/>
 <path d="M491.4 200.4L491.4 205.5" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M491.4 230.9L491.4 225.8" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -913,48 +913,48 @@
 <path d="M1339.8 126.9L1339.8 131.7" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1337.4 149.6L1342.2 149.6" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1324.5 129.3L1334.6 129.3" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1329.6" y="128" font-size="5.4" fill="#5b636d" text-anchor="middle">5</text>
+<text x="1329.6" y="128" font-size="5.4" fill="#5b636d" text-anchor="middle">9</text>
 <path d="M1324.5 149.6L1334.6 149.6" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1329.6" y="148.3" font-size="5.4" fill="#5b636d" text-anchor="middle">4</text>
+<text x="1329.6" y="148.3" font-size="5.4" fill="#5b636d" text-anchor="middle">8</text>
 <path d="M1385.4 139.4L1375.3 139.4" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1380.4" y="138.1" font-size="5.4" fill="#5b636d" text-anchor="middle">2</text>
-<text x="1378.5" y="123.4" font-size="6.9" fill="#8a2b1d" font-weight="bold">U202.A</text>
+<text x="1380.4" y="138.1" font-size="5.4" fill="#5b636d" text-anchor="middle">14</text>
+<text x="1378.5" y="123.4" font-size="6.9" fill="#8a2b1d" font-weight="bold">U202.C</text>
 <text x="1378.5" y="160.2" font-size="6.9" fill="#5b636d">LM339</text>
 <path d="M1334.6 180.1L1334.6 220.7L1375.3 200.4L1334.6 180.1" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1337.4 190.2L1342.2 190.2" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1339.8 187.8L1339.8 192.6" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1337.4 210.6L1342.2 210.6" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1324.5 190.2L1334.6 190.2" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1329.6" y="188.9" font-size="5.4" fill="#5b636d" text-anchor="middle">7</text>
+<text x="1329.6" y="188.9" font-size="5.4" fill="#5b636d" text-anchor="middle">11</text>
 <path d="M1324.5 210.6L1334.6 210.6" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1329.6" y="209.2" font-size="5.4" fill="#5b636d" text-anchor="middle">6</text>
+<text x="1329.6" y="209.2" font-size="5.4" fill="#5b636d" text-anchor="middle">10</text>
 <path d="M1385.4 200.4L1375.3 200.4" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1380.4" y="199.1" font-size="5.4" fill="#5b636d" text-anchor="middle">1</text>
-<text x="1378.5" y="184.4" font-size="6.9" fill="#8a2b1d" font-weight="bold">U202.B</text>
+<text x="1380.4" y="199.1" font-size="5.4" fill="#5b636d" text-anchor="middle">13</text>
+<text x="1378.5" y="184.4" font-size="6.9" fill="#8a2b1d" font-weight="bold">U202.D</text>
 <text x="1378.5" y="221.2" font-size="6.9" fill="#5b636d">LM339</text>
 <path d="M1334.6 241L1334.6 281.7L1375.3 261.4L1334.6 241" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1337.4 251.2L1342.2 251.2" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1339.8 248.8L1339.8 253.6" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1337.4 271.5L1342.2 271.5" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1324.5 251.2L1334.6 251.2" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1329.6" y="249.9" font-size="5.4" fill="#5b636d" text-anchor="middle">9</text>
+<text x="1329.6" y="249.9" font-size="5.4" fill="#5b636d" text-anchor="middle">7</text>
 <path d="M1324.5 271.5L1334.6 271.5" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1329.6" y="270.2" font-size="5.4" fill="#5b636d" text-anchor="middle">8</text>
+<text x="1329.6" y="270.2" font-size="5.4" fill="#5b636d" text-anchor="middle">6</text>
 <path d="M1385.4 261.4L1375.3 261.4" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1380.4" y="260.1" font-size="5.4" fill="#5b636d" text-anchor="middle">14</text>
-<text x="1378.5" y="245.4" font-size="6.9" fill="#8a2b1d" font-weight="bold">U202.C</text>
+<text x="1380.4" y="260.1" font-size="5.4" fill="#5b636d" text-anchor="middle">1</text>
+<text x="1378.5" y="245.4" font-size="6.9" fill="#8a2b1d" font-weight="bold">U202.B</text>
 <text x="1378.5" y="282.2" font-size="6.9" fill="#5b636d">LM339</text>
 <path d="M1334.6 302L1334.6 342.6L1375.3 322.3L1334.6 302" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1337.4 312.2L1342.2 312.2" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1339.8 309.8L1339.8 314.6" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1337.4 332.5L1342.2 332.5" fill="none" stroke="#1b1f24" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1324.5 312.2L1334.6 312.2" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1329.6" y="310.9" font-size="5.4" fill="#5b636d" text-anchor="middle">11</text>
+<text x="1329.6" y="310.9" font-size="5.4" fill="#5b636d" text-anchor="middle">5</text>
 <path d="M1324.5 332.5L1334.6 332.5" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1329.6" y="331.2" font-size="5.4" fill="#5b636d" text-anchor="middle">10</text>
+<text x="1329.6" y="331.2" font-size="5.4" fill="#5b636d" text-anchor="middle">4</text>
 <path d="M1385.4 322.3L1375.3 322.3" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1380.4" y="321" font-size="5.4" fill="#5b636d" text-anchor="middle">13</text>
-<text x="1378.5" y="306.3" font-size="6.9" fill="#8a2b1d" font-weight="bold">U202.D</text>
+<text x="1380.4" y="321" font-size="5.4" fill="#5b636d" text-anchor="middle">2</text>
+<text x="1378.5" y="306.3" font-size="6.9" fill="#8a2b1d" font-weight="bold">U202.A</text>
 <text x="1378.5" y="343.1" font-size="6.9" fill="#5b636d">LM339</text>
 <rect x="1469.3" y="352.8" width="15.2" height="20.3" fill="#fdf6dc" stroke="#1b1f24" stroke-width="1.3"/>
 <path d="M1476.9 342.6L1476.9 352.8" fill="none" stroke="#1b1f24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>

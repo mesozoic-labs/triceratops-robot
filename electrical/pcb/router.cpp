@@ -363,7 +363,8 @@ void find_room() {
         }
 }
 
-// Spreads vias of a net over the board, so that its filled areas on all layers hang together.
+// Spreads vias of a net over the board, so that its filled areas on all layers hang together. Then every piece of
+// these areas that has no via gets one: else it hangs on a pin or on nothing.
 void stitch(int net, double apart) {
     vector<pair<int, int>> have;
     for (auto& s : shapes)
@@ -376,17 +377,51 @@ void stitch(int net, double apart) {
             if (p[i].layer != p[i - 1].layer) have.push_back({p[i].x, p[i].y});
     int k = nets[net].kind;
     take(net, -1);
+    auto put = [&](int x, int y, double far) {          // a via, if it fits and stays that far from the others
+        int p = at(x, y);
+        if (no_via[p] || via_used[k][p] || (via_owner[k][p] != NOBODY && via_owner[k][p] != net) || !in_plane(net, x, y))
+            return false;
+        for (auto [a, b] : have)
+            if (hypot(x - a, y - b) * step < far) return false;
+        have.push_back({x, y});
+        paths[net].push_back({{x, y, 0}, {x, y, 1}});
+        return true;
+    };
     for (int y = 0; y < ny; y += 5)
-        for (int x = 0; x < nx; x += 5) {
-            int p = at(x, y);
-            bool free = !no_via[p] && !via_used[k][p] && (via_owner[k][p] == NOBODY || via_owner[k][p] == net)
-                        && in_plane(net, x, y);
-            for (auto [a, b] : have)
-                if (!free || hypot(x - a, y - b) * step < apart) { free = false; break; }
-            if (!free) continue;
-            have.push_back({x, y});
-            paths[net].push_back({{x, y, 0}, {x, y, 1}});
+        for (int x = 0; x < nx; x += 5) put(x, y, apart);
+    vector<char> hole(points, 0), pin(points, 0), seen(2 * points, 0);
+    for (auto& s : shapes)
+        if (s.net == net && s.role == 2 && s.kind < kinds)      // a via that was laid by hand
+            hole[at(lround(s.v[0] / step), lround(s.v[1] / step))] = 1;
+        else if (s.net == net && s.role == 2)                   // narrow bridges join a pin with the area around it
+            around(bounds(s), 0.3, [&](int x, int y) { pin[at(x, y)] |= distance(s, x * step, y * step) < 0.3; });
+    for (auto& p : paths[net])
+        for (size_t i = 1; i < p.size(); i++)
+            if (p[i].layer != p[i - 1].layer) hole[at(p[i].x, p[i].y)] = 1;
+    for (int start = 0; start < 2 * points; start++) {
+        vector<int> area;
+        auto add = [&](int node) {
+            int layer = node / points, p = node % points, who = owner[k * 2 + layer][p];
+            if (seen[node] || pin[p] || used[k * 2 + layer][p] || (who != NOBODY && who != net)
+                || !in_plane(net, p % nx, p / nx)) return;
+            seen[node] = 1, area.push_back(node);
+        };
+        add(start);
+        bool tied = false;
+        for (size_t i = 0; i < area.size(); i++) {
+            int p = area[i] % points, x = p % nx, y = p / nx;
+            tied |= hole[p];
+            if (x) add(area[i] - 1);
+            if (x + 1 < nx) add(area[i] + 1);
+            if (y) add(area[i] - nx);
+            if (y + 1 < ny) add(area[i] + nx);
         }
+        for (size_t i = 0; !tied && area.size() * step * step > 0.5 && i < area.size(); i++) {
+            int p = area[i] % points;
+            tied = put(p % nx, p / nx, 1);
+            if (tied) hole[p] = 1;
+        }
+    }
     take(net, 1);
 }
 
@@ -489,16 +524,15 @@ int main(int count, char** words) {
     stable_sort(order.begin(), order.end(), [&](int a, int b) { return span[a] < span[b]; });
     mt19937 dice(1);
     vector<char> again(nets.size(), 1);
-    vector<string> lost;
+    vector<char> lost(nets.size(), 0);              // no way to one of its pins: later passes do not change that
     int fights = 1;
     double price = 2;
     for (int pass = 1; pass <= passes && fights; pass++, price = min(price * 1.35, 400.0)) {
-        lost.clear();
         if (pass > 3) shuffle(order.begin(), order.end(), dice);
         for (int n : order)
             if (again[n]) {
                 take(n, -1);
-                if (!lay(n, price)) lost.push_back(nets[n].name);
+                lost[n] = !lay(n, price);
                 take(n, 1);
             }
         fights = 0;
@@ -527,8 +561,9 @@ int main(int count, char** words) {
         cerr << "pass " << pass << ": " << fights << " nets share a place with another" << (fights < 6 ? who : "")
              << "\n";
     }
-    for (auto& name : lost) cerr << "no way for " << name << "\n";
-    if (fights || !lost.empty()) {
+    for (int n : order)
+        if (lost[n]) cerr << "no way for " << nets[n].name << "\n", fights++;
+    if (fights) {
         write(words[2]);                            // shows where the room is missing
         return 1;
     }

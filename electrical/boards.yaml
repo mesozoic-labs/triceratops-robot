@@ -67,7 +67,7 @@ TR-E-101:
         R130: [R-10k, 5V_G, 0V]
         C131: [C-100n-50V, 5V_MID, 5V_G]
         Q103: {type: MMBT3906, E: 5V_MID, B: 5V_B, C: 5V_G}
-        R131: [R-1k, 5V_MID, 5V_B]
+        R131: [R-470, 5V_MID, 5V_B]                     # not more: U104 takes up to 0.7 mA before it switches
         R132: [R-2k-1206, 5V_B, 5V_K]
         U104: {type: TL432B, K: 5V_K, REF: 5V_REF, A: 0V}
         R133: [R-5k1, 5V_MID, 5V_REF]
@@ -332,7 +332,7 @@ TR-E-101:
   about:                            # what each terminal carries
     5V: "in: 5 V, up to 1 A, for the whole controller half"
     0V: "0 V, first wire"
-    0V2: "0 V, second wire, from the other side of the box"
+    0V2: "0 V, second wire, so that one loose screw takes nothing away"
     STOP: "in: 24 V while nobody asks for a stop, 13 mA"
     FB: "in: 24 V while both contactors are closed, 12 mA"
     3V3_CUR: "out: 3.3 V, 20 mA, feeds the current sensor"
@@ -395,15 +395,15 @@ TR-E-102:
     - title: 24 V input
       note: >-
         Q201 shorts the 24 V of the whole box when they pass 27.5 V, for example because 48 V touch them. Every coil
-        then drops. The stop relay is made for 28.8 V at most. Switch off at once: Q201 gets hot. F201 resets itself.
-        D206 blocks a reversed supply.
+        then drops. The stop relay is made for 28.8 V at most. Switch the 48 V off at once: Q201 gets hot, and 48 V from
+        in front of the first contactor end in no other way. F201 resets itself. D206 blocks a reversed supply.
       parts:
         R221: [R-22k, 24V, OV_REF]
         R222: [R-2k2, OV_REF, 0V]
         C211: [C-1n-50V, OV_REF, 0V]
         U204: {type: TL432B, K: OV_K, REF: OV_REF, A: 0V}
         R231: [R-4k7-1206, OV_B, OV_K]
-        R232: [R-1k, 24V, OV_B]
+        R232: [R-470, 24V, OV_B]                        # not more: U204 takes up to 0.7 mA before it switches
         Q206: {type: MMBT3906, E: 24V, B: OV_B, C: OV_C}
         R233: [R-1k-1206, OV_C, SCR_G]
         R234: [R-1k, SCR_G, 0V]
@@ -463,8 +463,10 @@ TR-E-102:
         R211: [R-16k, REF40, 0V]
         C210: [C-100n-50V, REF40, 0V]
         R212: [R-240k, K2-, REF40]
-        U202: {type: LM339, 1: EN12, 2: EN12, 3: V5, 4: BUS, 5: VREF, 6: SUP, 7: VREF, 8: SUP80, 9: BUS, 10: REF40,
-               11: SUP, 12: 0V, 13: EN34, 14: EN34}
+        # Which of the four equal comparators does what is not free: like this no two neighboring pins can take permit
+        # and over-voltage away with one drop of solder (EN12 beside V5 would) or the over-voltage (BUS beside REF40)
+        U202: {type: LM339, 1: EN34, 2: EN34, 3: V5, 4: REF40, 5: SUP, 6: SUP80, 7: BUS, 8: BUS, 9: VREF, 10: SUP,
+               11: VREF, 12: 0V, 13: EN12, 14: EN12}
         C207: [C-100n-50V, V5, 0V]
         C209: [C-100n-50V, SUP, 0V]
         R213: [R-1k-0.1%, SUP, SUP80]
@@ -509,10 +511,10 @@ TR-E-102:
     24V: "in: 24 V, 0.2 A, for the pump. Carries the short circuit when Q201 fires"
     5V: "in: 5 V, 0.1 A, for driver and comparators"
     0V: "0 V, first wire, 0.4 A"
-    0V2: "0 V, second wire, from the other side of the box"
+    0V2: "0 V, second wire, from a second terminal block"
     HB: "in: heartbeat, 3.3 V, stands 5 V for ever"
     PERMIT: "in: permit, 3.3 V"
     K3+: "out: about 12 V, 0.1 A, for the coil of K3 through the thermal switch"
     K2-: "out: joins the minus of K2's coil with 0 V, 24 V, 0.23 A"
-    VSUP: "in: supply voltage before the contactors, behind 100 kΩ, 2.2 V at 48 V"
+    VSUP: "in: supply voltage in front of K2, behind 100 kΩ, 2.2 V at 48 V"
     VBUS: "in: bus voltage behind 100 kΩ, 2.2 V at 48 V"

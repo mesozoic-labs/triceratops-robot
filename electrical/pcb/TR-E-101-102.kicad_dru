@@ -1,29 +1,29 @@
 (version 1)
 
 (rule "a net that can pass 30 V"
-	(condition "(A.hasNetclass('over 30 V')) && (B.hasNetclass('24 V') || B.hasNetclass('Default') || B.hasNetclass('can') || B.hasNetclass('ground') || B.hasNetclass('heartbeat') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
-	(constraint clearance (min 1.0mm)))
+	(condition "(A.hasNetclass('over 30 V')) && (B.hasNetclass('24 V') || B.hasNetclass('Default') || B.hasNetclass('can') || B.hasNetclass('ground') || B.hasNetclass('heartbeat') || B.hasNetclass('holds K3') || B.hasNetclass('limits') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
+	(constraint clearance (min 1.05mm)))
 
 (rule "a net that can pass 30 V (CAN)"
-	(condition "(A.hasNetclass('can')) && (B.hasNetclass('24 V') || B.hasNetclass('Default') || B.hasNetclass('ground') || B.hasNetclass('heartbeat') || B.hasNetclass('over 30 V') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
+	(condition "(A.hasNetclass('can')) && (B.hasNetclass('24 V') || B.hasNetclass('Default') || B.hasNetclass('ground') || B.hasNetclass('heartbeat') || B.hasNetclass('holds K3') || B.hasNetclass('limits') || B.hasNetclass('over 30 V') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
 	(constraint clearance (min 1.0mm)))
 
 (rule "24 V would kill the Teensy"
-	(condition "(A.hasNetclass('24 V')) && (B.hasNetclass('Default') || B.hasNetclass('heartbeat') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
+	(condition "(A.hasNetclass('24 V')) && (B.hasNetclass('Default') || B.hasNetclass('heartbeat') || B.hasNetclass('holds K3') || B.hasNetclass('limits') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
 	(constraint clearance (min 0.5mm)))
 
-(rule "a short here takes a guard away. A short to 0 V is safe"
-	(condition "(A.hasNetclass('permit')) && (B.hasNetclass('Default') || B.hasNetclass('heartbeat') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
-	(constraint clearance (min 0.4mm)))
-
 (rule "a short here takes a guard away. There is room for 0 V in between"
-	(condition "(A.hasNetclass('heartbeat') || A.hasNetclass('servo')) && (B.hasNetclass('24 V') || B.hasNetclass('Default') || B.hasNetclass('heartbeat') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
-	(constraint clearance (min 0.8mm)))
+	(condition "(A.hasNetclass('heartbeat') || A.hasNetclass('permit') || A.hasNetclass('servo')) && (B.hasNetclass('24 V') || B.hasNetclass('Default') || B.hasNetclass('heartbeat') || B.hasNetclass('holds K3') || B.hasNetclass('limits') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
+	(constraint clearance (min 1.05mm)))
 
-(rule "a short here lets heartbeat or permit go on without the program"
-	(condition "(A.hasNetclass('heartbeat') || A.hasNetclass('permit')) && (B.hasNetclass('own beat')) && A.Type != 'Pad' && B.Type != 'Pad'")
-	(constraint clearance (min 1.0mm)))
+(rule "a short here shifts a limit"
+	(condition "(A.hasNetclass('limits')) && (B.hasNetclass('limits') || B.hasNetclass('power') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
+	(constraint clearance (min 1.05mm)))
+
+(rule "a short here can hold K3 whatever the program does"
+	(condition "(A.hasNetclass('holds K3')) && (B.hasNetclass('24 V') || B.hasNetclass('Default') || B.hasNetclass('can') || B.hasNetclass('heartbeat') || B.hasNetclass('limits') || B.hasNetclass('over 30 V') || B.hasNetclass('own beat') || B.hasNetclass('permit') || B.hasNetclass('power') || B.hasNetclass('servo') || B.hasNetclass('supervisor')) && A.Type != 'Pad' && B.Type != 'Pad'")
+	(constraint clearance (min 1.05mm)))
 
 (rule "a supply area stays away from the pins of the guards"
-	(condition "A.Type == 'Zone' && A.hasNetclass('power') && (B.hasNetclass('24 V') || B.hasNetclass('heartbeat') || B.hasNetclass('permit') || B.hasNetclass('servo'))")
+	(condition "A.Type == 'Zone' && (A.hasNetclass('power') || A.hasNetclass('supervisor')) && (B.hasNetclass('24 V') || B.hasNetclass('heartbeat') || B.hasNetclass('holds K3') || B.hasNetclass('limits') || B.hasNetclass('permit') || B.hasNetclass('servo'))")
 	(constraint clearance (min 1.05mm)))

@@ -158,6 +158,13 @@ def stock() -> str:
                  for left, n in few], "3")
 
 
+@table
+def preview() -> str:
+    """Which way every part has to lie that has a direction, to tick in front of the assembler's preview."""
+    return grid("Parts | Case | Look for | It points | Right",
+                [[", ".join(some), words, look, f"**{way}**", "☐"] for words, look, way, some in order.ways()])
+
+
 # --- the finished board ----------------------------------------------------------------------------------------------
 
 def sayings(number_: str, volts: float) -> dict[str, tuple[bool, float, str, str]]:

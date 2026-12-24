@@ -25,19 +25,23 @@ LICENSE = "CERN-OHL-P-2.0"
 SHEETS = {"TR-E-101": "controller", "TR-E-102": "supervisor"}      # each half of the board is one sheet
 PROJECT, SCHEMATIC, BOARD = (HERE / f"{NAME}.{end}" for end in ("kicad_pro", "kicad_sch", "kicad_pcb"))
 
-# Nets that need more than the usual distance or width. The supervisor's outputs hold the coils of K2 and K3. K2- jumps
-# above 30 V for a moment whenever its coil is switched off, and so do the CAN lines when 48 V touch them. The heartbeat
-# and the servo power each have a class of their own. "own beat" is what goes on beating when the program hangs.
+# Nets that need more than the usual distance or width. The supervisor's outputs hold the coils of K2 and K3: 24 V on
+# K3+ or RES would hold K3 for good. K2- jumps above 30 V for a moment whenever its coil is switched off, and so do the
+# CAN lines when 48 V touch them. The heartbeat and the servo power each have a class of their own. "limits" is what the
+# comparators compare. "own beat" is what goes on beating when the program hangs.
 CLASSES = {
     "supervisor": {"clearance": 0.5, "track_width": 0.6,
-                   "nets": ["24V", "24V_F", "V24", "K3+", "RES", "PUMP", "PUMP_IN", "1Y", "2Y", "OV_C", "OV_B"]},
+                   "nets": ["24V", "24V_F", "V24", "PUMP", "PUMP_IN", "1Y", "2Y", "OV_C", "OV_B"]},
+    "holds K3": {"clearance": 0.5, "track_width": 0.6, "nets": ["K3+", "RES"]},
     "over 30 V": {"clearance": 0.6, "track_width": 0.6, "nets": ["K2-"]},
     "can": {"clearance": 0.6, "track_width": 0.3,
             "nets": [f"CAN{n}_{e}" for n in range(3) for e in "HLSR"] + ["CAN_0V"]},
     "24 V": {"clearance": 0.3, "track_width": 0.3,
              "nets": ["STOP", "STOP_A", "FB", "FB_A", "SERVO_A", "LAMP_R", "LAMP_G"]},
     "heartbeat": {"clearance": 0.3, "track_width": 0.25, "nets": ["P4", "HB_C", "HB"]},
-    "permit": {"clearance": 0.25, "track_width": 0.25, "nets": ["P2", "P3", "P5", "PERMIT_C", "PERMIT"]},
+    "permit": {"clearance": 0.25, "track_width": 0.25,
+               "nets": ["P2", "P3", "P5", "PERMIT_C", "PERMIT", "EN12", "EN34"]},
+    "limits": {"clearance": 0.2, "track_width": 0.25, "nets": ["BUS", "BUS80", "SUP", "SUP80", "VREF", "REF40"]},
     "servo": {"clearance": 0.3, "track_width": 0.25, "nets": ["SERVO_N", "SERVO_G", "SERVO_EN"]},
     "own beat": {"clearance": 0.2, "track_width": 0.25, "nets": ["P6", "FAN_N", "FAN_S", "FAN", "P9", "DRDY_C", "DRDY",
                                                                  "P0", "P1", "P22", "P23", "P30", "P31"]},
@@ -51,17 +55,18 @@ ERC: dict[str, str] = {}
 DEFAULT = {"clearance": 0.2, "track_width": 0.25}
 ALL = {"Default", *CLASSES}
 # Tracks and areas that keep more distance than the pins of the parts allow: why, classes, from which classes, mm. The
-# last one that fits counts.
-FAR = [("a net that can pass 30 V", {"over 30 V"}, ALL - {"over 30 V"}, 1.0),
+# last one that fits counts. ROOM is more than electrical/pcb/shorts.py calls a neighbor.
+ROOM = 1.05
+FAR = [("a net that can pass 30 V", {"over 30 V"}, ALL - {"over 30 V"}, ROOM),
        ("a net that can pass 30 V (CAN)", {"can"}, ALL - {"can"}, 1.0),
        ("24 V would kill the Teensy", {"24 V"}, ALL - {"24 V", "ground", "can", "over 30 V"}, 0.5),
-       ("a short here takes a guard away. A short to 0 V is safe", {"permit"},
-        ALL - {"ground", "24 V", "can", "over 30 V"}, 0.4),
-       ("a short here takes a guard away. There is room for 0 V in between", {"heartbeat", "servo"},
-        ALL - {"ground", "can", "over 30 V"}, 0.8),
-       ("a short here lets heartbeat or permit go on without the program", {"heartbeat", "permit"}, {"own beat"}, 1.0)]
+       ("a short here takes a guard away. There is room for 0 V in between", {"heartbeat", "permit", "servo"},
+        ALL - {"ground", "can", "over 30 V"}, ROOM),
+       ("a short here shifts a limit", {"limits"}, {"limits", "supervisor", "power"}, ROOM),
+       ("a short here can hold K3 whatever the program does", {"holds K3"}, ALL - {"ground", "holds K3"}, ROOM)]
 
-GUARD_NETS, GUARD_ROOM = {"permit", "heartbeat", "servo", "24 V"}, 1.05     # mm from a supply area inside the board
+GUARD_NETS = {"permit", "heartbeat", "servo", "24 V", "holds K3", "limits"}
+SUPPLY_NETS = {"power", "supervisor"}       # their areas inside the board keep ROOM from everything that crosses them
 
 
 def rules() -> str:
@@ -72,7 +77,7 @@ def rules() -> str:
         condition = f"({has('A', one)}) && ({has('B', other)}) && A.Type != 'Pad' && B.Type != 'Pad'"
         out.append(f'\n(rule "{why}"\n\t(condition "{condition}")\n\t(constraint clearance (min {least}mm)))')
     out.append(f'\n(rule "a supply area stays away from the pins of the guards"\n\t(condition "A.Type == \'Zone\' && '
-               f"A.hasNetclass('power') && ({has('B', GUARD_NETS)})\")\n\t(constraint clearance (min {GUARD_ROOM}mm)))")
+               f"({has('A', SUPPLY_NETS)}) && ({has('B', GUARD_NETS)})\")\n\t(constraint clearance (min {ROOM}mm)))")
     return "\n".join(out) + "\n"
 
 

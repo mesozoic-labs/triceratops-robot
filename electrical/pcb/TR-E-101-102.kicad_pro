@@ -84,14 +84,14 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.6,
+        "clearance": 0.5,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "over 30 V",
+        "name": "holds K3",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
@@ -109,25 +109,25 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "can",
+        "name": "over 30 V",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.3,
+        "track_width": 0.6,
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
       },
       {
         "bus_width": 12,
-        "clearance": 0.3,
+        "clearance": 0.6,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "24 V",
+        "name": "can",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 3,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
@@ -145,9 +145,27 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "heartbeat",
+        "name": "24 V",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.3,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "heartbeat",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "via_diameter": 0.6,
@@ -165,7 +183,25 @@
         "microvia_drill": 0.1,
         "name": "permit",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 5,
+        "priority": 6,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "limits",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 7,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "via_diameter": 0.6,
@@ -183,7 +219,7 @@
         "microvia_drill": 0.1,
         "name": "servo",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 6,
+        "priority": 8,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "via_diameter": 0.6,
@@ -201,7 +237,7 @@
         "microvia_drill": 0.1,
         "name": "own beat",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 7,
+        "priority": 9,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "via_diameter": 0.6,
@@ -219,7 +255,7 @@
         "microvia_drill": 0.1,
         "name": "ground",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 8,
+        "priority": 10,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.5,
         "via_diameter": 0.6,
@@ -237,7 +273,7 @@
         "microvia_drill": 0.1,
         "name": "power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 9,
+        "priority": 11,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.8,
         "via_diameter": 0.6,
@@ -508,6 +544,22 @@
         "pattern": "/supervisor/5V_R"
       },
       {
+        "netclass": "limits",
+        "pattern": "/supervisor/BUS"
+      },
+      {
+        "netclass": "limits",
+        "pattern": "/supervisor/BUS80"
+      },
+      {
+        "netclass": "permit",
+        "pattern": "/supervisor/EN12"
+      },
+      {
+        "netclass": "permit",
+        "pattern": "/supervisor/EN34"
+      },
+      {
         "netclass": "heartbeat",
         "pattern": "/supervisor/HB"
       },
@@ -516,7 +568,7 @@
         "pattern": "/supervisor/K2-"
       },
       {
-        "netclass": "supervisor",
+        "netclass": "holds K3",
         "pattern": "/supervisor/K3+"
       },
       {
@@ -540,8 +592,20 @@
         "pattern": "/supervisor/PUMP_IN"
       },
       {
-        "netclass": "supervisor",
+        "netclass": "limits",
+        "pattern": "/supervisor/REF40"
+      },
+      {
+        "netclass": "holds K3",
         "pattern": "/supervisor/RES"
+      },
+      {
+        "netclass": "limits",
+        "pattern": "/supervisor/SUP"
+      },
+      {
+        "netclass": "limits",
+        "pattern": "/supervisor/SUP80"
       },
       {
         "netclass": "supervisor",
@@ -550,6 +614,10 @@
       {
         "netclass": "power",
         "pattern": "/supervisor/V5"
+      },
+      {
+        "netclass": "limits",
+        "pattern": "/supervisor/VREF"
       }
     ]
   },

@@ -401,8 +401,9 @@ def compose() -> str:
         free.take(x - 1.4, y - 1.4, x + 1.4, y + 1.4)
     for x, y, w, h in layout()["slots"]:
         free.take(x - w / 2 - 0.3, y - h / 2 - 0.3, x + w / 2 + 0.3, y + h / 2 + 0.3)
-    for _, _, (x1, y1), (x2, y2) in layout()["lines"]:
-        free.take(x1 - 0.2, y1 - 0.2, x2 + 0.2, y2 + 0.2)
+    for _, _, *points in layout()["lines"]:
+        for (x1, y1), (x2, y2) in zip(points, points[1:]):
+            free.take(min(x1, x2) - 0.2, min(y1, y2) - 0.2, max(x1, x2) + 0.2, max(y1, y2) + 0.2)
     texts = prints(free)
     names = labels(free)
     boards: dict[str, Board] = load_boards()

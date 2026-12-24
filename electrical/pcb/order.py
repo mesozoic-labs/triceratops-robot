@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import re
 import sys
 import tempfile
@@ -31,16 +32,21 @@ GERBERS, PARTS, PLACES, SHEET = (ORDER / f"{STEM}-{end}"
 PICTURES = {"top": ORDER / f"{STEM}-top.png", "bottom": ORDER / f"{STEM}-bottom.png"}
 PLOTTED = [*LAYERS, "F.Paste", "F.SilkS", "B.SilkS", "F.Mask", "B.Mask", "Edge.Cuts"]
 
-# The assembler's own drawing of a case may lie differently from KiCad's: degrees against the clock that are added. From
-# the tables of two open tools that write such files for JLCPCB: github.com/bennymeg/Fabrication-Toolkit (29 Sep 2026)
-# and github.com/matthewlai/JLCKicadTools. TO-252 is in neither. Not verified: README.md says how to check it in the
-# preview.
-TURNS = [(r"SOT-23", 180), (r"SOT-223", 180), (r"SOIC-", 270), (r"CP_Elec_", 180), (r"CP_EIA-", 180), (r"TO-252", 180)]
+# The assembler's own drawing of a case may lie differently from KiCad's: degrees against the clock that are added.
+# Three open tools that write such files for JLCPCB agree on the first five: github.com/bennymeg/Fabrication-Toolkit (29
+# Sep 2026), github.com/matthewlai/JLCKicadTools and github.com/INTI-CMNB/KiBot. TO-252 and the switch are in none of
+# them. These two come from github.com/CDFER/JLCPCB-Kicad-Library, which holds the assembler's own drawings: there
+# TO-252 lies in two ways, and only a sister of the switch is in it. Nothing is verified with JLCPCB: README.md says how
+# to check it in the preview.
+TURNS = [(r"SOT-23", 180), (r"SOT-223", 180), (r"SOIC-", 270), (r"CP_Elec_", 180), (r"CP_EIA-", 180), (r"TO-252", 180),
+         (r"SW_DIP_", 270)]
+# Where the drawing in that library has its middle, seen from KiCad's, in mm: for TO-252 it is closer to the legs
+MIDDLES = [(r"TO-252", (-1.65, 0.0))]
 # What a preview must show at the red dot of the drawing
 MARKS = {"plug": "pole 1", "diode": "cathode, the band", "zener": "cathode, the band",
          "suppressor": "cathode, the band",
          "led": "cathode, the green mark or the cut corner", "electrolytic": "plus, the side without the black mark",
-         "tantalum": "plus, the side with the bar", "dip switch": "switch 1"}
+         "tantalum": "plus, the side with the bar", "dip switch": "switch 1", "socket": "pole 1"}
 
 
 def natural(i: str) -> tuple[str, int]:
@@ -85,7 +91,9 @@ def parts_list() -> str:
 
 
 def middle(name: str) -> tuple[float, float]:
-    """The middle of the pads: that is where a machine takes the part. For most cases it is the origin."""
+    """Where the assembler's drawing has its origin. With pins it is the middle of the pads, else KiCad's origin."""
+    if moved := next((at for pattern, at in MIDDLES if re.match(pattern, name.split(":")[1])), None):
+        return moved
     xs = [p["x"] + s * p["size"][0] / 2 for p in pads(name) for s in (-1, 1)]
     ys = [p["y"] + s * p["size"][1] / 2 for p in pads(name) for s in (-1, 1)]
     x, y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
@@ -128,12 +136,55 @@ def gerbers() -> bytes:
     return out.getvalue()
 
 
+# --- which way the parts lie ------------------------------------------------------------------------------------------
+
+BAND, LEG, DOT = "the light band", "the single leg", "the dot at pin 1"
+# What the preview shows of a part that has a direction: beginning of the footprint or kind of part, the words for its
+# case, what to look for, and where that lies on the footprint: pads, or a direction x, y
+SIGNS: list[tuple[str, str, str, tuple]] = [
+    ("led", "lamp", "the green mark", ("K",)), ("diode", "flat diode", BAND, ("K",)),
+    ("zener", "flat diode", BAND, ("K",)), ("suppressor", "flat diode", BAND, ("K",)),
+    ("electrolytic", "round can", "the black half of the top", ("-",)), ("tantalum", "yellow block", "the bar", ("+",)),
+    ("SOT-23-5", "case with five legs", "the side with two legs", ("4", "5")), ("SOT-23", "three legs", LEG, ("3",)),
+    ("SOT-223", "three legs and a wide one", "the wide leg", (1, 0)),
+    ("TO-252", "two legs and a metal plate", "the metal plate", (1, 0)),
+    ("SOIC", "chip", DOT, ("1",)), ("SMDIP", "chip with four legs", DOT, ("1",)),
+    ("SW_DIP", "three switches", "the number 1", ("1",)),
+    ("JST_SH", "small socket", "the four small legs", ("1", "2", "3", "4")),
+    ("JST_XH", "white socket with three pins", "the wall with two slots", (0, -1)),
+    ("Plug_", "green plug", "the opening, over the edge", (0, 1))]
+WAYS = {(0, -1): "up", (0, 1): "down", (-1, 0): "left", (1, 0): "right", (-1, -1): "upper left", (1, -1): "upper right",
+        (-1, 1): "lower left", (1, 1): "lower right"}
+
+
+def ways() -> list[tuple[str, str, str, list[str]]]:
+    """Case, what to look for, where it points on the board seen from above, and the parts for which that is right."""
+    out: dict[tuple[str, str, str], list[str]] = {}
+    for i, (_, kind, name) in fitted().items():
+        what, case = types()[kind]["kind"] if kind else "", name.split(":")[1]
+        sign = next((s for s in SIGNS if s[0] == what or case.startswith(s[0])), None)
+        if not sign or what == "two-way suppressor":
+            continue
+        _, words, look, at = sign
+        if isinstance(at[0], str):
+            names = [str(types()[kind]["pads"].get(p, p)) for p in at]
+            some = [(p["x"], p["y"]) for p in pads(name) if p["number"] in names]
+            at = tuple(sum(c) / len(some) for c in zip(*some))
+        x, y = turn(*at, layout()["places"][i][2])
+        most = max(abs(x), abs(y))
+        way = WAYS[tuple(int(math.copysign(1, c)) if abs(c) > 0.2 * most else 0 for c in (x, y))]
+        out.setdefault((words, look, way), []).append(i)
+    order = [s[1] for s in SIGNS]
+    return [(*key, sorted(some, key=natural)) for key, some in sorted(out.items(), key=lambda x: order.index(x[0][0]))]
+
+
 # --- the drawing ------------------------------------------------------------------------------------------------------
 
 def marked(i: str) -> tuple[float, float] | None:
     """Where pin 1 of a part lies that must not be turned round, or None."""
     _, kind, name = fitted()[i]
-    if not kind or types()[kind]["kind"] in ("resistor", "ceramic", "ptc", "two-way suppressor", "socket", "header"):
+    if not kind or types()[kind]["kind"] in ("resistor", "ceramic", "ptc", "two-way suppressor", "socket strip",
+                                             "header"):
         return None
     x, y, a = layout()["places"][i]
     first = next(p for p in pads(name) if p["number"] == "1")
@@ -224,7 +275,7 @@ def drawing() -> bytes:
     for what, sign in {**MARKS, "every chip and transistor": "pin 1, a dot or a cut edge"}.items():
         ax.text(x, y, {"led": "lamp", "zener": "Zener diode"}.get(what, what), size=6.5, va="center", weight="bold")
         ax.text(x, y + 3.6, sign, size=6.5, va="center")
-        y += 8.6
+        y += 8
     ax.text(x, y + 2, "The openings of all plugs", size=6.5, va="center")
     ax.text(x, y + 5.6, "face the edge of the board.", size=6.5, va="center")
     ax.text(160, 188, CREDIT, size=7, weight="bold", va="center")

@@ -21,16 +21,30 @@ The board is 176 × 104 mm. The supervisor takes the left 50 mm, the controller 
 strip of 4 mm without copper. Each half has its own 0 V plane, its own supply terminals and its own four screws. The
 halves meet only in the wires of the box. Heartbeat and permit are such wires too.
 
-| | One board with two halves, chosen | Two boards |
-| --- | --- | --- |
-| Price of two fitted boards of each kind, or five | about $173, or $247, see [the table](pcb/README.md#price) | $30 to $60 more for either number (estimated): a second setup and stencil for $10, six types of parts loaded twice for $9 to $18, and five more bare boards |
-| Orders, files, revisions | one of each | two that can be mixed up |
-| Wires in the box | the same | the same |
-| Room on the mounting plate | 176 × 104 mm | 176 × 124 mm with the gap for wires between them |
-| Short between the two circuits | not possible on the board, the strip has no copper | not possible |
-| One circuit breaks | you replace both, about $90 | you replace one |
+| | One board, chosen | The same board, sawn apart | Two boards, ordered as two |
+| --- | --- | --- | --- |
+| Size | 176 × 104 mm | supervisor 50 × 104 mm, controller 122 × 104 mm | the same, or smaller after a new layout |
+| Room with the plugs and the bend of the wires | 201 × 154 mm: 25 mm more beside the upper, the right and the lower edge | 50 × 154 mm and 147 × 154 mm, in two places | the same, or smaller |
+| Height | 42 mm: standoffs 10 mm, board 1.6 mm, 30 mm for parts and hand | 42 mm for each | 42 mm for each |
+| Price of two fitted boards of each kind, or five | about $173, or $247, see [the table](pcb/README.md#price) | the same | $30 to $60 more for either number (estimated): a second setup and stencil for $10, six types of parts loaded twice for $9 to $18, soldering by hand billed twice for $3.50, and five more bare boards |
+| What has to be done | nothing | one cut along the strip, after the parts are on | the scripts make one board today. Outline, order files, tables and tests must learn a second one |
+| Orders, files, revisions | one of each | one of each | two that can be mixed up |
+| Screws | eight | four in each half | four each |
+| Wires in the box | heartbeat, permit, and a supply for each half | the same, a little longer | the same |
+| Short between the two circuits | not possible on the board, the strip has no copper | not possible | not possible |
+| One circuit breaks | you replace both, about $90 | a new board brings both halves, about $90. The other half is a spare | you replace one |
 
 The last row is the price of this choice.
+
+**If a machine has no room for 176 × 104 mm,** the sawn board is the quickest way out: same order, same files, no new
+circuit, no new track. The strip is 4 mm wide and has no copper on any layer. Cut in its middle, 52 mm from the left
+edge. Clamp the board on both sides, close to the cut, because a board that bends cracks its ceramic capacitors. Use a
+fine saw, keep the dust wet and wear a mask: it is glass. Nobody has tried it yet.
+
+**Smaller than that needs a new layout.** The parts with 0.25 mm around each cover 27 cm² of the supervisor and 70 cm²
+of the controller, a little more than half of each. On the controller the plugs, the Teensy and its USB socket fill 102
+of the 122 mm of the upper edge, 75 of 104 mm at the right and 102 mm of the lower one. So the 50 × 60 mm and 90 × 60 mm
+that [the trunk's list of parts](../cad/body/trunk_parts.json) keeps today are too small for either half.
 
 **Why heartbeat and permit do not cross the strip as tracks:** each half can be tested alone on the table, a test in the
 box can still take the heartbeat's wire off, and 24 V that gets onto one half does not reach the other one.
@@ -51,8 +65,8 @@ time (`python -m electrical.pcb.shorts --stop`). What a short does to the other 
 | take wires of 24 to 20 AWG with a ferrule | the makers name 24 to 12 AWG for the plugs of 5.08 mm, 28 to 16 AWG for those of 3.81 mm with screws at the side, and 22 to 16 AWG for the three without. Put a ferrule on 24 AWG there and tug at it. The wires at 24V, 0V and 0V2 of J201 must be 18 AWG or thicker: up to 20 A flow there when Q201 fires |
 | let no plug do harm in a wrong place | each size, pitch and number of poles, exists once. A short plug would also go into a longer socket of its pitch, but the screws at the side keep seven of the ten from it. The three without screws, J102, J103 and J108, carry only the wires of sensors and spare wires. No supply gets into a wrong socket through them |
 | hold the Teensy in sockets | two strips of 24, J111 and J112, and a cable tie through two slots |
-| have both 0 V terminals on each half | 0V and 0V2. They go to two different blocks. With only one, a broken wire could let current find another way and hold a relay on |
-| keep the terminals of the load-cell amplifier | seven, on J103. The resistors that make them stand 24 V slow the signals down. With 0.5 m of wire a bit comes back 0.18 µs after the clock has asked for it. At the 2 MHz of the firmware it has 0.25 µs (simulated). So keep these wires under 0.5 m |
+| have both 0 V terminals on each half | 0V and 0V2. With only one, a broken wire could let current find another way and hold a relay on. In the box the two of the supervisor come from two terminal blocks, the two of the controller from one: a second block would lead the current of the coils over its measuring ground |
+| keep the terminals of the load-cell amplifier | seven, on J103. The resistors that make them stand 24 V slow the signals down. With 0.5 m of wire a bit comes back 0.18 µs after the clock has asked for it. At the 1 MHz of the firmware it has 0.5 µs (simulated). Keep these wires under 0.5 m all the same, because longer ones catch more noise |
 | keep 48 V away | the 100 kΩ of the voltage inputs stay at the other end of their wires, at the 48 V terminals. Only the CAN lines sit beside 48 V, in the plugs of the drives |
 | have holes for M3 | eight, four in each half. Copper begins 3.3 mm from their centers: use nylon standoffs 10 mm high, and no washers |
 | stand 5 V on HB | it stands 24 V |
@@ -64,7 +78,7 @@ time (`python -m electrical.pcb.shorts --stop`). What a short does to the other 
 | Three CAN lines | can0 on pins 22 and 23, can1 on 1 and 0, can2 on 31 and 30. The chips TCAN1042HV stand 70 V on the bus pins. No part on the lines conducts at 55 V: the usual protection diodes start at 24 V and would burn. S101 switches on 120 Ω for each line that ends at this board: the digit beside a switch is the number of its line |
 | Two sockets for I2C sensors | IMU on pins 18 and 19, TOUCH on 17 and 16, 3.3 V. The plug is the one of Qwiic and STEMMA QT: four poles, cannot go in the wrong way round, most sensor boards have it, and cables cost about a dollar. Its spring is weak, so a cable tie through the two slots behind the sockets holds the cables |
 | A stop takes the power of neck, jaw and tail | terminal SERVO_EN, see [servo power](#servo-power) |
-| Two lights | pins 29 and 35 at 5 V behind 330 Ω, with their own 5 V from the terminal LIGHT_5V and a fuse each that resets itself |
+| Two lights | pins 29 and 35 at 5 V behind 330 Ω, with their own 5 V from the terminal LIGHT_5V and a fuse each that resets itself. It holds 0.5 A at 20 °C and about 0.35 A at 60 °C (table of a sister part, Littelfuse 1812L050/60, read through search results). Eight WS2812B lights that all shine white at full power take 0.48 A: let the program keep them below two thirds of that |
 | Free pins | every free pin of the Teensy on J125, with 3.3 V, 5 V and 0 V |
 | Spare wires | neck, tail and back have three each. They end at J126. A plug-in wire joins them with any pin of J125 |
 | Lamps | 24 V, 5 V, both 3.3 V, heartbeat, permit, K3 and K2 |
@@ -85,7 +99,7 @@ the spare wires, and pins 20, 21, 28, 33, 34 and 36 to 41. No current of a servo
 | J101.1 | **5V** | in: 5 V, up to 1 A, for the whole controller half |  |
 | J101.2 | **0V** | 0 V, first wire |  |
 | J101.3 | **STOP** | in: 24 V while nobody asks for a stop, 13 mA | 2 |
-| J101.4 | **0V2** | 0 V, second wire, from the other side of the box |  |
+| J101.4 | **0V2** | 0 V, second wire, so that one loose screw takes nothing away |  |
 | J101.5 | **FB** | in: 24 V while both contactors are closed, 12 mA | 3 |
 | J102.1 | **3V3_CUR** | out: 3.3 V, 20 mA, feeds the current sensor |  |
 | J102.2 | **0V_CUR** | 0 V of the current sensor |  |
@@ -223,12 +237,12 @@ more volts, 10 kΩ about 7 V, 2.2 kΩ about 2 V. Nothing on the board changes.
 | Pole | Terminal | Carries |
 | --- | --- | --- |
 | J201.1 | **5V** | in: 5 V, 0.1 A, for driver and comparators |
-| J201.2 | **0V2** | 0 V, second wire, from the other side of the box |
+| J201.2 | **0V2** | 0 V, second wire, from a second terminal block |
 | J201.3 | **K3+** | out: about 12 V, 0.1 A, for the coil of K3 through the thermal switch |
 | J201.4 | **0V** | 0 V, first wire, 0.4 A |
 | J201.5 | **24V** | in: 24 V, 0.2 A, for the pump. Carries the short circuit when Q201 fires |
 | J201.6 | **K2-** | out: joins the minus of K2's coil with 0 V, 24 V, 0.23 A |
-| J202.1 | **VSUP** | in: supply voltage before the contactors, behind 100 kΩ, 2.2 V at 48 V |
+| J202.1 | **VSUP** | in: supply voltage in front of K2, behind 100 kΩ, 2.2 V at 48 V |
 | J202.2 | **PERMIT** | in: permit, 3.3 V |
 | J202.3 | **VBUS** | in: bus voltage behind 100 kΩ, 2.2 V at 48 V |
 | J202.4 | **HB** | in: heartbeat, 3.3 V, stands 5 V for ever |
@@ -239,7 +253,7 @@ more volts, 10 kΩ about 7 V, 2.2 kΩ about 2 V. Nothing on the board changes.
 
 | Group | Parts | How it works |
 | --- | --- | --- |
-| 24 V input | C203, C211, C213, D206, D207, F201, Q201, Q206, R221, R222, R231, R232, R233, R234, U204 | Q201 shorts the 24 V of the whole box when they pass 27.5 V, for example because 48 V touch them. Every coil then drops. The stop relay is made for 28.8 V at most. Switch off at once: Q201 gets hot. F201 resets itself. D206 blocks a reversed supply. |
+| 24 V input | C203, C211, C213, D206, D207, F201, Q201, Q206, R221, R222, R231, R232, R233, R234, U204 | Q201 shorts the 24 V of the whole box when they pass 27.5 V, for example because 48 V touch them. Every coil then drops. The stop relay is made for 28.8 V at most. Switch the 48 V off at once: Q201 gets hot, and 48 V from in front of the first contactor end in no other way. F201 resets itself. D206 blocks a reversed supply. |
 | 5 V input | C212, D208, Q203, R223, R235 | Q203 blocks a reversed supply. Everything behind it stands 24 V. R235 calms the voltage when a long wire touches 24 V: without it, V5 would jump to 50 V. |
 | Watchdog | C201, C202, C204, C205, D201, D202, D203, D209, D210, R201, R202, R203, R204, R205, R206, R207, R217, U201 | Every change of the heartbeat pushes a little charge through C201 into C202, and that charge holds K3. A heartbeat that stands still, high or low, passes nothing. K3 then lets go within 0.2 s. The permit switches the pump on. R207 and R217 share the heat. |
 | Limits | C207, C208, C209, C210, R208, R210, R211, R212, R213, R214, R215, R216, U202, U203 | U203 gives 2.495 V. Two comparators take the permit away when supply or bus pass the trip voltage. Two more let K2 close only when the bus has 80 % of the supply and the supply is high enough. |
@@ -291,6 +305,7 @@ The first circuit was drawn for parts with legs, soldered by hand. These are the
 | 5 V straight to the chips | R235, Q203, D208 | 5 V or 24 V the wrong way round, and 24 V instead of 5 V |
 | R202 10 kΩ, R203 2.2 kΩ, R204 22 kΩ | R202 22 kΩ, R203 1 kΩ, R204 10 kΩ, and D209, D210 | the outputs of the controller now have 1.3 kΩ of their own. The Zener diodes hold 24 V on HB or PERMIT away from the chips |
 | R208 1.5 kΩ | 2 kΩ, larger case | stands 24 V on the 5 V terminal |
+| the four comparators of U202 in the order of their numbers | another order | they are equal, so each can do each job. Now no two pins side by side can take permit and over-voltage together with one drop of solder |
 | no lamps, two measuring places on legs of chips | five lamps, eleven test points | faults can be found with a meter |
 
 **Controller:**
@@ -323,17 +338,20 @@ would go around the cuts. The two layers more cost about $5 to $8 for each board
 
 **Distances:**
 
-- At least 0.5 mm between the 24 V nets of the supervisor and anything else, 1 mm around K2- and the CAN lines, because
-  they can carry more than 30 V.
+- 1 mm around everything that holds a guard, and 0 V in between: around heartbeat, permit and the switch of the servos,
+  and around the two nets that hold K3 (K3+ and RES). 1 mm also between the measuring inputs of the limits and each
+  supply, on all layers. This keeps more than a dozen shorts between neighbors away that would take a guard. Two of
+  them would hold K3 on for good: V24 touching RES or K3+.
+- 1 mm around K2- and the CAN lines, because they can carry more than 30 V. 0.5 mm between the 24 V nets of the
+  supervisor and anything else.
 - At the pins of the parts on these nets it is 0.6 mm, because the pins themselves are no farther apart. The common
   design table IPC-2221 asks for 0.5 mm between bare pins at 51 to 100 V
   ([excerpt](https://philipmcgaw.com/creepage-and-clearance/), second-hand).
 - 0 V fills the space between the tracks. So most shorts end on 0 V, and that is the safe side for every guard.
-- 0.8 mm around the heartbeat and around the switch of the servos, 0.4 mm around the permit. 1 mm between heartbeat or
-  permit and the signals that go on when the program hangs, such as the fan's.
 
 **Heat:** the four resistors that get warm stand apart from each other and from the electrolytic capacitors, on copper
-that spreads their heat. Q201 sits between the two terminals that carry its current.
+that spreads their heat. Q201 sits between the two terminals that carry its current. It cannot get rid of its own heat
+for more than a few seconds, see [below](#when-48-v-touch-the-24-v-side).
 
 **Shaking:** the robot walks. The heavy parts are the Teensy, held by a cable tie, the plugs, held by their pins and by
 screws at the side, and the cans C201 to C203. They get a drop of silicone at the foot.
@@ -348,8 +366,8 @@ there for its plug.
 
 **In the trunk of the robot the board has no place yet.** The body is [a placeholder](../cad/body/README.md) so far. Its
 list of parts keeps 90 × 60 mm and 50 × 60 mm for these circuits, from the time before this board was drawn. Whoever
-designs the trunk makes room for 176 × 104 mm and the wires around it. If that is not possible, the two halves can
-become two boards, because nothing crosses the strip between them.
+designs the trunk chooses from [the table above](#one-board-with-two-halves): one place of 201 × 154 mm, or two smaller
+ones.
 
 <!-- made: tracks -->
 
@@ -360,8 +378,8 @@ become two boards, because nothing crosses the strip between them.
 | green lamp | 0.5 A | 1 K | 20 K |
 | red lamp | 0.5 A | 1 K | 20 K |
 | 5 V from the terminal | 1.5 A | 1 K | 20 K |
-| 5 V for the lights | 1 A | 0 K | 20 K |
 | 5 V behind the guard | 1.5 A | 0 K | 20 K |
+| 5 V for the lights | 1 A | 0 K | 20 K |
 | 5 V between Q101 and Q102 | 1.5 A | 0 K | 20 K |
 
 <!-- made end -->
@@ -384,7 +402,7 @@ they carry a short circuit for the seconds until you switch off.
 | TR-E-102 | D207 | 25 V backward | 26 | 96% |
 | TR-E-102 | U201 | 25 V | 36 | 69% |
 | TR-E-102 | Q206 | 25.2 V | 40 | 63% |
-| TR-E-102 | U204 | 22.9 V | 37 | 62% |
+| TR-E-102 | U204 | 23.1 V | 37 | 62% |
 | TR-E-102 | C203 | 25 V | 63 | 40% |
 | TR-E-102 | C201 | 23.7 V | 63 | 38% |
 
@@ -397,17 +415,19 @@ its number means, and the Teensy is made for 3.6 to 5.5 V at VIN. All other part
 
 ## When something breaks on the board
 
-`python -m electrical.pcb.shorts` joins every pair of nets that lie within 1 mm of each other on any layer, joins 0 V
-with every net, joins the pins of each part, and opens every pin. It does one of these at a time, and simulates what
-the guards still do. For the controller it takes the nets that carry a guard. The other ones can only stop the program
-or a supply, and then the heartbeat ends.
+`python -m electrical.pcb.shorts` joins every pair of nets that lie within 1 mm of each other on any layer, the supply
+areas inside the board included. It joins 0 V with every net, the pins of each part, and the neighboring poles of each
+plug, because a strand of wire can leave its ferrule. And it opens every pin, on the supervisor once before the power
+comes and once while everything works, because the release of K2 holds itself. It does one of these at a time, and
+simulates what the guards still do. For the controller it takes the nets that carry a guard. The other ones can only
+stop the program or a supply, and then the heartbeat ends.
 
 <!-- made: faults -->
 
 | Half | Faults tried | Power goes off | Teensy breaks, power goes off | Nothing is lost | A guard is lost |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| supervisor | 250 | 94 | 0 | 130 | 26 |
-| controller | 125 | 52 | 10 | 54 | 9 |
+| supervisor | 234 | 82 | 0 | 131 | 21 |
+| controller | 110 | 42 | 3 | 61 | 4 |
 
 <!-- made end -->
 
@@ -417,19 +437,21 @@ These take a guard away and leave the power on:
 
 | Half | Guard that is lost | By any one of these |
 | --- | --- | --- |
-| controller | permit | 3V3T touches P5; 3V3X touches P5; PERMIT touches VCL; PERMIT_C touches VCL |
-| controller | stop request | 0V touches P2; P2 touches P9 |
+| controller | stop request | 0V touches P2 |
 | controller | feedback | 0V touches P3 |
-| controller | servo power | D135_A touches SERVO_N |
 | controller | stop request, feedback | P2 touches P3 |
-| supervisor | precharge | 0V touches K2-; 24V touches EN34; BUS touches VREF; BUS80 touches SUP; EN34 touches K2-; EN34 touches RES; EN34 touches V5; U202.8 open; U202.9 open; U202.14 open |
-| supervisor | over-voltage | BUS touches BUS80; BUS touches REF40; BUS80 touches SUP80; V5 touches VREF; U203.K open; U203.REF open; U203.A open; U202.2 open; U202.4 open; U202.5 open |
-| supervisor | over-voltage, precharge | BUS touches SUP; U202.3 open |
-| supervisor | permit, over-voltage | EN12 touches V5; U201.EN12 open |
+| controller | permit | PERMIT_C touches VCL |
+| supervisor | over-voltage | BUS touches BUS80; V5 touches VREF; U203.K open; U203.REF open; U203.A open; U202.8 open; U202.9 open; U202.14 open |
+| supervisor | precharge | 0V touches K2-; BUS touches SUP80; EN34 touches K2-; EN34 touches V5; U202.1 open; U202.6 open; U202.7 open |
+| supervisor | over-voltage, precharge | BUS touches PERMIT; BUS touches VREF; U202.3 open; U202.12 open |
 | supervisor | heartbeat high | PUMP touches PUMP_IN |
-| supervisor | heartbeat low, heartbeat high, permit, over-voltage | RES touches V24 |
+| supervisor | permit, over-voltage | U201.EN12 open |
 
 <!-- made end -->
+
+**A broken track** does what an open pin does, or it cuts off several pins at once. On the supervisor there are 27
+places of the second kind, on the tracks of the controller that carry a guard there is none. Each was simulated once,
+on 24 December 2026: 8 of the 27 take guards away, and always the same ones as a single pin in this table.
 
 **None of them touches the emergency stop.** Both stop switches still cut the power. This is what remains, and how you
 notice:
@@ -438,18 +460,71 @@ notice:
 | --- | --- | --- |
 | K3 lets go when the heartbeat stands still | the drives still stop by themselves 0.05 s after the last command, and both stop switches cut the power | monthly test with 5 V on HB: K3 must stay off. A steady heartbeat also shows in the lamp HEARTBEAT |
 | K3 lets go when the permit goes | the program ends its heartbeat when the contactors are still closed 0.3 s after it has withdrawn the permit | test before each session: START before the profile is chosen must do nothing |
-| All guards of K3 at once. Of all faults tried, only RES touching V24 does this | K3 is on for good. Drives and stop switches work as above | the same test before each session |
-| K3 lets go when the voltage is too high | the program watches the same limit, and the clamp and the supply's own limit hold the voltage | half-yearly test: turn the supply up without drives |
+| All guards of K3 at once. No fault tried here does it. [What still can](#one-thing-that-touches-both-circuits) | K3 is on for good. Drives and stop switches work as above | the same test before each session |
+| K3 lets go when the voltage is too high | the program watches the same limit, and the clamp and the supply's own limit hold the voltage | half-yearly test: turn the supply up without drives. It passes while one of the two comparators works. Columns D and E of [the test on the workbench](pcb/README.md#step-3-the-supervisor-on-its-own) show both. When the reference U203 has come loose, K2 does not close at the next start |
 | K2 waits until the bus is charged | K2 closes at once onto the empty bus. The peak of current can weld its contacts, and then the stop relay refuses the next start | next start: one click instead of two |
 | The program sees the stop switch | the stop relay opens the contactors all the same, once its delay is over. The leg is not sat down before | next stop: the program reports the fault `CONTACTOR_OPEN` instead of a stop |
 | The program sees the contactors | nothing changes in a stop | after the next stop or the next start of the Teensy the program reports the fault `CONTACTOR_STUCK`, and gives no permit any more |
 | A stop takes the servo power | the program can still take it away with pin 32 | a test before each session, once neck, jaw and tail exist: press stop, the neck must get limp |
+
+### One thing that touches both circuits
+
+Both circuits lie on one board, so a loose screw, a drop of water, a crack or a hot part might reach both. What could it
+do? **The stop buttons need nothing from this board.** They take the plus away from the coils of K1 and K2, and that
+plus never comes here. Everything that cuts the power without a person goes another way: watchdog, permit, trip voltage
+and the program's own stop all act through one relay, K3, and through one wire, K3+. So one question is left: what can
+keep 24 V on that wire? K3 closes with 9.6 V and holds with less. Two separate boards would not change the answer,
+because the wire stays the same.
+
+| What happens | What it does |
+| --- | --- |
+| A crack, a broken corner, a plug that has come off | it opens tracks. Without the pump, the heartbeat or the permit K3 lets go. The power goes off |
+| A part that gets hot, or burns | the hottest one is Q201, and when it is hot it shorts the 24 V. No coil holds then |
+| Clean water | a drop between two pins has some ten thousand ohms (calculated), too much to hold a coil of 140 Ω. The board works or lets go |
+| **A loose piece of metal, 2.5 mm or longer,** between D207 and R217 or D203, on top of the board | joins V24 with K3+. **K3 stays on** |
+| **Salt water** at the same place | about 250 Ω for a drop (calculated). **K3 can stay on** until the salt has eaten the metal |
+| **24 V or 5 V touch the wire K3+ in the box** | **K3 stays on.** 5 V do not close it, but they hold it once it is closed. In the plug J201 a pole with 0 V lies on both sides of K3+ |
+
+In the last three cases the power stays on when the program hangs or takes its permit away. Then this still works: both
+stop buttons, the drives' own stop 0.05 s after the last command, and the program's order "no torque" on the CAN lines.
+You notice it in the test before each session: START before the profile is chosen must do nothing.
+
+**So keep loose metal and water away:** nylon screws and standoffs, a cover over the board or a closed box, no
+swarf left from drilling, and every strand of a wire inside its ferrule.
+
+## When 48 V touch the 24 V side
+
+The coils, the stop relay and the converter for 5 V are made for 24 V. When 48 V touch them, Q201 joins the 24 V with
+0 V as soon as they pass 27.5 V. Every coil drops. What happens then depends on the place where the 48 V come from:
+
+| The 48 V come from | What ends it | What Q201 stands |
+| --- | --- | --- |
+| behind K1: the wire between K1 and K2, the bus, a drive | **the box itself.** Both contactors have lost their 24 V and open within about 0.1 s (estimated). The stop relay then waits for START | 15 A for 0.1 s do no harm (calculated). From behind K2 the capacitor C1 adds its charge, 5 to 7 J, 60 to 100 A²s (calculated). Q201 is good for about 72 A²s. If it dies, it stays a short circuit as a rule, and the power stays off |
+| in front of K1: the supply lead, its fuse, and everything that hangs on the first terminal of K1 | **nothing. Only a person who switches the 48 V off.** The supply holds its limit of 15 A for ever, and a fuse of 15 A does not open at 15 A | 20 to 30 W of heat. The solder under it melts after about ten seconds (calculated). Then the joint opens or arcs, and the board chars (estimated) |
+
+A fuse in series with Q201 would not help: when it opens, the 48 V are back on the coils and on the stop relay. A larger
+thyristor on a heat sink would hold 15 A, but it costs more than the wires that make it needless.
+
+**So the box has to keep such a contact away. The rule for every machine that uses this board:** each 48 V wire in front
+of the contactors either
+
+1. has a fuse of 5 A at most at its source, made for at least 58 V DC. At 15 A it opens within about two seconds, from a
+   battery at once, and Q201 stays well. That is the rule for the wire to a converter that makes the 24 V;
+2. or has a second insulation over its whole length, lies apart from all 24 V wires, and ends where no 24 V wire can
+   reach it, also not one that has slipped out of its screw. That is the rule for the main wire.
+
+Never leave a machine alone while its 48 V are switched on.
 
 ## Values that must not change without a new simulation
 
 C201, C202, R205 to R207, R217, F201, D206 and the coil of K3 make the watchdog. R213 to R216 and U203 set the trip
 voltage. U201 must be an L293DD: the diodes inside are part of the pump, and the voltage it loses is counted in. After
 a change run `python -m electrical.simulate`.
+
+R131 and R232 are 470 Ω for a reason. The references U104 and U204 take a little current before they switch, 0.4 mA as a
+rule and 0.7 mA at most (their maker). With 1 kΩ that current alone would open the transistor beside them: the
+controller would cut its own 5 V, or the supervisor short its 24 V, although nothing is wrong. With 470 Ω both still
+work at 1 mA and 70 °C (simulated).
 
 ## What nobody has verified
 
@@ -460,8 +535,11 @@ a change run `python -m electrical.simulate`.
 - The rotation of the parts in the placement file against JLCPCB's own library.
   [The preview shows it](pcb/README.md#check-the-preview).
 - The price of the bare boards, see [the table](pcb/README.md#price).
-- Which capacitor U106 accepts at its output. Texas Instruments allows 1 to 50 µF with 0.001 to 20 Ω at its own version
-  ([TPS7B4250](https://ti.com/lit/pdf/slvsca0)). For Infineon's part a limit of 3 Ω was found only in a forum. C140, a
-  ceramic capacitor of 10 µF, fits both.
+- How much series resistance U106 accepts in the capacitor at its output. Infineon asks for 1 µF or more and calls small
+  ceramic capacitors stable ([product page](https://www.infineon.com/part/TLE4250-2G) and data sheet, both read through
+  search results). C140, a ceramic capacitor of 10 µF, fits. Texas Instruments allows the same for its version
+  ([TPS7B4250](https://ti.com/lit/pdf/slvsca0)).
+- What 24 V on a signal terminal do to the Teensy while the board has no supply: up to 8 mA then flow into a pin of the
+  dark Teensy (calculated), and the maker of its chip names no limit for that.
 - Some makers' data sheets could not be opened. [`pcb/pins.yaml`](pcb/pins.yaml) and
   [`pcb/parts.yaml`](pcb/parts.yaml) name the source of every pin and limit, and say where it is a second-hand one.

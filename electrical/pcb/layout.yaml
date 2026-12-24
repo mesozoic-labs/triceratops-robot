@@ -62,6 +62,7 @@ places:
   R207: [32.6, 34.8, 180]
   R217: [32.6, 39, 180]
   D203: [32.6, 43, 0]
+  R228: [48.3, 38, 90]               # near RES, so that only the current of lamp D224 crosses the board
 
   # heartbeat and permit come in from J202
   R201: [34.5, 83.5, 90]
@@ -80,10 +81,10 @@ places:
   C210: [36.4, 72.4, 0]
   R212: [36.4, 74.2, 0]
   C207: [21, 69.2, 0]
-  C209: [20.6, 75.4, 180]
+  C209: [20.6, 72.4, 180]
   R213: [30, 78.4, 180]
   R214: [34, 78.4, 0]
-  C208: [20.6, 72.4, 180]
+  C208: [20.6, 75.4, 180]
   R215: [25.4, 78.4, 0]
   R216: [21.4, 78.4, 180]
 
@@ -93,25 +94,24 @@ places:
   D223: [4, 71.6, 180]
   D224: [4, 75.6, 180]
   D225: [4, 79.6, 180]
-  R224: [14.8, 63.6, 0]
-  R225: [14.8, 67.6, 0]
-  R226: [14.8, 71.6, 0]
+  R224: [14, 63.6, 0]                # the track of EN12 beside them needs its 1 mm
+  R225: [14, 67.6, 0]
+  R226: [14, 71.6, 0]
   Q204: [19.6, 66.2, 0]
   R227: [19.6, 63, 0]
-  R228: [14.8, 75.6, 0]
-  R229: [14.8, 79.6, 0]
+  R229: [14, 79.6, 0]
   Q205: [19.6, 60, 0]
   R230: [19.6, 57.4, 0]
 
-  # test points in one column
+  # Test points in one column. Three stay beside their parts: V24 beside RES would be the one short that holds K3
   TP201: [47.6, 61.5, 0]
   TP202: [47.6, 64.6, 0]
-  TP203: [47.6, 67.7, 0]
+  TP203: [22, 81.8, 0]
   TP204: [47.6, 70.8, 0]
   TP205: [47.6, 73.9, 0]
-  TP206: [47.6, 77, 0]
+  TP206: [38.1, 44, 0]
   TP207: [47.6, 80.1, 0]
-  TP208: [47.6, 83.2, 0]
+  TP208: [22, 43.5, 0]
   TP209: [47.6, 86.3, 0]
   TP210: [47.6, 89.4, 0]
   TP211: [47.6, 92.5, 0]
@@ -202,10 +202,10 @@ places:
   C142: [102.8, 21, 0]
 
   # heartbeat and permit go out at J105
-  R151: [62.49, 81.6, 90]
+  R151: [62.49, 82.1, 90]
   D147: [62.49, 77.2, 90]
   R141: [62.49, 73.4, 90]
-  R152: [70.11, 81.6, 90]
+  R152: [70.11, 82.1, 90]
   D148: [70.11, 77.2, 90]
   R142: [70.11, 73.4, 90]
 
@@ -387,6 +387,12 @@ tracks:
   - [5V_R, F.Cu, 1.2, R235.2, [37.7, 21]]
   - [V5, F.Cu, 0.8, Q203.2, [39.35, 24.4], D208.1]
   - [V5, F.Cu, 0.8, [39.35, 24.4], [41.5, 24.4]]
+  # supervisor: the wire that senses K2-, more than 1 mm from the pump
+  - [K2-, F.Cu, 0.4, [20.3, 54.5], [25.2, 59.4]]
+  # supervisor: U202 between its pins 2 and 4, and straight through under it
+  - [V5, F.Cu, 0.5, [23.85, 69.7], [23.1, 69.7]]
+  - [SUP, F.Cu, 0.25, U202.5, U202.10]
+  - [BUS, F.Cu, 0.25, U202.7, U202.8]
 
   # controller: 5 V input
   - ["101:5V", F.Cu, 3, J101.1, [82.94, 19]]
@@ -403,6 +409,12 @@ tracks:
   # controller: 3.3 V for sensors and header
   - [3V3X, F.Cu, 1.2, [122.75, 74.4], [125.8, 74.4], C136.1]
   - [3V3X, F.Cu, 1, [125.8, 74.5], [130.2, 74.5], [131.3, 73.4]]
+  - [3V3_EXT, F.Cu, 1.2, [135.9, 74.6], [142.3, 81]]        # leaves room for a via beside J123
+  # controller: past the pins of J111, and away from the terminal of the permit
+  - [P2, B.Cu, 0.25, J111.4, [94.65, 10.86], [94.65, 17.5], [93.87, 18.28], [91.78, 18.28], [90.9, 19.16], [90.9, 30.1]]
+  - [VCL, F.Cu, 0.25, D148.2, [72.5, 78.15]]
+  - [VCL, B.Cu, 0.25, [72.5, 78.15], [72.5, 75.4], [65, 75.4], [65, 78.15]]
+  - [VCL, F.Cu, 0.25, [65, 78.15], D147.2]
   # controller: lights
   - [LIGHT_5V, F.Cu, 2, J107.3, [156.65, 67.51], [150.2, 61.06], F121.1]
   - [LIGHT_1V, F.Cu, 1.2, F121.2, J123.1]
@@ -431,7 +443,9 @@ vias:                               # net, then places
   - [V24, [16.2, 41.6], [25.4, 42.6]]
   - [5V_IO, [88.1, 25], [88.1, 26.1], [88.1, 27.2], [88.1, 29.6], [88.1, 30.7], [96.4, 4.1], [96.4, 5.1]]
   - [CAN_0V, [164.9, 13.6]]
+  - [V5, [23.1, 69.7]]
   - [SERVO_N, [158.4, 83.86]]
+  - [VCL, [72.5, 78.15], [65, 78.15]]
 
 # Filled areas beside the 0 V, which fills every layer by itself. Layer In1 is nothing but 0 V.
 areas:
@@ -443,9 +457,10 @@ areas:
   # U105 gives its heat to this one
   - {net: 3V3X, layer: F.Cu, solid: true, points: [[121.2, 71], [125.2, 71], [125.2, 77.6], [121.2, 77.6]]}
   - {net: 24V, layer: In2.Cu,
-     points: [[12.9, 18.8], [34.6, 18.8], [34.6, 33.4], [20.6, 33.4], [20.6, 36.6], [12.9, 36.6]]}
-  - {net: V24, layer: In2.Cu, points: [[1, 37.3], [27.6, 37.3], [27.6, 46.6], [1, 46.6]]}
-  - {net: V5, layer: In2.Cu, points: [[35.4, 18.8], [49.2, 18.8], [49.2, 94.6], [1, 94.6], [1, 47.4], [35.4, 47.4]]}
+     points: [[12.9, 18.8], [34.6, 18.8], [34.6, 33.4], [20.6, 33.4], [20.6, 36.2], [12.9, 36.2]]}
+  # ends 1.1 mm before the vias of K3+
+  - {net: V24, layer: In2.Cu, points: [[1, 37.3], [26.9, 37.3], [26.9, 46.3], [1, 46.3]]}
+  - {net: V5, layer: In2.Cu, points: [[35.7, 18.8], [49.2, 18.8], [49.2, 94.6], [1, 94.6], [1, 47.4], [35.7, 47.4]]}
   - {net: 5V_IO, layer: In2.Cu, points: [[55, 1], [163.6, 1], [163.6, 58], [160, 62], [160, 94], [55, 94]]}
 
 # Ways that carry more than a signal, for electrical/pcb/heat.py: what, net, from, to, amps, kelvin allowed. The fuses
@@ -488,9 +503,14 @@ prints:
   - ["{address}", 52.95, 52, 90, "", 1.1, F.SilkS]
   - ["TR-E-102", 2, 87.4, 0, left, 1.6, F.SilkS]
   - ["SUPERVISOR", 2, 90, 0, left, 1.6, F.SilkS]
+  - ["Q201 GETS HOT", 22.2, 19.5, 0, left, 0.9, F.SilkS]
   - ["TR-E-101", 55.6, 67.2, 0, left, 1.8, F.SilkS]
   - ["CONTROLLER", 55.6, 70.2, 0, left, 1.8, F.SilkS]
-  - ["USB", 100.8, 1.8, 0, "", 1.2, F.SilkS]
+  - ["USB", 100.8, 1.5, 0, "", 1.2, F.SilkS]       # with four corner pins, so that nobody plugs the Teensy in the other way
+  - ["GND", 96.3, 1.8, 0, "", 0.9, F.SilkS]
+  - ["VIN", 105.3, 1.8, 0, "", 0.9, F.SilkS]
+  - ["32", 95.8, 60, 0, "", 0.9, F.SilkS]
+  - ["33", 105.6, 59.1, 0, "", 0.9, F.SilkS]
   - ["TEENSY 4.1", 100.8, 32, 90, "", 2, F.SilkS]
   - ["IMU", 116.4, 42.2, 0, "", 1.2, F.SilkS]
   - ["TOUCH", 128.4, 42.2, 0, "", 1.2, F.SilkS]
@@ -515,3 +535,4 @@ prints:
 lines:                              # layer, width, then points
   - [F.SilkS, 0.15, [50, 1], [50, 103]]
   - [F.SilkS, 0.15, [54.1, 1], [54.1, 103]]
+  - [F.SilkS, 0.15, [97.95, 0.5], [97.95, 2.55], [103.65, 2.55], [103.65, 0.5]]      # the plug of the Teensy

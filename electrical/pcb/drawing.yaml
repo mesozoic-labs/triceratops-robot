@@ -378,7 +378,7 @@ TR-E-102:
         C212: [22, 4, down]
     Watchdog:
       at: [4, 45]
-      size: [76, 28]
+      size: [76, 26]
       ports: {HB: [3, 4, left], PERMIT: [4, 14, left], K3+: [71, 5, right], EN12: [18, 14, right]}
       parts:
         R201: [4, 4, right]
@@ -418,10 +418,10 @@ TR-E-102:
         R215: [18, 19, down]
         R216: [18, 25, down]
         C208: [24, 19, down]
-        U202.A: [36, 3, right]
-        U202.B: [36, 9, right]
-        U202.C: [36, 15, right]
-        U202.D: [36, 21, right]
+        U202.C: [36, 3, right]
+        U202.D: [36, 9, right]
+        U202.B: [36, 15, right]
+        U202.A: [36, 21, right]
         U202.E: [51, 24, right]
         C207: [56, 25, down]
     Release of K2:

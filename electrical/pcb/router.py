@@ -44,7 +44,8 @@ def copper() -> Iterator[tuple[str, int, int, int, int, list[float]]]:
             dx, dy = turn(p["x"], p["y"], a)
             w, h = p["size"][::-1] if round((a + p["turn"]) / 90) % 2 else p["size"]
             hole = p["kind"] != "smd"
-            kind = KINDS.index(class_of(net.split("/")[-1])) + len(KINDS)
+            # nothing forces a test point to stand close to anything, so it keeps the distance of a track
+            kind = KINDS.index(class_of(net.split("/")[-1])) + (0 if i.startswith("TP") else len(KINDS))
             if p["shape"] in ("circle", "oval"):
                 r = min(w, h) / 2
                 shape = 1, [x + dx - w / 2 + r, y + dy - h / 2 + r, x + dx + w / 2 - r, y + dy + h / 2 - r, 2 * r]
@@ -93,15 +94,20 @@ def task() -> str:
     return "\n".join(out) + "\n"
 
 
-def route(passes: int = 60) -> None:
+def solve(given: str, passes: int = 60) -> str:
+    """The tracks and vias that router.cpp finds for a task."""
     compiler = os.environ.get("CXX") or shutil.which("g++") or shutil.which("clang++")
     if not compiler:
         raise ToolError("no C++ compiler is found. Install g++, or set CXX to its path")
     with tempfile.TemporaryDirectory() as folder:
-        program, given, result = (Path(folder, name) for name in ("router", "task", "result"))
-        given.write_text(task())
+        program, question, answer = (Path(folder, name) for name in ("router", "task", "result"))
+        question.write_text(given)
         subprocess.run([compiler, "-O2", "-std=c++17", "-o", program, HERE / "router.cpp"], check=True)
-        if subprocess.run([program, given, result, str(passes)]).returncode:
+        if subprocess.run([program, question, answer, str(passes)]).returncode:
             raise ToolError("the router found no way for every net. Move parts in layout.yaml, "
                             "or lay a track there by hand")
-        ROUTES.write_text(HEAD_LINES + result.read_text())
+        return answer.read_text()
+
+
+def route() -> None:
+    ROUTES.write_text(HEAD_LINES + solve(task()))

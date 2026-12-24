@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -427,7 +428,7 @@ def echo(farads: float) -> float:
     return found["answer"] - found["edge"]
 
 
-def guard() -> list[Moment]:
+def guard() -> Iterator[Moment]:
     """The two 5 V inputs: a normal start, voltages that rise too far, and 24 V all of a sudden, either way round."""
     board = load_boards()["TR-E-101"]
     parts = elements(board, block(board, "5 V input with guard"), cold=True)
@@ -435,60 +436,60 @@ def guard() -> list[Moment]:
     ends = {"out": f"find v({o}) at=14.9m", "most": f"max v({o})", "across": "max v_across", "gate": "max v_gate",
             "back": "max v_back"}
     curves = {"v_across": f"v({m})-v({o})", "v_gate": f"v({m})-v({g})", "v_back": f"v({m})-v({i})"}
-    out = []
-    for text, params in (("low threshold, reference 2.48 V", "VTP=-1.0 VREF=2.48"),
-                         ("high threshold, reference 2.51 V", "VTP=-3.0 KPP=6 VREF=2.51")):
+    corners = {"high threshold, reference 2.48 V that takes 1 mA before": "VTP=-3.0 KPP=6 VREF=2.48 IDLE=1m",
+               "low threshold, reference 2.48 V": "VTP=-1.0 VREF=2.48",
+               "high threshold, reference 2.51 V": "VTP=-3.0 KPP=6 VREF=2.51"}
+    for text, params in corners.items():
         for volts, low, high in ((4.75, 4.5, None), (5.0, 4.75, None), (5.25, 5.0, None), (5.6, 5.3, None),
                                  (6.0, None, 0.5), (12, None, 0.5), (28.8, None, 0.5)):
             deck = [*parts, f".param {params}", f"Vs s 0 pwl(0 0 1m {volts})", "Rs s a 0.05", f"Ls a {i} 1u",
                     f"Rl {o} 0 8"]
-            out.append(Moment(f"{volts:g} V, {text}", measure(deck, "5u 15m 0 5u", ends, curves),
-                              {"out": (low, high), "most": (None, 5.8), "gate": (None, 20)}))
+            yield Moment(f"{volts:g} V, {text}", measure(deck, "5u 15m 0 5u", ends, curves),
+                         {"out": (low, high), "most": (None, 5.8), "gate": (None, 20)})
     for volts in (24, 28.8):
         for henry in ("0.2u", "1u", "3u"):
             for text, wave in (("into the dead board", f"0 0 0.1m 0 0.1001m {volts}"),
                                ("onto the running board", f"0 0 1u 5 10m 5 10.0001m {volts}")):
                 deck = [*parts, f"Vs s 0 pwl({wave})", "Rs s a 0.05", f"Ls a {i} {henry}", f"Rl {o} 0 8"]
-                out.append(Moment(f"{volts:g} V suddenly, {text}, {henry}H of wire",
-                                  measure(deck, "50n 15m 0 50n", ends, curves),
-                                  {"most": (None, 5.5), "across": (None, 40), "gate": (None, 20)}))
+                yield Moment(f"{volts:g} V suddenly, {text}, {henry}H of wire",
+                             measure(deck, "50n 15m 0 50n", ends, curves),
+                             {"most": (None, 5.5), "across": (None, 40), "gate": (None, 20)})
     for henry in ("0.2u", "1u", "3u"):
         deck = [*parts, "Vs s 0 pwl(0 0 0.1m 0 0.1001m -24)", "Rs s a 0.05", f"Ls a {i} {henry}", f"Rl {o} 0 8"]
-        out.append(Moment(f"24 V suddenly, the wrong way round, {henry}H of wire",
-                          measure(deck, "50n 15m 0 50n", ends, curves), {"out": (-0.05, 0.05), "back": (None, 40)}))
+        yield Moment(f"24 V suddenly, the wrong way round, {henry}H of wire",
+                     measure(deck, "50n 15m 0 50n", ends, curves), {"out": (-0.05, 0.05), "back": (None, 40)})
     board = load_boards()["TR-E-102"]
     parts, i, o = elements(board, block(board, "5 V input"), cold=True), node("5V"), node("V5")
     for volts in (28.8, -24):
         for henry in ("0.2u", "1u", "3u"):
             deck = [*parts, f"Vs s 0 pwl(0 0 0.1m 0 0.1001m {volts})", "Rs s a 0.05", f"Ls a {i} {henry}",
                     f"Rl {o} 0 200"]
-            out.append(Moment(f"supervisor: {volts:g} V suddenly on its 5 V terminal, {henry}H of wire",
-                              measure(deck, "50n 3m 0 100n", {"most": f"max v({o})", "back": "max v_back"},
-                                      {"v_back": f"v({o})-v({i})"}), {"most": (None, 36), "back": (None, 40)}))
-    return out
+            yield Moment(f"supervisor: {volts:g} V suddenly on its 5 V terminal, {henry}H of wire",
+                         measure(deck, "50n 3m 0 100n", {"most": f"max v({o})", "back": "max v_back"},
+                                 {"v_back": f"v({o})-v({i})"}), {"most": (None, 36), "back": (None, 40)})
 
 
-def crowbar() -> list[Moment]:
+def crowbar() -> Iterator[Moment]:
     """The 24 V input of the supervisor: when Q201 fires and when not, and how high the 24 V get when 48 V touch it."""
     board = load_boards()["TR-E-102"]
     parts = elements(board, block(board, "24 V input"), cold=True)
     r, g = node("24V"), node("SCR_G")
     rail = [f"Rload {r} 0 60", f"Crail {r} rr 1u", "Rrail rr 0 0.05"]       # coils and the capacitors of the box
-    out = []
-    for vref in (2.48, 2.495, 2.51):
-        deck = [*parts, *rail, f".param VREF={vref} IDLE=0.2m", "Vs s 0 pwl(0 0 1m 24 20m 24 60m 34)", f"Rs s {r} 0.1"]
-        out.append(Moment(f"the adapter rises slowly, reference {vref:g} V",
-                          measure(deck, "20u 60m 0 20u", {"fires": f"max v({r})", "before": f"find v({g}) at=25m"}),
-                          {"fires": (26.4, 28.8), "before": (None, 0.2)}))
+    for vref, idle in ((2.48, "1m"), (2.51, "1m"), (2.48, "0.2m"), (2.495, "0.2m"), (2.51, "0.2m")):
+        deck = [*parts, *rail, f".param VREF={vref} IDLE={idle}", "Vs s 0 pwl(0 0 1m 24 20m 24 60m 34)",
+                f"Rs s {r} 0.1"]
+        yield Moment(f"the adapter rises slowly, reference {vref:g} V, it takes {idle}A before",
+                     measure(deck, "20u 60m 0 20u", {"fires": f"max v({r})", "before": f"find v({g}) at=25m"}),
+                     {"fires": (26.4, 28.8), "before": (None, 0.2)})
     for volts in (25.2, -24):
         for henry in ("0.3u", "1u", "3u"):
             deck = [*parts, f"Vs s 0 pwl(0 0 0.1m 0 0.1001m {volts})", "Rs s a 0.05", f"Ls a {r} {henry}",
                     f"Rl {node('V24')} 0 200"]
-            out.append(Moment(f"{volts:g} V plugged in, {henry}H of wire",
-                              measure(deck, "50n 3m 0 100n", {"gate": f"max v({g})", "end": f"find v({r}) at=2.9m",
-                                                              "back": "max v_back"},
-                                      {"v_back": f"v({node('V24')})-v({r})"}),
-                              {"gate": (None, 0.2), "end": (volts - 0.2, volts + 0.2), "back": (None, 40)}))
+            yield Moment(f"{volts:g} V plugged in, {henry}H of wire",
+                         measure(deck, "50n 3m 0 100n", {"gate": f"max v({g})", "end": f"find v({r}) at=2.9m",
+                                                         "back": "max v_back"},
+                                 {"v_back": f"v({node('V24')})-v({r})"}),
+                         {"gate": (None, 0.2), "end": (volts - 0.2, volts + 0.2), "back": (None, 40)})
     for henry in ("0.3u", "1u", "3u"):
         deck = [*parts, *rail, "V24 a 0 pwl(0 0 0.3m 24)", "B24 a r1 I = 4*tanh(max(0, V(a,r1))*2)",
                 "C24 r1 r2 470u", "R24 r2 0 0.05", f"D24 r1 {r} DADAPTER",
@@ -497,13 +498,12 @@ def crowbar() -> list[Moment]:
                 f"S1 q2 {r} cc 0 TOUCH", "Vc cc 0 pwl(0 0 1m 0 1.0001m 1)",
                 ".model TOUCH SW(vt=0.5 vh=0.1 ron=5m roff=1e7)"]
         got = measure(deck, "20n 2m 0 100n", {"peak": f"max v({r}) from=1m to=1.2m",
-                                                "up": f"when v({r})=28.8 rise=1 td=1m",
+                                              "up": f"when v({r})=28.8 rise=1 td=1m",
                                               "down": f"when v({r})=28.8 fall=last",
-                                                "end": f"find v({r}) at=1.95m"})
+                                              "end": f"find v({r}) at=1.95m"})
         got["microseconds"] = 1e6 * (got["down"] - got["up"])
-        out.append(Moment(f"48 V touch the 24 V, {henry}H of wire", got,
-                          {"microseconds": (None, 20), "end": (None, 3), "peak": (None, 48)}))
-    return out
+        yield Moment(f"48 V touch the 24 V, {henry}H of wire", got,
+                     {"microseconds": (None, 20), "end": (None, 3), "peak": (None, 48)})
 
 
 def main() -> int:

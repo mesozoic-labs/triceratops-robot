@@ -8,7 +8,7 @@
 # bench    the finished board on the workbench: lowest and highest volts at test points and terminals, which lamps are
 #          on, and the most amps that each supply gives
 # ohms     resistances between two terminals without any supply
-circuit: b1daf1b5edfe
+circuit: 650b00faa9fa
 work:
   TR-E-101:
     U101: [V at pin VIN, 4.88, 5.5]
@@ -19,12 +19,12 @@ work:
     Q101: [V at the gate, -5.2, 20]
     D130: [V, 5.24, 24]
     Q102: [V at the gate, -5.2, 20]
-    R130: [V, 9.18e-05, 75]
+    R130: [V, 5.26e-07, 75]
     C131: [V, 5.2, 50]
     Q103: [V, -5.2, 40]
-    R131: [V, 0.4, 75]
+    R131: [V, 0.188, 75]
     R132: [V, 0.8, 200]
-    U104: [V, 4.0, 37]
+    U104: [V, 4.21, 37]
     R133: [V, 2.95, 75]
     R134: [V, 2.25, 75]
     C132: [V, 5.15, 25]
@@ -61,7 +61,7 @@ work:
     D141: [A, 0.0, 0.15]
     C101: [V, 2.55, 50]
     R106: [V, 0.0747, 200]
-    D142: [A, 1.6e-05, 0.15]
+    D142: [A, 1.5e-05, 0.15]
     C102: [V, 3.22, 50]
     R111: [V, -3.07, 75]
     R121: [V, 3.02e-06, 75]
@@ -179,19 +179,19 @@ work:
     D135: [A, 0.00135, 0.02]
     R178: [V, 0.000416, 75]
     C171: [V, 1.83, 16]
-    D136: [A, 1.0e-06, 0.02]
+    D136: [A, 0.0, 0.02]
     D137: [V backward, 1.45, 75]
   TR-E-102:
     R221: [V, 22.9, 75]
     R222: [V, 2.29, 75]
     C211: [V, 2.29, 50]
-    U204: [V, 22.9, 37]
+    U204: [V, 23.1, 37]
     R231: [V, 1.88, 200]
-    R232: [V, 0.4, 75]
+    R232: [V, 0.188, 75]
     Q206: [V, -25.2, 40]
-    R233: [V, 1.71e-05, 200]
-    R234: [V, 1.71e-05, 75]
-    C213: [V, 1.71e-05, 50]
+    R233: [V, 2.55e-07, 200]
+    R234: [V, 2.55e-07, 75]
+    C213: [V, 2.55e-07, 50]
     F201: [V, 0.0152, 60]
     D206: [A, 0.0196, 3]
     D207: [V backward, 25.0, 26]
@@ -666,7 +666,7 @@ wrong:
   TR-E-102 24V -24 V no supply:
     ok: true
     parts:
-    - [R234, W, 0.0623, 0.1]
+    - [R234, W, 0.0902, 0.1]
   TR-E-102 K2- 24 V at work:
     ok: true
     parts:
@@ -708,12 +708,26 @@ wrong:
     parts:
     - [U201, V at pin IN1, 5.72, 7]
 moments:
+  'guard: 4.75 V, high threshold, reference 2.48 V that takes 1 mA before': {ok: true, out: 4.58, most: 4.58, across: 4.73,
+    gate: 4.65, back: -0.0078}
+  'guard: 5 V, high threshold, reference 2.48 V that takes 1 mA before': {ok: true, out: 4.84, most: 4.84, across: 4.98,
+    gate: 4.9, back: -0.0078}
+  'guard: 5.25 V, high threshold, reference 2.48 V that takes 1 mA before': {ok: true, out: 5.09, most: 5.09, across: 5.23,
+    gate: 5.16, back: -0.0078}
+  'guard: 5.6 V, high threshold, reference 2.48 V that takes 1 mA before': {ok: true, out: 5.45, most: 5.45, across: 5.58,
+    gate: 5.51, back: -0.0078}
+  'guard: 6 V, high threshold, reference 2.48 V that takes 1 mA before': {ok: true, out: 1.01e-09, most: 4.11e-06, across: 5.73,
+    gate: 2.76, back: -0.0078}
+  'guard: 12 V, high threshold, reference 2.48 V that takes 1 mA before': {ok: true, out: 2.05e-09, most: 9.6e-06, across: 11.4,
+    gate: 1.18, back: -0.0078}
+  'guard: 28.8 V, high threshold, reference 2.48 V that takes 1 mA before': {ok: true, out: 4.99e-09, most: 2.02e-05, across: 28.2,
+    gate: 0.536, back: -0.0078}
   'guard: 4.75 V, low threshold, reference 2.48 V': {ok: true, out: 4.58, most: 4.58, across: 4.16, gate: 4.65, back: -0.0078}
   'guard: 5 V, low threshold, reference 2.48 V': {ok: true, out: 4.83, most: 4.83, across: 4.26, gate: 4.9, back: -0.0078}
   'guard: 5.25 V, low threshold, reference 2.48 V': {ok: true, out: 5.08, most: 5.08, across: 4.35, gate: 5.15, back: -0.0078}
   'guard: 5.6 V, low threshold, reference 2.48 V': {ok: true, out: 5.42, most: 5.42, across: 4.48, gate: 5.49, back: -0.0078}
-  'guard: 6 V, low threshold, reference 2.48 V': {ok: true, out: 4.0e-05, most: 5.48, across: 5.73, gate: 2.55, back: -0.0078}
-  'guard: 12 V, low threshold, reference 2.48 V': {ok: true, out: 2.1e-09, most: 1.56e-05, across: 11.4, gate: 1.01, back: -0.0078}
+  'guard: 6 V, low threshold, reference 2.48 V': {ok: true, out: 4.0e-05, most: 5.49, across: 5.73, gate: 2.55, back: -0.0078}
+  'guard: 12 V, low threshold, reference 2.48 V': {ok: true, out: 2.13e-09, most: 2.02e-05, across: 11.4, gate: 1.01, back: -0.0078}
   'guard: 28.8 V, low threshold, reference 2.48 V': {ok: true, out: 4.99e-09, most: 2.02e-05, across: 28.2, gate: 0.525,
     back: -0.0078}
   'guard: 4.75 V, high threshold, reference 2.51 V': {ok: true, out: 4.58, most: 4.58, across: 4.74, gate: 4.65, back: -0.0078}
@@ -721,38 +735,38 @@ moments:
   'guard: 5.25 V, high threshold, reference 2.51 V': {ok: true, out: 5.09, most: 5.09, across: 5.23, gate: 5.16, back: -0.0078}
   'guard: 5.6 V, high threshold, reference 2.51 V': {ok: true, out: 5.45, most: 5.45, across: 5.58, gate: 5.51, back: -0.0078}
   'guard: 6 V, high threshold, reference 2.51 V': {ok: true, out: 1.02e-09, most: 4.12e-06, across: 5.8, gate: 2.83, back: -0.0078}
-  'guard: 12 V, high threshold, reference 2.51 V': {ok: true, out: 2.05e-09, most: 9.59e-06, across: 11.4, gate: 1.18, back: -0.0078}
-  'guard: 28.8 V, high threshold, reference 2.51 V': {ok: true, out: 4.99e-09, most: 2.02e-05, across: 28.2, gate: 0.546,
+  'guard: 12 V, high threshold, reference 2.51 V': {ok: true, out: 2.05e-09, most: 9.61e-06, across: 11.4, gate: 1.19, back: -0.0078}
+  'guard: 28.8 V, high threshold, reference 2.51 V': {ok: true, out: 4.99e-09, most: 2.02e-05, across: 28.2, gate: 0.548,
     back: -0.0078}
-  'guard: 24 V suddenly, into the dead board, 0.2uH of wire': {ok: true, out: 4.15e-09, most: 5.35e-05, across: 23.4, gate: 0.0308,
+  'guard: 24 V suddenly, into the dead board, 0.2uH of wire': {ok: true, out: 4.15e-09, most: 5.35e-05, across: 23.4, gate: 0.0309,
     back: -0.0078}
-  'guard: 24 V suddenly, onto the running board, 0.2uH of wire': {ok: true, out: 4.45e-05, most: 4.96, across: 23.4, gate: 4.89,
+  'guard: 24 V suddenly, onto the running board, 0.2uH of wire': {ok: true, out: 4.45e-05, most: 4.97, across: 23.4, gate: 4.89,
     back: -0.0078}
-  'guard: 24 V suddenly, into the dead board, 1uH of wire': {ok: true, out: 4.15e-09, most: 5.58e-05, across: 24.1, gate: 0.0311,
+  'guard: 24 V suddenly, into the dead board, 1uH of wire': {ok: true, out: 4.15e-09, most: 5.58e-05, across: 24.1, gate: 0.0312,
     back: -0.0078}
-  'guard: 24 V suddenly, onto the running board, 1uH of wire': {ok: true, out: 4.46e-05, most: 5.03, across: 23.4, gate: 4.89,
+  'guard: 24 V suddenly, onto the running board, 1uH of wire': {ok: true, out: 4.46e-05, most: 5.06, across: 23.4, gate: 4.89,
     back: -0.0078}
   'guard: 24 V suddenly, into the dead board, 3uH of wire': {ok: true, out: 4.15e-09, most: 5.93e-05, across: 26.2, gate: 0.0319,
     back: -0.0078}
-  'guard: 24 V suddenly, onto the running board, 3uH of wire': {ok: true, out: 4.46e-05, most: 5.09, across: 23.4, gate: 4.89,
+  'guard: 24 V suddenly, onto the running board, 3uH of wire': {ok: true, out: 4.47e-05, most: 5.17, across: 23.4, gate: 4.89,
     back: -0.0078}
   'guard: 28.8 V suddenly, into the dead board, 0.2uH of wire': {ok: true, out: 4.98e-09, most: 6.3e-05, across: 28.2, gate: 0.0326,
     back: -0.0078}
-  'guard: 28.8 V suddenly, onto the running board, 0.2uH of wire': {ok: true, out: 4.45e-05, most: 4.94, across: 28.2, gate: 4.88,
+  'guard: 28.8 V suddenly, onto the running board, 0.2uH of wire': {ok: true, out: 4.45e-05, most: 4.96, across: 28.2, gate: 4.89,
     back: -0.0078}
   'guard: 28.8 V suddenly, into the dead board, 1uH of wire': {ok: true, out: 4.98e-09, most: 6.54e-05, across: 29.0, gate: 0.0329,
     back: -0.0078}
-  'guard: 28.8 V suddenly, onto the running board, 1uH of wire': {ok: true, out: 4.45e-05, most: 5.01, across: 28.2, gate: 4.89,
+  'guard: 28.8 V suddenly, onto the running board, 1uH of wire': {ok: true, out: 4.46e-05, most: 5.04, across: 28.2, gate: 4.89,
     back: -0.0078}
   'guard: 28.8 V suddenly, into the dead board, 3uH of wire': {ok: true, out: 4.98e-09, most: 6.82e-05, across: 30.9, gate: 0.0336,
     back: -0.0078}
-  'guard: 28.8 V suddenly, onto the running board, 3uH of wire': {ok: true, out: 4.46e-05, most: 5.07, across: 28.2, gate: 4.89,
+  'guard: 28.8 V suddenly, onto the running board, 3uH of wire': {ok: true, out: 4.47e-05, most: 5.14, across: 28.2, gate: 4.89,
     back: -0.0078}
-  'guard: 24 V suddenly, the wrong way round, 0.2uH of wire': {ok: true, out: -3.63e-10, most: -3.94e-12, across: -0.000888,
+  'guard: 24 V suddenly, the wrong way round, 0.2uH of wire': {ok: true, out: -3.63e-10, most: -3.94e-12, across: -0.000889,
     gate: 0.00718, back: 24.0}
-  'guard: 24 V suddenly, the wrong way round, 1uH of wire': {ok: true, out: -3.33e-10, most: -3.94e-12, across: 0.0198,
+  'guard: 24 V suddenly, the wrong way round, 1uH of wire': {ok: true, out: -3.32e-10, most: -3.94e-12, across: 0.0198,
     gate: 0.0067, back: 24.7}
-  'guard: 24 V suddenly, the wrong way round, 3uH of wire': {ok: true, out: -2.86e-10, most: -3.94e-12, across: 0.0785,
+  'guard: 24 V suddenly, the wrong way round, 3uH of wire': {ok: true, out: -2.85e-10, most: -3.94e-12, across: 0.0785,
     gate: 0.00595, back: 26.8}
   'guard: supervisor: 28.8 V suddenly on its 5 V terminal, 0.2uH of wire': {ok: true, most: 28.6, back: -4.63e-25}
   'guard: supervisor: 28.8 V suddenly on its 5 V terminal, 1uH of wire': {ok: true, most: 28.6, back: -4.22e-25}
@@ -760,79 +774,29 @@ moments:
   'guard: supervisor: -24 V suddenly on its 5 V terminal, 0.2uH of wire': {ok: true, most: -4.7e-25, back: 24.2}
   'guard: supervisor: -24 V suddenly on its 5 V terminal, 1uH of wire': {ok: true, most: -4.7e-25, back: 24.6}
   'guard: supervisor: -24 V suddenly on its 5 V terminal, 3uH of wire': {ok: true, most: -4.7e-25, back: 25.4}
-  'crowbar: the adapter rises slowly, reference 2.48 V': {ok: true, fires: 27.3, before: 4.93e-08}
-  'crowbar: the adapter rises slowly, reference 2.495 V': {ok: true, fires: 27.5, before: 4.93e-08}
-  'crowbar: the adapter rises slowly, reference 2.51 V': {ok: true, fires: 27.7, before: 4.93e-08}
-  'crowbar: 25.2 V plugged in, 0.3uH of wire': {ok: true, gate: 0.00914, end: 25.2, back: 8.77e-09}
+  'crowbar: the adapter rises slowly, reference 2.48 V, it takes 1mA before': {ok: true, fires: 27.3, before: 1.2e-05}
+  'crowbar: the adapter rises slowly, reference 2.51 V, it takes 1mA before': {ok: true, fires: 27.7, before: 1.2e-05}
+  'crowbar: the adapter rises slowly, reference 2.48 V, it takes 0.2mA before': {ok: true, fires: 27.3, before: 4.89e-08}
+  'crowbar: the adapter rises slowly, reference 2.495 V, it takes 0.2mA before': {ok: true, fires: 27.5, before: 4.89e-08}
+  'crowbar: the adapter rises slowly, reference 2.51 V, it takes 0.2mA before': {ok: true, fires: 27.7, before: 4.89e-08}
+  'crowbar: 25.2 V plugged in, 0.3uH of wire': {ok: true, gate: 0.00389, end: 25.2, back: 8.77e-09}
   'crowbar: 25.2 V plugged in, 1uH of wire': {ok: true, gate: 0.00207, end: 25.2, back: 8.77e-09}
-  'crowbar: 25.2 V plugged in, 3uH of wire': {ok: true, gate: 0.00102, end: 25.2, back: 8.77e-09}
-  'crowbar: -24 V plugged in, 0.3uH of wire': {ok: true, gate: -4.38e-18, end: -24.0, back: 24.7}
-  'crowbar: -24 V plugged in, 1uH of wire': {ok: true, gate: -4.38e-18, end: -24.0, back: 27.5}
-  'crowbar: -24 V plugged in, 3uH of wire': {ok: true, gate: -4.18e-18, end: -24.0, back: 34.2}
-  'crowbar: 48 V touch the 24 V, 0.3uH of wire': {ok: true, peak: 31.9, up: 0.001, down: 0.00101, end: 1.53, microseconds: 4.93}
-  'crowbar: 48 V touch the 24 V, 1uH of wire': {ok: true, peak: 30.0, up: 0.001, down: 0.00101, end: 1.53, microseconds: 3.41}
-  'crowbar: 48 V touch the 24 V, 3uH of wire': {ok: true, peak: 29.4, up: 0.00101, down: 0.00101, end: 1.53, microseconds: 1.27}
+  'crowbar: 25.2 V plugged in, 3uH of wire': {ok: true, gate: 0.00103, end: 25.2, back: 8.77e-09}
+  'crowbar: -24 V plugged in, 0.3uH of wire': {ok: true, gate: -4.26e-18, end: -24.0, back: 24.3}
+  'crowbar: -24 V plugged in, 1uH of wire': {ok: true, gate: -4.38e-18, end: -24.0, back: 27.4}
+  'crowbar: -24 V plugged in, 3uH of wire': {ok: true, gate: -3.99e-18, end: -24.0, back: 33.5}
+  'crowbar: 48 V touch the 24 V, 0.3uH of wire': {ok: true, peak: 31.9, up: 0.001, down: 0.00101, end: 1.53, microseconds: 4.94}
+  'crowbar: 48 V touch the 24 V, 1uH of wire': {ok: true, peak: 30.0, up: 0.001, down: 0.00101, end: 1.53, microseconds: 3.33}
+  'crowbar: 48 V touch the 24 V, 3uH of wire': {ok: true, peak: 29.4, up: 0.00101, down: 0.00101, end: 1.53, microseconds: 1.33}
 bench:
-  supervisor, 24 V and 5 V:
-    volts:
-      TP201: [2.43, 2.56]
-      TP202: [0.9, 0.96]
-      TP203: [-0.01, 0.01]
-      TP204: [-0.01, 0.01]
-      TP205: [0.07, 0.09]
-      TP206: [0.0, 0.01]
-      TP207: [0.0, 0.01]
-      TP208: [22.11, 25.46]
-      TP209: [4.62, 5.33]
-    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'off'}
-    amps: {5V: 0.028, 24V: 0.02}
-  supervisor, PERMIT joined with 5V:
-    volts:
-      TP201: [2.43, 2.56]
-      TP202: [0.9, 0.96]
-      TP203: [-0.01, 0.01]
-      TP204: [-0.01, 0.01]
-      TP205: [0.07, 0.09]
-      TP206: [0.0, 0.01]
-      TP207: [4.19, 4.83]
-      TP208: [22.11, 25.46]
-      TP209: [4.62, 5.33]
-    lamps: {24V: 'on', 5V: 'on', PERMIT: 'on', K3: 'off', K2: 'off'}
-    amps: {5V: 0.03, 24V: 0.02}
-  supervisor, a cell of 1.5 V on VSUP and VBUS:
-    volts:
-      TP201: [2.43, 2.56]
-      TP202: [0.86, 0.92]
-      TP203: [1.16, 1.22]
-      TP204: [1.16, 1.22]
-      TP205: [3.9, 4.5]
-      TP206: [0.0, 0.01]
-      TP207: [0.0, 0.01]
-      TP208: [22.11, 25.46]
-      TP209: [4.62, 5.33]
-    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'on'}
-    amps: {5V: 0.029, 24V: 0.02}
-  supervisor, PERMIT and VSUP joined with 5V:
-    volts:
-      TP201: [2.43, 2.56]
-      TP202: [0.9, 0.96]
-      TP203: [-0.01, 0.01]
-      TP204: [3.7, 4.27]
-      TP205: [0.07, 0.09]
-      TP206: [0.0, 0.01]
-      TP207: [0.3, 0.35]
-      TP208: [22.11, 25.46]
-      TP209: [4.62, 5.33]
-    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'off'}
-    amps: {5V: 0.034, 24V: 0.02}
   controller, 5 V, no Teensy:
     volts:
-      TP101: [4.64, 5.35]
-      TP102: [4.64, 5.35]
+      TP101: [4.59, 5.4]
+      TP102: [4.59, 5.4]
       TP103: [0.0, 0.01]
-      TP104: [3.23, 3.37]
+      TP104: [3.2, 3.4]
       TP105: [-0.01, 0.01]
-      TP106: [2.75, 2.9]
+      TP106: [2.72, 2.92]
       TP107: [0.0, 0.01]
       TP108: [0.0, 0.01]
       TP109: [0.0, 0.01]
@@ -850,12 +814,12 @@ bench:
     amps: {5V: 0.03, LIGHT_5V: 0.0}
   controller, 5 V, no Teensy, STOP and FB on 24 V:
     volts:
-      TP101: [4.64, 5.35]
-      TP102: [4.64, 5.35]
+      TP101: [4.59, 5.4]
+      TP102: [4.59, 5.4]
       TP103: [0.0, 0.01]
-      TP104: [3.23, 3.37]
+      TP104: [3.2, 3.4]
       TP105: [-0.01, 0.01]
-      TP106: [2.75, 2.9]
+      TP106: [2.72, 2.92]
       TP107: [0.0, 0.01]
       TP108: [0.0, 0.01]
       TP109: [0.0, 0.01]
@@ -873,22 +837,22 @@ bench:
     amps: {5V: 0.03, LIGHT_5V: 0.0}
   controller, with the Teensy, after its start:
     volts:
-      TP101: [4.62, 5.33]
-      TP102: [4.35, 5.05]
-      TP103: [3.21, 3.35]
-      TP104: [3.23, 3.37]
-      TP105: [3.21, 3.35]
-      TP106: [2.75, 2.9]
-      TP107: [3.21, 3.35]
-      TP108: [3.21, 3.35]
+      TP101: [4.57, 5.38]
+      TP102: [4.31, 5.1]
+      TP103: [3.18, 3.39]
+      TP104: [3.2, 3.4]
+      TP105: [3.18, 3.39]
+      TP106: [2.72, 2.92]
+      TP107: [3.18, 3.39]
+      TP108: [3.18, 3.39]
       TP109: [0.0, 0.01]
       TP110: [0.06, 0.07]
-      TP111: [3.21, 3.35]
-      TP112: [3.21, 3.35]
-      TP113: [3.21, 3.35]
-      TP114: [3.21, 3.35]
+      TP111: [3.18, 3.39]
+      TP112: [3.18, 3.39]
+      TP113: [3.18, 3.39]
+      TP114: [3.18, 3.39]
       TP115: [-0.01, 0.01]
-      3V3_CUR: [3.21, 3.35]
+      3V3_CUR: [3.18, 3.39]
       HB: [0.0, 0.01]
       PERMIT: [0.0, 0.01]
       SERVO_EN: [-0.01, 0.01]
@@ -896,37 +860,102 @@ bench:
     amps: {5V: 0.114, LIGHT_5V: 0.0}
   controller, with the Teensy, STOP and FB on 24 V, after p, s, b, b:
     volts:
-      TP101: [4.61, 5.33]
-      TP102: [4.35, 5.05]
-      TP103: [3.21, 3.35]
-      TP104: [3.23, 3.37]
-      TP105: [3.21, 3.35]
-      TP106: [2.75, 2.9]
+      TP101: [4.57, 5.38]
+      TP102: [4.31, 5.1]
+      TP103: [3.18, 3.39]
+      TP104: [3.2, 3.4]
+      TP105: [3.18, 3.39]
+      TP106: [2.72, 2.92]
       TP107: [0.0, 0.01]
       TP108: [0.0, 0.01]
       TP109: [0.0, 0.01]
       TP110: [0.06, 0.07]
-      TP111: [3.21, 3.35]
-      TP112: [3.21, 3.35]
-      TP113: [3.21, 3.35]
-      TP114: [3.21, 3.35]
-      TP115: [23.38, 24.34]
-      3V3_CUR: [3.21, 3.35]
-      HB: [3.2, 3.34]
-      PERMIT: [3.2, 3.34]
-      SERVO_EN: [23.38, 24.34]
+      TP111: [3.18, 3.39]
+      TP112: [3.18, 3.39]
+      TP113: [3.18, 3.39]
+      TP114: [3.18, 3.39]
+      TP115: [21.98, 25.81]
+      3V3_CUR: [3.18, 3.39]
+      HB: [3.16, 3.37]
+      PERMIT: [3.16, 3.37]
+      SERVO_EN: [21.98, 25.81]
     lamps: {5V: 'on', TEENSY 3V3: 'on', 3V3: 'on', HEARTBEAT: 'off'}
     amps: {5V: 0.115, LIGHT_5V: 0.0}
+  supervisor, 24 V and 5 V:
+    volts:
+      TP201: [2.47, 2.52]
+      TP202: [0.89, 0.97]
+      TP203: [-0.01, 0.01]
+      TP204: [-0.01, 0.01]
+      TP205: [0.07, 0.09]
+      TP206: [0.0, 0.01]
+      TP207: [0.0, 0.01]
+      TP208: [21.88, 25.71]
+      TP209: [4.57, 5.38]
+    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'off'}
+    amps: {5V: 0.063, 24V: 0.02}
+  supervisor, PERMIT joined with 5V:
+    volts:
+      TP201: [2.47, 2.52]
+      TP202: [0.89, 0.97]
+      TP203: [-0.01, 0.01]
+      TP204: [-0.01, 0.01]
+      TP205: [0.07, 0.09]
+      TP206: [0.0, 0.01]
+      TP207: [4.15, 4.88]
+      TP208: [21.88, 25.71]
+      TP209: [4.57, 5.38]
+    lamps: {24V: 'on', 5V: 'on', PERMIT: 'on', K3: 'off', K2: 'off'}
+    amps: {5V: 0.065, 24V: 0.02}
+  supervisor, a cell of 1.5 V on VSUP and VBUS:
+    volts:
+      TP201: [2.47, 2.52]
+      TP202: [0.86, 0.93]
+      TP203: [0.88, 1.36]
+      TP204: [0.88, 1.36]
+      TP205: [2.9, 4.54]
+      TP206: [0.0, 0.01]
+      TP207: [0.0, 0.01]
+      TP208: [21.88, 25.71]
+      TP209: [4.57, 5.38]
+    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'on'}
+    amps: {5V: 0.064, 24V: 0.02}
+  supervisor, PERMIT and VSUP joined with 5V:
+    volts:
+      TP201: [2.47, 2.52]
+      TP202: [0.89, 0.97]
+      TP203: [-0.01, 0.01]
+      TP204: [3.66, 4.31]
+      TP205: [0.07, 0.09]
+      TP206: [0.0, 0.01]
+      TP207: [0.02, 0.7]
+      TP208: [21.88, 25.71]
+      TP209: [4.57, 5.38]
+    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'off'}
+    amps: {5V: 0.069, 24V: 0.02}
+  supervisor, PERMIT and VBUS joined with 5V:
+    volts:
+      TP201: [2.47, 2.52]
+      TP202: [0.89, 0.97]
+      TP203: [3.66, 4.31]
+      TP204: [-0.01, 0.01]
+      TP205: [0.07, 0.09]
+      TP206: [0.0, 0.01]
+      TP207: [0.02, 0.7]
+      TP208: [21.88, 25.71]
+      TP209: [4.57, 5.38]
+    lamps: {24V: 'on', 5V: 'on', PERMIT: 'off', K3: 'off', K2: 'off'}
+    amps: {5V: 0.069, 24V: 0.02}
 ohms:
-  TR-E-102 24V 0V: [1680.0, 14900.0]
+  TR-E-102 24V 0V: [1680.0, 24200.0]
   TR-E-102 HB 0V: [4120.0, 23000.0]
   TR-E-102 PERMIT 0V: [4060.0, 11000.0]
   TR-E-102 VSUP 0V: [4900.0, 4900.0]
   TR-E-102 VBUS 0V: [4900.0, 4900.0]
-  TR-E-102 K2- 0V: [1000.0, 251000.0]
-  TR-E-101 VBUS 0V_VBUS: [3570.0, 5080.0]
+  TR-E-102 K2- 0V: [1000.0, 256000.0]
+  TR-E-101 VBUS 0V_VBUS: [3570.0, 5100.0]
   TR-E-101 CAN0_0V 0V: [8.3, 8.3]
+  TR-E-101 SERVO_EN 0V_EN: [20100.0, 135000000.0]
   TR-E-101 CAN0_H CAN0_L: [128.0, 128.0]
   TR-E-101 CAN1_H CAN1_L: [128.0, 128.0]
   TR-E-101 CAN2_H CAN2_L: [128.0, 128.0]
-  TR-E-101 SERVO_EN 0V_EN: [20100.0, 135000000.0]

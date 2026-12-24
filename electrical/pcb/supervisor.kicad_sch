@@ -4894,6 +4894,104 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "TR-E:R-470"
+			(pin_numbers (hide yes))
+			(pin_names (offset 0.6) (hide yes))
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 0 2.6 0)
+				(effects
+					(font (size 1.27 1.27))
+				)
+			)
+			(property "Value" "470"
+				(at 0 -2.6 0)
+				(effects
+					(font (size 1.27 1.27))
+				)
+			)
+			(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+				(at 0 -2.6 0)
+				(effects
+					(font (size 1.27 1.27))
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -2.6 0)
+				(effects
+					(font (size 1.27 1.27))
+					(hide yes)
+				)
+			)
+			(property "Description" "resistor, 470"
+				(at 0 -2.6 0)
+				(effects
+					(font (size 1.27 1.27))
+					(hide yes)
+				)
+			)
+			(property "Manufacturer" "UNI-ROYAL"
+				(at 0 -2.6 0)
+				(effects
+					(font (size 1.27 1.27))
+					(hide yes)
+				)
+			)
+			(property "MPN" "0603WAF4700T5E"
+				(at 0 -2.6 0)
+				(effects
+					(font (size 1.27 1.27))
+					(hide yes)
+				)
+			)
+			(property "LCSC" "C23179"
+				(at 0 -2.6 0)
+				(effects
+					(font (size 1.27 1.27))
+					(hide yes)
+				)
+			)
+			(symbol "R-470_1_1"
+				(rectangle
+					(start -2.54 1.016)
+					(end 2.54 -1.016)
+					(stroke (width 0.254) (type default))
+					(fill (type background))
+				)
+				(pin passive line
+					(at -3.81 0 0)
+					(length 1.27)
+					(name "1"
+						(effects
+							(font (size 1.27 1.27))
+						)
+					)
+					(number "1"
+						(effects
+							(font (size 1.27 1.27))
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 1.27)
+					(name "2"
+						(effects
+							(font (size 1.27 1.27))
+						)
+					)
+					(number "2"
+						(effects
+							(font (size 1.27 1.27))
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "TR-E:R-4k7-1206"
 			(pin_numbers (hide yes))
 			(pin_names (offset 0.6) (hide yes))
@@ -5690,7 +5788,7 @@
 	)
 	(rectangle
 		(start 13.97 118.11)
-		(end 207.01 189.23)
+		(end 207.01 184.15)
 		(stroke (width 0.15) (type default))
 		(fill (type none))
 		(uuid "80e15aa0-2626-587f-b5f3-b98eda1f36b2")
@@ -5766,7 +5864,7 @@
 		)
 		(uuid "8d3e2d54-3a33-5280-889f-22330e99bf00")
 	)
-	(text "drops. The stop relay is made for 28.8 V at most. Switch off at once: Q201 gets hot. F201 resets itself. D206"
+	(text "drops. The stop relay is made for 28.8 V at most. Switch the 48 V off at once: Q201 gets hot, and 48 V from in"
 		(exclude_from_sim no)
 		(at 91.67 22.27 0)
 		(effects
@@ -5775,7 +5873,7 @@
 		)
 		(uuid "60cadd40-fe60-5fa0-b6d5-68fc19048e70")
 	)
-	(text "blocks a reversed supply."
+	(text "front of the first contactor end in no other way. F201 resets itself. D206 blocks a reversed supply."
 		(exclude_from_sim no)
 		(at 91.67 24.77 0)
 		(effects
@@ -14000,7 +14098,7 @@
 		)
 	)
 	(symbol
-		(lib_id "TR-E:R-1k")
+		(lib_id "TR-E:R-470")
 		(at 130.81 43.18 270)
 		(unit 1)
 		(exclude_from_sim no)
@@ -14015,7 +14113,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "470"
 			(at 132.626 44.18 90)
 			(effects
 				(font (size 1.27 1.27))
@@ -14036,7 +14134,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "resistor, 1k"
+		(property "Description" "resistor, 470"
 			(at 130.81 43.18 90)
 			(effects
 				(font (size 1.27 1.27))
@@ -14050,14 +14148,14 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0603WAF1001T5E"
+		(property "MPN" "0603WAF4700T5E"
 			(at 130.81 43.18 90)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C21190"
+		(property "LCSC" "C23179"
 			(at 130.81 43.18 90)
 			(effects
 				(font (size 1.27 1.27))
@@ -14941,7 +15039,7 @@
 	)
 	(symbol
 		(lib_id "TR-E:LM339")
-		(at 346.71 36.83 0)
+		(at 346.71 82.55 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14949,56 +15047,56 @@
 		(dnp no)
 		(uuid "2690476f-7184-5b30-8af4-00e3565f2661")
 		(property "Reference" "U202"
-			(at 352.59 32.23 0)
+			(at 352.59 77.95 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "LM339"
-			(at 352.59 41.43 0)
+			(at 352.59 87.15 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 346.71 36.83 0)
+			(at 346.71 82.55 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 346.71 36.83 0)
+			(at 346.71 82.55 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Description" "comparator, LM339"
-			(at 346.71 36.83 0)
+			(at 346.71 82.55 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 346.71 36.83 0)
+			(at 346.71 82.55 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "MPN" "LM339DR"
-			(at 346.71 36.83 0)
+			(at 346.71 82.55 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "LCSC" "C7948"
-			(at 346.71 36.83 0)
+			(at 346.71 82.55 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
@@ -15026,98 +15124,13 @@
 	)
 	(symbol
 		(lib_id "TR-E:LM339")
-		(at 346.71 52.07 0)
+		(at 346.71 67.31 0)
 		(unit 2)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
 		(uuid "5fbd6743-307d-5876-b24f-3981f44d453c")
-		(property "Reference" "U202"
-			(at 352.59 47.47 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Value" "LM339"
-			(at 352.59 56.67 0)
-			(effects
-				(font (size 1.27 1.27))
-				(justify left)
-			)
-		)
-		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 346.71 52.07 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 346.71 52.07 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(property "Description" "comparator, LM339"
-			(at 346.71 52.07 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "Texas Instruments"
-			(at 346.71 52.07 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(property "MPN" "LM339DR"
-			(at 346.71 52.07 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C7948"
-			(at 346.71 52.07 0)
-			(effects
-				(font (size 1.27 1.27))
-				(hide yes)
-			)
-		)
-		(pin "5" (uuid "11664a10-b13c-5253-a60c-b24d083cf4c1"))
-		(pin "4" (uuid "e1d88ebf-b61a-586b-92b0-f1ffe87ea4e5"))
-		(pin "2" (uuid "45e6fead-b648-525c-9ea8-b0546ab3863d"))
-		(pin "7" (uuid "36bd29cc-4ea9-59b1-84cc-dac690dbf14e"))
-		(pin "6" (uuid "232039e7-5336-5984-90eb-e21f6d3fe605"))
-		(pin "1" (uuid "4c87b32b-f7ea-51d3-be0e-5d179732e433"))
-		(pin "9" (uuid "b5b6737d-5acb-5075-8a7d-337a89224db6"))
-		(pin "8" (uuid "a3d01d9b-34c9-5592-8e9f-fb0780a820d4"))
-		(pin "14" (uuid "c931e2bf-eb7d-5948-bb3f-152bc703c0db"))
-		(pin "11" (uuid "9b9e0539-5a4b-56dd-8b8a-6c5af8cf5376"))
-		(pin "10" (uuid "7991a35e-97b2-5ad0-9af4-ec6fd7d37f2a"))
-		(pin "13" (uuid "83279849-4429-52c1-b2dd-ae4e180e0b0d"))
-		(pin "3" (uuid "6314a2e1-adb4-5d3b-b3b1-6784f76d4b31"))
-		(pin "12" (uuid "86a317ab-ac3a-5020-916b-e798b64d9f44"))
-		(instances
-			(project "TR-E-101-102"
-				(path "/44f19779-9755-5295-b91f-a0e331444a8d/e2680980-5ca9-54b3-9f56-7b546079d003" (reference "U202") (unit 2))
-			)
-		)
-	)
-	(symbol
-		(lib_id "TR-E:LM339")
-		(at 346.71 67.31 0)
-		(unit 3)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "3c4707b2-f7df-5f6f-85a1-5d0f0b1c6ad1")
 		(property "Reference" "U202"
 			(at 352.59 62.71 0)
 			(effects
@@ -15190,13 +15203,98 @@
 		(pin "12" (uuid "86a317ab-ac3a-5020-916b-e798b64d9f44"))
 		(instances
 			(project "TR-E-101-102"
+				(path "/44f19779-9755-5295-b91f-a0e331444a8d/e2680980-5ca9-54b3-9f56-7b546079d003" (reference "U202") (unit 2))
+			)
+		)
+	)
+	(symbol
+		(lib_id "TR-E:LM339")
+		(at 346.71 36.83 0)
+		(unit 3)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3c4707b2-f7df-5f6f-85a1-5d0f0b1c6ad1")
+		(property "Reference" "U202"
+			(at 352.59 32.23 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Value" "LM339"
+			(at 352.59 41.43 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
+			(at 346.71 36.83 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 346.71 36.83 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" "comparator, LM339"
+			(at 346.71 36.83 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 346.71 36.83 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "MPN" "LM339DR"
+			(at 346.71 36.83 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C7948"
+			(at 346.71 36.83 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(pin "5" (uuid "11664a10-b13c-5253-a60c-b24d083cf4c1"))
+		(pin "4" (uuid "e1d88ebf-b61a-586b-92b0-f1ffe87ea4e5"))
+		(pin "2" (uuid "45e6fead-b648-525c-9ea8-b0546ab3863d"))
+		(pin "7" (uuid "36bd29cc-4ea9-59b1-84cc-dac690dbf14e"))
+		(pin "6" (uuid "232039e7-5336-5984-90eb-e21f6d3fe605"))
+		(pin "1" (uuid "4c87b32b-f7ea-51d3-be0e-5d179732e433"))
+		(pin "9" (uuid "b5b6737d-5acb-5075-8a7d-337a89224db6"))
+		(pin "8" (uuid "a3d01d9b-34c9-5592-8e9f-fb0780a820d4"))
+		(pin "14" (uuid "c931e2bf-eb7d-5948-bb3f-152bc703c0db"))
+		(pin "11" (uuid "9b9e0539-5a4b-56dd-8b8a-6c5af8cf5376"))
+		(pin "10" (uuid "7991a35e-97b2-5ad0-9af4-ec6fd7d37f2a"))
+		(pin "13" (uuid "83279849-4429-52c1-b2dd-ae4e180e0b0d"))
+		(pin "3" (uuid "6314a2e1-adb4-5d3b-b3b1-6784f76d4b31"))
+		(pin "12" (uuid "86a317ab-ac3a-5020-916b-e798b64d9f44"))
+		(instances
+			(project "TR-E-101-102"
 				(path "/44f19779-9755-5295-b91f-a0e331444a8d/e2680980-5ca9-54b3-9f56-7b546079d003" (reference "U202") (unit 3))
 			)
 		)
 	)
 	(symbol
 		(lib_id "TR-E:LM339")
-		(at 346.71 82.55 0)
+		(at 346.71 52.07 0)
 		(unit 4)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -15204,56 +15302,56 @@
 		(dnp no)
 		(uuid "817581d8-c930-57c0-b578-32dcfa98973a")
 		(property "Reference" "U202"
-			(at 352.59 77.95 0)
+			(at 352.59 47.47 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Value" "LM339"
-			(at 352.59 87.15 0)
+			(at 352.59 56.67 0)
 			(effects
 				(font (size 1.27 1.27))
 				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
-			(at 346.71 82.55 0)
+			(at 346.71 52.07 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
-			(at 346.71 82.55 0)
+			(at 346.71 52.07 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Description" "comparator, LM339"
-			(at 346.71 82.55 0)
+			(at 346.71 52.07 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 346.71 82.55 0)
+			(at 346.71 52.07 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "MPN" "LM339DR"
-			(at 346.71 82.55 0)
+			(at 346.71 52.07 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)
 			)
 		)
 		(property "LCSC" "C7948"
-			(at 346.71 82.55 0)
+			(at 346.71 52.07 0)
 			(effects
 				(font (size 1.27 1.27))
 				(hide yes)

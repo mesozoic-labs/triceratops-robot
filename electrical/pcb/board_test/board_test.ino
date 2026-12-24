@@ -191,7 +191,7 @@ void amplifier() {
   uint8_t got[4];
   pinMode(pin::CS, OUTPUT);
   SPI.begin();
-  SPI.beginTransaction(SPISettings(2000000, MSBFIRST, SPI_MODE1));
+  SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE1));
   auto select = [](bool on) { digitalWrite(pin::CS, !on), delayMicroseconds(2); };
   select(true), SPI.transfer(0x06), select(false);       // starts anew
   delay(1);
