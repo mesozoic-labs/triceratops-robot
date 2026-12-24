@@ -5,6 +5,10 @@ It is 60 cm tall at the top of the frill and 1.2 m long.
 
 **Nothing has been bought, built or measured yet.** Everything here is simulation, desk work and plans.
 
+**It should do more than walk.** It will tilt its head at a stranger, bow, flinch at a noise and fall asleep.
+[Expression](docs/expression.md) shows the poses, says how much room, weight and power is kept for them, and how you add
+something of your own.
+
 Start with the [build overview](hardware/triceratops_build/README.md) and the
 [decision log](hardware/triceratops_build/DECISION_LOG.md).
 

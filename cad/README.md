@@ -22,6 +22,8 @@ Nothing has been built or measured yet. The checks compare models with models.
 | --- | --- |
 | [`common/`](common/) | Tools and data that all parts share. The table below names each file. |
 | [`leg/`](leg/) | One hind leg |
+| [`rig/`](rig/) | The motor rig: one drive at a time on a table, for the tests that decide the motors |
+| [`body/`](body/), [`head/`](head/), [`tail/`](tail/) | The room that is kept for head, tail, voice and light, with one example of how to fill it. [`docs/expression.md`](../docs/expression.md) explains it. |
 | [`bench/`](bench/) | The full motor bench: a finished design to learn from. The project starts with a smaller rig. |
 | [`tests/`](tests/) | Tests of all the above |
 | `maker/` | The motor maker's own files, once you have downloaded them. Not in git, because the maker has not allowed copies. |

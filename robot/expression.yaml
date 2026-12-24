@@ -1,0 +1,473 @@
+# What is kept free so that the robot can show a mood: joints, room, connectors, power, data and mass.
+#
+# Head, neck and tail are not designed yet. This file tells whoever designs legs, chassis, electronics or software what
+# to leave alone, and whoever designs a head or a tail what to count on. Nothing in it is built, bought or approved.
+# The moving brows of D78 are not in it yet, neither their joints nor their two servos: they come with the new head.
+# docs/expression.md explains it. robot/tests/test_expression.py and cad/tests/test_placeholders.py check it.
+#
+# LENGTHS ARE MILLIMETERS HERE, not meters as in robot.yaml, because most readers hold them against a drawing. Angles
+# are degrees, masses kilograms, torques N·m, forces N, currents amperes, times seconds.
+# Frame as in robot.yaml: x forward, y to the robot's left, z up, origin mid-wheelbase, every joint at zero.
+# Numbers of the robot itself (limits, link lengths, drives) stand in robot.yaml only.
+schema: triceratops.expression/v1
+status: reserve                   # reserve -> design -> built. The reserve is a promise to keep room, not a design.
+measured: false                   # everything here is calculated, simulated, estimated or from makers and shops
+
+# --- Joints -----------------------------------------------------------------------------------------------------------
+# Names, places and order are those of the training model. neck_roll is new: it tilts the head.
+#   parent       what the joint turns against
+#   at, axis     a point on the axis, and the direction of positive turning
+#   range_deg    software limit to plan for. The guard below takes a few corners away.
+#   stop_deg     where a hard stop has to hold
+#   model_deg    range in the training model today. null: no such joint there, or the part is fixed
+#   fastest      the quickest gesture that is planned: so many degrees in so many seconds
+#   speed        degrees per second in the middle of it, with a smooth start and end
+#   torque       what it takes at the worst angle: weight that the spring of "balance" does not carry, friction and
+#                acceleration, with the whole mass reserve used and the body tipped by 15 degrees. Calculated by
+#                cad/body/study.py and rounded up
+#   shock        the hardest instant while the robot walks, stomps or flinches and head and tail move as fast as they
+#                can, with the whole reserve. Beyond what the spring carries. Simulated by cad/body/study.py with the
+#                servo gains that the maker sets (6 to 8 N·m per radian), and about a fifth added
+joints:
+  neck_pitch: {parent: trunk, at: [324, 0, 80], axis: [0, 1, 0], positive: nose down,
+               range_deg: [-25, 28], stop_deg: [-28, 31], model_deg: [-20, 20],
+               fastest: [20, 0.25], speed: 150, torque: 0.66, shock: 1.2}
+  neck_yaw:   {parent: neck_pitch, at: [324, 0, 80], axis: [0, 0, 1], positive: looks to its left,
+               range_deg: [-35, 35], stop_deg: [-38, 38], model_deg: [-35, 35],
+               fastest: [35, 0.5], speed: 131, torque: 0.57, shock: 0.7}
+  neck_roll:  {parent: neck_yaw, at: [324, 0, 100], axis: [1, 0, 0], positive: tips to its right,
+               range_deg: [-25, 25], stop_deg: [-28, 28], model_deg: null,
+               fastest: [25, 0.35], speed: 134, torque: 0.24, shock: 0.35}
+  jaw:        {parent: neck_roll, at: [331.8, 0, 57], axis: [0, 1, 0], positive: opens,
+               range_deg: [0, 25], stop_deg: [-2, 28], model_deg: null,
+               fastest: [20, 0.15], speed: 250, torque: 0.11}
+  left_lid:   {parent: neck_roll, at: [392.3, 59, 100.3], axis: [-1, 0, 0], positive: closes,
+               range_deg: [-3, 50], stop_deg: [-5, 52], model_deg: null,
+               fastest: [45, 0.21], speed: 402, torque: 0.05}
+  right_lid:  {parent: neck_roll, at: [392.3, -59, 100.3], axis: [1, 0, 0], positive: closes,
+               range_deg: [-3, 50], stop_deg: [-5, 52], model_deg: null,
+               fastest: [45, 0.21], speed: 402, torque: 0.05}
+  tail_yaw:   {parent: trunk, at: [-395, 0, 0], axis: [0, 0, 1], positive: tip to its right,
+               range_deg: [-24, 24], stop_deg: [-27, 27], model_deg: [-24, 24],
+               fastest: [48, 0.35], speed: 257, torque: 0.28, shock: 0.4}
+  tail_pitch: {parent: tail_yaw, at: [-395, 0, 0], axis: [0, 1, 0], positive: lifts the tip,
+               range_deg: [-15, 30], stop_deg: [-18, 33], model_deg: [-15, 15],
+               fastest: [30, 0.4], speed: 141, torque: 0.15, shock: 0.7}
+
+# Two corners in which the head would touch the front hips or the frill the shoulders. Whoever commands the head has to
+# keep both sums. Checked by sampling in cad/tests/test_placeholders.py.
+guard:
+  nose_down_plus_jaw: 28          # neck_pitch above zero, plus the opening of the jaw
+  twice_nose_up_plus_tilt: 65     # twice neck_pitch below zero, plus neck_roll without its sign
+
+# Without power head and tail have to stay where they are, or sink slowly. They must not drop. A spring carries most of
+# the weight, and friction holds the rest: at every allowed angle, with the body tipped by up to 15 degrees.
+#   spring       torque against the weight with the joint at zero, and how much more it gives for each radian
+#   friction     what the joint has to hold by itself without power. The servo behind the clutch may have it already,
+#                nobody has measured that. If it has less, the joint gets a brake pad. With 0.05 instead of 0.25 at
+#                neck_yaw, a head that is turned aside swings to its stop when the body leans.
+balance:
+  neck_pitch:
+    today: {spring: 0.31, per_radian: 0.24, friction: 0.25}     # head of the training model, 0.85 kg
+    full: {spring: 0.475, per_radian: 0.37, friction: 0.25}     # with the head's whole mass reserve
+  neck_yaw: {friction: 0.25}
+  neck_roll: {friction: 0.1}
+  tail_yaw: {friction: 0.1}
+  tail_pitch:
+    today: {spring: 0.14, per_radian: 0.03, friction: 0.05}     # tail of the training model, 0.26 kg
+    full: {spring: 0.26, per_radian: 0.04, friction: 0.05}      # with the tail's whole mass reserve
+  jaw: {spring: 0.04, per_radian: 0.0, friction: 0.03}          # keeps the mouth shut: about 0.2 N at the beak
+
+# --- What the body can say -------------------------------------------------------------------------------------------
+# One motion at a time from the zero pose, all four feet planted. up, forward and left move the chassis. lean above zero
+# tips to the right, bow lowers the nose, twist turns to the left, all about the chassis origin. Calculated from the
+# software limits of robot.yaml by cad/body/posture.py and rounded inward; the test repeats it.
+# RANGE HOLDS FOR ONE MOTION AT A TIME. Of postures that mix all six at random inside it, only one in nine can be
+# reached. Whoever mixes motions has to ask cad/body/posture.py (allowed, tightest) before a leg moves.
+posture:
+  range: {up: [-64, 55], forward: [-93, 83], left: [-63, 63], lean: [-11.5, 11.5], bow: [-11.5, 14.5], twist: [-13, 13]}
+  # The same with every foot this much further out. No leg part changes for it.
+  wide: {feet_outward: 20, left: [-83, 83], lean: [-14.5, 14.5], twist: [-16.5, 16.5]}
+  # With the body shifted like this, the left front foot may leave the floor. Mirrored for the right one.
+  front_left_foot_free: {forward: -30, left: -50}
+  # Shortest time in which the simulated robot does it with less than 5 mm of slip and below 0.7 of its peak torques.
+  time: {startle: 0.25, bow: 0.5, shift_to_three_feet: 0.6, stomp: 0.12, scrape: 0.35, breathe: 4, breath_mm: 4}
+
+# Named poses. body and feet as above, joints in degrees. The picture sheet, the tests and ROS 2 can all use them.
+# In the first public demos nobody comes near the robot (P8 in the decision log): lean_in, paw and eat_from_hand are
+# then played to its handler only.
+poses:
+  curious: {text: "What is that?", body: {left: -12, up: 8, lean: 5},
+            joints: {neck_pitch: -6, neck_yaw: 14, neck_roll: 24, tail_yaw: 10, tail_pitch: 8}}
+  greeting_bow: {text: "Pleased to meet you", body: {forward: -6, bow: 13.5},
+                 joints: {neck_pitch: 18, left_lid: 24, right_lid: 24, tail_pitch: 12}}
+  play_bow: {text: "Come and play!", body: {forward: -6, bow: 13.5},
+             joints: {neck_pitch: -20, neck_yaw: 12, neck_roll: 8, jaw: 14, tail_yaw: 16, tail_pitch: 26}}
+  proud: {text: "Look at me", body: {up: 42, bow: -2.5},
+          joints: {neck_pitch: -14, left_lid: 8, right_lid: 8, tail_pitch: 22}}
+  look_up: {text: "You are tall", body: {up: -20, forward: -55, bow: -13.5},
+            joints: {neck_pitch: -24, neck_yaw: 10, tail_pitch: -4}}
+  shy: {text: "Please do not hurt me", body: {up: -58, forward: -20},
+        joints: {neck_pitch: 20, neck_yaw: -20, neck_roll: -10, left_lid: 28, right_lid: 28, tail_yaw: -14,
+                 tail_pitch: -14}}
+  lean_in: {text: "Scratch me here", body: {lean: 10.5},
+            joints: {neck_pitch: 4, neck_yaw: -18, neck_roll: -14, left_lid: 34, right_lid: 34, tail_yaw: 10,
+                     tail_pitch: 4}}
+  paw: {text: "Shake hands?", body: {forward: -30, left: -50}, feet: {fl: {forward: 70, up: 95}},
+        joints: {neck_pitch: 6, neck_yaw: 16, neck_roll: 10, tail_yaw: -8, tail_pitch: 8}}
+  startled: {text: "What was that!", body: {up: -24, forward: -70, bow: -7},
+             joints: {neck_pitch: -20, jaw: 12, left_lid: -3, right_lid: -3, tail_pitch: 28}}
+  asleep: {text: "Good night", body: {up: -58, forward: 4, lean: 1.5},
+           joints: {neck_pitch: 28, neck_yaw: 10, neck_roll: 12, left_lid: 50, right_lid: 50, tail_yaw: 24,
+                    tail_pitch: -15}}
+  eat_from_hand: {text: "Is that for me?", body: {forward: -6, bow: 13.5},
+                  joints: {neck_pitch: 18, neck_yaw: 6, jaw: 10, left_lid: 10, right_lid: 10, tail_yaw: 8}}
+  wide_lean: {text: "That feels good", body: {lean: 14}, feet: {all: {outward: 20}},
+              joints: {neck_roll: 22, tail_pitch: 5}}
+
+# --- Room -------------------------------------------------------------------------------------------------------------
+# Boxes [from, to] along x, y and z that nobody else may use. They stay clear of the legs at every angle the software
+# allows, of the battery, of the computer and of each other. "with" says what moves the box: trunk, or the last joint of
+# the head or tail. Boxes with "in: head" lie inside the skull or the frill.
+# Two rules for the front hips go with them, because the chin passes over the hips: the cable of each roll drive uses
+# the drive's lower socket, and nothing of the hips stands higher than in cad/leg.
+room:
+  neck_port: {with: trunk, box: [[222, 302], [-40, 40], [18, 26]], for: "plate of the chassis that carries the neck"}
+  neck_base: {with: trunk, box: [[222, 302], [-40, 40], [26, 42]], for: "foot of the neck with its breakaway"}
+  neck_column: {with: trunk, box: [[232, 340], [-32, 32], [42, 98]],
+                for: "pitch bearings, pitch servo, slip clutch, balance spring, hard stops, cable loop"}
+  neck_link: {with: trunk, box: [[232, 340], [-39, -32], [58, 94]], for: "link from the pitch servo to the neck"}
+  neck_opening: {with: neck_roll, in: head, box: [[300, 373], [-68, 68], [20, 126]],
+                 for: "hole in skull and frill for the neck. Yaw servo, yaw bearings and roll bearings sit in it"}
+  roll_drive: {with: neck_roll, in: head, box: [[373, 405], [-12, 12], [74, 110]],
+               for: "roll servo and its clutch: it sits in the head and turns against the neck"}
+  cable_notch: {with: neck_roll, in: head, box: [[285, 335], [-2, 32], [126, 146]],
+                for: "notch in the lower edge of the frill: the cable loop needs it when the nose goes up"}
+  head_board: {with: neck_roll, in: head, box: [[375, 445], [12, 36], [48, 74]],
+               for: "servo controller and 5 V converter of the head"}
+  tail_port: {with: trunk, box: [[-333, -325], [-44, 44], [-32, 36]], for: "plate of the chassis that carries the tail"}
+  tail_base: {with: trunk, box: [[-363, -333], [-44, 44], [-34, 40]],
+              for: "foot of the tail with its breakaway and the yaw servo"}
+  tail_servo: {with: trunk, box: [[-363, -333], [-25, 10], [-40, -34]],
+               for: "lower end of the yaw servo. The cables of the hind roll drives pass beside it"}
+  tail_pivot: {with: trunk, box: [[-410, -363], [-20, 20], [-20, 20]], for: "bearings of tail yaw and tail pitch"}
+  tail_opening: {with: tail_pitch, in: tail, box: [[-428, -395], [-34, 34], [-33, 29]],
+                 for: "hole in the root of the tail for its bearings"}
+  voice: {with: trunk, box: [[214, 318], [-39, 39], [-152, -96]],
+          for: "loudspeaker in a closed box of about 0.3 liters, amplifier, microphones"}
+  camera: {with: trunk, box: [[368, 398], [-51, 51], [-111, -79]],
+           for: "camera in the chest, where neither head nor legs block its view, ahead of the roll drives' cables"}
+  plugs_camera: {with: trunk, box: [[332, 368], [-24, 24], [-111, -79]],
+                 for: "plug of the camera, between the cables of the roll drives"}
+  back_port: {with: trunk, box: [[-163, -93], [-40, 40], [53, 58]], for: "plate of the chassis with the back port"}
+  back_bay: {with: trunk, box: [[-190, -66], [-50, 50], [58, 108]], for: "whatever somebody adds. Keep it empty"}
+  supply: {with: trunk, box: [[-122, -56], [-45, 45], [24, 50]],
+           for: "both converters, the fuses and the USB hub of the expression"}
+  stop_button: {with: trunk, box: [[-40, 40], [-35, 35], [58, 128]], for: "emergency stop on the robot's back"}
+  cable_front: {with: trunk, box: [[180, 318], [-12, 12], [-4, 16]],
+                for: "cables over the front hips to the neck port and on to the chest"}
+  cable_chest: {with: trunk, box: [[318, 332], [-12, 12], [-111, 16]],
+                for: "cables down to camera and voice, in front of the place where the hips are screwed on"}
+  plugs_front: {with: trunk, box: [[244, 280], [-13, 13], [-10, 18]], for: "plugs under the neck port"}
+  cable_rear: {with: trunk, box: [[-325, -180], [-12, 12], [36, 56]], for: "cables over the hind hips to the tail port"}
+  plugs_rear: {with: trunk, box: [[-325, -290], [-13, 13], [-18, 56]], for: "plugs in front of the tail port"}
+  slack_front: {with: trunk, box: [[90, 180], [-45, 45], [-5, 15]],
+                for: "slack of the cables to the neck, one flat turn: it follows when the foot lets go"}
+  slack_rear: {with: trunk, box: [[-320, -230], [-43, 43], [56, 76]],
+               for: "slack of the cables to the tail, one flat turn above the hind hips"}
+
+# Cables that pass a moving joint. The bundle of one port is about 10 mm thick: twelve wires and a USB cable.
+cables:
+  bundle_d: 10
+  free_way: 14                    # keep a way this wide open past every joint
+  bend_radius: 30                 # nowhere tighter
+  # In the tail the bundle goes straight through the middle of both axes and keeps its length. In the neck the yaw
+  # servo sits there, so the bundle stands in a loop on the left and goes over the axes into the head. The loop is as
+  # long as it has to be when the nose is down, and too long when it is up. cad/body/cable_loop.py finds room for it.
+  neck_loop: {length: 186}
+  # The slack for the breakaway (`cable_slack` below) belongs to the cables of the robot or of the desk stand. A module
+  # clamps its cables in its foot, above the plane where it lets go. On the robot the slack lies inside the body as one
+  # flat turn, in the boxes slack_front and slack_rear. The foot pulls its plugs and the slack out through the opening.
+
+# --- Ports ------------------------------------------------------------------------------------------------------------
+# One interface for all three: the same four holes, the same plug, the same pins. A new head, tail or back pack needs
+# nothing else from the robot, and a desk stand with such a port can take the place of the robot. "at" is the middle of
+# the port's face, "normal" points to the module.
+ports:
+  # Four threads. along: x at neck and back, z at the tail. The plate gives at least thread_depth of thread, and leaves
+  # screw_depth free behind its face, so that a screw a little too long hits nothing.
+  hole: {thread: M5, thread_depth: 5, screw_depth: 8, along: 50, across: 60}
+  opening: {along: 26, across: 36, corner: 3}             # for the plugs, in the middle of the holes
+  rating: {torque: 20, force: 300}                        # in any direction, for plate and screws (to design for)
+  places:
+    neck: {at: [262, 0, 26], normal: [0, 0, 1], room: neck_port}
+    tail: {at: [-333, 0, 0], normal: [-1, 0, 0], room: tail_port}
+    back: {at: [-128, 0, 58], normal: [0, 0, 1], room: back_port}
+  # Head and tail let go before a neck breaks, and before a sideways pull at the top of the frill tips the standing
+  # robot, which takes about 9 N·m at the port. normal_peak: the hardest instant in the simulation, a stomp, with the
+  # whole mass reserve and every joint of head and tail moving as fast as planned. Walking stays below 5.0. With servos
+  # set very stiff both reach 5.6, more than a foot at the lower end of its tolerance holds.
+  breakaway: {torque: 7, tolerance: 1.5, normal_peak: 5.3, lanyard: 120, cable_slack: 160}
+  # A servo drives its joint through a clutch that slips: above twice what the joint needs in a gesture, and about at
+  # the most that its servo gives. Joints run in bearings of their own, never in the servo's. Leave the servos soft:
+  # with gains far above the maker's (60 N·m per radian tried) nodding reaches 1.7 N·m in a brisk walk, and its clutch
+  # slips. After a slip the servo no longer knows where the joint is. So every module can find its angles again: with a
+  # sensor on the joint itself, or by moving slowly and weakly against a hard stop. It has to do so after power-on, and
+  # whenever a servo has worked as hard as its clutch allows, but only on a command: the head then moves through all
+  # places that pinch. XC330 and XL330 report their current, the XC430 its load.
+  clutch: {neck_pitch: 1.5, neck_yaw: 1.5, neck_roll: 0.7, jaw: 0.3, tail_yaw: 0.7, tail_pitch: 0.7}
+  connector:
+    family: Molex Micro-Fit 3.0, 12 contacts, two rows, numbered as molded on the housing
+    robot_side: 43025-1200        # receptacle with covered contacts, because this half carries the power (distributors)
+    module_side: 43020-1200       # its counterpart on the module's cable. That the two mate was read in a trade blog
+                                  # only: check the maker's drawing before you order
+    contact_current: 5.0          # what this file allows itself per contact with 12 in one plug and 20 AWG (estimated)
+    # The same pins at every port. Servo power has its own return. On the robot both returns meet beside the converters.
+    # A module joins them once more, at one point beside its servo controller, for the sake of the servos' data wire.
+    pins:
+      1: SERVO_12V
+      2: SERVO_12V
+      3: 0V_SERVO
+      4: 0V_SERVO
+      5: ON_5V
+      6: ON_5V
+      7: 0V
+      8: 0V
+      9: ON_12V
+      10: SPARE_1                 # at the neck: the head being designed finds 10 kΩ to 0 V here when it sits on its
+                                  # desk stand. On the robot leave it open
+      11: SPARE_2
+      12: SPARE_3
+    beside_it: one USB 2.0 cable. The robot's cable ends in a USB-C plug, the module brings the USB-C socket
+    live: false                   # plug and unplug only while the power is off, or servos can break (their maker)
+    capacitance: 1000             # µF that a module may have on each rail, at most (estimated, nobody has tried it)
+  usb_names: {neck: trike-neck, tail: trike-tail, back: trike-back, voice: trike-voice}
+
+# --- Power ------------------------------------------------------------------------------------------------------------
+# amps: what a port may draw at most, all that hangs on it together. fuse: blade fuse in front of its wire.
+power:
+  rails:
+    SERVO_12V:                    # everything that moves. A stop takes it.
+      volts: 12
+      converter_amps: 9
+      stop: "off"
+      example: Pololu D42V110F12  # 12 to 60 V in, 12 V 9 A out, 59.95 USD (record of 18 Nov 2026)
+      ports: {neck: {amps: 5.5, fuse: 7.5}, tail: {amps: 2.25, fuse: 4}, back: {amps: 1.25, fuse: 2}}
+    ON_5V:                        # eyes, light, sound, touch, controllers. Lives through a stop. Not the Teensy's 5 V.
+      volts: 5
+      converter_amps: 6
+      stop: "on"
+      example: Pololu D42V55F5    # 5 to 60 V in, 5 V 6 A out, 31.95 USD (record of 18 Nov 2026)
+      ports: {neck: {amps: 2.0, fuse: 4}, tail: {amps: 0.5, fuse: 2}, back: {amps: 1.5, fuse: 3},
+              voice: {amps: 2.0, fuse: 3}}
+    ON_12V:                       # from the computer's converter, for something added to the back
+      volts: 12
+      converter_amps: 9
+      stop: "on"
+      example: Pololu D42V110F12, the computer's
+      ports: {back: {amps: 1.5, fuse: 2}}
+  servo_pwm_limit: 0.8            # set in every 12 V servo: caps stall current and torque at 80 %
+  # Tilt, jaw, eyelids and tail use 5 V servos. Head and tail make these 5 V themselves from SERVO_12V, each with one
+  # converter that gives so many amperes. servo_12v under "parts" counts what the converter then draws at 12 V.
+  small_servos: {volts: 5, converter_amps: 5, efficiency: 0.9, names: [XC330, XL330]}
+  # A stop takes servo power in two ways that do not need each other: at once through the converter's enable pin,
+  # which hangs on the stop relay's instant contact, and at the latest with the contactors in front of the converter.
+  # STOP -> diode -> series_ohm -> SERVO_EN -> wire -> converter's enable pin, with pull_down_ohm from there to its 0 V.
+  # The diode keeps anything on that wire from feeding back into the stop line.
+  servo_enable: {source: STOP, diode_v: 0.6, series_ohm: 22000, pull_down_ohm: 4700, converter_pull_up_ohm: 1000000}
+
+# --- Data -------------------------------------------------------------------------------------------------------------
+data:
+  # One USB cable per port to a small controller in the module. It drives the servos on a bus of a hand's length. When
+  # it hears nothing for `watchdog` seconds, it brings its joints gently to rest, or lets the servos go at once. Eyes
+  # and lights go on without the computer.
+  #
+  # THE CONTROLLER NEVER FEEDS A SERVO. It lives on ON_5V, which a stop leaves on. So from the controller's servo plugs
+  # only data and 0 V go to the servos. Their plus wire comes from SERVO_12V, or from the 5 V converter behind it.
+  # The example needs care. It feeds its servo plugs from its own supply, through a transistor that the program
+  # switches, and a jumper chooses that supply (circuit in its maker's manual). Put the jumper on "+5V" and leave the
+  # screw terminal empty. Feed the board through USB, or with ON_5V at its VIN pin. Take the plus wire out of every
+  # cable that leaves a servo plug.
+  #   - Terminal on SERVO_12V instead: a stop switches off the controller too, and with it eyes and lights.
+  #   - Plus wire left in: the 5 V servos stay alive after a stop.
+  # Servos for 12 V and for 5 V have the same plug. In one chain the 12 V would destroy the small ones, so each voltage
+  # has a chain of its own, and only the data wire joins them.
+  controller: ROBOTIS OpenRB-150
+  watchdog: 0.5
+  jetson_usb: {camera: 1, teensy: 1, hub: 1, free: 1, total: 4}      # USB-A sockets of the developer kit (maker)
+  hub_ports: {neck: 1, tail: 1, voice: 1, back: 1, total: 4}          # the hub takes its 5 V from ON_5V
+  # Pins of the Teensy that expression would like to see on a connector. All of them are free in robot.yaml.
+  teensy_pins:
+    touch_scl: 16                 # Wire1, 3.3 V: a second I2C bus for touch sensors
+    touch_sda: 17
+    light_1: 29                   # serial 7 transmit, through a 74AHCT125 at 5 V: light that works without the computer
+    light_2: 35                   # serial 8 transmit, the same
+    servo_hold: 32                # high or not driven: no servo power. Low: only a stop keeps it off. The Teensy pulls
+                                  # it low when both contactors are closed. Before that the bus fills through a
+                                  # resistor, and servos that draw power would keep it from filling.
+  teensy_spare: [20, 21, 28, 33, 34, 36, 37, 38, 39, 40, 41]          # on a labeled header with 3.3 V, 5 V and 0 V
+
+# What the expression takes of the Jetson Orin Nano Super. Estimated from the kind of task, not measured.
+computing:
+  - {task: "find faces and people, 10 pictures a second, small network", gpu_percent: 10, cpu_cores: 0.3, ram_gb: 0.6}
+  - {task: choose and blend gestures at 50 Hz, gpu_percent: 0, cpu_cores: 0.1, ram_gb: 0.1}
+  - {task: play and mix sound, gpu_percent: 0, cpu_cores: 0.1, ram_gb: 0.1}
+  - {task: hear that somebody speaks or claps and from which side, gpu_percent: 0, cpu_cores: 0.2, ram_gb: 0.2}
+
+# --- Mass -------------------------------------------------------------------------------------------------------------
+# On top of chassis.mass_expected in robot.yaml. "at" is where the added mass is assumed when a place uses all of it.
+mass:
+  most: 1.2
+  places:
+    head:  {most: 0.35, at: [374, 0, 110], what: everything that moves with the head}
+    front: {most: 0.30, at: [262, 0, -40], what: foot of the neck and voice}
+    back:  {most: 0.30, at: [-128, 0, 83], what: the free bay}
+    tail:  {most: 0.25, at: [-450, 0, -10], what: foot of the tail and what moves with it}
+    trunk: {most: 0.0, at: [-83, 0, 42], what: "supply, in the place of the old audio and servo adapter"}
+  # Where the center of mass has to end up, compared with the training model: not ahead of it, at most this far behind.
+  center_behind: [0, 10]
+  # For training: each place carries between nothing and its most, each drawn by itself.
+  randomize: each_place_from_zero_to_most
+
+# --- Channels ---------------------------------------------------------------------------------------------------------
+# The ways in which the robot can say something, the joints they use and how their data travels. The key is also the
+# channel's name in software.
+channels:
+  posture: {title: Body posture, joints: [], data: "leg commands through the Teensy, like walking",
+            status: proposed, note: "No new part. The table of the legs says how far it goes"}
+  breathing: {title: Breathing, joints: [], data: "leg commands through the Teensy", status: proposed,
+              note: "No new part: the legs lift the body by 4 mm and lower it again, every 4 seconds"}
+  gaze: {title: Gaze, joints: [neck_pitch, neck_yaw, neck_roll], data: "USB to the head's controller, servo bus there"}
+  jaw: {title: Jaw, joints: [jaw], data: "the same servo bus"}
+  eyelids: {title: Eyelids, joints: [left_lid, right_lid], data: "the same servo bus"}
+  eyes: {title: Eyes, joints: [], data: "SPI from the head's controller"}
+  frill: {title: Frill, joints: [], data: "one signal wire from the head's controller"}
+  tail: {title: Tail, joints: [tail_yaw, tail_pitch], data: "USB to the tail's controller, servo bus there"}
+  sound: {title: Sound, joints: [], data: "USB: a sound card for the computer"}
+  touch: {title: Touch, joints: [], data: "I2C: to the head's controller, and from the back to the Teensy"}
+  light: {title: Light on the back, joints: [], data: "one signal wire from the Teensy"}
+  all: {title: Supply for all, joints: [], data: "USB hub with four ports"}
+
+# Where the examples are described or sold. Web searches in December 2026 found these pages. What shops and makers say
+# in this file was read in the search results, the pages themselves were not opened: check number, data and price there
+# before you order. Only the data of the servos come from their maker's manual itself, from the files behind it:
+# https://github.com/ROBOTIS-GIT/emanual (_data/dxl_x_info.yml, state of August 2026).
+sources:
+  XC430-W240-T: https://robotis.us/products/dynamixel-xc430-w240-t
+  XC330-M288-T: https://robotis.us/dynamixel-xc330-m288-t
+  XL330-M288-T: https://robotis.us/dynamixel-xl330-m288-t
+  OpenRB-150: https://robotis.us/openrb-150
+  D42V110F12: https://www.pololu.com/product/5677
+  D42V55F5: https://www.pololu.com/product/5571
+  D24V50F5: https://www.pololu.com/product/2851
+  CH334F hub (5997): https://learn.adafruit.com/adafruit-ch334f-mini-4-port-usb-hub-breakout/overview
+  MPR121 (1982): https://www.adafruit.com/product/1982
+  WS2812B strip: https://learn.adafruit.com/adafruit-neopixel-uberguide/powering-neopixels
+  1.28inch LCD Module: https://www.waveshare.com/1.28inch-lcd-module.htm
+  DMA45-4: https://daytonaudio.com/product/1612/dma45-4-1-1-2-dual-magnet-aluminum-cone-full-range-driver-4-ohm
+  ReSpeaker Lite: https://www.seeedstudio.com/ReSpeaker-Lite-p-5928.html
+  four pot magnets: https://www.supermagnete.de/eng/pot-magnets-with-countersunk-hole/countersunk-pot-magnet-20mm_CSN-20
+  43025-1200: https://octopart.com/part/molex/43025-1200
+
+# --- What fills the reserve ------------------------------------------------------------------------------------------
+# One entry per kind of part. Add an entry for what you add; the tests then say whether it still fits.
+#   place        whose mass reserve it uses
+#   kg           all pieces together. in_model: what the training model already carries for it
+#   servo_12v, on_5v   [typical, most] amperes of all pieces together, at the port named by "port"
+#   usd          rough cost of all pieces together
+#   status       D14, D77 or D78: decided, see the decision log | proposed (here) | option (later, not counted)
+#   instead_of   what the record of D14 had in mind, where this file plans another part for the same purpose
+#   basis        where the numbers come from
+parts:
+  neck_servos: {channel: gaze, what: "two servos: neck pitch and neck yaw", example: "ROBOTIS XC430-W240-T",
+    place: head, port: neck, kg: 0.157, in_model: 0.157, servo_12v: [0.3, 2.24], on_5v: [0, 0], usd: 276,
+    status: D14, basis: "maker: 65 g each, 1.9 N·m and 1.4 A at stall. 137.89 USD each (shop, Dec 2026). The training
+      model adds 21 % to them, as a reserve for what holds them"}
+  roll_servo: {channel: gaze, what: "servo that tilts the head", example: "ROBOTIS XC330-M288-T",
+    place: head, port: neck, kg: 0.035, in_model: 0, servo_12v: [0.1, 0.56], on_5v: [0, 0], usd: 103,
+    status: D77,
+    basis: "maker: 23 g, metal gears, 0.93 N·m and 1.8 A at 5 V. Horn and bracket 12 g (estimated). Limited to 1.2 A
+      here. 103.39 USD at two shops in Dec 2026: sold out at the maker's US shop, 8 pieces at the other"}
+  neck_mechanics: {channel: gaze, what: "bearings, three slip clutches, hard stops, balance spring, brackets",
+    example: "6801-2RS and 6805-2RS bearings, printed and turned parts",
+    place: head, port: neck, kg: 0.272, in_model: 0.161, servo_12v: [0, 0], on_5v: [0, 0], usd: 250,
+    status: proposed, basis: "estimated"}
+  neck_foot: {channel: gaze, what: "foot of the neck with breakaway and lanyard", example: "four pot magnets and pins",
+    place: front, port: neck, kg: 0.18, in_model: 0.069, servo_12v: [0, 0], on_5v: [0, 0], usd: 120,
+    status: proposed, basis: "estimated"}
+  head_controller: {channel: gaze, what: "servo controller in the head", example: "ROBOTIS OpenRB-150",
+    place: head, port: neck, kg: 0.013, in_model: 0, servo_12v: [0, 0], on_5v: [0.05, 0.1], usd: 29,
+    status: proposed, basis: "maker: 13 g, 66 × 25 mm. 28.64 USD (maker's shop, undated)"}
+  neck_cable: {channel: gaze, what: "cable and plug from the neck port into the head", example: "",
+    place: head, port: neck, kg: 0.045, in_model: 0, servo_12v: [0, 0], on_5v: [0, 0], usd: 25,
+    status: proposed, basis: "estimated"}
+  jaw_servo: {channel: jaw, what: "servo for the jaw", example: "ROBOTIS XL330-M288-T",
+    place: head, port: neck, kg: 0.018, in_model: 0.065, servo_12v: [0.05, 0.39], on_5v: [0, 0], usd: 28,
+    status: D14, instead_of: XC430-W240-T,
+    basis: "maker: 18 g, 0.52 N·m and 1.47 A at 5 V. Limited to 0.85 A here, which gives what its clutch lets through"}
+  head_converter: {channel: jaw, what: "12 V to 5 V for the small servos in the head", example: "Pololu D24V50F5",
+    place: head, port: neck, kg: 0.003, in_model: 0, servo_12v: [0, 0], on_5v: [0, 0], usd: 30,
+    status: proposed, basis: "maker: 3 g, 5 A, 29.95 USD. What it draws is counted with the servos it feeds"}
+  lid_servos: {channel: eyelids, what: "two servos for the eyelids", example: "ROBOTIS XL330-M288-T",
+    place: head, port: neck, kg: 0.036, in_model: 0.036, servo_12v: [0.03, 0.46], on_5v: [0, 0], usd: 55,
+    status: D14, basis: "as for the jaw, current limited to 0.5 A each"}
+  eye_displays: {channel: eyes, what: "two round displays with 32 mm of picture, behind clear domes: pupils that move",
+    example: "Waveshare 1.28inch LCD Module",
+    place: head, port: neck, kg: 0.03, in_model: 0.005, servo_12v: [0, 0], on_5v: [0.1, 0.2], usd: 50,
+    status: D78, instead_of: plain LEDs,
+    basis: "maker: 240 × 240 dots, SPI, 40.4 × 37.5 mm. Mass, current and price estimated, with the domes"}
+  frill_light: {channel: frill, what: "24 colored lights along the edge of the frill", example: "WS2812B strip",
+    place: head, port: neck, kg: 0.042, in_model: 0.042, servo_12v: [0, 0], on_5v: [0.4, 1.44], usd: 20,
+    status: D14, basis: "60 mA per light at full white (Adafruit), a third of it typical"}
+  head_touch: {channel: touch, what: "touch pads on snout, brow and cheeks", example: "Adafruit MPR121 (1982)",
+    place: head, port: neck, kg: 0.015, in_model: 0, servo_12v: [0, 0], on_5v: [0.01, 0.01], usd: 15,
+    status: proposed, basis: "7.95 USD (maker). Copper foil and mass estimated"}
+  voice_box: {channel: sound, what: "loudspeaker in its box, amplifier, two microphones with echo canceling",
+    example: "Dayton Audio DMA45-4 and Seeed ReSpeaker Lite",
+    place: front, port: voice, kg: 0.15, in_model: 0, servo_12v: [0, 0], on_5v: [0.3, 1.5], usd: 60,
+    status: D14,
+    basis: "loudspeaker 68 g, 19.95 USD, board with amplifier and microphones 35 × 86 mm, 24.90 to 29.12 USD (shops).
+      Box and currents estimated"}
+  tail_servos: {channel: tail, what: "two servos: tail yaw and tail pitch", example: "ROBOTIS XC330-M288-T",
+    place: tail, port: tail, kg: 0.046, in_model: 0.114, servo_12v: [0.2, 1.11], on_5v: [0, 0], usd: 207,
+    status: D14, instead_of: XL430-W250-T,
+    basis: "as the one that tilts the head. The XL430 is 28.5 mm thick, too much for the foot of the tail (maker)"}
+  tail_converter: {channel: tail, what: "12 V to 5 V for the servos of the tail", example: "Pololu D24V50F5",
+    place: tail, port: tail, kg: 0.003, in_model: 0, servo_12v: [0, 0], on_5v: [0, 0], usd: 30,
+    status: proposed, basis: "as in the head"}
+  tail_mechanics: {channel: tail, what: "foot, bearings, two slip clutches, hard stops, breakaway",
+    example: "6805-2RS bearings, printed parts",
+    place: tail, port: tail, kg: 0.124, in_model: 0, servo_12v: [0, 0], on_5v: [0, 0], usd: 200,
+    status: proposed, basis: "estimated"}
+  tail_controller: {channel: tail, what: "servo controller in the tail", example: "ROBOTIS OpenRB-150",
+    place: tail, port: tail, kg: 0.013, in_model: 0, servo_12v: [0, 0], on_5v: [0.05, 0.1], usd: 29,
+    status: proposed, basis: "as in the head"}
+  tail_cable: {channel: tail, what: "cable and plug from the tail port", example: "",
+    place: tail, port: tail, kg: 0.03, in_model: 0, servo_12v: [0, 0], on_5v: [0, 0], usd: 25,
+    status: proposed, basis: "estimated"}
+  supply: {channel: all, what: "both converters, eight fuses, USB hub with four ports",
+    example: "Pololu D42V110F12 and D42V55F5, Adafruit CH334F hub (5997)",
+    place: trunk, port: trunk, kg: 0.095, in_model: 0.121, servo_12v: [0, 0], on_5v: [0.05, 0.1], usd: 115,
+    status: proposed,
+    basis: "converters 59.95 and 31.95 USD (record, Nov 2026), hub 4.15 GBP, 31.6 × 20.4 × 4.8 mm, with solder pads
+      instead of sockets (shop)"}
+  back_touch: {channel: touch, what: "touch pads on shoulders and back", example: "Adafruit MPR121 (1982)",
+    place: back, port: back, kg: 0.025, in_model: 0, servo_12v: [0, 0], on_5v: [0.01, 0.01], usd: 20,
+    status: proposed, basis: "7.95 USD (maker). Copper foil and mass estimated"}
+  mood_light: {channel: light, what: "8 colored lights along the spine that work without the computer too",
+    example: "WS2812B strip",
+    place: back, port: back, kg: 0.02, in_model: 0, servo_12v: [0, 0], on_5v: [0.15, 0.48], usd: 15,
+    status: proposed, basis: "as the frill's, driven by the Teensy"}
+  # Later, if somebody wants to. Each fits on its own into what the parts above leave free.
+  moving_frill: {channel: frill, what: "a frill that swings forward by 15 degrees when alarmed",
+    example: "two ROBOTIS XL330-M288-T",
+    place: head, port: neck, kg: 0.09, in_model: 0, servo_12v: [0.04, 0.83], on_5v: [0, 0], usd: 90,
+    status: option, basis: "estimated, current limited to 0.9 A each, so that the head's converter is still enough. D79:
+      it comes later. With two brow servos beside it the converter is no longer enough: then limit both further"}
+  head_camera: {channel: gaze, what: "small camera in the snout that looks where the head looks",
+    example: "any USB camera module",
+    place: head, port: neck, kg: 0.03, in_model: 0, servo_12v: [0, 0], on_5v: [0.2, 0.25], usd: 40,
+    status: option, basis: "estimated. It needs a second small USB hub, in the head"}
+  purr: {channel: sound, what: "shaker in the back: a purr that a hand can feel", example: "any 25 mm sound exciter",
+    place: back, port: back, kg: 0.12, in_model: 0, servo_12v: [0, 0], on_5v: [0.1, 0.8], usd: 40,
+    status: option, basis: "estimated"}
