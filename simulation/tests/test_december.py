@@ -6,6 +6,7 @@ fingerprint that the main repository checks (simulation/december.py). Both are c
 
 from __future__ import annotations
 
+import math
 import re
 
 import mujoco as mj
@@ -40,8 +41,15 @@ def turned(quat: np.ndarray) -> np.ndarray:
 
 
 def test_the_data_file_is_what_the_december_program_says():
+    """Letter by letter, but for the last digits of the numbers: those depend on the processor that adds them up."""
     from simulation.bodies import finish, text
-    assert december.DATA.read_text(encoding="utf-8") == text(finish(december.data(), None), december.HEADER)
+    number = re.compile(r"(-?\d+\.\d+(?:e[-+]\d+)?)")
+    ours = number.split(december.DATA.read_text(encoding="utf-8"))
+    fresh = number.split(text(finish(december.data(), None), december.HEADER))
+    assert ours[::2] == fresh[::2] and len(ours) > 1000
+    near = lambda a, b: math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-12)     # noqa: E731
+    far = [(a, b) for a, b in zip(ours[1::2], fresh[1::2]) if not near(a, b)]
+    assert not far, far[:5]
 
 
 def test_options_and_order(pair):
