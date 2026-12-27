@@ -489,12 +489,12 @@ US dollars, before tax and shipping. Nothing is ordered.
 <!-- table: sums -->
 | What | US dollars |
 | --- | --- |
-| Low, likely, high | $826.21 / $1,090.57 / $1,836.08 |
-| Of the likely sum: read in a shop's offer on the day in the table | $877.33 |
-| from the project's records, read the same way | $142.93 |
-| estimated | $70.31 |
-| Of the likely sum: parts that the leg uses again, and wire and connectors left over | $967.68 |
-| only for the rig | $122.89 |
+| Low, likely, high | $819.24 / $1,078.84 / $1,852.08 |
+| Of the likely sum: read in a shop's offer on the day in the table | $902.59 |
+| from the project's records, read the same way | $99.94 |
+| estimated | $76.31 |
+| Of the likely sum: parts that the leg uses again, and wire and connectors left over | $954.66 |
+| only for the rig | $124.18 |
 <!-- end -->
 
 - **read** means: seen in a shop's offer in a search result on that day. The shops' own pages could not be opened from
@@ -511,13 +511,13 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `KBPC3510` | 1 | Bridge rectifier 35 A with blade terminals. EVVO or Comchip KBPC3510 | $3.49 | $3.49 | $12.47 | [read 2026-12-23](https://www.digikey.com/en/products/detail/evvo/KBPC3510/27691888) | yes |
 | `LC1D09BD` | 1 | Contactor, 3 poles, 24 V DC coil, 1 NO + 1 NC. Schneider Electric LC1D09BD | $68.02 | $97.65 | $157.50 | [read 2026-12-24](https://livewiresupply.com/product/lc1d09bd/) | yes |
 | `ODRIVE-REGEN-CLAMP` | 1 | Regen clamp with screw terminals and its 2 Ω 50 W resistor. ODrive PWR-CLMP1-ST | $89.00 | $93.00 | $232.45 | [read 2026-12-24](https://shop.odriverobotics.com/products/odrive-regeneration-clamp) | yes |
-| `VOLTMETER-22` | 1 | Voltmeter for a 22 mm hole, 6 to 100 V DC, screw terminals | $3.19 | $5.00 | $9.99 | [read 2026-12-23](https://www.novatronicec.com/index.php/product/voltimetro-ad16-22dsv/) |  |
-| `PTFIX-RD` | 2 | Distribution block, red, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273092 (PTFIX 6/12X2,5-NS35 RD) | $11.52 | $18.78 | $32.00 | [records](https://www.electricautomationnetwork.com/en/phoenixcontact/mstb-25-2-st-508-bd-so-3273092-phoenixcontact-distribution-block-ptfix-6-12x25-ns35-rd-3273092) | yes |
-| `PTFIX-BU` | 3 | Distribution block, blue, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273090 (PTFIX 6/12X2,5-NS35 BU) | $24.21 | $24.21 | $48.00 | [records](https://us.wiautomation.com/phoenix-contact/general-automation/3273090-phoenix-contact-ptfix-6-12x2-5-ns35-bu) | yes |
+| `VOLTMETER-22` | 1 | Voltmeter for DC, for the door of the box. Jacobsparts DC 5 to 120 V, two wires, for a hole of 46 × 27 mm | $4.99 | $6.29 | $9.99 | [read 2026-12-27](https://www.newegg.com/jacobsparts-voltmeter-a-grn/p/2A7-00EB-00004) |  |
+| `PTFIX-RD` | 2 | Distribution block, red, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273092 (PTFIX 6/12X2,5-NS35 RD) | $8.78 | $8.78 | $32.00 | [read 2026-12-24](https://www.digikey.com/en/products/detail/phoenix-contact/3273092/7596956) | yes |
+| `PTFIX-BU` | 3 | Distribution block, blue, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273090 (PTFIX 6/12X2,5-NS35 BU) | $15.18 | $15.18 | $48.00 | [read 2026-12-24](https://www.digikey.com/product-detail/en/phoenix-contact/3273090/277-16124-ND/7596953) | yes |
 | `FUSE-HOLDER-ST4` | 2 | Fuse terminal for blade fuses, DIN rail. Phoenix Contact 3036372 (ST 4-FSI/C) | $13.52 | $17.78 | $26.00 | [read 2026-12-24](https://www.electricautomationnetwork.com/en/phoenixcontact/fuse-modular-terminal-block-phoenix-contact-st-4-fsi-c-3036372) | yes |
 | `ADAPTER-24V-60W` | 1 | Desktop adapter 24 V DC, 2.5 A. Mean Well GST60A24-P1J | $13.74 | $18.60 | $28.00 | [records](https://www.jameco.com/z/GST60A24-P1J-MEAN-WELL-MEAN-WELL-GST60A24-P1J-60W-24V-AC-to-DC-Desktop-Switching-Power-Supply_2224411.html) | yes |
-| `MAINS-CORD-C13` | 1 | Mains cord with a C13 plug and earth | $3.00 | $6.00 | $10.00 | estimated | yes |
-| `POWER-STRIP-SWITCH` | 1 | Power strip with a switch, surge protection and earth | $10.00 | $20.00 | $30.00 | [read 2026-12-23](https://www.walmart.com/ip/CRST-Power-Strip-6-Outlet-Heavy-Duty-Surge-Protector-Individual-Switch-6ft-Extension-Cord-with-Flat-Plug-15A-Circuit-Breaker/254913745) | yes |
+| `MAINS-CORD-C13` | 2 | Mains cord with a C13 plug and earth | $6.00 | $12.00 | $20.00 | estimated | yes |
+| `POWER-STRIP-SWITCH` | 1 | Power strip with one switch for all outlets, surge protection and earth. Tripp Lite TLP606 | $10.00 | $20.01 | $36.00 | [read 2026-12-24](https://www.markertek.com/product/tlp606/tripp-lite-6-outlet-6-ft-cord-790-joule-surge-suppressor) | yes |
 | `FUSE-ATO-1A` | 3 | Blade fuse 1 A, 32 V. Littelfuse 0287001.PXCN | $1.05 | $1.50 | $3.00 | [read 2026-12-23](https://www.zoro.com/littelfuse-automotivefuse-blade-black-1a-32vdc-0287001pxcn/i/G021830843) |  |
 | `RELAY-4DPDT-24V` | 1 | Relay module, 4 relays with 2 changeover contacts each, 24 V DC, inputs from 2.5 V, DIN rail. CZH-LABS (Electronics-Salon) D-256T, 24 V version | $29.00 | $29.00 | $40.00 | [read 2026-12-23](https://www.czh-labs.com/products/electronics-salon-din-rail-mount-4-dpdt-signal-relay-interface-module-dc-24v-version-504) |  |
 | `KSD301-85C` | 1 | Thermal switch KSD301, opens at 85 °C, blade terminals, bag of 5 | $3.00 | $8.15 | $10.00 | [read 2026-12-23](https://www.neweggbusiness.com/p/9B-30D-007Z-00101) |  |
@@ -544,7 +544,7 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `BOX-500X400X200` | 1 | Steel wall box 500 × 400 × 200 mm (20 × 16 × 8 in) with mounting plate. VEVOR 20 × 16 × 8 in, carbon steel, IP65 | $84.90 | $95.00 | $124.90 | [read 2026-12-23](https://www.vevor.com/electrical-enclosure-c_10751/vevor-20x16x8-carbon-steel-electrical-enclosure-wall-mount-junction-box-ip65-p_010399775149) | yes |
 | `DIN-RAIL-35` | 1 | DIN rail 35 × 7.5 mm, slotted, 1 m. L-com DIN-35-1 | $5.00 | $12.14 | $15.00 | [read 2026-12-23](https://www.digikey.ca/en/products/detail/l-com/DIN-35-1/21289271) | yes |
 | `WAGO-221-415` | 16 | Lever connector for 5 wires. Wago 221-415 | $11.20 | $23.84 | $28.80 | [records](https://zoro.com/wago-splicing-connector-5-conductor-221-415/i/G510607598) | yes |
-| `EARTH-STUD-M6` | 1 | Two screws M6 × 25 with 6 nuts and 10 toothed washers | $2.00 | $4.00 | $6.00 | estimated | yes |
+| `EARTH-STUD-M6` | 1 | Two screws M6 × 25 with 6 nuts and 14 toothed washers | $2.00 | $4.00 | $6.00 | estimated | yes |
 | `GLAND-SET` | 1 | Cable glands: 3 × M20, 3 × M16, 2 × M12, with nuts, and a rubber grommet for a 20 mm hole | $7.00 | $11.00 | $18.00 | estimated | yes |
 | `STANDOFF-M3` | 1 | Set of nylon standoffs M3 with screws and nuts, at least 16 of 10 mm | $5.00 | $8.00 | $12.00 | estimated | yes |
 | `SCREWS-BOX` | 1 | Screws with nuts and washers: 12 × M4 × 12, 2 × M4 × 20, 1 × M5 × 25 | $4.00 | $7.00 | $12.00 | estimated | yes |
@@ -558,7 +558,7 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `FERRULE-KIT` | 1 | Wire-end ferrules 0.25 to 2.5 mm² with their crimping tool | $19.99 | $28.13 | $41.00 | [read 2026-12-24](https://www.ebay.com/itm/156927997960) | yes |
 | `LUG-KIT` | 1 | Crimp terminals: ring lugs for 14 AWG, 6 × M6, 2 × M8, 3 × M5 and 2 × M3, and insulated blade receptacles 6.3 mm, 4 for 14 AWG and 4 for 20 AWG | $6.00 | $10.55 | $15.00 | [read 2026-12-23](https://www.ebay.com/itm/385522778073) | yes |
 | `SMALL-SET` | 1 | Cable ties, adhesive tie mounts, wire numbers 0 to 9, thin tube for bare resistor legs, double-sided foam tape, insulating tape, masking tape | $8.00 | $14.00 | $22.00 | estimated | yes |
-| **Sum** |  |  | **$826.21** | **$1,090.57** | **$1,836.08** |  |  |
+| **Sum** |  |  | **$819.24** | **$1,078.84** | **$1,852.08** |  |  |
 <!-- end -->
 
 [`bill.yaml`](bill.yaml) also says for each part what a substitute must be able to do, and lists the tools. The motors

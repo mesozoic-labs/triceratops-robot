@@ -13,7 +13,7 @@ that you will have seen the same program work with motors that exist only in you
 | You need | ID | |
 | --- | --- | --- |
 | Teensy 4.1 | `TEENSY-4.1` | from the list of the motor rig |
-| USB cable, A to Micro-B | `USB-A-MICROB` | It must carry data. Many cables that came with a charger do not |
+| USB cable, A to Micro-B | `USB-A-MICROB` | It must carry data. Many cables that came with a charger do not. The one in the list is 0.3 m long. If that is too short, put `USB-A-EXTENSION` from the same list between it and the computer |
 | Computer with Ubuntu 24.04 | | from [chapter 6](06-set-up-the-computer.md). Another system: see [below](#other-computers) |
 | Internet | | 137 MB of packages for part A and 574 MB for part B, on a computer that has none of them yet |
 | Room on the disk | | 0.5 GB for part A and 3.1 GB for part B |
@@ -38,7 +38,7 @@ tried on the virtual board first.
    sudo apt install build-essential cmake git python3
    ```
 
-2. Start the virtual board. The first start takes about half a minute, because it builds the program.
+2. Start the virtual board. The first start takes about a minute, because it builds the program.
 
    ```bash
    firmware/start_virtual_board.sh --profile leg
@@ -264,7 +264,8 @@ The robot needs Ubuntu later, for ROS 2. This chapter also works elsewhere, but 
 
 Next, one of these:
 
-- **The rig is new:** go on with [part E of chapter 5](05-wire-the-rig.md#part-e-24-v-and-the-teensy), and finish that
+- **You are waiting for the parcels, or they have just come:** go on with [chapter 4](04-build-the-rig.md).
+- **The rig stands and is wired:** go on with [part E of chapter 5](05-wire-the-rig.md#part-e-24-v-and-the-teensy), and finish that
   chapter. Then [chapter 8](08-set-up-the-drives.md) sets up the motor.
 - **The box of the leg is new:** go on with
   [part E of chapter 12](12-wire-the-leg.md#part-e-first-power-without-drives).

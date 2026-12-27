@@ -27,12 +27,13 @@ from typing import NamedTuple
 import yaml
 
 from electrical import bill as electrics
-from parts.build_lists import HERE, STAGES, anchor, domain, link, number, printed, read, read_data, rows, whole
+from parts.build_lists import (HERE, STAGES, all_tools, anchor, domain, link, priced, printed, read, read_data, rows,
+                               whole)
 from robot.definition import ROOT, load as robot_definition
 
 PAGE = "docs/steps.md"
 GUIDE = "docs/guide/README.md"                  # its table has the same steps
-TOOLS = "docs/guide/01-before-you-start.md"     # adds up the tools for the rig
+TOOLS = STAGES["rig"].tools                     # adds up the tools for the rig
 MARK = re.compile(r"(<!-- made by parts/steps\.py: ([\w ]+) -->\n)(.*?)(<!-- end: \2 -->)", re.S)
 NAME = re.compile(r"\{(.+?)\}")                 # {PNOZ-S5} in a note becomes the price of this part
 LEGS = "Metal and printed parts"                # so begin the lines that a workshop makes for the legs
@@ -121,18 +122,27 @@ def three(row: dict) -> Amount:
     return Amount(row["low"], row["price"], row["high"])
 
 
+def rig_groups() -> dict[str, Amount]:
+    """The groups of the rig's page to the cent. The page shows whole dollars: added up they miss its own sum."""
+    out, names = {}, {"made": "mechanics", "brake": "brake, an extra"}
+    for x in priced(STAGES["rig"]):
+        name = f"rig: {names.get(x.group, x.group)}"
+        out[name] = add([out.get(name, Amount(0, 0, 0)), Amount(x.low, x.price, x.high)])
+    return out
+
+
 @lru_cache
 def known() -> dict[str, Amount]:
     """Every amount that another list of this repository has."""
     rig, stand = read_data("cad/rig/prices.yaml"), read_data("cad/stand/bill.json")["bought"]
-    out = {f"rig: {name}": Amount(*row) for name, row in printed(STAGES["rig"]).rows.items()}
+    out = {f"rig: {name}": Amount(*row) for name, row in printed(STAGES["rig"]).rows.items()} | rig_groups()
     out |= {x["parts"][0]: three(x) for x in rig["drives"]}
     out |= {x["id"]: Amount(*3 * [x["price"]]) for x in electrics.robot() if x["price"]}    # a plan with one price each
     out |= {x.id: Amount(*x.cost(1)) for x in electrics.load_bill()}
     out["leg electrics"], out["rig in leg box"] = (Amount(*electrics.sums()[which]) for which in ("buy", "rig"))
     out["leg tools"] = add(three(x) for x in electrics.tools())
-    if said := re.search(r"All of it together: about \$([\d,]+)", read(TOOLS)):
-        out["rig tools"] = Amount(*3 * [number(said[1])])
+    if said := all_tools(TOOLS):
+        out["rig tools"] = Amount(*3 * [said])
     out["leg stand"] = add(three(x) for x in read_data("cad/stand/prices.yaml")["stand"])
     # The stand is made of the rig's frame. Its wooden parts come from the rig's board and have no line of their own
     again = {"PLYWOOD-18-610x610"} | {part for part, x in stand.items() if x["from_rig"]}
@@ -265,10 +275,10 @@ def check_step(step: Step) -> Iterator[str]:
 
 
 def check_rig() -> Iterator[str]:
-    """The rig's page adds up its groups, tax and shipping itself. Both sums must agree, up to the rounding."""
+    """The rig's page adds up its groups, tax and shipping itself. Both sums must agree to the dollar."""
     theirs = next((x for name, x in known().items() if name.startswith("rig: with")), None)
     ours = all_steps()[1].amount
-    if theirs is None or any(abs(a - b) > 3 for a, b in zip(ours, theirs)):
+    if theirs is None or any(abs(a - b) > 0.6 for a, b in zip(ours, theirs)):
         yield f"motor rig: {', '.join(map(whole, ours))} here, but {STAGES['rig'].sums} has another sum: {theirs}"
 
 

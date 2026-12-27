@@ -9,7 +9,7 @@ power whatever any program does, and a three-minute test that shows every day wh
 ![What is joined with what: supplies, contactor, relay module, Teensy, motor](images/rig-wiring/blocks.svg)
 
 <!-- table: cost -->
-**Cost:** $830 to $1,840, likely $1,090, before tax and shipping. Parts for $970 of it are
+**Cost:** $820 to $1,850, likely $1,080, before tax and shipping. Parts for $950 of it are
 used again in the leg. Motors, load cell and tools are not included.
 <!-- end -->
 
@@ -83,7 +83,7 @@ second red button and a chip that watches the Teensy ([chapter 12](12-wire-the-l
 | Multimeter with a beeper and a diode test, and one test lead with a clip | `METER` | be made for CAT II 300 V or better, and show 0.1 Ω and 60 V DC |
 | Crimping tool for insulated lugs, red and blue | `CRIMPER-LUGS` | have a ratchet |
 | Wire stripper, side cutters | `STRIPPER` | strip 26 to 14 AWG |
-| Drill, step drill up to 22.5 mm or more, drills of 3, 3.2, 4.3, 5.3 and 6.5 mm, center punch, half-round file, small hacksaw | `STEP-DRILL` | drill steel of 2 mm. The step drill needs steps at 12.5, 16.5, 20.5 and 22.5 mm |
+| Step drill up to 22 mm or more, metric drill bits of 1 to 10 mm in steps of 0.5 mm, center punch, half-round file, small hacksaw | `STEP-DRILL` | go through steel of 2 mm. The step drill has 12 steps from 3/16 to 7/8 in, or steps of 12, 16, 20 and 22 mm. Chapter 5 says where to file a little |
 | Screwdrivers: flat 0.4 × 2.5 mm for the small terminals, PH1, PH2. Wrenches: 7, 8 and 10 mm, and an adjustable one that opens to 30 mm | `SCREWDRIVERS` |  |
 <!-- end -->
 
@@ -218,10 +218,17 @@ usual ones.
 | M | M16 gland, load cell | right wall, 16.5 mm | 213 mm below the upper edge | 109 mm |
 | N | M16 gland, thermistors | right wall, 16.5 mm | 213 mm below the upper edge | 141 mm |
 | P | START button | upper wall, 22.3 mm | 28 mm from the left edge | 130 mm |
-| S | voltmeter | door, 22.3 mm | 140 mm from the left edge, 60 mm below the upper edge |  |
+| S | round voltmeter | door, 22.3 mm | 140 mm from the left edge, 60 mm below the upper edge |  |
 <!-- end -->
 
-The step drill makes all of the big ones: 20.5 mm is right for J too, and 22.5 mm for P and S.
+**The step drill makes all of the big ones.** With steps in inches these are right: 12.7 mm for C and D, 20.6 mm for A,
+F and J, 22.2 mm for P. For K, M and N stop at 15.9 mm. With steps in millimeters stop at 12, 16, 20 and 22 mm. Where
+the part does not go in, file until it does.
+
+**Hole S has the shape of your voltmeter.** [Try it with a 9 V battery](#a5-look-at-the-parts) before you cut. A round
+one needs a hole of 22.3 mm. The one in the list needs a window of 46 × 27 mm around the same middle, with the long side
+level. Draw the window and hold your part against it. Drill two holes of 22 mm side by side, each 11.5 mm from the
+middle, then saw and file up to the line.
 
 1. For hole S measure how far the mounting plate sits from the left and from the upper edge of the box. Add that to the
    numbers in the table.
@@ -236,8 +243,8 @@ The step drill makes all of the big ones: 20.5 mm is right for J too, and 22.5 m
    | Left or right wall | on the opposite wall, its open side toward you | the wall that lies on the table, through the open door |
    | Upper wall, door | as it will later, on waste wood. The open door lies flat in front of it, on wood of the same thickness | the edge of the door |
 
-   If a rim keeps the clamps out, screw a long board to the back of the box, through the holes that are there for a wall,
-   and clamp the board.
+   If a rim keeps the clamps out, screw a long board to the back of the box, through the holes that are there for the
+   wall, and clamp the board.
 5. Open the holes with the step drill: the walls from outside, the door from inside. Slowly, both hands on the drill,
    and with less push when a step is about to break through. It can twist the drill out of your hands too.
 6. Deburr both sides and vacuum out all chips. One chip under a board is a short circuit.
@@ -284,6 +291,7 @@ Do this before you wire them.
 
 | Part | Do | Right when |
 | --- | --- | --- |
+| Voltmeter H3 | Hold its two ends to a 9 V battery, the red wire or the terminal + to the + of the battery | It lights up and shows about 9. Dark: turn the battery round. Still dark: it is one for AC or broken. Send it back |
 | Thermal switch TH1 | Meter at its two blades. Then hold its metal cap into boiling water with pliers, the blades up and dry | Below 0.5 Ω. OL after half a minute in the water. Below 0.5 Ω again when it is cool. Then put it under one screw of R2, the cap flat on the plate |
 | Relay module KR | It has four relays with two changeover contacts each. We call the two of relay 1 `1A` and `1B`. Each has three terminals: C, NO and NC. Find them by the print, check with the meter, and stick tape with our names beside them. You need 1A-C, 1A-NO, 1B-C, 1B-NO, 2A-C, 2A-NC, 3A-C, 3A-NO, 3B-C and 3B-NO. V+ may be marked VCC | C to NC below 0.5 Ω, C to NO shows OL |
 | USB isolator U6 | Look for a small switch that sets the speed. Not every board has one. Set it to 12 Mbit/s, also called full speed or FS | 12 Mbit/s. On 1.5 Mbit/s the computer finds no board |
@@ -368,8 +376,9 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
   it has only tabs with a hole, screw a ring lug to each and put tape over it.
 - Lay the two wires of the voltmeter along the left wall, together with wire 137, down to the hinge and up the door. Tie
   all three to the wall and to the door. Open and close the door: no wire may get squeezed.
-- If 14 AWG does not fit into the voltmeter, put a lever connector on each wire and go on with 50 mm of a core of the
-  stop cable.
+- If your voltmeter has two thin wires of its own, shorten them to 50 mm and join them to the wires 702 and 703, each
+  with a lever connector. If it has terminals that are too small for 14 AWG, put a lever connector on each wire and go
+  on with 50 mm of a core of the stop cable.
 
 ### Step 04. 24 V for the relay module
 
@@ -1038,7 +1047,7 @@ end the program and start it again with the word `permit` or `test`. That clears
 
 The motor is on the rig, with nothing but the face plate at its output, and the clear sheet is in (chapter 4).
 
-**Every motor goes through points 1 to 7 before it gets 48 V for the first time, the second one too.** With the second:
+**Every motor goes through all these points before its first test, the second one too.** With the second one:
 
 - Set the current limit of the supply back to **1 A** before point 5. Point 8 sets it to 10 A again.
 - If R13 was taken out for the first motor, V31 may now show 118 to 122 Ω. Then put R13 back.
@@ -1094,7 +1103,7 @@ START comes before OUTPUT, because K1 then closes without current. The other way
 a small arc each time.
 
 **After a stop OUTPUT goes off before you turn the red button back.** If START or a contact of K1 is stuck, the 48 V
-would come back at once.
+would come back at once. The last step of the test of the day is the only exception: it looks for just that.
 
 **Once a month, and after every change in the box,** repeat these rows of part D. The test of the day is blind to what
 they find. Everything off, voltmeter dark, motor unplugged:

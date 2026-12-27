@@ -34,15 +34,17 @@ mechanics:
             are left over. High: a profile shop that cuts to length, estimated"}
   - {parts: [BRACKET-S8-40], buy: "1 pack of 10", pieces: 10, low: 15.99, price: 15.99, high: 55, basis: read,
      date: 2026-12-23, source: "https://www.newegg.com/p/0ZD-02CT-01S53",
-     note: "Without screws and nuts. High: CAD 76.13 at bearingscanada.com, with 20 slot nuts and 20 screws"}
+     note: "Without screws and nuts. How thick it is where the screws go through was not seen: ask. High: CAD 76.13 at
+            bearingscanada.com, with 20 slot nuts and 20 screws"}
   - {parts: [SLOTNUT-S8-M8], buy: "1 pack of 25", pieces: 25, low: 11.99, price: 11.99, high: 37.45, basis: read,
      date: 2026-12-24,
      source: "https://www.walmart.com/ip/Uxcell-M8-Roll-in-Spring-T-Nut-with-Spring-Sheet-Carbon-Steel-for-3030-4040-Series-8mm-Slot-25-Pack/750063646",
      note: "High: five packs of 4 at $7.49, zoro.com G7572014. Try one nut in your profile before you open the rest"}
   - {parts: [INSULATOR-35-M8], buy: "1 pack of 4, with screws", pieces: 4, low: 17.69, price: 17.69, high: 23.99,
      basis: read, date: 2026-12-23, source: "https://www.walmart.com/c/kp/standoff-insulator",
-     note: "Seen in a list of offers. 8 pieces for $23.99: https://www.walmart.com/ip/16136756869. The depth of the
-            threads varies: 9 mm is needed"}
+     note: "The link shows a list of offers. Take the one called SM-35 M8, 35 mm high. The SM-30 beside it is 30 mm
+            high: wrong. With a data sheet: nVent ERIFLEX 548480, about $5.08 each at steinerelectric.com. High: 8
+            pieces"}
   - {parts: [PLYWOOD-18-610x610], buy: "1 panel 2 × 2 ft, 3/4 in", pieces: 1, low: 15.89, price: 16.21, high: 26.83,
      basis: read, date: 2026-12-24,
      source: "https://homedepot.com/p/Columbia-Forest-Products-3-4-in-x-2-ft-x-2-ft-PureBond-Birch-Plywood-Project-Panel-4582/311925829",
@@ -87,9 +89,11 @@ mechanics:
      source: "https://www.zoro.com/8020-m8-125-socket-head-cap-screw-black-oxide-steel-40-mm-length-11-8540/i/G0817341/",
      note: "This shop sells them in tens. Low: two single ones, estimated. High: ten in stainless steel, zoro.com
             G1949818"}
-  - {parts: [TEENUT-M8], buy: "1 bag of 2", pieces: 2, low: 1.47, price: 2.75, high: 3.75, basis: read,
-     date: 2026-12-24, source: "https://www.homedepot.com/b/Hardware-Fasteners-Nuts-T-Nuts/Everbilt/N-5yc1vZc2a4Z402",
-     note: "Everbilt 803828: three listings, three prices. Ten with an 11 mm barrel: $8.19, zoro.com G700934060"}
+  - {parts: [TEENUT-M8], buy: "1 bag of 2", pieces: 2, low: 1.47, price: 3.75, high: 8.19, basis: read,
+     date: 2026-12-27,
+     source: "https://homedepot.com/p/Everbilt-M8-1-25-Zinc-Plated-Steel-T-Nut-2-Piece-per-Bag-803828/204281864",
+     note: "Low: Everbilt 862928, the same store. High: ten with an 11 mm barrel, zoro.com G700934060. The barrel of the
+            other two was not seen: measure it in the store"}
   - {parts: [ISO4762-M6x20-8.8], buy: "1 pack of 100", pieces: 100, low: 5.89, price: 10.54, high: 13.90, basis: read,
      date: 2026-12-24,
      source: "https://www.zoro.com/zoro-select-m6-100-socket-head-cap-screw-black-oxide-steel-20-mm-length-100-pk-m070000600020/i/G9464655/",
@@ -125,7 +129,7 @@ mechanics:
   - {parts: [DIN985-M8-8, DIN985-M4-8], buy: "1 pack of 100 M8, one M4", low: 3, price: 9.50, high: 12, basis: read,
      date: 2026-12-24, source: "https://www.zoro.com/i/G9009183/",
      note: "$9.15 for the M8, the rest is estimated. Low: four single nuts"}
-  - {parts: [ISO7089-M3-200HV, ISO7089-M4-200HV, ISO7089-M8-200HV, DIN6797-A-M8], buy: "small packs", low: 4, price: 9,
+  - {parts: [ISO7089-M3-200HV, ISO7089-M4-200HV, ISO7089-M8-200HV, DIN6797-A-M8], buy: "packs of 20", low: 4, price: 9,
      high: 16, basis: estimated, date: 2026-12-24, source: "", note: ""}
   - {parts: [DIN9021-M8], buy: "1 pack of 100", pieces: 100, low: 3.95, price: 6.79, high: 8.30,
      basis: read, date: 2026-12-24,
@@ -134,7 +138,9 @@ mechanics:
   - {parts: [ISO8734-3x20], buy: "1 pack of 10", pieces: 10, low: 9.89, price: 9.89, high: 12,
      basis: read, date: 2026-12-24,
      source: "https://www.zoro.com/zoro-select-dowel-pin-416ss-3-diax20mm-l-pk10-mdp15-8/i/G0341704/",
-     note: "Hardened. The soft stainless ones for about half the price are not strong enough"}
+     note: "416 stainless, hardened. This series is sold with HRC 36 to 42, softer than pins after ISO 8734, but hard
+            enough (calculated). Harder: 100 pieces with HRC 52 to 62 for $27.59, zoro.com G3032985. The soft stainless
+            ones for about half the price are not strong enough"}
   - {parts: [WOODSCREW-4x30, WOODSCREW-4x16], buy: "2 small packs", low: 4, price: 8, high: 12, basis: estimated,
      date: 2026-12-24, source: "", note: ""}
   # --- tapes and glue ---

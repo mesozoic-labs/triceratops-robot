@@ -33,7 +33,8 @@ leg:
      need: "24 V DC, at least 2 A, tested for safety, with short-circuit protection, its minus not joined to earth",
      later: "No. The robot makes its 24 V from 48 V, with DCDC-24V-ISOLATED"}
   - {id: MAINS-CORD-C13, quantity: 1, rig: 1, where: PS2}
-  - {id: POWER-STRIP-SWITCH, quantity: 1, rig: 1, where: "feeds PS1 and PS2. Second way to cut the power"}
+  - {id: POWER-STRIP-SWITCH, quantity: 1, rig: 1, where: "feeds PS1 and PS2. Second way to cut the power",
+     later: "No. The robot has no voltage of the wall outlet on board"}
   # --- 48 V ---
   - {id: ODRIVE-REGEN-CLAMP, quantity: 1, rig: 1, where: "U2, R2",
      need: "blocks current back to the supply; burns at least 550 W for 0.3 s, which is what three X4 drives can push back together at most (calculated); begins at most 2.5 V above the supply; works from 40 to 55 V without any signal",

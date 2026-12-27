@@ -42,14 +42,12 @@ def test_the_page_is_up_to_date(capsys):
 
 
 def test_step_1_costs_what_the_rigs_page_says():
-    said = lists.printed(lists.STAGES["rig"])
-    assert [round(x) for x in steps.all_steps()[1].amount] == [round(said.all_in(x)) for x in rig_groups(said)]
-
-
-def rig_groups(said: lists.Printed) -> list[float]:
-    """The four groups of the rig's page, added up."""
-    names = ("mechanics", "brake, an extra", "drives", "electrics")
-    return [sum(said.rows[name][i] for name in names) for i in range(3)]
+    """To the dollar, as a person reads it: not $2,771 here and $2,772 there."""
+    rows = lists.printed(lists.STAGES["rig"]).rows
+    assert [steps.whole(x) for x in steps.all_steps()[1].amount] == [
+        steps.whole(x) for name, row in rows.items() if name.startswith("with ") for x in row]
+    for name, exact in steps.rig_groups().items():
+        assert [steps.whole(x) for x in exact] == [steps.whole(x) for x in rows[name.removeprefix("rig: ")]], name
 
 
 def test_the_tables_add_up():
@@ -134,12 +132,12 @@ def price_without_date(raw):
     del line(raw, 5, "Motion sensor")["date"]
 
 
-def moved_without_reason(raw):
-    line(raw, 5, "Frame of aluminium").update(likely=1200)
+def moved_without_reason(raw):          # stage 9, because its price has not moved since the owner chose
+    line(raw, 9, "Road case").update(likely=1400)
 
 
 def reason_without_move(raw):
-    raw["steps"][5]["moved"] = "no reason"
+    raw["steps"][9]["moved"] = "no reason"
 
 
 def other_name_than_the_guide(raw):

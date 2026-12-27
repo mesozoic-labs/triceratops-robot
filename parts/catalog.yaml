@@ -8,6 +8,7 @@
 # shop     the kind of shop that sells it, one of `shops` below
 # offer    maker and number of what the link shows, where the bill does not say it
 # must     what counts, for this part and for any other one that takes its place. Electronic parts have it in their bill
+# gone     only one maker sells it: what to do when he stops
 # also     other shops where the same part number was seen in a search result on 24 December 2026. It helps to order
 #          in fewer parcels. Without a price: look
 # words    how a chapter names the part where it does not write the ID: a regular expression for each chapter
@@ -50,11 +51,15 @@ parts:
     must: "exactly this type on the label. Without the L at the end it is another motor, which nobody has checked for
       these plates. In the box: a cable with an XT30(2+2) plug, both EtherCAT cables and one RJ45 adapter plate, version
       V2.0"
+    gone: "[open an issue](https://github.com/mesozoic-labs/triceratops-robot/issues/new/choose) before you buy another
+      one. The legs of the robot are drawn around this drive, and nobody has compared the holes of others"
   RMD-X6-P20-60-E:
     shop: motors
     also: [openelab.io, robotshop.com, switch-science.com]
     must: "exactly this type on the label. The X6-P20-50-E-L fits the same plates, but it is a weaker motor, and its
       results would not count for the robot. In the box: as for the X4, but the adapter plate is version V1.0"
+    gone: "[open an issue](https://github.com/mesozoic-labs/triceratops-robot/issues/new/choose) before you buy another
+      one. The front knees of the robot are drawn around this drive"
     words: {4: "Put the X6 on the rig"}
 
   # --- electronic and electrical parts: `need` in the bill says what they must do ---
@@ -62,14 +67,20 @@ parts:
   FUSE-FKS-10A: {shop: electronics, also: [newark.com], words: {5: 'F1: \d|fuse of 10 A'}}
   KBPC3510: {shop: electronics}
   LC1D09BD: {shop: electronics, also: [digikey.com, mouser.com, newark.com]}
-  ODRIVE-REGEN-CLAMP: {shop: electronics}
+  ODRIVE-REGEN-CLAMP:
+    shop: electronics
+    gone: "one of another make does for the rig, but not for the leg, and some wires change:
+      [two other ways](../electrical/rig/README.md#if-the-clamp-cannot-be-bought)"
   VOLTMETER-22: {shop: electronics, words: {5: "the voltmeter into S"}}
   PTFIX-RD: {shop: electronics, also: [digikey.com]}
   PTFIX-BU: {shop: electronics, also: [digikey.com]}
   FUSE-HOLDER-ST4: {shop: electronics, also: [digikey.com, mouser.com], words: {5: 'F[14]: \d|into F1'}}
   ADAPTER-24V-60W: {shop: electronics, also: [digikey.com, mouser.com]}
   FUSE-ATO-1A: {shop: electronics, words: {5: 'one of 1 A into F4'}}
-  RELAY-4DPDT-24V: {shop: electronics}
+  RELAY-4DPDT-24V:
+    shop: electronics
+    gone: "[open an issue](https://github.com/mesozoic-labs/triceratops-robot/issues/new/choose) before you take another
+      one. The stop circuit rests on it, and most relay boards have only one contact for each relay"
   KSD301-85C: {shop: electronics}
   XALK178F: {shop: electronics, also: [newark.com]}
   XB5AA31: {shop: electronics, also: [digikey.com, mouser.com, newark.com], words: {5: "START into hole P"}}
@@ -77,9 +88,15 @@ parts:
   END-STOPS: {shop: electronics, words: {5: "end stop"}}
   TEENSY-4.1: {shop: electronics, also: [digikey.com], words: {5: "Put the Teensy into its adapter"}}
   TEENSY-TERMINALS: {shop: electronics}
-  CAN-UNIT-U085: {shop: electronics}
+  CAN-UNIT-U085:
+    shop: electronics
+    gone: "any other isolated CAN module that does what stands under Must. Then `M5-GROVE-PINS` falls away, and jumper
+      wires join it to the Teensy by the names of its pins"
   M5-GROVE-PINS: {shop: electronics, also: [digikey.com, robotshop.com]}
-  ADS1220-MODULE: {shop: electronics}
+  ADS1220-MODULE:
+    shop: electronics
+    gone: "another board with the chip ADS1220, such as the one of ProtoCentral. A board with another chip, such as the
+      HX711, does not work with our program"
   JUMPER-F-M-300: {shop: electronics, also: [digikey.com], words: {5: "jumper wire"}}
   USB-ISOLATOR: {shop: electronics}
   USB-A-MICROB: {shop: electronics, words: {5: "short USB cable"}}
@@ -114,7 +131,7 @@ parts:
   BRACKET-S8-40:
     shop: industrial
     offer: newegg.com 0ZD-02CT-01S53
-    must: "for slot 8 and M8. 4 to 8 mm thick where the screw goes through"
+    must: "for slot 8 and M8. 4 to 8 mm thick where the screw goes through. Thicker ones need screws M8 × 20"
   SLOTNUT-S8-M8:
     shop: industrial
     offer: Uxcell, walmart.com 750063646
@@ -122,12 +139,12 @@ parts:
   INSULATOR-35-M8:
     shop: industrial
     offer: SM-35 M8, a name that many makers use
-    must: "35 mm high, all four alike. The M8 threads are 9 mm deep or more at both ends"
+    must: "35 mm high, all four alike, with threads at both ends and no stud. The M8 threads are 9 mm deep or more"
   SHEET-PC-405x405x4:
     shop: industrial
     offer: Zoro Select BULK-PS-PC-322, zoro.com G7863543
-    must: "**Polycarbonate, never acrylic:** acrylic breaks into sharp pieces. 4 mm or 3/16 in, clear, 400 mm wide or
-      more"
+    must: "**solid polycarbonate.** Never acrylic: it breaks into sharp pieces. Never twin-wall or multiwall, a panel
+      with channels inside for greenhouses. 4 mm or 3/16 in, clear, 400 mm wide or more"
   LOADCELL-S-50KG:
     shop: industrial
     offer: Phidgets FRC4163

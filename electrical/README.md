@@ -140,8 +140,8 @@ the two 24 V inputs pass optocouplers and the 48 V input passes a divider.
 | What | Low | Likely | High |
 | --- | --- | --- | --- |
 | **to buy for the leg, if you built the motor rig** | $732 | $1,009 | $1,816 |
-| worth of the parts that come from the rig | $728 | $977 | $1,664 |
-| to buy for the leg, if you never built the rig | $1,460 | $1,986 | $3,480 |
+| worth of the parts that come from the rig | $718 | $959 | $1,670 |
+| to buy for the leg, if you never built the rig | $1,450 | $1,968 | $3,486 |
 <!-- end -->
 
 The prices were read in December 2026, mostly in search results, without opening the shop's page. "Estimated" means that
@@ -209,13 +209,13 @@ beside the leg, you need all of them a second time.
 | `PSU-60V-15A` | 1 | Bench supply 0 to 60 V, 0 to 15 A, 900 W. Jesverty or KEHIPI SPS-6015H | PS1 | $200.00 |
 | `ADAPTER-24V-60W` | 1 | Desktop adapter 24 V DC, 2.5 A. Mean Well GST60A24-P1J | PS2 | $18.60 |
 | `MAINS-CORD-C13` | 1 | Mains cord with a C13 plug and earth | PS2 | $6.00 |
-| `POWER-STRIP-SWITCH` | 1 | Power strip with a switch, surge protection and earth | feeds PS1 and PS2. Second way to cut the power | $20.00 |
+| `POWER-STRIP-SWITCH` | 1 | Power strip with one switch for all outlets, surge protection and earth. Tripp Lite TLP606 | feeds PS1 and PS2. Second way to cut the power | $20.01 |
 | `ODRIVE-REGEN-CLAMP` | 1 | Regen clamp with screw terminals and its 2 Ω 50 W resistor. ODrive PWR-CLMP1-ST | U2, R2 | $93.00 |
 | `LC1D09BD` | 1 of 2 | Contactor, 3 poles, 24 V DC coil, 1 NO + 1 NC. Schneider Electric LC1D09BD | K1, K2 | $97.65 |
 | `KBPC3510` | 1 | Bridge rectifier 35 A with blade terminals. EVVO or Comchip KBPC3510 | D1 | $3.49 |
 | `KSD301-85C` | 1 | Thermal switch KSD301, opens at 85 °C, blade terminals, bag of 5 | TH1 | $8.15 |
 | `FUSE-HOLDER-ST4` | 2 of 3 | Fuse terminal for blade fuses, DIN rail. Phoenix Contact 3036372 (ST 4-FSI/C) | F1, F2, F4 | $17.78 |
-| `VOLTMETER-22` | 1 | Voltmeter for a 22 mm hole, 6 to 100 V DC, screw terminals | H3 | $5.00 |
+| `VOLTMETER-22` | 1 | Voltmeter for DC, for the door of the box. Jacobsparts DC 5 to 120 V, two wires, for a hole of 46 × 27 mm | H3 | $6.29 |
 | `XALK178F` | 1 of 2 | Emergency-stop button in a yellow box, turn to release, 2 NC. Schneider Electric XALK178F | S0, S1 | $42.79 |
 | `XB5AA31` | 1 | Push button, green, 22 mm, 1 NO. Schneider Electric XB5AA31 | S2 | $22.34 |
 | `TEENSY-4.1` | 1 | Teensy 4.1 with pins fitted. PJRC TEENSY41_PINS | U101, in the sockets of the board | $35.50 |
@@ -229,12 +229,12 @@ beside the leg, you need all of them a second time.
 | `R-120R` | 2 | Resistor 120 Ω, 1 %, 0.25 W | R10, one spare | $0.20 |
 | `BOX-500X400X200` | 1 | Steel wall box 500 × 400 × 200 mm (20 × 16 × 8 in) with mounting plate. VEVOR 20 × 16 × 8 in, carbon steel, IP65 | electronics box | $95.00 |
 | `DIN-RAIL-35` | 1 | DIN rail 35 × 7.5 mm, slotted, 1 m. L-com DIN-35-1 | cut into 332, 162 and 114 mm | $12.14 |
-| `PTFIX-BU` | 3 | Distribution block, blue, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273090 (PTFIX 6/12X2,5-NS35 BU) | XD0, XD3, XD4 | $24.21 |
-| `PTFIX-RD` | 2 | Distribution block, red, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273092 (PTFIX 6/12X2,5-NS35 RD) | XD1, XD2 | $18.78 |
+| `PTFIX-BU` | 3 | Distribution block, blue, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273090 (PTFIX 6/12X2,5-NS35 BU) | XD0, XD3, XD4 | $15.18 |
+| `PTFIX-RD` | 2 | Distribution block, red, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273092 (PTFIX 6/12X2,5-NS35 RD) | XD1, XD2 | $8.78 |
 | `PT-2.5` | 14 | Terminal, one wire on each side, DIN rail. Phoenix Contact 3209510 (PT 2,5) | XS (6), XM (8) | $14.00 |
 | `END-STOPS` | 1 | 8 end stops for DIN rail and 2 end covers for the terminals PT-2.5 | both ends of every row on the rails | $9.00 |
 | `WAGO-221-415` | 9 | Lever connector for 5 wires. Wago 221-415 | XV, XA, XG, JP, JN. Two for the leads of R2, two for the voltmeter | $13.41 |
-| `EARTH-STUD-M6` | 1 | Two screws M6 × 25 with 6 nuts and 10 toothed washers | PE, door | $4.00 |
+| `EARTH-STUD-M6` | 1 | Two screws M6 × 25 with 6 nuts and 14 toothed washers | PE, door | $4.00 |
 | `GLAND-SET` | 1 | Cable glands: 3 × M20, 3 × M16, 2 × M12, with nuts, and a rubber grommet for a 20 mm hole | walls of the box, first stop button | $11.00 |
 | `STANDOFF-M3` | 1 | Set of nylon standoffs M3 with screws and nuts, at least 16 of 10 mm | circuit board 8, U1 2, U6 up to 4 | $8.00 |
 | `SCREWS-BOX` | 1 | Screws with nuts and washers: 12 × M4 × 12, 2 × M4 × 20, 1 × M5 × 25 | rails, U2, C1, D1 | $7.00 |
@@ -247,7 +247,7 @@ beside the leg, you need all of them a second time.
 | `FERRULE-KIT` | 1 | Wire-end ferrules 0.25 to 2.5 mm² with their crimping tool | every stranded wire in a terminal | $28.13 |
 | `LUG-KIT` | 1 | Crimp terminals: ring lugs for 14 AWG, 6 × M6, 2 × M8, 3 × M5 and 2 × M3, and insulated blade receptacles 6.3 mm, 4 for 14 AWG and 4 for 20 AWG | C1 (M5), D1 and TH1 (blades) | $10.55 |
 | `SMALL-SET` | 1 | Cable ties, adhesive tie mounts, wire numbers 0 to 9, thin tube for bare resistor legs, double-sided foam tape, insulating tape, masking tape | everywhere | $14.00 |
-| **Sum** |  |  |  | **$977.14** |
+| **Sum** |  |  |  | **$959.41** |
 <!-- end -->
 
 **Why the leg keeps the supply of the rig:** its 15 A are enough for every leg of the robot (the table with the X6), it
@@ -327,6 +327,7 @@ can use:
 | --- | --- | --- |
 | `PSU-60V-15A` | Bench supply 0 to 60 V, 0 to 15 A, 900 W | Perhaps, on the ground, for work on a cable. Its 720 W are enough to stand and to walk (150 to 280 W, assumed in the design record), but not for all twelve drives at their torque limits at once (1,184 W, calculated). It would take the place of TETHER-48V in the list `robot` |
 | `ADAPTER-24V-60W` | Desktop adapter 24 V DC, 2.5 A | No. The robot makes its 24 V from 48 V, with DCDC-24V-ISOLATED |
+| `POWER-STRIP-SWITCH` | Power strip with one switch for all outlets, surge protection and earth | No. The robot has no voltage of the wall outlet on board |
 | `ODRIVE-REGEN-CLAMP` | Regen clamp with screw terminals and its 2 Ω 50 W resistor | Perhaps. It is the first candidate, but the current of twelve drives through it is not tested |
 | `LC1D09BD` | Contactor, 3 poles, 24 V DC coil, 1 NO + 1 NC | No. It is made for 20 A at 48 to 75 V DC (maker's catalog, from a search summary), and twelve drives take up to 37 A. The contactor in the robot's list (CONTACTOR-48V) has one auxiliary contact, and the circuit of this box watches two at each contactor |
 | `FUSE-HOLDER-ST4` | Fuse terminal for blade fuses, DIN rail | Yes. The fuses of the legs can sit in the same holders there |

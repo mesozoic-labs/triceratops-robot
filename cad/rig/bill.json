@@ -122,9 +122,9 @@
       "where": "arm and load line 2, setup C (extra) 2"
     },
     "ISO7089-M3-200HV": {
-      "quantity": 10,
+      "quantity": 16,
       "text": "Washer M3, 200 HV",
-      "where": "drive on its plate 10"
+      "where": "drive on its plate 16"
     },
     "ISO7089-M4-200HV": {
       "quantity": 2,

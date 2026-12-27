@@ -62,7 +62,7 @@ times (estimated). In return you pay for no leg twice when the first one shows a
 
 | What | About | Remark |
 | --- | --- | --- |
-| Tools for the rig | $530 | If you own none. Borrow what you can ([chapter 1](guide/01-before-you-start.md#tools)) |
+| Tools for the rig | $520 | If you own none. Borrow what you can ([chapter 1](guide/01-before-you-start.md#tools)) |
 | Tools for the leg's box | $270 | Lab supply with two outputs, soldering iron, thermometer. Borrow the supply, you need it for one afternoon ([chapter 12](guide/12-wire-the-leg.md#tools)) |
 | A second battery | $210 | For a demo of more than half an hour |
 | A radio stop with a certificate | $1,900 | If a host asks for one. Perhaps $800 more for its receiver ([the parts record of November 2026](../hardware/triceratops_kickoff/PARTS_PREMIUM.md)) |
@@ -100,13 +100,13 @@ its tests. The other columns count months from the day on which you order the ri
 
 | Order | Pay,<br>then wait | $2,000 a month | $3,000 a month | Money is no question |
 | --- | --- | --- | --- | --- |
-| 1. Motor rig | $2,980<br>9 weeks | 0 | 0 | 0 |
+| 1. Motor rig | $2,970<br>9 weeks | 0 | 0 | 0 |
 | 2. Control box | $1,340<br>4 weeks | 2 | 2 | 2 |
 | 2. First hind leg and its stand | $3,070<br>9 weeks | 2 | 2 | 2 |
 | 3. First front leg | $2,970<br>8 weeks | 4 | 4 | 4 |
 | 4. Motors for two legs | $2,090<br>3 weeks | 6 | 6 | 6 |
 | 4. Metal parts for two legs | $3,740<br>5 weeks | 7 | 6 | 6 |
-| 5. Body with computer | $4,040<br>6 weeks | 9 | 6 | 6 |
+| 5. Body with computer | $4,030<br>6 weeks | 9 | 6 | 6 |
 | **The robot walks on a cable** |  | **12** | **9** | **8** |
 | 6. Battery and wireless stop button | $1,600<br>3 weeks | 12 | 9 | 8 |
 | **The robot walks without a cable** |  | **13** | **10** | **10** |
@@ -258,7 +258,7 @@ stay 1 m away from everything that the robot can reach (proposed).
 | --- | --- | --- | --- |
 | Motor X4 of the rig | 1 | 2, in the first hind leg | $269 |
 | Motor X6 of the rig | 1 | 3, in the knee of the first front leg | $428 |
-| Supplies, contactor, clamp, stop button, small controller, box, terminals | 1 | 2, in the control box of the leg | $977 |
+| Supplies, contactor, clamp, stop button, small controller, box, terminals | 1 | 2, in the control box of the leg | $959 |
 | Profiles, brackets, clear sheet, load cell, board | 1 | 2, in the stand of the leg | $270 |
 | The spare circuit board | 2 | 5, in the body | $86 |
 | *Not counted:* safety relay and stop button of the leg's box | 2 | 5, in the body. But then no leg can go back on its stand | $368 |
@@ -287,12 +287,12 @@ step 1 only.
 
 | What | Low | Likely | High | Source |
 | --- | --- | --- | --- | --- |
-| Frame, lever, disc, clear sheet, load cell | $431 | $572 | $1,191 | read, [the rig's list](../cad/rig/README.md#prices) |
+| Frame, lever, disc, clear sheet, load cell | $431 | $573 | $1,196 | read, [the rig's list](../cad/rig/README.md#prices) |
 | Brake for one more test, an extra | $19 | $32 | $56 | read, [the rig's list](../cad/rig/README.md#prices) |
 | Two motors, an X4 and an X6 | $697 | $697 | $1,142 | read 24 Dec 2026, [the rig's list](../cad/rig/README.md#prices) |
-| Electronics box with supplies and cables | $826 | $1,091 | $1,836 | read, [the rig's list](../cad/rig/README.md#prices) |
-| Sales tax of 8 %, $200 for shipping | $358 | $391 | $538 |  |
-| **Step 1** | **$2,331** | **$2,783** | **$4,763** |  |
+| Electronics box with supplies and cables | $819 | $1,079 | $1,852 | read, [the rig's list](../cad/rig/README.md#prices) |
+| Sales tax of 8 %, $200 for shipping | $357 | $391 | $540 |  |
+| **Step 1** | **$2,323** | **$2,772** | **$4,786** |  |
 
 - **Frame, lever, disc, clear sheet, load cell:** The plates from the laser shop are estimated.
 - **Two motors, an X4 and an X6:** The maker's shop in the United States. High: other shops.
@@ -365,7 +365,7 @@ step 1 only.
 | Frame of aluminium sheet, skid under the belly | $390 | $680 | $1,350 | estimated |
 | Computer Jetson Orin Nano Super, disk of 500 GB | $479 | $519 | $688 | read 24 Dec 2026, [cnx-software.com](https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/) |
 | Safety relay and two stop buttons | $314 | $418 | $837 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
-| Contactors, clamp, capacitors, fuses, lamps | $410 | $474 | $757 | read, [the plan of the robot's electrics](../electrical/robot.md#what-has-to-be-settled-before-anyone-buys) |
+| Contactors, clamp, capacitors, fuses, lamps | $403 | $460 | $757 | read, [the plan of the robot's electrics](../electrical/robot.md#what-has-to-be-settled-before-anyone-buys) |
 | Converters from 48 V to 24 V and to 12 V | $93 | $94 | $150 | read 24 Dec 2026, [jameco.com](https://www.jameco.com/z/DDR-60L-24-MEAN-WELL-60W-DIN-Rail-Type-DC-DC-Converter-18-75VDC-Input-L-Series-24V-2-5A-Output_2276279.html) |
 | Plugs, sockets and wires in the body | $120 | $170 | $300 | estimated |
 | Small controller and plugs for the circuit board | $42 | $42 | $57 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
@@ -376,8 +376,8 @@ step 1 only.
 | Its case and switch, 10 m of cable | $40 | $90 | $150 | estimated |
 | Crane or frame on wheels, with a strap | $200 | $400 | $1,100 | read 24 Dec 2026, [homedepot.com](https://www.homedepot.com/b/Automotive-Shop-Equipment-Engine-Hoists/N-5yc1vZclaz) |
 | Weights in place of head, tail, skin, battery | $20 | $40 | $80 | estimated |
-| Sales tax of 8 %, $150 for shipping | $348 | $419 | $637 |  |
-| **Step 5** | **$2,819** | **$3,779** | **$6,730** |  |
+| Sales tax of 8 %, $150 for shipping | $347 | $418 | $637 |  |
+| **Step 5** | **$2,811** | **$3,763** | **$6,730** |  |
 
 - **Computer Jetson Orin Nano Super, disk of 500 GB:** The computer costs $399 since July 2026, $249 before. The disk is
   $80 to $140.

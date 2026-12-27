@@ -147,7 +147,7 @@ back.
 | Measure | Right | If not |
 | --- | --- | --- |
 | Thickness of the plates | 5.8 to 6.5 mm, all the same to 0.2 mm | Back to the shop |
-| Face plate and two spacers, laid on each other | 15.2 to 16.3 mm | Wrong spacers. Longer screws would hit the bottom in the motors |
+| Face plate and two spacers, laid on each other | 15.2 to 16.2 mm | Wrong spacers. Longer screws would hit the bottom in the motors |
 | Lever arm, between the near edges of the middle hole and of the first M8 hole | 101.3 ±0.3 mm | Back to the shop: the length of this arm goes into every torque that you measure |
 | Lever arm, between the near edges of the two M8 holes | 41.6 ±0.3 mm | The same |
 | Hole in the middle of the ring | 56 mm: the ring lies flat on the face plate while twelve M4 screws stick in it | File it wider |
@@ -213,7 +213,7 @@ while you wait. The drawings: [board](../../machine/rig/TR-R-141_base_board.pdf)
 
 - [ ] Ten metal pieces, each one with its number on it.
 - [ ] Every screw goes through its hole by hand. An M6 × 20 turns through the six threads of the face plate.
-- [ ] Face plate and two spacers together are 15.2 to 16.3 mm thick.
+- [ ] Face plate and two spacers together are 15.2 to 16.2 mm thick.
 - [ ] No plate rocks on the flat table, and no edge cuts.
 - [ ] One panel and one straight board lie there.
 

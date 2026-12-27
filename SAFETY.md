@@ -65,16 +65,17 @@ of these is true:
 
 | The red button | Motor rig | First leg on its stand |
 | --- | --- | --- |
-| **It takes the 48 V away from the motors** | at once. Its first contact opens the contactor, with no program in the way | after the leg has sat down: one to two seconds |
-| **What the motor does then** | It lets go. The steel disc keeps turning: for up to 10 seconds with an X4, less than one with an X6 | The leg sinks. A limp leg still pinches |
+| **It takes the 48 V away from the motors** | at once. Its first contact opens the contactor, with no program in the way | at once too, within 0.2 seconds. A safety relay opens two contactors, one behind the other, with no program in the way |
+| **What the motor does then** | It lets go. The steel disc keeps turning: for up to 10 seconds with an X4, less than one with an X6 | All three let go, and the leg drops until the stand catches it. A limp leg still pinches |
 | **What stays on** | The supply and the wires up to the contactor (48 V), the 24 V side, the mains | the same |
 | **If the contactor sticks** | There is only one. The voltmeter stays lit. The motor should stop all the same: the button also tells the controller | A second one opens. A safety relay tests both before every start |
 
 **It never does this:** brake, hold something up, cool something down, or help a hand that is already inside.
 
-**After a stop nothing starts by itself.** Always in this order: OUTPUT off, turn the red button back, press START,
-OUTPUT on. OUTPUT goes off first, because a contact that is stuck would bring the 48 V back at once. Only the last step
-of the test of the day leaves it on, to prove that this does not happen.
+**After a stop nothing starts by itself.** On the motor rig always in this order: OUTPUT off, turn the red button back,
+press START, OUTPUT on. OUTPUT goes off first, because a contact that is stuck would bring the 48 V back at once. Only
+the last step of the test of the day leaves it on, to prove that this does not happen. The box of the leg has an order
+of its own: [switching on and off](docs/guide/12-wire-the-leg.md#switching-on-and-off).
 
 Two more ways to cut the power, for the moment when the button fails: **OUTPUT** at the 48 V supply and the **switch of
 the power strip.** Know both without looking.
@@ -119,7 +120,7 @@ Sources: [why a clear sheet and tape are enough](cad/rig/README.md#why-a-clear-s
 | --- | --- | --- | --- |
 | **The foot hits you or presses you against something** | It moves with 3 m/s and more, and presses with up to 630 N when the knee is nearly straight. That breaks bones | Nobody is inside the yellow tape while the 48 V supply is on. It lies 1 m outside everything that the leg can reach | The sheet alone. It stands on one side only |
 | **Your finger in a joint** | 1,200 N at 30 mm from the axis, the weight of 120 kg. Under the first limit of 3 N·m still 100 N | Power off before you reach in | A stop: a limp leg still pinches |
-| **The leg drops when the power goes** | 4 kg with its carriage, 8 kg with the extra weight | a stop under the carriage, and your hands outside | |
+| **The leg drops when the power goes,** after every stop too | 4 kg with its carriage, 8 kg with the extra weight | a stop under the carriage, and your hands outside | |
 | **Something breaks in the last test and flies** | small pieces of plastic or metal | Everybody stands behind the clear sheet and wears safety glasses | |
 | **The stand tips over** | 49 N at the top of its posts are enough without clamps | two clamps, at two corners across from each other | |
 
@@ -157,7 +158,7 @@ It is a plan, and so is this section. What is known today:
   ([the weights in the simulation](simulation/CHANGES.md)). After a stop it takes one second to sit down, then the
   motors let go. From a high stance the last piece is a drop of up to 75 mm, simulated
   ([how the robot sits down](firmware/README.md#how-the-robot-sits-down)).
-- **A controller that has gone wrong keeps power for up to 1.5 seconds after a stop.** The part that has to prevent this
+- **A controller that has gone wrong keeps power for up to 1.8 seconds after a stop.** The part that has to prevent this
   is not designed yet ([a stop of the whole robot](electrical/robot.md#a-stop)).
 - **It carries lithium batteries** with 146.5 Wh ([the parts of its electrics](electrical/robot.md#the-parts-and-why)).
   A damaged or wrongly charged one can burn. How to charge, store and carry them is not written yet. **Do not buy any
@@ -210,8 +211,8 @@ the day, and nobody is inside the tape.
 2. Voltmeter still lit, or the motor still pushes: **OUTPUT off, then the switch of the strip.**
 3. **Keep your hands out, and never hold the disc.** With an X4 it keeps turning for 10 seconds, and for 18 if the motor
    ran away.
-4. Then read [If the power does not go](docs/guide/05-wire-the-rig.md#if-the-power-does-not-go). Do not use the rig
-   before you know the reason.
+4. Then read what to do if the power does not go, for [the rig](docs/guide/05-wire-the-rig.md#if-the-power-does-not-go)
+   or for [the leg](docs/guide/12-wire-the-leg.md#if-the-power-does-not-go). Do not use it before you know the reason.
 
 ### Smoke, a burnt smell, something crackles
 

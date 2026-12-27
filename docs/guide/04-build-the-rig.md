@@ -68,18 +68,21 @@ dries overnight in between.
 | Tool | Size | Needed for |
 | --- | --- | --- |
 | Hex keys | 2.5, 3, 4, 5, 6 mm, long leg 60 mm or more | all screws |
-| Torque screwdriver or small torque wrench | 1 to 6 N·m, bits 2.5, 3 and 5 mm | screws in the drives, arm, disc |
-| Torque wrench | 5 to 25 N·m, bit 6 mm with 25 mm of free length | M8 |
+| Small torque tool, a screwdriver or a wrench | 1.2 to 2 N·m or further, bits 2.5 and 3 mm | screws in the drives |
+| Torque wrench | 5 to 20 N·m or further, bit 5 mm, and bit 6 mm with 25 mm of free length | arm, disc, M8 |
 | Open-ended wrenches | 7 and 13 mm | locknut M4, all M8 nuts |
 | Drill | wood bit 10 mm, bits 2.5 and 4.5 mm, countersink | board and battens |
 | Hacksaw, or a miter saw | fine blade (24 teeth per inch), or a blade for aluminium | profiles, if you cut them yourself |
 | Wood saw, hammer, screwdriver | | board, tee nuts, wood screws |
 | Try square, steel ruler, tape measure | 100 mm, 300 mm, 1 m or more | posts, places on the board |
 | Calipers | 150 mm | insulators, load cell, sheets |
-| Scale | reads 10 g, for 5 kg or more | the disc |
+| Scale | reads 10 g, for 5 kg or more. Chapter 9 needs 25 kg, or weighs in pieces | the disc |
 | Multimeter | with a continuity beeper | stop button, earth |
-| Flat file, fine emery cloth, emery paper 120 grit, sharp knife, pencil, paint pen, masking tape, rubbing alcohol, a little grease | | |
-| Tap M6 with its wrench | | only if the shop left the six threads of the face plate to you |
+| Safety glasses, waste wood | | drilling, sawing, filing |
+| Flat file, fine emery cloth, emery paper 120 grit, sharp knife, pencil, paint pen, masking tape, rubbing alcohol, a little grease, dish soap, aluminium foil, a plastic card | | |
+| Tap M6 with its wrench, drill 5.0 mm | | only if the shop left the six threads of the face plate to you |
+
+All tools of all chapters, with prices: [chapter 1](01-before-you-start.md#tools).
 
 You need a sturdy table, at least 1.6 × 0.7 m (63 × 28 in). The board takes 0.6 m at its right end. The electronics box
 of chapter 5, its supply and the computer stand to the left of it. The table top may be up to 100 mm thick, so that the
@@ -106,6 +109,8 @@ clamps fit.
 
 <!-- end: tightening -->
 
+US tools show inch-pounds (in-lb): 1.2 N·m are 10.6, 2 are 17.7, 5 are 44, 6 are 53, 10 are 89, 20 are 177.
+
 Tighten screws that belong together crosswise, first lightly, then to the full value. The small screws of the drives
 need a torque tool: they hold by friction alone, and too much ruins the threads in the drive.
 
@@ -122,11 +127,11 @@ Check these first. A wrong part costs a day if you find it in step 5.
 | X4 | Label `RMD-X4-P36-36-E-L`. Six threads M3 on a circle of 48 mm. In its output six threads M3 and three smooth holes of 3 mm, all on a circle of 26 mm. | Ask the shop. No other type fits these plates. |
 | X6 | Label `RMD-X6-P20-60-E`. Ten threads M3 and two steel pins on a circle of 72.5 mm. In its output twelve threads M4 on a circle of 44 mm. | The shop may have sent the X6-P20-50-E-L. By the maker's 3D model it fits the same plates, but it is another motor. Ask for the right one: all numbers in this repository are for the P20-60. |
 | Plates | 6 mm or 1/4 in thick, all alike. | |
-| Spacers | 5 mm or 3/16 in thick. **With 1/4 in plates only 3/16 in.** The face plate and two spacers, laid on each other, are 15.2 to 16.3 mm thick. | Order new spacers. Longer screws would hit the bottom in the drives. |
+| Spacers | 5 mm or 3/16 in thick. **With 1/4 in plates only 3/16 in.** The face plate and two spacers, laid on each other, are 15.2 to 16.2 mm thick. | Order new spacers. Longer screws would hit the bottom in the drives. |
 | Face plate | An M6 × 20 turns through each of the six outer threads by hand. | Cut the threads: 5.0 mm drill, M6 tap, a drop of oil. |
 | Holes in all plates | Each screw goes through by hand. | Open the hole with a drill of the size on the drawing, the plate clamped onto waste wood. |
 | Load cell | Its body is 60 to 88 mm high, at most 53 mm wide and 18 mm thick, with a thread M8 at both ends that is 12 mm deep or more. | Another load cell |
-| Corner brackets | 4 to 8 mm thick where the screws go through. | Thinner: put a washer M8 under the head of each M8 × 16. Thicker: use M8 × 20. |
+| Corner brackets | 4 to 8 mm thick where the screws go through. | Thinner: put a washer M8 under the head of each M8 × 16. Thicker: M8 × 20 from a hardware store, two for each bracket. |
 | Insulators | An M8 screw goes in for 9 mm or more, at both ends. | 8 mm will do: let the set screws in step 3 stick out by 8 mm, and use two washers in step 6. |
 
 To measure a circle of holes, set the calipers to the outer edge of one hole and the inner edge of the hole opposite.
@@ -352,7 +357,7 @@ First on the table, away from the drive. No wrench gets to the thin nut later.
    thin nut onto it from the front, loosely.
 3. Lay both spacers on the back, so that the head sits in their six-sided holes. Push the three pins through spacers and
    face plate. Now all holes lie in line.
-4. Push an M3 × 20 through all three plates, from the front. **3.7 to 4.8 mm** of it must stick out at the back. If it
+4. Push an M3 × 20 through all three plates, from the front. **3.8 to 4.8 mm** of it must stick out at the back. If it
    is more or less, the plates have the wrong thickness: see [Before you start](#before-you-start).
 5. Tighten the thin nut with the 13 mm wrench, 10 N·m or firmly by hand. Take out screw and pins, take off the spacers.
 
@@ -478,10 +483,10 @@ The stop button `XALK178F` and the ring lug M8 from the `LUG-KIT` come with the 
    leave the lug out: the screw would reach the bottom of the slot and hold nothing. The lug has no wire yet. Chapter 5
    takes it off once more and crimps the wire on.
 5. Measure from the earth screw to the bare cut end of each rail and of each of the two posts behind the drive: less
-   than 1 Ω, after you take off what the meter shows with its tips together.
+   than 0.5 Ω, after you take off what the meter shows with its tips together.
 
 **Right when** you can hit the stop button with your flat hand from where you sit, without leaning over. **If a post or
-rail shows more than 1 Ω,** loosen its nearest screw, scratch the skin of the profile with the tip of a file where the
+rail shows more than 0.5 Ω,** loosen its nearest screw, scratch the skin of the profile with the tip of a file where the
 nut and the bracket press, and tighten again.
 
 ### The ways of the cables
@@ -515,7 +520,7 @@ Everything is still without power.
 | Lift the sheet out and let it down again | No jamming. It stays in both slots when you push it aside. | Step 7 |
 | Hand on the stop button | More than a hand's width of room between button and sheet | Step 8 |
 | Stop button, both pairs of contacts, with the multimeter | Closed. Pressed: open, and they stay open until you turn the button back. | Replace it |
-| Earth screw to both rails and both posts | Less than 1 Ω | Step 8, point 5 |
+| Earth screw to both rails and both posts | Less than 0.5 Ω | Step 8, point 5 |
 | A screw of the drive to the earth screw | More than 1 MΩ | Something bridges an insulator: a screw, a wire, a tool |
 | Pull at the board | It does not move on the table | Clamps |
 | Behind the sheet | No tool, no loose screw, no cable near the face plate | Clear it |
@@ -576,7 +581,7 @@ for dirt or a burr between disc, ring and face plate.
 **Never power a drive while the arm is fitted but not tied to the load cell.** The arm would whirl around with the full
 force of the drive.
 
-Calibrate the load cell once, before you fit it: [this is how](../../cad/rig/README.md#torque-from-the-load-cell).
+Calibrate the load cell once, before you fit it: [part 2 of chapter 9](09-test-the-motors.md#part-2-the-load-cell).
 
 ![The lever arm, tied to the front rail through the load cell](images/rig/step-10.png)
 
@@ -603,7 +608,7 @@ Calibrate the load cell once, before you fit it: [this is how](../../cad/rig/REA
 
 First the load line, on the table. Later there is no room for the wrenches.
 
-1. Lay the load cell on its side, connect it and **read its zero**, while nothing presses on it. Chapter 9 says how.
+1. Lay the load cell on its side, connect it and **read its zero**, while nothing presses on it. The same part says how.
 2. Turn a thin nut onto each rod end, as far as it goes. Turn the rod ends into the load cell, both equally deep, until
    the middles of the two balls are 64 mm farther apart than the load cell is high: 140 mm with a cell of 76 mm. About
    10 mm of thread then sit in the cell at each end. The end with the cable goes down, to the bracket.
@@ -699,12 +704,12 @@ braking the disc can be 60 °C warmer than the room near the cork, and it has no
    **Never put an M3 × 14 into the X4:** it would hit the bottom of the thread.
 4. Rub the two spacers `TR-R-112` on the emery paper and wipe everything as in step 5, then put spacers and face plate
    on. The X6 needs no loose pins. Twelve **M4 × 20** with threadlocker go through the outer circle of small holes,
-   **2 N·m**. As in step 5, 3.7 to 4.8 mm of them must stick out behind the spacers before you put them on.
+   **2 N·m**. As in step 5, 3.8 to 4.8 mm of them must stick out behind the spacers before you put them on.
 5. Cover the large plug that points down, as in step 4. Move sensors 1 and 2 to the new drive and plate, as in step 6.
    Hang the plate on the four insulators, **10 N·m**. If an insulator has turned with its screw, tighten it again by
    hand first.
 6. **Do not plug the motor lead in yet.** First do [part G of chapter 5](05-wire-the-rig.md#part-g-the-first-motor) with
-   this motor as well, points 1 to 7. It compares the plug, looks for a short circuit, and only then plugs the lead in.
+   this motor as well, all eight points. It compares the plug, looks for a short circuit, and only then plugs the lead in.
    A plug with other contacts would get 48 V the wrong way round and destroy the motor.
 7. In setup A the load line now goes to the 160 mm hole of the arm.
 

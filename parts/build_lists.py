@@ -58,6 +58,7 @@ class Stage:
     wiring: Callable[[], tuple[dict, dict]] = lambda: ({}, {})      # what the wiring needs, names in its pictures
     electric_sum: Callable[[str], float] | None = None              # the same sum, calculated by the electronics
     chapters: dict[int, str] = field(default_factory=dict)
+    tools: str = ""                             # page that adds up the tools of all chapters
 
 
 def rig_wiring() -> tuple[dict[str, float], dict[str, set[str]]]:
@@ -89,7 +90,7 @@ STAGES = {
         electrics="electrical/rig/bill.yaml", sums="cad/rig/README.md", wiring=rig_wiring,
         electric_sum=rig_electric_sum,
         chapters={4: "docs/guide/04-build-the-rig.md", 5: "docs/guide/05-wire-the-rig.md",
-                  7: "docs/guide/07-flash-the-teensy.md"}),
+                  7: "docs/guide/07-flash-the-teensy.md"}, tools="docs/guide/01-before-you-start.md"),
 }
 
 
@@ -132,6 +133,11 @@ class Line:
     def known(self) -> dict:
         """What catalog.yaml says about it."""
         return next((catalog()["parts"][i] for i in self.ids if i in catalog()["parts"]), {})
+
+    @property
+    def gone(self) -> str:
+        """What to do when its only maker stops."""
+        return self.known.get("gone", "")
 
     @property
     def shop(self) -> str:
@@ -264,12 +270,17 @@ def uses(step: Step, line: Line, names: dict[str, set[str]]) -> bool:
     return any(re.search(w, step.text) for w in words)
 
 
+def priced(stage: Stage, needs: dict[str, float] | None = None) -> list[Line]:
+    """Everything that a stage buys, in no order. No price depends on `needs`, so the sums take nothing but PyYAML."""
+    return [*made_lines(stage), *mechanical_lines(stage), *electric_lines(stage, needs or {})]
+
+
 @lru_cache
 def lines(name: str) -> tuple[Line, ...]:
     """The whole order of a stage: by kind of shop, and there by the step that needs the part first."""
     stage = STAGES[name]
     needs, names = stage.wiring()
-    out, plan = [*made_lines(stage), *mechanical_lines(stage), *electric_lines(stage, needs)], list(steps(stage))
+    out, plan = priced(stage, needs), list(steps(stage))
     for x in out:
         x.steps = [s for s in plan if uses(s, x, names)]
         x.maker, x.must = x.maker or x.known.get("offer", ""), x.must or x.known.get("must", "")
@@ -424,7 +435,8 @@ def what(x: Line, page: str) -> str:
     several = len(x.ids) > 1
     parts = [f"`{i}` {f'{n:g} × ' if several else ''}{text}" for i, text, n in zip(x.ids, x.texts, x.needed)]
     note = re.sub(r"\bsee (\S+/README\.md)", lambda m: "see " + link("the notes", m[1], page), x.note)
-    return "<br>".join(parts + [y for y in (x.maker and f"*{x.maker}*", x.must and f"**Must:** {x.must}", note) if y])
+    return "<br>".join(parts + [y for y in (x.maker and f"*{x.maker}*", x.must and f"**Must:** {x.must}", note,
+                                            x.gone and f"**If it is no longer made:** {x.gone}") if y])
 
 
 def amount(x: Line) -> str:
@@ -528,11 +540,23 @@ def parcels_block(name: str, page: str) -> str:
 
 def tools_block(name: str, page: str) -> str:
     """Tools that somebody may own already. They are in no sum."""
-    tools = read_data(STAGES[name].electrics).get("tools", [])
+    stage = STAGES[name]
+    tools = read_data(stage.electrics).get("tools", [])
     body = [(f"`{x['id']}`", x["text"], f"It must {x['need']}" if x["need"] else "",
              f"{whole(x['price'])}, {x['basis']}") for x in tools]
-    return (rows(("ID", "Tool", "What counts", "About"), body)
-            + f"\n\nTogether about {whole(sum(x['price'] for x in tools))} if you own none of them.")
+    out = (rows(("ID", "Tool", "What counts", "About"), body)
+           + f"\n\nTogether about {whole(sum(x['price'] for x in tools))} if you own none of them.")
+    if stage.tools and (all_ := all_tools(stage.tools)):
+        chapter = f"chapter {int(os.path.basename(stage.tools)[:2])}"
+        out += (f" The tools of all chapters, these among them, cost about {whole(all_)}: "
+                f"{link(chapter, stage.tools + '#tools', page)}.")
+    return out
+
+
+def all_tools(page: str) -> float | None:
+    """What the tools of a whole stage cost together, as the page says it."""
+    said = re.search(r"All of it together: about \$([\d,]+)", read(page))
+    return number(said[1]) if said else None
 
 
 def made_block(name: str, page: str) -> str:
@@ -576,15 +600,17 @@ def table_file(name: str) -> str:
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(("ordered", "arrived", "kind of shop", "id", "what", "order", "needed", "maker and number", "must",
-                     "low $", "likely $", "high $", "price from", "date", "link", "also at", "note", "where",
+                     "low $", "likely $", "high $", "price from", "date", "link", "also at", "note",
+                     "if it is no longer made", "where",
                      "used in (chapter: steps)", "used again", "extra"))
     for x in lines(name):
         steps_ = "; ".join(f"{c}: " + ", ".join(s.name for s in found)
                            for c, found in groupby(x.steps, key=lambda s: s.chapter))
         three = ["" if v is None else f"{v:.2f}" for v in (x.low, x.price, x.high)]
+        gone = re.sub(r"\[([^\]]*)\]\([^)]*\)|`", r"\1", x.gone)
         writer.writerow(("", "", catalog()["shops"][x.shop]["name"], " + ".join(x.ids), " + ".join(x.texts), x.order,
                          " + ".join(f"{n:.3g}" for n in x.needed), x.maker, x.must.replace("**", ""), *three, x.basis,
-                         x.date, x.source, ", ".join(x.shops[1:]), x.note, x.where, steps_, x.again,
+                         x.date, x.source, ", ".join(x.shops[1:]), x.note, gone, x.where, steps_, x.again,
                          "yes" if x.extra else ""))
     return out.getvalue()
 

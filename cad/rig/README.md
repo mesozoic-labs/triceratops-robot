@@ -450,9 +450,9 @@ Ask the shop before you order the drives:
 | Part | Order | Low | Likely | High | Price from | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 | `PROFILE-S8-40x40x250`, `PROFILE-S8-40x40x320`, `PROFILE-S8-40x40x345` | 2 bars of 1 m, here 1 pack of 4 | 49.99 | 49.99 | 80.00 | [read, 2026-12-23](https://www.homedepot.com/p/335665143) | The offer does not say how wide the slot is: ask, it must be 8 mm. You cut the six pieces yourself. Two bars are left over. High: a profile shop that cuts to length, estimated |
-| `BRACKET-S8-40` | 1 pack of 10 | 15.99 | 15.99 | 55.00 | [read, 2026-12-23](https://www.newegg.com/p/0ZD-02CT-01S53) | Without screws and nuts. High: CAD 76.13 at bearingscanada.com, with 20 slot nuts and 20 screws |
+| `BRACKET-S8-40` | 1 pack of 10 | 15.99 | 15.99 | 55.00 | [read, 2026-12-23](https://www.newegg.com/p/0ZD-02CT-01S53) | Without screws and nuts. How thick it is where the screws go through was not seen: ask. High: CAD 76.13 at bearingscanada.com, with 20 slot nuts and 20 screws |
 | `SLOTNUT-S8-M8` | 1 pack of 25 | 11.99 | 11.99 | 37.45 | [read, 2026-12-24](https://www.walmart.com/ip/Uxcell-M8-Roll-in-Spring-T-Nut-with-Spring-Sheet-Carbon-Steel-for-3030-4040-Series-8mm-Slot-25-Pack/750063646) | High: five packs of 4 at $7.49, zoro.com G7572014. Try one nut in your profile before you open the rest |
-| `INSULATOR-35-M8` | 1 pack of 4, with screws | 17.69 | 17.69 | 23.99 | [read, 2026-12-23](https://www.walmart.com/c/kp/standoff-insulator) | Seen in a list of offers. 8 pieces for $23.99: https://www.walmart.com/ip/16136756869. The depth of the threads varies: 9 mm is needed |
+| `INSULATOR-35-M8` | 1 pack of 4, with screws | 17.69 | 17.69 | 23.99 | [read, 2026-12-23](https://www.walmart.com/c/kp/standoff-insulator) | The link shows a list of offers. Take the one called SM-35 M8, 35 mm high. The SM-30 beside it is 30 mm high: wrong. With a data sheet: nVent ERIFLEX 548480, about $5.08 each at steinerelectric.com. High: 8 pieces |
 | `PLYWOOD-18-610x610` | 1 panel 2 × 2 ft, 3/4 in | 15.89 | 16.21 | 26.83 | [read, 2026-12-24](https://homedepot.com/p/Columbia-Forest-Products-3-4-in-x-2-ft-x-2-ft-PureBond-Birch-Plywood-Project-Panel-4582/311925829) |  |
 | `LUMBER-19x64x1300` | 1 board 1 × 3 in, 8 ft | 2.51 | 5.00 | 8.33 | estimated, 2026-12-24 | Seen only in packs: $25.08 and $28.17 for ten furring strips, $41.63 for five planed boards, homedepot.com |
 | `PAINT-MATTE-BLACK` | 1 can, 12 oz | 4.76 | 7.26 | 9.59 | [read, 2026-12-24](https://www.homedepot.com/p/202315061) | Rust-Oleum High Heat, flat black, 7778830. Low: another listing of the same can. High: acehardware.com |
@@ -463,7 +463,7 @@ Ask the shop before you order the drives:
 | `ISO4762-M8x16-8.8` | 1 pack of 100 | 12.00 | 18.29 | 28.39 | [read, 2026-12-24](https://www.zoro.com/zoro-select-m8-125-cylindrical-socket-head-cap-screw-16-mm-l-100-pk-sc22080160-100p1/i/G1553876/) | Class 12.9, does as well. Low: two small packs, estimated. High: 50 pieces, zoro.com G202507281 |
 | `ISO4762-M8x30-8.8` | 3 packs of 4 | 4.00 | 11.25 | 15.69 | [read, 2026-12-24](https://zoro.com/midwest-fastener-m8-125-socket-head-cap-screw-black-oxide-steel-30-mm-length-4-pk-75984/i/G202508387) | This shop sells the pack only in threes. Low: six single ones, estimated. High: 100 pieces, zoro.com G0065838 |
 | `ISO4762-M8x40-8.8` | 10 pieces | 2.00 | 9.30 | 15.95 | [read, 2026-12-24](https://www.zoro.com/8020-m8-125-socket-head-cap-screw-black-oxide-steel-40-mm-length-11-8540/i/G0817341/) | This shop sells them in tens. Low: two single ones, estimated. High: ten in stainless steel, zoro.com G1949818 |
-| `TEENUT-M8` | 1 bag of 2 | 1.47 | 2.75 | 3.75 | [read, 2026-12-24](https://www.homedepot.com/b/Hardware-Fasteners-Nuts-T-Nuts/Everbilt/N-5yc1vZc2a4Z402) | Everbilt 803828: three listings, three prices. Ten with an 11 mm barrel: $8.19, zoro.com G700934060 |
+| `TEENUT-M8` | 1 bag of 2 | 1.47 | 3.75 | 8.19 | [read, 2026-12-27](https://homedepot.com/p/Everbilt-M8-1-25-Zinc-Plated-Steel-T-Nut-2-Piece-per-Bag-803828/204281864) | Low: Everbilt 862928, the same store. High: ten with an 11 mm barrel, zoro.com G700934060. The barrel of the other two was not seen: measure it in the store |
 | `ISO4762-M6x20-8.8` | 1 pack of 100 | 5.89 | 10.54 | 13.90 | [read, 2026-12-24](https://www.zoro.com/zoro-select-m6-100-socket-head-cap-screw-black-oxide-steel-20-mm-length-100-pk-m070000600020/i/G9464655/) | Class 12.9, does as well. Low: the same pack while it is on sale. High: two packs of 8, zoro.com G302507761 |
 | `ISO4762-M4x20-12.9` | 1 pack of 100 | 8.00 | 20.49 | 20.49 | [read, 2026-12-24](https://www.zoro.com/zoro-select-m4-070-socket-head-cap-screw-socket-black-oxide-alloy-steel-20-mm-length-100-pk-m4c20kcs/i/G1277272/) | Low: a pack of 25, estimated |
 | `ISO4762-M3x12-12.9` | 1 pack of 100 | 6.65 | 6.65 | 10.00 | [read, 2026-12-24](https://zoro.com/zoro-select-m3-050-socket-head-cap-screw-black-oxide-steel-12-mm-length-100-pk-m070000300012/i/G2341586) | Its class was not seen. The same series is class 12.9 at 14 mm: ask |
@@ -473,14 +473,14 @@ Ask the shop before you order the drives:
 | `ISO4026-M8x20-45H` | 1 pack of 10 | 2.00 | 3.15 | 7.00 | [read, 2026-12-24](https://www.zoro.com/zoro-select-sckt-set-scrw-flat-m8x125mmx20mm-pk10-m512400800020/i/G0826865) | Stainless steel, does as well here. Low and high estimated |
 | `ISO4035-M8-04` | 3 or a small pack | 2.00 | 4.00 | 12.19 | estimated, 2026-12-24, [see](https://www.zoro.com/zoro-select-jam-nut-m8-125-316-stainless-steel-not-graded-plain-4-mm-ht-50-pk-jn9xx00800-050p1/i/G2457043) | In US shops: jam nut M8, DIN 439, 4 mm high. High: this pack of 50 |
 | `DIN985-M8-8`, `DIN985-M4-8` | 1 pack of 100 M8, one M4 | 3.00 | 9.50 | 12.00 | [read, 2026-12-24](https://www.zoro.com/i/G9009183/) | $9.15 for the M8, the rest is estimated. Low: four single nuts |
-| `ISO7089-M3-200HV`, `ISO7089-M4-200HV`, `ISO7089-M8-200HV`, `DIN6797-A-M8` | small packs | 4.00 | 9.00 | 16.00 | estimated, 2026-12-24 |  |
+| `ISO7089-M3-200HV`, `ISO7089-M4-200HV`, `ISO7089-M8-200HV`, `DIN6797-A-M8` | packs of 20 | 4.00 | 9.00 | 16.00 | estimated, 2026-12-24 |  |
 | `DIN9021-M8` | 1 pack of 100 | 3.95 | 6.79 | 8.30 | [read, 2026-12-24](https://www.zoro.com/i/G2296341/) | Low: the same pack in another listing. High: two packs of 8 at $4.15, zoro.com G702519623 |
-| `ISO8734-3x20` | 1 pack of 10 | 9.89 | 9.89 | 12.00 | [read, 2026-12-24](https://www.zoro.com/zoro-select-dowel-pin-416ss-3-diax20mm-l-pk10-mdp15-8/i/G0341704/) | Hardened. The soft stainless ones for about half the price are not strong enough |
+| `ISO8734-3x20` | 1 pack of 10 | 9.89 | 9.89 | 12.00 | [read, 2026-12-24](https://www.zoro.com/zoro-select-dowel-pin-416ss-3-diax20mm-l-pk10-mdp15-8/i/G0341704/) | 416 stainless, hardened. This series is sold with HRC 36 to 42, softer than pins after ISO 8734, but hard enough (calculated). Harder: 100 pieces with HRC 52 to 62 for $27.59, zoro.com G3032985. The soft stainless ones for about half the price are not strong enough |
 | `WOODSCREW-4x30`, `WOODSCREW-4x16` | 2 small packs | 4.00 | 8.00 | 12.00 | estimated, 2026-12-24 |  |
 | `THREADLOCK-MEDIUM` | 1 tube, 6 ml | 5.94 | 6.39 | 10.99 | [read, 2026-12-24](https://www.homedepot.com/p/Loctite-0-2-fl-oz-Threadlocker-Blue-242-1773398/307999743) | Loctite 242. Low: heb.com. High: Loctite 243, walmart.com |
 | `TAPE-WARNING-50` | 1 roll, 54 ft | 10.97 | 10.97 | 20.01 | [read, 2026-12-24](https://homedepot.com/p/Empire-2-in-x-54-ft-Adhesive-Marking-Tape-76-0050/308810458) |  |
 | `TAPE-POLYIMIDE-12` | 1 roll, 1/2 in | 7.29 | 9.95 | 21.00 | [read, 2026-12-24](https://www.walmart.com/ip/JVCC-EGPF-01-Kapton-Polyimide-Film-Tape-1-2-in-x-36-yds-Amber-Transparent/173548636) | High: uline.com S-7595 |
-| together |  | 308.39 | 383.45 | 889.54 |  |  |
+| together |  | 308.39 | 384.45 | 893.98 |  |  |
 
 **Only for the brake, setup C (extra)**
 
@@ -504,17 +504,17 @@ Ask the shop before you order the drives:
 
 |  | Low | Likely | High |
 | --- | --- | --- | --- |
-| mechanics | 431 | 572 | 1,191 |
+| mechanics | 431 | 573 | 1,196 |
 | brake, an extra | 19 | 32 | 56 |
 | drives | 697 | 697 | 1,142 |
-| electrics | 826 | 1,091 | 1,836 |
-| sum | 1,973 | 2,392 | 4,226 |
-| with 8 % sales tax and $200 for shipping | 2,331 | 2,783 | 4,764 |
-| left of the $3,000 | 669 | 217 | −1,764 |
+| electrics | 819 | 1,079 | 1,852 |
+| sum | 1,966 | 2,381 | 4,246 |
+| with 8 % sales tax and $200 for shipping | 2,323 | 2,772 | 4,786 |
+| left of the $3,000 | 677 | 228 | −1,786 |
 
 <!-- end: prices -->
 
-**The likely sum stays below $3,000, but only by $217.** The X6 from another shop than the maker's uses that up alone.
+**The likely sum stays below $3,000, but only by $228.** The X6 from another shop than the maker's uses that up alone.
 So do any two of these: the X4 from another shop, a load cell for $235, a clamp for $232, a stop button for $143. The
 high sum counts the dearest offer for every part, all at once.
 

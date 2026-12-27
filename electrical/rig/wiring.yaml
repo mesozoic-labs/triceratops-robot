@@ -26,7 +26,7 @@ holes:
   - {letter: M, wall: right, at: [213, 109], size: 16.5, for: C09, text: "M16 gland, load cell"}
   - {letter: N, wall: right, at: [213, 141], size: 16.5, for: C10, text: "M16 gland, thermistors"}
   - {letter: P, wall: top, at: [28, 130], size: 22.3, for: S2, text: "START button"}
-  - {letter: S, wall: door, at: [140, 60], size: 22.3, for: H3, text: "voltmeter"}
+  - {letter: S, wall: door, at: [140, 60], size: 22.3, for: H3, text: "round voltmeter"}
 
 colors:                             # what a color means on the rig
   red: 48 V, plus. Always the thick wire

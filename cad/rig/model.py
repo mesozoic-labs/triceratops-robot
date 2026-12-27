@@ -640,6 +640,8 @@ def bill() -> dict:
                     where.setdefault(key, {})[name] = max(n, where.get(key, {}).get(name, 0))
     for key, (n, name, _) in EXTRA_BOUGHT.items():
         count[key], text[key], where[key] = n, TEXT[key], {name: n}
+    washers = "ISO7089-M3-200HV"        # a drive stays on its plate when the other one takes its place, and keeps them
+    count[washers] = where[washers][PLACE["drive"]] = sum(len(d.housing_screws.angles) for d in DRIVES.values())
     bought = {}
     for key in sorted(count):
         places = where[key]

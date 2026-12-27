@@ -6,7 +6,7 @@ are estimated. You may be the first.
 **What you will have at the end:** a clear yes or no, a table that is large enough, every tool, a second person, and a
 notebook.
 
-**Time:** one evening. **Cost:** nothing for the robot yet. Tools for [about $530](#tools), if you own none at all.
+**Time:** one evening. **Cost:** nothing for the robot yet. Tools for [about $520](#tools), if you own none at all.
 
 > [!CAUTION]
 > **Not a toy, and nothing for children.** The rig works with 48 V, with the voltage of the wall outlet and with a motor
@@ -60,8 +60,8 @@ brake test is an extra and not in the sum: two to three hours for each motor.
 | When | What | About |
 | --- | --- | --- |
 | Today | Look at the robot, practice on the virtual rig | nothing |
-| Before you order | The tools that you do not have | up to $530 |
-| Chapters 2 and 3 | Everything for the rig: two motors, frame, electrics, with 8 % tax and $200 for shipping in the US | [$2,783, somewhere between $2,331 and $4,764](../../parts/rig.md#what-it-costs) |
+| Before you order | The tools that you do not have | up to $520 |
+| Chapters 2 and 3 | Everything for the rig: two motors, frame, electrics, with 8 % tax and $200 for shipping in the US | [$2,772, somewhere between $2,323 and $4,786](../../parts/rig.md#what-it-costs) |
 | If you break a motor | One X4 | [$269](../../parts/rig.md#motors) |
 | After chapter 9 | Nothing, before your numbers have said which motors the first leg gets | |
 
@@ -101,8 +101,8 @@ steps cost stands in [the steps and their costs](../steps.md).
 This is everything that chapters 2 to 9 use and that does not come with [the order](../../parts/rig.md). "First in" is
 the chapter that needs it first.
 
-**Prices:** one with a link was read in a search result on 24 December 2026, the others are estimated. They are for the
-cheapest tool that will do.
+**Prices:** one with a link was read in a search result between 24 and 27 December 2026, the others are estimated. They
+are for the cheapest tool that will do.
 
 ### For screws
 
@@ -135,7 +135,7 @@ If your small tool clicks only at every 5 in-lb, take 10 and 15: the screws stil
 | --- | --- | --- | --- |
 | Drill | take bits of up to 10 mm, or bits with a thinner shank | 4 | [$100, Home Depot](https://www.homedepot.com/p/BLACK-DECKER-20V-MAX-Lithium-Ion-Cordless-3-8-in-Drill-and-Project-Kit-with-1-1-5Ah-Battery-Charger-and-Kit-Bag-LDX120PK/204067339) |
 | Metric drill bits for steel, which drill wood too | go from 1 to 10 mm or further, in steps of 0.5 mm. For a size in between, such as 3.2 mm, take the next larger one | 3 | [$31, Walmart](https://www.walmart.com/ip/EBTOOLS-25Pc-Set-1mm-13mm-Twist-HSS-High-Speed-Cobalt-Steel-Metric-Drill-Bit-Tool-Kit-Metal-Twist-Drill-Bit/616560985) |
-| Step drill, a cone with steps | go through 2 mm of steel, up to 22 mm. One in inches misses some sizes: take the step below and file the rest | 5 | [$16, Neiko](https://neikotools.com/products/neiko-10174a-quick-change-spiral-grooved-step-drill-bit-10-step-drill-bit-sizes-in-one-1-4-to-1-3-8-high-speed-steel-and-titanium-nitride-coating-two-flute-design) |
+| Step drill, a cone with steps | go through 2 mm of steel, with 12 steps from 3/16 to 7/8 in: 12.7, 15.9, 20.6 and 22.2 mm are among them. Many others jump from 19 to 22 mm, and three holes need 20.5 mm | 5 | [$10, Zoro](https://www.zoro.com/neiko-steel-spiral-quick-change-step-drill-bit-for-metal-12-sizes-in-1-step-bit-unibit-10180a/i/G321697436/) |
 | Flat file, half-round file, center punch, countersink, small hacksaw | | 3 | $20 |
 | Wood saw, sharp knife, fine emery cloth, emery paper 120 grit | | 4 | $20 |
 | Hacksaw with 24 teeth per inch, or a miter saw with a blade for aluminium | *only if you saw the profiles yourself.* The two clamps of the order hold the bar | 4 | $15 |
@@ -167,15 +167,16 @@ The tool for the other wire ends comes with `FERRULE-KIT`, a part of the order.
 | Fire extinguisher for electrical equipment | in the US with the letter C, such as ABC | 5 | [$27, Target](https://target.com/p/first-alert-dhome1-designer-home-multipurpose-abc-rechargeable-fire-extinguisher-gray/-/A-13794210) |
 | Sturdy shoes | the steel disc weighs 3.8 kg | 4 | |
 
-**All of it together: about $530,** without the two lines that begin with "only if". If you have metric hex keys, a
-drill and the usual toolbox in the house: about $340.
+**All of it together: about $520,** without the two lines that begin with "only if". If you have metric hex keys, a
+drill and the usual toolbox in the house: about $330.
 
 ### Small things
 
 | Chapter | What |
 | --- | --- |
+| 2 | To test what arrives: a 9 V battery, pliers, a pot of boiling water, a sewing needle |
 | 4 | Pencil, paint pen, masking tape, rubbing alcohol, a little grease, dish soap, aluminium foil, a plastic card, waste wood |
-| 5 | Vacuum cleaner, flashlight, sewing needle, pliers and a pot of boiling water. Waste wood of one thickness for under the drill. The two clamps of the order hold what you drill, never a hand |
+| 5 | Vacuum cleaner, flashlight. Waste wood of one thickness for under the drill. The two clamps of the order hold what you drill, never a hand |
 | 6 | A computer with 4 processor cores and 8 GB of memory, best with [Ubuntu 24.04](06-set-up-the-computer.md#which-computer) |
 | 8 | A felt pen that writes on metal |
 | 9 | Colored tape, a phone that records sound, three weights of about 5, 10 and 20 kg, each on a string. Water canisters are fine. And something to hang them from, one at a time: a hook in a ceiling beam, or a pull-up bar, made for 50 kg or more. Not in plasterboard, not a lamp hook, and not on the rig |
@@ -207,6 +208,12 @@ The files with the same name beside it are for the shop: STEP is the exact shape
 | Wire 104 | Every wire has a number, and carries it at both ends |
 | `K1: 13` | Terminal 13 of part K1. [More about wires and their colors](05-wire-the-rig.md#how-to-read-the-pictures-and-tables) |
 | T22, V31 | A check with the meter: T without power, V with power |
+| OL | What the meter shows when no current gets from one probe to the other. Some meters show a single 1 at the left edge |
+| C, NO and NC | The contacts of a button or a relay. C belongs to both others. NO is open until somebody presses the button or the relay switches on. NC is closed until then |
+| Ferrule | A small metal sleeve, crimped onto the bare end of a wire, so that no strand stands out |
+| Gland | A nut with a rubber ring that holds a cable in the wall of the box. Nobody can pull the cable out |
+| Grommet | A soft rubber ring in a hole. It keeps the sharp edge away from the cable |
+| DIN rail | A steel rail, 35 mm wide, onto which parts for electrics boxes clip |
 | N (newton) | A force. 10 N are the weight of 1 kg |
 | N·m | A torque, how hard something turns. 1 N·m is the weight of 100 g at the end of a lever of 1 m |
 

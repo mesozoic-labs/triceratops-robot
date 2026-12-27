@@ -93,8 +93,9 @@ python -m pip install -r simulation/requirements.txt
 python -m simulation.view
 ```
 
-A window shows the robot. Type `bow`, `tilt`, `yawn`, `sit` or `look_around` into the terminal and press Enter. The
-commands for Windows, and more to try, stand in [`simulation/`](../../simulation/README.md#look-at-it).
+A window shows the robot. Type `bow`, `tilt`, `yawn`, `sit` or `look_around` into the terminal and press Enter. To end
+it, close the window, or type `quit`. The commands for Windows, and more to try, stand in
+[`simulation/`](../../simulation/README.md#look-at-it).
 
 ### Press the red button of a virtual motor
 

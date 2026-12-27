@@ -605,8 +605,8 @@ def test_every_link_leads_somewhere(path):
 
 
 def test_what_a_test_takes_off_is_missed_later():
-    """Some rows take a wire off or a fuse out. Whoever forgets to put it back must hear of it in a later row. If not, 0 V
-    could stay without its joint to earth, and everything after it would pass."""
+    """Some rows take a wire off or a fuse out. Whoever forgets to put it back must hear of it in a later row. If not,
+    0 V could stay without its joint to earth, and everything after it would pass."""
     rows, w = [r for b in meter.tests()["cold"] for r in b["rows"]], load_rig()
     missing = {(r["id"], x): Failure(cut=(x,)) for r in rows for x in r.get("without", ())}
     missing |= {(r["id"], x): Failure(blown=(x,)) for r in rows for x in r.get("pulled", ())}
@@ -618,7 +618,8 @@ def test_what_a_test_takes_off_is_missed_later():
 
 def test_the_red_button_is_turned_back():
     """After a row for which somebody has pressed it, the next one says so. Without the sentence a right box fails."""
-    text, rows = CHAPTER.read_text(), {r["id"]: r for k in ("cold", "live") for b in meter.tests()[k] for r in b["rows"]}
+    text = CHAPTER.read_text()
+    rows = {r["id"]: r for kind in ("cold", "live") for b in meter.tests()[kind] for r in b["rows"]}
     for order in (TESTS, [r["id"] for r in meter.tests()["monthly"]]):
         for before, now in zip(order, order[1:]):
             if "S0" in rows[before].get("pressed", ()) and "S0" not in rows[now].get("pressed", ()):

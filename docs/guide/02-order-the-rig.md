@@ -1,7 +1,7 @@
 # 2. Order the rig
 
 **Status, December 2026: designed and checked on the computer. Nobody has ordered this list yet, and no shop has made an
-offer.** Prices and stock are those of 23 and 24 December 2026, most of them from search results.
+offer.** Prices and stock are those of 23 to 27 December 2026, most of them from search results.
 
 **What you will have at the end:** every bought part of the rig on your table, counted, and with the right label.
 
@@ -26,8 +26,8 @@ you use it, in which order to buy, and what to look at when the parcels arrive.
 | Order | What it answers | Likely price | With tax and shipping |
 | --- | --- | --- | --- |
 | **1.** The controller and its cable | Does the program run on the real chip and talk to your computer? [Chapter 7](07-flash-the-teensy.md) | $40 |  |
-| **2.** The rig with the X4 only, without the brake | The main question: how much torque does an X4 hold for good? And everything else in chapter 9 for this motor, except the brake | $1,883 | $2,233 |
-| **3.** The whole list | The same for both motors, and the brake | $2,392 | $2,783 |
+| **2.** The rig with the X4 only, without the brake | The main question: how much torque does an X4 hold for good? And everything else in chapter 9 for this motor, except the brake | $1,872 | $2,222 |
+| **3.** The whole list | The same for both motors, and the brake | $2,381 | $2,772 |
 
 <!-- end: rig ways -->
 
@@ -129,6 +129,7 @@ Hello. Before I order one FRC4163, could you send me its drawing or tell me thes
 (2) Width and thickness. I have room for 53 mm by 18 mm.
 (3) Size and depth of the two threads. I need M8 x 1.25, at least 12 mm deep.
 (4) Rated output in mV/V, and which wire has which color.
+(5) Up to which temperature may it be used, and by how much does its zero move for each degree?
 Thank you.
 ```
 
@@ -174,8 +175,7 @@ shop of the M3 and M4 screws: "Which strength class are they?" It must be 12.9.
 - **The fuse `FUSE-FKS-10A`:** its maker has ended the series. Buy the three together, now.
 
 **Order two or three more** of everything that costs less than a dollar and that you could lose under the table: thin
-nuts, tee nuts, resistors. **Two kinds of washers by the pack of 20:** M3, because the X4 keeps its six when the X6 gets
-its ten, and toothed ones for M6, because the box takes up to 13.
+nuts, tee nuts, resistors, washers.
 
 **Fewer parcels.** What the sum counts for shipping is little for so many shops.
 [This table](../../parts/rig.md#fewer-parcels) shows how to need fewer of them. For lugs, ferrules, brackets, slot nuts
@@ -207,6 +207,27 @@ The list was made for the US. Most of it is easier to find elsewhere, because th
 - **Motors:** openelab.io in the EU and switch-science.com in Japan listed both on 24 December 2026.
 - **What comes from outside your customs area costs more than its price:** tax, often duty, and a fee of the parcel
   service. Ask before you order, and compare with a dearer shop at home.
+
+### Germany and the EU
+
+Seen in search results on 24 December 2026. No page was opened and nothing was ordered: check each one against "Must" in
+[the list](../../parts/rig.md).
+
+| In the list | Search for | Take care |
+| --- | --- | --- |
+| `RMD-X4-P36-36-E-L`, `RMD-X6-P20-60-E` | openelab.io | the right label, as everywhere |
+| `PSU-60V-15A` | Voltcraft DPPS-60-15, EUR 365 to 499, or PeakTech P 6167 | Nobody has confirmed that their protection goes to 52 V. Send [the four questions](#ask-for-the-supply) first |
+| `PROFILE-S8-40x40x250` and the longer ones | Motedis, 40 × 40 L, I-type, slot 8, cut to length | B-type with slot 10 is wrong |
+| `SHEET-PC-405x405x4` | "Polycarbonat massiv", 4 mm, cut to 405 × 405 mm. A sheet of 400 × 500 mm was about EUR 9 at ebay.de | **Never "Hohlkammerplatte" or "Stegplatte":** hollow |
+| `INSULATOR-35-M8` | "Isolator SM35 M8", ten for EUR 10 to 27 at ebay.de | Those with a stud are wrong |
+| `BOX-500X400X200` | RS PRO 775-5814 at de.rs-online.com, EUR 72.88, or TC-S504020 at conrad.de | Is the mounting plate in the price? |
+| `XALK178F` | elektromax24.de, EUR 32.27 | the F at the end |
+| `XB5AA31` | buerklin.com 06N4503, EUR 10.22 | |
+| `VOLTMETER-22` | EL-R61DC, the round red one, at elsprendimai.eu | DC 6-100V, not AC |
+| `POWER-STRIP-SWITCH` | Brennenstuhl Eco-Line, about EUR 17 | **one** switch for all outlets, and it cuts both wires |
+| `WIRE-14AWG-RED`, `WIRE-14AWG-BLACK` | 2.5 mm², silicone, type SiF. Many shops only sell 100 m | H07V-K 2.5 mm² is easier to find but made for 70 °C. **It does for this rig, except for the wires 117 and 118** at the brake resistor. For these two take silicone |
+| `WIRE-20AWG-SET` | H05V-K 0.5 mm² in rings of 10 m, galaxus.de | five colors. For the wires 722 and 723, which go to the switch on the brake resistor, take silicone here too |
+| `TEENUT-M8`, `THREADLOCK-MEDIUM` | "Einschlagmutter M8", toom.de 1600671. Loctite 243, toom.de 8150185 | |
 
 ## Used and cheaper parts
 
@@ -242,16 +263,16 @@ The maker's US shop advertises 20 % off for schools and universities. Clamps and
    | Clamp | it has screw terminals, and a 2 Ω 50 W resistor comes with it | no resistor: do not take another one that lies around |
    | Relay module | 24 V DC, four relays | 5 V or 12 V |
    | Thermal switch | 85 °C, NC (closed when cold) | 100 °C, or NO |
-   | Voltmeter | DC, 6 to 100 V | AC 60 to 500 V |
+   | Voltmeter | DC, up to 100 V or more | AC 60 to 500 V: it stays dark in this rig, also when 48 V are there |
    | CAN module | Unit CAN, U085 | Unit Mini CAN: it is not isolated |
    | Teensy | 4.1, pins soldered in | 4.0, or bare holes along its edges |
-   | Clear sheet | polycarbonate, PC, Lexan or Makrolon | acrylic, PMMA or Plexiglas: it breaks into sharp pieces |
+   | Clear sheet | polycarbonate, PC, Lexan or Makrolon, and solid all through | acrylic, PMMA or Plexiglas: it breaks into sharp pieces. Twin-wall or multiwall with channels inside: too weak |
    | Small screws for the motors | 12.9 on the bag | A2 or A4: stainless, too weak |
    | Threadlocker | medium strength, such as 242 or 243 | high strength, such as 271: the screws would only come out with heat |
 
 4. **Measure these sizes:** [the first table of chapter 4](04-build-the-rig.md#before-you-start) has them for motors,
    load cell, brackets and insulators. Try one slot nut in the profile and one screw in the slot nut.
-5. **Test these with the meter,** today and without any wiring: thermal switch, relay module, red button, resistors,
+5. **Test these,** today and without any wiring: voltmeter, thermal switch, relay module, red button, resistors,
    thermistors, motor lead, load cell. [Part A5 of chapter 5](05-wire-the-rig.md#a5-look-at-the-parts) says how.
 6. **Try the 48 V supply with nothing connected to it,** and with somebody near you:
    [points 1 to 4 of part F1](05-wire-the-rig.md#f1-set-the-supply). Do not wait longer than you may send it back.

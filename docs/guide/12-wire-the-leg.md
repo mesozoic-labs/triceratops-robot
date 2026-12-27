@@ -16,7 +16,7 @@ times before a drive gets any.
 
 <!-- table: cost -->
 **Cost:** the parts that you buy for the leg's electrics cost $732 to $1,816, likely $1,009, before tax and shipping.
-Parts for $977 more come from the motor rig. Without the rig it is $1,460 to $3,480, likely $1,986. Motors, load cell
+Parts for $959 more come from the motor rig. Without the rig it is $1,450 to $3,486, likely $1,968. Motors, load cell
 and tools are not included.
 <!-- end -->
 
