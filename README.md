@@ -1,6 +1,6 @@
 # Triceratops robot
 
-**Paused on 24 December 2026, in the middle of a revision.** Please do not order or build from this branch yet.
+**In the middle of a revision.** Please do not order or build from this branch yet.
 [Where it stands](hardware/triceratops_build/PAUSED.md).
 
 The build repository of the 60 cm Triceratops: a four-legged walking robot for education, interaction and entertainment.

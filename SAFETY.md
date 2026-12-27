@@ -265,6 +265,9 @@ search results only, not the pages themselves. A first-aid course teaches more t
 
 ## What nobody has checked
 
+- **No licensed electrician and no expert for machine safety has seen these machines,** neither on paper nor in metal.
+  Let somebody who builds control cabinets for a living look at the
+  [box of the first leg](docs/guide/12-wire-the-leg.md#part-e-first-power-without-drives) before it gets its first 48 V.
 - **Whether a real motor lets go** when it hears nothing for 0.05 seconds. The maker says so, and
   [chapter 9](docs/guide/09-test-the-motors.md#part-1-the-first-run) tests it in the first run.
 - **Whether the clamp burns the energy of a braking motor.** A dead clamp lets fast braking destroy the motor.

@@ -1,6 +1,6 @@
 # Build your own Triceratops
 
-**Paused on 24 December 2026, in the middle of a revision.** Please do not order or build from this branch yet.
+**In the middle of a revision.** Please do not order or build from this branch yet.
 [Where it stands](../../hardware/triceratops_build/PAUSED.md).
 
 This guide is to take you from a first look to a robot of your own, also if you have never built one and have nobody to

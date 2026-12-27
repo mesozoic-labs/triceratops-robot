@@ -1266,6 +1266,10 @@ have found it, start again with row C1.
 
 ## Part E. First power without drives
 
+**Now is the time to show the box to somebody who builds control cabinets for a living.** An hour is enough, with this
+page and what you have written down in part D in hand. It may cost $100 to $200 (estimated). So far this box exists only
+on paper, and no licensed electrician has seen it. A person who has wired a hundred boxes sees what no table asks for.
+
 Look, listen and smell. If anything gets hot, smells or crackles: strip off, both mains plugs out, then think.
 
 The box stands on its feet, its door is open. No drive is connected. Measure with one hand: clip the black probe to its

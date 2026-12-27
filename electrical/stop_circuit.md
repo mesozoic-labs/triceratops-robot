@@ -130,6 +130,12 @@ one at a time. Then it asks for a stop in six ways: both stop buttons, a Teensy 
 over-voltage, and a hot resistor plate. It asks once for long and once for 0.4 s. A row stands for all failures that
 behave alike. `generate.py` refuses to write the table if the model contradicts a row.
 
+The box of the first leg has been tried once more with a second model. It was written separately from the same list of
+wires, and it reckons with voltages and currents, not only with open and closed: 166 cut wires, 68 contacts and relays
+that fail, 2,529 joined pairs of neighbors, 2,491 wire ends one terminal too far and 2,158 pairs of swapped wires. In
+all 7,412 cases a red button cuts the 48 V after 0.075 s at the latest. What beats both buttons stands below: a wire
+around both contactors.
+
 <!-- table: failures -->
 | What breaks | What happens | Power off after a stop button, with a delay of 0 s (stand), 1.5 s (robot) | How you notice |
 | --- | --- | --- | --- |
