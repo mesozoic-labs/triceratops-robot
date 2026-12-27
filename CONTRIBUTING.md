@@ -14,6 +14,24 @@ better part.
 
 Everything that you send is public. Leave out your address, order numbers and faces. An answer can take some days.
 
+## Where hands are missing
+
+Nothing of this needs the robot, and most of it costs nothing. Take one, say so in
+[an issue](https://github.com/mesozoic-labs/triceratops-robot/issues), so that no two people do the same, and ask what
+you need. You do not have to know dinosaurs.
+
+| You know, or have | What would help most now | Begin here |
+| --- | --- | --- |
+| Patience and fresh eyes | Read a chapter as if you had to build from it tomorrow. Write down every place where you stop or guess | [Chapter 1](docs/guide/01-before-you-start.md) |
+| Electronics | Look over the circuit board before anybody orders it: the way to stop, the 48 V, the clamp | [The board](electrical/pcb/README.md), [every single failure](electrical/stop_circuit.md#every-single-failure) |
+| Small controllers, C++ | Write the driver for the motion sensor BNO085, or find a better way for the robot to sit down after a stop | [Open points of the controller](firmware/README.md#open-points) |
+| ROS 2 | Let the virtual leg move on your computer. Then write a posture of the body, or the controller that runs a learned walk | [Try it](ros2_ws/README.md#try-it-now-without-any-hardware), [how to add something](ros2_ws/README.md#how-to-add-something) |
+| Machine learning | Teach the simulated robot a walk that keeps its knees cool. The training lives in another repository | [Let it walk](simulation/README.md#let-it-walk) |
+| Mechanical design | Check a number that a finger depends on: the rig, its clear sheet, the frame of the leg's stand | [Open points of the rig](cad/rig/README.md#open-points), [the stand under load](cad/stand/README.md#the-frame-under-load) |
+| Animals, puppets, animation | Does a tilted head look curious from three meters away? Try the twelve poses, and draft a better one | [Look at it](simulation/README.md#look-at-it), [the plan for expression](docs/expression.md) |
+| Machine safety, museums, events | Tell us what a host would ask before a walking robot comes near people | [The whole robot, later](SAFETY.md#the-whole-robot-later) |
+| A MyActuator X4 or X6 | Measure it. Nobody has done that for us yet | [Send in measurements](#send-in-measurements) |
+
 ## Send in measurements
 
 **Nobody has measured one of these motors for us yet.** Yours may be the first numbers. Send the bad ones too: a
