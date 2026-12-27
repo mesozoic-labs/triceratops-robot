@@ -514,9 +514,11 @@ def test_it_waits_by_the_clock_of_the_board(program, monkeypatch):
 @pytest.mark.parametrize("end", ENDS)
 def test_no_permit_stays_behind(program, end):
     """Ctrl+C, ended from outside, or its window closed: the contactor opens. A shell starts programs in the background
-    deaf to Ctrl+C, and a program that cannot be ended would keep its permit."""
+    deaf to Ctrl+C, and a program that cannot be ended would keep its permit. Whoever presses it again and again must not
+    end the end itself."""
     signal.signal(end, signal.SIG_IGN)
-    code, said = program("permit", plan=[(2.0, lambda m: m.start()), (4.0, lambda m: signal.raise_signal(end))])
+    again = [(4.0, lambda m: signal.raise_signal(end))] * 3
+    code, said = program("permit", plan=[(2.0, lambda m: m.start()), *again])
     assert code == 0 and "contactor CLOSED" in said and "taken its permit back" in said
     assert Cable.model.m.mode == "SETUP" and not Cable.model.m.closed
 

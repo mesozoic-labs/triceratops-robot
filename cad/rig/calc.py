@@ -688,8 +688,8 @@ def constants() -> dict:
         mass, formula = disc_formula(s)
         out["sheet"][s.name] = {
             "added_inertia": {key.replace(" ", "_"): float(f"{value:.4g}") for key, value in inertias(s).items()},
-            "disc": {"mass": round(mass, 3), "outer_diameter": m.DISC_D / 1000, "bore": round(m.LEVER_HOLE / 1000, 6),
-                     "inertia": float(f"{formula:.4g}")}}
+            "disc": {"mass": round(mass, 3), "kg_per_mm": round(mass / s.plate, 3), "outer_diameter": m.DISC_D / 1000,
+                     "bore": round(m.LEVER_HOLE / 1000, 6), "inertia": float(f"{formula:.4g}")}}
     return out
 
 

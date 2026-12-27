@@ -276,7 +276,8 @@ def test_the_first_braking_of_another_rig_does_not_count(tmp_path):
     braking(mine, True)
     with pytest.raises(Trouble, match="Nothing has moved"):                     # our own two are enough to go on
         bench.run("inertia", bench="disc", answers={"How does the rig stand": "B", "Type yes": "no", "steel disc": "3.8",
-                                                    "mm is it wide": "320", "hole in its middle": "8"})
+                                                    "mm is it wide": "320", "hole in its middle": "8",
+                                                    "mm is it thick": "6"})
 
 
 def test_a_leg_takes_its_motors_from_the_file_that_the_person_names(tmp_path):
@@ -372,10 +373,24 @@ def test_share(home, capsys):
     (mine,) = (home / "bench_data/rig").glob("*direction")
     assert read(run)["t_us"].tolist() == read(mine)["t_us"].tolist()
     assert cli.main(["analyze", str(run)]) == 0                                 # whoever gets it can work with it
-    # Later more of the same rig. What lies there stays
+    assert "`rig-blue.yaml`" in (place / "report.md").read_text("utf-8")        # not the file that only we have
+    # Later more of the same rig, and a note about the first run. What lies there stays
     shutil.copytree(mine, mine.with_name(mine.name + "x"))
+    about = (mine / "run.yaml").read_text("utf-8")
+    (mine / "run.yaml").write_text(re.sub("(?m)^note: .*$", "note: the table stood on felt", about), encoding="utf-8")
     capsys.readouterr()
     assert cli.main(["share", "--robot", "rig", "--as", "rig-blue"]) == 0 and "1 new recordings" in capsys.readouterr().out
+    text = (run / "run.yaml").read_text("utf-8")
+    assert "note: the table stood on felt" in text and "robot: rig-blue" in text
+
+
+@pytest.mark.parametrize("piece", ["samples.csv", "events.csv"])
+def test_a_recording_that_is_not_complete(home, capsys, piece):
+    (run,) = (home / "bench_data/rig").glob("*direction")
+    (run / piece).unlink()
+    assert cli.main(["analyze", str(run), "--keep"]) == 1
+    said = capsys.readouterr().out
+    assert f"{piece} is missing in {run}" in said and "nothing was kept" in said and "Errno" not in said
 
 
 def test_share_refuses(home, capsys):

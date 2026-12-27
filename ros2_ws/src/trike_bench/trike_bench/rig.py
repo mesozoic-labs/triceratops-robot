@@ -145,6 +145,17 @@ def model(s: Session) -> str:
     return s.book.drive(s.serial)["model"]
 
 
+def heaviest(drive: dict) -> float | None:
+    """kg·m², the rotor's inertia at the end of its error that asks for more. None: nobody knows it."""
+    known = drive.get("rotor_inertia", {})
+    return known["value"] + known.get("error", 0.0) if "value" in known else None
+
+
+def heavy(inertia: float) -> bool:
+    """Which column of the table of decisions counts? inertia: as heaviest() gives it."""
+    return inertia > RIG["needed"]["light_rotor"]["inertia"]
+
+
 @dataclass
 class Cell:
     """The load cell of the rig. Turning anticlockwise, seen from the output side, the arm pulls at it: plus."""
@@ -166,8 +177,9 @@ class Cell:
 
 def doubt(settings: dict) -> float:
     """How far everything that the load cell says may be off, as a share: weights, lever and rod ends (cad/rig/README.md:
-    0.4 to 0.9 %), or, if nobody has calibrated it, its data sheet."""
-    return 0.009 if settings["load_cell_calibrated"] else 0.05
+    0.4 to 0.9 %), and the scale that weighed the weights, as far as the steel disc does not notice it (disc.SCALE). Or,
+    if nobody has calibrated it, its data sheet."""
+    return math.hypot(0.009, 0.015) if settings["load_cell_calibrated"] else 0.05
 
 
 NOT_CALIBRATED = "Nobody has calibrated the load cell (python -m trike_bench load-cell), so it may be 5 % off."

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import heat
 from .board import Trouble
 from .book import load
 from .log import Run, read
@@ -72,8 +73,7 @@ def at_output(run: Run, joint: str, entry: dict) -> tuple[np.ndarray, dict]:
 
 
 def rms(run: Run, joint: str, component: str, entry: dict) -> tuple[np.ndarray, dict]:
-    """The current of the windings in amperes rms, as the format wants it. Some of these motors count peak amperes: then
-    an ampere makes only 0.71 times the torque that the maker promises for one ampere rms."""
+    """The current of the windings in amperes rms, as the format wants it."""
     kind = component or (run.about.get("drive") or {}).get("model", "")
     if kind[:2] not in DRIVES:
         raise Trouble(f"{entry['run']}: is this motor an X4 or an X6? Write it into the plan: component.")
@@ -81,11 +81,11 @@ def rms(run: Run, joint: str, component: str, entry: dict) -> tuple[np.ndarray, 
     per_amp = run.about.get("known", {}).get(joint, {}).get("torque_per_amp")
     if per_amp is None:
         per_amp = float(np.median((told / np.maximum(amps, 1e-3))[told > 0.5 * told.max()]))
-    peak = per_amp / DRIVES[kind[:2]]["torque_per_phase_arms"] < 0.84      # halfway between 1 and 0.71
+    to_rms = heat.rms(kind[:2], per_amp)
     source = "told by the motor" if run.about.get("profile") == "bench" else ("the torque that the motor told, divided "
               f"by {per_amp:g} N·m per ampere: only as good as this number")
-    return amps * (math.sqrt(0.5) if peak else 1.0), {
-        "phase_from": source + (". It counts peak amperes, here they are rms" if peak else ". It counts rms amperes")}
+    return amps * to_rms, {"phase_from": source + (". It counts peak amperes, here they are rms" if to_rms < 1.0 else
+                                                   ". It counts rms amperes")}
 
 
 def trial(folder: Path, entry: dict, dt: float, ambient: float, component: str = "") -> dict:
@@ -137,6 +137,12 @@ def trial(folder: Path, entry: dict, dt: float, ambient: float, component: str =
     (torque, torque_from), (phase, phase_from) = at_output(run, joint, entry), rms(run, joint, component, entry)
     found |= torque_from | phase_from
     amps = amps - float(entry.get("others_a", 0.0))         # what flows into the other motors and into the board
+    if "supply_a" in entry:
+        kind_of = component or whole.about["drive"]["model"]
+        wrong = heat.cannot_be(float(np.mean(volts * amps)), kind_of[:2], float(np.sqrt(np.mean(phase ** 2))),
+                               float(np.nan_to_num(run["drive_temp_C"], nan=25.0).mean()))
+        if wrong:
+            raise Trouble(f"{entry['run']}: supply_a cannot be right. {wrong} A slip of the finger?")
     mean = blocks(run, {"torque_nm": torque, "speed_rad_s": np.zeros(len(speed)) if kind == "hold" else speed,
                         "voltage_v": volts, "phase_a": phase, "bus_a": amps,
                         "power": torque * speed, "case": run[case]}, dt, whole_stretch)

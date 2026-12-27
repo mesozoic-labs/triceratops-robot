@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 
@@ -17,8 +18,9 @@ from trike_bench.person import Person
 
 class Script(Person):
     """Answers at once. `answers` are looked up by a part of the question; what is asked and not in there gets yes.
-    `deeds` are commands for the virtual board, done as soon as the program has told this. Everybody knows the rule of
-    the leg by himself: hands only behind the red button."""
+    `deeds` are commands for the virtual board, done as soon as the program has told this. Three things happen by
+    themselves: the thermistor that a program names goes between two fingers, somebody reads what the 48 V supply shows,
+    and everybody knows the rule of the leg: hands only behind the red button."""
 
     def __init__(self, answers: dict[str, str | Callable[[str], str]] | None = None,
                  deeds: dict[str, str] | None = None) -> None:
@@ -27,10 +29,15 @@ class Script(Person):
         self.deeds = {"PRESS A RED BUTTON": "stop", "turn the button back": "release"} | (deeds or {})
         self.heard: list[str] = []
         self.world: World | None = None
+        self.noted = 0.0            # A, what the supply showed the last time that the program said how warm the motor is
 
     def tell(self, text: str) -> None:
         self.heard.append(text)
         flat = " ".join(text.split())
+        if held := re.search("take the end of thermistor ([1-4])|(Let go of it)", flat):
+            self.world.command(f"finger {held[1] or 'off'}")
+        if "it presses with" in flat:
+            self.noted = self.world.present["supply_A"]
         for part, command in self.deeds.items():
             if part in flat:
                 self.world.command(command)
@@ -44,6 +51,10 @@ class Script(Person):
         for part, answer in self.answers.items():
             if part in flat:
                 return answer(flat) if callable(answer) else answer
+        if "What does the supply show now" in flat:
+            return f"{self.world.present['supply_A']:.2f}"
+        if "did you write down last" in flat or "Look at your note" in flat:
+            return f"{self.noted:.2f}"
         return "yes" if "Type yes" in flat else "y" if "(y or n)" in flat else ""
 
     @property

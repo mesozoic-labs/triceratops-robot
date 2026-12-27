@@ -365,6 +365,7 @@ def test_the_readme_names_the_sizes_of_the_model():
         f"plus {calc.inertias()['disc with ring and screws'] - calc.disc_formula(METRIC)[1]:.5f} kg·m²":
             "ring and screws",
         f"extra for about ${prices.sums()['brake'][1]:.0f}": "price of the brake",
+        f"{calc.disc_formula(METRIC)[0] / METRIC.plate:.3f} kg for each millimeter": "what the disc says about the scale",
     }
     arm = Assembly("arm")
     m.add_arm(arm, "X4", METRIC)

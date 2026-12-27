@@ -93,6 +93,17 @@ def seen(s: msg.Status, cell: float) -> Seen:
                 s.profile != 0 and bool(s.slots[0].flags & msg.SlotFlag.ONLINE), names(msg.Fault, s.faults))
 
 
+ENDS = [getattr(signal, name) for name in ("SIGINT", "SIGTERM", "SIGHUP", "SIGQUIT", "SIGBREAK")
+        if hasattr(signal, name)]
+
+
+def end(number: int, frame: object) -> None:
+    """The first Ctrl+C ends the program. Another one must not disturb it while it takes the permit back."""
+    for other in ENDS:
+        signal.signal(other, signal.SIG_IGN)
+    raise KeyboardInterrupt
+
+
 class Wrong(Exception):
     """Something is not as it must be. The text says where to look."""
 
@@ -381,9 +392,8 @@ def main() -> int:
     print(which(port))
     failed = "the test was not finished"
     # Ended from outside, or its window closed: as after Ctrl+C. That works even if the program was started deaf to it.
-    for name in ("SIGINT", "SIGTERM", "SIGHUP", "SIGQUIT", "SIGBREAK"):
-        if hasattr(signal, name):
-            signal.signal(getattr(signal, name), signal.default_int_handler)
+    for each in ENDS:
+        signal.signal(each, end)
     try:
         if mode:
             b.begin()

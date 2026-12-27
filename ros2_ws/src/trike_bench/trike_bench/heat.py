@@ -19,7 +19,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .robot import RIG, TEMPERATURE
+from .board import Trouble
+from .robot import DRIVES, RIG, TEMPERATURE
 
 RISE = RIG["needed"]["motor_rise"]      # K above the room that the motor may get
 COPPER = 0.00393        # 1/K, by which the winding's resistance grows, from 25 °C
@@ -37,6 +38,8 @@ TARGET = TEMPERATURE["limit"] - 7.0     # °C, that a motor is kept at. The boar
 AHEAD, RUNS = 0.3, 3.0  # minutes that the thermostat looks ahead, and K beyond the target that make it let go quickly
 COLDER, WHILE = 5.0, 1.0    # K that a motor may seem colder than the metal around it, and for how many minutes
 MOVES = 1.5             # K, by which a thermometer has to change to be called alive
+FINGER, AHEAD_OF_ALL = 2.0, 1.0     # K that a thermistor gains between two fingers, and by which it leads all the others
+RIG_ENDS = "XM and XD4 (step 13 of chapter 5 of docs/guide)"
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,50 @@ class ForGood:
     tau_minutes: float    # how slowly the last part of the rise went
     settled: bool         # False: the run says too little, `why` says why
     why: str
+
+
+def find_by_finger(s, number: int, place: str, ends: str = RIG_ENDS) -> None:
+    """All thermistors look alike. With two that had changed places `hold` was 12 to 19 % too good (simulated). So
+    somebody holds the one at this place between two fingers: does this number get warm, and no other? It needs no 48 V.
+    place: where it sits. ends: where the leads of all of them end."""
+    s.board.run(0.2)
+    first = np.array(s.board.status.case_temperature, float)
+    gains = lambda: np.nan_to_num(np.array(s.board.status.case_temperature, float) - first, nan=-99.0)   # noqa: E731
+
+    def one_leads() -> bool:
+        *_, second, best = sorted(gains())
+        return best > FINGER and best - second > AHEAD_OF_ALL
+
+    s.person.tell(f"While the voltmeter is dark: take the end of thermistor {number}, {place}, between two dry fingers. "
+                  "Hold it until the program says which one gets warm.")
+    if not s.board.run(120.0, one_leads):
+        raise Trouble(f"No thermistor got {FINGER:g} K warmer than before. Hold the very end of number {number}, where the "
+                      "two wires meet. In a room above 30 °C fingers do not warm it enough: wait for a cooler hour.")
+    warm = int(np.argmax(gains())) + 1
+    if warm != number:
+        raise Trouble(f"Number {warm} gets warm, and you hold number {number}, {place}. So their leads have changed places "
+                      f"at {ends}. Put each one where it belongs, then start again.")
+    s.person.tell(f"Right, number {number} gets warm. Let go of it.")
+
+
+def rms(model: str, per_amp: float) -> float:
+    """What turns the amperes that a motor tells into amperes rms. Some of these motors count peak amperes: then one makes
+    only 0.71 times the torque that the maker promises for one ampere rms."""
+    return math.sqrt(0.5) if per_amp < 0.84 * DRIVES[model]["torque_per_phase_arms"] else 1.0      # halfway between them
+
+
+def burned(model: str, amps_rms, motor_C):
+    """W that the windings of a motor turn into heat."""
+    return 1.5 * DRIVES[model]["line_resistance"] * amps_rms ** 2 * (1.0 + COPPER * (motor_C - 25.0))
+
+
+def cannot_be(watts: float, model: str, amps_rms: float, motor_C: float) -> str:
+    """watts: what the supply gave, as somebody has read it. Returns why that cannot be right, or nothing. It finds a
+    decimal point in the wrong place, not a slip in the last digit. Copper may resist less than the maker says."""
+    copper = burned(model, amps_rms, motor_C)
+    if 0.5 * copper < watts < 2.0 * copper + 15.0:
+        return ""
+    return f"The supply would have given {watts:.0f} W then, and the windings alone turned {copper:.0f} W into heat."
 
 
 class Keeper:

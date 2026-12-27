@@ -395,5 +395,5 @@ in the bill, the values in the test tables.
 | How long the contactors last | their maker allows 20 A at 48 V DC for a resistive load. Drives are not one, and nobody has tried | look at the contacts after the first hundred stops |
 | How warm the box and the resistors get | estimated only | measure in the first long test |
 | What the clamp does when it gets too hot | not found in its data sheet | the over-voltage trip works without it |
-| Whether the clamp burns what three braking drives give back | calculated only. No program of the leg watches the bus voltage for it | [the first braking](../docs/guide/12-wire-the-leg.md#f3-the-first-braking-with-this-box) with one motor and the steel disc, then the voltage at the first fast motions |
+| Whether the clamp burns what three braking drives give back | calculated only. `stops` and `stumble` watch the bus voltage and end when it rises by more than 3 V | [the first braking](../docs/guide/12-wire-the-leg.md#f3-the-first-braking-with-this-box) with one motor and the steel disc, then the voltage at the first fast motions |
 | How often the harness may bend at the joints | silicone wire stands it for long, but nobody has counted for this leg | look at it after the first hour, then every ten hours |

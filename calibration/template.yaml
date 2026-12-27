@@ -20,6 +20,7 @@ disc:                           # the steel disc of the rig, weighed and measure
   mass: 3.76                    # kg, without its ring
   outside_mm: 320.0
   hole_mm: 8.4
+  thick_mm: 5.98                # the mean of four places, from the calipers
   date: '2027-01-01'
 foot_plate:                     # the load cell under the foot, from `foot-plate`
   newton_per_mV_per_V: 247.0
@@ -81,8 +82,9 @@ drives:                         # what belongs to a motor. It goes with the moto
     rotor_inertia: {value: 0.05, error: 0.002, date: '2027-01-03', run: 2027-01-03_100000_inertia}
     hold:                       # the torque that it holds for good
       for_good: 8.2             # N·m, the weakest of the three positions
-      low: 7.9                  # N·m. The truth lies between these two in 95 of 100 cases
+      low: 7.6                  # N·m. The truth lies between these two in 95 of 100 cases
       high: 8.4
+      measured_low: 7.9         # `low` without the 3 % (X4) or 4 % (X6) for what nobody at the rig can see. `warm` needs it
       positions: {built: 8.4, out: 8.2, in: 8.5}
       date: '2027-01-04'
       run: 2027-01-04_140000_hold

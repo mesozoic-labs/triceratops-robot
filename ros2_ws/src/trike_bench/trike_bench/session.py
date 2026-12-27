@@ -161,9 +161,12 @@ class Session:
         words = self.person.ask("This went wrong before:\n" + "\n".join(f"  {t['run']}: {t['said']}." for t in mine)
                                 + "\nWhat have you changed since then? Write it down in a few words. Enter alone means: "
                                 "nothing.")
-        if len(words) > 3:      # more than a habit such as "yes"
+        if len(words) > 3 and words.lower().strip(" .") != "nothing":       # and more than a habit such as "yes"
             self.changed = {t["run"]: words for t in mine}
             self.book.answered |= set(self.changed)
+        elif any(t.get("nothing_moves") for t in mine):
+            raise Trouble("Then nothing may move. Find the reason first: chapter "
+                          f"{5 if self.profile == 'bench' else 12}, \"If the power does not go\".")
         else:
             self.person.tell("Then this run is only recorded. However good it is, the trouble stays open. If you do not "
                              f"find the reason, send us the folders of both runs: {FORM}")

@@ -9,6 +9,7 @@ import numpy as np
 from . import link_messages as msg
 from . import rig
 from .board import Trouble
+from .disc import need_full
 from .log import Run, cell_mean, felt
 from .person import between
 from .robot import CONTROL, DRIVES, RIG
@@ -167,6 +168,8 @@ def sweep(s: Session, cell: rig.Cell, name: str, most: float, rate: float, turns
 
 def measure_sweep(s: Session, o) -> None:
     rig.begin(s, "A")
+    if s.command == "gear":
+        need_full(s)
     cell = arm(s, o.hole)
     most = rig.hardest(s, cell)
     most = min(most - 0.05, o.most or most)
@@ -346,7 +349,8 @@ def say_gear(r: dict) -> list[str]:
              f"take {r['error']:.4f}. The rig alone gives about {expected:.4f} (calculated).",
              f"Where the torque goes through zero, the angle steps by {r['play_deg']:.3f} degrees: the play."]
     if "gear_deg_per_Nm" not in r:
-        return [*lines, f"Now hang the load line into the {270 - r['hole_mm']} mm hole and take this test again."]
+        return [*lines, f"The other half comes last in setup A, after `delay` and the three `hold`: hang the load line "
+                f"into the {270 - r['hole_mm']} mm hole and take this test again."]
     lines.append(f"Both holes together (2 b - a): the gear gives {r['gear_deg_per_Nm']:.4f} degrees for each N·m, give "
                  f"or take {r['gear_error']:.4f}. The rig gives {round(r['rig_deg_per_Nm'], 4) + 0.0:.4f} with the "
                  "long lever.")

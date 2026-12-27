@@ -28,7 +28,7 @@ from trike_bench.robot import RIG
 A, B, FREE = ({"How does the rig stand": place} for place in ("A", "B", "free"))
 MASS, FAST = 3.7615, 100.0          # kg, the virtual steel disc. A motor that gets warm so many times faster
 WAYS = {"x4": (1.5, 4.1), "x6": (1.0, 2.4)}     # K/W, from winding to housing and from there into the air
-STUDY = 20261227                    # another number, other motors
+STUDY = 20261228                    # another number, other motors
 
 
 def draw(n: int) -> tuple[str, dict, float, np.random.Generator]:
@@ -146,9 +146,10 @@ def evening(n: int) -> dict:
             number(f"hold {place}", true, middle, held["high"] - middle)
             out[f"minutes {place}"] = [held["minutes"], held["ended"]]
             inside, outside = WAYS[dut]         # the virtual plate is half as warm as the housing
-            number(f"winding to plate {place}", inside + outside / 2.0, held["winding_to_plate_K_per_W"],
-                   held["winding_to_plate_error"])
-            number(f"mount to air {place}", 2.0 / outside, held["mount_to_air_W_per_K"], held["mount_to_air_error"])
+            if "watts" in held:     # by_hand() makes some whose copper turns so little into heat that nobody believes it
+                number(f"winding to plate {place}", inside + outside / 2.0, held["winding_to_plate_K_per_W"],
+                       held["winding_to_plate_error"])
+                number(f"mount to air {place}", 2.0 / outside, held["mount_to_air_W_per_K"], held["mount_to_air_error"])
     lever = {"x4": 0.16, "x6": 0.11}[dut]
     found = go("gear", "--hole", f"{1000 * lever:g}", name="gear, other hole", bench="arm", arm_length=lever)
     if found.get("gear_deg_per_Nm"):

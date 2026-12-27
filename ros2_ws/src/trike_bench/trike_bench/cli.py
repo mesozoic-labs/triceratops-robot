@@ -17,7 +17,7 @@ from pathlib import Path
 from . import arm, cork, delay, disc, drives, export, first, foot, free, hold, leg, rig, share, stops, stumble, watch
 from .board import Trouble
 from .book import Book, load, when
-from .log import Run, older, read
+from .log import Run, older, read, summary
 from .person import Person, signals
 from .report import report
 from .session import Session, choose_book, home, write_result
@@ -166,6 +166,11 @@ def finish(name: str, folder: Path, person: Person, book: Book | None) -> dict:
         result = command.analyze(run)
         if (run.about.get("settings") or {}).get("load_cell_calibrated") is False:
             result = result | {"load_cell_calibrated": False}
+    except FileNotFoundError as problem:
+        ended = summary(folder).about.get("ended", "the computer or the program crashed")
+        raise Trouble(f"{Path(problem.filename).name} is missing in {folder}. "
+                      + ("" if ended == "complete" else f"The test was not finished: {ended}. ")
+                      + "Nothing can be worked out from it, and nothing was kept.") from problem
     except (ArithmeticError, LookupError, TypeError, ValueError) as problem:
         ours = [f for f in traceback.extract_tb(problem.__traceback__) if Path(f.filename).parent.name == __package__]
         raise Trouble(f"The recording {folder} cannot be worked out: {type(problem).__name__} in "

@@ -6,8 +6,8 @@ import math
 
 import numpy as np
 
+from . import heat, rig
 from . import link_messages as msg
-from . import rig
 from .board import Stopped, Trouble
 from .book import NEEDED, RESULTS, Book, Grave, today
 from .log import Run
@@ -25,7 +25,7 @@ TOO_MUCH = MOST_RISE + 1.0  # V, the same for hard braking
 BOXES = {"rig": {"capacitor": 0.0012, "proof": 3.0, "alone": MOST_RISE},
          "leg": {"capacitor": 0.0055, "proof": 2.0, "alone": 2.0}}
 AGREE = 0.05                # share by which the torque from the disc may differ from the one by `torque-constant`
-STEEL, THICK = 7850.0, (5.7, 6.6)       # kg/m³, and mm that a disc of the parts list may be thick
+SCALE = 0.02                # share by which the disc's weight may differ from what its thickness says
 CREEP = 0.8                 # rad/s. Below this the motor is stopped by its own speed loop
 DEAD = ("THE CLAMP DOES NOT BURN THE ENERGY. Do not let this motor run faster. Check the clamp: F1 to F4 in chapter 5 "
         "of docs/guide, for the box of the leg F3 in chapter 12. A dead clamp can destroy the motor.")
@@ -216,8 +216,11 @@ def analyze_braking(run: Run) -> dict:
     if not rows:
         raise Trouble(f"{run.folder} is not complete. Take the test again.")
     k, disc_on = BOXES["rig"] | run.about["settings"], run.about["setup"] == "B"
+    model, known = run.about["drive"]["model"], run.about.get("known", {}).get("dut", {})
+    to_rms = heat.rms(model, known.get("torque_per_amp") or DRIVES[model]["torque_per_phase_arms"])
     for row, (_, d) in zip(rows, rig.parts(run, "BRAKE")):
-        row["without_clamp"] = without_clamp(d, run.about["drive"]["model"], row["rest"], k["capacitor"])
+        burned = heat.burned(model, to_rms * d["current_A"], np.nan_to_num(d["drive_temp_C"], nan=25.0))
+        row["without_clamp"] = without_clamp(d, burned, row["rest"], k["capacitor"])
     most, would = max(r["rise"] for r in rows), max(r.get("without_clamp", 0.0) for r in rows)
     # Only the disc gives back so much that nobody can mistake a dead clamp for one that works. With the red button the
     # brake is short, and only the last speeds show it
@@ -230,10 +233,9 @@ def analyze_braking(run: Run) -> dict:
             "trouble": dead if clamp == "dead" else "", "to_rpm": rows[-1]["rpm"]}
 
 
-def without_clamp(d: dict, model: str, rest: float, capacitor: float) -> float:
+def without_clamp(d: dict, burned: np.ndarray, rest: float, capacitor: float) -> float:
     """V by which this braking would have lifted the bus, had nothing burned the energy: what the motor took out of the
-    motion, less what its windings burned."""
-    burned = 1.5 * d["current_A"] ** 2 * DRIVES[model]["line_resistance"]
+    motion, less what its windings burned (W)."""
     given = -d["torque_drive_Nm"] * d["actual_speed_rad_s"] - burned
     joule = float(np.sum(np.maximum(given[1:], 0.0) * np.diff(d["t"])))
     return math.sqrt(rest ** 2 + 2.0 * joule / capacitor) - rest
@@ -272,19 +274,35 @@ def inertia_options(parser) -> None:
 
 
 def disc(s: Session) -> dict:
-    """What the person measured on the steel disc. It is kept only when the test has shown that it is right."""
-    known = s.book.content.get("disc")
-    if known and s.person.yes(f"Is it still the disc of {known['mass']:g} kg and {known['outside_mm']:g} mm?"):
+    """What the person measured on the steel disc. It is kept only when the test has shown that it is right. Every torque
+    rests on the scale that weighed the weights for `load-cell`, and nothing else on the rig would notice that it is wrong.
+    So its thickness says what the disc has to weigh."""
+    known, plan = s.book.content.get("disc"), RIG["sheet"]["metric"]["disc"]
+    if known and "thick_mm" in known and s.person.yes(
+            f"Is it still the disc of {known['mass']:g} kg, {known['outside_mm']:g} mm wide and "
+            f"{known['thick_mm']:g} mm thick?"):
         return known
     while True:
-        known = {"mass": s.person.number("What does the steel disc weigh, in kg? Weigh it without the ring.", 1.0, 8.0),
+        known = {"mass": s.person.number("What does the steel disc weigh, in kg? Weigh it without the ring, on the scale "
+                                         "that weighed the weights for `load-cell`.", 1.0, 8.0),
                  "outside_mm": s.person.number("How many mm is it wide? Measure it twice, crosswise.", 200.0, 400.0),
-                 "hole_mm": s.person.number("How wide is the hole in its middle, in mm?", 0.0, 60.0), "date": today()}
-        thick = known["mass"] / (STEEL * math.pi / 4.0 * (known["outside_mm"] ** 2 - known["hole_mm"] ** 2) * 1e-9)
-        if THICK[0] < thick < THICK[1] or s.person.yes(
-                f"A steel disc of that weight and width would be {thick:.1f} mm thick. The one of the parts list has 6 "
-                "mm, or 6.35 mm in the USA. Have you looked at all three numbers once more, and are they right?"):
+                 "hole_mm": s.person.number("How wide is the hole in its middle, in mm?", 0.0, 60.0),
+                 "thick_mm": s.person.number("How many mm is it thick? Measure it with the calipers at four places, about "
+                                             "20 mm inside the rim, and type their mean.", 2.0, 15.0), "date": today()}
+        right = plan["kg_per_mm"] * known["thick_mm"] * (known["outside_mm"] / plan["outer_diameter"] / 1000.0) ** 2
+        off = known["mass"] / right - 1.0
+        differ = (f"Steel that wide and {known['thick_mm']:g} mm thick weighs {right:.2f} kg. Your scale says "
+                  f"{known['mass']:g} kg, {100.0 * off:+.1f} %.")
+        if abs(off) <= SCALE:
+            s.person.tell(f"{differ} That fits: up to {100.0 * SCALE:g} % may lie between them.")
             return known
+        if not s.person.yes(f"{differ} Up to {100.0 * SCALE:g} % may lie between them. Is there a slip in one of the four "
+                            "numbers, or the ring still on the disc? Then the questions come once more."):
+            raise Trouble("Then the scale is wrong, and with it every torque, because it weighed the weights for "
+                          "`load-cell`. Weigh the disc on another scale. If that one fits, weigh the three weights on it, "
+                          "too, and do python -m trike_bench load-cell again, then `torque-constant`, `scaling`, "
+                          "`torque-constant` and `hold`. If one of them CONTRADICTS WHAT IS KNOWN, do it once more and "
+                          "tell it: another scale. Nothing was kept.")
 
 
 def feels_like(known: dict) -> float:
@@ -469,8 +487,7 @@ def with_the_disc(result: dict, runs: list[Run]) -> dict:
 def say_inertia(r: dict) -> list[str]:
     if "rotor" not in r:
         return ["No result."]
-    needed = RIG["needed"]
-    heavy = r["rotor"] > needed["light_rotor"]["inertia"]
+    limit, most = RIG["needed"]["light_rotor"]["inertia"], r["rotor"] + r.get("rotor_error", 0.0)
     lines = [f"With {p['torque']:g} N·m the speed changes by {p['acceleration']:.1f} rad/s². Friction: "
              f"{p['friction']:.2f} N·m." for p in r["parts"]]
     if "pairs" not in r:
@@ -480,8 +497,9 @@ def say_inertia(r: dict) -> list[str]:
     lines.append(f"The rotor feels like {r['rotor']:.4f} kg·m² at the output, give or take {r['rotor_error']:.4f}. The "
                  f"torque that follows differs by {r['torques_differ_percent']:+.1f} % from the one by torque-constant. "
                  f"Up to {100 * AGREE:.0f} % is fine.")
-    lines.append("In the table of decisions this is a " + ("HEAVY" if heavy else "LIGHT") + " rotor "
-                 f"(limit: {needed['light_rotor']['inertia']} kg·m²).")
+    lines.append("In the table of decisions this is a " + ("HEAVY" if rig.heavy(most) else "LIGHT") + " rotor "
+                 f"(limit: {limit} kg·m²)." + (" The limit lies inside the error, and then the table for the heavy rotor "
+                                              "counts." if r["rotor"] <= limit < most else ""))
     return lines
 
 

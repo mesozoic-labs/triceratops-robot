@@ -78,7 +78,7 @@ dries overnight in between.
 | Hacksaw, or a miter saw | fine blade (24 teeth per inch), or a blade for aluminium | profiles, if you cut them yourself |
 | Wood saw, hammer, screwdriver | | board, tee nuts, wood screws |
 | Try square, steel ruler, tape measure | 100 mm, 300 mm, 1 m or more | posts, places on the board |
-| Calipers | 150 mm | insulators, load cell, sheets |
+| Calipers | 150 mm | insulators, load cell, sheets, the disc's thickness |
 | Scale | reads 10 g, for 5 kg or more. Chapter 9 needs 25 kg, or weighs in pieces | the disc |
 | Multimeter | with a continuity beeper | stop button, earth |
 | Safety glasses, waste wood | | drilling, sawing, filing |
@@ -577,7 +577,12 @@ the reference, so weigh and measure it.
 <!-- end: parts for step 9 -->
 
 1. Weigh the disc to 10 g. Measure its diameter D in two directions to 0.3 mm. No calipers that large? Lay a thin steel
-   tape around the edge and divide the length by 3.1416. Measure the hole d in the middle.
+   tape around the edge and divide the length by 3.1416. Measure the hole d in the middle, and with the calipers the
+   thickness at four places, about 20 mm inside the rim, where the edge of the cut does not spoil it.
+
+   **This checks your scale.** The disc has to weigh **0.629 kg for each millimeter** of its thickness, within 2 %. If
+   not, take another scale before you weigh anything else. In chapter 9 the same scale weighs the weights for the load
+   cell, and every torque rests on them.
 2. Write down mass m, D and d. The disc's moment of inertia is m × (D² + d²) / 8, in kilograms and meters. The drawing
    gives 3.77 kg, 0.320 m and 0.0084 m, which makes 0.0483 kg·m². With 1/4 in steel it is 3.99 kg and 0.0511 kg·m². Your
    own numbers count.

@@ -258,7 +258,13 @@ What no error covers:
 - **The motor's own thermometer.** `hold` goes by it, and its error counts with 1 K. If it shows a tenth less than the
   warmth of its copper, the result is about 4 % too high, with a fifth less about 8 % (simulated). The program [notices
   it](#holding-torque-at-0-rpm) only when it stands still, or when the metal around the motor is warmer than it says.
-- **A scale that is wrong.** If it shows 5 % too much, the inertia comes out 5 % too large.
+  The resistance of the copper would tell the truth, but nobody can read it here: 5 K more are 0.3 W more from the supply,
+  less than the last digit of its display. The lower end of `hold` covers about a tenth.
+- **Moving air.** A fan or an open window makes the answer 4 to 6 % too good with an X4, 7 to 8 % with an X6 (simulated).
+  No number shows it, so the program asks.
+- **A scale that is wrong by less than 2 %.** Every torque rests on the scale that weighed the weights for the load cell.
+  The steel disc finds a larger error, because its thickness says what it has to weigh: 0.629 kg for each millimeter.
+  1.5 % for the rest are in the error of the torque per ampere.
 - **The next motor.** You measure one, and the next one may be some percent weaker.
 - **The leg.** It [cools a drive less](#what-is-less-exact-than-on-a-full-bench) than the rig.
 
@@ -357,8 +363,16 @@ the slower the plate gets warm (simulated, for plates that need 8 to 45 minutes)
    A rise is the motor's own temperature minus that of the room, thermistor 3. The maker's figures and the tables
    [above](#what-the-answers-decide) count with 71 K. The robot's own limits, 75 and 85 °C in a warm room, are already
    in those tables.
-4. The error holds everything that may be wrong: the lag, the load cell, the friction, magnets that get weaker when they
-   are warm, and the sensors. The run ends as soon as no limit of the table lies inside it, or after 90 minutes.
+4. The error holds everything that may be wrong: the lag, the load cell, the scale, the friction, magnets that get weaker
+   when they are warm, the sensors, and a current that the motor tells while it is limp. If thermistor 3 climbs, a part of
+   that goes into the lower end, because it may be the motor's own warmth.
+5. **The lower end goes down by another 3 % (X4) or 4 % (X6)** for what nobody at the rig can see and what makes the answer
+   too good: a thermometer that follows only a part of the copper, moving air, a thermistor 3 that catches a little warmth.
+   44 virtual motors of each kind had a little of all of it at once, and small errors of scale and current. Without this
+   step the truth lay below the lower end for 15 of the X4 and 24 of the X6, with it for 4 of each, by 1.8 % at most
+   (simulated). The number is a choice, not a measurement.
+6. The run ends as soon as no limit of the tables for 18.5 and for 20 kg lies inside the error, or after 90 minutes. Less
+   than 30 minutes are practice and do not count.
 
 **Who watches the motor's own thermometer?** The controller, the board and this program all go by that one sensor. If it
 stood still, nothing would stop a motor that burns: in the simulation the winding of an X6 got to 244 °C, and the sensor
@@ -366,6 +380,12 @@ said 25 °C. So thermistors 1 and 2 are the witnesses. A winding that makes heat
 The program lets the motor go when one of the two shows more than 5 K above the motor's own sensor for a minute, or gets
 5 K warmer while that sensor stands still. And it does not begin before all three thermistors give numbers that can be
 right.
+
+**Which thermistor is which?** They look alike, and with 2 and 3 swapped the answer is 12 to 19 % too good (simulated). So
+before the first run with a motor somebody holds the end of number 3 between two fingers, and the program says which one
+gets warm. From the tenth minute on housing, plate and air have to be warm in this order. In healthy virtual motors the
+plate was 7 K or more warmer than the air by then. And the air may not climb by more than 4 K. If one of the two fails,
+the run does not count.
 
 **Three positions.** A motor that stands still heats its three windings unevenly, and the angle of its rotor decides
 how. So run the test in three positions and keep the lowest result: as built, then with the upper rod end one full turn

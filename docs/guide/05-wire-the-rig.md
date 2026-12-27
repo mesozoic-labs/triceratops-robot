@@ -227,8 +227,8 @@ the part does not go in, file until it does.
 
 **Hole S has the shape of your voltmeter.** [Try it with a 9 V battery](#a5-look-at-the-parts) before you cut. A round
 one needs a hole of 22.3 mm. The one in the list needs a window of 46 × 27 mm around the same middle, with the long side
-level. Draw the window and hold your part against it. Drill two holes of 22 mm side by side, each 11.5 mm from the
-middle, then saw and file up to the line.
+level. Draw the window and hold your part against it. Drill two holes of 20 mm side by side, each 11.5 mm from the
+middle, so that 3 mm of steel stay between them. Then saw and file up to the line.
 
 1. For hole S measure how far the mounting plate sits from the left and from the upper edge of the box. Add that to the
    numbers in the table.
@@ -1025,8 +1025,8 @@ It says what to do and checks what the board sees. Answer "n" when it asks for a
 | 9 | Turn it back. OUTPUT stays on, here and nowhere else: this step proves that nothing comes back by itself | Nothing starts, stop: no |
 <!-- end -->
 
-**Right when** it ends with "All nine steps were right". If a step is wrong, it names the tests of this chapter that
-show where the mistake is.
+**Right when** it ends with "All nine steps were right". **Then switch OUTPUT off:** step 9 leaves it on. If a step is
+wrong, it names the tests of this chapter that show where the mistake is.
 
 **If step 1 fails now and then, and all those tests are right,** there may be a film on the two watching contacts. They
 carry very little current. OUTPUT off. Press the red button and turn it back ten times, and push K1 in ten times. This
@@ -1095,7 +1095,9 @@ The motor is on the rig, with nothing but the face plate at its output, and the 
 
 5. Do V31. Then strip on, and turn the red button back.
 6. Start `watch.py permit`. START, then OUTPUT on. The motor stands still and makes no loud noise. The supply shows less
-   than 0.5 A. The line ends with `motor answers`. Do V32.
+   than 0.5 A. The line ends with `motor answers`. Do V32. **Write down the amperes,** and once more those without the
+   motor's plug (OUTPUT off before you pull it). The difference is what a motor takes when it does nothing. The robot
+   will have twelve of them, and its plan counts on 0.03 A for each (estimated).
 7. OUTPUT off. End the program. Close the door and do the test of the day once more, this time with "y" for the motor.
 8. Set the current limit of the supply to **10 A**. Check once more: 48.0 V, protection 52 V. Lock its buttons if it can
    do that. Write on it: "48 V, limit 10 A, protection 52 V".
@@ -1112,7 +1114,7 @@ this number.
 - Nothing lies on START, and the computer does not go to sleep by itself.
 - The supply still stands at 48.0 V, limit 10 A, protection 52 V. Read the voltage with OUTPUT on **before you press
   START**: K1 is open then, and the voltmeter in the door stays dark. OUTPUT off again.
-- `watch.py test` has ended with "All nine steps were right".
+- `watch.py test` has ended with "All nine steps were right", and OUTPUT is off again.
 
 | When | Order |
 | --- | --- |

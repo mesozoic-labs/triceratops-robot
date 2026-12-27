@@ -116,6 +116,14 @@ def test_the_load_cell_counts_where_there_is_one(tmp_path):
     assert np.mean(t["torque_nm"]) == pytest.approx(3.7) and t["torque_from"] == "load cell at the output"
 
 
+@pytest.mark.parametrize("typed", [4.0, 0.004])
+def test_amperes_of_the_supply_that_cannot_be_right(tmp_path, typed):
+    """Somebody types them into the plan, and all heat of the training project rests on them."""
+    make_run(tmp_path, "one", 0, joint="dut", profile="bench", bus_signed_A="", torque_measured_Nm=3.7, case_C=30.0)
+    with pytest.raises(Trouble, match="supply_a cannot be right. The supply would have given"):
+        export.trial(tmp_path, {"run": "one", "kind": "hold", "supply_a": typed}, 0.02, 25.0, "X4")
+
+
 def test_friction_that_nobody_knows(tmp_path):
     make_run(tmp_path, "one", 0)
     about = tmp_path / "one/run.yaml"
@@ -143,7 +151,7 @@ def test_nothing_is_made_up(plan, tmp_path):
     # the motor rig: no sensor at all
     with samples.open("w", newline="", encoding="utf-8") as file:
         csv.writer(file).writerows([rows[0], *([*r[:at], "", *r[at + 1:]] for r in rows[1:])])
-    content["groups"][0]["fit"][0] |= {"supply_a": 0.7}
+    content["groups"][0]["fit"][0] |= {"supply_a": 0.4}
     change(plan, **content)
     with pytest.raises(Trouble, match="no current from the 48 V supply"):
         export.export(plan)

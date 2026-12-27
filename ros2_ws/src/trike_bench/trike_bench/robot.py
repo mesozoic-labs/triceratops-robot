@@ -276,12 +276,20 @@ RIG = {'most_torque': {'X4': 21.0, 'X6': 37.8},
                                               'adapter_X6': 0.0001951,
                                               'disc_with_ring_and_screws': 0.04865,
                                               'arm_with_ring_and_screws': 0.00157},
-                            'disc': {'mass': 3.773, 'outer_diameter': 0.32, 'bore': 0.0084, 'inertia': 0.04833}},
+                            'disc': {'mass': 3.773,
+                                     'kg_per_mm': 0.629,
+                                     'outer_diameter': 0.32,
+                                     'bore': 0.0084,
+                                     'inertia': 0.04833}},
                  'inch': {'added_inertia': {'adapter_X4': 0.0001695,
                                             'adapter_X6': 0.0002031,
                                             'disc_with_ring_and_screws': 0.05148,
                                             'arm_with_ring_and_screws': 0.001657},
-                          'disc': {'mass': 3.993, 'outer_diameter': 0.32, 'bore': 0.0084, 'inertia': 0.05115}}}}
+                          'disc': {'mass': 3.993,
+                                   'kg_per_mm': 0.629,
+                                   'outer_diameter': 0.32,
+                                   'bore': 0.0084,
+                                   'inertia': 0.05115}}}}
 
 # the leg's stand. Calculated from its CAD model, not measured. m, degrees. x to the toe side, from the hip
 STAND = {'hip_height': {'A': 0.59, 'B': 0.4693, 'C': [0.3633, 0.4693], 'D': {'30': 0.398, '45': 0.383}},

@@ -158,7 +158,8 @@ class World final : public trike::Board {
 
   bool adapter_on_ = true;  // 24 V for the rig's relays
   bool supply_on_ = true;
-  double volts_ = 0.0;  // on the drives' side of the contactor
+  double volts_ = 0.0;             // on the drives' side of the contactor
+  double supply_most_ = INFINITY;  // A, its current limit
   double supply_current_ = 0.0;
   double clamp_input_ = 0.0;
   bool braking_ = false;  // the clamp has its resistor on the bus
@@ -173,7 +174,10 @@ class World final : public trike::Board {
   double next_sample_ = 0.0;
   std::vector<double> samples_;
   double sample_time_ = 0.0;
-  double crept_ = 0.0;  // N that the load cell has got used to
+  double crept_ = 0.0;    // N that the load cell has got used to
+  std::size_t held_ = 0;  // the thermistor that somebody holds between two fingers, counted from 1
+  double held_since_ = 0.0;
+  float held_from_ = NAN;  // degrees C that it had then
 
   std::vector<Arrival> arrivals_;
   std::vector<double> torques_;

@@ -36,18 +36,20 @@ OF_THE_RIG = {"load_cell": "load-cell", "foot_plate": "foot-plate"}     # the sa
 # torque per ampere is told as a share of the maker's. The board takes no other (firmware/core/src/calibration.cpp)
 RANGES = {"load_cell": {"newton_per_mV_per_V": (150, 350), "zero": (-1, 1), "calibrated_zero": (-1, 1)},
           "foot_plate": {"newton_per_mV_per_V": (-1000, 1000)},     # the hinges carry a part, and it may hang either way
-          "disc": {"mass": (1, 8), "outside_mm": (200, 400), "hole_mm": (0, 60)}}
+          "disc": {"mass": (1, 8), "outside_mm": (200, 400), "hole_mm": (0, 60), "thick_mm": (2, 15)}}
 RANGES_DRIVE = {"direction": {"value": (-1, 1)},
                 "torque_per_amp": {"value": (0.5, 1.3), "error": (0, 1), "friction": (0, 10),
                                    "friction_error": (0, 10)},
                 "motion": {"position_range": (1, 200), "velocity_range": (1, 500), "torque_range": (1, 200),
                            "kp_max": (1, 5000), "kd_max": (0.1, 500)},
                 "first_motion": {"ms": (1, 1000)}, "rotor_inertia": {"value": (0.0001, 1), "error": (0, 1)},
-                "hold": {"for_good": (0, 60), "low": (0, 60), "high": (0, 60)}}
-MAY_MISS = ("error", "friction", "friction_error", "calibrated_zero", "low", "high")    # older files do not have them
+                "hold": {"for_good": (0, 60), "low": (0, 60), "measured_low": (0, 60), "high": (0, 60)}}
+# Older files do not have them
+MAY_MISS = ("error", "friction", "friction_error", "calibrated_zero", "low", "measured_low", "high", "thick_mm")
 # What a result is called in the recording that it came from, where that is not its name in the file
 IN_RUN = {"rotor_inertia": {"value": "rotor", "error": "rotor_error"},
-          "hold": {"for_good": "worst_for_good", "low": "worst_low", "high": "worst_high"}}
+          "hold": {"for_good": "worst_for_good", "low": "worst_low", "measured_low": "worst_measured_low",
+                   "high": "worst_high"}}
 # How far a repeat may lie from the number in the file, as a share, where the file tells no error for it. Two weighings
 # with the same scale, and the readings of the manual, which lie a fifth apart
 AGAIN = {"newton_per_mV_per_V": 0.02, "torque_range": 0.1, "kp_max": 0.1, "kd_max": 0.1}

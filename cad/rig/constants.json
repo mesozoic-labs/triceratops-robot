@@ -118,6 +118,7 @@
       },
       "disc": {
         "mass": 3.773,
+        "kg_per_mm": 0.629,
         "outer_diameter": 0.32,
         "bore": 0.0084,
         "inertia": 0.04833
@@ -132,6 +133,7 @@
       },
       "disc": {
         "mass": 3.993,
+        "kg_per_mm": 0.629,
         "outer_diameter": 0.32,
         "bore": 0.0084,
         "inertia": 0.05115

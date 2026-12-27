@@ -1669,9 +1669,9 @@ leg: the X6. It still has the CAN number 1, as on the rig. Without the disc a mo
 anything, and so do the slow motions of the leg (calculated). So no program of the leg can take the place of this test.
 
 **The frame is gone already?** Leave this section out. The [four tests before each
-session](../../electrical/stop_circuit.md#tests-to-repeat) show a dead clamp too. And open `samples.csv` in the folder
-of the first `stops --standing` and of the first `stumble` in chapter 13: the program calls this folder `The log`. The
-column `bus_V` may never climb by more than 3 V above its value at rest.
+session](../../electrical/stop_circuit.md#tests-to-repeat) show a dead clamp too. And `stops` and `stumble` in
+[chapter 13](13-zero-and-test-the-leg.md) watch the bus voltage: they say how far it rose, and they end when that was
+more than 3 V.
 
 1. Red button pressed, OUTPUT off, BUS LIVE dark. The box stands beside the rig, and wire 105 is on the rig's frame. The
    harness is not plugged in yet. Set the supply: 48.0 V, protection 52 V, limit 1 A.

@@ -19,7 +19,7 @@ from . import link_messages as msg
 from .arm import G, steady
 from .board import Trouble
 from .book import Book, when
-from .hold import END_AT, FIRST, LEAST, heaviest, undecided, verdict
+from .hold import END_AT, FIRST, LEAST, UNSEEN, heaviest, undecided, verdict
 from .kinematics import SOLE_DROP, Angles, Leg
 from .legmove import Mover, slopes
 from .log import Run
@@ -392,14 +392,16 @@ def judged(answer: heat.ForGood, doubt: float, more: float, motor: dict) -> dict
     if math.isnan(answer.torque):
         return {}
     far = math.hypot((answer.high - answer.low) / (2.0 * answer.torque), doubt)
-    found = {"for_good": answer.torque, "low": answer.torque * (1.0 - far),
+    # The lower end goes down for what nobody can see, as it does on the rig. What the leg keeps is compared without that
+    found = {"for_good": answer.torque, "low": answer.torque * (1.0 - far - UNSEEN[motor["model"]]),
              "high": answer.torque * (1.0 + more) * (1.0 + far)}
     rig = motor["hold"]
     if "low" in rig and "high" in rig:
         # The rotor stands at another angle here, and nobody knows at which of the three it would be most like this one
+        low = rig.get("measured_low", rig["low"])
         most = max(rig.get("positions", {"": rig["for_good"]}).values()) * rig["high"] / rig["for_good"]
-        middle = 0.5 * (rig["low"] + most)
-        share, far = answer.torque / middle, math.hypot(far, 0.5 * (most - rig["low"]) / middle)
+        middle = 0.5 * (low + most)
+        share, far = answer.torque / middle, math.hypot(far, 0.5 * (most - low) / middle)
         found |= {"on_the_rig": middle, "share": share, "share_low": share * (1.0 - far),
                   "share_high": share * (1.0 + more) * (1.0 + far)}
     return found
@@ -494,6 +496,8 @@ def measure_warm(s: Session, o) -> None:
         raise Trouble(f"{problem} Nothing has moved. Red button and OUTPUT off before you look.")
     with leg.hands(s):
         over_plate = ask_height(s)
+        if not s.older("warm"):     # Only this one hangs free. A finger does not warm a ring under a screw
+            heat.find_by_finger(s, 4, "the one in the air beside the leg", LEADS)
     leg.check(s)
     s.board.run(0.2)
     status = s.board.status
@@ -531,7 +535,7 @@ def about(drive: dict) -> dict:
     known, hold = drive.get("torque_per_amp") or {}, drive.get("hold") or {}
     return {"model": drive["model"], "rotor_inertia": heaviest(drive),
             "torque_per_amp": {k: known[k] for k in ("value", "error", "motor_C") if k in known},
-            "hold": {k: hold[k] for k in ("for_good", "low", "high", "positions") if k in hold}}
+            "hold": {k: hold[k] for k in ("for_good", "low", "measured_low", "high", "positions") if k in hold}}
 
 
 def analyze_warm(run: Run) -> dict:

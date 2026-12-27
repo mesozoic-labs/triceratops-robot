@@ -396,7 +396,8 @@ that costs, and which motor the hind knees need.
 1. Setup B, as before. Thermistors 1 to 3 sit on the plates of the roll, pitch and flexion drive, and number 4 hangs in
    the air beside the leg ([step 21 of chapter 12](12-wire-the-leg.md#step-21-load-cell-and-thermistors)). No fan blows
    on the leg.
-2. Start. As before, the program waits for a red button and asks how high the hip is. Then everybody goes outside the
+2. Start. As before, the program waits for a red button and asks how high the hip is. The first time it also asks you
+   to hold the end of thermistor 4 between two fingers, because all four look alike. Then everybody goes outside the
    tape. Somebody stays in the room the whole time.
 
    ```bash

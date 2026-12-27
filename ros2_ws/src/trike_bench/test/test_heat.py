@@ -6,8 +6,8 @@ import math
 import numpy as np
 import pytest
 
-from trike_bench.heat import COPPER, RISE, Keeper, Witness, for_good
-from trike_bench.robot import TEMPERATURE
+from trike_bench.heat import COPPER, RISE, Keeper, Witness, burned, cannot_be, for_good, rms
+from trike_bench.robot import DRIVES, TEMPERATURE
 
 ROOM = 22.0
 
@@ -125,3 +125,19 @@ def test_the_witness_says_who_is_wrong():
     watch = Witness("housing", "plate")
     said = [watch(t, 25.0, 25.0 + t, 25.0 + 0.5 * t) for t in range(8)]
     assert not any(said[:6]) and "In 6 minutes it has not moved" in said[6] and "speak against it" in said[6]
+
+
+@pytest.mark.parametrize("model", ["X4", "X6"])
+def test_amperes_that_somebody_has_read_at_the_supply(model):
+    """They have to fit the heat of the windings. A motor that counts peak amperes tells 1.41 times as many for the same
+    heat, and that is no fault."""
+    maker = DRIVES[model]["torque_per_phase_arms"]
+    for per_amp in (0.9 * maker, maker, 1.1 * maker):
+        assert rms(model, per_amp) == 1.0 and rms(model, per_amp * math.sqrt(0.5)) == pytest.approx(math.sqrt(0.5))
+    copper = burned(model, 4.0, 25.0)
+    assert copper == pytest.approx(1.5 * DRIVES[model]["line_resistance"] * 16.0)
+    assert burned(model, 4.0, 80.0) == pytest.approx(1.216 * copper, rel=1e-3)
+    for watts in (0.6 * copper, copper, 1.5 * copper + 10.0):
+        assert not cannot_be(watts, model, 4.0, 25.0)
+    for watts in (0.4 * copper, 10.0 * copper, -3.0):
+        assert "the windings alone turned" in cannot_be(watts, model, 4.0, 25.0)

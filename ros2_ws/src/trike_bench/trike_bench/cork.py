@@ -41,8 +41,8 @@ def measure(s: Session, o) -> None:
             pull = []
             for way in (1.0, -1.0):
                 s.move(1.0, lambda t, v=way * rpm: speed(min(t / 0.5, 1.0) * v * RPM, most))
-                pull.append(cell.torque(rig.means(s, 0.5)[0]))
                 rig.piece(s, "BRAKE", o.seconds, lambda t, v=way * rpm: speed(v * RPM, most), wanted=way * rpm)
+                pull.append(cell.torque(rig.means(s, 0.5)[0]))      # at the end: against a strong cork it turns round slowly
                 s.move(0.5, lambda t: speed(0.0, most))
             if abs(pull[0] - pull[1]) < 2.0 * LEAST:
                 raise Trouble(f"You said: {rig.SETUPS['C']}. But the load cell feels no cork while the motor turns. "

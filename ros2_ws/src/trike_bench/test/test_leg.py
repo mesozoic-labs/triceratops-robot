@@ -420,10 +420,11 @@ def test_warm_does_not_begin_without_its_thermistors(leg, number, leads):
 
 
 @pytest.mark.parametrize(("one", "other", "says"), [
+    (1, 4, "Number 1 gets warm, and you hold number 4"), (3, 4, "Number 3 gets warm, and you hold number 4"),
     (2, 3, "Thermistor 2, on the plate of rl_pitch, .* Have the two changed places"),
     (1, 3, "Thermistor 1, on the plate of rl_roll, .* Have the two changed places")])
 def test_warm_notices_thermistors_that_have_changed_places(leg, monkeypatch, one, other, says):
-    """The knee's motor does nearly all of the work, so its own plate gets the warmest."""
+    """The one in the air goes between two fingers before the first time. The knee's motor warms its own plate most."""
     order = list(range(4))
     order[one - 1], order[other - 1] = order[other - 1], order[one - 1]
 

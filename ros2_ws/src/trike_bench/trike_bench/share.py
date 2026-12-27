@@ -54,16 +54,19 @@ def share(book: Book, runs: Path, home: Path, new_name: str, report: str) -> str
     name, copied = place.name, 0
     place.mkdir(parents=True, exist_ok=True)
     (place / f"{name}.yaml").write_text(renamed(book.path.read_text(encoding="utf-8"), name), encoding="utf-8")
-    (place / "report.md").write_text(report, encoding="utf-8")
+    (place / "report.md").write_text(report.replace(f"calibration/{book.path.name}", f"{name}.yaml"), encoding="utf-8")
     for run in sorted(p.parent for p in runs.glob("*/run.yaml")):
         there = place / run.name
-        if load(run / "run.yaml").get("synthetic") or there.exists():
+        if load(run / "run.yaml").get("synthetic"):
             continue
-        there.mkdir()
-        for piece in PIECES:
+        copied += not there.exists()
+        there.mkdir(exist_ok=True)
+        for piece in PIECES:        # every time: somebody may have written a note into run.yaml since then
             if (run / piece).exists():
                 text = (run / piece).read_text(encoding="utf-8")
                 (there / piece).write_text(renamed(text, name) if piece == "run.yaml" else text, encoding="utf-8")
+        if (there / "samples.csv.gz").exists():
+            continue
         if (run / "samples.csv").exists():
             with (run / "samples.csv").open("rb") as plain, (there / "samples.csv.gz").open("wb") as file:
                 # Without name and time, so that the same recording always gives the same file
@@ -71,12 +74,12 @@ def share(book: Book, runs: Path, home: Path, new_name: str, report: str) -> str
                     shutil.copyfileobj(plain, packed)
         elif (run / "samples.csv.gz").exists():
             shutil.copy(run / "samples.csv.gz", there)
-        copied += 1
     size = sum(f.stat().st_size for f in place.rglob("*") if f.is_file()) / 1e6
     who = book.content.get("who")
     lines = [f"Copied into {place}: the calibration file, the report and {copied} new recordings. In all {size:.0f} MB.",
              "Everything in it becomes public" + (f", also the name '{who}'." if who else ".")
-             + " Look through it. If something was unusual in a run, write it into its run.yaml, under note.",
+             + " Look through it. If something was unusual in a run, write it into its run.yaml in bench_data/, under note, "
+             "and do `share` once more.",
              "With Git: put this folder on a branch of your own and open a pull request.",
              f"Without Git: pack the folder as a ZIP file and drop it into the form \"Test results\": {FORM}"]
     if size > FORM_TAKES:

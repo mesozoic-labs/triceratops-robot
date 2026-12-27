@@ -46,6 +46,8 @@ constexpr double kBrakeOhms = 2.0;
 constexpr double kCapacitor = 0.0055;
 constexpr double kSamplePeriod = 0.0005;  // s, load cell
 constexpr double kCreepTime = 1200.0;     // s until a load cell has got used to most of its load. Estimated
+constexpr float kSkin = 33.0F;  // degrees C between two fingers, and the s that a thermistor needs there. Estimated
+constexpr double kFingerTime = 8.0;
 
 const config::Profile& profile_named(const std::string& name) {
   for (const config::Profile& p : config::kProfiles) {
@@ -273,7 +275,7 @@ void World::run_supply(double step) {
   // voltage would otherwise shoot over when OUTPUT goes on.
   const double per_ampere = step / capacitor;  // V
   volts_ = std::max(volts_ - (power / std::max(volts_, 10.0) + lost) * per_ampere, 0.0);
-  supply_current_ = fed ? std::max((kSupplyVolts - volts_) / (ohms + per_ampere), 0.0) : 0.0;
+  supply_current_ = fed ? std::clamp((kSupplyVolts - volts_) / (ohms + per_ampere), 0.0, supply_most_) : 0.0;
   volts_ += supply_current_ * per_ampere;
   if (forced_volts_ && joined) volts_ = *forced_volts_;
 }
@@ -361,6 +363,11 @@ trike::Inputs World::read_inputs() {
     else in.case_temperature = {plate(0), plate(1), plate(2), air};
     const auto off = static_cast<std::size_t>(real_.thermistor_off);
     if (off >= 1 && off <= in.case_temperature.size()) in.case_temperature[off - 1] = NAN;
+    if (held_ > 0) {
+      float& reads = in.case_temperature[held_ - 1];
+      if (std::isnan(held_from_)) held_from_ = reads;
+      reads = kSkin + (held_from_ - kSkin) * static_cast<float>(std::exp((held_since_ - time_) / kFingerTime));
+    }
     in.load_cell_present = true;
     in.load_cell_count = samples_.size();
     for (std::size_t i = 0; i < samples_.size(); ++i) in.load_cell[i] = static_cast<float>(samples_[i]);
@@ -408,11 +415,13 @@ std::string World::help() {
          "contactor weld                   once closed it stays closed, until \"contactor free\"\n"
          "bypass on | bypass off           a wire leads around the contactor: no stop button cuts the power\n"
          "supply off | supply on           the switch OUTPUT of the 48 V supply\n"
+         "supply A                         its current limit is A amperes. At its limit the voltage falls\n"
          "adapter off | adapter on         24 V for the relays of the motor rig (--profile bench)\n"
          "permit stuck | permit free       the permit's wire touches 5 V: power is allowed whatever the board says\n"
          "unplug N | plug N                drive N loses its plug, power and CAN\n"
          "mute N | unmute N                drive N loses only its CAN wire\n"
          "heat N T                         drive N is at T degrees C\n"
+         "finger N | finger off            a person holds the end of thermistor N between two fingers, and lets go\n"
          "error N BITS                     drive N reports these errors (manual 2.13), 0 for none\n"
          "timeout N works | fails          drive N obeys its communication timeout (0xB3), or not\n"
          "id N M                           drive N now has CAN ID M: a new one has ID 1\n"
@@ -476,6 +485,8 @@ std::string World::command(const std::string& line) {
       bypassed_ = first == "on";
     } else if (word == "supply" && (first == "off" || first == "on")) {
       supply_on_ = first == "on";
+    } else if (word == "supply") {
+      supply_most_ = std::max(number(first), 0.1);
     } else if (word == "adapter" && (first == "off" || first == "on")) {
       if (!on_rig()) return "the leg's board lives on this adapter too: use reboot\n";
       adapter_on_ = first == "on";
@@ -490,6 +501,13 @@ std::string World::command(const std::string& line) {
       drives_[slot_of(first)].hears = word == "unmute";
     } else if (word == "heat") {
       drives_[slot_of(first)].set_temperature(number(second));
+    } else if (word == "finger") {
+      const double which = first == "off" ? 0.0 : number(first);
+      if (which != 0.0 && which != 1.0 && which != 2.0 && which != 3.0 && which != 4.0)
+        return "the board reads four thermistors, 1 to 4\n";
+      held_ = static_cast<std::size_t>(which);
+      held_since_ = time_;
+      held_from_ = NAN;
     } else if (word == "error") {
       drives_[slot_of(first)].set_errors(static_cast<uint16_t>(std::stoul(second, nullptr, 0)));
     } else if (word == "timeout" && (second == "works" || second == "fails")) {
