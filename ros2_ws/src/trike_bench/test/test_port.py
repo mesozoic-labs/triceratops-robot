@@ -10,6 +10,7 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -70,8 +71,8 @@ def board(tmp_path):
     """The virtual board as a program. START has to be pressed by hand: say("start")."""
     running = []
 
-    def start(profile, *options):
-        port = tmp_path / "board"
+    def start(profile, *options, home=tmp_path):
+        port = home / "board"
         talker = Talker(["stdbuf", "-oL", program(), "--profile", profile, "--port", port, "--start-by-hand", *options])
         talker.port = port
         talker.say = lambda line: Path(f"{port}.control").write_text(line + "\n", encoding="utf-8")
@@ -88,9 +89,9 @@ def board(tmp_path):
 def tool(tmp_path):
     running = []
 
-    def start(*words):
+    def start(*words, home=tmp_path):
         talker = Talker([sys.executable, "-m", "trike_bench", *words], cwd=PACKAGE,
-                        env=os.environ | {"TRIKE_HOME": str(tmp_path), "PYTHONUNBUFFERED": "1"})
+                        env=os.environ | {"TRIKE_HOME": str(home), "PYTHONUNBUFFERED": "1"})
         running.append(talker)
         return talker
 
@@ -227,14 +228,15 @@ def test_no_board_and_no_permission(tool, tmp_path):
         assert program.program.wait(10) == 1 and "Traceback" not in program.text
 
 
-def test_somebody_thinks_for_longer_than_a_minute(board, tool):
-    """The motor is limp and a question stands on the screen. Meanwhile the contactor has to stay closed."""
+def test_somebody_thinks(board, tool):
+    """The motor is limp and a question stands on the screen. Meanwhile the contactor has to stay closed, although the
+    board opens it two seconds after the last sign of life. test_a_question_that_nobody_answers thinks for minutes."""
     rig = board("bench", "--missing", "2")
     first = tool("setup-drive", "--robot", "test", "--port", rig.port)
     first.until("START")
     at = close(rig)
     first.until("serial number on its label")
-    time.sleep(65.0)
+    time.sleep(6.0)
     assert "CONTACTOR  0" not in rig.text[at:]
     first.type("A-1")
     first.until("Does its label say")
@@ -244,12 +246,12 @@ def test_somebody_thinks_for_longer_than_a_minute(board, tool):
     rig.until("CONTACTOR  0", after=at)
 
 
-def turning_motor(board, tool):
+def turning_motor(board, tool, home):
     """The rig, and the program that turns its motor. It has to speak every 0.1 s. On a computer with too much else to
     do it cannot always, and the board then stops the motor, as it should. That is no mistake: once more."""
     for left in (2, 1, 0):
-        rig = board("bench", "--missing", "2")
-        turning = tool("first-motion", "--robot", "test", "--port", rig.port)
+        rig = board("bench", "--missing", "2", home=home)
+        turning = tool("first-motion", "--robot", "test", "--port", rig.port, home=home)
         turning.until("Is this so")
         turning.type("y")
         turning.until("START")
@@ -265,12 +267,11 @@ def turning_motor(board, tool):
         rig.end()
 
 
-@pytest.mark.parametrize("number", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGKILL, signal.SIGSTOP])
-def test_a_turning_motor_comes_to_rest(board, tool, number, tmp_path):
-    book = Book.open(tmp_path / "calibration/test.yaml")
+def comes_to_rest(board, tool, number, home):
+    book = Book.open(home / "calibration/test.yaml")
     book.content |= {"synthetic": True, "on_rig": "A-1", "drives": {"A-1": {"model": "X4", "name": "X4", "can_id": 1}}}
     book.save()
-    rig, turning = turning_motor(board, tool)
+    rig, turning = turning_motor(board, tool, home)
     at = len(rig.text)
     rig.until("ACTIVE", after=at)
     time.sleep(1.0)
@@ -285,3 +286,11 @@ def test_a_turning_motor_comes_to_rest(board, tool, number, tmp_path):
         rig.until(" deg", after=before)
         angles.append(rig.text[rig.until(" dut ", after=before):].split()[0])
     assert abs(float(angles[0]) - float(angles[1])) < 1.0
+
+
+def test_a_turning_motor_comes_to_rest(board, tool, tmp_path):
+    """Five ways to end a program, on five rigs at the same time, because each motor needs a while until it turns."""
+    ways = [signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGKILL, signal.SIGSTOP]
+    with ThreadPoolExecutor(len(ways)) as rigs:
+        ends = {way.name: rigs.submit(comes_to_rest, board, tool, way, tmp_path / way.name) for way in ways}
+    assert {name: end.exception() for name, end in ends.items()} == dict.fromkeys(ends)

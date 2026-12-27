@@ -161,7 +161,7 @@ python -m pip install pyyaml numpy scipy pillow pytest reuse
 ```
 
 What `firmware/` needs stands in [its own page](firmware/README.md#build-and-test), what `ros2_ws/` needs in
-[chapter 6, part C](docs/guide/06-set-up-the-computer.md#part-c-ros-2).
+[chapter 6, part C](docs/guide/06-set-up-the-computer.md#later-part-c-ros-2).
 
 ## What the owner decides
 

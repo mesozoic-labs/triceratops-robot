@@ -90,7 +90,7 @@ button. Everybody leaves the zone before the program goes on. Nobody takes the l
 | The leg drops when the power goes | 4 kg with the carriage, 8 kg with the extra weight | the stop under the carriage |
 | A part breaks in the stumble test and flies | small pieces of plastic or metal | the clear sheet: in setup D it covers the leg up to the hip. During a hit everybody stands behind it, on the guard side, and wears safety glasses |
 | The stand tips over | 49 N at the top of the posts are enough without clamps | two clamps, at two corners across from each other |
-| Hot drives | up to about 85 °C after `warm` | wait half an hour |
+| Hot drives | up to about 85 °C after `warm` | wait until motor and plate show less than 45 °C. That can take an hour |
 
 This is not a guard in the sense of a machine standard, and nobody has checked it against one. Do not use the stand
 with children, visitors or an audience in the room.
@@ -134,6 +134,8 @@ straight down, at least 25 mm of air stay under it.
 The hip is locked. The foot stands on the cross and presses, and the load cell feels it. With all joints at zero the hip
 is 320 mm over the plate. There the leg can press with 157 N at its limit of 18.9 N·m. For more, set the hip 60 mm
 higher: the knee is straighter then, and 267 N are possible. [This table](#how-hard-the-leg-can-press) has more heights.
+**The test `press` stays below that: 124 N, and 192 N with the higher hip.** It also presses 50 mm in front of the hip
+and behind it, and keeps 1.5 N·m in reserve.
 
 **The load cell feels 68 % of a force under the hip.** The strip on the guard posts takes the rest. So the cell of
 50 kg reads up to about 720 N on the foot. The share changes with the place of the foot, which is why you calibrate the
@@ -211,6 +213,7 @@ high with their carriages, not verified) and a plate. The rails with four carria
 ### Measuring the play
 
 Do this before the first hit and after every hit. `stumble` holds the leg 50 mm behind the bar and asks for the numbers.
+It moves the leg only after your `yes`, and it warns you before it lets go.
 
 ![Where the gauge stands](../../docs/guide/images/stand/step-08b.png)
 
@@ -218,11 +221,17 @@ Do this before the first hit and after every hit. `stumble` holds the leg 50 mm 
    gauge on it. The clear sheet stays in: everything is done from the heel side.
 2. **Place 1, for the hip pitch:** the tip of the gauge on the rear edge of the outer thigh plate, as high as the bolt
    of the knee.
-3. Push the leg there with one finger toward the toe side, about as hard as you lift a bag of 1 kg. Read the gauge. Push
-   as hard toward the heel side and read again.
-4. **Place 2, for the knee:** the tip on the rear edge of the lower leg, 20 mm above the bolt of the ankle. Not on the
-   foot, which has a spring. Push and read as before.
-5. Take the gauge away before the next hit. The disc may stay.
+3. Push the leg there with one finger toward the toe side, as hard as you lift a bag of 1 kg. The leg gives way a little
+   and comes back. When it stands still, read the gauge, and press Enter while you still push. Push toward the heel
+   side and read again.
+4. **Place 2, for the knee:** the tip on the round rear edge of the lower leg just above the ankle, where that edge
+   reaches farthest back, about 17 mm above the bolt. Slide the gauge up and down to find it. 3 mm higher it would show
+   twice the play, because the knee moves this place more up and down than to and fro (calculated). Not on the foot,
+   which has a spring.
+5. Now the finger goes to the front of the **foot**. Lift it straight up, then press it straight down, as hard as
+   before, and read each time. Only the knee feels that. A push at the lower leg would turn the hip pitch as well, and
+   with gears that rub with 0.3 N·m or more no finger could do it right (calculated).
+6. Take the gauge away before the next hit. The disc may stay.
 
 The test ends when a joint has 0.10° more play than before the first hit. One millimeter at place 1 is 0.36° of the hip
 pitch, at place 2 it is 0.84° of the knee. So the dial gauge, which shows 0.02 mm, is fine. Calipers held between the

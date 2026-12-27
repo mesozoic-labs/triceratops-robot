@@ -54,11 +54,15 @@ class Mover:
         the foot stands beside its axis."""
         return Angles(*(-down * way.z for way in self.slopes(at)))
 
-    def reach(self, x: float, z: float) -> Angles:
-        """The angles that put the ankle at (x, z) from the hip pitch axis, roll at zero."""
+    def can(self, x: float, z: float) -> Angles | None:
+        """The angles that put the ankle at (x, z) from the hip pitch axis, roll at zero. None if it cannot go there."""
         bent = self.leg.bend(x, z)
         found = bent and Angles(0.0, *bent)
-        if not found or not all(inside(n, a, 0.01) for n, a in zip(self.names, found)):
+        return found if found and all(inside(n, a, 0.01) for n, a in zip(self.names, found)) else None
+
+    def reach(self, x: float, z: float) -> Angles:
+        found = self.can(x, z)
+        if not found:
             raise Trouble(f"The foot cannot get to a place {1000 * x:.0f} mm in front of the hip and {-1000 * z:.0f} "
                           "mm below it.")
         return found

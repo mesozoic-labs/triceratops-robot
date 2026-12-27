@@ -4,6 +4,7 @@ about it. The motors stay limp. A person moves the joints and puts the pins in."
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 import numpy as np
 
@@ -18,10 +19,19 @@ Flag, Action, Result = msg.SlotFlag, msg.Action, msg.Result
 DEGREE = math.radians(1.0)
 FAR = 5.0           # degrees that a joint has to be moved by hand
 SHAKE = 0.7         # degrees that a joint may move with its pin in. The pin and its holes allow about 0.1
+QUIET = 0.03        # degrees that an angle may change although nobody shakes: the motors tell steps of 0.01 to 0.02
+OFF = 2.0           # degrees that the middle between the two rubber stops may be off, before the zero counts as wrong.
+                    # A hand presses about one degree into the rubber (calculated: 34 N·m press it 4 degrees)
+SHORT, LONG = 1.5, 3.0      # degrees that the way from stop to stop may be shorter or longer than drawn
+PATIENCE = 45       # times 20 s to move every joint from stop to stop
+SELDOM = 25         # statuses in one row of the recording. Nothing is fast here, and somebody may take his time
 MOVES = {       # which way it is by the signs of robot.yaml, and what the person does. A limp leg has room that way
     "roll": (1, "Swing the whole leg OUTWARD, away from the robot's middle, by about a hand's breadth"),
     "pitch": (-1, "Pull the knee FORWARD, toward the head, by about a hand's breadth, and let the foot follow"),
     "flexion": (1, "Bend the knee MORE by about a hand's breadth: lift the foot, and keep the upper leg still")}
+THROUGH = {"roll": "swing the whole leg sideways, as far as it goes to both sides",
+           "pitch": "swing the upper leg as far forward and as far back as it goes",
+           "flexion": "bend the knee as far as it goes, and stretch it as far as it goes"}
 
 
 def options(parser) -> None:
@@ -37,11 +47,17 @@ def chosen(s: Session, o) -> list[int]:
     return slots
 
 
+def own_angles(s: Session, slots: list[int]) -> Callable[[msg.Status], list[float]]:
+    """Reads the drives' own angles in rad from a status, whatever the board has been told about them."""
+    known = [(i, JOINTS[s.board.slots[i][0]]["sign"], s.board.calibration(i)) for i in slots]
+    return lambda status: [sign * c.direction * status.slots[i].position
+                           + (c.drive_zero if c.flags & Flag.ZEROED else 0.0) for i, sign, c in known]
+
+
 def raw_angles(s: Session, slots: list[int], seconds: float) -> tuple[dict[int, float], dict[int, float]]:
-    """The drives' own angles in rad, whatever the board has been told about them: mean, and largest minus smallest."""
-    known = {i: s.board.calibration(i) for i in slots}
-    rows: list[list[float]] = []
-    listen = lambda status, _: rows.append([status.slots[i].position for i in slots])     # noqa: E731
+    """The drives' own angles in rad: mean, and largest minus smallest."""
+    own, rows = own_angles(s, slots), []
+    listen = lambda status, _: rows.append(own(status))     # noqa: E731
     s.board.listeners.append(listen)
     try:
         s.board.run(seconds)
@@ -51,18 +67,13 @@ def raw_angles(s: Session, slots: list[int], seconds: float) -> tuple[dict[int, 
     seen = seen[~np.isnan(seen).any(axis=1)]
     if len(seen) < 10:
         raise Trouble("A motor does not tell its angle.")
-    mean, spread = {}, {}
-    for column, i in enumerate(slots):
-        c = known[i]
-        way = JOINTS[s.board.slots[i][0]]["sign"] * c.direction
-        mean[i] = way * float(seen[:, column].mean()) + (c.drive_zero if c.flags & Flag.ZEROED else 0.0)
-        spread[i] = float(np.ptp(seen[:, column]))
-    return mean, spread
+    return dict(zip(slots, seen.mean(axis=0).tolist())), dict(zip(slots, np.ptp(seen, axis=0).tolist()))
 
 
 def motor_in(s: Session, slot: int) -> str:
     """Serial number of the motor in this joint. The person confirms it, because no motor tells it. What the rig has
     found out about it comes along."""
+    s.book.ask_source(s.person)
     name, node, _ = s.board.slots[slot]
     drives = {n: d for n, files in s.book.others().items() for d in files.values()} | s.book.content["drives"]
     before = s.book.content["joints"].get(name, {}).get("drive")
@@ -132,7 +143,7 @@ def measure_direction(s: Session, o) -> None:
     s.power(slots)
     s.person.tell("The motors stay limp. You move one joint after the other by hand, slowly.")
     serials = {i: motor_in(s, i) for i in slots}
-    s.record("", drives={s.board.slots[i][0]: serials[i] for i in slots},
+    s.record("", every=SELDOM, drives={s.board.slots[i][0]: serials[i] for i in slots},
              known={s.board.slots[i][0]: s.book.drive(serials[i]).get("direction", {}).get("value") for i in slots})
     for i in slots:
         name = s.board.slots[i][0]
@@ -181,6 +192,75 @@ def keep_direction(book: Book, run: Run, r: dict) -> None:
 
 # --- zero -------------------------------------------------------------------------------------------------------------
 
+def by_the_stops(name: str, low: float, high: float) -> str:
+    """What is wrong with a zero by which this joint goes from `low` to `high` degrees when a hand moves it from one
+    rubber stop to the other. Empty if nothing is."""
+    first, last = JOINTS[name]["stop_deg"]
+    seen = (f"{name} goes from {low:+.1f}° to {high:+.1f}° by hand, and its rubber stops sit at {first:+g}° and "
+            f"{last:+g}°")
+    if high - low > last - first + LONG:
+        return f"{seen}: it goes {high - low - last + first:.0f}° too far. Is the rubber of a stop missing?"
+    off = 0.5 * (low + high - first - last)
+    if abs(off) <= OFF:
+        return ""
+    if abs(-high - first) <= OFF and abs(-low - last) <= OFF:
+        return f"{seen}: its motor counts the other way. Do python -m trike_bench direction again."
+    return (f"{seen}: its zero is wrong by {abs(off):.0f}°. Was its pin through both plates, all the time? Or is this "
+            "another motor?")
+
+
+def from_stop_to_stop(s: Session, slots: list[int], serials: dict[int, str],
+                      zeros: dict[int, float]) -> dict[int, tuple[float, float]]:
+    """The person moves every limp joint through its whole way. The two ends in degrees, by these zeros. Only half
+    seconds count in which a joint stands still: a leg that somebody swings runs deeper into its rubber."""
+    names = [s.board.slots[i][0] for i in slots]
+    way = np.array([JOINTS[n]["sign"] * s.book.drive(serials[i])["direction"]["value"] for i, n in zip(slots, names)])
+    stops = np.array([JOINTS[n]["stop_deg"] for n in names], dtype=float)
+    own, rows, start = own_angles(s, slots), [], np.array([zeros[i] for i in slots])
+    ends = np.array([[math.inf, -math.inf]] * len(slots))
+    last, turned, grew, told = start, np.zeros(len(slots)), np.zeros(len(slots)), set()
+
+    def listen(status: msg.Status, _: int) -> None:
+        nonlocal last, turned
+        raw = np.array(own(status))
+        if np.isnan(raw).any():
+            return
+        turned = turned + way * np.degrees(np.remainder(raw - last + math.pi, math.tau) - math.pi)
+        last = raw
+        rows.append(turned)
+        if len(rows) < 250:         # half a second
+            return
+        seen = np.array(rows)
+        rows.clear()
+        still, middle = np.ptp(seen, axis=0) < 0.5, seen.mean(axis=0)
+        before = ends.copy()
+        ends[still, 0], ends[still, 1] = np.minimum(ends[:, 0], middle)[still], np.maximum(ends[:, 1], middle)[still]
+        grew[:] = np.where(np.abs(ends - before).max(axis=1, initial=0.0, where=np.isfinite(before)) > 0.1, 0, grew + 1)
+
+    def through() -> bool:
+        for k, name in enumerate(names):
+            if name not in told and ends[k, 1] - ends[k, 0] > stops[k, 1] - stops[k, 0] - SHORT and grew[k] >= 3:
+                told.add(name)
+                s.person.tell(f"{name}: both ends felt." + ("" if len(told) < len(slots) else " Let the leg go."))
+        return len(told) == len(slots)
+
+    s.person.tell("Move each joint slowly by hand, one after the other, until its rubber stops hold it. Press a little "
+                  "at each end, and stay there for two seconds:\n  "
+                  + "\n  ".join(f"{n}: {THROUGH[JOINTS[n]['kind']]}" for n in names))
+    s.board.listeners.append(listen)
+    try:
+        for _ in range(PATIENCE):
+            if s.board.run(20.0, through):
+                return {i: (float(low), float(high)) for i, (low, high) in zip(slots, ends)}
+            gone = {n: max(ends[k, 1] - ends[k, 0], 0.0) for k, n in enumerate(names) if n not in told}
+            s.person.tell("Still missing: " + ", ".join(
+                f"{n} (it went through {gone[n]:.0f}° of {np.ptp(stops[names.index(n)]):g}°"
+                + (", is its pin still in?)" if gone[n] < SHAKE else ")") for n in gone))
+    finally:
+        s.board.listeners.remove(listen)
+    raise Trouble("Not every joint went from one stop to the other. Is something in its way? Nothing was saved.")
+
+
 def measure_zero(s: Session, o) -> None:
     slots = chosen(s, o)
     s.power(slots)
@@ -195,9 +275,15 @@ def measure_zero(s: Session, o) -> None:
     for name in names.values():
         if not s.person.yes(f"Is the pin in {name}, through both plates?"):
             raise Trouble("Without its pin a joint has no zero.")
-    s.record("", drives={names[i]: serials[i] for i in slots}, nodes={names[i]: s.board.slots[i][1] for i in slots})
-    s.person.enter("Take hold of the foot. After Enter you shake the leg for eight seconds, every way, not hard.")
-    _, shaken = raw_angles(s, slots, 8.0)
+    s.record("", every=SELDOM, drives={names[i]: serials[i] for i in slots},
+             nodes={names[i]: s.board.slots[i][1] for i in slots})
+    shaken = dict.fromkeys(slots, 0.0)
+    while max(shaken.values()) < QUIET * DEGREE:
+        s.person.enter("Take hold of the foot. After Enter you shake the leg for eight seconds, every way, not hard.")
+        _, shaken = raw_angles(s, slots, 8.0)
+        if max(shaken.values()) < QUIET * DEGREE and s.person.yes(
+                "No motor has felt anything. Did you shake the leg? The play in the gears can hide it"):
+            break
     s.person.tell("Thank you. Let it go now.")
     s.board.run(1.5)
     zeros, still = raw_angles(s, slots, 2.0)
@@ -208,6 +294,17 @@ def measure_zero(s: Session, o) -> None:
     if loose:
         raise Trouble(f"{', '.join(loose)} moved by more than {SHAKE:g}° although the pin is in. Is it through both "
                       "plates? Nothing was saved.")
+
+    s.person.enter(f"Press a red button and switch OUTPUT off. When BUS LIVE is dark: TAKE ALL {len(slots)} PINS OUT. "
+                   "Lay them side by side where you see them.")
+    s.recover(slots)
+    s.person.enter("Now the proof that every pin was in its place. The motors stay limp. Somebody goes to the leg.")
+    ends = from_stop_to_stop(s, slots, serials, zeros)
+    for i, (low, high) in ends.items():
+        s.mark("STOPS", f"joint={names[i]} low_deg={low:.2f} high_deg={high:.2f}")
+    wrong = [text for i, (low, high) in ends.items() if (text := by_the_stops(names[i], low, high))]
+    if wrong:
+        raise Trouble("\n".join(wrong) + "\nNothing was saved. Put the pins in and start once more.")
 
     before = {name: s.book.content["joints"].get(name) for name in names.values()}
     for i in slots:
@@ -227,24 +324,29 @@ def measure_zero(s: Session, o) -> None:
                                               "date": today(), "run": s.log.folder.name}
     s.book.save()
     s.person.tell(f"The board has saved it, and it is written into {s.book.path}")
-    s.person.enter(f"TAKE ALL {len(slots)} PINS OUT NOW. Lay them side by side where you see them.")
 
 
 def analyze_zero(run: Run) -> dict:
-    joints = {}
-    for _, details in run.marks("ZERO"):
-        words = dict(word.split("=") for word in details.split())
-        name = words.pop("joint")
-        joints[name] = {what: float(v) for what, v in words.items()}
+    joints: dict[str, dict[str, float]] = {}
+    for what in ("ZERO", "STOPS"):
+        for _, details in run.marks(what):
+            words = dict(word.split("=") for word in details.split())
+            joints.setdefault(words.pop("joint"), {}).update({name: float(v) for name, v in words.items()})
     why = [f"{name} moved by {j['shaken_deg']:.1f}° with its pin in" for name, j in joints.items()
            if j["shaken_deg"] > SHAKE]
-    return {"good": bool(joints) and not why, "why": why or ([] if joints else ["it did not come to the end"]),
-            "joints": joints}
+    why += [text for name, j in joints.items() if "low_deg" in j
+            and (text := by_the_stops(name, j["low_deg"], j["high_deg"]))]
+    if not why and not (joints and all("low_deg" in j for j in joints.values())):
+        why = ["it did not come to the end"]
+    return {"good": not why, "why": why, "joints": joints}
 
 
 def say_zero(r: dict) -> list[str]:
     return [f"{name}: the motor's own angle is {j['raw']:.4f} rad at zero. With the pin in it moved by "
-            f"{j['shaken_deg']:.2f}° when shaken." for name, j in r["joints"].items()]
+            f"{j['shaken_deg']:.2f}° when shaken."
+            + (f" By hand it went from {j['low_deg']:+.1f}° to {j['high_deg']:+.1f}°. Its rubber stops are drawn at "
+               "{:+g}° and {:+g}°.".format(*JOINTS[name]["stop_deg"]) if "low_deg" in j else "")
+            for name, j in r["joints"].items()]
 
 
 # --- load -------------------------------------------------------------------------------------------------------------

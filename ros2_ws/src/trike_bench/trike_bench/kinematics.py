@@ -57,6 +57,19 @@ class Leg:
         _, ankle = self.in_plane(angles.pitch, angles.flexion)
         return self._place(angles.roll, *ankle)
 
+    def tilt(self, angles: Angles) -> float:
+        """rad that the sole of a foot in the air is off the level: the spring at the ankle holds the foot as it stands
+        in the zero pose of the leg."""
+        return self._way.pitch * angles.pitch + self._way.flexion * angles.flexion
+
+    def ground(self, angles: Angles) -> float:
+        """m from the hip pitch axis down to the ground that the sole just touches. The foot of a leaning lower leg
+        comes down with one end of the flat part of its sole first."""
+        tilt = self.tilt(angles)
+        sole = (FOOT["sole_centre_below_ankle"] * math.cos(tilt) + 0.5 * FOOT["sole_straight"] * abs(math.sin(tilt))
+                + FOOT["sole_radius"])
+        return self.hip[2] - self.forward(angles).z + sole
+
     def bend(self, x: float, z: float) -> tuple[float, float] | None:
         """Pitch and flexion that put the ankle at (x, z) from the hip pitch axis, the knee bent the way it is built."""
         upper, lower = math.hypot(*self.knee), math.hypot(*self.ankle)

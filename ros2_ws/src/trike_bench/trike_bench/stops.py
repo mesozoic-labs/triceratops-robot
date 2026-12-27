@@ -13,7 +13,6 @@ the board made by itself, would look like a good one.
 
 from __future__ import annotations
 
-import contextlib
 import math
 from collections import deque
 
@@ -112,15 +111,17 @@ def press(s: Session, o, number: int, go) -> str:
     """One press. What came of it: seen (by the board), unseen, early (nothing had moved yet), none (nobody pressed)."""
     ready, seen, why = Ready(s, o), False, ""
     s.mark("TRIAL", f"number={number}")
-    with contextlib.suppress(Stopped), s.armed():
-        try:
-            go(s, ready)
-        except Stopped as stopped:
-            why = str(stopped)
-            s.board.run(0.03)           # on the rig the contactor's contact may tell a moment before the button's
-            seen = msg.Fault.STOP_REQUEST in msg.Fault(s.board.status.faults)
-            raise
-        raise Trouble("Nobody pressed the button for two minutes.")
+    try:
+        with s.armed():
+            try:
+                go(s, ready)
+            except Stopped:
+                s.board.run(0.03)       # on the rig the contactor's contact may tell a moment before the button's
+                seen = msg.Fault.STOP_REQUEST in msg.Fault(s.board.status.faults)
+                raise
+            raise Trouble("Nobody pressed the button for two minutes.")
+    except Stopped as stopped:          # or the drives have not even started
+        why, seen = str(stopped), seen or msg.Fault.STOP_REQUEST in stopped.faults
     _, volts = power_off(s)
     if not ready.asked:
         kind = "early" if seen else "none"

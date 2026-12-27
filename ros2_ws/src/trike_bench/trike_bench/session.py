@@ -227,7 +227,7 @@ class Session:
                                                            else ""))
         board.run(3.0, lambda: all(Flag.MODEL_MATCHES in board.flags(i) for i in slots))    # they tell their names
 
-    def recover(self) -> None:
+    def recover(self, needed: list[int] | None = None) -> None:
         """After a stop button: power back on, and on the rig the motor's calibration, which the board has forgotten."""
         board, rig = self.board, self.profile == "bench"
         self.person.tell("Now: OUTPUT off. Turn the red button back. Press START. OUTPUT on." if rig else
@@ -241,7 +241,7 @@ class Session:
         if board.state == msg.State.FAULT:
             board.request(msg.Action.CLEAR)
         board.run(0.5)
-        self.power([0] if rig else None)
+        self.power([0] if rig else needed)
         if rig:
             self.drive_on_rig()
 

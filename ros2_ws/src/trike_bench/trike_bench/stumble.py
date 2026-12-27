@@ -3,20 +3,25 @@
 When a foot hits a bar, the gears of knee and hip pitch feel two to five times what their maker allows for a moment
 (simulated, cad/stand/README.md). Nobody publishes what they survive. So one leg finds out, before the motors of the
 other three are ordered. After each hit you measure the play of both joints. The test may cost a motor.
+
+What counts is the play before the very first hit of each motor, and what a motor did not take counts until somebody has
+done something about it. So the calibration file keeps both.
 """
 
 from __future__ import annotations
 
+import contextlib
 import math
+from collections.abc import Iterable, Iterator
 
 import numpy as np
 
 from . import leg
 from . import link_messages as msg
-from .board import Trouble
+from .board import Stopped, Trouble, names, why
 from .kinematics import FOOT, SOLE_DROP, Angles
 from .legmove import Mover
-from .log import Run
+from .log import Run, older
 from .person import between
 from .robot import STAND
 from .session import Session
@@ -30,9 +35,22 @@ FEEL = 0.03         # m/s, to find the bar
 LAG = 0.006         # m that the foot stays behind when it presses on the bar: about 50 N with the gains of a walk
 SAFE = 0.05         # m that the foot goes back after a hit
 GROWN = 0.10        # degrees of play more than before: the end. Our choice: 40 % of what a new X4 may have, 15 arcmin
-ROUGH = 0.05        # degrees that two readings before the first hit may differ
-FINGER = 10.0       # N with which the person pushes at the leg
-ABOVE = 0.020       # m over the bolt of the ankle: there the gauge touches the lower leg, as in cad/stand/README.md
+ROUGH = 0.05        # degrees that two readings may differ
+LESS = 0.02         # degrees less than before. No gear gets tighter, so then the gauge does not stand where it stood
+NO_PLAY = 0.06      # degrees. A gear without more is rare. The motor rather measures its angle behind its gear
+STRONG = 3.0        # N·m against a finger. More the board does not allow while somebody may touch the leg
+TURNED = 0.1        # N·m the other way. Play shows only when the load goes from one side of the teeth to the other
+BACK = 600.0        # N·m/(rad·s) with which a joint goes back to where it stood when a finger pushes it: in 0.5 s
+NEAR = math.radians(0.02)       # as close as that. Less, and a gear that sticks would creep to and fro
+THERE = math.radians(0.10)      # farther away the gauge is not to be believed
+ABOVE = 0.017       # m over the bolt of the ankle: there the rear edge of the lower leg reaches farthest back
+REFUSED = 8         # pairs of pushes in a row that do not count. Then the leg lets go
+WAITING = 600.0     # s without an answer while the leg stands and somebody may touch it. Then it lets go, too
+SELDOM = 25         # statuses in one row of the recording, but not in a hit: two hours of readings would take 1.7 GB
+Fault = msg.Fault   # why the board stops when a motor is broken, and in a hit also when the leg runs away
+BROKEN = Fault.DRIVE_LOST | Fault.DRIVES_LOST | Fault.DRIVE_ERROR | Fault.SENSOR_LOST | Fault.DRIVE_NOT_LIMP
+IN_A_HIT = (BROKEN | Fault.POSITION_LIMIT | Fault.OVERSPEED | Fault.JOINT_BLOCKED | Fault.BUS_OVERVOLTAGE
+            | Fault.CAN_ERROR)
 
 
 def options(parser) -> None:
@@ -45,18 +63,79 @@ def options(parser) -> None:
 
 # --- play -------------------------------------------------------------------------------------------------------------
 
+class Unreadable(Trouble):
+    """No push of the finger counts. Between too soft and too hard there may be no room, if the gears rub a lot."""
+
+
 def low_limits(s: Session, low: bool) -> None:
-    """Without the flags of a calibrated motor the board itself holds all joints to 3 N·m and 20 rpm. So a mistake in
-    this program cannot hurt a hand at the leg."""
+    """Without all flags of a calibrated motor the board itself holds the joints to 3 N·m and 20 rpm. So a mistake in
+    this program cannot hurt a hand at the leg. The flag of the torque stays: without it a motor that counts peak amps
+    would only give 2.1 N·m and tell of 3, and a finger that pushes rightly would be too strong for it."""
     for i, (name, node, _) in enumerate(s.board.slots):
         joint = s.book.content["joints"][name]
         message = s.book.message(i, node, str(joint["drive"]), joint["zero"])
         if low:
-            message.flags &= ~(msg.SlotFlag.TORQUE_CONFIRMED | msg.SlotFlag.MOTION_CONFIRMED)
+            message.flags &= ~msg.SlotFlag.MOTION_CONFIRMED
         s.board.calibrate(message)
     s.board.run(0.1, lambda: all((msg.SlotFlag.FULL_LIMITS in s.board.flags(i)) != low for i in range(3)))
     if any((msg.SlotFlag.FULL_LIMITS in s.board.flags(i)) == low for i in range(3)):
         raise Trouble("The board did not change its limits.")
+
+
+@contextlib.contextmanager
+def standing(s: Session, run: Runner) -> Iterator[None]:
+    """The leg stands still behind the bar, and somebody may touch it. It moves only while nobody does."""
+    def patient(*_) -> None:
+        if s.board.port.now() - run.heard > WAITING:
+            raise Trouble(f"Nobody has answered for {WAITING / 60:.0f} minutes, so the leg goes limp. What the motors "
+                          "took so far is kept.")
+
+    s.person.confirm("The leg stands up slowly, with 3 N·m at most, and stays 50 mm behind the bar. Nobody touches it.")
+    low_limits(s, True)
+    try:
+        with s.armed():
+            run.move.target = None
+            run.wait_behind()
+            run.heard = s.board.port.now()
+            s.board.listeners.append(patient)
+            s.person.tell("\nNow the play. The leg holds itself with 3 N·m at most, and the board makes sure of that. "
+                          "You may touch it. Keep your fingers out of the joints.")
+            problem = None
+            try:
+                try:
+                    yield
+                except Unreadable as found:
+                    s.person.tell(str(found))
+                    problem = found
+                s.person.enter("Take gauge and fingers away. The leg goes limp now.")
+            finally:
+                s.board.listeners.remove(patient)
+            if problem:
+                raise problem
+    except Stopped:
+        s.person.tell("The board still holds the motors to 3 N·m. This gives them their strength back: python -m "
+                      "trike_bench load --profile leg")
+        raise
+    finally:
+        if s.board.state != msg.State.FAULT:        # it would refuse, and hide its reason for the stop
+            low_limits(s, False)
+
+
+class Upright:
+    """Torque on top, with which each joint goes slowly back to where it was sent, against whatever pushes it. A joint
+    that only gives way like a spring would spoil the reading: the gauge stands still and touches a round edge, and a
+    leg that sinks by 1 mm there looks like 0.4° of play in the knee (calculated)."""
+
+    def __init__(self, move: Mover) -> None:
+        self.move, self.torque, self.last = move, [0.0, 0.0, 0.0], move.board.port.now()
+
+    def __call__(self, _: float) -> Angles:
+        now = self.move.board.port.now()
+        step, self.last = min(now - self.last, 0.05), now
+        for i, (sent, there) in enumerate(zip(self.move.target, self.move.angles())):
+            if abs(sent - there) > NEAR:
+                self.torque[i] = min(max(self.torque[i] + BACK * (sent - there) * step, -STRONG), STRONG)
+        return Angles(*self.torque)
 
 
 def thigh(move: Mover, at: Angles) -> tuple[float, float]:
@@ -65,42 +144,191 @@ def thigh(move: Mover, at: Angles) -> tuple[float, float]:
 
 
 def shank(move: Mover, at: Angles) -> tuple[float, float]:
-    """x and z of the second place of the gauge."""
+    """x and z of the place on the lower leg that the gauge touches."""
     knee, ankle = move.leg.in_plane(at.pitch, at.flexion)
     rest = move.leg.in_plane(*move.target[1:])          # the same spot of the leg, also when it gives way
     share = ABOVE / (rest[0][1] - rest[1][1])
     return ankle[0] + share * (knee[0] - ankle[0]), ankle[1] + share * (knee[1] - ankle[1])
 
 
-def measure_play(s: Session, run: Runner) -> dict[str, float]:
-    """Degrees that knee and hip pitch give while their motors stand still. The person pushes and reads a gauge, the
-    motors tell how far they gave way themselves, and that is taken off."""
-    move, gives = run.move, []
-    low_limits(s, True)
-    try:
-        with s.armed():
-            move.target = None
-            run.wait_behind()
-            s.person.tell("\nNow the play. The leg holds itself with 3 N·m at most, and the board makes sure of that. "
-                          "You may touch it. Keep your fingers out of the joints.")
-            for place, where in ((thigh, "on the rear edge of the THIGH, as high as the bolt of the knee"),
-                                 (shank, "on the rear edge of the LOWER LEG, 20 mm above the bolt of the ankle. Not on "
-                                         "the foot, which has a spring")):
-                s.person.enter(f"Set the gauge {where}.")
-                read = []
-                for way in ("toward the bar", "away from the bar"):
-                    mm = s.person.number(f"Push there {way} with one finger, about as hard as you lift a bag of 1 kg, "
-                                         "and keep pushing. What does the gauge show, in mm?", -50.0, 50.0)
-                    read.append((mm / 1000.0, place(move, move.angles())[0]))
-                (front, motors_front), (back, motors_back) = read
-                # Pushing toward the bar moves the leg toward the bar, on whichever side the gauge stands
-                gives.append(abs(front - back) - (motors_front - motors_back))
-            at = move.angles()
-    finally:
-        low_limits(s, False)
-    high, low = thigh(move, at)[1], shank(move, at)[1]
-    pitch = gives[0] / -high
-    return {"pitch": math.degrees(pitch), "flexion": math.degrees((gives[1] + pitch * low) / (high - low))}
+def toe(move: Mover, at: Angles) -> tuple[float, float]:
+    """x and z of the front of the sole."""
+    ankle, turned = move.leg.in_plane(at.pitch, at.flexion)[1], move.leg.tilt(at) - move.leg.tilt(move.target)
+    front = 0.5 * FOOT["sole_straight"] + FOOT["sole_radius"]
+    return ankle[0] + front * math.cos(turned), ankle[1] - front * math.sin(turned)
+
+
+# For each joint: where the gauge stands, and how two pushes against each other load this joint and spare the other one.
+# To and fro at the lower leg would load both, and with gears that rub no finger would push right: too softly for the
+# knee, too hard for the hip pitch. Up and down at the front of the foot the hip pitch feels nearly nothing. So 9 to
+# 11 N are right at both places for all gears that rub with 0.1 to 0.6 N·m (calculated): the weight of 1 kg.
+# On the lower leg the edge stands upright where it reaches farthest back. The knee's play moves this place mostly up
+# and down, and on a sloping edge the gauge would show that as well: 3 mm higher, 0.15° read 0.36° (calculated)
+PLACES = {
+    "pitch": (thigh, "on the rear edge of the THIGH, as high as the bolt of the knee",
+              thigh, 0, "Push the THIGH there toward the bar", "Push the THIGH there away from the bar"),
+    "flexion": (shank, f"on the round rear edge of the LOWER LEG, about {1000 * ABOVE:.0f} mm above the bolt of the "
+                "ankle. Slide it up and down, and leave it where the edge reaches farthest back. Not on the foot, "
+                "which has a spring",
+                toe, 1, "Lift the front of the FOOT straight up", "Press the front of the FOOT straight down")}
+
+
+def held(rows: np.ndarray, target: Angles) -> np.ndarray | None:
+    """Mean angles and torques in the last three tenths of a second. None if the leg did not stand still where it was
+    sent. rows: time in µs, 3 angles, 3 torques."""
+    tenths = np.array([rows[(rows[:, 0] <= rows[-1, 0] - 1e5 * i) & (rows[:, 0] >= rows[-1, 0] - 1e5 * (i + 1)), 1:]
+                       .mean(axis=0) for i in range(3)])
+    still = np.ptp(tenths[:, 1:3], axis=0).max() < 0.5 * THERE and np.ptp(tenths[:, 3:], axis=0).max() < TURNED
+    mean = tenths.mean(axis=0)
+    return mean if still and np.abs(mean[1:3] - np.array(target[1:])).max() < THERE else None
+
+
+def gives(s: Session, run: Runner, joint: str) -> float:
+    """Degrees that one joint gives between two pushes, without the little that the motors are off. They also tell
+    whether the finger pushed as it should."""
+    place, where, pushed, axis, *pushes = PLACES[joint]
+    s.person.enter(f"Set the gauge {where}.")
+    move, at, own = run.move, run.move.target, ("pitch", "flexion").index(joint)
+
+    def lever(point, axis) -> float:
+        """m that a point moves, x or z, for each radian of this joint."""
+        return (point(move, at._replace(**{joint: getattr(at, joint) + 1e-5}))[axis] - point(move, at)[axis]) / 1e-5
+
+    shown = lever(place, 0)
+    first = math.copysign(1.0, shown * lever(pushed, axis))     # which way the first push moves the place of the gauge
+    for _ in range(REFUSED):
+        read, there = [], []
+        for push in pushes:
+            rows = []
+            listen = lambda _, time, rows=rows: rows.append((time, *move.angles(), *move.torques()))    # noqa: E731
+            s.board.listeners.append(listen)
+            try:
+                s.board.run(0.4)
+                s.person.ask(f"{push} with one finger, as hard as you lift a bag of 1 kg. The leg gives way a little "
+                             "and comes back. When the gauge stands still, read it, and press Enter while you still "
+                             "push:")
+            finally:
+                s.board.listeners.remove(listen)
+            run.heard = s.board.port.now()
+            s.board.check(msg.State.ACTIVE)
+            there.append(held(np.array(rows), at))
+            if there[-1] is None:
+                s.person.tell("That was too hard, or too early. A joint may hold against you with 3 N·m at most, and "
+                              "it needs a second to come back. Both pushes once more, more softly, and wait until the "
+                              "gauge stands still.")
+                break
+            read.append(1e-3 * s.person.number("Let go. What did the gauge show, in mm?", -50.0, 50.0))
+            run.heard = s.board.port.now()
+        else:
+            felt = np.array(there)[:, 4:]                           # N·m of hip pitch and knee
+            turned = [t.min() < -TURNED < TURNED < t.max() for t in felt.T]
+            if joint == "flexion" and turned[0]:
+                s.person.tell("That was slanting. The hip pitch felt it as well, and its play would show too. Both "
+                              "pushes once more: straight up, and straight down.")
+            elif not turned[own]:
+                s.person.tell("That was too soft, or you let go before you pressed Enter. The leg's own weight kept "
+                              "the teeth of the gear on one side, so its play did not show. Both pushes once more, a "
+                              "little harder.")
+            else:
+                motors = place(move, Angles(*there[0][:3]))[0] - place(move, Angles(*there[1][:3]))[0]
+                return math.degrees((abs(read[0] - read[1]) - first * motors) / abs(shown))
+    raise Unreadable(f"{REFUSED} pairs of pushes in a row did not count.")
+
+
+def play(s: Session, run: Runner) -> dict[str, float]:
+    """Degrees that knee and hip pitch give while their motors stand still. The person pushes and reads a gauge."""
+    return {joint: gives(s, run, joint) for joint in PLACES}
+
+
+def sure(s: Session, run: Runner, hits: int, enough=lambda play: False) -> dict[str, float]:
+    """The play, measured until two readings agree, because the end of the test rests on how much it grows.
+    enough(play): this one reading will do."""
+    seen = []
+    while True:
+        now = play(s, run)
+        s.mark("PLAY", f"hits={hits} pitch={now['pitch']:.4f} flexion={now['flexion']:.4f}")
+        s.person.tell(f"Play: hip pitch {now['pitch']:.2f}°, knee {now['flexion']:.2f}°")
+        seen.append(now)
+        if len(seen) == 1:
+            if enough(now):
+                return now
+            s.person.tell("Once more from the beginning, to be sure.")
+            continue
+        close = min(seen[:-1], key=lambda other: max(abs(now[k] - other[k]) for k in now))
+        apart = max(abs(now[k] - close[k]) for k in now)
+        if apart > ROUGH:
+            s.person.tell(f"These readings are {apart:.2f}° apart. The test ends when the play has grown by "
+                          f"{GROWN:.2f}°, so two of them should agree better. Does the foot of the gauge stand firmly? "
+                          "Did you push equally hard?")
+            go_on = len(seen) >= 4 and s.person.yes("Go on all the same, and trust your ears more than these numbers?")
+            run.heard = s.board.port.now()
+            if not go_on:
+                continue
+        return {k: 0.5 * (now[k] + close[k]) for k in now}
+
+
+# --- what these motors have been through ------------------------------------------------------------------------------
+
+class Past:
+    """What both motors have been through in this test. The calibration file keeps it with the serial number of each."""
+
+    def __init__(self, s: Session) -> None:
+        self.s = s
+        self.motors = {joint: str(s.book.content["joints"][name]["drive"])
+                       for joint, (name, _, _) in zip(("pitch", "flexion"), s.board.slots[1:3])}
+        self.known = {joint: dict(s.book.drive(motor).get("stumble") or {}) for joint, motor in self.motors.items()}
+
+    def keep(self, joints=("pitch", "flexion"), **news) -> None:
+        """At once, because the next hit may be the last."""
+        for joint in joints:
+            self.known[joint] |= news
+            self.s.book.note(self.motors[joint], "stumble", self.known[joint], self.s.log.folder)
+        self.s.book.save()
+
+    def ask(self) -> None:
+        """What a motor did not take counts until somebody has done something about it."""
+        end = next((known for known in self.known.values() if "not_taken" in known), None)
+        if not end:
+            return
+        self.s.person.tell(f"On {end.get('date', 'some day')} the motors {' and '.join(self.motors.values())} did not "
+                           f"take {end['not_taken']:g} m/s: {reasons(end['why'])}.")
+        since = self.s.person.choose(
+            "What has been done since? gear: one of the two motors has got new gears. other: the cause was something "
+            "else, such as a plug or a screw, and it is put right. nothing: nothing yet", ["gear", "other", "nothing"])
+        if since == "nothing":
+            raise Trouble("Then this leg has given its answer. Hitting it again would only hide it. If you put another "
+                          "motor in, do `direction` and `zero`, and the test begins anew for that one.")
+        self.known = {joint: {} if since == "gear" else {k: v for k, v in known.items()
+                                                         if k not in ("not_taken", "why")}
+                      for joint, known in self.known.items()}
+
+    def compare(self, today: dict[str, float]) -> dict[str, float]:
+        """The play before the very first hit of each motor. For a motor that has never been hit that is today's."""
+        for joint, play in today.items():
+            if "first_play" not in self.known[joint]:
+                if "fastest_hit" in self.known[joint]:
+                    self.s.person.tell(f"The motor {self.motors[joint]} has been hit before, and nobody measured its "
+                                       "play then. So only what grows from today on shows.")
+                self.keep([joint], first_play=play, first_date=self.s.log.about["date"][:10])
+        return {joint: float(self.known[joint]["first_play"]) for joint in today}
+
+
+def shows_play(s: Session, motors: Iterable[str]) -> bool:
+    """Whether these motors measure their angle in front of their gears, as far as `gear` of the motor rig knows. All
+    motors of a model are built alike, so what one of them has shown counts for the others."""
+    folders = s.log_folder, s.log_folder.parent / str(s.book.content.get("motors_from") or "")
+    found = [r for folder in folders for r in older(folder, "gear", s.book.marks()) if "reads" in r.result]
+    for motor in motors:
+        same = ([r for r in found if r.about["drive"]["serial"] == motor]
+                or [r for r in found if r.about["drive"].get("model") == s.book.drive(motor)["model"]])
+        if same and same[-1].result["reads"] == "output":
+            return False
+    return True
+
+
+def words(details: str) -> dict:
+    return {k: v if k in ("sound", "why") or k.endswith("since") else float(v)
+            for k, v in (w.split("=") for w in details.split())}
 
 
 # --- the hit ----------------------------------------------------------------------------------------------------------
@@ -113,6 +341,7 @@ class Runner:
         up = FOOT["sole_radius"] - OVERLAP
         self.toe = 0.5 * FOOT["sole_straight"] + math.sqrt(FOOT["sole_radius"] ** 2 - up ** 2)
         self.contact = math.nan                 # x of the ankle when the sole touches the bar
+        self.heard = math.inf                   # s, the clock when somebody has given the last answer
 
     def slow(self) -> bool:
         """The foot was on its way, and something stopped it."""
@@ -150,7 +379,7 @@ class Runner:
     def wait_behind(self) -> None:
         """To the place where the play is measured. The limp leg hangs behind the bar, so nothing is in the way."""
         self.move.to(self.move.reach(self.contact - SAFE, self.z))
-        self.move.stay(0.5)
+        self.move.stay(1.5, Upright(self.move))
 
     def hit(self, speed: float) -> dict:
         """Speeds up over the first part of the way and keeps the speed until something stops the foot."""
@@ -158,6 +387,7 @@ class Runner:
         rise = 2.0 * (RUN_UP - even) / speed                # s of steady acceleration
         self.move.to(self.move.reach(start, self.z))
         self.move.stay(0.6)
+        self.s.log.every = 1
 
         def way(t: float) -> Angles:
             x = 0.5 * speed / rise * t * t if t < rise else 0.5 * speed * rise + speed * (t - rise)
@@ -169,30 +399,34 @@ class Runner:
         found = {"wanted": speed, "speed": self.fastest, "at": self.here() - self.contact, "struck": struck}
         self.s.mark("HIT" if struck else "MISSED", f"speed={self.fastest:.3f} at_mm={1000 * found['at']:.1f}")
         self.back()
+        self.s.log.every = SELDOM
         return found
 
 
-def before(s: Session, run: Runner) -> dict[str, float]:
-    """The play before the first hit. It is measured until two readings agree, because the end of the test rests on
-    how much it grows."""
-    seen = []
-    while True:
-        play = measure_play(s, run)
-        s.mark("PLAY", f"hits=0 pitch={play['pitch']:.4f} flexion={play['flexion']:.4f}")
-        s.person.tell(f"Play before the first hit: hip pitch {play['pitch']:.2f}°, knee {play['flexion']:.2f}°")
-        seen.append(play)
-        apart = max(abs(seen[-1][k] - seen[-2][k]) for k in play) if len(seen) > 1 else math.nan
-        if apart <= ROUGH:
-            break
-        if len(seen) == 1:
-            s.person.tell("Once more from the beginning, to see how well it can be read at all.")
-            continue
-        s.person.tell(f"These two readings are {apart:.2f}° apart. The test ends when the play has grown by "
-                      f"{GROWN:.2f}°, so they should agree better. Does the foot of the gauge stand firmly? Did you "
-                      "push equally hard?")
-        if len(seen) >= 4 and s.person.yes("Go on all the same, and trust your ears more than these numbers?"):
-            break
-    return {k: 0.5 * (seen[-1][k] + seen[-2][k]) for k in play}
+class Over(Exception):
+    """The leg has given its answer."""
+
+
+def damage(s: Session, past: Past, speed: float, cause: str) -> None:
+    past.keep(not_taken=speed, why=cause)
+    s.mark("DAMAGE", f"speed={speed:g} why={cause}")
+    s.person.tell("THAT IS THE END OF THE TEST. Leave the leg as it is and look for the damage.")
+    raise Over
+
+
+@contextlib.contextmanager
+def judged(s: Session, past: Past, speed: float, surely: Fault) -> Iterator[None]:
+    """When a motor breaks, the board stops by itself. From the first hit on that is an answer, not an accident. For
+    other reasons than `surely` the person has to say what it was."""
+    try:
+        yield
+    except Stopped as stop:
+        s.person.tell(str(stop))
+        if not stop.faults & surely and not s.person.yes(
+                "Did the leg do or sound anything that it has not done before? y also if you pressed the button "
+                "because of it."):
+            raise
+        damage(s, past, speed, "+".join(names(Fault, stop.faults)) or "INTERNAL")
 
 
 def measure(s: Session, o) -> None:
@@ -200,6 +434,8 @@ def measure(s: Session, o) -> None:
         raise Trouble("The speeds go from slow to fast.")
     s.power()
     leg.check(s)
+    past = Past(s)
+    past.ask()
     person, wanted = s.person, BAR["hip_over_bar"][str(o.bar)]
     gap = 1e-3 * person.number(f"How many mm is the middle of the hip pitch axis above the upper edge of the bar? For "
                                f"a bar of {o.bar} mm it should be {1000 * wanted:.0f}.", 1000 * wanted - 15,
@@ -209,78 +445,141 @@ def measure(s: Session, o) -> None:
     person.confirm(f"The foot runs against the bar, {len(o.speeds) * o.hits} times, up to {o.speeds[-1]:g} m/s. This "
                    "may break the gear of a motor. The hip is screwed to the posts, the bar to the frame, both clamps "
                    "hold the stand. The clear sheet is in place. Everybody stands behind it and wears safety glasses.")
-    s.record("D", bar=o.bar, gap=gap, speeds=o.speeds, hits=o.hits)
+    s.record("D", every=SELDOM, bar=o.bar, gap=gap, speeds=o.speeds, hits=o.hits, motors=past.motors)
     run = Runner(s, gap)
     with s.armed():
         run.move.target = None
         run.find(front - run.toe)
     person.tell(f"The bar is {1000 * (run.contact + run.toe):.0f} mm in front of the hip.")
-    first = before(s, run)
-    count = 0
-    for speed in o.speeds:
-        for _ in range(o.hits):
-            person.confirm(f"Hit {count + 1} at {speed:g} m/s. Nobody is near the leg.")
-            with s.armed():
-                run.move.target = None
-                found = run.hit(speed)
-            if not found["struck"]:
-                raise Trouble("The foot met no bar this time. Has it come loose? Has the stand moved?")
-            count += 1
-            person.tell(f"Hit with {found['speed']:.2f} m/s.")
-            broken = sorted({e.name for slot in s.board.status.slots[:3] for e in msg.DriveError(slot.drive_errors)})
-            noise = person.choose("How did it sound, and how does the leg feel? same: as before. new: a new noise, a "
-                                  "rough or loose joint, a screw that moved", ["same", "new"])
-            play = measure_play(s, run)
-            s.mark("PLAY", f"hits={count} pitch={play['pitch']:.4f} flexion={play['flexion']:.4f} speed={speed:g} "
-                           f"heard={noise} errors={'+'.join(broken) or 'none'}")
-            more = {k: play[k] - first[k] for k in play}
-            person.tell(f"Play: hip pitch {play['pitch']:.2f}° ({more['pitch']:+.2f}), knee {play['flexion']:.2f}° "
-                        f"({more['flexion']:+.2f})")
-            if broken or noise == "new" or max(more.values()) > GROWN:
-                person.tell("THAT IS THE END OF THE TEST. Leave the leg as it is and look for the damage.")
-                return
+    with contextlib.suppress(Over):
+        hits(s, o, run, past)
+
+
+def blind(s: Session, why: str) -> bool:
+    """From here on nobody measures the play. Returns False: it is not seen."""
+    s.mark("BLIND", f"why={why}")
+    s.person.tell({"gears": "These motors measure their angle behind their gears, so nobody can tell the play from "
+                            "outside. ", "finger": ""}[why]
+                  + "Your ears, your hands and the motors' own errors have to decide.")
+    return False
+
+
+def hits(s: Session, o, run: Runner, past: Past) -> None:
+    first = {joint: known["first_play"] for joint, known in past.known.items() if "first_play" in known}
+    seen, count = shows_play(s, past.motors.values()), 0
+
+    def grown(now: dict[str, float]) -> float:
+        return max(now[joint] - first[joint] for joint in now)
+
+    def clear(now: dict[str, float]) -> bool:
+        """This one reading will do: it is neither close to the end of the test nor less than there can be."""
+        return len(first) == 2 and all(-LESS <= now[joint] - first[joint] <= ROUGH for joint in now)
+
+    def without_gauge() -> bool:
+        if s.person.choose("What now? without: go on without the gauge, then ears, hands and the motors' own errors "
+                           "decide. end: this is enough for today", ["without", "end"]) == "end":
+            raise Trouble("It ends here. What the motors took so far is kept.")
+        return blind(s, "finger")
+
+    if not seen:
+        blind(s, "gears")
+    else:
+        try:
+            with standing(s, run):
+                today = sure(s, run, 0, clear)
+        except Unreadable:
+            seen = without_gauge()
+        else:
+            first = past.compare(today)
+            seen = max(*today.values(), *first.values()) > NO_PLAY or blind(s, "gears")
+    if seen:
+        s.mark("FIRST", " ".join(f"{k}={first[k]:.4f} {k}_since={past.known[k].get('first_date', '?')}" for k in first))
+        if grown(today) > GROWN:
+            damage(s, past, max(known.get("fastest_hit", 0.0) for known in past.known.values()), "play")
+    for speed in [speed for speed in o.speeds for _ in range(o.hits)]:
+        s.person.confirm(f"Hit {count + 1} at {speed:g} m/s. Nobody is near the leg.")
+        for joint, known in past.known.items():
+            past.keep([joint], fastest_hit=max(speed, known.get("fastest_hit", 0.0)))
+        with judged(s, past, speed, IN_A_HIT), s.armed():
+            run.move.target = None
+            found = run.hit(speed)
+        if not found["struck"]:
+            raise Trouble("The foot met no bar this time. Has it come loose? Has the stand moved?")
+        count += 1
+        s.person.tell(f"Hit with {found['speed']:.2f} m/s.")
+        sound = s.person.choose("How did it sound, and how does the leg feel? same: as before. new: a new noise, a "
+                                "rough or loose joint, a screw that moved", ["same", "new"])
+        s.mark("TOOK", f"hits={count} speed={speed:g} sound={sound}")
+        if sound == "new":
+            damage(s, past, speed, "sound")
+        if seen:
+            try:
+                with judged(s, past, speed, BROKEN), standing(s, run):
+                    now = sure(s, run, count, clear)
+            except Unreadable:
+                seen = without_gauge()
+                continue
+            s.person.tell(f"That is hip pitch {now['pitch'] - first['pitch']:+.2f}° and knee "
+                          f"{now['flexion'] - first['flexion']:+.2f}° against the first time.")
+            if grown(now) > GROWN:
+                damage(s, past, speed, "play")
+
+
+def reasons(cause: str) -> str:
+    own = {"play": f"the play of a joint grew by more than {GROWN:.2f}°", "sound": "it sounded or felt different"}
+    return " and ".join(own.get(word) or why(Fault[word]) for word in cause.split("+"))
 
 
 def analyze(run: Run) -> dict:
-    plays = [{k: (v if k in ("heard", "errors") else float(v)) for k, v in (w.split("=") for w in d.split())}
-             for _, d in run.marks("PLAY")]
-    start, after = [p for p in plays if p["hits"] == 0][-2:], [p for p in plays if p["hits"] > 0]
-    if len(start) < 2 or not after:
+    settings, took = run.about["settings"], [words(d) for _, d in run.marks("TOOK")]
+    plays = [words(d) for _, d in run.marks("PLAY")]
+    first = next((words(d) for _, d in run.marks("FIRST")), None)
+    ended = next((words(d) for _, d in run.marks("DAMAGE")), None)
+    if not took and not ended:
         return {"good": False, "why": ["it did not come to the first hit"]}
-    zero = {k: float(np.mean([p[k] for p in start])) for k in ("pitch", "flexion")}
-    read = max(abs(start[0][k] - start[1][k]) for k in zero)
     peaks = []
     for (begin, _), (hit, details) in zip(run.marks("RUN"), run.marks("HIT")):
         around = (run["t_us"] > hit - 100_000) & (run["t_us"] < hit + 150_000)
-        peaks.append({"speed": float(dict(w.split("=") for w in details.split())["speed"]),
+        peaks.append({"speed": words(details)["speed"],
                       "current_A": {n: float(np.abs(run["current_A"][around & (run["joint"] == n)]).max())
                                     for n in dict.fromkeys(run["joint"])}, "seconds": (hit - begin) * 1e-6})
-    bad = [p for p in after if p["heard"] == "new" or p["errors"] != "none"
-           or max(p[k] - zero[k] for k in zero) > GROWN]
-    wanted = len(run.about["settings"]["speeds"]) * run.about["settings"]["hits"]
-    survived = [p["speed"] for p in after if not bad or p["speed"] < bad[0]["speed"]]
-    return {"good": bool(bad) or len(after) == wanted, "why": [] if bad or len(after) == wanted else [
-        f"it ended after {len(after)} of {wanted} hits"], "bar_mm": run.about["settings"]["bar"], "play_before": zero,
-        "read_twice_differs": read, "after": after, "hits": peaks, "survived": max(survived, default=0.0),
-        "ended_by": bad[0] if bad else None}
+    after = [hit | next(({k: p[k] - first[k] for k in ("pitch", "flexion")} for p in reversed(plays)
+                         if first and p["hits"] == hit["hits"]), {}) for hit in took]
+    wanted = len(settings["speeds"]) * settings["hits"]
+    good = bool(ended) or len(took) == wanted
+    return {"good": good, "why": [] if good else [f"it ended after {len(took)} of {wanted} hits"],
+            "bar_mm": settings["bar"], "motors": settings["motors"], "first_play": first,
+            "play_today": next((p for p in reversed(plays) if p["hits"] == 0), None), "after": after, "hits": peaks,
+            "blind": next((words(d)["why"] for _, d in run.marks("BLIND")), None),
+            "survived": max((h["speed"] for h in took if not ended or h["speed"] < ended["speed"]), default=0.0),
+            "ended_by": ended}
 
 
 def say(r: dict) -> list[str]:
-    if "after" not in r:
+    if "motors" not in r:
         return ["No result."]
-    lines = [f"Play before: hip pitch {r['play_before']['pitch']:.2f}°, knee {r['play_before']['flexion']:.2f}°. Two "
-             f"readings differed by {r['read_twice_differs']:.2f}°."]
-    lines += [f"{p['hits']:3.0f}. {p['speed']:.2f} m/s: hip pitch {p['pitch'] - r['play_before']['pitch']:+.2f}°, knee "
-              f"{p['flexion'] - r['play_before']['flexion']:+.2f}°, sound {p['heard']}, errors {p['errors']}"
-              for p in r["after"]]
-    if r["ended_by"]:
-        lines.append(f"THE LEG DID NOT TAKE {r['ended_by']['speed']:g} m/s. "
-                     + (f"It took {r['survived']:g} m/s." if r["survived"] else "That was the slowest."))
-    else:
-        lines.append(f"The leg took {len(r['after'])} hits up to {r['survived']:g} m/s on a bar of {r['bar_mm']} mm.")
-    if r["ended_by"]:
+    lines, first, today = [], r["first_play"], r["play_today"]
+    if first:
+        lines.append(f"Play before the very first hit: hip pitch {first['pitch']:.2f}° ({first['pitch_since']}), knee "
+                     f"{first['flexion']:.2f}° ({first['flexion_since']}). When this run began: hip pitch "
+                     f"{today['pitch']:.2f}°, knee {today['flexion']:.2f}°.")
+    if r["blind"]:
+        lines.append(f"The play could {'no longer' if first else 'not'} be measured: "
+                     + ("these motors measure their angle behind their gears." if r["blind"] == "gears" else
+                        "no push with the finger counted."))
+    for h in r["after"]:
+        more = f"hip pitch {h['pitch']:+.2f}°, knee {h['flexion']:+.2f}°, " if "pitch" in h else ""
+        lines.append(f"{h['hits']:3.0f}. {h['speed']:.2f} m/s: {more}sound {h['sound']}")
+    end = r["ended_by"]
+    if end:
+        lines.append(f"THE LEG DID NOT TAKE {end['speed']:g} m/s: {reasons(end['why'])}."
+                     + (f" It took {r['survived']:g} m/s." if r["survived"] else ""))
         lines.append("The robot stumbles harder than this leg. It would break its gears. Change something before you "
                      "order more X4: a softer sole, a rod that gives, a larger motor.")
+        return lines
+    lines.append(f"The leg took {len(r['after'])} hits up to {r['survived']:g} m/s on a bar of {r['bar_mm']} mm.")
+    if not r["good"]:
+        lines.append("The test did not come to its end, so it does not say what the leg takes.")
     elif r["survived"] < LIKE_THE_ROBOT:
         lines.append("The robot stumbles harder than this leg: a body pushes behind it. Only at 1.5 m/s this knee "
                      "feels about what it feels there (simulated). If you are ready to lose a motor: --speeds 1.25 1.5")
@@ -288,5 +587,3 @@ def say(r: dict) -> list[str]:
         lines.append("That is about what the knee of the robot feels when it stumbles (simulated). A foot that lands "
                      "on the bar with the weight of the robot is harder still, and so are the hits of a front leg.")
     return lines
-
-

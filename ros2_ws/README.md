@@ -29,7 +29,8 @@ ros2 run trike_motion move circle
 ros2 service call /trike/sit std_srvs/srv/Trigger      # the leg sinks and goes limp
 ```
 
-End everything with Ctrl-C in the first terminal. The leg sits down, and all programs end together.
+End everything with Ctrl-C in the first terminal. The leg sits down, and all programs end together. A closed window or a
+`kill` of the launch ends its programs too.
 
 Press a virtual stop button in the middle of a motion: `echo stop > /tmp/trike_board.control`. The power goes at once,
 as on the leg's stand, and the leg drops limp. With `profile:=robot` it goes up to 1.5 s later, so that the robot can
@@ -179,8 +180,7 @@ colcon test-result --verbose
 They start the virtual board by themselves. Among other things they press the stop button in the middle of a motion,
 pull the USB cable, take a motor away, kill and freeze the program, and check that the contactor opens each time. They
 say `sit` while the motors start, let an old controller go on sending, and follow the answers of `/trike/arm` out of
-every fault. All
-of them take less than ten minutes on a PC that has nothing else to do (estimated from the processor time).
+every fault. All of them take about a quarter of an hour (measured on four busy cores).
 
 | What is tested | How well |
 | --- | --- |

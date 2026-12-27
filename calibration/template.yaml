@@ -67,6 +67,14 @@ drives:                         # what belongs to a motor. It goes with the moto
       positions: {built: 8.4, out: 8.2, in: 8.5}
       date: '2027-01-04'
       run: 2027-01-04_140000_hold
+    stumble:                    # what it has been through in the leg's last test, from `stumble`. Do not take it out:
+      first_play: 0.21          # degrees of play before its very first hit. Every later play is compared with this
+      first_date: '2027-01-25'
+      fastest_hit: 0.5          # m/s
+      not_taken: 0.5            # m/s, only after damage, and then also what showed it
+      why: play
+      date: '2027-01-25'
+      run: 2027-01-25_160000_stumble
 joints:                         # what belongs to a place in the robot. Take it again after every change of a motor
   rl_pitch:
     drive: '000000000001'
