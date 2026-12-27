@@ -744,7 +744,7 @@ def test_the_firmware_does_what_the_texts_say():
     opens = float(re.search(r"kContactorOpens = ([\d.]+)F", source.read_text())[1])
     said = re.findall(r"([\d.]+) s after (?:a|the) stop", README.read_text())
     assert len(said) == 2 and all(float(x) == opens for x in said)
-    assert opens == 2.0 and "Two seconds after the stop" in CHAPTER.read_text()
+    assert opens == 2.0 and "two seconds after the stop" in CHAPTER.read_text()
     permit = float(re.search(r"kPermitOpens = ([\d.]+)F", source.read_text())[1])
     assert float(re.search(r"or ([\d.]+) s after the permit is gone", README.read_text())[1]) == permit
     # machine.py: no permit before K1 was seen open since the last one, and none for a silent computer
