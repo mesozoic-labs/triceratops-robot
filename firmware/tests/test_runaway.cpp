@@ -667,6 +667,29 @@ TEST_SUITE("runaway") {
     }
   }
 
+  TEST_CASE("a drive whose power fails again right after it has started is not blamed") {
+    for (const char* profile : {"bench", "leg"}) {
+      for (int spoke = 2; spoke <= 90; spoke += 4) {  // ms. A loose plug, or a supply that is switched off again
+        CAPTURE(profile);
+        CAPTURE(spoke);
+        sim::World w(options(profile, 7));
+        Host h(w);
+        REQUIRE(h.activate());
+        REQUIRE(h.request(Action::kLimp) == Result::kOk);
+        const std::string node = std::to_string(w.slots()[0].node);
+        w.command("unplug " + node);
+        h.run(1.0);
+        w.command("plug " + node);
+        REQUIRE(h.run_until([&] { return w.drive(w.slots()[0].node).powered(); }, 1.0));
+        h.run(0.001 * spoke);
+        w.command("unplug " + node);
+        h.run(0.5);
+        CHECK_FALSE(h.has_fault(fault::kDriveNotLimp));
+        CHECK(h.state() == State::kOff);
+      }
+    }
+  }
+
   // Whoever chooses another profile, or passes a raw command on, silences this board. A drive that still has an order
   // would go on with it until its own timeout, and for ever if that does not work.
   TEST_CASE("LIMP and something else in one packet: every drive is told to let go") {

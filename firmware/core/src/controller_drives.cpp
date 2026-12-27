@@ -613,9 +613,16 @@ void Controller::idle_drives() {
   for (uint8_t i = 0; i < count(); ++i) {
     Drive& d = drives_[i];
     // Our questions keep a drive awake. If it does not let go, it goes on with its last order for as long as we ask.
-    if (d.limp_confirmed || since(d.last_answer) > kNoPower) d.limp_wanted = 0;
-    else if (d.limp_wanted == 0) d.limp_wanted = now_;
-    else if (state_ == State::kOff && since(d.limp_wanted) > kLimpTime) return raise(link::fault::kDriveNotLimp, i);
+    // One that has fallen silent meanwhile has lost its power again, and owes no answer.
+    const float silence = since(d.last_answer);
+    if (d.limp_confirmed || silence > kNoPower) {
+      d.limp_wanted = 0;
+    } else if (d.limp_wanted == 0) {
+      d.limp_wanted = now_;
+      d.limp_requests = 0;  // it may be back with its power, and is asked at once
+    } else if (state_ == State::kOff && since(d.limp_wanted) > kLimpTime && silence <= config::kDriveStale) {
+      return raise(link::fault::kDriveNotLimp, i);
+    }
     if (!d.limp_confirmed && d.limp_requests < kLimpRequests) {
       ++d.limp_requests;
       send_to(d, rmd::simple(rmd::Command::kShutDown), Purpose::kCommand);
