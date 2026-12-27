@@ -9,7 +9,7 @@ import numpy as np
 from . import link_messages as msg
 from . import rig
 from .board import Trouble
-from .log import Run, cell_mean, summary
+from .log import Run, cell_mean
 from .person import between
 from .robot import CONTROL, DRIVES, RIG
 from .session import Session, limits, torque
@@ -145,7 +145,7 @@ def sweep(s: Session, cell: rig.Cell, name: str, most: float, rate: float, turns
 def measure_sweep(s: Session, o) -> None:
     rig.begin(s, "A")
     cell = arm(s, o.hole)
-    most, _ = limits(rig.model(s), s.full)
+    most, _ = limits(s.motor, s.full)
     most = min(most - 0.05, o.most or most)
     rate = min(1.5 if not s.full else 10.0, most)
     turns = 3
@@ -467,12 +467,3 @@ def say_scaling(r: dict) -> list[str]:
         lines.append("Not decided here: " + ", ".join(r["unclear"]) + ". Take `scaling` once more when the rig is free "
                      "again.")
     return lines
-
-
-def newest(folder, command: str, serial: str) -> list[Run]:
-    """All runs of this command with this motor that have a result, the oldest first."""
-    found = []
-    for place in sorted(folder.glob(f"*_{command}*")):
-        if (place / "result.yaml").exists():
-            found.append(summary(place))
-    return [r for r in found if (r.about.get("drive") or {}).get("serial") == serial]

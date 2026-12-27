@@ -7,6 +7,7 @@
 #include <memory>
 #include <vector>
 
+#include "real.hpp"
 #include "trike/robot_config.hpp"
 
 namespace sim {
@@ -31,6 +32,9 @@ class Plant {
   virtual void step(const std::vector<double>& torques, double step) = 0;
 
   virtual double load_cell_force() const = 0;  // N. On the leg's stand the cell carries the plate under the foot
+
+  // What the sensor inside a drive sees. A gear may give and have play between it and the output.
+  virtual const Axis& at_sensor(std::size_t i) const { return axes[i]; }
 
   std::vector<Axis> axes;
 
@@ -57,8 +61,8 @@ struct BenchOptions {
   double brake = 0.0;            // N·m it holds with
 };
 
-// The options may change while it runs.
-std::unique_ptr<Plant> make_bench(const BenchOptions& options);
+// Both may change while it runs. `warmer`: K of the first motor above 25 degrees C, for the friction of its gear.
+std::unique_ptr<Plant> make_bench(const BenchOptions& options, const Real& real, const double& warmer);
 
 // The legs of a profile with three slots per leg, in the order roll, pitch, flexion. A plate under a foot is at
 // `plate`, in meters from the chassis origin (the floor: -kGroundBelowOrigin), or absent if that is NaN. The parts of the

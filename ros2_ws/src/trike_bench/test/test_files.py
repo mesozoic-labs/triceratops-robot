@@ -3,10 +3,12 @@
 import re
 import shlex
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
 import yaml
+from bench import Bench, Script
 
 from trike_bench import cli
 from trike_bench import link_messages as msg
@@ -43,6 +45,134 @@ def test_a_damaged_calibration_file_is_named(tmp_path, damage):
     path.write_bytes((f"schema: {SCHEMA}\n" + damage).encode("latin-1"))
     with pytest.raises(Trouble, match="rig.yaml"):
         Book.open(path)
+
+
+# --- whose numbers are these? -----------------------------------------------------------------------------------------
+
+def test_somebody_elses_file_is_asked_for_by_name_and_date(tmp_path):
+    """It came with a download or from a friend. Its load cell, its first braking and its directions are not ours."""
+    bench = Bench(tmp_path, 1)
+    bench.know("torque_per_amp", "motion")
+    book = bench.book
+    book.content |= {"made_on": "c11111111", "who": "Anna", "load_cell": {
+        "newton_per_mV_per_V": 250.0, "zero": 0.03, "date": "2026-11-02"}}
+    book.save()
+    with pytest.raises(Trouble, match="could break yours.*export TRIKE_ROBOT=NAME"):
+        bench.run("direction", answers={"was not made on this computer": "n"})
+    assert all(words in bench.person.text for words in (str(bench.path), "2026-11-02", "Anna", "V1"))
+    assert not (tmp_path / "runs").exists() and bench.world.now() == 0.0        # the board was not even asked
+    bench.run("direction", answers={"was not made on this computer": "y", "did it turn": "a"})
+    bench.run("direction", answers={"did it turn": "a"})
+    assert "was not made on this computer" not in bench.person.text             # once is enough
+
+
+def test_the_first_braking_of_another_rig_does_not_count(tmp_path):
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    place = tmp_path / "runs/2026-11-02_100000_first-braking"
+    place.mkdir(parents=True)
+    about = {"command": "first-braking", "setup": "B", "date": "2026-11-02T10:00:00", "ended": "complete", "drive": {
+        "serial": "V1"}, "settings": {"button": False}, "made_on": "c11111111"}
+    (place / "result.yaml").write_text("{good: true, setup: B, clamp: works}\n", encoding="utf-8")
+    for text, answer in (("First the first braking with the disc and this motor", "c11111111"), ("lets go", None)):
+        (place / "run.yaml").write_text(yaml.safe_dump(about | {"made_on": answer or bench.book.marks()[0]}), "utf-8")
+        if answer:
+            with pytest.raises(Trouble, match=text):
+                bench.run("inertia", bench="disc", answers={"How does the rig stand": "B"})
+    with pytest.raises(Trouble, match="Nothing has moved"):                     # our own one is enough to go on
+        bench.run("inertia", bench="disc", answers={"How does the rig stand": "B", "Type yes": "no", "steel disc": "3.8",
+                                                    "mm is it wide": "320", "hole in its middle": "8"})
+
+
+def test_a_leg_takes_its_motors_from_the_file_that_the_person_names(tmp_path):
+    def rig(name, value, date, **more):
+        book = Book.open(tmp_path / f"{name}.yaml")
+        book.content["drives"]["V8"] = {"model": "X4", "seen": date, "torque_per_amp": {"value": value, "date": date}}
+        book.content |= more
+        book.save()
+
+    rig("my-rig", 1.8, "2026-12-01")
+    rig("somebody", 1.27, "2026-12-20", made_on="c11111111", who="Anna")
+    leg = Book.open(tmp_path / "leg.yaml")
+    assert "my-rig.yaml" in leg.take("V8")[0] and leg.content["drives"]["V8"]["torque_per_amp"]["value"] == 1.8
+    for answer, whose, value in (("", "", 1.8), ("somebody", "y", 1.27)):
+        leg, person = Book.open(tmp_path / "leg.yaml"), Script({"results of your motor rig": answer, "Did you make it": whose})
+        leg.ask_source(person)
+        leg.take("V8")
+        assert leg.content["motors_from"] == (answer or "my-rig")
+        assert leg.content["drives"]["V8"]["torque_per_amp"]["value"] == value
+        assert ("Its last entry is of 2026-12-20, by: Anna" in person.text) == bool(whose)
+    assert "somebody: motors V8; last entry of 2026-12-20. It was not made on this computer" in person.text
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    """A folder with one rig that has measured something, in the opinion of its own files on a real motor."""
+    bench = Bench(tmp_path, 1)
+    bench.know()
+    bench.run("direction", answers={"did it turn": "a"})
+    monkeypatch.setenv("TRIKE_HOME", str(tmp_path))
+    book = bench.book
+    book.content |= {"synthetic": False, "who": "Kim"}
+    book.path = tmp_path / "calibration/rig.yaml"
+    book.save()
+    (tmp_path / "bench_data").mkdir()
+    (tmp_path / "runs").rename(tmp_path / "bench_data/rig")
+    for path in (tmp_path / "bench_data/rig").glob("*/run.yaml"):
+        path.write_text(path.read_text("utf-8").replace("synthetic: true", "synthetic: false"), encoding="utf-8")
+    return tmp_path
+
+
+def test_share(home, capsys):
+    before = {p: p.read_bytes() for p in home.rglob("*") if p.is_file()}
+    assert cli.main(["share", "--robot", "rig"]) == 1 and "Everybody's rig may be called 'rig'" in capsys.readouterr().out
+    assert cli.main(["share", "--robot", "rig", "--as", "rig-blue"]) == 0
+    said = capsys.readouterr().out
+    assert "1 new recordings" in said and "the name 'Kim'" in said and "pull request" in said and "ZIP" in said
+    assert all(p.read_bytes() == content for p, content in before.items())      # nothing is taken away
+    place = home / "measurements/rig-blue"
+    assert (place / "report.md").exists() and Book.open(place / "rig-blue.yaml").content["robot"] == "rig-blue"
+    (run,) = (p for p in place.iterdir() if p.is_dir())
+    assert not (run / "samples.csv").exists() and "robot: rig-blue" in (run / "run.yaml").read_text("utf-8")
+    (mine,) = (home / "bench_data/rig").glob("*direction")
+    assert read(run)["t_us"].tolist() == read(mine)["t_us"].tolist()
+    assert cli.main(["analyze", str(run)]) == 0                                 # whoever gets it can work with it
+    # Later more of the same rig. What lies there stays
+    shutil.copytree(mine, mine.with_name(mine.name + "x"))
+    capsys.readouterr()
+    assert cli.main(["share", "--robot", "rig", "--as", "rig-blue"]) == 0 and "1 new recordings" in capsys.readouterr().out
+
+
+def test_share_refuses(home, capsys):
+    taken = home / "measurements/rig-red"
+    taken.mkdir(parents=True)
+    (taken / "rig-red.yaml").write_text("made_on: c11111111\n", encoding="utf-8")
+    assert cli.main(["share", "--robot", "rig", "--as", "rig-red"]) == 1
+    assert "somebody else" in capsys.readouterr().out
+    book = Book.open(home / "calibration/rig.yaml")
+    book.content["synthetic"] = True
+    book.save()
+    assert cli.main(["share", "--robot", "rig", "--as", "rig-blue"]) == 1 and "virtual" in capsys.readouterr().out
+    assert [p.name for p in (home / "measurements").iterdir()] == ["rig-red"]
+
+
+def test_the_recording_of_somebody_else_does_not_get_into_our_file(home, capsys):
+    (run,) = (home / "bench_data/rig").glob("*direction")
+    path = run / "run.yaml"
+    path.write_text(re.sub("made_on: .*", "made_on: c11111111", path.read_text("utf-8")), encoding="utf-8")
+    assert cli.main(["analyze", str(run), "--keep"]) == 1 and "was not made on this computer" in capsys.readouterr().out
+    assert cli.main(["analyze", str(run)]) == 0
+
+
+def test_git_leaves_our_own_measurements_alone():
+    """So that nobody gets somebody else's calibration with a download."""
+    if shutil.which("git") is None or not (ROOT / ".git").exists():
+        pytest.skip("this is no git checkout")
+    paths = ["calibration/rig.yaml", "calibration/.this-computer", "bench_data/rig/2027-01-04_140000_hold/run.yaml"]
+    asked = subprocess.run(["git", "check-ignore", *paths, "calibration/template.yaml", "calibration/README.md",
+                            "bench_data/README.md", "bench_data/example-virtual/a/run.yaml", "measurements/a/a.yaml"],
+                           cwd=ROOT, capture_output=True, text=True, check=False)
+    assert asked.stdout.split() == paths
 
 
 def test_the_report_of_a_new_file(tmp_path):

@@ -11,8 +11,11 @@ bench_data/<robot>/<date>_<time>_<command>/
 bench_data/<robot>/report.md        everything on one page: python -m trike_bench report --robot NAME
 ```
 
-The report shows the newest good run of each test. For a motor that has moved from the rig into a leg it finds the runs
-of the rig too.
+The report shows of each test the run whose numbers count, and before it a newer one that went wrong. For a motor that
+has moved from the rig into a leg it finds the runs of the rig too.
+
+Your recordings stay on your computer: git leaves them alone. `python -m trike_bench share` packs a copy of them into
+[`measurements/`](../measurements/README.md), ready to be sent.
 
 **Nothing here was measured on a real motor yet.** [`example-virtual`](example-virtual) comes from the virtual board
 and only shows what the files look like. Such runs say `synthetic: true` in `run.yaml`.

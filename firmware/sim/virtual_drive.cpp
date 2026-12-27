@@ -15,7 +15,6 @@ constexpr double kPulses = 16384.0 * 36.0 / (2.0 * kPi);  // per rad of the outp
 constexpr double kBootTime = 0.4;                         // s from power to the first answer. Estimated
 constexpr double kLowestVolts = 18.0;
 constexpr double kHottest = 100.0;         // degrees C, then the drive protects itself
-constexpr double kCurrentLoop = 0.0003;    // s, time constant of the current. Estimated
 constexpr double kOwnAcceleration = 30.0;  // rad/s2, of its speed and position loops. Set in the real drive with 0x43
 
 constexpr uint16_t kUndervoltage = 1U << 2;
@@ -122,13 +121,22 @@ void VirtualDrive::supply(double volts, double step) {
   }
   run_time_ += step;
 
-  // Copper loss warms the winding, the winding warms the case, the case warms the air.
-  const double current = torque_ / type_.data.torque_per_amp_rms;
-  const double loss = 1.5 * current * current * type_.data.line_resistance;  // three phases of half that resistance
-  const double inward = (winding_ - case_) / type_.winding_to_case;
-  const double outward = (case_ - 25.0) / type_.case_to_air;
-  winding_ += heat_speed * step * (loss - inward) / type_.winding_heat;
-  case_ += heat_speed * step * (inward - outward) / type_.case_heat;
+  // Copper loss warms the winding, the winding warms the case, the case warms the air, and what else sits on it.
+  const double current = torque_ / (type_.data.torque_per_amp_rms * per_amp() / truth_.torque_per_amp);
+  const double loss = 1.5 * current * current * type_.data.line_resistance *  // three phases of half that resistance
+                      real.loss * (1.0 + real.copper * (winding_ - 25.0));
+  const double slowly = heat_speed * step;
+  heat_time_ += slowly;
+  air_ = real.air + real.air_rate * heat_time_ / 3600.0;
+  const double inward = (winding_ - case_) / (type_.winding_to_case * real.inside);
+  double outward = (case_ - air_) / (type_.case_to_air * real.outside);
+  if (real.side_heat > 0.0) {
+    const double aside = (case_ - side_) / real.side_in;
+    side_ += slowly * (aside - (side_ - air_) / real.side_out) / real.side_heat;
+    outward += aside;
+  }
+  winding_ += slowly * (loss - inward) / (type_.winding_heat * real.winding_heat);
+  case_ += slowly * (inward - outward) / (type_.case_heat * real.case_heat);
   if (powered_) power_used_ = 1.5 + loss + torque_ * speed_;
 
   const auto flag = [this](uint16_t bit, bool on) {
@@ -144,13 +152,19 @@ void VirtualDrive::supply(double volts, double step) {
 
 double VirtualDrive::torque(double output_angle, double output_speed, double now, double step) {
   if (forget_turns_ && !powered_) {
-    turns_ = 2.0 * kPi * std::round((truth_.direction * output_angle + truth_.zero - rom_zero_) / (2.0 * kPi));
+    const double raw = truth_.direction * output_angle + truth_.zero - rom_zero_;
+    if (real.rotor_only > 0.5) {
+      turns_ = raw - last_angle_ - std::remainder(raw - last_angle_, 2.0 * kPi / type_.data.gear_ratio);
+    } else {
+      turns_ = 2.0 * kPi * std::round(raw / (2.0 * kPi));
+    }
   }
   if (powered_) forget_turns_ = false;
   if (!truth_.angle_stuck) angle_ = truth_.direction * output_angle + truth_.zero - rom_zero_ - turns_;
   speed_ = truth_.direction * output_speed;
   if (!truth_.speed_stuck) told_speed_ = speed_;
   if (!powered_) return 0.0;
+  last_angle_ = angle_;
 
   while (!coming_.empty() && coming_.front().when <= now) {
     obey(coming_.front(), now);
@@ -162,10 +176,16 @@ double VirtualDrive::torque(double output_angle, double output_speed, double now
   double wanted = 0.0;
   double limit = type_.data.stall_torque;
   const Order& o = order_;
+  if (mode_ != Mode::kLimp) hold_at_ = angle_;
+  const bool holding = mode_ == Mode::kLimp && real.holds > 0.0 && !std::isnan(hold_at_);
   switch (mode_) {
-    case Mode::kLimp: break;
+    case Mode::kLimp:
+      if (holding) wanted = std::clamp(real.holds * (hold_at_ - angle_) - 3.0 * speed_, -10.0, 10.0);
+      break;
     case Mode::kTorque: wanted = o.torque; break;
-    case Mode::kMotion: wanted = o.kp * (o.angle - angle_) + o.kd * (o.speed - told_speed_) + o.torque; break;
+    case Mode::kMotion:
+      wanted = real.own_idea * (o.kp * (o.angle - angle_) + o.kd * (o.speed - told_speed_) + o.torque);
+      break;
     case Mode::kHold:
     case Mode::kSpeed:
     case Mode::kPosition: {
@@ -189,7 +209,8 @@ double VirtualDrive::torque(double output_angle, double output_speed, double now
   // At its highest speed the voltage is used up, and no torque is left along the motion.
   const double fastest = type_.data.no_load_speed * volts_ / type_.data.rated_voltage;
   if (wanted * speed_ > 0.0) wanted *= std::clamp((fastest - std::fabs(speed_)) / (0.2 * fastest), 0.0, 1.0);
-  torque_ = mode_ == Mode::kLimp ? 0.0 : torque_ + (wanted - torque_) * std::min(step / kCurrentLoop, 1.0);
+  const bool limp = mode_ == Mode::kLimp && !holding;
+  torque_ = limp ? 0.0 : torque_ + (wanted - torque_) * std::min(step / real.slow, 1.0);
   return truth_.direction * torque_;
 }
 
@@ -207,11 +228,18 @@ double VirtualDrive::percent_limit(uint8_t percent) const {
   return percent * 0.01 * type_.rated_current * type_.data.torque_per_amp_rms;
 }
 
+double VirtualDrive::per_amp() const {
+  const double part = torque_ / 21.0;
+  return truth_.torque_per_amp * (1.0 + real.kt_warm * (winding_ - 25.0)) * (1.0 - real.saturation * part * part);
+}
+
 // The answer to every motion command and to 0x9C (2.14). Speed and angle come in whole degrees.
 Bytes VirtualDrive::status2(uint8_t command) const {
   Bytes r{command};
-  put_little(r, 1, 1, clip(winding_, -128, 127));
-  put_little(r, 2, 2, clip(torque_ / truth_.torque_per_amp * 100.0, -32768, 32767));
+  put_little(r, 1, 1, clip(told_temperature(), -128, 127));
+  double amps = torque_ / per_amp() + real.current_offset;
+  if (real.current_noise > 0.0) amps += std::normal_distribution<double>(0.0, real.current_noise)(dice_);
+  put_little(r, 2, 2, clip(amps * 100.0, -32768, 32767));
   put_little(r, 4, 2, clip(told_speed_ * truth_.speed_told / kDegree, -32768, 32767));
   put_little(r, 6, 2, static_cast<long>(std::remainder(angle_ / kDegree, 65536.0)));
   return r;
@@ -221,6 +249,10 @@ bool VirtualDrive::receive(uint32_t id, const Bytes& d, double now, uint32_t& re
   if (!powered_ || !hears || now < rom_busy_until_) return false;
   Order order;
   order.when = now + truth_.command_delay;
+  if (real.jitter > 0.0) {  // later by chance, but none overtakes another
+    order.when += std::uniform_real_distribution<double>(0.0, real.jitter)(dice_);
+    if (!coming_.empty()) order.when = std::max(order.when, coming_.back().when);
+  }
 
   if (id == 0x400U + static_cast<unsigned>(node_)) {  // motion mode, chapter 4
     last_frame_ = now;
@@ -255,7 +287,7 @@ bool VirtualDrive::receive(uint32_t id, const Bytes& d, double now, uint32_t& re
   switch (d[0]) {
     case 0xA1:  // 2.18
       order.mode = Mode::kTorque;
-      order.torque = little16(d, 4) * 0.01 * truth_.torque_per_amp;
+      order.torque = little16(d, 4) * 0.01 * per_amp();
       break;
     case 0xA2:  // 2.19
       order.mode = Mode::kSpeed;
@@ -289,14 +321,14 @@ bool VirtualDrive::receive(uint32_t id, const Bytes& d, double now, uint32_t& re
       put_little(r, 4, 4, std::lround(std::remainder(angle_, 2.0 * kPi) / kDegree * 100.0));
       return true;
     case 0x9A:  // 2.13
-      put_little(r, 1, 1, clip(winding_, -128, 127));
+      put_little(r, 1, 1, clip(told_temperature(), -128, 127));
       r[3] = mode_ == Mode::kLimp ? 0 : 1;
       put_little(r, 4, 2, std::lround(volts_ * 10.0));
       put_little(r, 6, 2, errors_);
       return true;
     case 0x9C: r = status2(0x9C); return true;  // 2.14
     case 0x9D:                                  // 2.15
-      put_little(r, 1, 1, clip(winding_, -128, 127));
+      put_little(r, 1, 1, clip(told_temperature(), -128, 127));
       return true;
     case 0x70:  // 2.26
       r[7] = mode_ == Mode::kSpeed ? 2 : mode_ == Mode::kPosition || mode_ == Mode::kHold ? 3 : 1;

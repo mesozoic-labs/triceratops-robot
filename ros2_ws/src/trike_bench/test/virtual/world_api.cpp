@@ -28,7 +28,8 @@ struct Setup {
   unsigned seed;
   int calibrated;
   int start_by_hand;
-  int missing;  // CAN ID of a drive that is not there, 0 for none
+  int says_real;  // the board does not say that it is a virtual one
+  int missing;    // CAN ID of a drive that is not there, 0 for none
   double heat_speed;
   double arm_length;
   double disc_inertia;
@@ -43,6 +44,7 @@ sim::World* world_new(const Setup* s, char* problem, std::size_t room) {
     o.seed = s->seed;
     o.calibrated = s->calibrated != 0;
     o.start_by_hand = s->start_by_hand != 0;
+    o.says_real = s->says_real != 0;
     if (s->missing != 0) o.missing.push_back(s->missing);
     o.dut = s->dut;
     o.load = s->load;

@@ -14,10 +14,10 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import arm, cork, delay, disc, drives, export, first, foot, free, hold, leg, stops, stumble, watch
+from . import arm, cork, delay, disc, drives, export, first, foot, free, hold, leg, share, stops, stumble, watch
 from .board import Trouble
 from .book import Book, load
-from .log import Run, read
+from .log import Run, older, read
 from .person import Person, signals
 from .report import report
 from .session import Session, choose_book, home, write_result
@@ -69,13 +69,18 @@ def keep_scaling(book: Book, run: Run, r: dict) -> None:
     book.note(serial, "motion", motion, run.folder)
 
 
+def before(run: Run) -> list[Run]:
+    """What the same command has found out about the same motor before, on the same rig."""
+    return [r for r in older(run.folder.parent, run.about["command"], [run.about.get("made_on")],
+                             run.about["drive"]["serial"]) if r.folder != run.folder]
+
+
 def with_other_hole(result: dict, run: Run) -> dict:
-    return arm.both_holes(result, arm.newest(run.folder.parent, "gear", run.about["drive"]["serial"]))
+    return arm.both_holes(result, before(run))
 
 
 def with_both_setups(result: dict, run: Run) -> dict:
-    return disc.with_the_disc(result, [*arm.newest(run.folder.parent, "inertia", run.about["drive"]["serial"]),
-                                       Run(run.folder, run.about, run.samples, run.events, result)])
+    return disc.with_the_disc(result, [*before(run), Run(run.folder, run.about, run.samples, run.events, result)])
 
 
 def direction_on(profile: str):
@@ -173,6 +178,7 @@ def perform(name: str, options: argparse.Namespace, book: Book, person: Person |
     """One measuring command from the first question to the result."""
     command = COMMANDS[name]
     person = person or Person()
+    book.ask_whose(person)
     profile = getattr(options, "profile", None) or command.profiles[0]
     with Session(name, profile, book, person, port or getattr(options, "port", None), out,
                  getattr(options, "note", "") or "") as s:
@@ -204,6 +210,10 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--keep", action="store_true", help="also write the result into calibration/ROBOT.yaml")
     p = commands.add_parser("report", help="everything that is known about each motor, on one page")
     p.add_argument("--robot", default="", help="whose motors: calibration/ROBOT.yaml")
+    p = commands.add_parser("share", help="copy everything that was measured into measurements/NAME, ready to be sent",
+                            description=share.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--robot", default="", help="whose measurements: calibration/ROBOT.yaml")
+    share.options(p)
     p = commands.add_parser("export", help="write runs as one file for the training project",
                             description=export.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("plan", type=Path, help="bench_data/ROBOT/export.yaml, which says what each run is for")
@@ -217,6 +227,9 @@ def at_the_desk(options: argparse.Namespace) -> bool:
         if not COMMANDS[about["command"]].analyze:
             raise Trouble(f"There is nothing to work out in a run of `{about['command']}`.")
         book = Book.open(home() / "calibration" / f"{about['robot']}.yaml") if options.keep else None
+        if book and not book.is_ours(about):
+            raise Trouble(f"{options.folder} was not made on this computer. So its numbers do not go into {book.path}. "
+                          "Without --keep you can look at them.")
         finish(about["command"], options.folder, Person(), book)
     elif options.command == "report":
         book = Book.open(choose_book(options.robot))
@@ -227,6 +240,10 @@ def at_the_desk(options: argparse.Namespace) -> bool:
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "report.md").write_text(text, encoding="utf-8")
         print(f"{text}\nWritten into {folder / 'report.md'}")
+    elif options.command == "share":
+        book = Book.open(choose_book(options.robot))
+        runs = home() / "bench_data" / book.path.stem
+        print(share.share(book, runs, home(), options.new_name, report(book, runs, COMMANDS)))
     elif options.command == "export":
         out = options.plan.with_name("robot-bench.json")
         export.write(options.plan, out)

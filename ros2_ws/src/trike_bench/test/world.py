@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WORKSPACE = HERE.parents[2]
 NAMES = ("profile", "bench", "dut", "load")
-WHOLE = ("seed", "calibrated", "start_by_hand", "missing")
+WHOLE = ("seed", "calibrated", "start_by_hand", "says_real", "missing")
 NUMBERS = ("heat_speed", "arm_length", "disc_inertia", "brake", "plate")
 
 
@@ -58,17 +58,18 @@ def library() -> ctypes.CDLL:
 class World:
     """A Port (trike_bench.ports) whose other end is the simulated board. One read() is one cycle of the board, 2 ms.
 
-    By default one motor on the motor rig, which nobody has calibrated.
+    By default one motor on the motor rig, which nobody has calibrated. real: what else a real one has, such as play and
+    sticking friction (firmware/sim/real.hpp, the command `set`). says_real: the board does not say that it is virtual.
     """
 
     name = "/dev/pts/in-this-process"
 
     def __init__(self, profile: str = "bench", bench: str = "free", dut: str = "x4", load: str = "x4", seed: int = 1,
                  calibrated: bool = False, start_by_hand: bool = False, missing: int | None = None,
-                 **numbers: float) -> None:
+                 real: dict[str, float] | None = None, says_real: bool = False, **numbers: float) -> None:
         missing = missing if missing is not None else 2 if profile == "bench" else 0
         setup = Setup(profile.encode(), bench.encode(), dut.encode(), load.encode(), seed, calibrated, start_by_hand,
-                      missing, *(numbers.pop(name, math.nan) for name in NUMBERS))
+                      says_real, missing, *(numbers.pop(name, math.nan) for name in NUMBERS))
         assert not numbers, numbers
         problem = ctypes.create_string_buffer(400)
         self._lib = library()
@@ -79,6 +80,7 @@ class World:
         self.at: list[tuple[float, str]] = []       # (time, command): what the person at the bench does, and when
         self.bar: float | None = None               # the ankle's x in the chassis frame that it cannot get past, m
         self.closed = False
+        self.set(**(real or {}))
 
     def __del__(self) -> None:
         if getattr(self, "_world", None):
@@ -115,6 +117,16 @@ class World:
     def command(self, line: str) -> str:
         self._lib.world_command(self._world, line.encode(), self._out, len(self._out))
         return self._out.value.decode()
+
+    def set(self, **real: float) -> None:
+        for key, value in real.items():
+            answer = self.command(f"set {key} {value:.12g}")
+            assert not answer, answer
+
+    @property
+    def present(self) -> dict:
+        """The first motor as it is now: its warmth, its torque, the load cell, the supply."""
+        return json.loads(self.command("now"))
 
     def later(self, seconds: float, line: str) -> None:
         self.at.append((self.now() + seconds, line))

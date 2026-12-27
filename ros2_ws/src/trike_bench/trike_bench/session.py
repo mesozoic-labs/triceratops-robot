@@ -16,10 +16,11 @@ import yaml
 from . import link_messages as msg
 from .board import FULL, Board, Gone, Trouble
 from .book import Book, plain, today
-from .log import Log
+from .drives import name_of, version_of
+from .log import Log, Run, older
 from .person import Person
 from .ports import open_port, who
-from .robot import CONTROL, DESIGN_REVISION, DRIVES, RIG
+from .robot import CONTROL, DESIGN_REVISION, DRIVES, RIG, RIG_LIMITS
 
 Mode, State, Flag = msg.Mode, msg.State, msg.SlotFlag
 NO_ANSWER = """
@@ -91,6 +92,9 @@ class Session:
             self.board.choose(self.profile)
             if self.profile == "bench":
                 self._day()
+                if self.command not in ("find", "setup-drive"):     # they look for one
+                    # No motor tells its serial number. If somebody has changed it, only a person can see that
+                    self.person.tell(f"This program believes: {self.book.in_words(self.book.on_rig())} is on the rig.")
         except BaseException:
             self._end()
             raise
@@ -151,7 +155,7 @@ class Session:
             "schema": "triceratops.bench-run/v1", "command": self.command, "setup": setup,
             "synthetic": self.board.virtual,        # True: made by the virtual board. No motor was there
             "date": now.isoformat(timespec="seconds"), "who": self.book.content.get("who", ""), "note": self.note,
-            "robot": self.book.content["robot"], "profile": self.profile,
+            "robot": self.book.content["robot"], "made_on": self.book.marks()[0], "profile": self.profile,
             "drive": {"serial": self.serial, "model": drive.get("model", ""), "name": drive.get("name", ""),
                       "version": drive.get("version")} if self.serial else None,
             "firmware": self.board.identity.firmware.decode(errors="replace"),
@@ -172,6 +176,10 @@ class Session:
 
     def _said(self, command: msg.Command, when: float) -> None:
         self.log.commands += 1
+
+    def older(self, command: str, serial: str = "") -> list[Run]:
+        """What this command has found out before on this rig, the oldest first."""
+        return older(self.log_folder, command, self.book.marks(), serial)
 
     def mark(self, event: str, details: str = "") -> None:
         """A line of our own in events.csv. The analysis finds the parts of a run by them."""
@@ -238,6 +246,13 @@ class Session:
         board = self.board
         if not board.run(3.0, lambda: Flag.MODEL_MATCHES in board.flags(0)) and not drive.get("label_read"):
             raise Trouble("The motor does not tell a name that the board knows. Do python -m trike_bench setup-drive")
+        _, node, bus = board.slots[0]
+        for what, noted, now in (("name", drive.get("name"), name_of(board, bus, node)),
+                                 ("program", drive.get("version"), version_of(board, bus, node))):
+            old, new = str(noted or ""), str(now or "")     # an old program tells only the first seven letters
+            if not old.startswith(new) and not new.startswith(old):
+                raise Trouble(f"This is not the motor that you believe to have on the rig. {self.serial} had the {what} "
+                              f"{old}, this one has {new}. Look at its label, then: python -m trike_bench setup-drive")
         before = board.calibration(0)
         raw = before.direction * board.angle(0) + (before.drive_zero if before.flags & Flag.ZEROED else 0.0)
         message = self.book.message(0, board.slots[0][1], self.serial, zero=raw)
@@ -245,6 +260,11 @@ class Session:
         board.run(0.1)
         self.mark("CALIBRATION", f"motor {self.serial}, flags {Flag(message.flags)!r}, zero {raw:.4f} rad")
         return drive
+
+    @property
+    def motor(self) -> dict:
+        """What the calibration file knows about the motor on the rig."""
+        return self.book.drive(self.serial)
 
     @property
     def full(self) -> bool:
@@ -312,11 +332,19 @@ def speed(value: float, most: float = 0.0) -> msg.SlotCommand:
 RPM = math.tau / 60.0
 
 
-def limits(model: str, full: bool) -> tuple[float, float]:
-    """The most that a test on the rig may ask of this motor: N·m, and rad/s."""
+def first_torque(drive: dict) -> float:
+    """N·m that the board allows a motor on the rig until it is calibrated: by its size, 3 for an X4 and 6 for an X6.
+    A motor that does not tell its name counts as the smallest one for the board, whatever its label says."""
+    allowed = RIG_LIMITS["first_torque"]
+    return min(allowed.values()) if drive.get("label_read") else allowed[drive["model"]]
+
+
+def limits(drive: dict, full: bool) -> tuple[float, float]:
+    """The most that a test on the rig may ask of this motor: N·m, and rad/s. drive: what the calibration file knows."""
     if not full:
-        return CONTROL["bringup_limits"]["torque"], CONTROL["bringup_limits"]["speed_rpm"] * RPM
-    return RIG["most_torque"][model], DRIVES[model]["speed_limit_rpm"] * RPM
+        return first_torque(drive), CONTROL["bringup_limits"]["speed_rpm"] * RPM
+    models = list(RIG["most_torque"]) if drive.get("label_read") else [drive["model"]]
+    return (min(RIG["most_torque"][m] for m in models), min(DRIVES[m]["speed_limit_rpm"] for m in models) * RPM)
 
 
 def write_result(folder: Path, result: dict) -> None:

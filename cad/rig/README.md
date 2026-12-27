@@ -32,7 +32,7 @@ knows both, it allows an X4 3 N·m, an X6 6 N·m, and both 20 rpm, too little fo
 | 3. And while it turns at 10 to 30 rpm? | C, an extra | The drive turns against a cork ring, and the load cell feels the torque. | each reading 1 %, but the torque wanders | Probably. How steadily cork rubs is not known. |
 | 4. How long from command to torque? | A | Torque steps, with the load cell read 1,000 times per second or faster. | the rig adds 0.4 to 1.8 ms, which you can subtract | Yes. The limit is 10 ms ([D9](../../hardware/triceratops_build/DECISION_LOG.md)). |
 | 5. How much does the gear give, and how much play has it? | A, with both holes of the arm | The angle of the drive is recorded while its torque goes up and down. | about 10 % (estimated) | Yes. It decides how hard the gear is hit when a foot stumbles. It could not be found in any paper of the maker's. |
-| 6. What happens above 83 rpm at 48 V, and where does the braking energy go? | free, then B | The drive speeds the disc up and brakes it, and the board reads the voltage. | 2 to 5 %, like the inertia | Braking: yes for one drive. Twelve that brake at once need a test of their own. Above 83 rpm: only with a [changed firmware](#speed-and-braking). |
+| 6. Where does the braking energy go? | free, then B | The drive speeds the disc up and brakes it, and the board reads the voltage. | 2 to 5 %, like the inertia | Yes for one drive. Twelve that brake at once need a test of their own. |
 
 ## What the answers decide
 
@@ -361,11 +361,9 @@ Do this with the disc, as the last test of a drive.
   with an X4 and 107.8 rpm with an X6, with a little more torque each time, up to what the robot will use. Disc and
   rotor hold 2 to 6 J. The drive turns a part of that into heat and sends the rest back into the 48 V line, whose
   voltage the board reads. On the robot up to twelve drives do this at once.
-- **Above 83 rpm.** The controller keeps every X4 at 83 rpm or less. At a voltage above the drive's rated 24 V the maker
-  allows no more. To find out what happens beyond, you need firmware and computer programs that were both built with a
-  higher `speed_limit_rpm` in [`robot.yaml`](../../robot/robot.yaml), for this one test. They do not exist yet, and the
-  drive may break. Ask the maker first, go up by 10 rpm at a time, two seconds each, and stop at the first noise or
-  error.
+
+**Never faster than these limits.** The maker allows an X4 83 rpm at 48 V, and the robot asks for no more. Beyond that
+the drive may break.
 
 ### Slow and quiet movement
 

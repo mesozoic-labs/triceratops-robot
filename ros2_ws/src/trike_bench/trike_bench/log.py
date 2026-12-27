@@ -11,7 +11,7 @@ import gzip
 import math
 import queue
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -195,8 +195,24 @@ def table(path: Path) -> list[dict]:
 
 def summary(folder: Path) -> Run:
     """Only what a run was and what came out. A long recording takes seconds to read, and a program that is busy with
-    it gives the board no sign of life."""
-    return Run(folder, load(folder / "run.yaml"), {}, [], load(folder / "result.yaml"))
+    it gives the board no sign of life. A run without a result never came to its end, and that is no good one."""
+    about, result = load(folder / "run.yaml"), folder / "result.yaml"
+    ended = about.get("ended", "the computer or the program crashed")
+    return Run(folder, about, {}, [], load(result) if result.exists() else
+               {"good": False, "why": [f"the test was not finished: {ended}"]})
+
+
+def older(folder: Path, command: str, made_on: Iterable[str], serial: str = "") -> list[Run]:
+    """The runs of this command, the oldest first, whatever came out. Only those that were made on these computers:
+    somebody else's numbers say nothing about this rig. serial: only with this motor."""
+    found = []
+    for place in sorted(folder.glob(f"*_{command}*")):
+        if (place / "run.yaml").exists():
+            run = summary(place)
+            if (run.about.get("command") == command and run.about.get("made_on") in made_on
+                    and (not serial or (run.about.get("drive") or {}).get("serial") == serial)):
+                found.append(run)
+    return found
 
 
 def read(folder: Path) -> Run:

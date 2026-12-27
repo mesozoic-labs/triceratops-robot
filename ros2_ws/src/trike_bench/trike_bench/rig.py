@@ -19,23 +19,26 @@ SETUPS = {
     "B": "the disc sits on the face plate",
     "C": "the disc stands still, held by the load cell, and a spring presses it on the cork ring",
 }
-WHERE = "docs/guide/04-build-the-rig.md shows how to change it. Power off first."
+WHERE = "Another setup: docs/guide/04-build-the-rig.md shows how to change it. Power off first."
+OTHER = "Another motor needs this first: python -m trike_bench setup-drive"
 
 
 def begin(s: Session, *setups: str, first: bool = False) -> str:
     """Asks how the rig stands, then for power, and tells the board what is known about the motor. Returns the setup.
     first: this is the first run of a motor, on which everything else rests."""
+    motor = s.book.in_words(s.serial or s.book.on_rig())
     if not first and "first_motion" not in s.book.drive(s.serial or s.book.on_rig()):
-        raise Trouble("Nobody has seen yet whether this motor lets go when it is told to. That comes before everything "
+        raise Trouble(f"Nobody has seen yet whether {motor} lets go when it is told to. That comes before everything "
                       "else: python -m trike_bench first-motion")
     if len(setups) > 1:
+        s.person.tell(f"Is another motor than {motor} on the rig? Then stop here with Ctrl-C. {OTHER}")
         setup = s.person.choose("How does the rig stand? "
                                 + "; ".join(f"{name}: {SETUPS[name]}" for name in setups) + ".", list(setups))
     else:
         setup = setups[0]
         alone = ", and no other motor has a cable in it" if first else ""   # new motors all obey the same number
-        if not s.person.yes(f"Is this so: {SETUPS[setup]}{alone}?"):
-            raise Trouble(f"This test needs it. {WHERE}")
+        if not s.person.yes(f"Is this so: {motor} is on the rig, and {SETUPS[setup]}{alone}?"):
+            raise Trouble(f"This test needs it.\n{WHERE}\n{OTHER}")
     s.power([0])
     s.drive_on_rig()
     return setup

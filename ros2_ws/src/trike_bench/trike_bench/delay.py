@@ -134,7 +134,7 @@ class Clock:
 def measure(s: Session, o) -> None:
     rig.begin(s, "A")
     kind = rig.model(s)
-    most, _ = limits(kind, s.full)
+    most, _ = limits(s.motor, s.full)
     jump = rig.RIG["most_jump"][kind]
     high = o.high or min(LOW + 0.75 * jump, most - 0.1)
     if high - o.low > jump or high > most or not 0.0 <= o.low < high:

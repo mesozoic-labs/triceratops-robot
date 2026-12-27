@@ -1,0 +1,78 @@
+"""What a motor holds for good, out of a run of 45 to 90 minutes. The motor here is a calculation with four warm masses,
+and so its answer is known."""
+
+import math
+
+import numpy as np
+import pytest
+
+from trike_bench.heat import COPPER, RISE, Keeper, for_good
+
+ROOM = 22.0
+
+
+def warm_up(good, tau, minutes, first=10.0, torque=None, sensor=0.0, rate=1.0, begin=0.0, step=2.0):
+    """Winding, housing, plate and lever arm. `good` is the torque with which the winding ends RISE above the room.
+    tau: minutes that the plate needs. torque: held all the time. Without it the thermostat decides. begin: K that the
+    motor is warmer than the room at the start. Returns minutes, motor, room and torque, as the programs record them."""
+    winding, inside, housing, to_plate = 40.0, 1.5, 150.0, 0.25           # J/K, K/W
+    plate_air, housing_air, arm, to_arm, arm_air = 0.45, 0.2, 900.0, 3.0, 0.2
+    plate = tau * 60.0 * (plate_air + housing_air) - housing
+    outside = housing_air + 1.0 / (to_plate + 1.0 / plate_air) + 1.0 / (to_arm + 1.0 / arm_air)
+    watts = RISE / (inside + 1.0 / outside)
+    per_torque = watts / good ** 2 / (1.0 + COPPER * (ROOM + RISE - 25.0))
+    w, h, p, a = (ROOM + begin * share for share in (1.0, 0.8, 0.75, 0.6))
+    keeper, now, rows = Keeper(first), torque or first, []
+    for i in range(round(minutes * 60.0 / step)):
+        t = i * step / 60.0
+        room = ROOM + rate * t / 60.0
+        told = math.floor(w + sensor + 0.5)
+        now = torque or keeper(t, told)
+        rows.append((t, told, room, now))
+        heat = per_torque * now ** 2 * (1.0 + COPPER * (w - 25.0))
+        q, r, x = (w - h) / inside, (h - p) / to_plate, (h - a) / to_arm
+        w += step * (heat - q) / winding
+        h += step * (q - r - x - housing_air * (h - room)) / housing
+        p += step * (r - plate_air * (p - room)) / plate
+        a += step * (x - arm_air * (a - room)) / arm
+    return np.array(rows).T
+
+
+@pytest.mark.parametrize("good, tau", [(7.4, 10.0), (8.6, 20.0), (6.9, 40.0), (9.6, 30.0)])
+def test_the_answer_lies_inside_its_error(good, tau):
+    for minutes in (30.0, 45.0, 90.0):
+        for sensor in (-1.0, 0.0, 1.0):
+            answer = for_good(*warm_up(good, tau, minutes, sensor=sensor))
+            assert answer.low < good < answer.high, (minutes, sensor, answer)
+            if minutes == 90.0:
+                assert answer.torque == pytest.approx(good, rel=0.03)
+                assert answer.high - answer.low < 0.15 * good
+
+
+def test_the_thermostat_keeps_the_motor_where_it_should_be():
+    t, motor, _, torque = warm_up(8.0, 25.0, 90.0)
+    late = t > 40.0
+    assert 77.0 <= motor[late].min() and motor[late].max() <= 80.0       # the board warns at 75 °C and stops at 85
+    assert torque.max() == 10.0
+    assert np.abs(np.diff(torque)).max() < 0.5      # no blow against the lever arm
+
+
+def test_a_motor_that_is_warm_already():
+    """The second position of `hold` begins with a motor of 45 °C."""
+    answer = for_good(*warm_up(8.2, 25.0, 60.0, begin=23.0))
+    assert answer.low < 8.2 < answer.high
+
+
+def test_a_torque_that_stays_the_same():
+    """`warm` on the leg: the torque is what the joint needs. That works, too, but it takes longer."""
+    answer = for_good(*warm_up(8.4, 20.0, 90.0, torque=6.5))
+    assert answer.low < 8.4 < answer.high
+
+
+def test_too_little_to_say_anything():
+    cold = for_good(*warm_up(9.0, 20.0, 60.0, torque=2.0))
+    assert not cold.settled and "too little" in cold.why
+    short = for_good(*warm_up(9.0, 40.0, 12.0))
+    assert not short.settled and short.why
+    assert math.isnan(for_good([], [], [], []).torque)
+    assert math.isnan(for_good([0.0, 1.0], [20.0, 21.0], [20.0, 20.0], [0.0, 0.0]).torque)

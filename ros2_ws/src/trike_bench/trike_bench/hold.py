@@ -7,11 +7,11 @@ import math
 import numpy as np
 
 from . import rig
-from .arm import arm, lever_options, newest, torque_of
+from .arm import arm, lever_options, torque_of
 from .board import Trouble
 from .book import Book
 from .disc import need_full
-from .log import Run
+from .log import Run, older
 from .person import between
 from .robot import RIG, TEMPERATURE
 from .session import Session, limits, smooth, torque
@@ -73,7 +73,7 @@ def measure(s: Session, o) -> None:
     need_full(s)
     kind = rig.model(s)
     value = o.torque or START[kind]
-    most, _ = limits(kind, True)
+    most, _ = limits(s.motor, True)
     if not 0.5 < value <= most:
         raise Trouble(f"The rig takes up to {most:g} N·m.")
     cell = arm(s, o.hole)
@@ -138,7 +138,8 @@ def three_positions(result: dict, run: Run) -> dict:
     """The rotor's angle decides how unevenly the windings get warm. The hottest of three positions counts."""
     if not result["good"]:
         return result
-    same = newest(run.folder.parent, "hold", run.about["drive"]["serial"])
+    same = [r for r in older(run.folder.parent, "hold", [run.about.get("made_on")], run.about["drive"]["serial"])
+            if r.folder != run.folder]
     found = {r.result["position"]: r.result["for_good"] for r in same if r.result.get("good")}
     found[result["position"]] = result["for_good"]
     worst = min(found.values())

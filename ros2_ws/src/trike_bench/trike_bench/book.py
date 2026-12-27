@@ -2,12 +2,16 @@
 
 What belongs to a motor (direction, torque per ampere, scales) is kept by its serial number and goes with it from the
 rig into the robot. What belongs to a joint (its zero) is kept by the joint's name.
+
+Such a file is true for one machine only. So each computer writes a number of its own into every file and every
+recording that it makes, and asks before it believes one that carries another number.
 """
 
 from __future__ import annotations
 
 import datetime
 import math
+import secrets
 from pathlib import Path
 
 import yaml
@@ -23,6 +27,10 @@ HEAD = """\
 """
 SCALES = ("position_range", "velocity_range", "torque_range", "kp_max", "kd_max")
 NEEDED = ("first_motion", "direction", "torque_per_amp", "motion")      # before a motor gets its full limits
+# What stands about a motor in the file, and the command that finds it out
+RESULTS = {"first_motion": "first-motion", "direction": "direction", "torque_per_amp": "torque-constant",
+           "motion": "scaling", "quiet": "quiet", "rotor_inertia": "inertia", "hold": "hold"}
+MARK = ".this-computer"     # beside the calibration files: the number of this computer. Private, git leaves it alone
 Flag = msg.SlotFlag
 
 
@@ -52,6 +60,14 @@ def load(path: Path):
         raise Trouble(f"{path} cannot be read. Has somebody changed it by hand?\n{problem}") from None
 
 
+def dates(content) -> list[str]:
+    """Every date in a file, the oldest first."""
+    found = []
+    for key, value in content.items() if isinstance(content, dict) else ():
+        found += [str(value)] if key == "date" and value else dates(value)
+    return sorted(found)
+
+
 class Book:
     def __init__(self, path: Path, content: dict) -> None:
         self.path, self.content = path, content
@@ -61,7 +77,7 @@ class Book:
         """A new one if there is no such file."""
         if not path.exists():
             return cls(path, {"schema": SCHEMA, "robot": path.stem, "who": "", "notes": "", "synthetic": False,
-                              "drives": {}, "joints": {}})
+                              "made_on": None, "drives": {}, "joints": {}})
         content = load(path)
         if not isinstance(content, dict) or content.get("schema") != SCHEMA:
             raise Trouble(f"{path} is no calibration file: it does not say `schema: {SCHEMA}`.")
@@ -73,8 +89,45 @@ class Book:
         content["robot"] = path.stem        # also in a file that somebody has copied
         return cls(path, content)
 
+    # --- whose it is --------------------------------------------------------------------------------------------------
+
+    def marks(self) -> list[str]:
+        """The number of this computer, and those of others whose files the person has called her own."""
+        path = self.path.parent / MARK
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"c{secrets.token_hex(4)}\n", encoding="utf-8")
+        return path.read_text(encoding="utf-8").split()
+
+    def is_ours(self, about: dict | None = None) -> bool:
+        """Was this file made here, or the recording whose run.yaml says `about`?"""
+        if about is None and not self.path.exists():
+            return True
+        return (self.content if about is None else about).get("made_on") in self.marks()
+
+    def ask_whose(self, person) -> None:
+        """A load cell, a clamp and a motor's direction of somebody else can break this rig. So a file that was not made
+        here is asked for once, by its name and its date."""
+        if self.is_ours():
+            return
+        last, who = (dates(self.content) or ["no date"])[-1], self.content.get("who") or "nobody has written who"
+        motors = ", ".join(self.content["drives"]) or "none yet"
+        if not person.yes(f"{self.path} was not made on this computer. Its last entry is of {last}, by: {who}. Motors: "
+                          f"{motors}. Did you make it yourself, with exactly this rig or robot, its load cell and these "
+                          "motors?"):
+            raise Trouble("Then its numbers belong to another machine, and they could break yours. Give yours a name "
+                          "that is not taken: export TRIKE_ROBOT=NAME. The tools begin a new file for it.")
+        if self.content.get("made_on"):
+            with (self.path.parent / MARK).open("a", encoding="utf-8") as file:
+                file.write(f"{self.content['made_on']}\n")
+        else:
+            self.content["made_on"] = self.marks()[0]
+            self.save()
+
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        if not self.path.exists() and not self.content.get("made_on"):
+            self.content["made_on"] = self.marks()[0]
         text = HEAD + yaml.safe_dump(plain(self.content), sort_keys=False, allow_unicode=True, width=118)
         beside = self.path.with_name(self.path.name + ".new")       # so that a power cut leaves the old file or the new
         beside.write_text(text, encoding="utf-8")
@@ -97,19 +150,56 @@ class Book:
         self.drive(serial)
         return serial
 
+    def known(self, serial: str) -> str:
+        """What has been measured on this motor and when, in words. Empty if nothing has."""
+        drive = self.content["drives"].get(serial, {})
+        done = [f"{command} ({drive[what].get('date', 'no date')})" for what, command in RESULTS.items()
+                if isinstance(drive.get(what), dict)]
+        return ", ".join(done)
+
+    def in_words(self, serial: str) -> str:
+        drive = self.drive(serial)
+        return f"motor {serial} ({drive['model']}, CAN number {drive.get('can_id', '?')})"
+
     def note(self, serial: str, what: str, values: dict, run: Path | None = None) -> None:
         """Writes one result about a motor, with its date and the folder of the run."""
         self.drive(serial)[what] = {**values, "date": today(), **({"run": run.name} if run else {})}
 
-    def others(self) -> dict[str, dict[Path, dict]]:
-        """What the other files of this folder know about motors, by serial number: a leg finds the rig's results."""
-        found: dict[str, dict[Path, dict]] = {}
+    def beside(self) -> dict[Path, Book]:
+        """The other files of this folder that know a motor: real ones beside a real one, virtual beside virtual."""
+        found = {}
         for path in sorted(self.path.parent.glob("*.yaml")):
-            if path.name in (self.path.name, "template.yaml"):
-                continue
-            content = Book.open(path).content
-            if bool(content.get("synthetic")) == bool(self.content.get("synthetic")):
-                for serial, drive in content["drives"].items():
+            if path.name not in (self.path.name, "template.yaml"):
+                book = Book.open(path)
+                if book.content["drives"] and bool(book.content.get("synthetic")) == bool(self.content.get("synthetic")):
+                    found[path] = book
+        return found
+
+    def ask_source(self, person) -> None:
+        """A leg's motors were measured on the rig. The person says once in which file, and this file remembers it."""
+        files = {path.stem: book for path, book in self.beside().items()}
+        if self.content.get("motors_from") in files or not files:
+            return
+        mine = [name for name, book in files.items() if book.is_ours()]
+        newest = max(mine, key=lambda name: dates(files[name].content)[-1:], default="")
+        for name, book in files.items():
+            person.tell(f"{name}: motors {', '.join(book.content['drives'])}; last entry of "
+                        f"{(dates(book.content) or ['no date'])[-1]}"
+                        + ("" if book.is_ours() else ". It was not made on this computer") + ".")
+        while (name := person.ask("Which of these files has the results of your motor rig?"
+                                  + (f" Only Enter means {newest}." if newest else "")) or newest) not in files:
+            person.tell(f"There are: {', '.join(files)}.")
+        files[name].ask_whose(person)
+        self.content["motors_from"] = name
+
+    def others(self) -> dict[str, dict[Path, dict]]:
+        """What the file of the rig knows about motors, by serial number. Until the person has named that file: what
+        this computer's own files know. Never somebody else's."""
+        found: dict[str, dict[Path, dict]] = {}
+        source = self.content.get("motors_from")
+        for path, book in self.beside().items():
+            if path.stem == source if source else book.is_ours():
+                for serial, drive in book.content["drives"].items():
                     found.setdefault(serial, {})[path] = drive
         return found
 

@@ -14,8 +14,9 @@ constexpr double kHandStiffness = 40.0;   // what an arm does: firm, not violent
 constexpr double kHandStrength = 15.0;    // N·m
 constexpr double kStopStiffness = 600.0;  // of the rubber: about 35 N·m over the 4 degrees from stop_deg to hard_deg
 constexpr double kStopDamping = 3.0;
-constexpr double kArmStiffness = 3000.0;  // lever, load cell and mount together. Estimated
+constexpr double kBrakeStiffness = 3000.0;  // N·m/rad, from the output over the cork to the load cell. Estimated
 constexpr double kArmDamping = 3.0;
+constexpr double kRodStiffness = 40000.0;    // N·m/rad, before the rod ends slide
 constexpr double kPlateStiffness = 40000.0;  // N/m
 constexpr double kPlateDamping = 200.0;
 constexpr double kNewPose = 0.002;  // rad a joint may move before the leg's geometry is worked out again
@@ -71,15 +72,16 @@ Chain chain(const trike::config::LegGeometry& leg, double roll, double pitch, do
 
 class BenchPlant final : public Plant {
  public:
-  explicit BenchPlant(const BenchOptions& options) : o_(options) { axes.resize(2); }
+  BenchPlant(const BenchOptions& options, const Real& real, const double& warmer)
+      : o_(options), real_(real), warmer_(warmer) {
+    axes.resize(2);
+  }
 
   void step(const std::vector<double>& torques, double step) override {
     const std::array<double, 2> t{torques[0] + outside(0), torques[1] + outside(1)};
-    double first = axes[0].inertia;
-    if (o_.setup == Bench::kDisc) first += o_.disc_inertia;
     if (o_.setup == Bench::kCoupled) {
       // Face to face, so one turns the other way round. The coupling is stiff.
-      const double both = first + axes[1].inertia;
+      const double both = axes[0].inertia + axes[1].inertia;
       const double friction = axes[0].friction;
       axes[0].friction += axes[1].friction;
       move(0, (t[0] - t[1]) / both, both, step);
@@ -88,24 +90,82 @@ class BenchPlant final : public Plant {
       axes[1].speed = -axes[0].speed;
       return;
     }
-    double press = 0.0;
-    if (o_.setup == Bench::kArm) {
-      press = kArmStiffness * axes[0].angle + kArmDamping * axes[0].speed;
-      first += 0.01;                         // the lever
-    } else if (o_.setup == Bench::kBrake) {  // the output drags the brake along until it slips
-      dragged_ = std::clamp(dragged_ + axes[0].speed * step, -o_.brake / kArmStiffness, o_.brake / kArmStiffness);
-      press = std::clamp(kArmStiffness * dragged_ + kArmDamping * axes[0].speed, -o_.brake, o_.brake);
-    }
-    force_ = press / o_.arm_length;
-    move(0, (t[0] - press) / first, first, step);
+    first(t[0], step);
     move(1, t[1] / axes[1].inertia, axes[1].inertia, step);
   }
 
   double load_cell_force() const override { return force_; }
+  const Axis& at_sensor(std::size_t i) const override {
+    return i == 0 && real_.encoder > 0.5 && geared() ? output_ : axes[i];
+  }
 
  private:
+  bool geared() const { return real_.gear > 0.0 && (o_.setup == Bench::kArm || o_.setup == Bench::kDisc); }
+
+  // The motor under test: its rotor, its gear, and what sits on the output.
+  void first(double motor, double step) {
+    Axis& rotor = axes[0];
+    double more = real_.face_plate;  // kg·m2 behind the gear
+    if (o_.setup == Bench::kDisc) more += o_.disc_inertia;
+    if (o_.setup == Bench::kArm) more += real_.arm_inertia;
+    if (!geared()) {
+      const double held = against(rotor, step);
+      rub(motor - held, rotor.inertia + more, held, step);
+      output_ = rotor;
+      return;
+    }
+    const double held = against(output_, step);
+    const double twist = rotor.angle - output_.angle, gap = 0.5 * real_.play;
+    const double spring = std::fabs(twist) <= gap ? 0.0 : real_.gear * (twist - std::copysign(gap, twist));
+    // Some damping while the teeth touch: a twentieth of what would stop the swing at once
+    const double damping = spring == 0.0 ? 0.0 : 0.1 * std::sqrt(real_.gear * std::min(rotor.inertia, more));
+    const double through = spring + damping * (rotor.speed - output_.speed);
+    rub(motor - through, rotor.inertia, through, step);
+    output_.speed += (through - held) / more * step;
+    output_.angle += output_.speed * step;
+  }
+
+  // The torque with which the outside world holds against the output.
+  double against(const Axis& output, double step) {
+    if (o_.setup == Bench::kDisc) return real_.disc_off * std::cos(output.angle);
+    if (o_.setup == Bench::kArm) {
+      const double press =
+          real_.arm_stiffness * (output.angle - real_.rod_out / o_.arm_length) + kArmDamping * output.speed;
+      const double most = real_.rod * std::fabs(press);  // what rubs in the rod ends does not reach the load cell
+      rod_ = std::clamp(rod_ + kRodStiffness * output.speed * step, -most, most);
+      force_ = press / o_.arm_length;
+      return press + rod_ + real_.arm_weight;
+    }
+    if (o_.setup == Bench::kBrake) {  // the output drags the brake along until it slips
+      const double most = o_.brake / kBrakeStiffness;
+      dragged_ = std::clamp(dragged_ + output.speed * step, -most, most);
+      const double held = std::clamp(kBrakeStiffness * dragged_ + kArmDamping * output.speed, -o_.brake, o_.brake);
+      force_ = held / o_.arm_length;
+      return held;
+    }
+    force_ = 0.0;
+    return 0.0;
+  }
+
+  // The first axis moves like the others, but its friction is that of a real gear: larger until it moves, larger one
+  // way, larger under load, smaller when it is warm.
+  void rub(double torque, double inertia, double through, double step) {
+    Axis& a = axes[0];
+    const double plain = a.friction;
+    a.friction += real_.friction_load * std::fabs(through);
+    a.friction *= std::max(0.1, 1.0 - real_.friction_warm * warmer_);
+    if (a.speed == 0.0) a.friction *= real_.friction_static;
+    if (a.speed + torque / inertia * step < 0.0) a.friction *= real_.friction_minus;
+    move(0, torque / inertia, inertia, step);
+    a.friction = plain;
+  }
+
   const BenchOptions& o_;
+  const Real& real_;
+  const double& warmer_;
+  Axis output_;
   double force_ = 0.0;
+  double rod_ = 0.0;      // N·m
   double dragged_ = 0.0;  // rad
 };
 
@@ -255,7 +315,9 @@ void Plant::move(std::size_t i, double acceleration, double inertia, double step
   a.angle += a.speed * step;
 }
 
-std::unique_ptr<Plant> make_bench(const BenchOptions& options) { return std::make_unique<BenchPlant>(options); }
+std::unique_ptr<Plant> make_bench(const BenchOptions& options, const Real& real, const double& warmer) {
+  return std::make_unique<BenchPlant>(options, real, warmer);
+}
 
 std::unique_ptr<Plant> make_legs(const std::vector<trike::config::Slot>& slots, const double& plate) {
   return std::make_unique<LegPlant>(slots, plate);

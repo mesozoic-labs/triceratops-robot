@@ -97,7 +97,7 @@ class Bench:
                                                                                       "friction": t["friction"]},
                      "motion": {n: t[f"motion_{n}"] for n in SCALES} | {"decided": list(SCALES)},
                      "first_motion": {"ms": 50}}
-            drive |= {k: known[k] for k in ("first_motion",) * seen + things if k in known}
+            drive |= {k: known[k] | {"date": "2026-01-01"} for k in ("first_motion",) * seen + things if k in known}
             if self.profile == "bench":
                 book.content["on_rig"] = serial
             elif "zero" in things:

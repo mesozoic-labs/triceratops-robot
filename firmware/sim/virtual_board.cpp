@@ -35,6 +35,8 @@ constexpr char kUsage[] =
     "  --truth FILE          write what the drives are really like to this file, as JSON\n"
     "  --start-by-hand       wait for the command `start` instead of pressing the start button whenever possible\n"
     "  --heat-speed X        the drives warm up X times faster than in life (1)\n"
+    "  --set KEY=VALUE       what else a real motor has: play in its gear, friction that sticks, copper that resists\n"
+    "                        more when it is hot, ... Once or more. The command set lists all of it\n"
     "  --timeout-reply R     how drives answer 0xB3: echo (as the manual's text says) or zero (as its example shows)\n"
     "  --stop-delay S        leg and robot: how long the stop circuit waits for the sitting down, s (1.5)\n"
     "  --clock US            where the board's microsecond clock starts; it wraps at 4294967296 (0)\n"
@@ -88,8 +90,7 @@ Settings read_options(int count, char** values) {
       if (++i >= count) throw std::invalid_argument(name + " needs a value");
       return values[i];
     };
-    const auto number = [&] {
-      const std::string t = text();
+    const auto number_in = [&](const std::string& t) {
       std::size_t used = 0;
       double value = 0.0;
       try {
@@ -102,6 +103,7 @@ Settings read_options(int count, char** values) {
       }
       return value;
     };
+    const auto number = [&] { return number_in(text()); };
     const auto from = [&](double least) {
       const double value = number();
       if (value < least) throw std::invalid_argument(name + " is too small");
@@ -136,7 +138,11 @@ Settings read_options(int count, char** values) {
     else if (name == "--truth") s.truth = text();
     else if (name == "--start-by-hand") s.world.start_by_hand = true;
     else if (name == "--heat-speed") s.world.heat_speed = from(0.0);
-    else if (name == "--timeout-reply") s.world.timeout_echo = one_of({"echo", "zero"}) == "echo";
+    else if (name == "--set") {
+      const std::string t = text();
+      const std::size_t at = std::min(t.find('='), t.size());
+      s.world.real.emplace_back(t.substr(0, at), number_in(t.substr(std::min(at + 1, t.size()))));
+    } else if (name == "--timeout-reply") s.world.timeout_echo = one_of({"echo", "zero"}) == "echo";
     else if (name == "--stop-delay") s.world.stop_delay = from(0.0);
     else if (name == "--clock") s.world.clock = whole();
     else if (name == "--setup") {

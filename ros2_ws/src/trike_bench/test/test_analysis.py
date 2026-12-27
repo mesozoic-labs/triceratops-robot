@@ -10,7 +10,7 @@ import pytest
 from bench import Bench
 
 from trike_bench import arm, free, leg, stops
-from trike_bench.log import Run, read
+from trike_bench.log import Run, older, read
 from trike_bench.robot import RIG
 
 GEAR, RIG_GIVES, PLAY = 0.0067, 0.0044, 0.05      # degrees per N·m of the gear and of the rig at 110 mm, and degrees
@@ -39,7 +39,8 @@ def with_soft_gear(run, hole, rng):
 def test_old_runs_are_found_without_their_recordings(sweep, tmp_path):
     """Two hours of `hold` take seconds to read. A tool that did so while the motor has power would lose its permit."""
     shutil.copytree(sweep.folder, tmp_path / sweep.folder.name, ignore=shutil.ignore_patterns("*.csv"))
-    (old,) = arm.newest(tmp_path, "gear", sweep.about["drive"]["serial"])
+    (old,) = older(tmp_path, "gear", [sweep.about["made_on"]], sweep.about["drive"]["serial"])
+    assert not older(tmp_path, "gear", ["another computer"], sweep.about["drive"]["serial"])
     assert old.result["deg_per_Nm"] == sweep.result["deg_per_Nm"]
 
 

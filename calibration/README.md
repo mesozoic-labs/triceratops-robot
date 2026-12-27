@@ -5,8 +5,9 @@ no data sheet can tell: which way each motor counts, how much torque an ampere m
 
 **Never use the file of another robot.** With a wrong direction or zero a leg runs into its stops with full force.
 
-There is no file of a real machine here yet, because nothing has been built. [`template.yaml`](template.yaml) shows the
-form with invented numbers.
+So your own files stay on your computer: git leaves them alone, and a download never brings a file of somebody else into
+this folder. What builders have sent lies in [`measurements/`](../measurements/README.md). `python -m trike_bench share`
+puts a copy of yours there. [`template.yaml`](template.yaml) shows the form with invented numbers.
 
 ## How a file is made
 
@@ -23,9 +24,13 @@ on is always in it: the date, and as `run` the folder in [`bench_data/`](../benc
 
 A result that is not good is shown to you, but not written here.
 
+**Whose file is it?** Each computer writes a random number of its own into its files and recordings (`made_on`). It
+keeps that number in `.this-computer`, beside the files. A file with another number is asked for once, by its name and
+its date. Say `y` only if you made it yourself, on another computer, with the very same rig and motors.
+
 **From the rig into the leg:** nothing to copy. When a motor sits in a leg, `direction` and `zero` look for its serial
-number in the other files of this folder, take over the newest result of each test, and tell you from which file. So
-keep the files of the rig and of the leg side by side.
+number in the file of the rig (`motors_from`), take over the newest result of each test, and tell you from which file.
+So keep the files of the rig and of the leg side by side.
 
 ## How it gets onto the board
 

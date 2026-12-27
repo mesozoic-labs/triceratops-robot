@@ -38,6 +38,9 @@ struct Options {
   double cell_capacity = 490.5;  // N, a 50 kg load cell as on the motor rig
   double cell_output = 2.0;      // mV/V at that force
   double plate = NAN;            // leg: height of the foot plate from the chassis origin, m. NaN: none
+
+  std::vector<std::pair<std::string, double>> real;  // what else a real motor has (real.hpp): key and value
+  bool says_real = false;                            // for tests alone: the board does not say that it is a virtual one
 };
 
 class World final : public trike::Board {
@@ -58,8 +61,9 @@ class World final : public trike::Board {
   // Does what a line of text says (see help()). Returns what to show for it.
   std::string command(const std::string& line);
   static std::string help();
-  std::string truth() const;   // everything a builder would have to find out, as JSON
-  std::string status() const;  // one line
+  std::string truth() const;    // everything a builder would have to find out, as JSON
+  std::string status() const;   // one line
+  std::string present() const;  // the first drive as it is now, as JSON
 
   void press_stop() { stop_pressed_ = true; }
   void release_stop() { stop_pressed_ = false; }
@@ -114,11 +118,15 @@ class World final : public trike::Board {
   void write_calibration();
   std::size_t slot_of(const std::string& name) const;  // name or CAN ID
   uint32_t clock_at(double time) const;
+  trike::Controller::Start start() const;
+  bool set(const std::string& key, double value);
 
   Options options_;
   std::mt19937 random_;
   std::vector<trike::config::Slot> slots_;
   std::vector<VirtualDrive> drives_;
+  Real real_;            // of the motor under test, or of every motor of a leg
+  double warmer_ = 0.0;  // K, the first motor above 25 degrees C
   std::unique_ptr<Plant> plant_;
   std::array<CanBus, trike::kBuses> buses_;
   std::array<bool, trike::kBuses> bus_off_{};
@@ -164,6 +172,7 @@ class World final : public trike::Board {
   double next_sample_ = 0.0;
   std::vector<double> samples_;
   double sample_time_ = 0.0;
+  double crept_ = 0.0;  // N that the load cell has got used to
 
   std::vector<Arrival> arrivals_;
   std::vector<double> torques_;

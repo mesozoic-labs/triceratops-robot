@@ -3,7 +3,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(trike_sim CXX)
 
-add_library(trike_sim STATIC can_bus.cpp plant.cpp virtual_drive.cpp world.cpp)
+add_library(trike_sim STATIC can_bus.cpp plant.cpp real.cpp virtual_drive.cpp world.cpp)
 target_include_directories(trike_sim PUBLIC .)
 target_link_libraries(trike_sim PUBLIC trike_core)
 

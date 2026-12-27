@@ -26,7 +26,7 @@ def options(parser) -> None:
 def measure(s: Session, o) -> None:
     rig.begin(s, "C")
     need_full(s)
-    most = min(MOST, limits(rig.model(s), True)[0])
+    most = min(MOST, limits(s.motor, True)[0])
     plan = o.rpm or [5.0, 10.0, 20.0, 30.0]
     s.person.confirm(f"The motor turns against the brake, both ways, {len(plan)} speeds up to {max(plan):g} rpm, with "
                      f"{most:g} N·m at most. The disc and the cork get hot. Stop if it smells burnt or grabs.")

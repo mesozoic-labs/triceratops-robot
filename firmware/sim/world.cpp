@@ -41,11 +41,11 @@ constexpr double kClampOff = 0.5;     // V
 constexpr double kClampNeeds = 10.0;  // V, or it does nothing
 constexpr double kClampEmpty = 0.4;   // s, 1000 ohm x 0.4 mF at its input
 constexpr double kBrakeOhms = 2.0;
-constexpr double kCapacitor = 0.0055;  // F, on the bus
-// F. The rig has only what is in the clamp (0.8 mF, not measured) and in the drive (electrical/rig/README.md).
-constexpr double kRigCapacitor = 0.00083;
+// F, on the bus. The rig has only what is in the clamp (0.8 mF, not measured) and in the drive: Real::capacitor and
+// electrical/rig/README.md.
+constexpr double kCapacitor = 0.0055;
 constexpr double kSamplePeriod = 0.0005;  // s, load cell
-constexpr float kAir = 25.0F;             // degrees C
+constexpr double kCreepTime = 1200.0;     // s until a load cell has got used to most of its load. Estimated
 
 const config::Profile& profile_named(const std::string& name) {
   for (const config::Profile& p : config::kProfiles) {
@@ -67,7 +67,7 @@ World::World(const Options& options)
   if (std::isnan(options_.bench.arm_length)) {  // each motor has its own hole in the rig's arm
     options_.bench.arm_length = options_.bench.setup == Bench::kArm && options_.dut == "x6" ? 0.160 : 0.110;
   }
-  plant_ = bench ? make_bench(options_.bench) : make_legs(slots_, options_.plate);
+  plant_ = bench ? make_bench(options_.bench, real_, warmer_) : make_legs(slots_, options_.plate);
   for (std::size_t i = 0; i < slots_.size(); ++i) {
     const bool large = bench ? (i == 0 ? options.dut : options.load) == "x6" : is_x6(config::kDrives[slots_[i].drive]);
     Truth truth = random_truth(random_, large);
@@ -80,16 +80,41 @@ World::World(const Options& options)
     axis.friction = truth.friction;
     axis.damping = truth.damping;
   }
+  for (const auto& [key, value] : options.real) {
+    if (!set(key, value)) throw std::invalid_argument("--set does not know '" + key + "'");
+  }
   // Without power a leg hangs down. Let it.
   const std::vector<double> nothing(slots_.size(), 0.0);
   for (int i = 0; i < 30000; ++i) plant_->step(nothing, kCycle / kSteps);
 
   clock_zero_ = -static_cast<double>(options.clock) * 1e-6;
   if (options.calibrated) write_calibration();
+  controller_.emplace(*this, start());
+}
+
+trike::Controller::Start World::start() const {
   trike::Controller::Start start;
-  start.firmware = "virtual board";
-  start.virtual_board = true;
-  controller_.emplace(*this, start);
+  start.firmware = options_.says_real ? "0123456789" : "virtual board";
+  start.virtual_board = !options_.says_real;
+  return start;
+}
+
+bool World::set(const std::string& key, double value) {
+  double* const found = real_.find(key);
+  if (found == nullptr) return false;
+  *found = value;
+  for (std::size_t i = 0; i < (on_rig() ? 1U : drives_.size()); ++i) {
+    drives_[i].real = real_;
+    Truth& truth = drives_[i].truth();
+    Axis& axis = plant_->axes[i];
+    if (std::isnan(value)) continue;  // it stays as it is
+    if (key == "kt") truth.torque_per_amp = value;
+    if (key == "delay") truth.command_delay = value;
+    if (key == "inertia") truth.inertia = axis.inertia = value;
+    if (key == "friction") truth.friction = axis.friction = value;
+    if (key == "damping") truth.damping = axis.damping = value;
+  }
+  return true;
 }
 
 void World::write_calibration() {
@@ -164,10 +189,8 @@ void World::run_board() {
 }
 
 void World::restart(trike::link::ResetCause cause) {
-  trike::Controller::Start start;
-  start.firmware = "virtual board";
-  start.virtual_board = true;
-  start.reset_cause = cause;
+  trike::Controller::Start again = start();
+  again.reset_cause = cause;
   outputs_ = trike::Outputs{};
   arrivals_.clear();
   to_board_.clear();
@@ -176,7 +199,7 @@ void World::restart(trike::link::ResetCause cause) {
   clock_zero_ = time_;
   awake_at_ = time_ + kBoardStart;
   for (CanBus& bus : buses_) bus.drop_from_board();
-  controller_.emplace(*this, start);
+  controller_.emplace(*this, again);
 }
 
 uint32_t World::clock_at(double time) const {
@@ -241,10 +264,11 @@ void World::run_supply(double step) {
   supply_current_ = fed ? std::max((kSupplyVolts - volts_) / ohms, 0.0) : 0.0;
   if (!fed) clamp_input_ *= 1.0 - step / kClampEmpty;
   else clamp_input_ = contactor_ ? kSupplyVolts : volts_;
-  if (volts_ > clamp_input_ + kClampOn) braking_ = true;
+  if (volts_ > clamp_input_ + kClampOn && real_.clamp > 0.5) braking_ = true;
   if (volts_ < clamp_input_ + kClampOff || volts_ < kClampNeeds) braking_ = false;
   const double lost = volts_ / (braking_ ? kBrakeOhms : 1000.0);
-  volts_ += (supply_current_ - power / std::max(volts_, 10.0) - lost) * step / (on_rig() ? kRigCapacitor : kCapacitor);
+  const double capacitor = on_rig() ? real_.capacitor : kCapacitor;
+  volts_ += (supply_current_ - power / std::max(volts_, 10.0) - lost) * step / capacitor;
   volts_ = std::max(volts_, 0.0);
   if (forced_volts_ && contactor_) volts_ = *forced_volts_;
 }
@@ -283,15 +307,20 @@ void World::run_buses(double until) {
 void World::run_plant(double step) {
   torques_.resize(slots_.size());
   for (std::size_t i = 0; i < slots_.size(); ++i) {
-    const Axis& axis = plant_->axes[i];
+    const Axis& axis = plant_->at_sensor(i);
     torques_[i] =
         slots_[i].sign * drives_[i].torque(slots_[i].sign * axis.angle, slots_[i].sign * axis.speed, time_, step);
   }
+  warmer_ = drives_[0].temperature() - 25.0;
   plant_->step(torques_, step);
   if (time_ >= next_sample_) {
     next_sample_ += kSamplePeriod;
-    std::normal_distribution<double> noise(0.0, 2e-5);  // mV/V, about 10 mN of a 100 kg cell. Estimated
-    samples_.push_back(plant_->load_cell_force() / options_.cell_capacity * options_.cell_output + noise(random_));
+    std::normal_distribution<double> noise(0.0, real_.cell_noise);  // about 10 mN of a 100 kg cell. Estimated
+    const double force = plant_->load_cell_force() + real_.cable + real_.hanging;
+    crept_ += (force - crept_) * std::min(1.0, options_.heat_speed * kSamplePeriod / kCreepTime);
+    const double felt = real_.cell_scale * (force + real_.cell_creep * crept_);
+    const double zero = real_.cell_zero + real_.cell_drift * (drives_[0].air() - real_.air);
+    samples_.push_back(felt / options_.cell_capacity * options_.cell_output + zero + noise(random_));
     if (samples_.size() > 4) samples_.erase(samples_.begin());
     sample_time_ = time_;
   }
@@ -320,10 +349,11 @@ trike::Inputs World::read_inputs() {
   in.bus_off = bus_off_;
   if (slots_.size() <= 3) {  // the boxes of the rig and of the leg have these sensors
     const auto drive = [&](std::size_t i) { return static_cast<float>(drives_[i].case_temperature()); };
-    const auto plate = [&](std::size_t i) { return kAir + 0.5F * (drive(i) - kAir); };  // half as warm: estimated
+    const auto air = static_cast<float>(drives_[0].air()), share = static_cast<float>(real_.plate);
+    const auto plate = [&](std::size_t i) { return air + share * (drive(i) - air); };
     // Chapter 5 of the guide: on the motor, on its plate, in the air, none. Chapter 12: on the plates of the drives.
-    if (on_rig()) in.case_temperature = {drive(0), plate(0), kAir, NAN};
-    else in.case_temperature = {plate(0), plate(1), plate(2), kAir};
+    if (on_rig()) in.case_temperature = {drive(0), plate(0), air, NAN};
+    else in.case_temperature = {plate(0), plate(1), plate(2), air};
     in.load_cell_present = true;
     in.load_cell_count = samples_.size();
     for (std::size_t i = 0; i < samples_.size(); ++i) in.load_cell[i] = static_cast<float>(samples_[i]);
@@ -388,7 +418,10 @@ std::string World::help() {
          "hand J DEG | hand J off          a person moves joint J to an angle, and lets go\n"
          "brake T                          the brake holds with T N m (bench, --setup brake)\n" +
          std::string(plate) +
+         "set KEY VALUE                    what else a real motor has: play, friction that sticks, ... \"set\" alone\n"
+         "                                 lists all of it\n"
          "truth                            what this board's drives are really like, as JSON\n"
+         "now                              the first drive as it is now, as JSON: warmth, torque, load cell, supply\n"
          "status                           one line about now\n";
 }
 
@@ -414,7 +447,11 @@ std::string World::command(const std::string& line) {
     if (word == "help") return help();
     if (word == "truth") return truth();
     if (word == "status") return status();
-    if (word == "stop") {
+    if (word == "now") return present();
+    if (word == "set" && first.empty()) return Real::help();
+    if (word == "set") {
+      if (!set(first, number(second))) return "there is no '" + first + "' to set. \"set\" alone lists what there is\n";
+    } else if (word == "stop") {
       press_stop();
     } else if (word == "release") {
       release_stop();
@@ -503,6 +540,17 @@ std::string World::status() const {
     out << text;
   }
   out << " deg\n";
+  return out.str();
+}
+
+std::string World::present() const {
+  const VirtualDrive& d = drives_[0];
+  std::ostringstream out;
+  out.precision(9);
+  out << "{\"winding\": " << d.temperature() << ", \"case\": " << d.case_temperature() << ", \"air\": " << d.air()
+      << ", \"torque\": " << slots_[0].sign * d.truth().direction * d.last_torque()
+      << ", \"load_cell_N\": " << plant_->load_cell_force() << ", \"watts\": " << d.power_used()
+      << ", \"bus_V\": " << volts_ << ", \"supply_A\": " << supply_current_ << "}\n";
   return out.str();
 }
 

@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
 from . import link_messages as msg
 from .board import Board, Trouble
-from .book import model_of, today
+from .book import RESULTS, model_of, today
 from .robot import CONTROL, JOINTS
-from .session import Session
+
+if TYPE_CHECKING:
+    from .session import Session
 
 BOOT = 2.0          # s that a drive may need after power on until it answers. Estimated
 AFTER_ROM = 0.3     # s that a drive may be deaf after it has written its memory
@@ -35,6 +38,11 @@ def name_of(board: Board, bus: int, node: int) -> str:
         letters += reply[3:]
     text = letters.split(b"\0")[0].decode("ascii", "replace")
     return "".join(c if c.isprintable() else " " for c in text).strip()
+
+
+def version_of(board: Board, bus: int, node: int) -> int | None:
+    """The date of the maker's program inside it."""
+    return number(ask(board, bus, node, 0xB2))
 
 
 def search(s: Session) -> list[tuple[int, int]]:
@@ -85,15 +93,21 @@ def measure_setup(s: Session, o) -> None:
                       f"There is more than one motor: {', '.join(str(n) for _, n in found)}. Unplug all but one.")
     bus, node = found[0]
     name = name_of(s.board, bus, node)
-    version, minutes = number(ask(s.board, bus, node, 0xB2)), (number(ask(s.board, bus, node, 0xB1)) or 0) / 60000
+    version, minutes = version_of(s.board, bus, node), (number(ask(s.board, bus, node, 0xB1)) or 0) / 60000
     s.person.tell(f"Found: CAN number {node}, name '{name}', program of {version}, {minutes:.0f} minutes since it was "
                   "switched on." if name else f"Found: CAN number {node}. It tells no name.")
+    book = s.book
     while True:
         serial = s.person.ask("What is the serial number on its label? If there is none, choose a short name and write "
                               "it on the motor.")
-        if re.fullmatch(r"[\w.-]{1,40}", serial):
+        if not re.fullmatch(r"[\w.-]{1,40}", serial):
+            s.person.tell("Letters, digits, dots and hyphens, please. No spaces.")
+        elif not (known := book.known(serial)) or s.person.yes(
+                f"{book.path.name} knows a motor {serial} already, with {known}. All of that will count for this motor. Is "
+                "it the same one?"):
             break
-        s.person.tell("Letters, digits, dots and hyphens, please. No spaces.")
+        else:
+            s.person.tell("Then this one needs a name of its own. Write it on the motor.")
     kind, by_label = model_of(name), False
     if kind and not s.person.yes(f"Does its label say {kind}?"):
         raise Trouble(f"The motor says '{name}' and its label something else. Ask the shop before you use it.")
@@ -103,10 +117,14 @@ def measure_setup(s: Session, o) -> None:
         if kind == "neither":
             raise Trouble("These tools know only the two motors of this robot.")
 
-    book = s.book
     drive = book.content["drives"].setdefault(serial, {})
     if drive.get("model", kind) != kind:
         raise Trouble(f"{book.path} says that {serial} is an {drive['model']}.")
+    if known and drive.get("version") and version and drive["version"] != version:
+        s.person.tell(f"The program inside {serial} is of {version} now, it was of {drive['version']}. So nothing that was "
+                      "measured before counts any more. Begin with chapter 9 again.")
+        for what in RESULTS:
+            drive.pop(what, None)
     drive |= {"model": kind, "name": name, "version": version, "can_id": node, "seen": today()}
     if by_label:
         drive["label_read"] = True

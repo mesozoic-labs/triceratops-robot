@@ -5,12 +5,14 @@
 // Section numbers are those of the maker's "CAN BUS Motor Motion Protocol V4.4".
 #pragma once
 
+#include <cmath>
 #include <cstdint>
 #include <deque>
 #include <random>
 #include <string>
 
 #include "can_bus.hpp"
+#include "real.hpp"
 #include "trike/robot_config.hpp"
 
 namespace sim {
@@ -79,14 +81,19 @@ class VirtualDrive {
   bool plugged = true;
   bool hears = true;  // false: its CAN wire is broken, but it has power
   void set_errors(uint16_t bits) { errors_ = bits; }
-  void set_temperature(double degrees) { winding_ = case_ = degrees; }
+  void set_temperature(double degrees) { winding_ = case_ = side_ = degrees; }
   void set_node(int node) { node_ = node; }
   double heat_speed = 1.0;  // how much faster than in life it warms up
+  Real real;                // what the plain model leaves out
 
   bool powered() const { return powered_; }
   bool limp() const { return mode_ == Mode::kLimp; }
   int node() const { return node_; }
   double temperature() const { return winding_; }
+  double told_temperature() const {
+    return real.sensor_share * winding_ + (1.0 - real.sensor_share) * case_ + real.sensor;
+  }
+  double air() const { return air_; }
   double case_temperature() const { return case_; }
   double power_used() const { return power_used_; }  // W from the supply, negative while it brakes
   double last_torque() const { return torque_; }     // drive sign
@@ -107,6 +114,7 @@ class VirtualDrive {
   void obey(const Order& order, double now);
   void go_limp();
   void write_rom(double now);
+  double per_amp() const;  // N·m for each ampere that it counts, now
   Bytes status2(uint8_t command) const;
   double percent_limit(uint8_t percent) const;
 
@@ -118,10 +126,12 @@ class VirtualDrive {
   bool powered_ = false;
   double boot_left_ = 0.0;
   double volts_ = 0.0;
-  double turns_ = 0.0;  // whole turns forgotten at a start, rad
+  double turns_ = 0.0;       // whole turns forgotten at a start, rad
+  double last_angle_ = 0.0;  // before the power went
   bool forget_turns_ = false;
 
   Mode mode_ = Mode::kLimp;
+  double hold_at_ = NAN;  // where it stood when it was told to let go, for one that holds its place instead
   Order order_;
   std::deque<Order> coming_;
   double last_frame_ = 0.0;
@@ -142,6 +152,10 @@ class VirtualDrive {
   uint16_t errors_ = 0;
   double winding_ = 25.0;
   double case_ = 25.0;
+  double side_ = 25.0;
+  double air_ = 25.0;
+  double heat_time_ = 0.0;                // s of the slow things, heat_speed times as fast
+  mutable std::mt19937 dice_{20260101U};  // for noise and jitter alone, so that the rest stays as the seed drew it
 };
 
 }  // namespace sim

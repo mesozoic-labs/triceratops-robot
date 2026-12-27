@@ -47,8 +47,9 @@ hand at a red button for it.
    python3 electrical/rig/watch.py test
    ```
 
-2. Open a terminal in the repository and activate the tools. Give your rig a name. All results go into a file with this
-   name.
+2. Open a terminal in the repository and activate the tools. Give your rig a name of its own, such as `rig-blue`.
+   [`measurements/`](../../measurements/README.md) shows which ones are taken. All results go into a file with this
+   name. This guide writes `rig` wherever your name belongs.
 
    ```bash
    source ~/trike/bin/activate
@@ -67,6 +68,7 @@ hand at a red button for it.
    | `Press START and let it go. Then switch OUTPUT ... on.` | that, in this order. The voltmeter lights up |
    | `Found: CAN number 1, name ...` | Compare the name with the label on the motor |
    | `What is the serial number on its label?` | Type it as it stands there. No number? Choose a short name and write it on the motor |
+   | `... knows a motor ... already ... Is it the same one?` | `y` only if it is the very same motor. A new one needs a name of its own |
    | `Does its label say X4?` | `y` or `n` |
 
    Right when it ends with `Write "CAN 1" on the motor.`
@@ -148,6 +150,7 @@ You do not need it for anything in this guide. If you use it, three things to kn
 | `No power after three minutes` | START comes first, then OUTPUT. The program tells the voltage that the board measures |
 | `This program was held up for ... seconds` | The computer was asleep or too busy, and the board has cut the power. Close other programs and start again |
 | `belongs to a real rig, and this is the virtual board`, or the other way round | Practice needs a name of its own: `export TRIKE_ROBOT=practice` |
+| `... was not made on this computer` | The file came with somebody else's measurements, or from another computer of yours. `y` only if it is your own, from this very rig. Else give your rig another name |
 
 Still stuck? [Open an issue](https://github.com/mesozoic-labs/triceratops-robot/issues) and paste what the terminal
 said.

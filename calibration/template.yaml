@@ -5,6 +5,8 @@ robot: template                 # the name of the file without .yaml
 who: Your name or a nickname    # it goes into every log. The file is public as soon as you publish it
 notes: Anything that you want to remember. The tools keep it. They throw away comments like this one.
 synthetic: true                 # true: made with the virtual board. Such a file is refused on a real rig or robot
+made_on: c00000000              # a random number of the computer that made it. Another computer asks before it uses it
+motors_from: my-rig             # only for a leg: the file in this folder with the results of the motor rig
 on_rig: '000000000001'          # the motor that is on the rig now, from `setup-drive`
 load_cell:                      # the rig's load cell, from `load-cell`
   newton_per_mV_per_V: 245.0

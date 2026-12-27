@@ -1,56 +1,85 @@
-"""report: what is known about every motor and about the leg, on one page, from the newest good run of each test."""
+"""report: what is known about every motor and about the leg, on one page. Of each test the run that counts, and before
+it a newer one that went wrong: a dead clamp must not hide behind a good day."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from .book import NEEDED, Book, load
+from .book import NEEDED, RESULTS, Book
+from .log import Run, summary
 from .robot import DRIVES
+from .session import first_torque
 
 EXAMPLE = "example-virtual"     # its motor has the same serial number as the one that everybody practices with
 
 
 def results(folder: Path, synthetic: bool) -> list[dict]:
-    """Every run with a result, the oldest first. Without the samples: a year of them would take long to read. A motor
-    comes from the rig into the leg, so its runs may lie in another folder beside this one."""
+    """Every run, the oldest first, also one that did not come to its end. Without the samples: a year of them would
+    take long to read. A motor comes from the rig into the leg, so its runs may lie in another folder beside this one."""
     found = []
-    for place in sorted((p.parent for p in folder.parent.glob("*/*/result.yaml")), key=lambda p: p.name):
-        about, result = load(place / "run.yaml"), load(place / "result.yaml")
-        serial = (about.get("drive") or {}).get("serial", "")
+    for place in sorted((p.parent for p in folder.parent.glob("*/*/run.yaml")), key=lambda p: p.name):
+        run = summary(place)
+        serial = (run.about.get("drive") or {}).get("serial", "")
         here = place.parent == folder
         ours = here or serial and place.parent.name != EXAMPLE
-        if ours and bool(about.get("synthetic")) == synthetic:
-            found.append({"folder": place.name if here else f"{place.parent.name}/{place.name}", "about": about,
-                          "result": result, "serial": serial})
+        if ours and bool(run.about.get("synthetic")) == synthetic:
+            found.append({"folder": place.name if here else f"{place.parent.name}/{place.name}", "about": run.about,
+                          "result": run.result, "serial": serial})
     return found
 
 
+def question(run: dict) -> tuple:
+    """Runs of one command with the same setup answer the same question. Each stop button has to pass by itself, so has
+    the red button at the first braking, and so has a leg that carries weight."""
+    about, settings = run["about"], run["about"].get("settings") or {}
+    alone = {"stops": (settings.get("button"), about["setup"]), "first-braking": (about["setup"], settings.get("button")),
+             "scaling": (about["setup"],), "gear": (settings.get("lever_m"),), "hold": (settings.get("position"),)}
+    return alone.get(about["command"], ())
+
+
 def kinds(runs: list[dict]) -> list[list[dict]]:
-    """Runs of one command that answer the same question. Each stop button has to pass by itself, and so has a leg that
-    carries weight."""
     groups: dict[tuple, list[dict]] = {}
     for run in runs:
-        about = run["about"]
-        same = (about["settings"].get("button"), about["setup"]) if about["command"] == "stops" else ()
-        groups.setdefault(same, []).append(run)
+        groups.setdefault(question(run), []).append(run)
     return list(groups.values())
 
 
-def chapter(title: str, runs: list[dict], commands: dict, wanted: list[str]) -> list[str]:
-    """The newest good run of each command, in the words of the command itself."""
+def counts(same: list[dict], kept: str) -> dict | None:
+    """The run whose numbers the robot uses: the one that the calibration file names. Else the newest good one."""
+    good = [r for r in same if r["result"].get("good", True)]
+    named = [r for r in good if r["folder"].split("/")[-1] == kept]
+    return (named or good or [None])[-1]
+
+
+def chapter(title: str, runs: list[dict], commands: dict, wanted: list[str], drive: dict) -> list[str]:
+    """Each command in its own words."""
     lines, open_tests = [title, ""], []
     for name in wanted:
-        done = False
-        for same in kinds([r for r in runs if r["about"]["command"] == name]):
-            good = [r for r in same if r["result"].get("good", True)]
-            if not good:
+        done = [r for r in runs if r["about"]["command"] == name]
+        kept = next((drive[what].get("run", "") for what, command in RESULTS.items()
+                     if command == name and isinstance(drive.get(what), dict)), "")
+        said: list[str] = []
+        for same in kinds(done):
+            run = counts(same, kept)
+            later = [r for r in same if run is None or same.index(r) > same.index(run)]
+            wrong = [r for r in later if not r["result"].get("good", True)]
+            if wrong:
+                last = wrong[-1]
+                said += [f"**{name}: the last try was not good.** {last['about']['date'][:10]}, `{last['folder']}`: "
+                         + "; ".join(last["result"].get("why") or ["no reason"]) + ". "
+                         + ("What counted before:" if run else "There is no good one."), ""]
+            if run is None:
                 continue
-            run, done = good[-1], True
-            lines += [f"**{name}**, {run['about']['date'][:10]}, `{run['folder']}`", ""]
-            lines += [f"- {line}" for line in commands[name].say(run["result"]) if line.strip()] + [""]
-        if not done:
-            tried = any(r["about"]["command"] == name for r in runs)
-            open_tests.append(name + (" (tried, not good enough)" if tried else ""))
+            said += [f"**{name}**, {run['about']['date'][:10]}, `{run['folder']}`", ""]
+            said += [f"- {line}" for line in commands[name].say(run["result"]) if line.strip()]
+            better = [r for r in later if r["result"].get("good", True)]
+            if better:
+                said.append(f"- A newer run went well, too, but the calibration file still names this one: "
+                            f"`{better[-1]['folder']}`. `analyze` with `--keep` would take it over.")
+            said.append("")
+        if not any(r["result"].get("good", True) for r in done):
+            open_tests.append(name + (" (tried, not good enough)" if done else ""))
+        lines += said
     if open_tests:
         lines += [f"Not done yet: {', '.join(open_tests)}.", ""]
     return lines
@@ -70,12 +99,13 @@ def report(book: Book, folder: Path, commands: dict) -> str:
         kind = DRIVES.get(drive["model"], {})
         gaps = [n for n in NEEDED if n not in drive]
         out += chapter(f"## Motor {serial}: {drive.get('name') or kind.get('name', drive['model'])}, CAN number "
-                       f"{drive.get('can_id', '?')}", [r for r in runs if r["serial"] == serial], commands, on_rig)
-        out += [f"The board holds this motor to 3 N·m and 20 rpm, until it has: {', '.join(gaps)}." if gaps else
+                       f"{drive.get('can_id', '?')}", [r for r in runs if r["serial"] == serial], commands, on_rig, drive)
+        out += [f"The board holds this motor to {first_torque(drive):g} N·m and 20 rpm, until it has: "
+                f"{', '.join(RESULTS[g] for g in gaps)}." if gaps else
                 "Calibrated: the board allows its full torque and speed.", ""]
     others = [r for r in runs if not r["serial"] and r["about"]["command"] in in_leg]
     if others or content["joints"]:
-        out += chapter("## The leg", others, commands, in_leg)
+        out += chapter("## The leg", others, commands, in_leg, {})
         gaps = book.missing("leg")
         out += ["Still missing for a whole leg:", "", *(f"- {g}" for g in gaps), ""] if gaps else [
             "All three joints are calibrated.", ""]

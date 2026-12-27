@@ -55,10 +55,15 @@ A shows what an ampere and a number in a command mean. Only then the board allow
 | 5 | [B: the steel disc](04-build-the-rig.md#step-9-the-steel-disc-setup-b) | twice `first-braking`, `inertia`, `speed` | an hour and a half |
 | 6 | [C: the brake](04-build-the-rig.md#step-11-the-brake-setup-c-an-extra), an extra | `brake` | two hours |
 
-**Every command works the same way.** It says which board answers, asks whether the rig stands right, waits for START
-and OUTPUT, says what will move, and begins only after you typed `yes`. At the end it prints the result. The recording
-goes into `bench_data/rig/`, what belongs to the motor into `calibration/rig.yaml`. If a result cannot be right, the
-program says so and keeps nothing.
+**Every command works the same way.** It says which board answers and **which motor it believes to have on the rig**. It
+asks whether the rig stands right, waits for START and OUTPUT, says what will move, and begins only after you typed
+`yes`. At the end it prints the result. The recording goes into `bench_data/rig/`, what belongs to the motor into
+`calibration/rig.yaml`. If a result cannot be right, the program says so and keeps nothing.
+
+> [!CAUTION]
+> **Another motor on the rig needs `setup-drive` before anything else** ([chapter 8](08-set-up-the-drives.md), part A).
+> No motor tells its serial number, so only you can see that it is another one. With the entry of the old motor the
+> board would allow the new one its full torque, although nobody has seen yet that it lets go.
 
 Begin with this in every new terminal:
 
@@ -322,13 +327,15 @@ The first one turns with 5 rpm, brakes, and goes a quarter faster each time. The
 press the red button each time: then the clamp has to work without the supply. After each press: OUTPUT off, button
 back, START, OUTPUT on.
 
-| Result | It means |
+| It says | It means |
 | --- | --- |
-| `The clamp works`: the voltage rose by 2 V or more, and never by more than 3 V | Go on |
-| `That proves nothing yet`: it rose by less than 2 V | The motor has burned the little energy itself. The same test with the disc will tell |
-| It rises by more than 3 V | The program stops. **The clamp does not work. No faster motion, no disc, no leg** until that is repaired. See [the first braking](../../electrical/rig/README.md#the-first-braking) |
+| `The clamp has not been needed yet. With the disc it will be` | Go on. A bare motor gives back too little to prove anything |
+| `Without the supply the bus rose by ... V at most` | Go on. Between 0 and 3 V are fine |
+| `THE CLAMP DOES NOT BURN THE ENERGY`: the bus rose by more than 3 V | The program stops. **No faster motion, no disc, no leg** until the clamp is repaired. See [the first braking](../../electrical/rig/README.md#the-first-braking) |
 
-Do both rows again after every change at the clamp or its wires.
+**A dead clamp stays dead for the program,** whatever an older test said and whatever motor is on the rig, until you
+have repaired it and `first-braking` with the disc has gone well. Do both rows again after every change at the clamp or
+its wires. Later tests with a fast motor begin with some gentle stops of their own and watch the voltage.
 
 ### How heavy does the rotor feel? First half
 
@@ -355,9 +362,10 @@ python -m trike_bench speed
 
 | Command | What happens | Right when |
 | --- | --- | --- |
-| `first-braking`, both rows | as in part 4, now with much more energy | The voltage rises by 2 to 3 V, and no more |
-| `inertia` | The disc swings to and fro, up to 60 rpm | Its torque check differs by 5 % or less from `torque-constant` |
-| `speed` | Up to the highest speed that the board allows, then braking harder and harder | The speeds are as asked for. The voltage stays below 4 V more than at rest |
+| `first-braking` | as in part 4, now with much more energy | `The clamp works`. The voltage rises by 2 to 3 V, and no more |
+| `first-braking --button` | the same, stopped by you | `the clamp also works alone`. It rises by 0 to 3 V |
+| `inertia` | Some gentle stops, then the disc swings to and fro, up to 60 rpm | Its torque check differs by 5 % or less from `torque-constant` |
+| `speed` | Some gentle stops, then up to 83 rpm (X4) or 107.8 rpm (X6), then braking harder and harder | The speeds are as asked for. The voltage stays below 4 V more than at rest |
 
 **What the inertia decides.** The maker's own figure for the X4 can be read in two ways, a factor of ten apart: 0.011
 or 0.106 kg·m² at the output. The program says `LIGHT` or `HEAVY`, and that is the column of
@@ -410,9 +418,13 @@ only the best guess that we have.
 the leg. [Put the X6 on the rig](04-build-the-rig.md#put-the-x6-on-the-rig), do part A of chapter 8 with it, and come
 back to part 1. Only part 2 is done for good: the load cell keeps its factor.
 
-**Send us what you found,** also when it looks wrong. Yours may be the first measured numbers of this motor. Open a
-[pull request or an issue](https://github.com/mesozoic-labs/triceratops-robot) with `calibration/rig.yaml` and
-`bench_data/rig/`. [`bench_data/README.md`](../../bench_data/README.md) says what is in the files.
+**[Send us what you found](../../CONTRIBUTING.md#send-in-measurements),** also when it looks wrong. Yours may be the
+first measured numbers of this motor. This copies everything into the folder
+[`measurements/`](../../measurements/README.md) and says how to send it:
+
+```bash
+python -m trike_bench share
+```
 
 An old recording can be worked out again at any time, for example after somebody has improved a program. No motor is
 needed. Put in the folder that you want:
@@ -425,7 +437,9 @@ python -m trike_bench analyze bench_data/rig/2027-01-15_141210_hold
 
 | You see | Do this |
 | --- | --- |
-| `Nobody has seen yet whether this motor lets go when it is told to` | `first-motion` is missing, or it has said `STOP HERE` |
+| `Nobody has seen yet whether motor ... lets go when it is told to` | `first-motion` is missing, or it has said `STOP HERE` |
+| `This is not the motor that you believe to have on the rig` | Look at the label of the motor. Then `setup-drive`, part A of [chapter 8](08-set-up-the-drives.md) |
+| `The last first braking with the disc ... was not good` | The clamp was dead. Repair it, then `first-braking` with the disc |
 | `The board has stopped: a sensor stopped answering, a motor stopped telling its angle, or its angle and its speed do not fit together` | The plug of the motor or of the load cell. If it happens in the first run of a motor and both plugs are in, we may read its speed in a wrong scale. Do nothing else with it and send us the folder of the run |
 | `The board still holds this motor to 20 rpm` | `torque-constant` and `scaling` in setup A are missing, or `scaling` in part 4 |
 | `The motor had no power for a moment ...` | Somebody pressed the button, or OUTPUT was off for a moment. The board forgets a motor on the rig when it loses power. Start the command again, it tells the board everything once more |
@@ -444,39 +458,9 @@ python -m trike_bench analyze bench_data/rig/2027-01-15_141210_hold
 - [ ] `python -m trike_bench report` lists nothing under "Not done yet" but `stops`, and `brake` if you left setup C
   out.
 - [ ] `hold` has all three positions.
-- [ ] The first braking has said `The clamp works`, once by itself and once with the red button.
+- [ ] The first braking with the disc has said `The clamp works` and, with the red button, `the clamp also works alone`.
 - [ ] The torque check of `inertia` is within 5 %.
 - [ ] You know which row of the table your motors are in, and `quiet` has an answer for each kind of motor.
 - [ ] The motor has its joint's number, and the number is written on it.
 
-Next: [chapter 12](12-wire-the-leg.md), if the leg is built, then [chapter 13](13-zero-and-test-the-leg.md).
-
-## The very last test: faster than the maker allows
-
-**You do not need this test to build the robot.** At 48 V an X4 could turn faster than 83 rpm, and nobody knows what it
-does there. The maker allows 83 rpm and no more. Beyond that the motor may break: the magnets of its rotor may come
-off, its electronics may switch off or burn, and the clamp may have more to burn than it can. So:
-
-- **It is the last test in the life of this motor.** Afterwards it does not go into a leg.
-- **Ask the maker first,** in writing, and tell us the answer.
-- No tool does it by itself. The limit is built into the program of the Teensy, and you have to change it on purpose.
-
-1. In `robot/robot.yaml` find the X4 and raise its `speed_limit_rpm` by 10, from 83 to 93.
-2. Write the change into all programs. Then build the Teensy's program and flash it, as in parts B and C of
-   [chapter 7](07-flash-the-teensy.md).
-
-   ```bash
-   python robot/generate.py
-   ```
-
-3. Setup B, sheet in its place, nobody nearer than two meters. Use the same computer, because only its tools know the
-   new limit.
-
-   ```bash
-   python -m trike_bench speed --to 93
-   ```
-
-   It turns for two seconds at each speed and does not brake hard.
-
-4. **Stop at the first new noise and at the first error.** If it went well, begin again at point 1 with 10 rpm more.
-5. Put everything back: `git checkout robot/robot.yaml`, `python robot/generate.py`, and flash the usual program again.
+Next: [the gates](README.md#the-gates) say what comes now. Order nothing for the leg before that.

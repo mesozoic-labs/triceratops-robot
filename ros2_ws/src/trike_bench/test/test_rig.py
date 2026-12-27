@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from bench import Bench, Trouble
 
-from trike_bench import first, rig
+from trike_bench import cli, first, report, rig
 from trike_bench import link_messages as msg
 from trike_bench.board import Board
 from trike_bench.log import read
@@ -71,6 +71,55 @@ def test_new_motor_gets_a_name_and_a_number(tmp_path):
     entry = bench.book.content["drives"]["A-17"]
     assert (entry["can_id"], entry["for"]) == (8, "rl_pitch")
     assert "id 8" in bench.world.command("status") or "8" in bench.world.command("status")
+
+
+def test_a_new_motor_with_the_name_of_an_old_one(tmp_path):
+    """Its entry would open the full limits, with another motor's direction, for a motor that has never let go."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    names = iter(["V1", "V2"])
+    bench.run("setup-drive", answers={"serial number on its label": lambda _: next(names), "Is it the same one": "n"})
+    assert "knows a motor V1 already, with first-motion (2026-01-01)" in bench.person.text
+    assert bench.book.content["on_rig"] == "V2" and not bench.book.known("V2")
+    assert not msg.SlotFlag(bench.book.message(0, 1, "V2", zero=0.0).flags) & msg.SlotFlag.TORQUE_CONFIRMED
+    with pytest.raises(Trouble, match=r"motor V2 \(X4, CAN number 1\) lets go"):
+        bench.run("torque-constant", bench="arm")
+    bench.run("setup-drive", answers={"serial number on its label": "V1"})
+    assert bench.book.content["on_rig"] == "V1" and "torque-constant" in bench.book.known("V1")
+
+
+def test_another_program_inside_the_motor(tmp_path):
+    """After that nothing is true any more that was measured before."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    book = bench.book
+    book.content["drives"]["V1"]["version"] = 2020010101
+    book.save()
+    with pytest.raises(Trouble, match="not the motor that you believe"):
+        bench.run("direction")
+    bench.run("setup-drive", answers={"serial number on its label": "V1"})
+    assert not bench.book.known("V1") and "nothing that was measured before counts" in bench.person.text
+
+
+@pytest.mark.parametrize("command", ["first-motion", "direction", "remember", "torque-constant", "scaling", "gear", "delay",
+                                     "hold", "quiet", "first-braking", "inertia", "speed", "brake", "stops"])
+def test_every_command_says_which_motor_it_believes_to_have(tmp_path, command):
+    """No motor tells its serial number. Only the person can see that another one sits on the rig."""
+    bench = Bench(tmp_path, 1, dut="x4")
+    bench.know("direction", "torque_per_amp", "motion")
+    setup = {"speed": "B", "brake": "C", "scaling": "A", "first-braking": "B", "inertia": "free"}.get(command, "A")
+    place = {"A": "arm", "B": "disc", "C": "brake", "free": "free"}[setup]
+    try:                                                    # quiet and remember move only after a question of their own
+        bench.run(command, bench=place, answers={"How does the rig stand": setup, "Type yes": "no",
+                                                 "(y or n)": "n"} | DISC)
+    except (Trouble, KeyboardInterrupt):
+        pass
+    before = bench.person.text.split("Type yes")[0]
+    assert re.search(r"motor V1 \(X4, CAN number 1\)", before), before
+    # And if the wrong kind of motor sits there, its own name gives it away
+    with pytest.raises(Trouble, match="had the name X4-P36-36-E-L, this one has X6-P20-"):
+        bench.run(command, bench=place, dut="x6", answers={"How does the rig stand": setup} | DISC)
+    limp(bench)
 
 
 def test_two_motors_are_one_too_many(tmp_path):
@@ -360,13 +409,82 @@ def test_first_braking_and_inertia(known):
     limp(known)
 
 
+B = {"How does the rig stand": "B"}
+BUTTON = {"PRESS THE RED BUTTON": "stop", "Turn the red button back": "release"}
+
+
 def test_first_braking_by_button(tmp_path):
     bench = Bench(tmp_path, 1)
     bench.know("direction", "torque_per_amp", "motion")
-    result = bench.run("first-braking", "--button", "--to", "10", bench="disc",
-                       answers={"How does the rig stand": "B"},
-                       deeds={"PRESS THE RED BUTTON": "stop", "Turn the red button back": "release"})
-    assert result["good"], result
+    result = bench.run("first-braking", "--button", "--to", "20", bench="disc", answers=B, deeds=BUTTON)
+    assert result["good"] and result["clamp"] == "works alone", result
+    assert "the clamp also works alone" in bench.person.text and "With the disc" not in bench.person.text
+    text = report.report(bench.book, tmp_path / "runs", cli.COMMANDS)
+    assert "Without the supply the bus rose by" in text
+
+
+def highest(bench):
+    """V on the bus in the newest run."""
+    return float(read(sorted((bench.folder / "runs").iterdir())[-1])["bus_V"].max())
+
+
+@pytest.mark.parametrize("dut", MOTORS)
+def test_a_dead_clamp(tmp_path, dut):
+    """It can destroy a motor. Whoever has found it out once must not get on by an older good day."""
+    bench = Bench(tmp_path, MOTORS[dut], dut=dut)
+    bench.know("direction", "torque_per_amp", "motion")
+    result = bench.run("first-braking", bench="disc", answers=B)
+    assert result["clamp"] == "works" and result["without_clamp_V"] > 9.0 and result["highest_rise_V"] < 3.0
+    with pytest.raises(Trouble, match="may turn with (83|107.8) rpm at most. Nothing in this robot needs more"):
+        bench.run("speed", "--to", "120", bench="disc")
+
+    bench.options["real"] = {"clamp": 0.0}                  # a wire comes off, and nobody has noticed it yet
+    for command in ("inertia", "speed"):
+        with pytest.raises(Trouble, match="THE CLAMP DOES NOT BURN THE ENERGY"):
+            bench.run(command, bench="disc", answers=B | DISC)
+        assert highest(bench) < 54.0                        # where the board itself would stop it
+        limp(bench)
+    result = bench.run("first-braking", bench="disc", answers=B)
+    assert result["clamp"] == "dead" and not result["good"] and highest(bench) < 54.0
+    before = len(list((tmp_path / "runs").iterdir()))
+    for command in ("inertia", "speed"):
+        with pytest.raises(Trouble, match="with motor V1, was not good: the bus rose too far"):
+            bench.run(command, bench="disc", answers=B | DISC)
+    assert len(list((tmp_path / "runs").iterdir())) == before       # nothing has moved
+    text = report.report(bench.book, tmp_path / "runs", cli.COMMANDS)
+    assert "**first-braking: the last try was not good.**" in text and "the clamp does not work" in text
+
+
+@pytest.mark.parametrize("real", [{"inertia": 0.0144, "friction": 0.13, "capacitor": 0.0016},
+                                  {"inertia": 0.011, "friction": 0.4, "capacitor": 0.0012}])
+def test_without_the_disc_nobody_learns_that_the_clamp_works(tmp_path, real):
+    """A light rotor gives back so little that a dead clamp looks almost like a good one."""
+    for clamp in (0.0, 1.0):
+        bench = Bench(tmp_path / str(clamp), 1, real=real | {"clamp": clamp})
+        bench.know("direction", "torque_per_amp", "motion")
+        result = bench.run("first-braking", answers={"How does the rig stand": "free"})
+        assert result["clamp"] in (("dead", "not needed yet") if clamp == 0.0 else ("not needed yet",))
+
+
+def test_an_x6_with_much_friction_gets_past_the_first_braking(tmp_path):
+    """2 N·m of friction ate the whole torque with which the motor was sped up, and so the clamp was never needed."""
+    bench = Bench(tmp_path, 2, dut="x6", real={"friction": 2.0})
+    bench.know("direction", "torque_per_amp", "motion")
+    assert bench.run("first-braking", bench="disc", answers=B)["clamp"] == "works"
+
+
+def test_hard_braking_is_told_as_it_was(tmp_path):
+    """Torque may not jump on the rig, so a disc stands still before the hardest braking has grown."""
+    bench = Bench(tmp_path, 2, dut="x6")
+    bench.know("direction", "torque_per_amp", "motion")
+    bench.run("first-braking", bench="disc", answers=B)
+    result = bench.run("speed", "--to", "60", bench="disc")
+    assert result["good"], result["why"]
+    run = read(sorted((tmp_path / "runs").glob("*speed*"))[-1])
+    turning = np.abs(run["actual_speed_rad_s"]) > 1.6
+    most = np.max(np.where(turning, -np.sign(run["actual_speed_rad_s"]) * run["torque_drive_Nm"], 0.0))
+    told = max(b["reached"] for b in result["braking"])
+    assert told == pytest.approx(most, abs=1.0) and told < 0.8 * result["braking"][-1]["torque"]
 
 
 def test_brake(known):
