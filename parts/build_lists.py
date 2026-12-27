@@ -458,12 +458,17 @@ def price(x: Line, page: str) -> str:
     return "<br>".join(out)
 
 
+def step_words(name: str) -> str:
+    """The name of a step in a sentence: "step 4", "part G". A3, F1 and "at the start" speak for themselves."""
+    return f"step {name}" if name.isdigit() else f"part {name}" if len(name) == 1 else name
+
+
 def used(x: Line, page: str, most: int = 4) -> str:
     """The first steps that use the part, by chapter."""
     out = []
     for chapter, found in groupby(x.steps, key=lambda s: s.chapter):
         found = list(found)
-        out.append(f"**{chapter}:** " + ", ".join(link(s.name, s.link, page) for s in found[:most])
+        out.append(f"**Chapter {chapter}:** " + ", ".join(link(step_words(s.name), s.link, page) for s in found[:most])
                    + (" and later" if len(found) > most else ""))
     return "<br>".join(out)
 

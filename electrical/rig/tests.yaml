@@ -101,7 +101,7 @@ live:                               # with power, block after block
   - block: "24 V, the Teensy not in its adapter"
     board: false
     rows:
-      - {id: V1, text: "the adapter's wire marked yellow, red probe, and the one marked blue, black probe", do: "Before step 16, with the two ends held apart", volt: [23, 25.5], by_hand: true, look: "minus sign: change the marks. No voltage: mains plug, adapter"}
+      - {id: V1, text: "the adapter's wire marked yellow, red probe, and the one marked blue, black probe", do: "Before you join the adapter to the box, its two ends held apart", volt: [23, 25.5], by_hand: true, look: "minus sign: change the marks. No voltage: mains plug, adapter"}
       - {id: V2, from: XD2.F, to: XD3.F, volt: [23, 25.5], look: "fuse F4, wires 201, 202, 720"}
       - {id: V3, from: KR.V+, to: KR.GND, volt: [23, 25.5], look: "wires 743, 744"}
       - {id: V4, from: KR.IN1, to: KR.GND, volt: [10, 24], look: "R18, wires 730 to 733, 309, 310"}

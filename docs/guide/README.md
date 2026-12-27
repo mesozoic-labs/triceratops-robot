@@ -11,11 +11,14 @@ last one works. Each stage has its chapters, and each chapter takes you step by 
 
 **What it is going to be:** a Triceratops that walks on four legs, 60 cm tall and 1.2 m long. It is meant to behave like
 an animal: tilt its head at a stranger, bow, flinch at a noise and fall asleep. [Expression](../expression.md) says how.
+Twelve motors will move its legs. A small computer on board will run ROS 2, the common software for robots, and a
+gait that was learned in simulation.
 
 ## What is true today
 
-**Status, December 2026: designed and checked on the computer. Nobody has built, bought or measured any of it.** You can
-do stages 0 and 1 with this repository. The other stages are drawn in part or not at all.
+**Status, December 2026: the motor rig is designed and checked on the computer, the legs and the body are not finished.
+Nobody has built, bought or measured any of it.** You can do stages 0 and 1 with this repository. The other stages are
+drawn in part or not at all.
 
 These numbers carry the plan, and nobody has proved them:
 
@@ -174,4 +177,5 @@ issue](https://github.com/mesozoic-labs/triceratops-robot/issues/new/choose). [C
 says how to send in measurements and how to change a part.
 
 **You may build the robot, change it and sell it,** as long as you pass on
-[the credit](../../LICENSE.md#how-to-give-credit).
+[the credit](../../LICENSE.md#how-to-give-credit). It meets no safety standard, so it is not ready for a school, a
+museum or a public show: [who should not build this](../../SAFETY.md#who-should-not-build-this).

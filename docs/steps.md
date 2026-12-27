@@ -1,9 +1,7 @@
 # The robot in nine stages, each paid by itself
 
-**Status, December 2026: a plan. Nothing has been ordered or built, and no shop has made an offer.** The owner of this
-project chose this order on 24 December 2026, and approved the order list of stage 1, up to $3,000. Every later stage
-gets a list and an answer of its own (D82 and D83 in the
-[decision log](../hardware/triceratops_build/DECISION_LOG.md), which calls the stages steps).
+**Status, December 2026: a plan. Nothing has been ordered or built, and no shop has made an offer.** Why the stages come
+in this order: D82 in the [decision log](../hardware/triceratops_build/DECISION_LOG.md), which calls them steps.
 
 You pay for one stage at a time. Each one ends with something that works, and its tests say whether the money for the
 next one is well spent. How to build them stands in [the guide](guide/README.md), so far for the rig and parts of the
@@ -472,9 +470,9 @@ stage 1 only.
 
 <!-- end: sums -->
 
-## What has changed since the owner chose
+## What has changed since the first plan
 
-These stages cost at least $100 more or less than on 24 December 2026:
+These stages cost at least $100 more or less than in the plan of 24 December 2026:
 
 <!-- made by parts/steps.py: moved -->
 
