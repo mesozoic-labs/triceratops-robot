@@ -30,10 +30,10 @@ The archive of 24 December is still in commit `2a136c3`.
 
 | Part | What is missing | In the archive |
 | --- | --- | --- |
-| Lighter hind leg | Drawn. Its strength and the walking robot still have to be checked by others. `cad/leg` is still the heavy one | `work/main/log/lighter-leg.patch.xz`, `work/diet/`, `brief/DIET.md` |
+| Lighter hind leg | Drawn. The check of its strength found a weak spot in the lower leg, which is being made stronger. Then the walking robot is checked. `cad/leg` is still the heavy one | `work/main/log/lighter-leg.patch.xz`, `work/diet/`, `brief/DIET.md` |
 | Building instructions and order list of the first leg | Begin when the lighter leg has passed | `brief/LEG_GUIDE.md` |
 | Front leg | Specification only | `brief/FRONT_LEG.md` |
-| Body | What it has to do is written down, and its electric parts are drafts. No concept yet | `work/body/`, `brief/BODY.md` |
+| Body | What it has to do is written down, and its electric parts are drafts. Three concepts are being drawn | `work/body/`, `brief/BODY.md` |
 | Pages for mesozoiclabs.com | A draft on a branch of the [website's repository](https://github.com/mesozoic-labs/website), not public | `work/website/` |
 
 `machine/leg` and `print/leg` hold the files of the heavy leg. **Do not order or print them.** The lighter leg replaces
@@ -42,6 +42,7 @@ them, and the printed cable guide TR-L-704 has no channel for its cables.
 ## If somebody else has to go on
 
 1. Unpack the archive outside the repository. The folder names are the ones that the instructions in `brief/` use.
-2. First the lighter leg: `git apply` the patch on top of commit `b7f1a18` and run `python -m cad.leg.build`, which
-   makes the drawings and the files for workshop and printer again.
+2. First the lighter leg: `git apply` the patch on top of commit `22459ac` and run `python -m cad.leg.build`, which
+   makes the drawings and the files for workshop and printer again. What the other pages have to say about it then
+   stands in `work/main/leg_followups.py` and `work/main/AFTER_THE_LEG_MERGE.md`.
 3. When everything has been taken over, delete this page, the archive and the two notes that lead here.
