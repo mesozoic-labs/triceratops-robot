@@ -48,8 +48,30 @@ jobs:
           python -m electrical.rig.check
           python -m electrical.rig.generate --check
           python -m pytest -q electrical/rig
+      - name: Order lists, and what each stage costs
+        run: |
+          python -m parts.build_lists --check
+          python -m parts.steps --check
+          python -m pytest -q -rs parts
       - name: Programs of the PLEM trial, without PLEM
         run: python -m pytest -q hardware/plem_trial/software/test_software.py
+      - name: Programs of the PLEM trial, without PLEM
+        run: python -m pytest -q hardware/plem_trial/software/test_software.py
+
+  docs:
+    name: Links and part numbers in the documents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyyaml==6.0.5 pytest==9.2.0
+      - name: Links, headings, pictures, quoted prices, part numbers and commands
+        run: python docs/check_docs.py
+      - name: The check finds what it should find
+        run: python -m pytest -q docs
 
   firmware:
     name: Firmware (${{ matrix.name }})
@@ -88,6 +110,31 @@ jobs:
           path: firmware/build/teensy/trike.hex
           if-no-files-found: error
 
+  head:
+    name: Program of the head (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: simulated head, preset: host}
+          - {name: the same with memory checks, preset: sanitize}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyyaml==6.0.5
+      - name: The generated files fit the description of the head
+        run: python -m firmware.head.generate --check
+      - name: Safety rules, faults and a day in the life of the head. No test may be skipped
+        working-directory: firmware/head
+        shell: bash                     # stops when cmake fails, although tee does not
+        run: |
+          cmake --workflow --preset ${{ matrix.preset }} | tee "$RUNNER_TEMP/log.txt"
+          ! grep -F "(Skipped)" "$RUNNER_TEMP/log.txt"
+
   cad:
     name: Parts (${{ matrix.name }})
     runs-on: ubuntu-24.04
@@ -109,6 +156,9 @@ jobs:
           - name: leg stand
             tests: cad/tests/test_stand.py
             build: python -m cad.stand.build --check
+          - name: head
+            tests: cad/tests/test_head.py
+            build: python -m cad.head.build --check
           - name: shared programs and room for expression
             tests: cad/tests/test_common.py cad/tests/test_placeholders.py
     env:
@@ -127,3 +177,65 @@ jobs:
       - name: Files for the workshop are up to date
         if: matrix.build
         run: ${{ matrix.build }}
+
+  simulation:
+    name: Simulated robot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: simulation/requirements.txt
+      - run: python -m pip install -r simulation/requirements.txt
+      - name: The simulated robot is the one that the design describes
+        run: python -m simulation.bodies --check
+      - name: It has the right joints and weights, bows, sits and keeps its limits
+        run: python -m pytest -q -rs --durations=8 simulation/tests
+
+  measuring:
+    name: Measuring programs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ros2_ws/src/trike_bench/setup.py
+      - run: python -m pip install pytest==9.2.0 -e ros2_ws/src/trike_bench
+      - name: They find the truth about simulated motors, and stop when they should
+        run: python -m pytest -q -rs --durations=8 ros2_ws/src/trike_bench/test
+
+  ros:
+    name: ROS 2
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: ros2_ws
+    steps:
+      - uses: actions/checkout@v7
+      # The first `rosdep install` only looks whether every package that we ask for exists. The second one leaves the 3D
+      # view out: it is large, and nobody looks at it here.
+      - name: Install what the packages ask for
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y --simulate
+          rosdep install --from-paths src --ignore-src -y --skip-keys "rviz2 joint_state_publisher_gui"
+      - name: Build
+        run: |
+          . /opt/ros/jazzy/setup.bash
+          colcon build
+      # trike_bench is tested in the job `measuring`.
+      - name: Start everything on the virtual board, move, stop, pull the cable
+        run: |
+          . install/setup.bash
+          colcon test --packages-skip trike_bench --event-handlers console_direct+
+          colcon test-result --verbose

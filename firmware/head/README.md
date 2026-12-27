@@ -472,8 +472,8 @@ of the file says how. One second of the head takes one to three minutes there, s
   animal, good to half a degree. The skin that is really built decides.
 - **The two cheaper servos** for turn and tilt work with a setting (a position gain of 1000) that was only simulated.
 - **Windows and Mac.** The Python side was run on Linux only.
-- **GitHub does not run these tests yet** (24 December 2026). A job there has to run the generator with `--check`, both
-  presets of cmake, and `make_ready --check`.
+- **The emulator and the image for the controller.** GitHub runs the generator with `--check` and both test presets for
+  every change, but neither the emulator nor the preset `pico`. Whoever changes the program runs those by hand.
 
 ---
 
