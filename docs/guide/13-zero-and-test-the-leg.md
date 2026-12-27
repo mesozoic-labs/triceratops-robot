@@ -35,7 +35,9 @@ squeezes with up to 1,200 N, the weight of 120 kg (calculated).
   the room while the motors have power. No children, no visitors, no audience.
 - **Before you go in,** all three: a red button is pressed, OUTPUT is off, BUS LIVE on the box is dark. The leg drops
   when the power goes, and a limp leg still pinches. `/trike/sit` or the end of a program alone is not enough: the
-  board can be told to start again.
+  board can be told to start again. **Nobody turns the button back before everybody is out.** A program that needs a
+  hand at the leg says so, waits until the contactor is open, and takes the board's permit away meanwhile. So START
+  does nothing until the program goes on.
 - **Four times this page asks for a hand at the leg while it has power:** in `direction`, `zero` and `watch`, where the
   motors are limp, and in `stumble` while you measure the play, where the board holds them to 3 N·m and 20 rpm. That
   still pinches. One person does what the program says, with fingers outside the joints. The other one keeps a hand on
@@ -112,14 +114,17 @@ The motors stay limp in this test. You move the joints by hand.
 
 ![The three joints of the leg, and which way is plus](images/drives/leg-plus.svg)
 
-1. The second person has a hand on a red button. Start:
+1. Start:
 
    ```bash
    python -m trike_bench direction --profile leg
    ```
 
-2. The program asks for each joint whether its motor is the one with that serial number. Read the label, do not guess.
-3. Then move one joint after the other as it says, by about a hand's breadth, and hold it until the numbers appear:
+2. It waits for a red button. OUTPUT off, BUS LIVE dark. Then it asks for each joint whether its motor is the one with
+   that serial number. Read the label, do not guess.
+3. When it says so, everybody comes out. Turn the button back, OUTPUT on, START. The motors have power now and stay
+   limp. **The second person has a hand on a red button.** Move one joint after the other as the program says, by about
+   a hand's breadth, and hold it until the numbers appear:
    - `rl_roll`: swing the whole leg toward the clear sheet.
    - `rl_pitch`: pull the knee toward the toe side.
    - `rl_flexion`: bend the knee more.
@@ -134,20 +139,20 @@ Does another joint answer? Then two CAN numbers are swapped, or two plugs.
 Zero is the pose of the pale leg in the picture. Three steel pins of 6 mm hold it: each goes through both plates of its
 joint.
 
-1. Press a red button, OUTPUT off, BUS LIVE dark. Put the three pins in. Each must go in without force. Move the joint
-   a little until it does. Then turn the button back.
-2. Start:
+1. Start:
 
    ```bash
    python -m trike_bench zero --profile leg
    ```
 
-3. Do what it says: switch the power on, confirm each pin, take hold of the foot, and shake the leg for eight seconds.
-   That takes the play out of the pins. They allow about 0.1° (calculated). If a joint moves by more than 0.7°, the
-   program ends there: a pin is not through both plates.
-4. **`TAKE ALL 3 PINS OUT`.** The board does not know that they are there. So first a red button, OUTPUT off, BUS LIVE
-   dark, then out with them. Lay them side by side where both of you can see them. Then turn the button back, OUTPUT on,
-   START.
+2. It waits for a red button. OUTPUT off, BUS LIVE dark. Put the three pins in. Each must go in without force. Move the
+   joint a little until it does. The program asks for each of them.
+3. Everybody comes out. Turn the button back, OUTPUT on, START. The motors stay limp. Take hold of the foot and shake
+   the leg for eight seconds. That takes the play out of the pins. They allow about 0.1° (calculated). If a joint moves
+   by more than 0.7°, the program ends there: a pin is not through both plates.
+4. **`TAKE ALL 3 PINS OUT`.** The board does not know that they are there. So the program waits for a red button once
+   more. OUTPUT off, BUS LIVE dark, then out with them. Lay them side by side where both of you can see them. Then turn
+   the button back, OUTPUT on, START.
 5. **Now show the program where the rubber stops are.** They sit at angles that the drawing knows, so they tell whether
    the zero is right. The motors are limp. Move one joint after the other slowly by hand, to both of its ends. Press a
    little there and stay for two seconds:
@@ -193,7 +198,8 @@ the stop relay takes the 48 V away from all three motors at once, whatever the b
 
    Right when it ends with `20 of 20 presses of the red button at the computer are right. Passed.` The power goes off
    after 0.1 s at most. The program also looks whether the 48 V are really gone, and whether every joint had moved
-   before the press. If a joint stands still, a pin is still in.
+   before the press. If a joint stands still, a pin is still in. When the bus voltage rises by more than 3 V, it ends:
+   then the clamp does not work.
 3. The same with the other one:
 
    ```bash
@@ -206,6 +212,10 @@ than a second, the stop relay still waits: its switch t belongs on 0 s. Compare 
 [part E4](12-wire-the-leg.md#e4-every-stop).
 
 **`THE CONTACTOR DOES NOT OPEN`:** switch OUTPUT off at once. Nobody goes to the leg before BUS LIVE is dark.
+
+**A contactor that stuck once and a clamp that failed once stay written** in `calibration/leg.yaml`. Then no program
+gives a motor power before `stops` has gone well again, and it asks first what you have changed. Something that fails
+only sometimes is worse than something that is broken.
 
 ## Part D: Slow motions and gestures
 
@@ -324,9 +334,9 @@ The load cell feels only part of what presses on the plate, because the strip on
 known weight tells how much. **Do this in setup A,** while the leg hangs free. The motors stay without power. Only the
 board needs its 24 V, so the power strip stays on.
 
-1. Press a red button, OUTPUT off, BUS LIVE dark. Weigh the steel disc of the rig on the kitchen scale. A heavier
-   weight is better if it is flat enough to go under the foot.
-2. Start:
+1. Weigh the steel disc of the rig on the kitchen scale. A heavier weight is better if it is flat enough to go under
+   the foot.
+2. Start. The program waits for a red button. OUTPUT off, BUS LIVE dark.
 
    ```bash
    python -m trike_bench foot-plate
@@ -345,26 +355,38 @@ Do it again whenever somebody has moved the plate, its strip or the load cell.
 
 1. Change the stand [to setup B](../../cad/stand/BUILD.md#changing-the-setup). The four screws of the carriage are
    tight.
-2. Measure with the tape how high the middle of the hip pitch axis is above the foot plate. It should be 320 mm. The
-   program asks for it, because it compares your tape with the angles of the leg.
-3. Start, and go outside the tape:
+2. Start:
 
    ```bash
    python -m trike_bench press
    ```
 
-   The leg lifts its foot, puts it down and presses with 20 to 91 N, at three places. 41 N are the share of a hind foot
-   while the robot of 18.5 kg stands, 91 N while it trots (calculated).
+   It waits for a red button. OUTPUT off, BUS LIVE dark. Then measure with the tape how high the middle of the hip pitch
+   axis is above the foot plate. It should be 320 mm. The program compares your tape with the angles of the leg.
+3. Everybody comes out. Turn the button back, OUTPUT on, START, and type `yes`. The leg lifts its foot, puts it down and
+   presses with 20 to 91 N, at three places. 41 N are the share of a hind foot while the robot of 18.5 kg stands, 91 N
+   while it trots (calculated).
 
    Right when it says that the force fits within 15 %, and that the plate lies where the tape says.
 
 **If it does not fit,** the last lines say what to look at. The forces of all motors are off in the same way: calibrate
-the plate once more. One motor is off: look whether its joint rubs, then at its result from the rig. The plate lies
-somewhere else than the tape says: measure once more, then take the zero again with all three pins in.
+the plate once more. One motor is off: look whether its joint rubs, then at its result from the rig. The knee rubs: red
+button, OUTPUT off, BUS LIVE dark, then bend it by hand and feel where it sticks. The plate lies somewhere else than the
+tape says: measure once more, then take the zero again with all three pins in.
 
-**What this test does not find:** a zero that is off by less than 5° (roll: 10°), and a motor whose torque per ampere is
-wrong. While the leg moves, board and motors talk in N·m, so only the rig can see that. Smaller mistakes of a zero show
-in part B, at the rubber stops.
+**With the hip 380 mm above the plate** the leg can press with 190 N instead of 120 N (calculated), but its sole is
+tilted so far that nobody can compare the motors with the plate. So the program does not pass a leg there.
+
+**What this test does not find** (simulated):
+
+- A zero that is off by less than 5° (roll: 10°). Two wrong zeros can also hide each other, such as 5° at the knee and
+  10° at the roll. `zero` finds each of them at the rubber stops, from about 2.5° on.
+- A roll motor that gives up to a third less than it says. It works with a lever of only 6 cm here, and the friction in
+  its gear holds the difference.
+- A hip pitch motor that gives up to a quarter more than it says.
+- A hip joint that rubs. The program notices only a knee that does.
+- A motor whose torque per ampere is wrong. While the leg moves, board and motors talk in N·m, so only the rig sees
+  that.
 
 ## Part F: Heat
 
@@ -374,7 +396,8 @@ that costs, and which motor the hind knees need.
 1. Setup B, as before. Thermistors 1 to 3 sit on the plates of the roll, pitch and flexion drive, and number 4 hangs in
    the air beside the leg ([step 21 of chapter 12](12-wire-the-leg.md#step-21-load-cell-and-thermistors)). No fan blows
    on the leg.
-2. Start, and go outside the tape. Somebody stays in the room the whole time.
+2. Start. As before, the program waits for a red button and asks how high the hip is. Then everybody goes outside the
+   tape. Somebody stays in the room the whole time.
 
    ```bash
    python -m trike_bench warm
@@ -458,11 +481,12 @@ foot of the standing robot.
 
      The first press comes with limp motors again. Now the power goes off after 1.2 to 1.8 s. Then the leg stands up
      before each press. Right when all ten are right: the joints were at rest 0.2 s and more before the power went.
-     They have to brake a falling weight.
-   - **You had no steel disc for** [the first braking with this box](12-wire-the-leg.md#f3-the-first-braking-with-this-box)**?**
-     Then look at the voltage now. Open `samples.csv` in the folder that the program calls `The log`: the column `bus_V`
-     may never climb by more than 3 V above its value at rest. If it does, the clamp does not work, and no fast motion
-     follows before it does.
+     They have to brake a falling weight. If some are not right, look at the carriage first. When it rubs with about
+     15 N, a third of its weight, the hip sinks late, and a good leg fails (simulated).
+   - The program ends when the bus voltage rises by more than 3 V. Then the clamp does not work, and no fast motion
+     follows before it does. If you had no steel disc for
+     [the first braking with this box](12-wire-the-leg.md#f3-the-first-braking-with-this-box), this is the first look
+     at it.
    - OUTPUT off, BUS LIVE dark, strip off. **Set t back to 0 s,** otherwise the motors go on for a second and a half
      with a hand between them. Then do rows 1 to 4 of
      [part E4 of chapter 12](12-wire-the-leg.md#e4-every-stop): the contactors click at once.
@@ -492,9 +516,14 @@ warns you before it goes limp again.** While it does either, nobody touches it.
   another day.
 - the leg sounds or feels different than before.
 - a motor reports an error, or anything else stops the board in a hit.
+- the bar stands more than 3 mm elsewhere than before the first hit. After every hit the foot goes to it once more,
+  slowly. Then the bar or the stand has moved, or a joint has: a crank on its shaft, a link in its screws, a tooth of a
+  gear. No gauge shows that. Take the zero again, as in part B. The next `stumble` compares it with the old one and says
+  whether it was a joint. If so, that is what the leg did not take. Put it right, and take the zero once more.
+- the bus voltage rises by more than 3 V. Then the clamp does not work.
 
 What the leg did not take stays the answer. If you start the test again, it asks what has been done since. Only new
-gears or another motor begin anew.
+gears or another motor begin anew, and only for the motor that got them. Both need a new zero first.
 
 ### Do it
 
@@ -502,15 +531,16 @@ gears or another motor begin anew.
    hip lower. Every screw of the carriage and of the bar is tight.
 2. Lay the steel disc on the board, on the heel side, and set the magnetic foot of the dial gauge on it. The clear
    sheet stays in.
-3. Measure two lengths with the tape: from the middle of the hip pitch axis down to the upper edge of the bar, and how
-   far the near side of the bar is in front of that axis. The program asks for both and says what they should be.
-4. Everybody puts on safety glasses and stands behind the clear sheet. Start:
+3. Start. For the lower bar add `--bar 30`.
 
    ```bash
    python -m trike_bench stumble
    ```
 
-   For the lower bar add `--bar 30`.
+   It waits for a red button. OUTPUT off, BUS LIVE dark. Then measure two lengths with the tape: from the middle of the
+   hip pitch axis down to the upper edge of the bar, and how far the near side of the bar is in front of that axis. The
+   program says what they should be.
+4. Everybody puts on safety glasses and stands behind the clear sheet. Turn the button back, OUTPUT on, START.
 5. The leg feels for the bar, slowly, and lets go. Then it asks for your `yes`, stands up and stays 50 mm behind the
    bar. Now measure the play. The program tells you when and where.
 
@@ -532,19 +562,18 @@ gears or another motor begin anew.
    the end of the test or shows less play than at first.
 6. **Take gauge and fingers away** when the program asks for it, and press Enter. The leg goes limp. Go behind the sheet
    and type `yes` for the next hit.
-7. After each hit say whether it sounded and felt the same, and measure again. Take your time: ten hits need about two
-   hours.
-
-   Without [the first braking](12-wire-the-leg.md#f3-the-first-braking-with-this-box), look at `bus_V` in `samples.csv`
-   after the very first hit, as in part G: never more than 3 V above its value at rest.
+7. **After each hit the program waits for a red button.** OUTPUT off, BUS LIVE dark, then feel the leg. Say whether it
+   sounded and felt the same. Then everybody comes out, the button goes back, OUTPUT on, START, and you measure again.
+   Take your time: ten hits need about two and a half hours (estimated).
 
    Right when it ends with `The leg took 10 hits up to 1 m/s on a bar of 45 mm.` Damage is an answer too.
 
 **`These motors measure their angle behind their gears`:** then no gauge can show the play, because the motors take it
 away. Your ears, your hands and the motors' own errors decide. The rig's test `gear` finds out the same.
 
-**`THAT IS THE END OF THE TEST`:** leave the leg as it is. Take pictures. Find out which joint it is, open that motor
-only when the maker or somebody with experience says how, and write down what you see.
+**`THAT IS THE END OF THE TEST`:** red button, OUTPUT off, BUS LIVE dark. Leave the leg as it is. Take pictures. Find
+out which joint it is, open that motor only when the maker or somebody with experience says how, and write down what
+you see.
 
 ### What the result means
 
@@ -603,11 +632,16 @@ with it.
 | `the motion did not end as planned` | A stop came, or something is in the way. Ask `/trike/why`, as at the end of part D |
 | `a program still sends motions` | The motors are off again. Somewhere a program from before still runs, in another terminal perhaps. The message names all that can move the leg. End it, then call `/trike/arm` again |
 | `THE LEG MAY STILL MOVE` | **Press a red button first.** `move` was to end a motion, and the leg controller did not answer. Then end ROS with Ctrl-C and start it again |
+| `THE CONTACTOR DOES NOT OPEN` | OUTPUT off at once. Nobody goes to the leg before BUS LIVE is dark. Then look for the reason in [chapter 12](12-wire-the-leg.md#e4-every-stop) |
+| `THE CLAMP DOES NOT BURN THE ENERGY` | OUTPUT off. No motor of this leg works again before [the first braking](12-wire-the-leg.md#f3-the-first-braking-with-this-box) is right |
+| `NOBODY CAN COMPARE THE MOTORS WITH THE PLATE HERE` | `press` needs the hip 320 mm above the foot plate |
 | `the load cell does not feel the weight` | Is its plug in the box, and does the plate lie on the load cell and on the strip? A virtual board has no weights, so there `foot-plate` always ends like this |
 | `Thermistor ... gives no number` or `... cannot be right` | OUTPUT off. One of its two leads is loose or broken, or it does not sit where it should. The program names the terminals |
 | `THE MOTOR'S OWN THERMOMETER SEEMS WRONG` | The plate got warmer than the motor on it says that it is itself. The board protects a motor by this thermometer alone, so one that is wrong lets it burn. After an hour, look at the thermistor on this plate first: its two leads, and what it touches. If nothing is wrong there, **do not let this motor press again,** and show the seller the numbers |
 | `a motor got 82 °C hot, although the program had taken force away` | It got warm faster than the program could follow. After an hour, start once more with the smaller `--force` that the program names |
 | `The foot found no bar` | Is the bar screwed on, and the hip at the height of setup D? The virtual leg has no bar, so there the test always ends here |
+| `THE BAR SEEMS TO STAND ... THAN BEFORE THE FIRST HIT` | Red button, OUTPUT off, BUS LIVE dark. Look at the screws of the bar, the carriage and the stand, then at the crank and the links. Take the zero (part B) and start `stumble` again. It says whether it was a joint |
+| `nobody has taken the zero of rl_pitch` | After that hit, or with new gears, the joint may stand elsewhere than its motor believes. Setup A, pins in, `zero`, then setup D again |
 | `8 pairs of pushes in a row did not count` | Press on a kitchen scale until it shows 1 kg, and push the leg as hard as that, straight, until Enter has been pressed. If the gears rub so much that it does not work at all, go on without the gauge: `without` |
 | `Nobody has answered for 10 minutes, so the leg goes limp` | Nothing is lost. Start `stumble` again: what the motors took so far stands in the calibration file |
 | The leg trembles while it stands | Press a red button. Look for a loose screw between motor and plate, then write to us with the log |

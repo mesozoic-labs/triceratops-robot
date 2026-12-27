@@ -492,8 +492,8 @@ class Book:
 
 def asks(trouble: dict, command: str, button) -> bool:
     """Is it a run of this command that asks about that trouble? button: with the option --button."""
-    name, *option = trouble["test"].split()
-    return name == command and (not option or button is True)
+    name, *options = trouble["test"].split()
+    return name == command and ("--button" not in options or button is True)
 
 
 def later(mine: dict, theirs: dict) -> dict:

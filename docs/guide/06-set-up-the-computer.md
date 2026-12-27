@@ -132,7 +132,8 @@ everything.
 6. Start `first-motion` once more and press Ctrl-C while the motor turns. Right when the program ends and the first
    terminal shows `CONTACTOR 0`: however a program ends, the power goes off.
 7. Look at what it has written. Each run has its own folder in `bench_data/practice/`, with a `result.yaml` that you
-   can read. [`bench_data/README.md`](../../bench_data/README.md) explains the files.
+   can read. A run that was cut off, such as the last one, has none.
+   [`bench_data/README.md`](../../bench_data/README.md) explains the files.
 8. Throw the exercise away. Type `quit` in the first terminal, and in the second:
 
    ```bash

@@ -1,16 +1,21 @@
 """direction, zero and load for a leg or for the robot: which motor sits in which joint, and what the board has to know
-about it. The motors stay limp. A person moves the joints and puts the pins in."""
+about it. The motors stay limp. A person moves the joints and puts the pins in.
+
+Also two rules for all programs of a leg: hands only behind the red button, and a clamp that burns what the leg gives
+back."""
 
 from __future__ import annotations
 
+import contextlib
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 import numpy as np
 
 from . import link_messages as msg
-from .board import Trouble
-from .book import Book, today
+from .board import Stopped, Trouble
+from .book import Book, Grave, today
+from .disc import MOST_RISE, Peak, rest_voltage
 from .log import Run
 from .robot import JOINTS
 from .session import Session
@@ -25,6 +30,8 @@ OFF = 2.0           # degrees that the middle between the two rubber stops may b
 SHORT, LONG = 1.5, 3.0      # degrees that the way from stop to stop may be shorter or longer than drawn
 PATIENCE = 45       # times 20 s to move every joint from stop to stop
 SELDOM = 25         # statuses in one row of the recording. Nothing is fast here, and somebody may take his time
+EMPTY, VOLTS = 2.0, 20.0    # s after the contactors have opened, and V that the bus may still have (chapter 12)
+WAITING = 600.0             # s until somebody has pressed a red button
 MOVES = {       # which way it is by the signs of robot.yaml, and what the person does. A limp leg has room that way
     "roll": (1, "Swing the whole leg OUTWARD, away from the robot's middle, by about a hand's breadth"),
     "pitch": (-1, "Pull the knee FORWARD, toward the head, by about a hand's breadth, and let the foot follow"),
@@ -36,6 +43,82 @@ THROUGH = {"roll": "swing the whole leg sideways, as far as it goes to both side
 
 def options(parser) -> None:
     parser.add_argument("--leg", choices=("fl", "fr", "rl", "rr"), help="only this leg of the robot")
+
+
+# --- hands at the leg, and the clamp ----------------------------------------------------------------------------------
+
+def grave(s: Session, text: str, said: str) -> Grave:
+    """A contactor or a clamp that has failed once. No motor gets power before `stops` has gone well again."""
+    return Grave(text, said, "stops" if s.profile == "bench" else f"stops --profile {s.profile}", nothing_moves=True)
+
+
+def power_off(s: Session) -> tuple[float, float]:
+    """After a press: s until the contactors are open, and the lowest voltage in the two seconds after that. NaN if
+    somebody presses START before the bus is empty."""
+    board, begin, volts = s.board, s.board.port.now(), [math.inf]
+
+    def closed_again() -> bool:
+        volts.append(board.status.bus_voltage)
+        return board.sees(msg.Input.CONTACTOR_CLOSED)
+
+    off = ("SWITCH OUTPUT OFF NOW, and keep your hands out until the voltmeter is dark. Then look for the reason: "
+           f"chapter {'5' if s.profile == 'bench' else '12'} of docs/guide.")
+    if not board.run(3.0, lambda: not board.sees(msg.Input.CONTACTOR_CLOSED)):
+        raise grave(s, f"THE CONTACTOR DOES NOT OPEN. {off}", "after the red button the contactor stayed closed")
+    seconds, again = board.port.now() - begin, board.run(EMPTY, closed_again)
+    if min(volts) >= VOLTS and not again:
+        still = f"{EMPTY:g} s later there {{}} still {min(volts):.0f} V"
+        raise grave(s, f"The contactor says that it is open, but {still.format('are')}. Either it is not open, or the "
+                       f"clamp does not work. {off}",
+                    f"after the red button the power did not go away: {still.format('were')}")
+    return seconds, min(volts) if min(volts) < VOLTS else math.nan
+
+
+@contextlib.contextmanager
+def hands(s: Session, needed: list[int] | None = None, back: bool = True) -> Iterator[None]:
+    """Whatever somebody does at the leg happens in here: behind the red button, with the contactor open and the bus
+    empty. The program sees that. Only where a motor has to tell its angle meanwhile there is power, and then the
+    motors are limp, or held to 3 N·m: Safety in chapter 13 of docs/guide names these places. needed: the slots that
+    work afterwards. back: whether the 48 V are needed again.
+
+    The board gives no permit meanwhile, so nobody can switch the power on with START. That is not only for the
+    forgetful: before the first START of a day the stop relay looks as if a red button were pressed."""
+    board = s.board
+    s.person.tell("Hands at the leg only behind the red button. PRESS A RED BUTTON, switch OUTPUT off, and wait until "
+                  "BUS LIVE is dark.")
+    if not board.run(WAITING, lambda: board.sees(msg.Input.STOP_REQUESTED)):
+        raise Trouble(f"Nobody has pressed a red button for {WAITING / 60:.0f} minutes.")
+    if board.state == msg.State.FAULT:
+        board.request(Action.CLEAR)
+    board.choose("")
+    power_off(s)
+    yield
+    board.choose(s.profile)
+    if back:
+        s.person.tell("Everybody comes out of the yellow tape.")
+        s.recover(needed)
+
+
+@contextlib.contextmanager
+def clamp_watched(s: Session) -> Iterator[None]:
+    """A leg that brakes gives current back, and the clamp has to burn it. A leg gives too little to prove that the
+    clamp works (chapter 12, F3), but a bus that rises too far proves that it does not, also when the board has
+    stopped the leg for it."""
+    rest, peak = rest_voltage(s), Peak(s)
+    rise = lambda: max(peak.volts - rest, 0.0)                                  # noqa: E731
+    try:
+        yield
+    except Stopped:
+        if rise() <= MOST_RISE:
+            raise
+    finally:
+        peak.close()
+        s.mark("BUS", f"rest={rest:.2f} rise={rise():.2f}")
+    if rise() > MOST_RISE:
+        rose = f"the bus rose by {rise():.1f} V"
+        raise grave(s, f"THE CLAMP DOES NOT BURN THE ENERGY: {rose}, and {MOST_RISE:g} V are the most. A dead clamp "
+                       "can destroy the motors. No motor of this leg works before it is repaired: chapter 12 of "
+                       "docs/guide, F3.", f"{rose}: the clamp did not burn what the leg gave back")
 
 
 def chosen(s: Session, o) -> list[int]:
@@ -74,7 +157,7 @@ def motor_in(s: Session, slot: int) -> str:
     """Serial number of the motor in this joint. The person confirms it, because no motor tells it. What the rig has
     found out about it comes along."""
     s.book.ask_source(s.person)
-    name, node, _ = s.board.slots[slot]
+    name, node, _ = msg.PROFILES[s.profile][1][slot]        # without a permit the board has no profile
     drives = {n: d for n, files in s.book.others().items() for d in files.values()} | s.book.content["drives"]
     before = s.book.content["joints"].get(name, {}).get("drive")
     likely = [n for n in (before, *(n for n, d in drives.items() if d.get("for") == name and d.get("can_id") == node))
@@ -140,10 +223,10 @@ def say_angles(s: Session, slots: list[int]) -> None:
 
 def measure_direction(s: Session, o) -> None:
     slots = chosen(s, o)
-    s.power(slots)
-    s.person.tell("The motors stay limp. You move one joint after the other by hand, slowly. If one pushes back, or "
-                  "springs back when you let go, its motor does not let go: press the red button.")
-    serials = {i: motor_in(s, i) for i in slots}
+    with hands(s, slots):
+        serials = {i: motor_in(s, i) for i in slots}
+    s.person.tell("The motors have power and stay limp. You move one joint after the other by hand, slowly. If one "
+                  "pushes back, or springs back when you let go, its motor does not let go: press the red button.")
     s.record("", every=SELDOM, drives={s.board.slots[i][0]: serials[i] for i in slots},
              known={s.board.slots[i][0]: s.book.drive(serials[i]).get("direction", {}).get("value") for i in slots})
     for i in slots:
@@ -264,23 +347,24 @@ def from_stop_to_stop(s: Session, slots: list[int], serials: dict[int, str],
 
 def measure_zero(s: Session, o) -> None:
     slots = chosen(s, o)
-    s.power(slots)
-    serials = {i: motor_in(s, i) for i in slots}
-    for i in slots:
-        if "direction" not in s.book.drive(serials[i]):
-            raise Trouble(f"Nobody knows yet which way motor {serials[i]} counts. First: python -m trike_bench "
-                          f"direction --profile {s.profile}")
-    s.person.tell("The motors stay limp. Put the zero pin into every joint"
-                  + (f" of {o.leg}" if getattr(o, "leg", None) else "") + ". It must go in without force.")
     names = {i: s.board.slots[i][0] for i in slots}
-    for name in names.values():
-        if not s.person.yes(f"Is the pin in {name}, through both plates?"):
-            raise Trouble("Without its pin a joint has no zero.")
+    with hands(s, slots):
+        serials = {i: motor_in(s, i) for i in slots}
+        for i in slots:
+            if "direction" not in s.book.drive(serials[i]):
+                raise Trouble(f"Nobody knows yet which way motor {serials[i]} counts. First: python -m trike_bench "
+                              f"direction --profile {s.profile}")
+        s.person.tell("Put the zero pin into every joint" + (f" of {o.leg}" if getattr(o, "leg", None) else "")
+                      + ". It must go in without force.")
+        for name in names.values():
+            if not s.person.yes(f"Is the pin in {name}, through both plates?"):
+                raise Trouble("Without its pin a joint has no zero.")
     s.record("", every=SELDOM, drives={names[i]: serials[i] for i in slots},
              nodes={names[i]: s.board.slots[i][1] for i in slots})
     shaken = dict.fromkeys(slots, 0.0)
     while max(shaken.values()) < QUIET * DEGREE:
-        s.person.enter("Take hold of the foot. After Enter you shake the leg for eight seconds, every way, not hard.")
+        s.person.enter("The motors have power and stay limp. Take hold of the foot. After Enter you shake the leg "
+                       "for eight seconds, every way, not hard.")
         _, shaken = raw_angles(s, slots, 8.0)
         if max(shaken.values()) < QUIET * DEGREE and s.person.yes(
                 "No motor has felt anything. Did you shake the leg? The play in the gears can hide it"):
@@ -296,10 +380,10 @@ def measure_zero(s: Session, o) -> None:
         raise Trouble(f"{', '.join(loose)} moved by more than {SHAKE:g}° although the pin is in. Is it through both "
                       "plates? Nothing was saved.")
 
-    s.person.enter(f"Press a red button and switch OUTPUT off. When BUS LIVE is dark: TAKE ALL {len(slots)} PINS OUT. "
-                   "Lay them side by side where you see them.")
-    s.recover(slots)
-    s.person.enter("Now the proof that every pin was in its place. The motors stay limp. Somebody goes to the leg.")
+    with hands(s, slots):
+        s.person.enter(f"TAKE ALL {len(slots)} PINS OUT. Lay them side by side where you see them.")
+    s.person.enter("Now the proof that every pin was in its place. The motors have power and stay limp. Somebody goes "
+                   "to the leg.")
     ends = from_stop_to_stop(s, slots, serials, zeros)
     for i, (low, high) in ends.items():
         s.mark("STOPS", f"joint={names[i]} low_deg={low:.2f} high_deg={high:.2f}")

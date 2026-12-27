@@ -48,6 +48,7 @@ class DriverTest : public ::testing::Test {
     commands = driver.on_export_command_interfaces();
     const rclcpp_lifecycle::State before;
     ASSERT_EQ(driver.on_configure(before), CallbackReturn::SUCCESS);
+    before_the_drives();
     ASSERT_EQ(driver.on_activate(before), CallbackReturn::SUCCESS);
     loop = std::thread([this] {
       const rclcpp::Time now(0, 0);
@@ -63,6 +64,7 @@ class DriverTest : public ::testing::Test {
     end = true;
     if (loop.joinable()) loop.join();
   }
+  virtual void before_the_drives() {}
   bool objects_within(double time) {
     for (double t = 0.0; t < time && !objects; t += 0.01) nap(0.01);
     return objects;
@@ -82,6 +84,30 @@ TEST_F(DriverTest, SaysAtOnceThatTheBoardHasStopped) {
   EXPECT_FALSE(objects);
   teensy.say("stop");
   EXPECT_TRUE(objects_within(0.5));
+}
+
+// A controller that is switched on while the drives are off may still hold an old command when they start.
+class TooEarlyTest : public DriverTest {
+  void before_the_drives() override {
+    EXPECT_EQ(driver.prepare_command_mode_switch(kTheirs, {}), return_type::OK);
+    EXPECT_EQ(driver.perform_command_mode_switch(kTheirs, {}), return_type::OK);
+  }
+};
+
+TEST_F(TooEarlyTest, NobodyListensToWhoeverWasThereBeforeTheDrives) {
+  const double begin = states[0]->get_optional().value();
+  nap(Joints::kRest + 0.5);
+  EXPECT_TRUE(commands[0]->set_value(begin + 0.1));  // gentle, and near enough for everybody who may move a joint
+  nap(1.5);
+  EXPECT_NEAR(states[0]->get_optional().value(), begin, 0.02);
+
+  EXPECT_EQ(driver.perform_command_mode_switch(kTheirs, {}), return_type::OK);  // the first one that counts
+  nap(0.1);
+  EXPECT_TRUE(commands[0]->set_value(begin));
+  nap(Joints::kRest + 0.5);
+  EXPECT_TRUE(commands[0]->set_value(begin + 0.1));
+  nap(1.5);
+  EXPECT_NEAR(states[0]->get_optional().value(), begin + 0.1, 0.04);
 }
 
 // The controller manager waits for its control loop then, and would wait for ever.

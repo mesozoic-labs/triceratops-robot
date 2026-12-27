@@ -18,7 +18,7 @@ from . import heat, leg
 from . import link_messages as msg
 from .arm import G, steady
 from .board import Trouble
-from .book import Book, today
+from .book import Book, when
 from .hold import END_AT, FIRST, LEAST, heaviest, undecided, verdict
 from .kinematics import SOLE_DROP, Angles, Leg
 from .legmove import Mover, slopes
@@ -39,6 +39,8 @@ SLIP = 0.02         # m that the ankle may move sideways then. It rolls over the
 # How far may a good leg be off? Measured on the simulated stand (MuJoCo, friction of the sole 0.2 to 0.85, 12 runs).
 ALLOWED = 0.15      # of the force: a good leg 11 % at most, a motor that says 25 % too much 20 % or more
 APART = 0.10        # of the force, from place to place: a good leg 3 %, a hip pitch that says 25 % too much 12 to 16 %
+RUBS = 10.0         # N that the plate feels under the hip beyond what the motors' torques explain. The weight of the
+                    # leg makes 4 to 9.5 N of it (18 good legs at 50 to 91 N), and a knee that rubs 13 to 21 N (35 legs)
 TAPE = 0.005        # m of height: a good leg 0.6 mm, a zero that is 5 degrees wrong 11 mm (knee) or 5 to 6 mm (roll)
 LEVEL = 0.004       # m from the first place to the last: 0.5 mm, a hip pitch that is 5 degrees wrong 5 to 6 mm
 FLAT = math.radians(8)      # that the sole may be tilted, or the foot rolls while it presses, and pushes sideways
@@ -53,6 +55,8 @@ KNEE = 2            # the joint that works hardest when the foot stands under th
 KEEPS = 0.94        # of what its motor holds on the rig: a knee in the leg, calculated (cad/leg/README.md, Heat). The
 ENOUGH = 0.90       # table that chooses the motors counts with it. If the leg keeps less than this, it is too friendly
 WORKS = 2.0         # N·m. A motor with less makes no heat that anybody would find
+OTHER = 5.0         # K that no plate gets warmer than the one of the knee's motor. That one ends 20 K ahead (simulated)
+LEADS = "XM and XD4 (step 21 of chapter 12 of docs/guide)"      # where the leads of the four thermistors end
 AGAIN = ("Switch OUTPUT off. Nobody touches a motor or a plate for an hour: they can have 85 °C, and a plate is cooler "
          "than its motor. Then look before you go in: `python -m trike_bench watch --profile leg`, OUTPUT on, START. "
          "When all motors and thermistors show less than 45 °C, OUTPUT off again.")
@@ -78,14 +82,16 @@ def measure_plate(s: Session, o) -> None:
     weight lies where the foot will stand."""
     s.person.tell("No motor and no 48 V are needed: leave the red button pressed. The leg hangs free over the plate, "
                   "as in setup A.")
-    s.record("A", every=25, load="a known weight on the cross")
-    s.person.enter("Nothing lies on the plate, and nothing touches it.")
-    steady(s, "PLATE", 0.0)
-    kilograms = s.person.number("Weigh something flat of about 4 kg or more, for example the steel disc of the motor "
-                                "rig. Lay its middle on the cross. How many kilograms are it exactly?", 2.0, 40.0)
-    steady(s, "PLATE", kilograms)
-    s.person.enter("Take it away again.")
-    steady(s, "PLATE", 0.0)
+    with leg.hands(s, back=False):
+        s.record("A", every=25, load="a known weight on the cross")
+        s.person.enter("Nothing lies on the plate, and nothing touches it.")
+        steady(s, "PLATE", 0.0)
+        kilograms = s.person.number("Weigh something flat of about 4 kg or more, for example the steel disc of the "
+                                    "motor rig. Lay its middle on the cross. How many kilograms are it exactly?", 2.0,
+                                    40.0)
+        steady(s, "PLATE", kilograms)
+        s.person.enter("Take it away again.")
+        steady(s, "PLATE", 0.0)
 
 
 def analyze_plate(run: Run) -> dict:
@@ -111,7 +117,10 @@ def say_plate(r: dict) -> list[str]:
 
 
 def keep_plate(book: Book, run: Run, r: dict) -> None:
-    book.content["foot_plate"] = {"newton_per_mV_per_V": r["newton_per_mV_per_V"], "date": today()}
+    """Whoever moves the plate gets another number, so a new one needs no reason. But it has to be the newest."""
+    name = run.folder.name
+    book.gate("", "foot_plate", {}, run.folder)
+    book.content["foot_plate"] = {"newton_per_mV_per_V": r["newton_per_mV_per_V"], "date": when(name)[0], "run": name}
 
 
 def plate(s: Session) -> dict:
@@ -174,7 +183,7 @@ class Foot:
         begin, now = (self.move.leg.forward(at) for at in (self.move.target, self.move.angles()))
         if math.hypot(now.x - begin.x, now.y - begin.y) > SLIP:
             raise Trouble("THE FOOT SLIPS on the plate, so the leg lets go. Wipe sole and plate until they are clean "
-                          "and dry, then try --force 40. If the foot still slips, the leg pushes sideways because a "
+                          "and dry, then try --force 50. If the foot still slips, the leg pushes sideways because a "
                           "zero or a motor is wrong, and with little force the program can say which.")
         return False
 
@@ -189,7 +198,7 @@ def ask_height(s: Session) -> float:
     """m that the hip pitch axis is above the foot plate."""
     return 1e-3 * s.person.number(
         f"Measure with a tape: how many mm is the middle of the hip pitch axis above the foot plate? In setup B it "
-        f"should be {1000 * OVER_PLATE:.0f}, or {1000 * HIGHER:.0f} for more force.", 290.0, 385.0)
+        f"should be {1000 * OVER_PLATE:.0f}.", 290.0, 385.0)
 
 
 def strongest(move: Mover, over_plate: float, places=PLACES) -> float:
@@ -206,13 +215,16 @@ def not_too_much(s: Session, force: float, over_plate: float, places=PLACES) -> 
         more = math.floor(strongest(move, HIGHER, places))
         raise Trouble(f"With the hip {1000 * over_plate:.0f} mm above the plate this leg can press with {most} N at "
                       "most. Then a motor is at its limit."
-                      + (f" With the hip at {1000 * HIGHER:.0f} mm it is {more} N." if more > most + 5 else ""))
+                      + (f" With the hip at {1000 * HIGHER:.0f} mm it is {more} N"
+                         + (", but there nobody can compare the motors with the plate" if len(places) > 1 else "") + "."
+                         if more > most + 5 else ""))
 
 
 def measure_press(s: Session, o) -> None:
-    s.power()
+    with leg.hands(s):
+        over_plate = ask_height(s)
     leg.check(s)
-    k, over_plate = plate(s), ask_height(s)
+    k = plate(s)
     not_too_much(s, o.force, over_plate)
     forces = np.linspace(min(20.0, 0.25 * o.force), o.force, 5).tolist()
     s.person.confirm(f"The leg lifts its foot, puts it down on the plate and presses, up to {o.force:g} N, at "
@@ -253,14 +265,15 @@ def analyze_press(run: Run) -> dict:
     for _, place in places:
         here = [r for r in rows if r["x"] == place["x"]]
         if len(here) >= 3:
-            # Only the slope counts: the leg's own weight is always there. Up and down again, so friction drops out
+            # The leg's own weight is always there, so the slope tells what the motors give. Up and down again, so the
+            # same friction both ways drops out. A joint that rubs shows in what the plate feels beyond the slope
             side = np.where(np.arange(len(here)) <= len(here) // 2, 1.0, -1.0)
-            feels = lambda motors: line(np.array(motors), np.array([r["force"] for r in here]), side)["slope"]  # noqa
-            tilt = abs(here[0]["tilt"])
-            alone = {n: feels(told) for n, told in zip(names, zip(*(r["alone"] for r in here)))
+            feels = lambda motors: line(np.array(motors), np.array([r["force"] for r in here]), side)   # noqa: E731
+            tilt, all_of_them = abs(here[0]["tilt"]), feels([r["motors"] for r in here])
+            alone = {n: feels(told)["slope"] for n, told in zip(names, zip(*(r["alone"] for r in here)))
                      if tilt < FLAT and not np.isnan(told).any()}
-            found.append({"x": place["x"], "plate_by_motors": feels([r["motors"] for r in here]), "alone": alone,
-                          "plate_mm": 1000 * place["plate"], "tilt_deg": math.degrees(tilt)})
+            found.append({"x": place["x"], "plate_by_motors": all_of_them["slope"], "beyond_N": all_of_them["offset"],
+                          "alone": alone, "plate_mm": 1000 * place["plate"], "tilt_deg": math.degrees(tilt)})
     if len(found) < len(settings["places"]):
         return {"good": False, "why": ["it did not come to the end"]}
     tape = settings["over_plate"]
@@ -274,12 +287,24 @@ def analyze_press(run: Run) -> dict:
             "highest": max(r["force"] for r in rows), "wrong": wrong, "passed": not wrong}
 
 
-def doubts(places: list[dict]) -> list[str]:
-    """What is wrong with the forces. plate_by_motors: share of what the motors should give that the plate feels."""
+def judged_alone(places: list[dict]) -> dict[str, float]:
+    """For each motor that can be judged alone somewhere, the share of its force that the plate feels where this is
+    farthest from 1."""
     alone = {}
     for place in places:
         for name, feels in place["alone"].items():
             alone[name] = max(alone.get(name, 1.0), feels, key=lambda share: abs(share - 1.0))
+    return alone
+
+
+def doubts(places: list[dict]) -> list[str]:
+    """What is wrong with the forces. plate_by_motors: share of what the motors should give that the plate feels.
+    beyond_N: what it feels besides."""
+    alone, beyond = judged_alone(places), min(places, key=lambda p: abs(p["x"]))["beyond_N"]
+    near = [p["plate_by_motors"] for p in places if p["tilt_deg"] < math.degrees(NEARLY)]
+    if beyond > RUBS:
+        return [f"THE KNEE RUBS: under the hip the plate feels {beyond:.0f} N more than the motors' torques explain. "
+                f"With a good leg that is never more than {RUBS:.0f} N, most of it the leg's own weight (simulated)"]
     bad = {name: feels for name, feels in alone.items() if abs(feels - 1.0) > ALLOWED}
     if len(alone) > 1 and len(bad) == len(alone):
         return ["THE FORCE DOES NOT FIT, for all motors in the same way: the plate feels " + " and ".join(
@@ -291,8 +316,11 @@ def doubts(places: list[dict]) -> list[str]:
         return [f"THE FORCE IS MORE THAN {100 * ALLOWED:.0f} % OFF. The motor of the knee does most of this work. So "
                 "its joint rubs, or it gives another torque than it says, or the scale of the plate is wrong. Begin "
                 "with `foot-plate`"]
-    near = [p["plate_by_motors"] for p in places if p["tilt_deg"] < math.degrees(NEARLY)]
-    if near and max(near) - min(near) > APART:
+    if len(near) < 2 or not alone:
+        return ["NOBODY CAN COMPARE THE MOTORS WITH THE PLATE HERE: the sole is tilted too far, so it rolls and pushes "
+                f"sideways. This test needs the hip {1000 * OVER_PLATE:.0f} mm above the plate. A higher hip only "
+                "gives more force"]
+    if max(near) - min(near) > APART:
         return [f"THE FORCES DIFFER BY {100 * (max(near) - min(near)):.0f} % FROM PLACE TO PLACE. The motor of the hip "
                 "pitch pushes the other way in front of the hip than behind it. So its joint rubs, or it gives another "
                 "torque than it says"]
@@ -321,10 +349,11 @@ def say_press(r: dict) -> list[str]:
         f"{r['tape_mm']:.0f}." for p in r["places"]]
     if r["passed"]:
         return lines + [
-            f"The force fits within {100 * ALLOWED:.0f} %, at all places and for each motor where one alone can be "
-            "judged, and the plate lies where the tape says.",
+            f"The force fits within {100 * ALLOWED:.0f} % at all places, also for each motor that can be judged alone "
+            f"({', '.join(sorted(judged_alone(r['places'])))}), and the plate lies where the tape says.",
             "This does not show a zero that is off by less than 5° (roll: less than 10°), and not a wrong torque per "
-            "ampere, because board and motors talk in N·m while the leg moves."]
+            "ampere, because board and motors talk in N·m while the leg moves. Chapter 13 of docs/guide, part E, names "
+            "the rest."]
     return lines + ["NOT PASSED:"] + [f"- {text}." for text in r["wrong"]]
 
 
@@ -339,6 +368,11 @@ def broken(warm, names: list[str]) -> str:
                 f"shows {shows:.0f} °C, and that cannot be right")
             return (f"Thermistor {number}, {where}, {said}. Its two leads end at XM: {number} and XD4: {number + 4} "
                     "(step 21 of chapter 12 of docs/guide).")
+    warmest = int(np.argmax(warm[:3]))
+    if warm[warmest] > warm[KNEE] + OTHER:
+        return (f"Thermistor {warmest + 1}, on the plate of {names[warmest]}, shows {warm[warmest]:.0f} °C, and number "
+                f"{KNEE + 1}, on the plate of the knee's motor, {warm[KNEE]:.0f} °C. But that motor does nearly all of "
+                f"the work. Have the two changed places, on the plates or at {LEADS}?")
     return ""
 
 
@@ -454,18 +488,20 @@ class Watch:
 def measure_warm(s: Session, o) -> None:
     if o.heat_speed != 1.0 and not s.board.virtual:
         raise Trouble("--heat-speed is for the virtual board. Real motors get warm at their own speed.")
-    s.power()
-    leg.check(s)
     names = [name for name, _, _ in s.board.slots]
     s.board.run(0.2)
+    if problem := broken(s.board.status.case_temperature, names):
+        raise Trouble(f"{problem} Nothing has moved. Red button and OUTPUT off before you look.")
+    with leg.hands(s):
+        over_plate = ask_height(s)
+    leg.check(s)
+    s.board.run(0.2)
     status = s.board.status
-    if problem := broken(status.case_temperature, names):
-        raise Trouble(f"{problem} Nothing has moved. OUTPUT off before you look.")
     for i, name in enumerate(names):
         own, on_plate = float(status.slots[i].temperature), status.case_temperature[i]
         if problem := heat.Witness(f"plate (number {i + 1})").before(own, on_plate):
             raise Trouble(f"{name}: {problem} Nothing has moved.")
-    k, over_plate = plate(s), ask_height(s)
+    k = plate(s)
     motors = {name: about(s.book.drive(str(s.book.content["joints"][name]["drive"]))) for name in names}
     move = Mover(s)
     lever = abs(move.slopes(move.reach(0.0, SOLE_DROP - over_plate))[KNEE].z)

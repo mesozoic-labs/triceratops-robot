@@ -24,6 +24,7 @@ disc:                           # the steel disc of the rig, weighed and measure
 foot_plate:                     # the load cell under the foot, from `foot-plate`
   newton_per_mV_per_V: 247.0
   date: '2027-01-21'
+  run: 2027-01-21_100000_foot-plate
 troubles:                       # what once went wrong with the rig: its clamp, its contactor, its load cell. It stays here
   - test: first-braking         # the test that asks about it. It is open as long as it has no `closed`
     said: 'at 47 rpm the bus rose by 3.3 V: the clamp did not burn what the motor gave back'
@@ -91,6 +92,7 @@ drives:                         # what belongs to a motor. It goes with the moto
       fastest_hit: 0.5          # m/s
       not_taken: 0.5            # m/s, only after damage, and then also what showed it
       why: play
+      zero: 0.7305              # rad, and where the zero of this motor's joint was then
       date: '2027-01-25'
       run: 2027-01-25_160000_stumble
 joints:                         # what belongs to a place in the robot. Take it again after every change of a motor

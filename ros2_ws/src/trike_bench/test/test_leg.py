@@ -1,6 +1,7 @@
 """The first hind leg on its stand, on the virtual board: which way each joint turns, its zero, the load through the
 foot, the stop button, and the bar at the end."""
 
+import contextlib
 import math
 import re
 import shutil
@@ -17,7 +18,7 @@ from trike_bench.board import Board
 from trike_bench.book import Book
 from trike_bench.kinematics import FOOT, SOLE_DROP, Leg
 from trike_bench.leg import by_the_stops, raw_angles, tell_board
-from trike_bench.link_messages import State
+from trike_bench.link_messages import Input, State
 from trike_bench.log import read
 from trike_bench.robot import JOINTS, STAND
 
@@ -25,6 +26,34 @@ STRAIGHT = Leg("rl").in_plane(0.0, 0.0)[1][1]        # m, height of the ankle fr
 TAPE = {"above the foot plate": "320"}
 SERIALS = {f"serial number of the motor in {name}": f"V{JOINTS[name]['node']}"
            for name in ("rl_roll", "rl_pitch", "rl_flexion")}
+
+
+# What a program of the leg may ask while the 48 V are on. Hands go to the leg only behind the red button (Safety in
+# chapter 13 of docs/guide), so every other question comes with the contactor open.
+WITH_POWER = {
+    "from outside the tape": (
+        "Type yes to start", "Did you press the button?", "Did the leg do or sound anything", "What now?",
+        "Go on all the same", "Has nobody moved the foot plate", "Are the motors still in the joints",
+        "What has been done since?", "Which motor has got new gears?"),
+    "a motor tells its angle only with power, and it is limp": (
+        "let the leg hang still", "Hold it there", "Take hold of the foot", "Did you shake the leg?",
+        "The motors have power and stay limp"),
+    "a finger at 3 N·m": (
+        "Set the gauge", "while you still push", "What did the gauge show", "Take gauge and fingers away")}
+
+
+@pytest.fixture(autouse=True)
+def hands_only_behind_the_red_button(monkeypatch):
+    """Holds for every question in every test of this file."""
+    typed = Script._typed
+
+    def watched(person, prompt):
+        flat = " ".join(prompt.split())
+        assert (not (person.board and person.board.identity) or not person.board.sees(Input.CONTACTOR_CLOSED)
+                or any(words in flat for known in WITH_POWER.values() for words in known)), f"with 48 V on: {flat}"
+        return typed(person, prompt)
+
+    monkeypatch.setattr(Script, "_typed", watched)
 
 
 def error(found, truth):
@@ -64,12 +93,8 @@ class Hands:
         return ""
 
     def pins_out(self, _):
-        world, board = self.bench.world, self.bench.person.board
-        world.command("stop")
-        board.run(1.0)
-        world.command("pin all out")
-        board.run(1.0)
-        world.command("release")
+        self.bench.world.command("pin all out")
+        self.bench.person.board.run(1.0)
         return ""
 
     def from_stop_to_stop(self, _):
@@ -224,6 +249,33 @@ def test_press_with_the_hip_higher(leg):
     assert result["good"] and [p["plate_by_motors"] for p in result["places"]] == pytest.approx([1.0] * 3, abs=0.1)
 
 
+@pytest.mark.parametrize(("tilts", "feels", "word"), [
+    ((10.2, 0.4, 10.8), (1.02, 1.00, 1.00), ""), ((10.2, 0.4, 10.9), (0.95, 1.00, 1.07), "FROM PLACE TO PLACE"),
+    ((10.7, 16.7, 25.3), (0.99, 0.93, 0.92), "needs the hip 320 mm"),
+    ((10.8, 16.7, 25.3), (0.88, 0.92, 1.11), "needs the hip 320 mm")])
+def test_press_passes_only_what_it_can_compare(tilts, feels, word):
+    """A good leg, and one whose hip pitch gives 30 % more than it says, with the hip at 320 and at 380 mm. The numbers
+    are from the stand in MuJoCo. At 380 mm both of them once passed, "at all places and for each motor"."""
+    places = [{"x": x, "tilt_deg": tilt, "plate_by_motors": share, "beyond_N": 5.0,
+               "alone": {"rl_roll": 0.99, "rl_flexion": 1.0} if tilt < 8 else {}}
+              for x, tilt, share in zip(foot.PLACES, tilts, feels)]
+    said = " ".join(foot.doubts(places))
+    assert word in said and bool(word) == bool(said)
+
+
+@pytest.mark.parametrize(("newton", "word"), [(0.0, ""), (13.0, "THE KNEE RUBS")])
+def test_a_knee_that_rubs_does_not_pass(leg, newton, word):
+    """It takes no share of the force, but some newtons. 25 legs with such a knee showed 13 to 21 N more under the hip
+    than the motors gave, on a stand with real friction (cad/stand). Here the reading of the load cell is changed."""
+    leg.run("press", plate=STRAIGHT - SOLE_DROP, calibrated=True, answers=TAPE)
+    run = the_run(leg)
+    cell = run["load_cell_mV_per_V"].copy()
+    for (begin, _), (end, _) in zip(run.marks("PRESS"), run.marks("PRESS_END")):
+        cell[(run["t_us"] >= begin) & (run["t_us"] <= end)] += newton / run.about["settings"]["newton_per_mV_per_V"]
+    result = foot.analyze_press(replace(run, samples=run.samples | {"load_cell_mV_per_V": cell}))
+    assert result["passed"] == (not word) and word in " ".join(result["wrong"]), result["wrong"]
+
+
 def test_a_foot_that_slips(leg):
     """The virtual plate is as smooth as ice. Up to 91 N the joints keep the foot there, with 150 N they do not."""
     with pytest.raises(Trouble, match="FOOT SLIPS"):
@@ -367,6 +419,24 @@ def test_warm_does_not_begin_without_its_thermistors(leg, number, leads):
     assert not (leg.folder / "runs").exists()
 
 
+@pytest.mark.parametrize(("one", "other", "says"), [
+    (2, 3, "Thermistor 2, on the plate of rl_pitch, .* Have the two changed places"),
+    (1, 3, "Thermistor 1, on the plate of rl_roll, .* Have the two changed places")])
+def test_warm_notices_thermistors_that_have_changed_places(leg, monkeypatch, one, other, says):
+    """The knee's motor does nearly all of the work, so its own plate gets the warmest."""
+    order = list(range(4))
+    order[one - 1], order[other - 1] = order[other - 1], order[one - 1]
+
+    def put(board, status):
+        if status is not None:
+            status.case_temperature[:] = [status.case_temperature[i] for i in order]
+        board.__dict__["_status"] = status
+
+    monkeypatch.setattr(Board, "status", property(lambda board: board.__dict__.get("_status"), put), raising=False)
+    with pytest.raises(Trouble, match=says):
+        warm(leg, real={"outside": 1.6, "loss": 1.3, "case_heat": 2.0})
+
+
 def test_warm_stops_when_a_thermistor_breaks(leg):
     """A loose contact of some seconds does no harm to an hour of work."""
     def breaks(world):
@@ -427,17 +497,47 @@ def the_run(leg):
     return read(next((leg.folder / "runs").iterdir()))
 
 
+@pytest.mark.parametrize("button", ["stop", "0 release", "1 release"])
+def test_nobody_switches_the_power_on_while_hands_are_at_the_leg(leg, button):
+    """Before the first START of a day the board cannot tell a pressed button from one that is not. So it gives no
+    permit: whoever presses START too early, or has never pressed the red button, gets no power."""
+    closed = []
+
+    def tape(_):
+        board = leg.person.board
+        for line in ("release", "start"):
+            leg.world.command(line)
+            board.run(5.0)
+            closed.append(board.sees(Input.CONTACTOR_CLOSED))
+        leg.world.command("stop")
+        return "320"
+
+    result = leg.run("press", answers={"above the foot plate": tape}, plate=STRAIGHT - SOLE_DROP,
+                     **somebody(**{"PRESS A RED BUTTON": button}))
+    assert result["passed"] and closed == [False, False]
+
+
+def test_hands_stay_away_from_a_contactor_that_sticks(leg):
+    def measured(_):
+        pytest.fail("somebody is at the leg, with 48 V on")
+
+    finger = Finger(leg)
+    finger.listen = measured
+    with pytest.raises(Trouble, match="THE CONTACTOR DOES NOT OPEN"):
+        finger.run("--speeds", "0.25", "--hits", "1", deeds={"Hit with": "contactor weld"})
+
+
 def test_stops(leg):
     """The stop relay of the leg's stand does not wait: the power goes at once."""
     result = leg.run("stops", "--times", "3", **somebody())
     assert result["passed"], result
     assert [trial["number"] for trial in result["trials"]] == [0, 1, 2, 3]      # first with limp motors
-    assert all(trial["power_off_s"] < 0.1 for trial in result["trials"])
+    assert all(trial["power_off_s"] < 0.1 for trial in result["trials"]) and result["bus_rise_V"] < 1.0
 
 
 @pytest.mark.parametrize(("words", "delay", "said"), [
-    ((), 1.5, "TOO LATE.*switch t belongs on 0 s"), (("--sit-down",), 0, "has to wait 1.5 s"),
-    (("--standing",), 1.5, "add --sit-down")])
+    ((), 1.5, "TOO LATE.*switch t belongs on 0 s"), (("--standing", "--sit-down"), 0, "has to wait 1.5 s"),
+    (("--standing",), 1.5, "add --sit-down"), (("--sit-down",), 1.5, "goes with --standing")])
 def test_a_stop_relay_that_is_set_for_another_test(leg, words, delay, said):
     """That comes out before a motor moves."""
     with pytest.raises(Trouble, match=said):
@@ -445,13 +545,42 @@ def test_a_stop_relay_that_is_set_for_another_test(leg, words, delay, said):
     assert not (leg.folder / "runs").exists() or not the_run(leg).marks("ARMED")
 
 
+def test_a_clamp_that_does_not_work(leg):
+    """The bus voltage rises by 4 V for a moment, while the leg brakes. The programs see that by themselves."""
+    with pytest.raises(Trouble, match="THE CLAMP DOES NOT BURN THE ENERGY: the bus rose by [34].. V"):
+        leg.run("stops", "--times", "2", **somebody(**{"2 of 2": "2.5 voltage 52", "moves now": "2.6 voltage normal"}))
+    finger = Finger(leg)
+
+    def rises(_):
+        if "Hit 1" in leg.person.heard[-3]:
+            leg.world.later(1.2, "voltage 52")
+            leg.world.later(1.3, "voltage normal")
+        return "yes"
+
+    no_power_before_it_is_repaired(leg, "the clamp did not burn what the leg gave back")
+    with pytest.raises(Trouble, match="THE CLAMP DOES NOT BURN THE ENERGY"):
+        finger.run("--speeds", "0.25", "--hits", "1", answers={"Type yes": rises})
+    assert finger.hits == 0
+
+
+def carriage(carries=True):
+    """The virtual hip is screwed tight. So two hands take the place of the carriage, whose weight pushes the leg down
+    after each press. If it does not carry one, the leg lies down only when somebody presses START again."""
+    pitch, flexion = (math.degrees(x) for x in Leg("rl").bend(0.0, SOLE_DROP - STAND["sit"]["hip_over_plate"]))
+    assert flexion > JOINTS["rl_flexion"]["soft_deg"][1]        # with its knee on the rubber stop, outside the limits
+    down = [f"hand rl_pitch {pitch}", f"hand rl_flexion {flexion}"]
+    when = ("PRESS THE", "THE RED BUTTON") if carries else ("turn the button", "the button back")
+    return somebody(before=["relay 1.5", *down], **dict(zip(when, down)), **{
+        "it stands up": "1.5 hand rl_pitch off", "stands up now": "1.5 hand rl_flexion off"})
+
+
 def test_stops_as_on_the_robot(leg):
-    result = leg.run("stops", "--sit-down", "--times", "3", **somebody(before=["relay 1.5"]))
+    result = leg.run("stops", "--standing", "--sit-down", "--times", "3", **carriage())
     assert result["passed"], result
     limp, *trials = result["trials"]
     assert 1.4 < limp["power_off_s"] < 1.6                                      # the relay by itself
     assert all(0.9 < trial["power_off_s"] < 1.3 and trial["spare_s"] > stops.SPARE for trial in trials)
-    assert "BACK TO 0 s" in leg.person.text
+    assert "BACK TO 0 s" in leg.person.text and "rubs with about 15 N" not in leg.person.text
 
     # The same recording, but after the button the joints go on slowly until the power is gone
     run = the_run(leg)
@@ -461,6 +590,7 @@ def test_stops_as_on_the_robot(leg):
         angle[after], speed[after] = 0.45e-6 * (t_us[after] - at), 0.45
     result = stops.analyze(replace(run, samples=run.samples | {"actual_pos_rad": angle, "actual_speed_rad_s": speed}))
     assert result["failed"] == 3 and not result["passed"], result
+    assert "rubs with about 15 N" in " ".join(stops.say(result))
 
 
 @pytest.mark.parametrize("pin", ["all", "9"])
@@ -511,25 +641,32 @@ def test_a_button_that_the_board_does_not_see(leg):
     assert result["failed"] == 1 and "DID NOT SEE THE BUTTON" in leg.person.text
 
 
+def no_power_before_it_is_repaired(leg, said):
+    """Contactor or clamp has failed once. That stays written, and only `stops` can close it: after somebody has said
+    what was changed, and when it has gone well."""
+    trouble, = leg.book.troubles()
+    assert said in trouble["said"] and trouble["test"] == "stops --profile leg"
+    with pytest.raises(Trouble, match="No motor gets any power before that is repaired.*_bench stops --profile leg"):
+        leg.run("press")
+    changed = lambda words: leg.run("stops", "--times", "2", answers={"What have you changed": words},     # noqa: E731
+                                    **somebody())
+    with contextlib.suppress(Trouble):      # Enter alone means nothing, also when the program goes on
+        changed("")
+    assert leg.book.troubles(still_open=True) == [trouble]
+    assert changed("a new contactor and a new clamp")["passed"] and not leg.book.troubles(still_open=True)
+
+
 def test_a_contactor_that_stays_closed(leg):
     with pytest.raises(Trouble, match="DOES NOT OPEN. SWITCH OUTPUT OFF"):
         leg.run("stops", "--times", "2", **somebody(**{"2 of 2": "contactor weld"}))
+    no_power_before_it_is_repaired(leg, "the contactor stayed closed")
 
 
 @pytest.mark.parametrize("carries", [True, False])
 def test_stops_while_it_stands(leg, carries):
-    """The virtual hip is screwed tight, so the leg stands on nothing. What counts here is the order of things, and that
-    the leg gets up from where it lies without power: with its knee on the rubber stop, outside the limits. Two hands
-    take the place of the carriage, whose weight pushes the leg down. Without them it still swings, slowly, when the
-    power goes: that is no rest."""
-    pitch, flexion = Leg("rl").bend(0.0, SOLE_DROP - STAND["sit"]["hip_over_plate"])
-    assert math.degrees(flexion) > JOINTS["rl_flexion"]["soft_deg"][1]
-    down = [f"hand rl_pitch {math.degrees(pitch)}", f"hand rl_flexion {math.degrees(flexion)}"]
-    when = ("PRESS THE", "THE RED BUTTON") if carries else ("turn the button", "the button back")
-    hands = dict(zip(when, down)) | {"it stands up": "1.5 hand rl_pitch off",
-                                     "stands up now": "1.5 hand rl_flexion off"}
-    result = leg.run("stops", "--standing", "--sit-down", "--times", "2",
-                     **somebody(before=["relay 1.5", *down], **hands))
+    """The leg stands on nothing here. What counts is the order of things, and that it gets up from where it lies
+    without power. Without the weight of a carriage it still swings, slowly, when the power goes: that is no rest."""
+    result = leg.run("stops", "--standing", "--sit-down", "--times", "2", **carriage(carries))
     assert result["passed"] == carries and result["failed"] == (0 if carries else 2), result
     run = the_run(leg)
     pitch, flexion = (run.of(name)["actual_pos_rad"] for name in ("rl_pitch", "rl_flexion"))
@@ -665,7 +802,7 @@ def test_stumble(leg):
     assert result["good"], result
     assert result["first_play"]["pitch"] == pytest.approx(0.20, abs=0.02)
     assert result["first_play"]["flexion"] == pytest.approx(0.15, abs=0.04)
-    assert result["ended_by"] is None and result["survived"] == 1.0
+    assert result["ended_by"] is None and result["survived"] == 1.0 and result["bus_rise_V"] < 1.0
     assert [round(h["speed"], 1) for h in result["hits"]] == pytest.approx([0.3, 0.3, 1.0, 1.0], abs=0.11)
     assert "too hard" not in leg.person.text and "too soft" not in leg.person.text
     # Every status is recorded in a hit, and few of them in the long time between two hits
@@ -696,7 +833,7 @@ def test_stumble_moves_nothing_near_a_hand(leg, monkeypatch):
             assert len(pushed) == 0 or math.degrees(np.ptp(pushed)) < 3.0, question
 
 
-def test_play_that_grows_ends_the_test(leg):
+def test_play_that_grows_ends_the_test(leg, told):
     """And it stays the answer, until somebody has done something about it."""
     finger = Finger(leg, grows=0.06)
     result = finger.run("--speeds", "0.25", "0.5", "--hits", "2")
@@ -708,8 +845,91 @@ def test_play_that_grows_ends_the_test(leg):
     assert again["ended_by"] == {"speed": 0.25, "why": "play"} and finger.hits == 2
     assert again["first_play"]["pitch"] == pytest.approx(0.20, abs=0.02)
     finger.grows = 0.0
-    new = finger.run("--speeds", "0.25", "--hits", "1", answers={"What has been done since": "gear"})
+    gears = {"What has been done since": "gear", "Which motor has got new gears": "both"}
+    with pytest.raises(Trouble, match="nobody has taken the zero of rl_pitch"):
+        finger.run(answers=gears)
+    take_zeros(leg)
+    new = finger.run("--speeds", "0.25", "--hits", "1", answers=gears)
     assert new["good"] and not new["ended_by"]
+
+
+@pytest.fixture
+def told(monkeypatch):
+    """`zero` tells the board what it writes into the file. Here every run begins with the board of the first day."""
+    check = stumble.leg.check
+
+    def tell_and_check(s):
+        joints = [s.book.content["joints"][name] for name, _, _ in s.board.slots]
+        tell_board(s, [0, 1, 2], {i: str(j["drive"]) for i, j in enumerate(joints)},
+                   {i: j["zero"] for i, j in enumerate(joints)})
+        s.board.run(0.1)
+        check(s)
+
+    monkeypatch.setattr(stumble.leg, "check", tell_and_check)
+
+
+def take_zeros(leg, **moved):
+    """Somebody runs `zero`. moved: degrees by which it finds a joint elsewhere than before."""
+    book = leg.book
+    for name, joint in book.content["joints"].items():
+        joint["zero"] += math.radians(moved.get(name, 0.05))
+    book.save()
+
+
+def test_new_gears_of_one_motor(leg, told):
+    """The other one has the same worn teeth as before, so its play still counts from its own first hit. Once the word
+    "gear" emptied the record of both, and the play of the other motor may then have grown twice as far."""
+    finger = Finger(leg, grows=0.06)
+    finger.AIM = 0.0
+    assert finger.run("--speeds", "0.25", "--hits", "2")["ended_by"]["why"] == "play"
+    before = leg.book.drive("V8")["stumble"]["first_play"]
+    take_zeros(leg)
+    finger.play |= {"flexion": 0.08 - 2 * finger.grows}         # what the finger feels now at the new gears of the knee
+    again = finger.run("--speeds", "0.25", "--hits", "1", answers={
+        "What has been done since": "gear", "Which motor has got new gears": "knee"})
+    assert again["ended_by"]["why"] == "play" and finger.hits == 2          # the hip pitch has its play of before
+    assert leg.book.drive("V8")["stumble"]["first_play"] == before == pytest.approx(0.20, abs=0.02)
+    assert leg.book.drive("V9")["stumble"]["first_play"] == pytest.approx(0.08, abs=0.04)
+
+
+@pytest.mark.parametrize(("slips", "zeros", "says"), [
+    (6.0, {"rl_pitch": 1.4}, "The zero of rl_pitch is +1.4° elsewhere"), (-4.0, {}, "it was the bar or the stand"),
+    (90.0, {}, "it was the bar or the stand")])
+def test_something_slips_in_a_hit(leg, told, monkeypatch, slips, zeros, says):
+    """slips: mm by which the foot meets the bar elsewhere after the second hit, because the bar has moved, or because a
+    crank has turned on its shaft. No gauge shows that, and nobody has to hear it."""
+    finger, hit = Finger(leg), stumble.Runner.hit
+
+    def and_slip(run, speed):
+        found = hit(run, speed)
+        if finger.hits == 1:
+            leg.world.bar += 0.001 * slips
+        return found
+
+    with monkeypatch.context() as now, pytest.raises(Trouble, match="DOES NOT FIND THE BAR" if slips == 90 else
+                                                     f"{abs(slips):.0f} mm {'FARTHER AWAY' if slips > 0 else 'NEARER'} "
+                                                     "THAN BEFORE"):
+        now.setattr(stumble.Runner, "hit", and_slip)
+        finger.run("--speeds", "0.25", "0.5", "--hits", "1")
+    assert finger.hits == 1 and leg.person.board.state == State.SETUP       # so the board has withdrawn its permit
+    ended = stumble.analyze(the_run(leg))
+    assert not ended["good"] and ended["survived"] == 0.25 and ended["moved"]["speed"] == 0.5
+
+    with pytest.raises(Trouble, match="nobody has taken the zero of rl_pitch"):
+        finger.run()
+    take_zeros(leg, **zeros)
+    if zeros:
+        with pytest.raises(Trouble, match=re.escape(says)):
+            finger.run()
+        repaired = {"What has been done since": "other"}
+        with pytest.raises(Trouble, match="nobody has taken the zero"):     # somebody has turned at that joint since
+            finger.run(answers=repaired)
+        assert "did not take 0.5 m/s: a joint had slipped" in leg.person.text
+        take_zeros(leg, rl_pitch=-1.4)                                      # the crank sits where it belongs again
+        assert finger.run("--speeds", "0.25", "--hits", "1", answers=repaired)["good"]
+    else:
+        assert finger.run("--speeds", "0.25", "--hits", "1")["good"] and says in leg.person.text
+        assert "not_taken" not in leg.book.drive("V8")["stumble"]
 
 
 def test_stumble_goes_on_from_the_first_play(leg):
@@ -878,7 +1098,11 @@ def test_foot_plate(leg, monkeypatch):
 
     result = leg.run("foot-plate", answers={"Weigh something flat": lay(3.77), "Take it away": lay(0.0)})
     assert result["good"] and result["share"] == pytest.approx(0.68, abs=0.005)
-    assert leg.book.content["foot_plate"]["newton_per_mV_per_V"] == pytest.approx(foot.SHEET / 0.68, rel=5e-3)
+    known = leg.book.content["foot_plate"]
+    assert known["newton_per_mV_per_V"] == pytest.approx(foot.SHEET / 0.68, rel=5e-3)
+    with pytest.raises(Trouble, match="has a newer result"):
+        foot.keep_plate(leg.book, replace(the_run(leg), folder=Path("2026-01-05_100000_foot-plate")), result)
+    assert leg.book.content["foot_plate"] == known
     nothing = leg.run("foot-plate", answers={"Weigh something flat": "3.77"})
     assert not nothing["good"] and "does not feel" in nothing["why"][0]
 

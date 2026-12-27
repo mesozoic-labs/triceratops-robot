@@ -17,12 +17,14 @@ from trike_bench.person import Person
 
 class Script(Person):
     """Answers at once. `answers` are looked up by a part of the question; what is asked and not in there gets yes.
-    `deeds` are commands for the virtual board, done as soon as the program has told this."""
+    `deeds` are commands for the virtual board, done as soon as the program has told this. Everybody knows the rule of
+    the leg by himself: hands only behind the red button."""
 
     def __init__(self, answers: dict[str, str | Callable[[str], str]] | None = None,
                  deeds: dict[str, str] | None = None) -> None:
         super().__init__()
-        self.answers, self.deeds = answers or {}, deeds or {}
+        self.answers = answers or {}
+        self.deeds = {"PRESS A RED BUTTON": "stop", "turn the button back": "release"} | (deeds or {})
         self.heard: list[str] = []
         self.world: World | None = None
 

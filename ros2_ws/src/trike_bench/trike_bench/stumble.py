@@ -34,6 +34,10 @@ RUN_UP = 0.11       # m from the start to the bar
 FEEL = 0.03         # m/s, to find the bar
 LAG = 0.006         # m that the foot stays behind when it presses on the bar: about 50 N with the gains of a walk
 SAFE = 0.05         # m that the foot goes back after a hit
+ELSEWHERE = 0.003   # m that the bar may stand elsewhere than before the first hit, by the joints' angles. Felt for as
+                    # slowly as the first time it is off by 0.1 mm (simulated). 1° at the hip pitch makes 4 mm
+SLIPPED = 0.5       # degrees that a zero may be elsewhere after such a hit. The pins allow about 0.1. A joint that has
+                    # moved the foot by 3 mm has turned by 0.7° (hip pitch) or 2° (knee)
 GROWN = 0.10        # degrees of play more than before: the end. Our choice: 40 % of what a new X4 may have, 15 arcmin
 ROUGH = 0.05        # degrees that two readings may differ
 LESS = 0.02         # degrees less than before. No gear gets tighter, so then the gauge does not stand where it stood
@@ -269,13 +273,16 @@ def sure(s: Session, run: Runner, hits: int, enough=lambda play: False) -> dict[
 
 # --- what these motors have been through ------------------------------------------------------------------------------
 
+END = "not_taken", "why", "zero"
+
+
 class Past:
     """What both motors have been through in this test. The calibration file keeps it with the serial number of each."""
 
     def __init__(self, s: Session) -> None:
         self.s = s
-        self.motors = {joint: str(s.book.content["joints"][name]["drive"])
-                       for joint, (name, _, _) in zip(("pitch", "flexion"), s.board.slots[1:3])}
+        self.joints = {joint: name for joint, (name, _, _) in zip(("pitch", "flexion"), s.board.slots[1:3])}
+        self.motors = {joint: str(s.book.content["joints"][name]["drive"]) for joint, name in self.joints.items()}
         self.known = {joint: dict(s.book.drive(motor).get("stumble") or {}) for joint, motor in self.motors.items()}
 
     def keep(self, joints=("pitch", "flexion"), **news) -> None:
@@ -285,22 +292,65 @@ class Past:
             self.s.book.note(self.motors[joint], "stumble", self.known[joint], self.s.log.folder)
         self.s.book.save()
 
+    def end(self, speed: float, why: str) -> None:
+        """What the leg did not take, and where its joints stood by their zeros."""
+        for joint, name in self.joints.items():
+            self.keep([joint], not_taken=speed, why=why, zero=self.s.book.content["joints"][name]["zero"])
+
+    def new_zero(self, joint: str) -> float:
+        """rad. Whoever has put something right at this joint, or wants to know whether it has slipped, takes its zero
+        again. No two of them are alike to the last digit."""
+        zero = self.s.book.content["joints"][self.joints[joint]]["zero"]
+        if zero == self.known[joint].get("zero"):
+            raise Trouble(f"Since then nobody has taken the zero of {self.joints[joint]}, and that joint may stand "
+                          "elsewhere now. First, in setup A with the pins: python -m trike_bench zero --profile leg")
+        return zero
+
+    def bar_or_joint(self) -> None:
+        """In the last hit something had moved. The zeros of before and after it tell whether it was a joint."""
+        zeros = {joint: self.new_zero(joint) for joint, known in self.known.items() if known.get("why") == "moved"}
+        turned = {joint: math.degrees(math.remainder(zero - self.known[joint]["zero"], math.tau))
+                  for joint, zero in zeros.items()}
+        slipped = [f"The zero of {self.joints[joint]} is {by:+.1f}° elsewhere than before the last hit"
+                   for joint, by in turned.items() if abs(by) > SLIPPED]
+        for joint, zero in zeros.items():
+            if slipped:
+                self.known[joint] |= {"why": "slip", "zero": zero}
+                self.s.book.drive(self.motors[joint])["stumble"] = self.known[joint]
+            else:
+                self.known[joint] = {k: v for k, v in self.known[joint].items() if k not in END}
+        if slipped:
+            self.s.book.save()
+            raise Trouble(f"{'. '.join(slipped)}. So this joint has slipped: its crank on the shaft, its link in the "
+                          "screws, or a tooth of its gear. THE LEG DID NOT TAKE THIS HIT. Put it right, then take the "
+                          "zero once more, and start again.")
+        self.s.person.tell("The zeros are where they were before the last hit. So it was the bar or the stand.")
+
     def ask(self) -> None:
         """What a motor did not take counts until somebody has done something about it."""
+        if any(known.get("why") == "moved" for known in self.known.values()):
+            self.bar_or_joint()
         end = next((known for known in self.known.values() if "not_taken" in known), None)
         if not end:
             return
         self.s.person.tell(f"On {end.get('date', 'some day')} the motors {' and '.join(self.motors.values())} did not "
                            f"take {end['not_taken']:g} m/s: {reasons(end['why'])}.")
         since = self.s.person.choose(
-            "What has been done since? gear: one of the two motors has got new gears. other: the cause was something "
-            "else, such as a plug or a screw, and it is put right. nothing: nothing yet", ["gear", "other", "nothing"])
+            "What has been done since? gear: a motor has got new gears, and the zero has been taken again. other: the "
+            "cause was something else, such as a plug or a screw, and it is put right. nothing: nothing yet",
+            ["gear", "other", "nothing"])
         if since == "nothing":
             raise Trouble("Then this leg has given its answer. Hitting it again would only hide it. If you put another "
                           "motor in, do `direction` and `zero`, and the test begins anew for that one.")
-        self.known = {joint: {} if since == "gear" else {k: v for k, v in known.items()
-                                                         if k not in ("not_taken", "why")}
-                      for joint, known in self.known.items()}
+        new = since == "gear" and self.s.person.choose(
+            f"Which motor has got new gears? pitch: {self.motors['pitch']}, at the hip pitch. knee: "
+            f"{self.motors['flexion']}. both: each of them. The other one keeps the play of its first hit",
+            ["pitch", "knee", "both"])
+        for joint, name in (("pitch", "pitch"), ("flexion", "knee")):
+            if new in (name, "both") or end["why"] == "slip":
+                self.new_zero(joint)
+            self.known[joint] = {} if new in (name, "both") else {
+                k: v for k, v in self.known[joint].items() if k not in END}
 
     def compare(self, today: dict[str, float]) -> dict[str, float]:
         """The play before the very first hit of each motor. For a motor that has never been hit that is today's."""
@@ -340,7 +390,7 @@ class Runner:
         # Front of the round sole at the height of the bar's edge, seen from the ankle
         up = FOOT["sole_radius"] - OVERLAP
         self.toe = 0.5 * FOOT["sole_straight"] + math.sqrt(FOOT["sole_radius"] ** 2 - up ** 2)
-        self.contact = math.nan                 # x of the ankle when the sole touches the bar
+        self.contact = math.nan                 # x of the ankle when the sole touches the bar, before the first hit
         self.heard = math.inf                   # s, the clock when somebody has given the last answer
 
     def slow(self) -> bool:
@@ -354,17 +404,16 @@ class Runner:
         there = self.move.leg.in_plane(self.move.target.pitch, self.move.target.flexion)[1][0]
         return there - self.here() > LAG
 
-    def find(self, expected: float) -> None:
-        """Feels for the bar, from far behind."""
+    def find(self, expected: float) -> float:
+        """Feels for the bar, slowly, from far behind. x of the ankle when the sole touches it, by the joints' angles.
+        NaN if there is none."""
         start, end = expected - RUN_UP, expected + 0.05
         self.move.to(self.move.reach(start, self.z))
         way = lambda t: self.move.reach(start + FEEL * t, self.z)               # noqa: E731
-        if not self.move.path((end - start) / FEEL, way, until=self.behind, name="FEEL"):
-            self.back()
-            raise Trouble(f"The foot found no bar between {1000 * start:.0f} and {1000 * end:.0f} mm in front of the "
-                          "hip. Is it screwed on? Is the hip at the height of setup D?")
-        self.contact = self.here()
+        found = self.move.path((end - start) / FEEL, way, until=self.behind, name="FEEL")
+        place = self.here() if found else math.nan
         self.back()
+        return place
 
     def here(self) -> float:
         at = self.move.angles()
@@ -408,10 +457,29 @@ class Over(Exception):
 
 
 def damage(s: Session, past: Past, speed: float, cause: str) -> None:
-    past.keep(not_taken=speed, why=cause)
+    past.end(speed, cause)
     s.mark("DAMAGE", f"speed={speed:g} why={cause}")
-    s.person.tell("THAT IS THE END OF THE TEST. Leave the leg as it is and look for the damage.")
+    s.person.tell("THAT IS THE END OF THE TEST. Red button, OUTPUT off, BUS LIVE dark. Then look for the damage, and "
+                  "leave the leg as it is.")
     raise Over
+
+
+def in_its_place(s: Session, past: Past, speed: float, moved: float) -> None:
+    """A crank that turns on its shaft, a link in its screws or a gear that skips a tooth makes no play and perhaps no
+    noise. But from then on the joint stands elsewhere than its motor believes, and so does the bar. moved: m by which
+    it does, NaN if the foot does not find it any more."""
+    if abs(moved) <= ELSEWHERE:
+        return
+    past.end(speed, "moved")
+    s.mark("MOVED", f"speed={speed:g} mm={1000 * moved:.1f}")
+    where = "THE FOOT DOES NOT FIND THE BAR ANY MORE" if math.isnan(moved) else (
+        f"THE BAR SEEMS TO STAND {abs(1000 * moved):.0f} mm {'FARTHER AWAY' if moved > 0 else 'NEARER'} THAN BEFORE "
+        "THE FIRST HIT")
+    raise Trouble(f"{where}. Either the bar, the carriage or the stand has moved, or a joint has: a crank on its "
+                  "shaft, a link in its screws, a tooth of a gear. The gauge would not show that, so the test ends "
+                  "here. Red button, OUTPUT off, BUS LIVE dark, then look at all of them. Then take the zero, in setup "
+                  "A with the pins: python -m trike_bench zero --profile leg. The next `stumble` compares it with the "
+                  "old one and says whether it was a joint. If so, the leg did not take this hit.")
 
 
 @contextlib.contextmanager
@@ -432,16 +500,16 @@ def judged(s: Session, past: Past, speed: float, surely: Fault) -> Iterator[None
 def measure(s: Session, o) -> None:
     if sorted(o.speeds) != list(o.speeds):
         raise Trouble("The speeds go from slow to fast.")
-    s.power()
+    person, wanted = s.person, BAR["hip_over_bar"][str(o.bar)]
+    with leg.hands(s):
+        gap = 1e-3 * person.number(f"How many mm is the middle of the hip pitch axis above the upper edge of the bar? "
+                                   f"For a bar of {o.bar} mm it should be {1000 * wanted:.0f}.", 1000 * wanted - 15,
+                                   1000 * wanted + 15)
+        front = 1e-3 * person.number("How many mm is the bar's near side in front of that axis? It should be "
+                                     f"{1000 * BAR['near_side_x']:.0f}.", 0.0, 80.0)
     leg.check(s)
     past = Past(s)
     past.ask()
-    person, wanted = s.person, BAR["hip_over_bar"][str(o.bar)]
-    gap = 1e-3 * person.number(f"How many mm is the middle of the hip pitch axis above the upper edge of the bar? For "
-                               f"a bar of {o.bar} mm it should be {1000 * wanted:.0f}.", 1000 * wanted - 15,
-                               1000 * wanted + 15)
-    front = 1e-3 * person.number("How many mm is the bar's near side in front of that axis? It should be "
-                                 f"{1000 * BAR['near_side_x']:.0f}.", 0.0, 80.0)
     person.confirm(f"The foot runs against the bar, {len(o.speeds) * o.hits} times, up to {o.speeds[-1]:g} m/s. This "
                    "may break the gear of a motor. The hip is screwed to the posts, the bar to the frame, both clamps "
                    "hold the stand. The clear sheet is in place. Everybody stands behind it and wears safety glasses.")
@@ -449,7 +517,10 @@ def measure(s: Session, o) -> None:
     run = Runner(s, gap)
     with s.armed():
         run.move.target = None
-        run.find(front - run.toe)
+        run.contact = run.find(front - run.toe)
+    if math.isnan(run.contact):
+        raise Trouble(f"The foot found no bar about {1000 * front:.0f} mm in front of the hip. Is it screwed on? Is "
+                      "the hip at the height of setup D?")
     person.tell(f"The bar is {1000 * (run.contact + run.toe):.0f} mm in front of the hip.")
     with contextlib.suppress(Over):
         hits(s, o, run, past)
@@ -496,22 +567,25 @@ def hits(s: Session, o, run: Runner, past: Past) -> None:
         s.mark("FIRST", " ".join(f"{k}={first[k]:.4f} {k}_since={past.known[k].get('first_date', '?')}" for k in first))
         if grown(today) > GROWN:
             damage(s, past, max(known.get("fastest_hit", 0.0) for known in past.known.values()), "play")
-    for speed in [speed for speed in o.speeds for _ in range(o.hits)]:
-        s.person.confirm(f"Hit {count + 1} at {speed:g} m/s. Nobody is near the leg.")
+    speeds = [speed for speed in o.speeds for _ in range(o.hits)]
+    for speed in speeds:
+        s.person.confirm(f"Hit {count + 1} at {speed:g} m/s, and then slowly to the bar once more: does it still stand "
+                         "where it stood? Nobody is near the leg.")
         for joint, known in past.known.items():
             past.keep([joint], fastest_hit=max(speed, known.get("fastest_hit", 0.0)))
-        with judged(s, past, speed, IN_A_HIT), s.armed():
+        with judged(s, past, speed, IN_A_HIT), leg.clamp_watched(s), s.armed():
             run.move.target = None
             found = run.hit(speed)
-        if not found["struck"]:
-            raise Trouble("The foot met no bar this time. Has it come loose? Has the stand moved?")
+            moved = run.find(run.contact) - run.contact if found["struck"] else math.nan
+        in_its_place(s, past, speed, moved)
         count += 1
         s.person.tell(f"Hit with {found['speed']:.2f} m/s.")
-        sound = s.person.choose("How did it sound, and how does the leg feel? same: as before. new: a new noise, a "
-                                "rough or loose joint, a screw that moved", ["same", "new"])
-        s.mark("TOOK", f"hits={count} speed={speed:g} sound={sound}")
-        if sound == "new":
-            damage(s, past, speed, "sound")
+        with leg.hands(s, back=seen or count < len(speeds)):
+            sound = s.person.choose("How did it sound, and how does the leg feel? same: as before. new: a new noise, a "
+                                    "rough or loose joint, a screw that moved", ["same", "new"])
+            s.mark("TOOK", f"hits={count} speed={speed:g} sound={sound}")
+            if sound == "new":
+                damage(s, past, speed, "sound")
         if seen:
             try:
                 with judged(s, past, speed, BROKEN), standing(s, run):
@@ -526,7 +600,8 @@ def hits(s: Session, o, run: Runner, past: Past) -> None:
 
 
 def reasons(cause: str) -> str:
-    own = {"play": f"the play of a joint grew by more than {GROWN:.2f}°", "sound": "it sounded or felt different"}
+    own = {"play": f"the play of a joint grew by more than {GROWN:.2f}°", "sound": "it sounded or felt different",
+           "slip": "a joint had slipped"}
     return " and ".join(own.get(word) or why(Fault[word]) for word in cause.split("+"))
 
 
@@ -535,7 +610,8 @@ def analyze(run: Run) -> dict:
     plays = [words(d) for _, d in run.marks("PLAY")]
     first = next((words(d) for _, d in run.marks("FIRST")), None)
     ended = next((words(d) for _, d in run.marks("DAMAGE")), None)
-    if not took and not ended:
+    moved = next((words(d) for _, d in run.marks("MOVED")), None)       # the bar, or a joint, in a hit
+    if not took and not ended and not moved:
         return {"good": False, "why": ["it did not come to the first hit"]}
     peaks = []
     for (begin, _), (hit, details) in zip(run.marks("RUN"), run.marks("HIT")):
@@ -545,14 +621,15 @@ def analyze(run: Run) -> dict:
                                     for n in dict.fromkeys(run["joint"])}, "seconds": (hit - begin) * 1e-6})
     after = [hit | next(({k: p[k] - first[k] for k in ("pitch", "flexion")} for p in reversed(plays)
                          if first and p["hits"] == hit["hits"]), {}) for hit in took]
-    wanted = len(settings["speeds"]) * settings["hits"]
+    wanted, last = len(settings["speeds"]) * settings["hits"], ended or moved
     good = bool(ended) or len(took) == wanted
     return {"good": good, "why": [] if good else [f"it ended after {len(took)} of {wanted} hits"],
             "bar_mm": settings["bar"], "motors": settings["motors"], "first_play": first,
             "play_today": next((p for p in reversed(plays) if p["hits"] == 0), None), "after": after, "hits": peaks,
             "blind": next((words(d)["why"] for _, d in run.marks("BLIND")), None),
-            "survived": max((h["speed"] for h in took if not ended or h["speed"] < ended["speed"]), default=0.0),
-            "ended_by": ended}
+            "survived": max((h["speed"] for h in took if not last or h["speed"] < last["speed"]), default=0.0),
+            "ended_by": ended, "moved": moved,
+            "bus_rise_V": max((words(d)["rise"] for _, d in run.marks("BUS")), default=None)}
 
 
 def say(r: dict) -> list[str]:
@@ -563,6 +640,8 @@ def say(r: dict) -> list[str]:
         lines.append(f"Play before the very first hit: hip pitch {first['pitch']:.2f}° ({first['pitch_since']}), knee "
                      f"{first['flexion']:.2f}° ({first['flexion_since']}). When this run began: hip pitch "
                      f"{today['pitch']:.2f}°, knee {today['flexion']:.2f}°.")
+    if r["bus_rise_V"] is not None:
+        lines.append(f"The bus voltage rose by {r['bus_rise_V']:.1f} V at most.")
     if r["blind"]:
         lines.append(f"The play could {'no longer' if first else 'not'} be measured: "
                      + ("these motors measure their angle behind their gears." if r["blind"] == "gears" else
@@ -578,6 +657,9 @@ def say(r: dict) -> list[str]:
                      "order more X4: a softer sole, a rod that gives, a larger motor.")
         return lines
     lines.append(f"The leg took {len(r['after'])} hits up to {r['survived']:g} m/s on a bar of {r['bar_mm']} mm.")
+    if r["moved"]:
+        lines.append(f"In a hit at {r['moved']['speed']:g} m/s the bar, the stand or a joint moved. Only `zero` tells "
+                     "whether it was a joint.")
     if not r["good"]:
         lines.append("The test did not come to its end, so it does not say what the leg takes.")
     elif r["survived"] < LIKE_THE_ROBOT:

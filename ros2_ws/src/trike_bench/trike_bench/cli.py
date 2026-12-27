@@ -186,7 +186,7 @@ def finish(name: str, folder: Path, person: Person, book: Book | None) -> dict:
             person.tell(f"That is written into {book.path}, and it stays there. The next run of `{name}` asks what you "
                         "have changed.")
     elif book:
-        stay = book.settle(run.about, folder.name)
+        stay = book.settle(run.about, folder.name) if result.get("passed", True) else []
         if stay:
             person.tell(f"THE TROUBLE STAYS OPEN, from {', '.join(t['run'] for t in stay)}: {stay[-1]['said']}. This run "
                         "was good, but nobody has said what was changed since then, and what goes wrong only sometimes is "

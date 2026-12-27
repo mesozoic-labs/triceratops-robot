@@ -3,9 +3,9 @@
 The button cuts the power at once, on the motor rig and on the leg's stand, whatever the board does. That is the test.
 
 The robot needs a delay, or it would fall at every stop: there the board sits down first, brakes every joint for a
-second and lets go, and the stop relay cuts the 48 V a little later. A leg shows once that this works (--sit-down). For
-that its stop relay is set to 1.5 s. Every joint must be at rest before the power goes, with some time to spare: also
-when the leg carries weight (--standing).
+second and lets go, and the stop relay cuts the 48 V a little later. A leg that stands and carries weight shows once
+that this works (--standing --sit-down). For that its stop relay is set to 1.5 s. Every joint must be at rest before the
+power goes, with some time to spare. A leg that hangs may swing longer than that, also a healthy one.
 
 A press counts if the board has seen the button and every joint moved before it. A pin that is still in, or a stop that
 the board made by itself, would look like a good one.
@@ -13,6 +13,7 @@ the board made by itself, would look like a good one.
 
 from __future__ import annotations
 
+import contextlib
 import math
 from collections import deque
 
@@ -22,6 +23,7 @@ from . import leg
 from . import link_messages as msg
 from .board import Stopped, Trouble
 from .kinematics import Angles
+from .leg import power_off
 from .legmove import Mover
 from .log import Run
 from .person import between
@@ -33,7 +35,6 @@ from .session import RPM, Session, smooth, speed
 AT_ONCE = 0.2
 SPARE = 0.2                         # s between rest and the end of the power (bench plan, B8)
 DELAY = CONTROL["sit_time"] + SPARE, 1.8    # s: what a stop relay may take that is set to 1.5 s, as in chapter 12
-EMPTY, VOLTS = 2.0, 20.0            # s after the contactors have opened, and V that the bus may still have (chapter 12)
 MOVED, LATELY = math.radians(2.0), 2.0      # every joint has to move by so much in the last 2 s before the press
 REST = math.radians(1.0)            # a joint rests while it stays this close to where it is when the power goes
 SWAY = math.radians(6.0)
@@ -42,8 +43,8 @@ SWAY = math.radians(6.0)
 def options(parser) -> None:
     parser.add_argument("--times", type=between(1, 100, int), default=20, help="how often you press (20)")
     parser.add_argument("--button", default="red button", help="which one, if there are several, in quotes")
-    parser.add_argument("--sit-down", action="store_true", help="the leg's stop relay is set to 1.5 s, as on the "
-                        "robot: every joint has to be at rest before the power goes")
+    parser.add_argument("--sit-down", action="store_true", help="with --standing: the leg's stop relay is set to "
+                        "1.5 s, as on the robot, and every joint has to be at rest before the power goes")
     parser.add_argument("--standing", action="store_true", help="with --sit-down, in setup C of the stand: the leg "
                         "stands up and carries the carriage before each press")
 
@@ -66,6 +67,10 @@ def measure(s: Session, o) -> None:
         s.power()
         leg.check(s)
         what, go = "The leg stands up and carries the carriage. Its four screws are loose (setup C)", stand
+    elif o.sit_down:
+        raise Trouble("--sit-down goes with --standing, in setup C: python -m trike_bench stops --profile leg "
+                      "--standing --sit-down --times 10. A leg that hangs may still swing when the power goes, also a "
+                      "healthy one.")
     else:
         s.power()
         what, go = "The leg holds where it is and sways by a few degrees", sway
@@ -79,7 +84,8 @@ def measure(s: Session, o) -> None:
     number, by_itself = 1, 0
     while number <= o.times:
         s.person.tell(f"\n{number} of {o.times}: it {'stands up' if o.standing else 'moves'} now.")
-        kind = press(s, o, number, go)
+        with contextlib.nullcontext() if bench else leg.clamp_watched(s):
+            kind = press(s, o, number, go)
         number += kind in ("seen", "unseen")
         by_itself += kind == "none"
         if by_itself == 3:
@@ -133,26 +139,6 @@ def press(s: Session, o, number: int, go) -> str:
     elif kind == "none":
         s.person.tell(f"{why} It was not the button, so it does not count. Look for the reason.")
     return kind
-
-
-def power_off(s: Session) -> tuple[float, float]:
-    """After a press: s until the contactors are open, and the lowest voltage in the two seconds after that. NaN if
-    somebody presses START before the bus is empty."""
-    board, begin, volts = s.board, s.board.port.now(), [math.inf]
-
-    def closed_again() -> bool:
-        volts.append(board.status.bus_voltage)
-        return board.sees(msg.Input.CONTACTOR_CLOSED)
-
-    off = ("SWITCH OUTPUT OFF NOW, and keep your hands out until the voltmeter is dark. Then look for the reason: "
-           f"chapter {'5' if s.profile == 'bench' else '12'} of docs/guide.")
-    if not board.run(3.0, lambda: not board.sees(msg.Input.CONTACTOR_CLOSED)):
-        raise Trouble(f"THE CONTACTOR DOES NOT OPEN. {off}")
-    seconds, again = board.port.now() - begin, board.run(EMPTY, closed_again)
-    if min(volts) >= VOLTS and not again:
-        raise Trouble(f"The contactor says that it is open, but {EMPTY:g} s later there are still {min(volts):.0f} V. "
-                      f"Either it is not open, or the clamp does not work. {off}")
-    return seconds, min(volts) if min(volts) < VOLTS else math.nan
 
 
 class Ready:
@@ -294,8 +280,10 @@ def analyze(run: Run) -> dict:
     why = ([] if len(presses) >= settings["times"] else [f"only {len(presses)} of {settings['times']} presses"]) + (
         [] if limp else ["no press while the leg was limp"])
     bad = [r for r in rows if not r["ok"]]
+    rises = [float(details.split("rise=")[1]) for _, details in run.marks("BUS")]       # only of a leg
     return {"good": not why, "why": why, "button": settings["button"],
             **({"sit_down": settings["sit_down"]} if "sit_down" in settings else {}), "trials": rows,
+            **({"bus_rise_V": max(rises)} if rises else {}),
             "by_itself": sum("button=none" in details for _, details in run.marks("TRIAL_END")),
             "failed": len(bad), "passed": not bad and not why}
 
@@ -322,7 +310,12 @@ def say(r: dict) -> list[str]:
                     if r["failed"] else ""))
     if r.get("by_itself"):
         lines.append(f"The board also stopped {r['by_itself']} times by itself. That needs a reason, too.")
+    if "bus_rise_V" in r:
+        lines.append(f"The bus voltage rose by {r['bus_rise_V']:.1f} V at most.")
     if r.get("sit_down"):
+        if r["failed"]:
+            lines.append("Does the carriage slide by hand without a jerk? If it rubs with about 15 N, a third of its "
+                         "weight, the hip sinks late, and a good leg fails.")
         lines.append("This was the stop of the robot, with a stop relay that waits 1.5 s. On the leg's stand it must "
                      "not wait. SET ITS SWITCH t BACK TO 0 s NOW.")
     return lines

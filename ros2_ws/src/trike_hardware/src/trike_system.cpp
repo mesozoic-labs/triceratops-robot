@@ -180,6 +180,7 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
       refuse(problem);
       return CallbackReturn::FAILURE;  // stays inactive, with the connection and the board's permit for the 48 V
     }
+    greeted_ = 0;  // whoever was switched on before the drives may still hold an old command
     report_ = board_->report();  // the control loop must not take the last word from before for a stop
     RCLCPP_INFO(get_logger(), "The drives work. Every joint holds. Nobody can move one before the first controller has "
                 "been switched on for %.0f s.", Joints::kRest);
