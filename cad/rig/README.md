@@ -69,7 +69,8 @@ For other weights, in N·m, to stay cool / at the very least (light rotor):
 - **Where the weight sits counts as much as the weight.** The tables hold for a center of mass 26 mm ahead of the middle
   between front and hind hips. At 20 mm, about where the first drawings put it, an X4 at the hind knee would have to
   hold 9.4 N·m, more than the maker promises.
-- **18.5 kg are an aim.** The parts as they are drawn today add up to about 21 kg.
+- **18.5 kg are an aim.** The parts as they are drawn today add up to about 21 kg. So `hold` also says what follows for
+  a robot of 20 kg. For that weight nobody has worked out an X4 with a heavy rotor, or an X6 at a hind knee.
 - **An X6 at a hind knee** has to hold 9.1 N·m, 8.2 at the very least. Two of them in place of two X4 add 0.9 kg, about
   $320 and 13 mm of width. The simulations count on 12 N·m for an X6. That figure comes from another model of the
   maker's, so what the X6 itself holds matters as much.

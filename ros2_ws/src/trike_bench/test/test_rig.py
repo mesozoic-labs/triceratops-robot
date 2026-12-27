@@ -607,12 +607,8 @@ def test_the_verdict_takes_the_lower_end(kind, inertia):
         assert not hold.undecided(kind, first + 0.1, first + 0.9, inertia, math.inf)
 
 
-def test_the_verdict_for_a_heavier_robot(monkeypatch):
-    """The aim is 18.5 kg, and nobody knows whether it holds. A second table counts as well, also if it is not complete."""
-    knee = {"cool": 8.8, "least": 7.9}
-    monkeypatch.setitem(RIG, "needed_heavier", {"robot_mass": 20.0, "light_rotor": {
-        "inertia": 0.039, "hind_knee": knee, "hind_hip_pitch": {"cool": 6.9, "least": 6.2},
-        "front_knee": {"cool": 8.4, "least": 7.6}}})
+def test_the_verdict_for_a_heavier_robot():
+    """18.5 kg are an aim, and the drawn parts weigh more. So a second table counts too, though it is not complete."""
     planned, heavier = hold.verdict("X4", 8.1, 8.4, 0.0106)
     assert "18.5 kg" in planned and "as planned" in planned
     assert "20 kg" in heavier and "rest in between" in heavier and "TOO CLOSE" not in heavier

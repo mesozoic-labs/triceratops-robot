@@ -666,6 +666,11 @@ def constants() -> dict:
                                     for joint, torque in walk.items()}}
                for name, walk in (("light", WALK[PLANNED]), ("heavy", WALK_HEAVY))},
             "X6_at_hind_knee": dict(zip(("cool", "least"), both(WALK_X6, "hind knee", "X6")))},
+        "needed_heavier": {     # the same for the heaviest robot of WALK, because PLANNED is an aim. For that weight
+            "robot_mass": max(WALK), "motor_rise": RISE,        # nobody simulated a heavy rotor, or X6 at hind knees
+            "light_rotor": {"inertia": ROTORS["light"],
+                            **{joint.replace(" ", "_"): dict(zip(("cool", "least"), both(torque, joint)))
+                               for joint, torque in WALK[max(WALK)].items()}}},
         "sheet": {},
     }
     for s in (METRIC, INCH):

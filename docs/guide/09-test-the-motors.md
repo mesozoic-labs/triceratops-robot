@@ -331,7 +331,9 @@ X6. So the program presses once more at the end, up and down, and takes the fric
 
 After the third run it says which torque counts, the weakest of the three, and which row of
 [What the answers decide](../../cad/rig/README.md#what-the-answers-decide) fits. The table has two columns, for light
-and for heavy rotors. Which one is yours comes out in part 5. Until then the program tells you both.
+and for heavy rotors. Which one is yours comes out in part 5. Until then the program tells you both. It also says what the
+table asks for if the robot weighs 20 kg. **Go by that answer** as long as the drawn parts weigh more than the 18.5 kg
+that are planned. Today they add up to about 21 kg.
 
 | It says | It means |
 | --- | --- |

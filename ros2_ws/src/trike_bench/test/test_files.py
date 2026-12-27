@@ -387,7 +387,8 @@ def test_the_report_uses_the_newest_inertia(tmp_path):
         (place / file).write_text(yaml.safe_dump(content), encoding="utf-8")
     del book.content["drives"][serial]["rotor_inertia"]
     text = report(book, tmp_path / "rig", cli.COMMANDS)
-    assert len(result["verdict"]) == 2 and "light rotor" in text and "heavy rotor" in text
+    planned = [line for line in result["verdict"] if f"a robot of {RIG['needed']['robot_mass']:g} kg" in line]
+    assert len(planned) == 2 and "light rotor" in text and "heavy rotor" in text
     book.content["drives"][serial]["rotor_inertia"] = {"value": 0.0106, "error": 0.0005}
     text = report(book, tmp_path / "rig", cli.COMMANDS)
     assert "heavy rotor" not in text and "as planned" in text

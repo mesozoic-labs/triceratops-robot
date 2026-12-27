@@ -85,6 +85,29 @@
       "least": 8.2
     }
   },
+  "needed_heavier": {
+    "robot_mass": 20.0,
+    "motor_rise": 71.0,
+    "light_rotor": {
+      "inertia": 0.039,
+      "hind_knee": {
+        "cool": 8.8,
+        "least": 7.9
+      },
+      "hind_hip_pitch": {
+        "cool": 6.9,
+        "least": 6.2
+      },
+      "front_hip_pitch": {
+        "cool": 5.3,
+        "least": 4.8
+      },
+      "front_knee": {
+        "cool": 8.4,
+        "least": 7.6
+      }
+    }
+  },
   "sheet": {
     "metric": {
       "added_inertia": {
