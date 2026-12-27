@@ -39,6 +39,8 @@ def render(robot: dict) -> str:
          "sign: +1 if the drive's output turns with the joint, seen from its output side"),
         ("CONTROL", {k: robot["control"][k] for k in CONTROL_KEYS},
          "how the board controls"),
+        ("RIG_LIMITS", robot["profiles"]["bench"]["limits"],
+         "what the board allows on the motor rig, N·m and s. `first_torque`: until a drive has been measured"),
         ("TEMPERATURE", robot["temperature_c"], "of a drive's own sensor, °C"),
         ("BUS_VOLTAGE", robot["bus_voltage"], "V"),
         ("RIG", constants("rig"),

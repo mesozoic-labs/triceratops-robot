@@ -10,7 +10,7 @@ from enum import IntEnum, IntFlag
 VERSION = 1
 HEADER_SIZE = 8
 CRC_SIZE = 4
-CONFIG_HASH = 0xF2C81CD1
+CONFIG_HASH = 0x84FEDE5A
 LOOP_HZ = 500
 # profile name: (number, [(slot name, CAN ID, bus), ...])
 PROFILES = {

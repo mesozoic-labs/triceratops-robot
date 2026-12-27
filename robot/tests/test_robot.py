@@ -53,6 +53,7 @@ def changed(path: str, value):
     ("profiles.bench.limits.torque.X6", 61.0),  # more than the drive can do: then it is no limit
     ("profiles.bench.limits.jump.X4", 22.0),    # a jump beyond the limit
     ("profiles.bench.limits.rise_time", 0.0),   # the torque of the rig would jump again
+    ("profiles.bench.limits.first_torque.X4", 6.0),  # too much for a drive that nobody has measured
 ])
 def test_a_wrong_value_is_refused(path, value):
     with pytest.raises(DefinitionError):

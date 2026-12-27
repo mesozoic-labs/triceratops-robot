@@ -62,6 +62,7 @@ class Drive {
   bool complete() const { return (calibration.flags & kCompleteFlags) == kCompleteFlags; }
   const config::DriveModel& data() const;  // the row of robot.yaml that fits it
   Limits limits() const;
+  float first_torque() const;  // N·m, until it is measured, and for the first command after ARM
 
   // --- translation ---
   float sign() const { return static_cast<float>(slot->sign * calibration.direction); }

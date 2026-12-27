@@ -22,6 +22,7 @@ constexpr config::DriveModel cautious_model() {
     m.torque_range = std::min(m.torque_range, other.torque_range);
     m.rig_torque = std::min(m.rig_torque, other.rig_torque);
     m.rig_jump = std::min(m.rig_jump, other.rig_jump);
+    m.rig_first_torque = std::min(m.rig_first_torque, other.rig_first_torque);
   }
   return m;
 }
@@ -196,8 +197,10 @@ const config::DriveModel& Drive::data() const {
   return row != nullptr ? *row : kCautiousModel;
 }
 
+float Drive::first_torque() const { return is_bench() ? data().rig_first_torque : config::kBringupTorque; }
+
 Limits Drive::limits() const {
-  if (!complete()) return {config::kBringupTorque, config::kBringupSpeed};
+  if (!complete()) return {first_torque(), config::kBringupSpeed};
   const config::DriveModel& row = data();
   const float peak = std::min(row.peak_torque, rmd::facts(model).peak_torque);
   return {std::min(is_bench() ? row.rig_torque : slot->torque_limit, peak), row.speed_limit};

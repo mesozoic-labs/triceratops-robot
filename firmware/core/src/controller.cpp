@@ -539,7 +539,7 @@ bool Controller::is_quiet(const Drive& d, const link::SlotCommand& c) const {
   if (mode != Mode::kTorque && !within(c.velocity, config::kBringupSpeed * kRounding)) return false;
   const bool is_limit = mode == Mode::kSpeed || mode == Mode::kPosition;  // and 0 stands for the highest one
   const float torque = is_limit && c.torque <= 0.0F ? d.limits().torque : c.torque;
-  return within(torque, config::kBringupTorque * kRounding);
+  return within(torque, d.first_torque() * kRounding);
 }
 
 // --- messages from the computer --------------------------------------------------------------------------------------

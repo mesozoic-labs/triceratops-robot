@@ -94,6 +94,8 @@ def check(d: dict) -> None:
     for name, drive in d["drives"].items():
         need(0 < rig["jump"][name] <= rig["torque"][name] <= drive["peak_torque"],
              f"rig limits of an {name}: jump, torque and the drive's peak must rise in this order")
+        need(0 < rig["first_torque"][name] <= 0.1 * drive["peak_torque"] + 1e-9,
+             f"rig limits of an {name}: a tenth of the drive's peak at most until somebody has measured it")
     need(rig["rise_time"] > 0, "rig limits: the torque needs time to rise")
     geo = d["geometry"]
     for end in ("fore", "hind"):

@@ -87,7 +87,7 @@ Chapters 4 to 9 of [the guide](docs/guide/README.md). One motor on a frame, on a
 
 | What | How badly | What protects you | What does not |
 | --- | --- | --- | --- |
-| **Your finger between the lever arm and what it presses on** | It breaks. 191 to 236 N within the limits of the program, 375 N (the weight of 38 kg) if an X6 gives all it has | The clear sheet in front, the yellow tape on the other three sides, and your hands outside of both | The first limit of 3 N·m and 20 rpm. It still breaks a finger |
+| **Your finger between the lever arm and what it presses on** | It breaks. 191 to 236 N within the limits of the program, 375 N (the weight of 38 kg) if an X6 gives all it has | The clear sheet in front, the yellow tape on the other three sides, and your hands outside of both | The first limit of 3 N·m (X4) or 6 N·m (X6) and 20 rpm. It still breaks a finger |
 | **The disc or the black face plate catches hair, a sleeve, a finger** | Its rim reaches up to 2.7 m/s before the controller switches off, and hits like 1.3 kg that fall from 1 m (13 J) | the same | The red button: the disc keeps turning |
 | **Something flies off** | A loose screw, or the lever arm, if a motor turns it freely | The sheet in front. Nothing sits on the bare face plate, and the arm is screwed to the load cell before the power comes | The tape, and the sheet if you look past it. Nobody has shot anything at it |
 | **48 V** | Below 60 V dry skin protects you. But up to 480 W weld a ring to a wire, burn you and start a fire | Fuse, current limit, closed door, no rings, one hand when you measure | The red button, for everything in front of the contactor |

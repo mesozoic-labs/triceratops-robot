@@ -139,7 +139,11 @@ profiles:
     # Up to `torque` (N·m) every part of the rig holds twice as much (cad/rig/README.md). On the locked arm a jump
     # swings on by nearly as much again. So the ordered torque may grow by `jump` at once, and beyond that only so fast
     # that zero to `torque` takes `rise_time` (s). Towards zero nothing is slowed down.
-    limits: {torque: {X4: 21.0, X6: 37.8}, jump: {X4: 8.0, X6: 15.0}, rise_time: 0.2}
+    # `first_torque` is the most for a drive that nobody has measured yet, and for the first command after ARM: a tenth
+    # of its peak. An X6 may need 2 N·m only to turn its own gear, so the 3 N·m of bringup_limits would tell too little
+    # about it. A model that the board does not know gets the smallest of them. Leg and robot keep to bringup_limits,
+    # because a hand may be at a joint there.
+    limits: {torque: {X4: 21.0, X6: 37.8}, jump: {X4: 8.0, X6: 15.0}, rise_time: 0.2, first_torque: {X4: 3.0, X6: 6.0}}
     slots:
       - {name: dut,  node: 1, bus: 0, required: true}
       - {name: load, node: 2, bus: 0, required: false}

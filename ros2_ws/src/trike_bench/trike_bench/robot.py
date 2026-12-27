@@ -231,6 +231,12 @@ CONTROL = {'loop_hz': 500,
            'bringup_limits': {'torque': 3.0, 'speed_rpm': 20},
            'motion_mode_nominal': {'position_range': 12.566, 'velocity_range': 45.0, 'kp_max': 500, 'kd_max': 5}}
 
+# what the board allows on the motor rig, N·m and s. `first_torque`: until a drive has been measured
+RIG_LIMITS = {'torque': {'X4': 21.0, 'X6': 37.8},
+              'jump': {'X4': 8.0, 'X6': 15.0},
+              'rise_time': 0.2,
+              'first_torque': {'X4': 3.0, 'X6': 6.0}}
+
 # of a drive's own sensor, °C
 TEMPERATURE = {'warn': 75, 'limit': 85}
 

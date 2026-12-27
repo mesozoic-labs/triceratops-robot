@@ -524,7 +524,7 @@ Next: [chapter 5, wire the rig](05-wire-the-rig.md).
 face plate.
 
 **The lever arm of step 10 comes before the disc of step 9.** Only the arm shows how much torque an ampere makes. Until
-the controller knows that, it allows 3 N·m and 20 rpm, too little for the test with the disc.
+the controller knows that, it allows an X4 3 N·m, an X6 6 N·m, and both 20 rpm, too little for the test with the disc.
 
 Before every change:
 

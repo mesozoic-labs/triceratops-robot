@@ -21,7 +21,7 @@ The guide and this page call the motor with its gear and electronics a **drive**
 
 The questions stand in the order in which their answers decide the robot. **On the rig the order is another one: free,
 A, free again, B.** Only setup A shows how much torque an ampere makes and what the gains mean. Until the controller
-knows both, it allows 3 N·m and 20 rpm, too little for the test with the disc.
+knows both, it allows an X4 3 N·m, an X6 6 N·m, and both 20 rpm, too little for the test with the disc.
 
 | Question | Setup | What the rig does | How exact (calculated) | Enough to decide? |
 | --- | --- | --- | --- | --- |

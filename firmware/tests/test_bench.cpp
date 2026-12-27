@@ -67,10 +67,11 @@ TEST_SUITE("bench") {
         }
         CHECK(h.state() == State::kActive);
         CHECK(h.has_warning(warning::kTorqueClamped));
-        CHECK(strongest <= config::kBringupTorque * 1.06);  // the real torque per amp may be 5 % above the maker's
-        CHECK(strongest > 0.6 * config::kBringupTorque);
-        // The board sees the rotor 3 ms late. If this fails after a change of `bringup_limits` in robot.yaml, the torque
-        // is too much for so low a speed.
+        const double most = w.drive(1).type().data.rig_first_torque;
+        CHECK(strongest <= most * 1.06);  // the real torque per amp may be 5 % above the maker's
+        CHECK(strongest > 0.6 * most);
+        // The board sees the rotor 3 ms late. If this fails after a change of `first_torque` or `bringup_limits` in
+        // robot.yaml, the torque is too much for so low a speed.
         CHECK(fastest < 1.3 * config::kBringupSpeed);
         CHECK(fastest > 0.5 * config::kBringupSpeed);
       }
@@ -99,6 +100,9 @@ TEST_SUITE("bench") {
         const double torque = std::fabs(w.drive(1).last_torque());
         CHECK(torque < 2.5 * 1.06);  // the real torque per amp may be 5 % above the maker's
         CHECK(torque > 2.5 * 0.45);
+        command(h, Mode::kTorque, 30.0F);
+        h.run(0.5);
+        CHECK(std::fabs(w.drive(1).last_torque()) < config::kBringupTorque * 1.06);  // it might be an X4
       }
     }
   }
@@ -206,7 +210,8 @@ TEST_SUITE("bench") {
       CHECK(h.status.slots[0].target_torque == about(1.5F, 0.01F));
       command(h, mode, goal);  // 0 stands for the most that this drive may have
       h.run(1.0);
-      CHECK(std::fabs(w.drive(1).last_torque()) == about(static_cast<double>(config::kBringupTorque), 0.05));
+      CHECK(std::fabs(w.drive(1).last_torque()) ==
+            about(static_cast<double>(w.drive(1).type().data.rig_first_torque), 0.05));
     }
   }
 
@@ -401,8 +406,9 @@ TEST_SUITE("bench") {
       const double scale = t.torque_per_amp / w.drive(1).type().data.torque_per_amp_rms;  // unknown to the board
       const auto pressed = [&] { return cell_torque(w, h.status.load_cell[0]) * t.direction; };
 
+      const double most = w.drive(1).type().data.rig_first_torque;
       const float speed = 0.7F * config::kBringupSpeed;
-      const double brake = 0.4 * config::kBringupTorque;
+      const double brake = 0.4 * most;
       command(h, Mode::kSpeed, speed);
       h.run(1.0);
       CHECK(h.status.slots[0].velocity == about(speed, 0.03));
@@ -418,8 +424,8 @@ TEST_SUITE("bench") {
       h.run(1.5);
       CHECK(std::fabs(h.status.slots[0].velocity) < 0.02F);
       // It takes its limit in whole percent of the rated torque, and one percent of an X6 is 0.2 N·m.
-      CHECK(pressed() > config::kBringupTorque * scale - t.friction - 0.3);
-      CHECK(pressed() < config::kBringupTorque * scale + t.friction + 0.1);
+      CHECK(pressed() > most * scale - t.friction - 0.3);
+      CHECK(pressed() < most * scale + t.friction + 0.1);
       CHECK(h.status.faults == 0);
     }
     sim::World arm(bench(sim::Bench::kArm));

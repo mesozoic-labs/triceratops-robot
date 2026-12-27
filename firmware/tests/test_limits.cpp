@@ -46,7 +46,7 @@ struct Judge {
   }
 
   sim::World& world;
-  bool full_limits = false;  // or bringup_limits
+  bool full_limits = false;  // or those of a drive that nobody has measured
   bool motion_allowed = false;
   bool torque_known = false;
   std::map<uint8_t, Seen> seen;
@@ -55,7 +55,7 @@ struct Judge {
   double physical = 0.0;  // the same for what the drives really made
 
   double torque_limit(const config::Slot& s) const {
-    if (!full_limits) return config::kBringupTorque;
+    if (!full_limits) return s.drive == config::kAnyDrive ? type(s).rig_first_torque : config::kBringupTorque;
     return s.torque_limit > 0.0F ? s.torque_limit : type(s).rig_torque;
   }
   double speed_limit(const config::Slot& s) const { return full_limits ? type(s).speed_limit : config::kBringupSpeed; }

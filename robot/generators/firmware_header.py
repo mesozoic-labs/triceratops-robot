@@ -51,6 +51,7 @@ def render(d: dict) -> str:
         "  float line_resistance;     // ohm, between two phases",
         "  float rig_torque;          // N·m at the output, as much as the motor rig's parts allow",
         "  float rig_jump;            // N·m, so much of it at once",
+        "  float rig_first_torque;    // N·m, the most there until the drive has been measured",
         "};",
         "",
         "enum class Kind : uint8_t { Roll, Pitch, Flexion, Bench };",
@@ -106,7 +107,7 @@ def render(d: dict) -> str:
         out.append(f'    {{"{m["sku"]}", {f(m["gear_ratio"])}, {f(m["peak_torque"])}, {f(m["speed_limit_rpm"] * RPM)}, '
                    f'{f(m["torque_per_phase_arms"])}, {f(m["peak_torque"])}, {f(m["stall_torque"])}, '
                    f'{f(m["rated_voltage"])}, {f(m["no_load_speed_rpm"] * RPM)}, {f(m["line_resistance"])}, '
-                   f'{f(rig["torque"][name])}, {f(rig["jump"][name])}}},')
+                   f'{f(rig["torque"][name])}, {f(rig["jump"][name])}, {f(rig["first_torque"][name])}}},')
     out += ["};", ""]
     legs = {"fl": "FrontLeft", "fr": "FrontRight", "rl": "RearLeft", "rr": "RearRight"}
     for name, profile in d["profiles"].items():

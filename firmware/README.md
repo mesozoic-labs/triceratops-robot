@@ -118,8 +118,9 @@ Then the board holds every joint and raises the stiffness over 0.5 s (`gain_ramp
 first command is quiet, because somebody may still have a hand at the joint. For every drive that means:
 
 - the target is within 0.15 rad of the joint, and the speed is at most 20 rpm (`bringup_limits.speed_rpm`);
-- the torque is at most 3.0 N·m (`bringup_limits.torque`). In SPEED and POSITION this is the torque that the command
-  allows. 0 allows everything, so it is not quiet.
+- the torque is at most 3.0 N·m (`bringup_limits.torque`), and for an X6 on the motor rig 6.0 N·m
+  (`limits.first_torque.X6`). In SPEED and POSITION this is the torque that the command allows. 0 allows everything, so
+  it is not quiet.
 
 A louder first command is a gentle fault, `BAD_COMMAND`. The following ones may be as loud as the limits allow.
 
@@ -228,7 +229,7 @@ and compares.
 | Speed | `speed_limit_rpm` of the drive. From half of that on, less and less torque is allowed along the motion, and none at the limit. A joint of a leg that goes faster all the same, because the leg falls, is braked |
 | Torque | `torque_limit` of the joint |
 | Torque on the motor rig | What the rig's parts were calculated for: 21.0 N·m (`limits.torque.X4`) and 37.8 N·m (`limits.torque.X6`). It may jump by 8.0 N·m (`limits.jump.X4`) or 15.0 N·m (`limits.jump.X6`). Beyond that it grows only so fast that zero to full takes 0.2 s (`limits.rise_time`). It may always fall at once |
-| New drives | Until zero, direction, torque scale and motion mode are all confirmed, a drive gets 3.0 N·m (`bringup_limits.torque`) and 20 rpm (`bringup_limits.speed_rpm`) at most |
+| New drives | Until zero, direction, torque scale and motion mode are all confirmed, a drive gets 3.0 N·m (`bringup_limits.torque`) and 20 rpm (`bringup_limits.speed_rpm`) at most. On the motor rig an X6 gets 6.0 N·m (`limits.first_torque.X6`), because it may need 2 N·m only to turn its own gear. An X4 gets 3.0 N·m (`limits.first_torque.X4`) there too, and so does a model that the board does not know |
 | Stiffness | kp 500 (`gains.walk.kp`), kd 5 (`gains.walk.kd`). While the motion mode is locked: kp 150 (`gains.stand.kp`), kd 2, because then every correction takes about 3 ms |
 | Legs | Targets never bring a front and a hind leg closer than 0.11 m (`leg_clash_guard.min_distance`), measured from the side between the lines from knee to ankle. They approach that only as fast as the legs can still brake. Closer than that, torque and speed commands fade away and damping takes over |
 | Kinds of command | The leg and the robot take only IDLE and IMPEDANCE. TORQUE, SPEED and POSITION exist in the profile `bench` |
@@ -483,9 +484,9 @@ message. What such a program does, in this order:
 | Values of the current sensor and the thermistors. The bus voltage is right to about 1 % at best, because it is measured against the Teensy's 3.3 V | electrical box |
 | The motion sensor of the robot (BNO085) | **not written yet.** The board reports that there is none. Only the profile `robot` needs it |
 
-**The first run of a real motor.** The board holds it to 3.0 N·m (`bringup_limits.torque`) and 20 rpm
-(`bringup_limits.speed_rpm`). The clear sheet is in its place, and one hand lies on the stop button. It has to show, on
-paper:
+**The first run of a real motor.** The board holds an X4 to 3.0 N·m (`limits.first_torque.X4`), an X6 to 6.0 N·m
+(`limits.first_torque.X6`), and both to 20 rpm (`bringup_limits.speed_rpm`). The clear sheet is in its place, and one
+hand lies on the stop button. It has to show, on paper:
 
 | | What this drive must do | If it does not |
 | --- | --- | --- |
