@@ -1840,8 +1840,8 @@ between XD1 and XD0 before anything else:
 
 | Measure | If it is wrong |
 | --- | --- |
-| C9 and C10 | K1 or K2 is welded or stuck. **Replace it.** Do not knock it loose and go on: it may weld again |
-| C11 and C12 | Only one of them is wrong: a wire goes around one contactor. Both are wrong: a wire goes around both |
+| C9 or C10 | Take the wires out of terminal 1 of this contactor and measure from 1 to 6 again. **Still wrong: it is welded or stuck. Replace it.** Do not knock it loose and go on: it may weld again. Right without the wires: a wire goes around it |
+| C11 and C12 | Both are wrong: a wire goes around both contactors. Only one of them is wrong: around one, or this one is stuck |
 | C28 to C31 | A contact of a red button does not open. Replace the button |
 | C34, C35, C41 | K3 is stuck, or its test button is locked. Replace the relay |
 | KS: 37 to 38 and KS: 47 to 48, before you pull its blocks off | Below 1 MΩ: a contact in the stop relay is welded. Replace the relay |
