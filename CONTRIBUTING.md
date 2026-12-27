@@ -20,38 +20,26 @@ Everything that you send is public. Leave out your address, order numbers and fa
 strange result with its recording is worth more than none.
 
 The programs of [chapter 9](docs/guide/09-test-the-motors.md) and
-[chapter 13](docs/guide/13-zero-and-test-the-leg.md) write everything by themselves. If your robot is called `my-rig`,
-your files are:
-
-| File | What it holds |
-| --- | --- |
-| `calibration/my-rig.yaml` | What belongs to your motors |
-| `bench_data/my-rig/` | One folder for each run, with the raw recording |
-| `bench_data/my-rig/report.md` | All of it on one page: `python -m trike_bench report` |
+[chapter 13](docs/guide/13-zero-and-test-the-leg.md) write everything by themselves: a file with the values of your
+motors, and one folder with the raw recording for each run. **It stays on your computer until you send it.**
 
 1. **Look into `run.yaml` of each run.** Under `note` say what was unusual: a noise, a cold room, a run that you
    stopped. Under `who` a nickname is enough.
-2. **Pack the recordings.** They are large, and the programs read them packed as well.
+2. **Gather everything in one folder.** Take a name for your rig that nobody else has, here `rig-blue`:
 
    ```bash
-   gzip bench_data/my-rig/*/samples.csv
+   python -m trike_bench share --as rig-blue
    ```
 
-3. **Send them.** Either as a pull request with the two folders, or without Git: put `report.md`, the calibration file
-   and the folders into a ZIP file and drop it into the form "Test results". GitHub takes files of up to 25 MB there.
-   If yours is larger, leave the recordings out and say so. What the virtual board recorded stays at home.
-4. **Two rigs must not share a name.** Before chapter 8, take one that is not yet in [`calibration/`](calibration/).
-   If somebody has used yours, this gives it another one:
-
-   ```bash
-   mv bench_data/my-rig bench_data/rig-blue
-   mv calibration/my-rig.yaml calibration/rig-blue.yaml
-   sed -i 's/^robot: my-rig$/robot: rig-blue/' calibration/rig-blue.yaml bench_data/rig-blue/*/run.yaml
-   python -m trike_bench report --robot rig-blue
-   ```
+   This puts a copy of your values, your report and your recordings into `measurements/rig-blue/`. What the virtual
+   board recorded is left out.
+3. **Send that folder.** Either as a pull request, or without Git: pack it as a ZIP file and drop it into the form
+   "Test results". GitHub takes files of up to 25 MB there. If yours is larger, the program names the recordings to
+   leave out.
 
 Never use somebody else's calibration file on your motors: with a wrong direction or zero a leg runs into its stops
-with full force. More about the files: [`bench_data/`](bench_data/README.md), [`calibration/`](calibration/README.md).
+with full force. More about the files: [`measurements/`](measurements/README.md),
+[`bench_data/`](bench_data/README.md), [`calibration/`](calibration/README.md).
 
 **Measured something by hand,** such as the weight of a part or the height of the load cell? Say what you measured,
 with what, how often, and add a photo.
@@ -76,7 +64,7 @@ says so at its top. In a page, such text stands between two lines that begin wit
 | What a stage of the build costs | [`parts/steps.yaml`](parts/steps.yaml) | `python -m parts.steps` |
 | What the controller does | [`firmware/core/`](firmware/README.md#change-something), and a test first | `cmake --workflow --preset host` in `firmware/` |
 | A measuring program, a motion of the leg | [`ros2_ws/src/`](ros2_ws/README.md) | its tests: [the checks](#the-checks) |
-| A page | the page | `python docs/check_docs.py` |
+| A page | the page | `python docs/check_docs.py` and `python docs/check_site.py` |
 
 ### Prices and quantities
 
@@ -102,7 +90,9 @@ names each line that is no longer right, and you correct it by hand.
 4. If you change a part: say what it is for, what holds it, what it weighs before and after, and what it costs.
    Weight counts four times in a leg.
 5. If you change a stop circuit, a limit or a warning: say what happens when each single part of it fails.
-6. Open the pull request. GitHub runs all checks again, on a clean computer.
+6. If somebody who has already ordered or built it has to know about your change: write an entry into
+   [What has changed](docs/CHANGES.md). The hidden lines at its top show how.
+7. Open the pull request. GitHub runs all checks again, on a clean computer.
 
 ### The checks
 
@@ -110,7 +100,7 @@ Run them from the root of the repository. The times are for a PC with four cores
 
 | You changed | Run | It takes |
 | --- | --- | --- |
-| any page | `python docs/check_docs.py` | 5 seconds |
+| any page | `python docs/check_docs.py`, `python docs/check_site.py` | 10 seconds |
 | `robot/` | `python robot/generate.py --check` and `python -m pytest robot/tests` | 20 seconds |
 | `parts/`, or any price | `python -m parts.build_lists --check`, `python -m parts.steps --check`, `python -m pytest parts` | seconds |
 | `electrical/rig/` | `python -m electrical.rig.check`, `python -m electrical.rig.generate --check`, `python -m pytest electrical/rig` | 2 minutes |

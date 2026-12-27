@@ -31,7 +31,7 @@ Why the robot is built like this: [build overview](hardware/triceratops_build/RE
 | [`electrical/`](electrical/) | Wiring and stop circuits, what happens when something fails, and the [circuit board](electrical/pcb/README.md) for leg and robot with the files to order it |
 | [`firmware/`](firmware/) | The program that moves the motors and stops them when something goes wrong. It comes with a virtual board, so you can try it without any hardware |
 | [`ros2_ws/`](ros2_ws/) | The programs on the computer's side. They measure the motors, move the leg and connect the robot to ROS 2, the common software for robots. They run with the virtual board too |
-| [`calibration/`](calibration/), [`bench_data/`](bench_data/) | Where the measured values of your robot and your raw measurements go |
+| [`calibration/`](calibration/), [`bench_data/`](bench_data/), [`measurements/`](measurements/) | Where the measured values of your robot and your raw recordings go. They stay on your computer. The third folder holds what builders have sent |
 | [`robot/`](robot/) | The definition of the robot that CAD, firmware and ROS 2 share |
 | [`simulation/`](simulation/) | The robot as designed today in MuJoCo, a free simulator. Look at it, let it bow, see what it weighs |
 | [`cad/head/`](cad/head/), [`electrical/head/`](electrical/head/), [`firmware/head/`](firmware/head/) | The head without its skin: it nods, turns, tilts, opens its mouth, blinks and moves its brows. It rests until the robot walks, and only its authors have checked it |

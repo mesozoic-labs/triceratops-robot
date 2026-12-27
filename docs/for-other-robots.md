@@ -16,7 +16,7 @@ used, also to sell a robot, if [the credit](../LICENSE.md#how-to-give-credit) go
 | Circuit board: controller and supervisor | [`electrical/pcb/`](../electrical/pcb/README.md) | Three CAN lines, a Teensy 4.1. Its check compares every pin with `robot.yaml` |
 | Measuring programs for one motor | [`trike_bench`](../ros2_ws/src/trike_bench) | `robot.py` in it is written from `robot.yaml`, the rig and the stand. The commands for a leg know this leg only |
 | Messages between computer and Teensy | [`robot/link.yaml`](../robot/link.yaml), [`firmware/LINK.md`](../firmware/LINK.md) | Room for 12 drives in each message. A second robot with more needs a new version |
-| Forms for what was measured | [`calibration/`](../calibration/README.md), [`bench_data/`](../bench_data/README.md) | Nothing. Each machine has its own file and its own folder |
+| Forms for what was measured | [`calibration/`](../calibration/README.md), [`bench_data/`](../bench_data/README.md), [`measurements/`](../measurements/README.md) | Nothing. Each machine has its own file and its own folder |
 | Programs that draw parts and write the files for a workshop | `cad/common/` | `credit.py` writes the credit of this robot into every file, `export.py` takes the version from `robot.yaml` |
 | Rules for people, tests and pages | [`SAFETY.md`](../SAFETY.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), `docs/check_docs.py`, `docs/check_site.py` | SAFETY.md has a section for each stage of this robot. `check_docs.py` names this repository and two of its chapters |
 
