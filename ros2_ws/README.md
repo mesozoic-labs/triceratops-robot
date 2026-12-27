@@ -23,7 +23,7 @@ ros2 launch trike_bringup robot.launch.py profile:=leg virtual:=true
 RViz opens and shows one hind leg. It hangs limp. In a second terminal, after `source install/setup.bash`:
 
 ```bash
-ros2 service call /trike/arm std_srvs/srv/Trigger      # the motors hold where they are
+ros2 service call /trike/arm std_srvs/srv/Trigger      # the motors hold where they are. It answers after 6 seconds
 ros2 run trike_motion move stand
 ros2 run trike_motion move circle
 ros2 service call /trike/sit std_srvs/srv/Trigger      # the leg sinks and goes limp
@@ -31,6 +31,10 @@ ros2 service call /trike/sit std_srvs/srv/Trigger      # the leg sinks and goes 
 
 End everything with Ctrl-C in the first terminal. The leg sits down, and all programs end together. A closed window or a
 `kill` of the launch ends its programs too.
+
+Ctrl-C at `move` ends the motion. The program then waits until the leg stands still, and says that it holds. If it
+cannot hear that, it says so after a second, and a person has to press the red button. **Ctrl-C at `ros2 service call`
+takes nothing back:** an arming goes on. Press the red button, or call `/trike/sit`.
 
 Press a virtual stop button in the middle of a motion: `echo stop > /tmp/trike_board.control`. The power goes at once,
 as on the leg's stand, and the leg drops limp. With `profile:=robot` it goes up to 1.5 s later, so that the robot can
@@ -84,10 +88,13 @@ flowchart TB
     fw == "CAN" ==> motors
 ```
 
-- **Only one program can have the board.** While ROS runs, the measuring tools are refused, and the other way round. A
-  second launch on the same computer is refused too.
+- **Only one program can have the board.** While ROS runs, the measuring tools are refused, and the other way round.
+- **Only one launch runs on a computer,** also when the other one is only for practice with the virtual leg. Both would
+  answer to `/trike/arm`, and the real leg would move.
 - **Only programs on the same computer reach the robot.** Otherwise somebody who practices with the virtual leg in the
-  same Wi-Fi could start the motors of the real one. `network:=true` at the launch lets the other computers in.
+  same Wi-Fi could start the motors of the real one. `network:=true` at the launch lets the other computers in. With
+  real motors that needs a number which nobody else in the network uses, from 1 to 101. Type it in each terminal on both
+  computers, before anything else: `export ROS_DOMAIN_ID=42`.
 - **Both sides must come from the same version of `robot.yaml` and `link.yaml`.** They compare a fingerprint first.
   After a change: `python robot/generate.py`, `colcon build`, and flash the Teensy again. The build refuses if you
   forget the first step.
@@ -101,25 +108,36 @@ flowchart TB
 | Commands for each joint | `position`, `velocity`, `effort`, `kp`, `kd`. NaN means "stay as it is": without a position the joint holds where it stands, without gains it takes those of `gains:=stand` or `walk` |
 | States for each joint | `position`, `velocity`, `effort` |
 | Sensors | `power` (voltage and current of the 48 V line), `temperature` (each motor, and four sensors on the housings), on the robot also `imu` |
-| Services | `/trike/clear` forgets a fault after a person has looked. `/trike/why` says what is in the way. `/trike/give_up` is for `/trike/sit`, which uses it to end an arming that is still under way |
+| Services | `/trike/clear` forgets a fault after a person has looked. `/trike/why` says what is in the way. Two more are for `/trike/arm` and `/trike/sit`: `/trike/settled` says whether the first five seconds are over, and `/trike/give_up` ends an arming that is still under way |
 | Diagnostics | `/diagnostics`: state, stop line, faults in words, each motor |
 
 ### Who may move a leg
 
-A leg must never move because of an old command. So the driver has rules that hold for every controller:
+**Before you call `/trike/arm`, end every other program that can move the leg.** A leg must never move because of an old
+command, or of a program that somebody has forgotten. So the driver has rules that hold for every controller:
 
-- **When the motors start, every joint holds where it is.** Nobody who was switched on before that is listened to. The
-  leg may hang somewhere else than when that controller sent its last command.
+- **For the first five seconds after the motors have started, every joint holds where it is,** whatever anybody sends.
+  Whoever wants to move a joint in this time has a program that still runs from before. The motors go off again, and
+  `/trike/arm` names the programs that can move the leg. It cannot notice one that sends more seldom than every five
+  seconds: that one moves the leg later.
+- **Nobody who was switched on before the motors is listened to.** The leg may hang somewhere else than when that
+  controller sent its last command.
 - **A controller that is switched on later has to begin where the leg is:** every joint within 0.15 rad (9°), with less
   than 20 rpm and 3 N·m. It gets all its joints at the same moment. Until then they hold, and the driver writes which
   joint is how far away.
-- **No joint's target runs faster than 1.5 rad/s (86° a second),** whatever anybody sends. `fastest:=0` at the launch
-  takes this limit away, for a policy that has proven itself in simulation. Its way to the first command stays slow.
+- **No joint's target runs faster than 1.5 rad/s (86° a second),** whatever anybody sends. On top of a position, a
+  speed counts up to 1.5 rad/s and a force up to 3 N·m. With a smaller `kp` than that of `gains` they do not count at
+  all, because nothing would hold the joint back. **Whoever needs more has to say `fastest:=0` at the launch.** That is
+  for a policy that has proven itself in simulation. Its way to the first command stays slow.
 
-`/trike/arm` takes the joints away from everybody, starts the motors and gives them to `leg_controller`. It refuses
-while a program still sends motions to that controller, and says which one. `/trike/sit` is never refused. It also ends
-an arming that is under way, and it has the last word: for 3 seconds after it nobody arms. Two people may type `arm` and
-`sit` in two terminals, and `ros2` needs a second or more to start. So the older word may arrive after the newer one.
+`/trike/arm` takes the joints away from everybody, starts the motors, gives them to `leg_controller`, and answers when
+the five seconds are over. Its answer promises no more than it can keep: every joint holds **until a program moves it.**
+So stay outside the tape.
+
+`/trike/sit` is never refused. It also ends an arming that is under way, and for 10 seconds after it nobody arms. Two
+people may type `arm` and `sit` in two terminals, and `ros2` needs a second or more to start. So the older word may
+arrive after the newer one. On a computer with far too much to do it has come even later than 10 seconds. **Only the red
+button has the last word.**
 
 Neither of them makes a leg safe to touch. For that the 48 V have to be gone: red button, then look at the voltmeter.
 
@@ -180,8 +198,9 @@ colcon test-result --verbose
 
 They start the virtual board by themselves. Among other things they press the stop button in the middle of a motion,
 pull the USB cable, take a motor away, kill and freeze the program, and check that the contactor opens each time. They
-say `sit` while the motors start, let an old controller go on sending, and follow the answers of `/trike/arm` out of
-every fault. All of them take about a quarter of an hour (measured on four busy cores).
+say `sit` while the motors start, let a forgotten program go on sending, press Ctrl-C at the worst moment, and follow
+the answers of `/trike/arm` out of every fault. All of them take about a quarter of an hour (measured on four busy
+cores).
 
 | What is tested | How well |
 | --- | --- |

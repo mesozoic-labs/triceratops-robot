@@ -6,9 +6,8 @@
 The drives stay limp until somebody calls /trike/arm. Ctrl-C ends everything, and the leg sits down.
 """
 
-import fcntl
 import os
-import tempfile
+import socket
 from pathlib import Path
 
 from launch import LaunchDescription
@@ -21,27 +20,37 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackagePrefix, FindPackageShare
 
 VIRTUAL_PORT = "/tmp/trike_board"
-LOCKS = []          # open files. The lock of each one ends with this process
+LOCKS = []          # sockets. The lock of each one ends with this process
 
 
-def only_one() -> None:
-    """Two of these would both answer to /trike/arm, one for the leg and one for nothing."""
-    domain = os.environ.get("ROS_DOMAIN_ID") or "0"
-    path = Path(tempfile.gettempdir()) / f"trike_launch_{os.getuid()}_{domain}"
-    LOCKS.append(path.open("a", encoding="utf-8"))
+def only_one(domain: str) -> None:
+    """Two of these would both answer to /trike/arm: somebody practices with the virtual leg, and the real one moves.
+
+    So the lock lives where the messages live, in the network of this computer. A file does not: another user or a
+    container has other files.
+    """
+    LOCKS.append(socket.socket(socket.AF_UNIX))
     try:
-        fcntl.flock(LOCKS[-1], fcntl.LOCK_EX | fcntl.LOCK_NB)
+        LOCKS[-1].bind(f"\0trike_launch_{domain}")
     except OSError:
-        raise RuntimeError("This launch already runs on this computer, in another terminal. End it there with Ctrl-C "
-                           "first.") from None
+        raise RuntimeError("This launch already runs on this computer, in another terminal or in a container. "
+                           "WHATEVER YOU TYPE NOW, SUCH AS /trike/arm OR move, GOES TO THE LEG OF THAT ONE. It may be "
+                           "a real one with somebody beside it. Find out whose it is before you type anything else, "
+                           "and end it there with Ctrl-C.") from None
 
 
 def start(context):
     def value(name):
         return LaunchConfiguration(name).perform(context)
 
-    only_one()
+    domain = os.environ.get("ROS_DOMAIN_ID", "").strip() or "0"
     profile, virtual = value("profile"), value("virtual").lower() == "true"
+    network = value("network").lower() == "true"
+    if network and not virtual and domain == "0":
+        raise RuntimeError("With network:=true everybody in the network who has the same ROS_DOMAIN_ID can move the "
+                           "motors, and yours is 0, like everybody's. Choose a number from 1 to 101, type it in each "
+                           "terminal on both computers, and start again: export ROS_DOMAIN_ID=42")
+    only_one(domain)
     port = value("port") or (VIRTUAL_PORT if virtual else "")
     if virtual and Path(port).exists():
         raise RuntimeError(f"A virtual board already runs at {port}. End it first: type quit where it runs.")
@@ -60,7 +69,7 @@ def start(context):
     # Loads the controllers and ends. The operator then switches them on, some at once and some with the drives.
     loader = node("controller_manager", "spawner", arguments=[*controllers, "--inactive"])
     # Somebody who practices on a computer in the same network calls the same services. They must not reach this leg.
-    actions = [] if value("network").lower() == "true" else [
+    actions = [] if network else [
         SetEnvironmentVariable("ROS_AUTOMATIC_DISCOVERY_RANGE", "LOCALHOST"),
         SetEnvironmentVariable("ROS_STATIC_PEERS", "")]
     if virtual:
@@ -72,7 +81,8 @@ def start(context):
              remappings=[("~/robot_description", "/robot_description")]),
         node("robot_state_publisher", "robot_state_publisher", parameters=[{"robot_description": model}]),
         loader,
-        RegisterEventHandler(OnProcessExit(target_action=loader, on_exit=[node("trike_bringup", "operator")])),
+        RegisterEventHandler(OnProcessExit(target_action=loader, on_exit=[
+            node("trike_bringup", "operator", parameters=[{"virtual": virtual}])])),
         node("rviz2", "rviz2", arguments=["-d", f"{description}/rviz/{profile}.rviz"],
              condition=IfCondition(LaunchConfiguration("rviz")), output="log"),
     ]
@@ -91,7 +101,8 @@ def generate_launch_description():
                               description="rad/s: no joint's target runs faster, whoever commands it. 0: any speed "
                                           "that the board allows, for a policy that has proven itself"),
         DeclareLaunchArgument("network", default_value="false", choices=["true", "false"],
-                              description="true: other computers in the network may see and move the robot"),
+                              description="true: other computers in the network may see and move the robot. With real "
+                                          "motors only with a ROS_DOMAIN_ID of your own"),
         DeclareLaunchArgument("rviz", default_value="true", choices=["true", "false"], description="show it in RViz"),
         DeclareLaunchArgument("virtual_options", default_value="",
                               description="more options for the virtual board, such as '--start-by-hand'"),

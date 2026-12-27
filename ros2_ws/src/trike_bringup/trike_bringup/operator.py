@@ -3,11 +3,14 @@
 
 This program is the only one that switches controllers. The launch file starts it when all of them are loaded.
 
-arm   connects the board if it has to, starts the drives and gives them to the leg controller. Every joint holds. No
-      controller that worked before keeps the joints: it might still hold an old command
+arm   connects the board if it has to, starts the drives and gives them to the leg controller. For the first five
+      seconds the driver lets nobody move a joint (joint.hpp). If a program wants to, it is one from before that still
+      sends: the drives go off again. No controller that worked before keeps the joints: it might still hold an old
+      command
 sit   The board brakes the joints for a second and lets go. It is always possible, also while /trike/arm is under way,
-      and it always has the last word: for 3 seconds after it nobody arms. Somebody may have typed arm before somebody
-      else typed sit, and `ros2` needs a second or more to start. So the older word may arrive after the newer one
+      and for 10 seconds after it nobody arms. Somebody may have typed arm before somebody else typed sit, and `ros2`
+      needs a second or more to start. So the older word may arrive after the newer one. On a computer that is very
+      busy it may come later still: the last word has the red button
 """
 
 from __future__ import annotations
@@ -22,16 +25,14 @@ from controller_manager_msgs.srv import SetHardwareComponentState, SwitchControl
 from lifecycle_msgs.msg import State
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor, SingleThreadedExecutor
-from rclpy.node import Node
+from rclpy.node import Node, NodeNameNonExistentError
 from std_srvs.srv import Trigger
-from trajectory_msgs.msg import JointTrajectory
 
 HARDWARE = "trike"
 CONTROLLER = "leg_controller"
 SHOWS = ("joint_state_broadcaster", "imu_broadcaster")
 WAIT = 20.0         # s for one answer. The first start of the drives after START takes the longest, up to 12 s
-RECENT = 1.0        # s. A program that has sent a motion within this time is still sending
-QUIET = 3.0         # s after a /trike/sit in which nobody arms
+QUIET = 10.0        # s after a /trike/sit in which nobody arms
 
 
 class Trouble(Exception):
@@ -41,12 +42,12 @@ class Trouble(Exception):
 class Operator(Node):
     def __init__(self) -> None:
         super().__init__("operator")
+        self.kind = "virtual" if self.declare_parameter("virtual", False).value else "REAL"
         self.group = ReentrantCallbackGroup()       # a service that waits for others
         self.busy = threading.Lock()
         self.begun = threading.Event()              # the joints are shown, or there is no board yet
         self.sits: list[bool] = []                  # one for each /trike/sit that waits or works just now
         self.last_sit = -1e9                        # when somebody last said it, or got the answer
-        self.heard = -1e9                           # when somebody last sent a motion to the leg
         # Our questions to others have a node and a thread of their own. So their answers get through even when every
         # thread of the services waits for something.
         self.asker = rclpy.create_node("operator_asks")
@@ -55,11 +56,11 @@ class Operator(Node):
                  "configure_controller": ConfigureController}
         self.manager = {name: self.asker.create_client(kind, f"/controller_manager/{name}")
                         for name, kind in kinds.items()}
-        self.driver = {name: self.asker.create_client(Trigger, f"/{HARDWARE}/{name}") for name in ("why", "give_up")}
-        self.asker.create_subscription(JointTrajectory, f"/{CONTROLLER}/joint_trajectory", self.hear, 1)
+        self.driver = {name: self.asker.create_client(Trigger, f"/{HARDWARE}/{name}")
+                       for name in ("why", "settled", "give_up")}
         self.answers = SingleThreadedExecutor()
         self.answers.add_node(self.asker)
-        threading.Thread(target=self.answers.spin, daemon=True).start()
+        threading.Thread(target=self.listen, daemon=True).start()
         for name, action in (("arm", self.arm), ("sit", self.sit)):
             self.create_service(Trigger, f"/{HARDWARE}/{name}", self.answer(name, action), callback_group=self.group)
         self.once = self.create_timer(0.0, self.begin, callback_group=self.group)
@@ -73,8 +74,9 @@ class Operator(Node):
             self.get_logger().warning(str(problem))
         self.begun.set()
 
-    def hear(self, _) -> None:
-        self.heard = time.monotonic()
+    def listen(self) -> None:
+        with contextlib.suppress(ExternalShutdownException):
+            self.answers.spin()
 
     def answer(self, name, action):
         def serve(_, response):
@@ -171,38 +173,63 @@ class Operator(Node):
     # --- what the person wants ----------------------------------------------------------------------------------------
 
     def unless(self, asked: float) -> None:
-        """Ends an arming that somebody does not want any more, or that would not leave the leg at rest."""
+        """Ends an arming that somebody does not want any more."""
         if self.sits or self.last_sit > asked - QUIET:
             raise Trouble(f"somebody said sit just now. If the leg may start all the same, wait {QUIET:.0f} s and call "
                           "/trike/arm again")
-        if time.monotonic() - self.heard < RECENT:
-            senders = {f"{i.node_namespace.rstrip('/')}/{i.node_name}" for i in
-                       self.asker.get_publishers_info_by_topic(f"/{CONTROLLER}/joint_trajectory")}
-            raise Trouble("a program still sends motions to the leg, and it would begin to move at once. End that "
-                          f"program first: {', '.join(sorted(senders)) or 'its name is not known'}")
+
+    def settle(self, asked: float) -> None:
+        """Waits until the first seconds are over, in which the driver lets nobody move a joint."""
+        end = time.monotonic() + WAIT
+        while time.monotonic() < end:
+            self.unless(asked)
+            answer = self.call(self.driver["settled"], Trigger.Request())
+            if answer.success:
+                return
+            if answer.message:
+                names = self.senders()
+                raise Trouble(answer.message + (f". These can move the leg: {', '.join(names)}" if names else ""))
+            time.sleep(0.1)
+        raise Trouble("the driver does not say whether the joints hold")
+
+    def senders(self) -> list[str]:
+        """The programs that can send motions to the leg controller. Nobody knows which of them does it."""
+        found = {(i.node_name, i.node_namespace) for i in
+                 self.asker.get_publishers_info_by_topic(f"/{CONTROLLER}/joint_trajectory")}
+        for node in self.asker.get_node_names_and_namespaces():
+            with contextlib.suppress(NodeNameNonExistentError):         # it has just ended
+                if any(name == f"/{CONTROLLER}/follow_joint_trajectory/_action/send_goal"
+                       for name, _ in self.asker.get_client_names_and_types_by_node(*node)):
+                    found.add(node)
+        return sorted(f"{space.rstrip('/')}/{name}" for name, space in found)
 
     def arm(self, asked: float) -> str:
         state = self.hardware()
         if state == State.PRIMARY_STATE_ACTIVE:
             movers = self.movers()
             if movers and movers != [CONTROLLER]:
-                return (f"The drives work already, and {', '.join(movers)} has the joints. /trike/sit and then "
-                        "/trike/arm give them back to the leg controller.")
+                return (f"The {self.kind} drives work already, and {', '.join(movers)} has the joints. /trike/sit and "
+                        "then /trike/arm give them back to the leg controller.")
             self.switch([*SHOWS, CONTROLLER], [])
-            return "The drives work already."
-        self.unless(asked)
-        if state == State.PRIMARY_STATE_UNCONFIGURED:       # it was never there, or the cable was out
-            self.bring(State.PRIMARY_STATE_INACTIVE, "inactive")
-        self.switch(list(SHOWS), self.movers())
-        self.unless(asked)
-        try:
-            self.bring(State.PRIMARY_STATE_ACTIVE, "active")
+        else:
             self.unless(asked)
-            self.switch([CONTROLLER], [])
+            if state == State.PRIMARY_STATE_UNCONFIGURED:       # it was never there, or the cable was out
+                self.bring(State.PRIMARY_STATE_INACTIVE, "inactive")
+            self.switch(list(SHOWS), self.movers())
+            self.unless(asked)
+        try:
+            if state != State.PRIMARY_STATE_ACTIVE:
+                self.bring(State.PRIMARY_STATE_ACTIVE, "active")
+                self.unless(asked)
+                self.switch([CONTROLLER], [])
+            self.settle(asked)
         except Trouble:
-            self.limp()         # an arming that fails must not leave the motors on
+            self.sit(asked)         # an arming that fails must not leave the motors on
             raise
-        return "The drives work. Every joint holds where it is."
+        if state == State.PRIMARY_STATE_ACTIVE:
+            return f"The {self.kind} drives work already."
+        return (f"The {self.kind} drives work. Every joint holds where it is until a program moves it. Stay outside "
+                "the tape.")
 
     def limp(self) -> None:
         try:

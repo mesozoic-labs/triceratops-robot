@@ -7,10 +7,12 @@
 //   an error      the board sits down by itself when we fall silent. This driver never cuts the drives
 //
 // If the board stops by itself (stop button, a lost drive, …), write() asks for DEACTIVATE. A person then has to call
-// ~/clear, press START and activate again. ~/why says what is in the way. ~/give_up ends an activation that is still
-// under way: /trike/sit of trike_bringup calls it. joint.hpp says which controller may move the joints, and when.
+// ~/clear, press START and activate again. ~/why says what is in the way. joint.hpp says which controller may move the
+// joints, and when. Two more services are for /trike/arm and /trike/sit of trike_bringup: ~/settled says whether the
+// first seconds are over in which every joint holds, and ~/give_up ends an activation that is still under way.
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstdlib>
 #include <functional>
 #include <memory>
@@ -37,6 +39,23 @@ using hardware_interface::CallbackReturn;
 using hardware_interface::return_type;
 using link::State;
 using std_srvs::srv::Trigger;
+
+// While controllers change over, the controller manager holds a lock and waits for the next cycle of its control loop.
+// An answer other than OK from read() or write() would wait for the same lock in this loop, and nobody could arm or sit
+// any more until the launch starts anew. So such an answer comes a moment later. Nothing waits for it but a message:
+// the board has stopped the drives by itself.
+class ChangeOver {
+ public:
+  void prepared() { ends_in(5.0); }   // as long as /trike/arm lets the controller manager try
+  void performed() { ends_in(0.5); }  // it still has to switch the controllers off and on, which takes a few ms
+  bool under_way() const { return Clock::now().time_since_epoch().count() < end_; }
+
+ private:
+  void ends_in(double time) {
+    end_ = (Clock::now() + std::chrono::duration_cast<Clock::duration>(Seconds(time))).time_since_epoch().count();
+  }
+  std::atomic<Clock::rep> end_{0};
+};
 
 namespace {
 
@@ -155,32 +174,43 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
       }
     }
     joints_.begin();
+    settled_ = kRests;
     stopped_ = false;
     if (const std::string problem = board_->arm(); !problem.empty()) {
       refuse(problem);
       return CallbackReturn::FAILURE;  // stays inactive, with the connection and the board's permit for the 48 V
     }
     report_ = board_->report();  // the control loop must not take the last word from before for a stop
-    RCLCPP_INFO(get_logger(), "The drives work. Every joint holds where it is.");
+    RCLCPP_INFO(get_logger(), "The drives work. Every joint holds. Nobody can move one before the first controller has "
+                "been switched on for %.0f s.", Joints::kRest);
     return agree();
   }
 
-  // In the control loop, just before the controllers change over.
+  // These two run beside the control loop, just before the controllers change over.
+  return_type prepare_command_mode_switch(const std::vector<std::string>&, const std::vector<std::string>&) override {
+    change_over_.prepared();
+    return return_type::OK;
+  }
+
   return_type perform_command_mode_switch(const std::vector<std::string>& start,
                                           const std::vector<std::string>&) override {
+    uint32_t theirs = 0;
     for (std::size_t j = 0; j < drives_.size(); ++j) {
       const std::string& name = info_.joints[j].name;
       const bool ours = std::any_of(start.begin(), start.end(), [&](const std::string& wish) {
         return wish.size() > name.size() && wish[name.size()] == '/' && wish.compare(0, name.size(), name) == 0;
       });
-      if (ours) joints_.greet(j);
+      if (ours) theirs |= 1U << j;
     }
+    greeted_ |= theirs;
+    change_over_.performed();
     return return_type::OK;
   }
 
   // Also called by the control loop, right after write() has seen that the board stopped by itself. Then the board
   // knows what it does, and nobody may wait here.
   CallbackReturn on_deactivate(const rclcpp_lifecycle::State&) override {
+    settled_ = kRests;
     if (stopped_) return CallbackReturn::SUCCESS;
     if (const std::string problem = board_->sit(); !problem.empty()) return refuse(problem);
     return CallbackReturn::SUCCESS;
@@ -198,6 +228,7 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
     if (board_->latest(report_)) publish();
     const bool works = report_.status.state == static_cast<uint8_t>(State::kActive);
     if (board_->lost() || (works && report_.age > kStale)) {
+      if (change_over_.under_way()) return return_type::OK;
       RCLCPP_ERROR(get_logger(), "Nothing comes from the board any more.");
       return return_type::ERROR;
     }
@@ -206,10 +237,13 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
 
   return_type write(const rclcpp::Time&, const rclcpp::Duration&) override {
     if (report_.status.state != static_cast<uint8_t>(State::kActive)) {
+      if (change_over_.under_way()) return return_type::OK;
       stopped_ = true;
       return return_type::DEACTIVATE;
     }
+    const uint32_t greeted = greeted_.exchange(0);
     for (std::size_t j = 0; j < drives_.size(); ++j) {
+      if ((greeted >> j & 1U) != 0) joints_.greet(j);
       Drive& d = drives_[j];
       Wish& wish = wishes_[j];
       double* values[] = {&wish.position, &wish.velocity, &wish.effort, &wish.kp, &wish.kd};
@@ -227,6 +261,8 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
     joints_.command(wishes_, measured_, usual_, time,
                     [&](std::size_t j, const link::SlotCommand& slot) { command.slots[drives_[j].slot] = slot; });
     board_->command(command);
+    std::size_t joint = 0;
+    settled_ = joints_.stirred(joint) ? static_cast<int>(joint) : joints_.rests() ? kRests : kSettled;
     complain();
     return return_type::OK;
   }
@@ -246,7 +282,10 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
   void complain() {
     std::size_t joint = 0;
     const double far = joints_.far(joint);
-    if (far > 0.0) {
+    if (const std::string stirred = who_stirred(); !stirred.empty()) {
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
+                           "Nobody can move the joints until the drives start anew: %s.", stirred.c_str());
+    } else if (far > 0.0) {
       RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
                            "A controller wants to begin with %s %.2f rad away from where it is. All its joints hold "
                            "until it begins where the robot stands.",
@@ -256,6 +295,14 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
                            "A controller was switched on before the drives. It may still hold an old command, so "
                            "nobody listens to it. Call /trike/sit, then /trike/arm.");
     }
+  }
+
+  // Somebody did not wait until the drives had started. Any thread may ask.
+  std::string who_stirred() const {
+    const int joint = settled_;
+    if (joint < 0) return "";
+    return "a program still sends motions: it wanted to move " + info_.joints[static_cast<std::size_t>(joint)].name +
+           " right after the start. End it before you arm again";
   }
 
   CallbackReturn refuse(const std::string& why) {
@@ -362,11 +409,20 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
     services_->why = get_node()->create_service<Trigger>(
         "~/why", [this](Trigger::Request::ConstSharedPtr, Trigger::Response::SharedPtr answer) {
           const auto board = connected();
-          const std::string now = board ? board->trouble() : "";
+          std::string now = board ? board->trouble() : "";
+          if (now.empty()) now = who_stirred();
           std::lock_guard lock(mutex_);
           answer->message = now.empty() ? why_ : now;
           if (!board && why_.empty()) answer->message = kApart;
           answer->success = answer->message.empty();
+        });
+    // Success: every joint holds, and from now on a program may move them. No message: the first seconds are not over.
+    services_->settled = get_node()->create_service<Trigger>(
+        "~/settled", [this](Trigger::Request::ConstSharedPtr, Trigger::Response::SharedPtr answer) {
+          const auto board = connected();
+          answer->message = board ? board->trouble() : kApart;
+          if (answer->message.empty()) answer->message = who_stirred();
+          answer->success = answer->message.empty() && settled_ == kSettled;
         });
     services_->give_up = get_node()->create_service<Trigger>(
         "~/give_up", [this](Trigger::Request::ConstSharedPtr, Trigger::Response::SharedPtr answer) {
@@ -430,6 +486,7 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
     diagnostic_updater::Updater updater;
     rclcpp::Service<Trigger>::SharedPtr clear;
     rclcpp::Service<Trigger>::SharedPtr why;
+    rclcpp::Service<Trigger>::SharedPtr settled;
     rclcpp::Service<Trigger>::SharedPtr give_up;
   };
 
@@ -437,7 +494,13 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
   const config::Profile* profile_ = nullptr;
   Usual usual_;
   std::vector<Drive> drives_;  // in the order of the description, like the next three
-  Joints joints_{0};
+  Joints joints_{0};           // belongs to the control loop
+  std::atomic<uint32_t> greeted_{0};  // for these joints somebody has switched a controller on
+  // What the control loop knows about the first seconds: they last, they are over, or the joint that somebody wanted to
+  // move meanwhile.
+  static constexpr int kRests = -2, kSettled = -1;
+  std::atomic<int> settled_{kRests};
+  ChangeOver change_over_;
   std::vector<Wish> wishes_;
   std::vector<double> measured_;
   Clock::time_point wrote_{};  // when the last command went out

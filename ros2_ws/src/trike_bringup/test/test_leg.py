@@ -220,10 +220,10 @@ class TestLeg(unittest.TestCase):
         self.move([0.0, 0.0, 0.0])
 
     def test_6_sit_has_the_last_word(self):
-        """Somebody says sit while the drives still start."""
-        for later in (0.02, 0.1, 0.25, 0.4):
+        """Somebody says sit while the drives still start, and while the joints hold for the first seconds."""
+        for later in (0.02, 0.1, 0.4, 3.0):
             self.call("sit")
-            time.sleep(3.5)                                         # so long after a sit nobody arms
+            time.sleep(10.5)                                        # so long after a sit nobody arms
             arm = self.ask("arm")
             time.sleep(later)
             answer = self.call("sit")
@@ -236,13 +236,13 @@ class TestLeg(unittest.TestCase):
         """Typed before the sit, in another terminal. But `ros2` needs a second or more to start."""
         self.arm()
         self.assertTrue(self.call("sit").success)
-        for later in (0.0, 0.5, 1.5):
+        for later in (0.0, 1.5, 7.0):
             time.sleep(later)
             refused = self.call("arm")
             self.assertFalse(refused.success)
             self.assertIn("call /trike/arm again", refused.message)
         self.assertEqual(self.state_now(), "OFF")
-        self.arm()                                                  # a second later it works, as the answer says
+        self.arm()                                                  # a little later it works, as the answer says
 
     def test_7_nobody_gets_the_joints_back_after_a_sit(self):
         """Another controller was at work, with a command far from where the leg hangs now."""
@@ -280,18 +280,27 @@ class TestLeg(unittest.TestCase):
         """It would pull the leg away as soon as the drives work."""
         self.arm()
         self.call("sit")
+        time.sleep(10.5)
         sender = self.node.create_publisher(JointTrajectory, "/leg_controller/joint_trajectory", 1)
         goal = JointTrajectory(joint_names=JOINTS, points=[JointTrajectoryPoint(
-            positions=[0.0, 0.4, 0.6], time_from_start=Duration(nanosec=50_000_000))])
-        timer = self.node.create_timer(0.1, lambda: sender.publish(goal))
-        time.sleep(3.5)
-        refused = self.call("arm")
-        self.assertFalse(refused.success)
-        self.assertIn("test_leg", refused.message)
-        self.node.destroy_timer(timer)
-        self.assertEqual(self.state_now(), "OFF")
-        time.sleep(1.5)
+            positions=[0.0, 0.4, 0.6], time_from_start=Duration(nanosec=500_000_000))])
+        action = FollowJointTrajectory.Goal(trajectory=goal)
+        for pause, send in ((0.1, lambda: sender.publish(goal)), (4.0, lambda: sender.publish(goal)),
+                            (0.5, lambda: self.follow.send_goal_async(action)),
+                            (4.0, lambda: self.follow.send_goal_async(action))):
+            timer = self.node.create_timer(pause, send)
+            hangs = self.angles()
+            self.states.clear()
+            refused = self.call("arm")
+            self.assertFalse(refused.success)
+            self.assertIn("still sends", refused.message)
+            self.assertIn("test_leg", refused.message)
+            way = max(abs(a - s.position[s.name.index(j)]) for s in list(self.states) for j, a in zip(JOINTS, hangs))
+            self.assertLess(way, 0.05, "the leg has not moved")
+            self.node.destroy_timer(timer)
+            self.assertEqual(self.state_now(), "OFF")
         self.arm()
+        self.move([0.0, 0.0, 0.0])
 
     def test_9_no_joint_runs_away(self):
         """A goal with next to no time for the way: 4 rad/s."""

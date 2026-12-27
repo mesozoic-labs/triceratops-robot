@@ -39,12 +39,12 @@ endforeach()
 add_subdirectory(${FIRMWARE}/core trike_core EXCLUDE_FROM_ALL)
 add_subdirectory(${FIRMWARE}/sim trike_sim)
 
+set(needs trike_core ${diagnostic_msgs_TARGETS} ${std_srvs_TARGETS} diagnostic_updater::diagnostic_updater
+  hardware_interface::hardware_interface pluginlib::pluginlib rclcpp::rclcpp rclcpp_lifecycle::rclcpp_lifecycle)
 add_library(trike_hardware SHARED src/board.cpp src/trike_system.cpp)
 target_include_directories(trike_hardware PRIVATE include)
 target_compile_options(trike_hardware PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
-target_link_libraries(trike_hardware PRIVATE trike_core ${diagnostic_msgs_TARGETS} ${std_srvs_TARGETS}
-  diagnostic_updater::diagnostic_updater hardware_interface::hardware_interface pluginlib::pluginlib rclcpp::rclcpp
-  rclcpp_lifecycle::rclcpp_lifecycle)
+target_link_libraries(trike_hardware PRIVATE ${needs})
 pluginlib_export_plugin_description_file(hardware_interface trike_hardware.xml)
 
 install(TARGETS trike_hardware LIBRARY DESTINATION lib)
@@ -56,12 +56,14 @@ if(BUILD_TESTING)
   target_include_directories(test_joint PRIVATE include)
   target_link_libraries(test_joint trike_core)
 
-  ament_add_gtest(test_board test/test_board.cpp src/board.cpp TIMEOUT 120
-    ENV VIRTUAL_BOARD=$<TARGET_FILE:virtual_board>)
-  target_include_directories(test_board PRIVATE include)
-  target_compile_options(test_board PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
-  target_link_libraries(test_board trike_core)
-  add_dependencies(test_board virtual_board)
+  foreach(test board driver)
+    ament_add_gtest(test_${test} test/test_${test}.cpp src/board.cpp TIMEOUT 120
+      ENV VIRTUAL_BOARD=$<TARGET_FILE:virtual_board>)
+    target_include_directories(test_${test} PRIVATE include)
+    target_compile_options(test_${test} PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
+    target_link_libraries(test_${test} ${needs})
+    add_dependencies(test_${test} virtual_board)
+  endforeach()
 endif()
 
 ament_package()

@@ -26,8 +26,13 @@ Wish at(double position, double velocity = kNothing) {
 
 // The joints of one leg, and a controller loop around them.
 struct Leg {
-  explicit Leg(double fastest = 0.0, std::size_t count = 1) : usual{kKp, kKd, fastest}, joints(count) {
+  explicit Leg(double fastest = 0.0, std::size_t count = 1, bool started_long_ago = true)
+      : usual{kKp, kKd, fastest}, joints(count) {
     joints.begin();
+    if (!started_long_ago) return;
+    for (std::size_t i = 0; i < count; ++i) joints.greet(i);
+    const std::vector<double> silent(count, kNothing);
+    for (double t = 0.0; t < Joints::kRest + kCycle; t += kCycle) all(std::vector<Wish>(count), silent);
   }
   std::vector<SlotCommand> all(const std::vector<Wish>& wishes, const std::vector<double>& measured,
                                double time = kCycle) {
@@ -122,9 +127,120 @@ TEST(Joint, NothingThatIsNotANumberGetsOut) {
 
 // --- who may move a joint, and from when on --------------------------------------------------------------------------
 
+// The controller manager needs a moment after the start of the drives until it switches the controller on.
+struct Fresh : Leg {
+  explicit Fresh(double here = 0.0) : Leg(1.5, 1, false) {
+    for (int i = 0; i < 40; ++i) one({}, here);
+    take_over(here);
+  }
+  // What the joint is told after `time` s in which somebody commands this.
+  float after(double time, double wish, double here = 0.0) {
+    float told = 0.0F;
+    for (double t = 0.0; t < time; t += kCycle) told = one(at(wish), here).position;
+    return told;
+  }
+  bool stirred() const {
+    std::size_t joint = 9;
+    return joints.stirred(joint) && joint == 0;
+  }
+};
+
+TEST(Joint, ForTheFirstSecondsEveryJointHolds) {
+  Fresh leg;
+  EXPECT_FLOAT_EQ(leg.after(Joints::kRest - 0.1, 0.005), 0.0F);
+  EXPECT_TRUE(leg.joints.rests());
+  EXPECT_FLOAT_EQ(leg.after(0.2, 0.005), 0.005F);
+  EXPECT_FALSE(leg.joints.rests());
+  EXPECT_FLOAT_EQ(leg.after(0.5, 0.4), 0.4F);  // and now anybody may move it
+  EXPECT_FALSE(leg.stirred());
+}
+
+// On a slow computer it takes long until a controller is switched on, and only then can a program move a joint.
+TEST(Joint, TheSecondsBeginWithTheFirstController) {
+  Leg leg(1.5, 1, false);
+  for (int i = 0; i < 6000; ++i) leg.one({}, 0.0);
+  EXPECT_TRUE(leg.joints.rests());
+  leg.take_over(0.0);
+  for (int i = 0; i < 490; ++i) EXPECT_FLOAT_EQ(leg.one(at(0.005), 0.0).position, 0.0F);
+  EXPECT_TRUE(leg.joints.rests());
+  leg.one(at(0.4), 0.0);
+  std::size_t joint = 9;
+  EXPECT_TRUE(leg.joints.stirred(joint));
+}
+
+// Under load a joint sags a little until the leg controller takes over, and that one holds it there.
+TEST(Joint, ATargetThatStaysBesideTheJointIsNoMotion) {
+  Fresh leg(0.1);
+  leg.take_over(0.07);
+  EXPECT_FLOAT_EQ(leg.after(Joints::kRest - 0.1, 0.07, 0.07), 0.1F);
+  EXPECT_FLOAT_EQ(leg.after(0.2, 0.07, 0.07), 0.07F);
+  EXPECT_FALSE(leg.stirred());
+}
+
+TEST(Joint, WhoeverMovesAJointMeanwhileIsNotHeardUntilTheDrivesStartAnew) {
+  for (const double way : {0.011, -0.5}) {
+    Fresh leg;
+    leg.after(4.0, 0.0);
+    EXPECT_FLOAT_EQ(leg.after(0.02, way), 0.0F);
+    EXPECT_TRUE(leg.stirred());
+    EXPECT_FLOAT_EQ(leg.after(9.0, way), 0.0F);
+    leg.take_over(0.0);  // nor is anybody else
+    EXPECT_FLOAT_EQ(leg.after(9.0, 0.005), 0.0F);
+    leg.joints.begin();
+    EXPECT_FALSE(leg.stirred());
+    leg.take_over(0.0);
+    EXPECT_FLOAT_EQ(leg.after(Joints::kRest + 0.1, 0.005), 0.005F);
+  }
+}
+
+// Mostly the driver looks for the first time when the leg controller has already said where it holds. A motion that is
+// too fast to be heard would then look like silence.
+TEST(Joint, AMotionThatNobodyHearsIsAMotionAllTheSame) {
+  for (const double way : {-0.024, 0.024, 1.0}) {  // rad for each cycle
+    Leg leg(1.5, 1, false);
+    for (int i = 0; i < 40; ++i) leg.one({}, 0.3);
+    leg.joints.greet(0);
+    std::size_t joint = 9;
+    for (int i = 0; i < 300; ++i) leg.one(at(0.3, 0.0), 0.3);
+    EXPECT_FALSE(leg.joints.stirred(joint));
+    for (int i = 1; i < 20; ++i) EXPECT_FLOAT_EQ(leg.one(at(0.3 + i * way, 100.0 * way), 0.3).position, 0.3F);
+    EXPECT_TRUE(leg.joints.stirred(joint));
+  }
+}
+
+// It says nothing until a message comes, and that one lies beside the joint.
+TEST(Joint, WhoeverBeginsBesideTheJointWantsToMoveIt) {
+  Leg leg(1.5, 1, false);
+  for (int i = 0; i < 40; ++i) leg.one({}, 0.3);
+  leg.joints.greet(0);
+  std::size_t joint = 9;
+  for (int i = 0; i < 100; ++i) leg.one({}, 0.3);
+  EXPECT_FALSE(leg.joints.stirred(joint));
+  for (int i = 0; i < 1000; ++i) EXPECT_FLOAT_EQ(leg.one(at(0.32), 0.3).position, 0.3F);
+  EXPECT_TRUE(leg.joints.stirred(joint));
+}
+
+// The leg still swings when the drives start. The controller reads an angle, and a moment later the joint is elsewhere.
+TEST(Joint, ALegThatStillSwingsIsNoMotion) {
+  Leg leg(1.5, 1, false);
+  const auto swing = [](int i) { return 0.3 * std::exp(-0.02 * i) * std::cos(0.1 * i); };  // up to 3 rad/s
+  for (const int late : {1, 5}) {  // cycles until the first word of the controller
+    leg.joints.begin();
+    int i = 0;
+    while (i < 5) leg.one({}, swing(i)), ++i;
+    leg.joints.greet(0);
+    const double read = swing(i - 1);  // just before the change-over is through
+    for (int k = 0; k < late; ++k) leg.one({}, swing(i)), ++i;
+    for (int k = 0; k < 600; ++k) leg.one(at(read), swing(i)), ++i;
+    std::size_t joint = 9;
+    EXPECT_FALSE(leg.joints.stirred(joint)) << late;
+    EXPECT_FALSE(leg.joints.rests());
+  }
+}
+
 // A controller that was still switched on when the drives started. Its command may be as old as it likes, or near.
 TEST(Joint, NobodyFromBeforeTheStartIsHeard) {
-  Leg leg;
+  Leg leg(1.5, 1, false);
   for (int i = 0; i < 300; ++i) EXPECT_FLOAT_EQ(leg.one(at(1.1), 0.0).position, 0.0F);
   for (int i = 0; i < 300; ++i) EXPECT_FLOAT_EQ(leg.one(at(0.05), 0.0).position, 0.0F);
   EXPECT_TRUE(leg.joints.too_early());
@@ -201,6 +317,42 @@ TEST(Joint, ATargetNeverRunsFasterThanAllowed) {
     before = out.position;
   }
   EXPECT_NEAR(before, -0.75F, 1e-3F);
+}
+
+// A force pushes a joint past its target, and without a spring a speed runs away with it.
+TEST(Joint, NoOtherWayIsFasterThanAllowed) {
+  Leg leg(1.5);
+  leg.take_over(0.0);
+  Wish wish = at(0.0, 8.0);
+  wish.effort = -10.0;
+  leg.one(wish, 0.0);
+  EXPECT_FLOAT_EQ(leg.one(wish, 0.0).velocity, 1.5F);
+  EXPECT_FLOAT_EQ(leg.one(wish, 0.0).torque, -3.0F);
+  for (const double soft : {0.0, 20.0, 149.0}) {
+    wish.kp = soft;
+    wish.kd = 1.0;
+    const auto out = leg.one(wish, 0.0);
+    EXPECT_FLOAT_EQ(out.kp, static_cast<float>(soft));
+    EXPECT_FLOAT_EQ(out.kd, 1.0F);
+    EXPECT_FLOAT_EQ(out.velocity, 0.0F);
+    EXPECT_FLOAT_EQ(out.torque, 0.0F);
+  }
+}
+
+// The target of a soft spring runs far away from a joint that something holds. A stiff one there would be a whip.
+TEST(Joint, ASpringThatGetsStiffDoesNotPullAtOnce) {
+  Leg leg(1.5);
+  leg.take_over(0.0);
+  Wish wish = at(1.0);
+  wish.kp = 3.0;
+  float force = 0.0F;
+  for (int i = 0; i < 100; ++i) force = 3.0F * leg.one(wish, 0.0).position;
+  EXPECT_NEAR(force, 3.0F, 0.01F);
+  wish.kp = kKp;
+  for (int i = 1; i < 5; ++i) {
+    const auto out = leg.one(wish, 0.0);
+    EXPECT_LE(out.kp * out.position, force + i * kKp * 1.5 * kCycle + 0.01);
+  }
 }
 
 // Without a limit, for a policy that walks: the first way to its target is still slow, everything after that is not.

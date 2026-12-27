@@ -157,11 +157,26 @@ def test_the_answers_lead_out_of_every_trouble(person, trouble):
     person.obey()
 
 
-def test_only_one_launch(person):
-    second = subprocess.run(["ros2", "launch", "trike_bringup", "robot.launch.py", "virtual:=true", "rviz:=false",
-                             f"port:={person.port}2"], capture_output=True, text=True, timeout=60, check=False)
-    assert second.returncode != 0
-    assert "already runs" in second.stdout + second.stderr
+def launch(*words, **settings):
+    """Another person, with settings of his own. Returns what he reads if the launch does not start."""
+    environment = {name: value for name, value in (os.environ | settings).items() if value is not None}
+    done = subprocess.run(["ros2", "launch", "trike_bringup", "robot.launch.py", "rviz:=false", *words],
+                          capture_output=True, text=True, timeout=60, check=False, env=environment)
+    assert done.returncode != 0
+    return done.stdout + done.stderr
+
+
+def test_only_one_launch(person, tmp_path):
+    """Whoever practices with the virtual leg beside the real one calls /trike/arm for both. The second launch is
+    refused, and what he types after that reaches the first one: he has to read so."""
+    for settings in ({}, {"TMPDIR": str(tmp_path)}):        # another user or a container has other files
+        said = launch("virtual:=true", f"port:={person.port}2", **settings)
+        assert "already runs" in said and "GOES TO THE LEG OF THAT ONE" in said
+
+
+@pytest.mark.parametrize("domain", [None, "", "0"])
+def test_nobody_opens_the_leg_to_a_whole_network_by_mistake(domain):
+    assert "export ROS_DOMAIN_ID=" in launch("network:=true", "port:=/dev/nothing", ROS_DOMAIN_ID=domain)
 
 
 @pytest.mark.parametrize("how", [signal.SIGKILL, signal.SIGTERM])

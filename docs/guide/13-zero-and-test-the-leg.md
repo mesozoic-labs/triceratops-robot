@@ -211,7 +211,8 @@ than a second, the stop relay still waits: its switch t belongs on 0 s. Compare 
 
 ![Setup A: the leg hangs free over the plate](images/stand/setup-a.png)
 
-1. End all other programs. Start ROS in a new terminal, from the folder of the repository:
+1. End all other programs, also the virtual leg of chapter 6. Start ROS in a new terminal, from the folder of the
+   repository:
 
    ```bash
    cd ros2_ws && source install/setup.bash
@@ -221,17 +222,27 @@ than a second, the stop relay still waits: its switch t belongs on 0 s. Compare 
    One of its first lines says `Teensy at` and the port. If it says `VIRTUAL board`, you started the practice of
    chapter 6. A window opens and shows the leg.
 2. OUTPUT on, START. The leg in the window hangs as the real one does. **If it does not, stop:** the zero is wrong.
-3. In a second terminal, switch the motors on and let the leg go to zero. It takes three seconds.
+3. **Nobody is inside the tape, and no other program runs that can move the leg.** In a second terminal, switch the
+   motors on:
 
    ```bash
    cd ros2_ws && source install/setup.bash
    ros2 service call /trike/arm std_srvs/srv/Trigger
+   ```
+
+   For the first five seconds every joint holds, whatever anybody sends. Then comes the answer: every joint holds until
+   a program moves it. If a program did send something, the motors go off again, and the answer names what to end.
+   **Ctrl-C takes nothing back here.** To stop it, press the red button or call `/trike/sit`.
+4. Let the leg go to zero. It takes three seconds.
+
+   ```bash
    ros2 run trike_motion move stand
    ```
 
    Right when it stands like the leg in the window, with its sole level, and `Done. The leg holds.` appears. Ctrl-C
-   ends a motion at any time. The leg then holds where it is.
-4. One joint after the other by 10°. The three numbers are roll, pitch and flexion in degrees:
+   ends a motion at any time, and the program says when the leg holds. If it says `THE LEG MAY STILL MOVE`, press a red
+   button.
+5. One joint after the other by 10°. The three numbers are roll, pitch and flexion in degrees:
 
    ```bash
    ros2 run trike_motion move to 10 0 0
@@ -241,7 +252,7 @@ than a second, the stop relay still waits: its switch t belongs on 0 s. Compare 
    ```
 
    Right when each one goes the way of the red arrow in part B.
-5. Now to the end of each joint, one after the other. Somebody watches the cables from outside the tape. No cable may
+6. Now to the end of each joint, one after the other. Somebody watches the cables from outside the tape. No cable may
    pull, rub or get between two plates. Nothing may touch the stand.
 
    ```bash
@@ -254,7 +265,7 @@ than a second, the stop relay still waits: its switch t belongs on 0 s. Compare 
    ros2 run trike_motion move stand
    ```
 
-6. Swing one joint, then all, and listen from one meter outside the tape:
+7. Swing one joint, then all, and listen from one meter outside the tape:
 
    ```bash
    ros2 run trike_motion move sine roll
@@ -265,7 +276,7 @@ than a second, the stop relay still waits: its switch t belongs on 0 s. Compare 
 
    Right when it runs evenly, without jerks and clicks. `ros2 run trike_motion move circle --help` shows how to make it
    larger, slower or longer.
-7. **Let it show something.** This robot is meant to have a character, and one leg can already show a little of it. It
+8. **Let it show something.** This robot is meant to have a character, and one leg can already show a little of it. It
    gives its paw and takes it back:
 
    ```bash
@@ -278,11 +289,14 @@ than a second, the stop relay still waits: its switch t belongs on 0 s. Compare 
    Nobody takes the paw while the motors have power. Try other poses and other times. How it looks and sounds counts as
    much as whether it arrives: write down what looks alive, what looks like a machine, and what you hear. The robot's
    gestures will be made of that.
-8. At the end let the leg sit down, then end the first terminal with Ctrl-C and switch OUTPUT off.
+9. At the end let the leg sit down, then end the first terminal with Ctrl-C and switch OUTPUT off.
 
    ```bash
    ros2 service call /trike/sit std_srvs/srv/Trigger
    ```
+
+   For ten seconds after this nobody can switch the motors on. An older `/trike/arm` from another terminal may come even
+   later if the computer is very busy. **Only the red button has the last word.**
 
 **After a stop** nothing starts again by itself. Turn the button back, then:
 
@@ -587,6 +601,8 @@ with it.
 | `a motor stopped telling its angle, or its angle and its speed do not fit together`. From ROS: `SENSOR_LOST` | The plug and the CAN wires of the motor that the log names. If they are fine, do its first run on the rig again: [part 1 of chapter 9](09-test-the-motors.md#part-1-the-first-run) |
 | `A MOTOR WAS TOLD TO LET GO AND DID NOT CONFIRM IT`. From ROS: `DRIVE_NOT_LIMP` | Supply off. This motor goes back to the rig and does its first run again. Do not use the leg before that has worked |
 | `the motion did not end as planned` | A stop came, or something is in the way. Ask `/trike/why`, as at the end of part D |
+| `a program still sends motions` | The motors are off again. Somewhere a program from before still runs, in another terminal perhaps. The message names all that can move the leg. End it, then call `/trike/arm` again |
+| `THE LEG MAY STILL MOVE` | **Press a red button first.** `move` was to end a motion, and the leg controller did not answer. Then end ROS with Ctrl-C and start it again |
 | `the load cell does not feel the weight` | Is its plug in the box, and does the plate lie on the load cell and on the strip? A virtual board has no weights, so there `foot-plate` always ends like this |
 | `Thermistor ... gives no number` or `... cannot be right` | OUTPUT off. One of its two leads is loose or broken, or it does not sit where it should. The program names the terminals |
 | `THE MOTOR'S OWN THERMOMETER SEEMS WRONG` | The plate got warmer than the motor on it says that it is itself. The board protects a motor by this thermometer alone, so one that is wrong lets it burn. After an hour, look at the thermistor on this plate first: its two leads, and what it touches. If nothing is wrong there, **do not let this motor press again,** and show the seller the numbers |
