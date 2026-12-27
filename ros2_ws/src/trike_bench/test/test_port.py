@@ -119,7 +119,8 @@ def test_watch_opens_the_contactor_at_its_end(board, tool, number):
     assert watch.text.startswith(f"VIRTUAL board at {leg.port}\n")
     at = close(leg)
     watch.until("contactor CLOSED")
-    for words in ("OFF", "stop line closed", "bus 48", "rl_roll (7) 2", "rl_pitch (8) 2", "rl_flexion (9) 2"):
+    for words in ("OFF", "stop line closed", "bus 48", "rl_roll (7) 2", "rl_pitch (8) 2", "rl_flexion (9) 2",
+                  "thermistors: 1 2"):
         watch.until(words)
     asked = time.monotonic()
     os.killpg(watch.program.pid, number)
@@ -139,6 +140,7 @@ def test_watch_shows_the_stop_button(board, tool):
     leg.say("stop")
     watch.until("stop line OPEN", after=at)
     watch.until("contactor open", after=at)
+    watch.until("rl_flexion (9) silent  thermistors: 1 2", after=at)        # how hot are they? Ours need no 48 V
     leg.say("release")
     at = len(watch.text)
     close(leg)

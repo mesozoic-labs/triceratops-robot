@@ -2,28 +2,30 @@
 
 foot-plate finds out with a known weight how much of the force the cell feels (setup A). press compares that force with
 the one that follows from the torques of the motors, and the height at which the foot meets the plate with the one by
-tape (setup B). The force alone would let a zero pass that is off by a whole turn of the rotor. warm holds one force
-until the motors get no warmer, which says what each of them holds for good in its place in the leg (setup B).
+tape (setup B). The force alone would let a zero pass that is off by a whole turn of the rotor. warm keeps the leg's
+warmest motor at 78 °C with the force of the foot, as `hold` does it on the rig with the torque of the arm. That says
+what the motor of the knee holds for good in its place in the leg (setup B).
 """
 
 from __future__ import annotations
 
 import math
+import threading
 
 import numpy as np
 
-from . import leg
+from . import heat, leg
 from . import link_messages as msg
 from .arm import G, steady
 from .board import Trouble
 from .book import Book, today
-from .hold import END_AT, RISE
+from .hold import END_AT, FIRST, LEAST, heaviest, undecided, verdict
 from .kinematics import SOLE_DROP, Angles, Leg
 from .legmove import Mover, slopes
 from .log import Run
 from .person import between
 from .rig import line, reading
-from .robot import CONTROL, JOINTS, RIG, STAND
+from .robot import CONTROL, DRIVES, JOINTS, RIG, STAND
 from .session import Session, smooth
 
 LIFT = 0.030        # m that the foot hangs over the plate before it comes down
@@ -47,6 +49,13 @@ SHEET = RIG["load_cell"]["rated_load"] / RIG["load_cell"]["rated_output_mv_per_v
 SHARE = STAND["foot_plate"]["cell_share"]["0"]      # of a force on the cross that the load cell feels
 FEET = {"standing": 41.0, "trotting": 91.0}     # N on a hind foot of the robot of 18.5 kg, calculated in cad/stand
 HARDEST = 250.0     # N. More is no test of the levers any more. The stand holds twice as much (cad/stand/README.md)
+KNEE = 2            # the joint that works hardest when the foot stands under the hip
+KEEPS = 0.94        # of what its motor holds on the rig: a knee in the leg, calculated (cad/leg/README.md, Heat). The
+ENOUGH = 0.90       # table that chooses the motors counts with it. If the leg keeps less than this, it is too friendly
+WORKS = 2.0         # N·m. A motor with less makes no heat that anybody would find
+AGAIN = ("Switch OUTPUT off. Nobody touches a motor or a plate for an hour: they can have 85 °C, and a plate is cooler "
+         "than its motor. Then look before you go in: `python -m trike_bench watch --profile leg`, OUTPUT on, START. "
+         "When all motors and thermistors show less than 45 °C, OUTPUT off again.")
 
 
 def press_options(parser) -> None:
@@ -55,10 +64,11 @@ def press_options(parser) -> None:
 
 
 def warm_options(parser) -> None:
-    parser.add_argument("--force", type=between(20, HARDEST), default=60.0, help="N that the foot presses with (60)")
-    parser.add_argument("--minutes", type=between(1, 600), default=120.0, help="the longest time (120)")
-    parser.add_argument("--window", type=between(0.05, 60), default=10.0, help="it is over when no motor gets more "
-                        "than 1 K warmer in this many minutes (10)")
+    parser.add_argument("--force", type=between(20, HARDEST), help="N that the foot presses with at first. Without it "
+                        "as much as gives the motor of the knee what warms it up on the rig: 10 N·m for an X4")
+    parser.add_argument("--minutes", type=between(LEAST, 600), default=120.0, help="the longest time (120)")
+    parser.add_argument("--heat-speed", type=between(1, 1000), default=1.0, help="only with a virtual board that was "
+                        "started with the same option: its motors get warm that many times faster")
 
 
 # --- foot-plate -------------------------------------------------------------------------------------------------------
@@ -152,9 +162,10 @@ class Foot:
         # take a part of the force, because the plate gives way.
         self.move.target, self.move.kp = self.move.angles(), SOFT
 
-    def press(self, force: float, seconds: float, before: float = 0.0, name: str = "", until=None) -> bool:
-        at = self.move.target
-        return self.move.stay(seconds, lambda t: self.move.push(smooth(t, before, force, 0.5), at), name=name,
+    def press(self, force, seconds: float, before: float = 0.0, name: str = "", until=None) -> bool:
+        """force: N, or a function that tells it again and again."""
+        at, now = self.move.target, force if callable(force) else lambda t: smooth(t, before, force, 0.5)
+        return self.move.stay(seconds, lambda t: self.move.push(now(t), at), name=name,
                               until=lambda: self.slips() or until is not None and until())
 
     def slips(self) -> bool:
@@ -319,71 +330,228 @@ def say_press(r: dict) -> list[str]:
 
 # --- warm -------------------------------------------------------------------------------------------------------------
 
+def broken(warm, names: list[str]) -> str:
+    """warm: what the four thermistors of the leg's box show, °C. Returns which one cannot be right, or nothing."""
+    places = [(f"on the plate of {name}", 90.0) for name in names] + [("in the air beside the leg", 45.0)]
+    for number, (shows, (where, most)) in enumerate(zip(warm, places), 1):
+        if not 5.0 <= shows <= most:
+            said = "gives no number: a wire is broken or loose, or both touch" if math.isnan(shows) else (
+                f"shows {shows:.0f} °C, and that cannot be right")
+            return (f"Thermistor {number}, {where}, {said}. Its two leads end at XM: {number} and XD4: {number + 4} "
+                    "(step 21 of chapter 12 of docs/guide).")
+    return ""
+
+
+def per_ampere(motor: dict, motor_C: float) -> tuple[float, float, float]:
+    """N·m that an ampere makes in a motor that is so warm, the share by which that may be off, and the share by which
+    it may be more. The rig has measured the cold motor. Warm magnets give less, but nobody knows whether the drive
+    counts that when it tells its torque in N·m, as it does in the leg. If it does, we take it off twice."""
+    known = motor["torque_per_amp"]
+    cold = known.get("value", DRIVES[motor["model"]]["torque_per_phase_arms"])
+    warm = cold * (1.0 - heat.MAGNETS * (motor_C - known.get("motor_C", 25.0)))
+    return warm, known.get("error", 0.1 * cold) / cold, cold / warm - 1.0
+
+
+def judged(answer: heat.ForGood, doubt: float, more: float, motor: dict) -> dict:
+    """What the knee's motor holds for good in this leg, and how much of its value on the rig that is. doubt and more:
+    see per_ampere(). motor: what the calibration file knows about it."""
+    if math.isnan(answer.torque):
+        return {}
+    far = math.hypot((answer.high - answer.low) / (2.0 * answer.torque), doubt)
+    found = {"for_good": answer.torque, "low": answer.torque * (1.0 - far),
+             "high": answer.torque * (1.0 + more) * (1.0 + far)}
+    rig = motor["hold"]
+    if "low" in rig and "high" in rig:
+        # The rotor stands at another angle here, and nobody knows at which of the three it would be most like this one
+        most = max(rig.get("positions", {"": rig["for_good"]}).values()) * rig["high"] / rig["for_good"]
+        middle = 0.5 * (rig["low"] + most)
+        share, far = answer.torque / middle, math.hypot(far, 0.5 * (most - rig["low"]) / middle)
+        found |= {"on_the_rig": middle, "share": share, "share_low": share * (1.0 - far),
+                  "share_high": share * (1.0 + more) * (1.0 + far)}
+    return found
+
+
+def still_open(found: dict, motor: dict) -> bool:
+    """Does something that this test decides lie inside the error?"""
+    return not found or undecided(motor["model"], found["low"] / KEEPS, found["high"] / KEEPS, motor["rotor_inertia"],
+                                  math.inf) or found.get("share_low", 1.0) < ENOUGH <= found.get("share_high", 1.0)
+
+
+class Watch:
+    """Looks at the temperatures of the leg, takes force away so that its warmest motor stays at 78 °C, and says when
+    one knows enough about the motor of the knee."""
+
+    def __init__(self, s: Session, keeper: heat.Keeper, motors: dict[str, dict], speed: float, longest: float) -> None:
+        self.s, self.keeper, self.motors, self.speed, self.longest = s, keeper, motors, speed, longest
+        self.names = list(motors)
+        self.witnesses = [heat.Witness(f"plate (number {i})") for i in (1, 2, 3)]
+        self.begin = s.board.port.now()
+        self.rows: list[tuple[float, float, float, float]] = []     # minutes, motor, room, amperes: all of the knee
+        self._gathered: list[list[float]] = []
+        self._next, self._ask, self._tell, self._fine = 0.0, LEAST, 5.0, 0.0        # minutes
+        self._work: threading.Thread | None = None
+        self.found: dict = {}
+        self.settled = False
+        self.end = ""
+
+    def minutes(self) -> float:
+        return (self.s.board.port.now() - self.begin) / 60.0 * self.speed
+
+    def _think(self) -> None:
+        t, motor, room, amperes = np.array(self.rows).T
+        ampere, doubt, more = per_ampere(self.motors[self.names[KNEE]], float(motor[-1]))
+        answer = heat.for_good(t, motor, room, amperes * ampere)
+        self.found = judged(answer, doubt, more, self.motors[self.names[KNEE]])
+        # From here on another hour takes less than a tenth off the error. The rest of it is the ampere's
+        own, rest = (answer.high - answer.low) / 2.0, answer.torque * math.hypot(doubt, more)
+        self.settled = answer.settled or own < 0.8 * rest
+
+    def __call__(self) -> bool:
+        status, now = self.s.board.status, self.minutes()
+        self._gathered.append([*(float(x.temperature) for x in status.slots[:3]),
+                               *(abs(x.current) for x in status.slots[:3]), *status.case_temperature])
+        if now < self._next:
+            return False
+        self._next = now + 1.0 / 30.0
+        motors, amperes, warm = np.split(np.mean(self._gathered, axis=0), (3, 6))
+        self._gathered.clear()
+        if not (problem := broken(warm, self.names)):
+            self._fine = now
+            self.rows.append((now, motors[KNEE], warm[3], amperes[KNEE]))
+        elif now - self._fine > heat.WHILE:         # not for a loose contact of some seconds, after an hour of work
+            raise Trouble(f"{problem} The leg is limp, and its motors are hot. {AGAIN}")
+        for i, name in enumerate(self.names):
+            # A motor that hardly works makes no heat. Then its neighbors may well warm its plate first
+            works = amperes[i] * per_ampere(self.motors[name], motors[i])[0] > WORKS
+            if works and (problem := self.witnesses[i](now, motors[i], warm[i])):
+                raise Trouble(f"{name}: {problem} The leg is limp now. {AGAIN}")
+        self.keeper(now, float(motors.max()))
+        if now >= self._ask and not (self._work and self._work.is_alive()):
+            self._ask = now + 1.0
+            # Beside the loop, because the board wants to hear a command every tenth of a second
+            self._work = threading.Thread(target=self._think, daemon=True)
+            self._work.start()
+            if self.speed > 1.0:
+                self._work.join()
+        if now >= self._tell:
+            self._tell += 5.0
+            self.s.person.tell(
+                f"{now:4.0f} min: the foot presses with {self.keeper.torque:.0f} N, "
+                + ", ".join(f"{name} {t:.0f} °C" for name, t in zip(self.names, motors)) + f", room {warm[3]:.1f} °C"
+                + (f". The knee's motor holds {self.found['low']:.1f} to {self.found['high']:.1f} N·m for good"
+                   if self.found else ""))
+        if motors.max() >= END_AT:
+            self.end = "too hot"
+        elif self.found and not still_open(self.found, self.motors[self.names[KNEE]]):
+            self.end = "decided"
+        elif self.settled:
+            self.end = "settled"
+        elif now >= self.longest:
+            self.end = "time is over"
+        return bool(self.end)
+
+
 def measure_warm(s: Session, o) -> None:
+    if o.heat_speed != 1.0 and not s.board.virtual:
+        raise Trouble("--heat-speed is for the virtual board. Real motors get warm at their own speed.")
     s.power()
     leg.check(s)
+    names = [name for name, _, _ in s.board.slots]
+    s.board.run(0.2)
+    status = s.board.status
+    if problem := broken(status.case_temperature, names):
+        raise Trouble(f"{problem} Nothing has moved. OUTPUT off before you look.")
+    for i, name in enumerate(names):
+        own, on_plate = float(status.slots[i].temperature), status.case_temperature[i]
+        if problem := heat.Witness(f"plate (number {i + 1})").before(own, on_plate):
+            raise Trouble(f"{name}: {problem} Nothing has moved.")
     k, over_plate = plate(s), ask_height(s)
-    not_too_much(s, o.force, over_plate, (0.0,))
-    s.person.confirm(f"The foot stands on the plate and presses with {o.force:g} N until no motor gets warmer: one to "
-                     f"two hours. It stops by itself when a motor reaches {END_AT:.0f} °C. The motors' plates get hot.")
-    s.record("B", every=50, newton_per_mV_per_V=k["newton_per_mV_per_V"], force=o.force, over_plate=over_plate)
-    board, window = s.board, 60.0 * o.window
+    motors = {name: about(s.book.drive(str(s.book.content["joints"][name]["drive"]))) for name in names}
+    move = Mover(s)
+    lever = abs(move.slopes(move.reach(0.0, SOLE_DROP - over_plate))[KNEE].z)
+    first = FIRST[motors[names[KNEE]]["model"]]
+    force = o.force or float(math.floor(min(first / lever, strongest(move, over_plate, (0.0,)), HARDEST)))
+    not_too_much(s, force, over_plate, (0.0,))
+    s.person.confirm(f"The foot stands on the plate and presses, with {force:g} N at first. When the warmest motor "
+                     f"shows {heat.TARGET:.0f} °C, the force goes down, so that this motor stays that warm. That takes "
+                     f"{LEAST:.0f} to {o.minutes:.0f} minutes, and then it stops by itself. Somebody stays in the room "
+                     "the whole time. The motors and their plates get up to 85 °C hot.")
+    s.record("B", every=max(1, round(50 / o.heat_speed)), newton_per_mV_per_V=k["newton_per_mV_per_V"], force=force,
+             over_plate=over_plate, heat_speed=o.heat_speed, longest=o.minutes, motors=motors)
     with s.armed():
         foot = Foot(s, k["newton_per_mV_per_V"], over_plate)
         foot.land(0.0)
-        foot.press(o.force, 1.0)
-        begin = board.port.now()
-        state = {"next": begin, "rows": [], "told": begin, "end": "time is over"}
-
-        def settled() -> bool:
-            now = board.port.now()
-            if now < state["next"]:
-                return False
-            state["next"] = now + window / 100.0
-            hot = [float(slot.temperature) for slot in board.status.slots[:3]]
-            state["rows"].append((now - begin, *hot))
-            rows = np.array(state["rows"])
-            late = rows[rows[:, 0] > rows[-1, 0] - window]
-            slope = np.polyfit(late[:, 0], late[:, 1:], 1)[0] * window if len(late) > 10 else np.full(3, np.nan)
-            if now - state["told"] > window / 5.0:
-                state["told"] = now
-                s.person.tell(f"{(now - begin) / 60:5.1f} min, {foot.force():.0f} N: " + ", ".join(
-                    f"{n} {t:.0f} °C ({d:+.1f} K)" for n, t, d in zip(foot.move.names, hot, slope)))
-            if max(hot) >= END_AT:
-                state["end"] = "too hot"
-                return True
-            if rows[-1, 0] > 1.5 * window and np.abs(slope).max() < 1.0:
-                state["end"] = "settled"
-                return True
-            return False
-
+        foot.press(force, 1.0)
+        look = Watch(s, heat.Keeper(force), motors, o.heat_speed, o.minutes)
         s.mark("WARM")
-        foot.press(o.force, 60.0 * o.minutes, o.force, until=settled)
-        s.mark("WARM_END", state["end"])
-        foot.off(o.force)
+        foot.press(lambda t: look.keeper.torque, 60.0 * o.minutes / o.heat_speed + 5.0, until=look)
+        s.mark("WARM_END", look.end)
+        foot.off(look.keeper.torque)
+    s.person.tell(f"It is over, and the leg is limp. {AGAIN}")
+
+
+def about(drive: dict) -> dict:
+    """What the calibration file knows about a motor and this test needs."""
+    known, hold = drive.get("torque_per_amp") or {}, drive.get("hold") or {}
+    return {"model": drive["model"], "rotor_inertia": heaviest(drive),
+            "torque_per_amp": {k: known[k] for k in ("value", "error", "motor_C") if k in known},
+            "hold": {k: hold[k] for k in ("for_good", "low", "high", "positions") if k in hold}}
 
 
 def analyze_warm(run: Run) -> dict:
-    ended = run.marks("WARM_END")
-    if not ended:
+    k, begun, ended = run.about["settings"], run.marks("WARM"), run.marks("WARM_END")
+    if not begun or not ended:
         return {"good": False, "why": ["it stopped before the end"]}
-    end, begin = ended[-1][0], run.marks("WARM")[-1][0]
-    now = (run["t_us"] <= end) & (run["t_us"] > end - 0.1 * (end - begin))
-    room = float(np.nanmean(run["room_C"][now]))
-    joints = {}
-    for name in dict.fromkeys(run["joint"]):
-        mine = now & (run["joint"] == name)
-        torque, motor = abs(float(run["torque_drive_Nm"][mine].mean())), float(run["drive_temp_C"][mine].mean())
-        rise = motor - room
-        joints[name] = {"torque": torque, "motor_C": motor, "rise_K": rise,
-                        "for_good": torque * math.sqrt(RISE / rise) if rise > 15.0 and torque > 1.0 else None}
-    why = [] if ended[-1][1] == "settled" else [f"it did not settle: {ended[-1][1]}"]
-    return {"good": not why, "why": why, "room_C": room, "joints": joints}
+    on = (run["t_us"] > begun[-1][0]) & (run["t_us"] <= ended[-1][0])
+    t = (run["t_us"] - begun[-1][0]) / 60e6 * k["heat_speed"]
+    late, joints = on & (t > t[on][-1] - min(3.0, 0.1 * t[on][-1])), {}
+    for name, motor in k["motors"].items():
+        now = late & (run["joint"] == name)
+        motor_C, plate_C, room, amperes = (float(np.abs(run[column][now]).mean())
+                                           for column in ("drive_temp_C", "plate_C", "room_C", "current_A"))
+        joints[name] = {"torque": amperes * per_ampere(motor, motor_C)[0], "motor_C": motor_C, "plate_C": plate_C,
+                        "rise_K": motor_C - room}
+    knee = list(joints)[KNEE]
+    motor, mine = k["motors"][knee], on & (run["joint"] == knee)
+    ampere, doubt, more = per_ampere(motor, joints[knee]["motor_C"])
+    answer = heat.for_good(t[mine], run["drive_temp_C"][mine], run["room_C"][mine],
+                           np.abs(run["current_A"][mine]) * ampere)
+    found, why = judged(answer, doubt, more, motor), []
+    if ended[-1][1] == "too hot":       # that comes early, and then the curve says nothing yet
+        found, why = {}, [f"a motor got {END_AT:.0f} °C hot, although the program had taken force away. Let the leg "
+                          f"cool down for an hour, then once more with --force {0.8 * k['force']:.0f}"]
+    elif not found or answer.end_rise < 15.0:
+        why.append(answer.why)
+    result = {"minutes": float(t[on][-1]), "ended": ended[-1][1], "force": k["force"], "room_C": room, "knee": knee,
+              "joints": joints} | found
+    if found:
+        result["verdict"] = verdict(motor["model"], found["low"] / KEEPS, found["high"] / KEEPS, motor["rotor_inertia"],
+                                    final=False)
+    return {"good": not why, "why": why} | result
 
 
 def say_warm(r: dict) -> list[str]:
-    return [f"{n}: {j['torque']:.1f} N·m, motor {j['motor_C']:.0f} °C, {j['rise_K']:.0f} K warmer than the room"
-            + (f". For good it holds {j['for_good']:.1f} N·m in this place" if j["for_good"] else "")
-            for n, j in r.get("joints", {}).items()] or ["No result."]
-
-
+    if "joints" not in r:
+        return ["No result."]
+    lines = [f"The foot has pressed for {r['minutes']:.0f} minutes, with {r['force']:.0f} N at first."] + [
+        f"{n}: {j['torque']:.1f} N·m, motor {j['motor_C']:.0f} °C, {j['rise_K']:.0f} K warmer than the room, its plate "
+        f"{j['plate_C']:.0f} °C" for n, j in r["joints"].items()]
+    if "for_good" not in r:
+        return [*lines, "No result."]
+    lines.append(f"With {heat.RISE:g} K the motor of the knee holds {r['for_good']:.2f} N·m for good in this leg, "
+                 f"between {r['low']:.2f} and {r['high']:.2f}.")
+    if "share" in r:
+        least = 100 * ENOUGH
+        lines.append(f"On the rig it held {r['on_the_rig']:.2f} N·m. So the leg keeps {100 * r['share']:.0f} % of it, "
+                     f"between {100 * r['share_low']:.0f} and {100 * r['share_high']:.0f} %. "
+                     + (f"RIGHT: at least {least:.0f} %." if r["share_low"] >= ENOUGH else
+                        f"TOO LITTLE: less than {least:.0f} %. The leg cools its motors worse than calculated."
+                        if r["share_high"] < ENOUGH else
+                        f"TOO CLOSE TO CALL: {least:.0f} % lie inside the error. The lines below decide."))
+    else:
+        lines.append("The calibration file does not know what this motor held on the rig (`hold`). So nobody can say "
+                     "how much of it the leg keeps.")
+    lines.append(f"The table that chooses the motors is made for values of the rig, and a knee keeps {100 * KEEPS:.0f} "
+                 f"% of them. So read it with {r['for_good']:.2f} / {KEEPS:g} = {r['for_good'] / KEEPS:.2f} N·m, "
+                 f"between {r['low'] / KEEPS:.2f} and {r['high'] / KEEPS:.2f}.")
+    return lines + r["verdict"]

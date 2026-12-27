@@ -6,7 +6,8 @@ This program is the only one that switches controllers. The launch file starts i
 arm   connects the board if it has to, starts the drives and gives them to the leg controller. Every joint holds. No
       controller that worked before keeps the joints: it might still hold an old command
 sit   The board brakes the joints for a second and lets go. It is always possible, also while /trike/arm is under way,
-      and it always has the last word
+      and it always has the last word: for 3 seconds after it nobody arms. Somebody may have typed arm before somebody
+      else typed sit, and `ros2` needs a second or more to start. So the older word may arrive after the newer one
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ CONTROLLER = "leg_controller"
 SHOWS = ("joint_state_broadcaster", "imu_broadcaster")
 WAIT = 20.0         # s for one answer. The first start of the drives after START takes the longest, up to 12 s
 RECENT = 1.0        # s. A program that has sent a motion within this time is still sending
+QUIET = 3.0         # s after a /trike/sit in which nobody arms
 
 
 class Trouble(Exception):
@@ -43,7 +45,7 @@ class Operator(Node):
         self.busy = threading.Lock()
         self.begun = threading.Event()              # the joints are shown, or there is no board yet
         self.sits: list[bool] = []                  # one for each /trike/sit that waits or works just now
-        self.last_sit = -1e9                        # when somebody last said it. An arming from before that has to end
+        self.last_sit = -1e9                        # when somebody last said it, or got the answer
         self.heard = -1e9                           # when somebody last sent a motion to the leg
         # Our questions to others have a node and a thread of their own. So their answers get through even when every
         # thread of the services waits for something.
@@ -110,6 +112,7 @@ class Operator(Node):
         finally:
             self.busy.release()
             if sits:
+                self.last_sit = time.monotonic()
                 self.sits.pop()
 
     # --- questions to the controller manager and the driver -----------------------------------------------------------
@@ -169,8 +172,9 @@ class Operator(Node):
 
     def unless(self, asked: float) -> None:
         """Ends an arming that somebody does not want any more, or that would not leave the leg at rest."""
-        if self.sits or self.last_sit > asked:
-            raise Trouble("somebody said sit meanwhile")
+        if self.sits or self.last_sit > asked - QUIET:
+            raise Trouble(f"somebody said sit just now. If the leg may start all the same, wait {QUIET:.0f} s and call "
+                          "/trike/arm again")
         if time.monotonic() - self.heard < RECENT:
             senders = {f"{i.node_namespace.rstrip('/')}/{i.node_name}" for i in
                        self.asker.get_publishers_info_by_topic(f"/{CONTROLLER}/joint_trajectory")}

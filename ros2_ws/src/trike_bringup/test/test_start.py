@@ -3,6 +3,7 @@ again. Here somebody has to press START, as on the real box, and the launch is a
 
 import contextlib
 import os
+import re
 import signal
 import subprocess
 import time
@@ -67,6 +68,8 @@ class Person:
             if answer.success:
                 return heard
             heard.append(answer.message)
+            if seconds := re.search(r"wait (\d+) s", answer.message):
+                time.sleep(int(seconds[1]))
             if "red button" in answer.message:
                 self.press("release")
             if "/trike/clear" in answer.message:

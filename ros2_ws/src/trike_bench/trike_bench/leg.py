@@ -141,7 +141,8 @@ def say_angles(s: Session, slots: list[int]) -> None:
 def measure_direction(s: Session, o) -> None:
     slots = chosen(s, o)
     s.power(slots)
-    s.person.tell("The motors stay limp. You move one joint after the other by hand, slowly.")
+    s.person.tell("The motors stay limp. You move one joint after the other by hand, slowly. If one pushes back, or "
+                  "springs back when you let go, its motor does not let go: press the red button.")
     serials = {i: motor_in(s, i) for i in slots}
     s.record("", every=SELDOM, drives={s.board.slots[i][0]: serials[i] for i in slots},
              known={s.board.slots[i][0]: s.book.drive(serials[i]).get("direction", {}).get("value") for i in slots})

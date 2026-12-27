@@ -33,7 +33,7 @@ squeezes with up to 1,200 N, the weight of 120 kg (calculated).
 - **While the 48 V supply is on, nobody is inside the yellow tape.** START is reached from outside.
 - **Two adults.** One sits at the computer, a red button in reach. The other one knows both red buttons. Nobody leaves
   the room while the motors have power. No children, no visitors, no audience.
-- **Before you go in,** all three: a red button is pressed, OUTPUT is off, BUS LIVE on the box is dark. The leg sinks
+- **Before you go in,** all three: a red button is pressed, OUTPUT is off, BUS LIVE on the box is dark. The leg drops
   when the power goes, and a limp leg still pinches. `/trike/sit` or the end of a program alone is not enough: the
   board can be told to start again.
 - **Four times this page asks for a hand at the leg while it has power:** in `direction`, `zero` and `watch`, where the
@@ -104,6 +104,12 @@ the other way round.
 
 The motors stay limp in this test. You move the joints by hand.
 
+> [!CAUTION]
+> **Each joint has to follow a gentle pull. When you let go, it stays or sinks back by its own weight. If one pushes
+> back harder the farther you pull, or springs back to its old place, its motor does not let go although it was told
+> to.** Press the red button, OUTPUT off. This motor goes back to the rig, and nobody touches the leg with the power on
+> before you know why. Only the ankle springs back by itself: it has a spring and no motor.
+
 ![The three joints of the leg, and which way is plus](images/drives/leg-plus.svg)
 
 1. The second person has a hand on a red button. Start:
@@ -173,7 +179,7 @@ python -m trike_bench load --profile leg
 ## Part C: The stop buttons
 
 Now motors work for the first time. The leg sways by a few degrees where it hangs. When somebody presses a red button,
-the stop relay takes the 48 V away from all three motors at once, whatever the board does. The leg goes limp and sinks.
+the stop relay takes the 48 V away from all three motors at once, whatever the board does. The leg goes limp and drops.
 [Chapter 12](12-wire-the-leg.md#at-once-not-after-a-delay) says why it does not wait.
 
 1. All pins are out, everybody is outside the tape.
@@ -349,26 +355,46 @@ in part B, at the rubber stops.
 ## Part F: Heat
 
 On the rig a thick plate cooled the motor. In the leg there is less metal around it. This test shows how much torque
-that costs.
+that costs, and which motor the hind knees need.
 
-1. Setup B, as before. Somebody stays in the room the whole time.
-2. Start:
+1. Setup B, as before. Thermistors 1 to 3 sit on the plates of the roll, pitch and flexion drive, and number 4 hangs in
+   the air beside the leg ([step 21 of chapter 12](12-wire-the-leg.md#step-21-load-cell-and-thermistors)). No fan blows
+   on the leg.
+2. Start, and go outside the tape. Somebody stays in the room the whole time.
 
    ```bash
    python -m trike_bench warm
    ```
 
-   The foot stands on the plate and presses with 60 N until no motor gets more than 1 K warmer in ten minutes, two
-   hours at the most. The motor of the knee works hardest. The program ends by itself when a motor reaches 82 °C.
-3. Look at the last line of the result. It says how much torque the motor of the knee holds for good in this place.
+   The foot presses on the plate, with 83 N at first when the hip is 320 mm above it. The motor of the knee works
+   hardest. When it shows 78 °C, the program takes away just so much force that it stays that warm. From that it learns
+   how much this motor holds for good. It writes a line every five minutes, and ends by itself after half an hour to two
+   hours.
+3. Read what it says about the motor of the knee:
 
-   Right when that is at least 90 % of what the same motor held on the rig in `hold`, with the arm in the position
-   `built`. The leg's plates are calculated to give 94 %, and 91 % at worst ([table](../../cad/leg/README.md#heat)).
-4. OUTPUT off. **Wait half an hour** before you touch a motor or its plate. They can have 85 °C.
+   | It says | What that means |
+   | --- | --- |
+   | `RIGHT: at least 90 %` | The leg cools it as well as calculated: 94 % of what it held on the rig, 91 % at worst ([table](../../cad/leg/README.md#heat)) |
+   | `TOO CLOSE TO CALL: 90 %` | The usual answer. Both tests together can be 5 to 9 % off (simulated), and that is more than lies between 94 and 90 % |
+   | `TOO LITTLE: less than 90 %` | The leg cools it worse. Is a screw between motor and plate loose? Does something cover the plates? Then once more |
 
-**Less than 90 %?** Then [the table that chooses the motors](../../cad/rig/README.md#what-the-answers-decide) is too
-friendly, because it counts with that cooling. Take your result from the rig, take off as many percent as are missing
-here, and read the table again.
+4. **The last lines decide which motor the hind knees get.** They read [the table that chooses the
+   motors](../../cad/rig/README.md#what-the-answers-decide) with what the knee held in this leg. Where `hold` on the rig
+   said something else, these lines count. As there, they answer for a robot of 18.5 kg and for one of 20 kg. Go by the
+   second one as long as the drawn parts weigh more than the 18.5 kg that are planned.
+5. OUTPUT off. **Nobody touches a motor or a plate for an hour.** They can have 85 °C, and a plate is cooler than its
+   motor. Then look before you go in. Start this, OUTPUT on, START:
+
+   ```bash
+   python -m trike_bench watch --profile leg
+   ```
+
+   It moves nothing. When all motors and thermistors show less than 45 °C, end it with Ctrl-C, press a red button and
+   switch OUTPUT off.
+
+**What this test does not find:** a thermometer inside the motor that shows only a part of the warmth. If it shows a
+tenth too little, the numbers of rig and leg are both about 4 % too high (simulated). The comparison stays right, but
+the motor looks stronger than it is.
 
 ## Part G: Stand, squat and sit
 
@@ -555,6 +581,9 @@ with it.
 | `A MOTOR WAS TOLD TO LET GO AND DID NOT CONFIRM IT`. From ROS: `DRIVE_NOT_LIMP` | Supply off. This motor goes back to the rig and does its first run again. Do not use the leg before that has worked |
 | `the motion did not end as planned` | A stop came, or something is in the way. Ask `/trike/why`, as at the end of part D |
 | `the load cell does not feel the weight` | Is its plug in the box, and does the plate lie on the load cell and on the strip? A virtual board has no weights, so there `foot-plate` always ends like this |
+| `Thermistor ... gives no number` or `... cannot be right` | OUTPUT off. One of its two leads is loose or broken, or it does not sit where it should. The program names the terminals |
+| `THE MOTOR'S OWN THERMOMETER SEEMS WRONG` | The plate got warmer than the motor on it says that it is itself. The board protects a motor by this thermometer alone, so one that is wrong lets it burn. After an hour, look at the thermistor on this plate first: its two leads, and what it touches. If nothing is wrong there, **do not let this motor press again,** and show the seller the numbers |
+| `a motor got 82 °C hot, although the program had taken force away` | It got warm faster than the program could follow. After an hour, start once more with the smaller `--force` that the program names |
 | `The foot found no bar` | Is the bar screwed on, and the hip at the height of setup D? The virtual leg has no bar, so there the test always ends here |
 | `8 pairs of pushes in a row did not count` | Press on a kitchen scale until it shows 1 kg, and push the leg as hard as that, straight, until Enter has been pressed. If the gears rub so much that it does not work at all, go on without the gauge: `without` |
 | `Nobody has answered for 10 minutes, so the leg goes limp` | Nothing is lost. Start `stumble` again: what the motors took so far stands in the calibration file |
@@ -571,7 +600,7 @@ terminal said.
 - [ ] The switch t of the stop relay is back on 0 s, and the contactors click at once.
 - [ ] Every joint has gone to both of its ends, and no cable has pulled.
 - [ ] `press`: within 15 %.
-- [ ] `warm`: the knee holds at least 90 % of what the motor held on the rig.
+- [ ] `warm`: not `TOO LITTLE`, and you have written down which motor its last lines name for the hind knees.
 - [ ] Stand, squat and sit, with 4 and with 8 kg. Three power cuts with 4 kg, nothing loose.
 - [ ] The zero has not moved by more than 0.2°.
 - [ ] `stumble`: the speed at which it ended is written down, or 1.0 m/s and no damage.

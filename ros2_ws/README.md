@@ -118,7 +118,8 @@ A leg must never move because of an old command. So the driver has rules that ho
 
 `/trike/arm` takes the joints away from everybody, starts the motors and gives them to `leg_controller`. It refuses
 while a program still sends motions to that controller, and says which one. `/trike/sit` is never refused. It also ends
-an arming that is under way, and it has the last word.
+an arming that is under way, and it has the last word: for 3 seconds after it nobody arms. Two people may type `arm` and
+`sit` in two terminals, and `ros2` needs a second or more to start. So the older word may arrive after the newer one.
 
 Neither of them makes a leg safe to touch. For that the 48 V have to be gone: red button, then look at the voltmeter.
 

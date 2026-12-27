@@ -5,13 +5,14 @@ import math
 import re
 import shutil
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
 import yaml
 from bench import Bench, Script, Trouble
 
-from trike_bench import foot, rig, stops, stumble
+from trike_bench import foot, heat, rig, stops, stumble
 from trike_bench.board import Board
 from trike_bench.book import Book
 from trike_bench.kinematics import FOOT, SOLE_DROP, Leg
@@ -290,13 +291,111 @@ def test_a_plate_that_is_not_there(leg):
         leg.run("press", calibrated=True, answers=TAPE)
 
 
-def test_warm(leg):
-    result = leg.run("warm", "--window", str(10 / 60), "--minutes", "30", plate=STRAIGHT - SOLE_DROP, calibrated=True,
-                     heat_speed=60.0, answers=TAPE)
-    assert result["good"], result
-    knee = result["joints"]["rl_flexion"]           # it carries the most
-    assert knee["for_good"] > knee["torque"] > 5.0
-    assert all(j["for_good"] is None or j["for_good"] > j["torque"] for j in result["joints"].values())
+# --- the heat ---------------------------------------------------------------------------------------------------------
+
+WARMTH = {"copper": 0.00393, "kt_warm": -0.0006}        # warm copper resists more, warm magnets pull less
+
+
+def for_good(outside=1.0, loss=1.0, **_):
+    """N·m that the virtual X4 at the knee really holds for good, 71 K warmer than its room of 25 °C. 1.5 K/W lie
+    between its winding and its case, 4.1 K/W between case and room, and it has 0.4 ohm from wire to wire."""
+    amperes = math.sqrt(71.0 / (1.5 + 4.1 * outside) / (1.5 * 0.4 * loss * (1.0 + 71.0 * WARMTH["copper"])))
+    return 1.8 * amperes * (1.0 + 71.0 * WARMTH["kt_warm"])
+
+
+def warm(leg, *words, real=None, **more):
+    """An hour of it takes a minute."""
+    return leg.run("warm", "--heat-speed", "60", *words, plate=STRAIGHT - SOLE_DROP, calibrated=True, heat_speed=60.0,
+                   answers=TAPE, real=WARMTH | (real or {}), **more)
+
+
+@pytest.mark.parametrize("knee", [{"loss": 0.75}, {"outside": 1.3, "loss": 0.9, "case_heat": 1.5},
+                                  {"outside": 1.6, "loss": 1.3, "case_heat": 2.0}])
+def test_warm_finds_what_the_knee_holds_for_good(leg, knee):
+    """8.1, 6.7 and 5.1 N·m. The first version ended when a motor was 82 °C hot, and said 8.3 to 8.6 to each of them."""
+    result = warm(leg, real=knee)
+    assert result["good"], result["why"]
+    assert result["low"] < for_good(**knee) < result["high"] < 1.12 * result["for_good"]
+    assert max(joint["motor_C"] for joint in result["joints"].values()) < 80.0
+    assert result["force"] == 83.0 and result["minutes"] < 90.0         # as chapter 13 says
+
+
+@pytest.mark.parametrize(("held", "said"), [(6.6, "RIGHT: at least 90 %"), (7.4, "TOO CLOSE TO CALL: 90 %"),
+                                            (8.6, "TOO LITTLE: less than 90 %")])
+def test_warm_compares_with_what_the_motor_held_on_the_rig(leg, held, said):
+    """held: N·m on the rig, in the weakest of three positions. The knee holds about 6.7 N·m in this leg."""
+    book = leg.book
+    serial = str(book.content["joints"]["rl_flexion"]["drive"])
+    places = {"built": 1.02 * held, "out": held, "in": 1.01 * held}
+    book.content["drives"][serial]["hold"] = {"for_good": held, "low": 0.97 * held, "high": 1.03 * held,
+                                              "positions": places, "date": "2026-01-01"}
+    book.save()
+    result = warm(leg, "--minutes", "40", real={"outside": 1.3, "loss": 0.9})
+    text = " ".join(foot.say_warm(result))
+    assert result["good"] and said in text
+    assert f"read it with {result['for_good']:.2f} / 0.94 = {result['for_good'] / 0.94:.2f} N·m" in text
+
+
+def test_warm_is_right_whether_the_drive_counts_its_warm_magnets_or_not(leg):
+    """At 78 °C the magnets give 3 % less. The virtual drive counts that when it tells its torque, another may not."""
+    motor = foot.about(leg.book.drive(str(leg.book.content["joints"]["rl_flexion"]["drive"])))
+    motor["hold"] = {"for_good": 7.0, "low": 6.8, "high": 7.2}
+    ampere, doubt, more = foot.per_ampere(motor, 78.0)
+    cold = motor["torque_per_amp"]["value"]
+    for truth, told in ((6.5, 6.5), (6.5, 6.5 * cold / ampere)):        # N·m: it counts them, it does not
+        value = told / cold * ampere
+        for off in (0.97, 1.03):                                        # and the run itself is off as well
+            r = foot.judged(heat.ForGood(value * off, 0.96 * value * off, 1.04 * value * off, 60.0, 30.0, True, ""),
+                            doubt, more, motor)
+            assert r["low"] < truth < r["high"] and r["share_low"] < truth / 7.0 < r["share_high"]
+
+
+def test_warm_takes_no_value_from_a_leg_that_got_too_hot(leg):
+    """This knee holds 4.5 N·m for good, and somebody has not let it cool down. The force goes down in seconds of life,
+    but the heat runs sixty times as fast here, so the thermostat comes too late. What the curve says then is worth
+    nothing."""
+    result = warm(leg, real={"outside": 2.7, "loss": 1.1}, prepare=lambda world: world.command("heat 9 65"))
+    assert not result["good"] and "for_good" not in result
+    assert re.search(r"82 °C hot.*once more with --force 66", result["why"][0])
+    assert foot.say_warm(result)[-1] == "No result."
+
+
+@pytest.mark.parametrize(("number", "leads"), [(3, "XM: 3 and XD4: 7"), (4, "XM: 4 and XD4: 8")])
+def test_warm_does_not_begin_without_its_thermistors(leg, number, leads):
+    with pytest.raises(Trouble, match=f"Thermistor {number}, .*{leads}.*Nothing has moved"):
+        warm(leg, real={"thermistor_off": number})
+    assert not (leg.folder / "runs").exists()
+
+
+def test_warm_stops_when_a_thermistor_breaks(leg):
+    """A loose contact of some seconds does no harm to an hour of work."""
+    def breaks(world):
+        world.later(25.0, "set thermistor_off 3")       # seconds, and each of them is a minute of heat
+        world.later(25.4, "set thermistor_off 0")
+        world.later(28.0, "set thermistor_off 3")
+
+    with pytest.raises(Trouble, match="Thermistor 3, .*XM: 3 and XD4: 7.*its motors are hot.*for an hour"):
+        warm(leg, prepare=breaks)
+    run = the_run(leg)
+    knee = run["joint"] == "rl_flexion"
+    gone = np.isnan(run["plate_C"][knee])
+    assert gone[-1] and not gone[np.argmax(gone):].all()        # it went on after the loose contact
+    assert run["current_A"][knee][-1] == 0.0
+
+
+def test_warm_does_not_trust_a_motor_whose_thermometer_stands_still(leg):
+    """Then nothing else would stop a motor that burns: the board goes by the same thermometer."""
+    with pytest.raises(Trouble, match="rl_flexion: THE MOTOR'S OWN THERMOMETER SEEMS WRONG.*limp now"):
+        warm(leg, real={"sensor_moves": 0.0})
+    run = the_run(leg)
+    assert run["t_us"][-1] - run.marks("WARM")[0][0] < 5e6      # after 5 minutes of heat
+
+
+def test_warm_counts_with_the_knee_of_the_table():
+    page = (Path(__file__).resolve().parents[4] / "cad/leg/README.md").read_text("utf-8")
+    knees = re.findall(r"\| Hind knee \| X[46] \|.*\| (\d+) % \| (\d+) % \|", page)
+    assert len(knees) == 2 and {int(usual) for usual, _ in knees} == {round(100 * foot.KEEPS)}
+    assert min(int(worst) for _, worst in knees) == round(100 * foot.ENOUGH)
 
 
 # --- the stop buttons -------------------------------------------------------------------------------------------------

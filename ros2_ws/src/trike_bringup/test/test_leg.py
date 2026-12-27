@@ -127,9 +127,12 @@ class TestLeg(unittest.TestCase):
         self.until(result.done, seconds + 20.0, "the end of the motion")
         self.assertEqual(result.result().status, GoalStatus.STATUS_SUCCEEDED, result.result().result.error_string)
 
-    def state(self):
+    def board_says(self, key):
         values = self.health["board"].values if "board" in self.health else []
-        return {v.key: v.value for v in values}.get("state", "")
+        return {v.key: v.value for v in values}.get(key, "")
+
+    def state(self):
+        return self.board_says("state")
 
     def state_now(self):
         self.health.clear()
@@ -194,6 +197,9 @@ class TestLeg(unittest.TestCase):
         refused = self.call("arm")
         self.assertFalse(refused.success)
         self.assertIn("DRIVE_LOST", refused.message)
+        # Nobody plugs a motor in before the voltmeter is dark. One that wakes up in the last moment of the 48 V cannot
+        # confirm any more that it has let go, and the board would call that dangerous.
+        self.until(lambda: float(self.board_says("48 V bus (V)") or 48.0) < 5.0, 10.0, "the end of the 48 V")
         self.board("plug 8")
         self.assertTrue(self.call("clear").success)
         self.arm()
@@ -217,6 +223,7 @@ class TestLeg(unittest.TestCase):
         """Somebody says sit while the drives still start."""
         for later in (0.02, 0.1, 0.25, 0.4):
             self.call("sit")
+            time.sleep(3.5)                                         # so long after a sit nobody arms
             arm = self.ask("arm")
             time.sleep(later)
             answer = self.call("sit")
@@ -224,6 +231,18 @@ class TestLeg(unittest.TestCase):
             self.until(arm.done, 20.0, "an answer of /trike/arm")
             time.sleep(0.5)                                         # nothing may start the drives later
             self.assertEqual(self.state_now(), "OFF", f"sit {later} s after arm")
+
+    def test_6b_an_arm_that_comes_late(self):
+        """Typed before the sit, in another terminal. But `ros2` needs a second or more to start."""
+        self.arm()
+        self.assertTrue(self.call("sit").success)
+        for later in (0.0, 0.5, 1.5):
+            time.sleep(later)
+            refused = self.call("arm")
+            self.assertFalse(refused.success)
+            self.assertIn("call /trike/arm again", refused.message)
+        self.assertEqual(self.state_now(), "OFF")
+        self.arm()                                                  # a second later it works, as the answer says
 
     def test_7_nobody_gets_the_joints_back_after_a_sit(self):
         """Another controller was at work, with a command far from where the leg hangs now."""
@@ -265,7 +284,7 @@ class TestLeg(unittest.TestCase):
         goal = JointTrajectory(joint_names=JOINTS, points=[JointTrajectoryPoint(
             positions=[0.0, 0.4, 0.6], time_from_start=Duration(nanosec=50_000_000))])
         timer = self.node.create_timer(0.1, lambda: sender.publish(goal))
-        time.sleep(1.0)
+        time.sleep(3.5)
         refused = self.call("arm")
         self.assertFalse(refused.success)
         self.assertIn("test_leg", refused.message)

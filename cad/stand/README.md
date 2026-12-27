@@ -61,7 +61,7 @@ straight (calculated). Close to a joint it is worse: 36 N·m are 1,200 N at 30 m
 2. One adult sits at the computer with the red button S0 in reach. A second one is in the room and knows S0 and S1.
 3. The clear sheet is in its slots.
 4. **Before you go in:** press a red button, switch OUTPUT off at the 48 V supply, and wait until the lamp BUS LIVE or
-   the voltmeter on the box is dark. The leg sinks when the power goes. A limp leg still pinches.
+   the voltmeter on the box is dark. The leg drops when the power goes. A limp leg still pinches.
 5. Nobody leaves the room while the drives have power, also not during `warm`, which takes up to two hours.
 
 <!-- made by cad/stand/build.py: zone -->
@@ -90,7 +90,7 @@ button. Everybody leaves the zone before the program goes on. Nobody takes the l
 | The leg drops when the power goes | 4 kg with the carriage, 8 kg with the extra weight | the stop under the carriage |
 | A part breaks in the stumble test and flies | small pieces of plastic or metal | the clear sheet: in setup D it covers the leg up to the hip. During a hit everybody stands behind it, on the guard side, and wears safety glasses |
 | The stand tips over | 49 N at the top of the posts are enough without clamps | two clamps, at two corners across from each other |
-| Hot drives | up to about 85 °C after `warm` | wait until motor and plate show less than 45 °C. That can take an hour |
+| Hot drives | up to about 85 °C after `warm` | wait an hour, then look with `watch`: motors and plates below 45 °C |
 
 This is not a guard in the sense of a machine standard, and nobody has checked it against one. Do not use the stand
 with children, visitors or an audience in the room.
@@ -171,7 +171,7 @@ floor is missing here, so one block serves for a bar of 45 mm and for one of 30 
 When a foot hits a bar, the rotor wants to go on turning and winds up its gear. This is the weakest place of the leg.
 The gears of knee and hip pitch feel two to five times what their maker allows for a moment (simulated for the whole
 robot). Nobody publishes what they survive. So one leg finds out, **before the other X4 of the robot are ordered**. The
-test may cost one X4, $269 by the maker's list.
+test may cost one X4, [$269](../../parts/rig.md#motors) by the maker's list.
 
 The leg alone hits less hard than the robot, because no body pushes behind it:
 

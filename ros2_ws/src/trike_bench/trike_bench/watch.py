@@ -39,6 +39,12 @@ def drives(status: msg.Status, slots: list) -> str:
     return ", ".join(said)
 
 
+def thermistors(status: msg.Status) -> str:
+    """Our own thermometers. They also work while the motors have no power, and then nobody else knows what is hot."""
+    warm = [f"{i} {t:.0f} °C" for i, t in enumerate(status.case_temperature, 1) if not math.isnan(t)]
+    return f"thermistors: {', '.join(warm)}" if warm else ""
+
+
 def line(status: msg.Status, slots: list) -> str:
     inputs = Input(status.inputs)
     parts = [f"{datetime.datetime.now():%H:%M:%S}  {State(status.state).name:8}",
@@ -47,10 +53,10 @@ def line(status: msg.Status, slots: list) -> str:
              "permit yes" if Input.CONTACTOR_PERMITTED in inputs else "permit no ",
              "bus  --   " if math.isnan(status.bus_voltage) else f"bus {status.bus_voltage:4.1f} V"]
     if status.profile:
-        parts.append(drives(status, slots))
+        parts += [drives(status, slots), thermistors(status)]
     if status.faults:
         parts.append(f"STOPPED: {why(status.faults)}")
-    return "  ".join(parts)
+    return "  ".join(part for part in parts if part)
 
 
 def hold(board: Board, tell: Callable[[str], None], profile: str, end: Callable[[], bool] = lambda: False) -> None:
