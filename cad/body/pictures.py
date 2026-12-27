@@ -1,6 +1,8 @@
-"""Pictures for docs/expression.md: the poses, the reserved room, one way to fill the tail, and the port.
+"""Pictures for docs/expression.md: the poses, the reserved room, one way to fill the tail, and the port. And the first
+picture of the build guide, which the website shows too: one large animal that tilts its head.
 
     MUJOCO_GL=osmesa python -m cad.body.pictures poses --skin PATH
+    MUJOCO_GL=osmesa python -m cad.body.pictures curious --skin PATH
     xvfb-run -a python -m cad.body.pictures room
     xvfb-run -a python -m cad.body.pictures arrangement
     python -m cad.body.pictures port
@@ -42,13 +44,13 @@ TITLES = {"curious": "Curious", "greeting_bow": "Bow", "play_bow": "Play bow", "
           "eat_from_hand": "Eat from a hand", "wide_lean": "Lean, feet wide"}
 
 
-def poses(skin: Path) -> Path:
+def dressed(skin: Path):
+    """The training model in the skin, and what the camera shows of it."""
     import io
 
     import mujoco as mj
 
     from cad.body import model as M
-    from cad.common.callouts import _font
     from hardware.triceratops_build.validation60 import hide
 
     plain = hide.expressive_xml
@@ -60,10 +62,45 @@ def poses(skin: Path) -> Path:
         Image.new("RGB", (8, 8), (176, 178, 170)).save(data, format="PNG")
         return data.getvalue()
     hide.sand = floor
-    model = hide.costume()
-    data = mj.MjData(model)
     look = mj.MjvOption()
     look.geomgroup[5], look.sitegroup[:], look.flags[mj.mjtVisFlag.mjVIS_RANGEFINDER] = 0, 0, 0
+    return hide.costume(), look
+
+
+def curious(skin: Path) -> Path:
+    import mujoco as mj
+
+    from cad.body import model as M
+    from cad.common.callouts import _font
+
+    model, look = dressed(skin)
+    data, pose, (wide, high) = mj.MjData(model), E["poses"]["curious"], (1600, 1000)
+    model.vis.global_.offwidth, model.vis.global_.offheight = 2 * wide, 2 * high
+    M.put(model, data, M.posture_of(pose), {j: 0 for j in E["joints"]} | pose["joints"])
+    camera = mj.MjvCamera()
+    camera.lookat[:] = -0.06, 0, 0.30
+    camera.azimuth, camera.elevation, camera.distance = 138, -7, 1.55
+    big = mj.Renderer(model, 2 * high, 2 * wide)
+    big.update_scene(data, camera, look)
+    picture = Image.fromarray(big.render()).resize((wide, high), Image.Resampling.LANCZOS)
+    big.close()
+    pen, words, font = ImageDraw.Draw(picture), "Simulation. Not built yet.", _font(54, bold=True)
+    left, top, right, bottom = pen.textbbox((60, 50), words, font=font)
+    pen.rectangle((left - 28, top - 22, right + 28, bottom + 22), fill="white")
+    pen.text((60, 50), words, font=font, fill=(25, 28, 33))
+    path = OUT / "curious.jpg"
+    picture.save(path, quality=86, optimize=True)
+    return path
+
+
+def poses(skin: Path) -> Path:
+    import mujoco as mj
+
+    from cad.body import model as M
+    from cad.common.callouts import _font
+
+    model, look = dressed(skin)
+    data = mj.MjData(model)
     wide, high, words, face = 400, 296, 50, (132, 112)
     big, near = mj.Renderer(model, 2 * high, 2 * wide), mj.Renderer(model, 3 * face[1], 3 * face[0])
     names = list(E["poses"])
@@ -278,13 +315,14 @@ def port() -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("poses", "room", "arrangement", "port"))
+    parser.add_argument("what", choices=("poses", "curious", "room", "arrangement", "port"))
     parser.add_argument("--skin", type=Path)
     a = parser.parse_args()
-    if a.what == "poses" and not a.skin:
-        parser.error("poses needs --skin")
+    needs_skin = a.what in ("poses", "curious")
+    if needs_skin and not a.skin:
+        parser.error(f"{a.what} needs --skin")
     OUT.mkdir(parents=True, exist_ok=True)
-    path = poses(a.skin) if a.what == "poses" else globals()[a.what]()
+    path = globals()[a.what](*[a.skin] if needs_skin else [])
     print(f"{path.relative_to(ROOT)}: {Image.open(path).size}, {path.stat().st_size // 1024} kB")
 
 

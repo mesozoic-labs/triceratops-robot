@@ -7,10 +7,10 @@ This guide is to take you from a first look to a robot of your own, also if you 
 ask. You begin on your computer, for nothing. Then you build one stage at a time, and pay for the next one only when the
 last one works. Each stage has its chapters, and each chapter takes you step by step.
 
-![Twelve moods of the simulated robot, such as curious, proud, shy and asleep](../images/expression/poses.jpg)
+![The simulated robot, a green Triceratops with an orange frill, tilts its head](../images/expression/curious.jpg)
 
-**What it is going to be:** an animal, 60 cm tall and 1.2 m long, not a walking frame. It is meant to tilt its head at a
-stranger, bow, flinch at a noise and fall asleep. [Expression](../expression.md) says how.
+**What it is going to be:** a Triceratops that walks on four legs, 60 cm tall and 1.2 m long. It is meant to behave like
+an animal: tilt its head at a stranger, bow, flinch at a noise and fall asleep. [Expression](../expression.md) says how.
 
 ## What is true today
 

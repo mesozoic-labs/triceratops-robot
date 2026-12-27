@@ -40,4 +40,5 @@ Legs, trunk, head and tail ([`cad/`](../cad/README.md)), its moods ([`docs/expre
 
 Write [`docs/site.yaml`](site.yaml) for the new robot: its pages, stages and chapters. For the motor rig one line is
 enough: `block: motor-rig, from: mesozoic-labs/triceratops-robot`. Give it two letters of its own for the part numbers.
-TR is the Triceratops. `python docs/check_site.py` says what is missing. Then the website needs one entry in its list.
+TR is the Triceratops. `python docs/check_site.py` says what is missing. Then the website needs one entry in its list,
+as its own README says under "Add a robot to Build".

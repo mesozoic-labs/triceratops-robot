@@ -38,7 +38,7 @@ blocks:
       - {file: parts/list.md, as: legs-parts, list: parts/list.csv, workshop: [machine/legs], safety_first: true}
       - {file: docs/guide/10-build-the-legs.md, group: Build}
       - {coming: docs/guide/11-walk.md, name: 11. Walk}
-help: {form: .github/form.yml, where: where, version: version}
+help: {form: .github/form.yml, where: where, version: version, contribute: docs/guide/10-build-the-legs.md}
 license: {credit: Testosaurus by a lab, page: LICENSE.md, downloads: [NOTICE]}
 renamed: {build-the-legs#the-old-knee: build-the-legs#the-knee}
 """,
@@ -46,7 +46,7 @@ renamed: {build-the-legs#the-old-knee: build-the-legs#the-knee}
 
 ![The robot stands on two legs](robot.png)
 
-**What it is going to be:** a small one. **Status, December 2026: invented.**
+**What it is going to be:** a small one. **Status, December 2026: invented.** **You may build it.**
 
 > [!CAUTION]
 > Not a toy.
@@ -202,6 +202,7 @@ GUIDE, SITE = "docs/guide/10-build-the-legs.md", "docs/site.yaml"
     (SITE, "begin: docs/README.md#look", "begin: LICENSE.md", "LICENSE.md is no page of the website"),
     (SITE, "as: legs-parts", "as: Parts", "Parts is taken, or no address"),
     (SITE, "as: legs-parts", "as: safety", "safety is taken, or no address"),
+    (SITE, "as: legs-parts", "as: license", "license is taken, or no address"),
     (SITE, "guide/10-build-the-legs.md, group", "README.md, group", "README is taken, or no address"),
     (SITE, "guide/10-build-the-legs.md, group", "README.md, as: x, group", "docs/README.md stands here twice"),
     (SITE, "file: docs/guide/10-", "file: docs/guide/9-", "docs/guide/9-build-the-legs.md leads nowhere"),
@@ -215,6 +216,8 @@ GUIDE, SITE = "docs/guide/10-build-the-legs.md", "docs/site.yaml"
     (SITE, "11-walk.md", "12-run.md", "docs/guide/12-run.md does not stand in COMING"),
     (SITE, "[machine/legs]", "[machine/arms]", "machine/arms/manifest.json leads nowhere"),
     (SITE, "where: where", "where: place", ".github/form.yml has no field place"),
+    (SITE, "contribute: docs", "contribute: doc", f"{SITE}:19: doc/guide/10-build-the-legs.md leads nowhere"),
+    (SITE, ", contribute: docs/guide/10-build-the-legs.md", "", None),
     (SITE, "[NOTICE]", "[NOTICES]", "NOTICES leads nowhere"),
     ("LICENSE.md", "by a lab", "by another lab", f"{SITE}:20: LICENSE.md gives the credit in other words"),
     ("parts/list.md", "**Download:**", "Download:", "needs one paragraph that begins with `**Download:**`"),
@@ -226,6 +229,7 @@ GUIDE, SITE = "docs/guide/10-build-the-legs.md", "docs/site.yaml"
     # the overview, the page of the stages, the order list
     ("docs/README.md", "![The robot stands on two legs](robot.png)", "", "needs a picture of the robot"),
     ("docs/README.md", "**What it is going to be:**", "It is", "needs a paragraph that begins with What it is going"),
+    ("docs/README.md", "**You may build it.**", "", "needs a paragraph that begins with You may"),
     ("docs/README.md", "[!CAUTION]", "[!WARNING]", "docs/README.md:1: needs one red box"),
     ("docs/README.md", "| 2. Two `legs`", "| 2. Two arms", "README.md:15: this table and stages.json do not agree"),
     ("docs/README.md", "<!-- made by a program -->", "Three.", "docs/README.md:12: only a picture may stand between"),

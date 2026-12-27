@@ -39,7 +39,7 @@ RANGE = {"low", "likely", "high"}                                               
 BOUGHT = ("maker and number", "must", "order", "needed")                        # columns that change what you buy
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-TAKEN = {*PAGES, "files", "parts"}                                              # addresses below every robot
+TAKEN = {*PAGES, "license", "files", "parts"}                                   # addresses below every robot
 STEP = re.compile(r"(?:Step \d+[a-z]?|[A-Z]\d+|Part (?:[A-Z]|\d+))[.:] +(.+)")   # Step 5. A1. Part A.
 BOX = re.compile(r"\s*>\s*\[!(\w+)\]")
 TICK = re.compile(r"\s*[-*+] \[[ xX]\] +(.+)")
@@ -48,6 +48,7 @@ WORDS = r"((?:[^\[\]]|\[[^\[\]]*\])*)"                                          
 EMPTY = {"above", "below", "here", "its own page", "its page", "link", "more", "this", "this file", "this is how",
          "this page", "this section", "this table"}
 END, STATUS, WHAT = "**What you will have at the end:**", "**Status, ", "**What it is going to be:**"
+MAY = "**You may "                                  # who may use it, and for what
 URGENT = ("Stop", "Before you go on", "If you like")
 ANSWERS = ("Not ordered yet", "Ordered or on the table", "Built in")
 RUNS = re.compile(r"<script|<foreignObject|\son\w+\s*=|javascript:|(?:href|src)\s*=\s*[\"'](?!#|data:image/)")
@@ -322,7 +323,8 @@ class Site(Documents):
         if self.fits(data["stages"], "stages", {"data": str, "table": str, "path": list}):
             self.path(**data["stages"])
         ask = data["help"]
-        if self.fits(ask, "help", {"form": str, "where": str, "version": str}) and self.place(ask["form"]):
+        fine = self.fits(ask, "help", {"form": str, "where": str, "version": str}, {"contribute": str})
+        if fine and all([self.place(ask[key]) for key in ("form", "contribute") if key in ask]):
             fields = {x.get("id") for x in yaml.safe_load(self.read(ask["form"]))["body"]}
             for field in sorted({ask["where"], ask["version"]} - fields):
                 self.complain("help", f"{ask['form']} has no field {field}")
@@ -453,7 +455,7 @@ class Site(Documents):
         page = Page(self.read(file))
         if not any(number < page.beginning() for number, _, _ in page.pictures()):
             self.say(file, 1, "needs a picture of the robot before the first section")
-        for sign in (WHAT, STATUS):
+        for sign in (WHAT, STATUS, MAY):
             if sign not in page.text():
                 self.say(file, 1, f"needs a paragraph that begins with {sign.strip('* ')}")
         start, stop = page.section(table.partition("#")[2]) or (1, 1)
