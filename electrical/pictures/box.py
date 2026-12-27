@@ -17,9 +17,13 @@ Frame = tuple[float, float, float, float]           # left, top, right, bottom i
 OUT = {"top": (0, -1), "bottom": (0, 1), "left": (-1, 0), "right": (1, 0)}
 THICK = {12: 5.0, 14: 4.4, 16: 3.8, 18: 3.0, 20: 2.8, 22: 2.4, 24: 2.2, 26: 2.0, 28: 2.6}
 GROUND = {"plate": "#f7f8f9", "power_plate": "#e6eaee", "wall": "#eef4fb"}
-PALE = (9.5, 10.5)                                  # px of the terminals that a step does not use: at least, at most
+PALE = (10.0, 10.5)                                 # px of the terminals that a step does not use: at least, at most
 # The voltmeter's wires go along the left wall to the hinge of the door: how high above the plate, how far left, how low
 TO_DOOR = {138: (-10, -10, 371), 139: (-6.5, -6, 367)}
+# Wires 101 and 106 of the leg have 48 V before START. The wires of the other steps keep away from the places where
+# these two run. Only the way to K1: A1 has to cross them
+LIVE = {101: [(-32, 60), (3, 60), (3, 23), (13, 23), (13, 30)],
+        106: [(13, 100), (13, 103), (22, 103), (22, 21), (37.25, 21), (37.25, 26)]}
 
 
 def wrap(text: str, width: float, size: float, bold: bool = False) -> list[str]:
@@ -44,6 +48,8 @@ class BoxPicture:
         self.w, self.title, self.untwist, self.least = w, title, untwist, least
         self.spans: dict[str, tuple[float, float]] = {}         # the left and right edge of each area, by its name
         self.wires = list(wires)
+        crosses = any("K1.A1" in (x.start, x.end) for x in self.wires)      # this terminal lies between the two
+        self.live = [LIVE[i] for i in LIVE if setup == "leg" and not crosses and w.wires[i] not in self.wires]
         self.used = {split(e)[0] for x in self.wires for e in (x.start, x.end)} | set(show)
         self.devices = {d: w.box(d) for d in w.devices_of(setup) if only is None or d in only}
         far = ("inline", "outside", "wall", "door")     # drawn only where a wire of this step goes to them
@@ -115,6 +121,8 @@ class BoxPicture:
         for pair in ends.values():                      # keep the front of every terminal free for its own wire
             for p, q, _ in pair:
                 router.occupy([p, q])
+        for way in self.live:
+            router.occupy(way, 20)
         ways = {}
         length = lambda x: sum(abs(a - b) for a, b in zip(ends[x.id][0][1], ends[x.id][1][1]))             # noqa: E731
         for x in sorted(self.wires, key=lambda x: (length(x), x.id)):

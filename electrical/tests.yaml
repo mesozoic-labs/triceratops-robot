@@ -132,7 +132,7 @@ live:
     relays: [K3]
     sources: {PS2.+: 24.0, U4.+Vout: 5.0, "TR-E-102:VREF": 2.495, IO.3V3_CUR: 3.3, PS1.+: 48.0}
     rows:
-      - {id: V21, from: K1.1, to: XD0.F, volt: [47.5, 48.5], look: "F1, step 01. About −48 V: 101 and 102 are swapped. Switch off, then swap them. K1 has kept it away from the rest"}
+      - {id: V21, from: K1.1, to: XD0.F, volt: [47.5, 48.5], look: "F1, step 01. About −48 V: 101 and 102 are swapped. OUTPUT off, its mains plug out, then swap them. K1 has kept it away from the rest"}
       - {id: V22, from: K1.6, to: XD0.F, volt: [-0.5, 1.0], look: "K1 is stuck. Switch off"}
       - {id: V23, from: XD1.F, to: XD0.F, volt: [-0.5, 1.0], look: "K1 and K2 are bridged. Switch off"}
       - {id: V24, from: SUP.VSUP, to: SUP.0V, volt: [-0.1, 0.1], look: "wire 129 is on K1: 1 instead of K2: 1, or K1 is stuck. Switch off"}

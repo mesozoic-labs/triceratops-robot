@@ -86,9 +86,9 @@ it break fingers. The mains side of the two supplies, the voltage of the wall ou
 use only their own mains plugs.**
 
 1. **Who:** an adult who can solder and crimp and has read this page. Nobody works on the leg alone in the house.
-2. **Off means:** a stop button is pressed, the voltmeter BUS LIVE was lit and has gone dark, OUTPUT of the 48 V supply
-   is off, both mains plugs are pulled. Then measure less than 5 V between XD1 and XD0. With a broken clamp the
-   capacitors need about 12 seconds to get there.
+2. **Off means:** a stop button is pressed and stays pressed, the voltmeter BUS LIVE was lit and has gone dark, OUTPUT
+   of the 48 V supply is off, both mains plugs are pulled. Then measure less than 5 V between XD1 and XD0. With a broken
+   clamp the capacitors need about 12 seconds to get there.
 3. **One hand** when you measure with power on. Clip the black probe to XD0, use the red one with one hand. No rings, no
    watch, no necklace.
 4. **Polarity:** measure every new plug before a drive sees it. A drive with swapped polarity is lost.
@@ -139,9 +139,9 @@ the two 24 V inputs pass optocouplers and the 48 V input passes a divider.
 <!-- table: bill-sums -->
 | What | Low | Likely | High |
 | --- | --- | --- | --- |
-| **to buy for the leg, if you built the motor rig** | $732 | $1,009 | $1,816 |
+| **to buy for the leg, if you built the motor rig** | $882 | $1,076 | $1,823 |
 | worth of the parts that come from the rig | $718 | $959 | $1,670 |
-| to buy for the leg, if you never built the rig | $1,450 | $1,968 | $3,486 |
+| to buy for the leg, if you never built the rig | $1,600 | $2,036 | $3,494 |
 <!-- end -->
 
 The prices were read in December 2026, mostly in search results, without opening the shop's page. "Estimated" means that
@@ -163,14 +163,14 @@ shipping.
 | `FINDER-55.34-12V` | 1 | Relay, 4 changeover contacts, 12 V DC coil. Finder 55.34.9.012.0040 | $10.77 | $12.64 | $16.29 | [read 2026-12-24](https://www.digikey.com/en/products/detail/finder-relays-inc/55-34-9-012-0040/10055919) |
 | `FINDER-94.04` | 2 | Socket for the relays, DIN rail, screw terminals. Finder 94.04SPA | $10.82 | $14.94 | $18.58 | [read 2026-12-24](https://zoro.com/finder-panel-screw-socket-for-5534-relay-10pk-9404spa/i/G012185617) |
 | `ACS711EX-31A` | 1 | Current sensor board, ±31 A, 3.3 V. Pololu 2453 | $4.85 | $4.85 | $9.00 | [read 2026-12-24](https://www.pololu.com/product/2453) |
-| `CAP-4700U-100V` | 1 | Capacitor 4700 µF, 100 V, 36 × 82 mm, screw terminals. KEMET ALS31A472DE100 | $17.74 | $18.20 | $22.00 | [read 2026-12-24](https://www.lcsc.com/product-detail/Aluminum-Electrolytic-Capacitors-Can-Screw-Terminals_KEMET-ALS31A472DE100_C1019686.html) |
+| `CAP-4700U-100V` | 1 | Capacitor 4700 µF, 100 V, 36 × 82 mm, screw terminals. KEMET ALS30A472DE100 | $16.32 | $21.22 | $29.74 | [read 2026-12-27](https://octopart.com/part/kemet/ALS30A472DE100) |
 | `CAP-CLAMP` | 1 | Ring clamp for a capacitor of 35 or 36 mm, holds it upright. KEMET V3 | $3.34 | $4.57 | $6.00 | [read 2026-12-24](https://www.digikey.co.uk/en/products/detail/kemet/V3/4833369) |
 | `HS50-22R` | 1 | Resistor 22 Ω, 50 W, aluminium housing. Ohmite (Arcol) HS50 22R J | $5.66 | $7.58 | $10.00 | [read 2026-12-23](https://www.digikey.com/en/products/detail/ohmite/HS50-22R-J/5307835) |
 | `HS25-1K` | 2 | Resistor 1 kΩ, 25 W, aluminium housing. Ohmite (Arcol) HS25 1K J | $7.50 | $10.70 | $18.00 | [read 2026-12-24](https://azcus.digikey.com/en/products/detail/ohmite/HS25-10R-F/5307680) |
 | `FUSE-80V-15A` | 5 | Blade fuse 15 A, 80 V DC. OptiFuse ANR80-UL-15A | $17.90 | $18.25 | $26.50 | [read 2026-12-24](https://www.masterelectronics.com/en/optifuse/anr80ul15a-60458379.html) |
 | `FUSE-ATO-3A` | 3 | Blade fuse 3 A, 32 V. Littelfuse 0287003.PXCN | $0.63 | $1.50 | $2.37 | [read 2026-12-24](https://octopart.com/part/littelfuse/0287003.PXCN) |
 | `FUSE-HOLDER-ST4` | 1 of 3 | Fuse terminal for blade fuses, DIN rail. Phoenix Contact 3036372 (ST 4-FSI/C) | $6.76 | $8.89 | $13.00 | [read 2026-12-24](https://www.electricautomationnetwork.com/en/phoenixcontact/fuse-modular-terminal-block-phoenix-contact-st-4-fsi-c-3036372) |
-| `PNOZ-S5` | 1 | Safety relay with two contacts that open at once and two that open after a delay you set. Pilz 750105 (screws) or 751105 (spring terminals) | $227.93 | $325.04 | $643.99 | [read 2026-12-24](https://www.ebay.com/itm/185845541036) |
+| `PNOZ-S5` | 1 | Safety relay with two contacts that open at once and two that open after a delay you set. Pilz 750105 (screws) or 751105 (spring terminals) | $379.15 | $390.00 | $643.99 | [read 2026-12-24](https://ie.rs-online.com/web/p/safety-relays/0155822) |
 | `XALK178F` | 1 of 2 | Emergency-stop button in a yellow box, turn to release, 2 NC. Schneider Electric XALK178F | $36.00 | $42.79 | $143.33 | [records](https://www.kempstoncontrols.com/XALK178F/Schneider/sku/167934) |
 | `LAMP-22-GREEN` | 1 | Lamp, green, LED, 24 V, for a 22 mm hole, screw terminals | $0.99 | $2.50 | $15.39 | [read 2026-12-24](https://abra-electronics.com/opto-illumination/led-indicators/led-indicators-22mm/ad16-22ds-24v-gn-24v-22mm-green-panel-mount-led-indicator-light.html) |
 | `LAMP-22-RED` | 1 | Lamp, red, LED, 24 V, for a 22 mm hole, screw terminals | $0.99 | $2.50 | $15.15 | [read 2026-12-24](https://abra-electronics.com/opto-illumination/led-indicators/led-indicators-22mm/ad16-22ds-24v-rd-24v-22mm-red-panel-mount-led-indicator-light.html) |
@@ -181,7 +181,7 @@ shipping.
 | `NF-A8-5V-PWM` | 1 | Fan 80 mm, 5 V, 4 wires. Noctua NF-A8 5V PWM | $17.95 | $17.95 | $24.99 | [read 2026-12-23](https://www.newegg.com/noctua-nf-a8-5v-pwm/p/1YF-000T-000N0) |
 | `R-100K-0.1%` | 2 of 3 | Resistor 100 kΩ, 0.1 %. TE Connectivity YR1B100KCC | $1.20 | $2.02 | $4.00 | [records](https://www.digikey.com/en/products/detail/te-connectivity-passive-product/YR1B100KCC/2387513) |
 | `GLAND-ADD` | 1 | One more cable gland M20 and one more M16, with nuts | $2.00 | $3.00 | $6.00 | estimated |
-| `SCREWS-LEG` | 1 | Screws with nuts and washers: 4 × M4 × 30, 4 × M4 × 50, 4 × M4 × 12, 11 × M3 × 12, 4 × washer M3, 8 spacers of 15 mm for M4 (aluminium or nylon), 8 toothed washers M4 | $5.00 | $9.00 | $15.00 | estimated |
+| `SCREWS-LEG` | 1 | Screws with nuts and washers: 4 × M4 × 30, 4 × M4 × 50, 4 × M4 × 12, 11 × M3 × 12, 2 × M5 × 10, 4 × washer M3, 8 spacers of 15 mm for M4 (aluminium or nylon), 8 toothed washers M4 | $5.00 | $9.00 | $15.00 | estimated |
 | `XT60-F` | 1 | XT60 socket for a cable, with cap. Amass XT60H-F | $0.79 | $0.79 | $2.00 | [read 2026-12-23](https://www.jameco.com/z/XT60H-M-Amass-XT60-Male-Bullet-Connector-2-Position-with-Hood-for-RC-Battery-Free-Hanging_2338407.html) |
 | `XT60-M` | 1 | XT60 plug for a cable, with cap. Amass XT60H-M | $0.79 | $0.96 | $2.00 | [read 2026-12-23](https://www.berrybase.de/en/amass/) |
 | `XT30-2P2-F` | 4 | XT30(2+2) plug with female contacts, for a cable, with a cap. Amass XT30U(2+2)-F or XT30(2+2)-F | $1.40 | $5.96 | $12.00 | [read 2026-12-24](https://www.jameco.com/z/XT30U-2-2-F-G-B-Amass-XT30U-2-2-Female-Power-Signal-Connector-Gold-Plated-Black_2896583.html) |
@@ -195,7 +195,7 @@ shipping.
 | `WIRE-24AWG-SET` | 1 | Silicone wire 24 AWG, ten colors with 10 ft (3 m) of each. BNTECHGO 24 AWG, ten colors, 10 ft each | $12.95 | $16.71 | $25.00 | [read 2026-12-24](https://www.ebay.com/itm/276739678564) |
 | `SLEEVE-12` | 1 | Braided sleeve 1/2 in (12 mm), 25 ft (7.6 m). Techflex CCP0.50BK25 | $12.89 | $14.95 | $37.49 | [read 2026-12-24](https://www.jameco.com/z/CCP0-50BK25-Techflex-25-Flexo-reg-1-2-Clean-Cut-Braided-Sleeve_162165.html?CID=MERCH) |
 | `SMALL-LEG` | 1 | Heat-shrink tube 3, 6 and 12 mm, of the 6 mm one 1 m in one piece; heat paste | $8.00 | $14.00 | $22.00 | estimated |
-| **Sum** |  |  | **$732.46** | **$1,008.52** | **$1,815.60** |  |
+| **Sum** |  |  | **$882.26** | **$1,076.50** | **$1,823.34** |  |
 <!-- end -->
 
 ### What comes from the rig
@@ -245,7 +245,7 @@ beside the leg, you need all of them a second time.
 | `WIRE-14AWG-GREEN-YELLOW` | 1 | Wire 14 AWG, green or green and yellow, 25 ft (7.6 m). Cerrowire 14 AWG stranded THHN, green | earth | $16.83 |
 | `WIRE-20AWG-SET` | 1 | Wire 20 AWG, six colors with 7 m each: black, red, yellow, green, blue, white. Plusivo 20 AWG hook-up wire kit | 0 V, 24 V minus, signals to the measuring terminals | $23.93 |
 | `FERRULE-KIT` | 1 | Wire-end ferrules 0.25 to 2.5 mm² with their crimping tool | every stranded wire in a terminal | $28.13 |
-| `LUG-KIT` | 1 | Crimp terminals: ring lugs for 14 AWG, 6 × M6, 2 × M8, 3 × M5 and 2 × M3, and insulated blade receptacles 6.3 mm, 4 for 14 AWG and 4 for 20 AWG | C1 (M5), D1 and TH1 (blades) | $10.55 |
+| `LUG-KIT` | 1 | Crimp terminals: ring lugs for 14 AWG, 6 × M6, 2 × M8, 3 × M5 and 2 × M3, and insulated blade receptacles 6.3 mm, 4 for 14 AWG and 4 for 20 AWG | C1 (2 × M5), D1 and TH1 (blades), earth of the stand (3 × M6) | $10.55 |
 | `SMALL-SET` | 1 | Cable ties, adhesive tie mounts, wire numbers 0 to 9, thin tube for bare resistor legs, double-sided foam tape, insulating tape, masking tape | everywhere | $14.00 |
 | **Sum** |  |  |  | **$959.41** |
 <!-- end -->
@@ -265,14 +265,14 @@ Take another part whenever it does all of this. Prices are in US dollars unless 
 | `FINDER-55.34-12V` | 4 changeover contacts, 12 V DC coil of 130 to 170 Ω: the watchdog is made for this coil | $16.29 at newark.com. Omron MY4N-GS-R DC12 (165 Ω) also fits, with the socket PYFZ-14-E |
 | `FINDER-94.04` | for the relay you chose, two wires per terminal | Zoro sells ten at once. EUR 5.05 at ie.rs-online.com for one |
 | `ACS711EX-31A` | works from 3.3 V, 45 mV per A around half the supply voltage, or another scale that you enter | The same price at digikey.com |
-| `CAP-4700U-100V` | 4700 µF or more, at least 80 V, ripple current at least 5 A | $18.02 at lcsc.com, but out of stock there. ALS30A472DE100 is the same without a stud |
+| `CAP-4700U-100V` | 4700 µF or more, at least 80 V, ripple current at least 5 A, a flat bottom without a screw: the ring clamp holds it | The likely price is that of ALS31A472DE100 at digikey.com, the high one newark.com. **Not the ALS31:** it is the same capacitor with a threaded stud at its bottom, which does not fit into the ring clamp and has the voltage of minus (maker). The terminals have a thread M5, 10 mm deep, and no screws come with them: those are in SCREWS-LEG |
 | `CAP-CLAMP` | for the diameter of your capacitor | $3.80 at mouser.com. It comes without its screw |
 | `HS50-22R` | 22 Ω, 50 W on a plate, wirewound |  |
 | `HS25-1K` | 1 kΩ, 10 W or more on a plate | The price is that of the 10 Ω type of the same series |
 | `FUSE-80V-15A` | blade fuse of the regular size (ATO, FKS), 15 A, for 60 V DC or more. The usual car fuse is made for 32 V and does not break 48 V safely | jameco.com sells it in fives, masterelectronics.com ten at once. 19 × 5 × 20 mm, breaks 1,000 A (maker's data sheet, seen as a search result). Littelfuse 166.7000.5152 is the same size, but its maker ends the series: last deliveries on 30 December 2026 |
 | `FUSE-ATO-3A` | blade fuse of the regular size, 3 A, 32 V DC or more. This circuit has 24 V | The usual car fuse |
 | `FUSE-HOLDER-ST4` | for blade fuses ATO or FKS, 15 A, 60 V DC, takes 14 AWG | Takes blade fuses by ISO 8820 and DIN 72581-3 (maker), the size of FUSE-80V-15A and FUSE-ATO-3A |
-| `PNOZ-S5` | two channels with detection of shorts between them; monitored start; 2 contacts at once and 2 delayed by 0 to 1.5 s, all opening on time by themselves; 24 V DC; EN ISO 13849-1 PL d or better | Both lower prices are offers on ebay.com for new ones, the high one is zoro.com. EUR 358 at pilz.com. One shop, Farnell in Japan, calls it no longer made, others have more than 60 in stock: ask. Omron G9SE-221-T05 DC24 ($390 at digikey.com) can take its place, its terminals carry other numbers |
+| `PNOZ-S5` | two channels with detection of shorts between them; monitored start; 2 contacts at once and 2 delayed by 0 to 1.5 s, all opening on time by themselves; 24 V DC; EN ISO 13849-1 PL d or better; new, from a dealer who can name its origin | The low price is EUR 354.21 at ie.rs-online.com (EUR 358 at pilz.com), the high one zoro.com. octopart.com names $435.35 (search result). The likely one is that of Omron G9SE-221-T05 DC24 at digikey.com, which may take its place. **But chapter 12, its pictures and its tests are written for the Pilz.** Read the end of stop_circuit.md before you order another one. **Not from an auction site,** where new ones are offered from $228: nobody can see whether such a relay was used or is a copy. One shop, Farnell in Japan, calls it no longer made, others have more than 60 in stock: ask |
 | `XALK178F` | red mushroom on yellow, latches, 2 NC contacts that are forced open (IEC 60947-5-5) |  |
 | `LAMP-22-GREEN` | 24 V DC LED, at most 100 mA, for a 22.3 mm hole | The high price is Dayton 30G213 at zoro.com. Schneider XB5AVB3 also fits, about $40 |
 | `LAMP-22-RED` | as the green one | The price is that of the green one. The high price is Dayton 30G210 at zoro.com. Schneider XB5AVB4 also fits, $42 at standardelectricsupply.com |
@@ -330,6 +330,7 @@ can use:
 | `POWER-STRIP-SWITCH` | Power strip with one switch for all outlets, surge protection and earth | No. The robot has no voltage of the wall outlet on board |
 | `ODRIVE-REGEN-CLAMP` | Regen clamp with screw terminals and its 2 Ω 50 W resistor | Perhaps. It is the first candidate, but the current of twelve drives through it is not tested |
 | `LC1D09BD` | Contactor, 3 poles, 24 V DC coil, 1 NO + 1 NC | No. It is made for 20 A at 48 to 75 V DC (maker's catalog, from a search summary), and twelve drives take up to 37 A. The contactor in the robot's list (CONTACTOR-48V) has one auxiliary contact, and the circuit of this box watches two at each contactor |
+| `CAP-4700U-100V` | Capacitor 4700 µF, 100 V, 36 × 82 mm, screw terminals | Yes. The robot needs capacitors on its 48 V as well, and this one can be the first |
 | `FUSE-HOLDER-ST4` | Fuse terminal for blade fuses, DIN rail | Yes. The fuses of the legs can sit in the same holders there |
 | `PNOZ-S5` | Safety relay with two contacts that open at once and two that open after a delay you set | Yes. The robot needs exactly these functions, with the delay at 1.5 s |
 | `XALK178F` | Emergency-stop button in a yellow box, turn to release, 2 NC | No. This is a button in a box for a table, and the robot's back needs one for a panel: ESTOP-22MM. Both buttons stay with the stand for the other legs |

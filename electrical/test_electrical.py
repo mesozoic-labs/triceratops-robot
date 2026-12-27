@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 from electrical import bill, calc, check, generate, plan, simulate, stop_model, tables  # noqa: E402
 from electrical.boards import load_boards  # noqa: E402
 from electrical.netlist import Wiring, load_rig, load_wiring, stays  # noqa: E402
-from electrical.pictures import board_circuit, circuit  # noqa: E402
+from electrical.pictures import board_circuit, box, circuit  # noqa: E402
 
 GONE = None
 DOCUMENTS = [ROOT / p for p in generate.DOCUMENTS]
@@ -220,6 +220,19 @@ def test_the_wiring_diagrams_show_every_wire_of_stop_circuit_and_48_volts():
     drawn = circuit.stop_circuit(w, "").drawn | circuit.main_circuit(w, "").drawn
     only_24_volts = {201, 202, 203, 207, 208, 209}
     assert {x.id for x in w.wires.values() if x.group in ("power", "control", "stop", "sense")} - drawn == only_24_volts
+
+
+def test_the_drawings_keep_all_wires_away_from_the_two_that_are_live_before_start():
+    """The coil of K1 and the voltmeter cannot avoid wire 101. Chapter 12 and power.md say what keeps them apart."""
+    def near(one, other):                               # both consist of level and of upright pieces
+        gap = lambda a, b, c, d: max(min(a, b), min(c, d)) - min(max(a, b), max(c, d))                     # noqa: E731
+        return any(max(gap(a[0], b[0], c[0], d[0]), gap(a[1], b[1], c[1], d[1])) < 3
+                   for a, b in zip(one, one[1:]) for c, d in zip(other, other[1:]))
+    w, met = load_wiring(), set()
+    for step in (s for s in w.data["steps"] if s["view"] == "plate" and 106 not in s["wires"]):
+        drawn = box.BoxPicture(w, "leg", [w.wires[i] for i in step["wires"]], step["title"], untwist=True)
+        met |= {i for i, way in drawn.ways.items() if any(near(way, live) for live in box.LIVE.values())}
+    assert met == {138, 139, 215}
 
 
 # --- the stop circuit ------------------------------------------------------------------------------------------------

@@ -195,6 +195,16 @@ What the table says in short:
   better case for a stop. In truth 48 V can destroy the stop relay, which is made for 24 V + 20 %. Ferrules, a tug at
   every wire and the measurements before the first power keep the two apart. If they touch all the same, the thyristor
   Q201 on the [circuit board](boards.md) shorts the 24 V side above 27.5 V, so that every coil drops.
+- **A wire around both contactors.** If 48 V get from wire 101 or 106 straight to K2: 6, to K5: 24 or to anything behind
+  them, both red buttons are useless: only OUTPUT or the switch of the strip ends it. That is why these two wires have a
+  [second insulation](power.md#the-two-wires-that-have-48-v-before-start). Tests C11 and C12 find such a wire before the
+  first power. If an insulation wears through later, only the voltmeter shows it: BUS LIVE is lit before START. The
+  first test before each session looks at that.
+- **A touch that comes and goes.** The stop relay starts when START lets go. A wire with 24 V that touches the START
+  line and lets go again looks the same to it: in the model the contactors then close without START. It can happen at
+  K1, where the terminals 13 and 21 lie side by side, at S34 of the stop relay, and at the START button. The contactors
+  stay open as long as a red button is pressed. That is why a red button stays pressed and OUTPUT stays off while a
+  hand is in the box.
 - **Two failures at once.** The tests below find the hidden ones before a second one comes.
 
 ## Tests to repeat
@@ -206,10 +216,14 @@ off when you begin, and both red buttons are turned back. Pull the plug P23 of t
 
 | Test | Do | Right |
 | --- | --- | --- |
-| 1 | Strip and OUTPUT on, no program runs. Press START | no click, In1 and In2 on the stop relay stay dark |
+| 1 | Strip and OUTPUT on, no program runs. **Look at BUS LIVE.** Then press START | **BUS LIVE is dark.** No click, In1 and In2 on the stop relay stay dark |
 | 2 | Start `python -m trike_bench watch --profile leg`, press START, then the first red button | In1 and In2 both go out, both contactors click at once. 2 seconds later BUS LIVE shows less than 10 V, or nothing |
 | 3 | Turn the button back, wait 5 s, press START | nothing starts before START. Then two clicks, BUS LIVE lights |
 | 4 | Press the second red button | the same as in test 2 |
+
+**BUS LIVE is lit in test 1?** Switch OUTPUT off at once. A wire goes around both contactors, and no red button can cut
+the power. [Part D of chapter 12](../docs/guide/12-wire-the-leg.md#part-d-tests-without-power) finds it in rows C9 to
+C13.
 
 If BUS LIVE still shows 20 V or more 2 seconds after the click, the clamp does not work. It is dark after about 4
 seconds at the latest. Leave the red button pressed after test 4. When BUS LIVE is dark, switch OUTPUT off and plug P23
@@ -248,5 +262,14 @@ E8.
 
 A substitute must watch two channels and shorts between them, start on the falling edge with a feedback loop, have two
 contacts that open at once and two that open after a set delay of 0 to 1.5 s, and be certified to EN ISO 13849-1.
-Omron's G9SE-221-T05 does this. Its terminals carry other numbers: write them into `wiring.yaml` and the pictures
-follow. If its terminal blocks cannot be pulled off, take its wires out for the tests before power.
+Omron's G9SE-221-T05 comes nearest. Its contacts have the same numbers as here, its inputs others: T11, T12, T21, T22
+and T31 to T33 (search result, nobody has checked its sheet for this page).
+
+**[Chapter 12](../docs/guide/12-wire-the-leg.md) is written for the Pilz.** So settle this before you order another one:
+
+1. Read in its sheet how START and the feedback loop are joined to it. That can differ in more than the names: here
+   START gets its 24 V from the first channel, behind the red buttons.
+2. Change the names in `wiring.yaml`, `tests.yaml`, `stop_model.py`, `check.py`, `pictures/circuit.py` and in the words
+   of chapter 12. `python -m electrical.check --fast` stops at a name that you have forgotten. After that
+   `python -m electrical.generate --full` makes tables and pictures.
+3. If its terminal blocks cannot be pulled off, take its wires out for the tests before power.

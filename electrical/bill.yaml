@@ -54,9 +54,10 @@ leg:
   - {id: ACS711EX-31A, quantity: 1, text: "Current sensor board, ±31 A, 3.3 V", where: U1, maker: Pololu, part_number: "2453",
      need: "works from 3.3 V, 45 mV per A around half the supply voltage, or another scale that you enter", low: 4.85, price: 4.85, high: 9, basis: read, date: 2026-12-24,
      source: "https://www.pololu.com/product/2453", note: "The same price at digikey.com"}
-  - {id: CAP-4700U-100V, quantity: 1, text: "Capacitor 4700 µF, 100 V, 36 × 82 mm, screw terminals", where: C1, maker: KEMET, part_number: ALS31A472DE100,
-     need: "4700 µF or more, at least 80 V, ripple current at least 5 A", low: 17.74, price: 18.20, high: 22, basis: read, date: 2026-12-24, source: "https://www.lcsc.com/product-detail/Aluminum-Electrolytic-Capacitors-Can-Screw-Terminals_KEMET-ALS31A472DE100_C1019686.html",
-     note: "$18.02 at lcsc.com, but out of stock there. ALS30A472DE100 is the same without a stud"}
+  - {id: CAP-4700U-100V, quantity: 1, text: "Capacitor 4700 µF, 100 V, 36 × 82 mm, screw terminals", where: C1, maker: KEMET, part_number: ALS30A472DE100,
+     need: "4700 µF or more, at least 80 V, ripple current at least 5 A, a flat bottom without a screw: the ring clamp holds it", low: 16.32, price: 21.22, high: 29.74, basis: read, date: 2026-12-27, source: "https://octopart.com/part/kemet/ALS30A472DE100",
+     note: "The likely price is that of ALS31A472DE100 at digikey.com, the high one newark.com. **Not the ALS31:** it is the same capacitor with a threaded stud at its bottom, which does not fit into the ring clamp and has the voltage of minus (maker). The terminals have a thread M5, 10 mm deep, and no screws come with them: those are in SCREWS-LEG",
+     later: "Yes. The robot needs capacitors on its 48 V as well, and this one can be the first"}
   - {id: CAP-CLAMP, quantity: 1, text: "Ring clamp for a capacitor of 35 or 36 mm, holds it upright", where: C1, maker: KEMET, part_number: V3,
      need: "for the diameter of your capacitor", low: 3.34, price: 4.57, high: 6, basis: read, date: 2026-12-24, source: "https://www.digikey.co.uk/en/products/detail/kemet/V3/4833369", note: "$3.80 at mouser.com. It comes without its screw"}
   - {id: HS50-22R, quantity: 1, text: "Resistor 22 ohm, 50 W, aluminium housing", where: R1, maker: Ohmite (Arcol), part_number: HS50 22R J,
@@ -76,9 +77,9 @@ leg:
   - {id: VOLTMETER-22, quantity: 1, rig: 1, where: H3}
   # --- stop circuit ---
   - {id: PNOZ-S5, quantity: 1, text: "Safety relay with two contacts that open at once and two that open after a delay you set", where: KS, maker: Pilz, part_number: "750105 (screws) or 751105 (spring terminals)",
-     need: "two channels with detection of shorts between them; monitored start; 2 contacts at once and 2 delayed by 0 to 1.5 s, all opening on time by themselves; 24 V DC; EN ISO 13849-1 PL d or better",
-     low: 227.93, price: 325.04, high: 643.99, basis: read, date: 2026-12-24, source: "https://www.ebay.com/itm/185845541036",
-     note: "Both lower prices are offers on ebay.com for new ones, the high one is zoro.com. EUR 358 at pilz.com. One shop, Farnell in Japan, calls it no longer made, others have more than 60 in stock: ask. Omron G9SE-221-T05 DC24 ($390 at digikey.com) can take its place, its terminals carry other numbers",
+     need: "two channels with detection of shorts between them; monitored start; 2 contacts at once and 2 delayed by 0 to 1.5 s, all opening on time by themselves; 24 V DC; EN ISO 13849-1 PL d or better; new, from a dealer who can name its origin",
+     low: 379.15, price: 390, high: 643.99, basis: read, date: 2026-12-24, source: "https://ie.rs-online.com/web/p/safety-relays/0155822",
+     note: "The low price is EUR 354.21 at ie.rs-online.com (EUR 358 at pilz.com), the high one zoro.com. octopart.com names $435.35 (search result). The likely one is that of Omron G9SE-221-T05 DC24 at digikey.com, which may take its place. **But chapter 12, its pictures and its tests are written for the Pilz.** Read the end of stop_circuit.md before you order another one. **Not from an auction site,** where new ones are offered from $228: nobody can see whether such a relay was used or is a copy. One shop, Farnell in Japan, calls it no longer made, others have more than 60 in stock: ask",
      later: "Yes. The robot needs exactly these functions, with the delay at 1.5 s"}
   - {id: XALK178F, quantity: 2, rig: 1, where: "S0, S1",
      later: "No. This is a button in a box for a table, and the robot's back needs one for a panel: ESTOP-22MM. Both buttons stay with the stand for the other legs"}
@@ -130,7 +131,7 @@ leg:
      low: 2, price: 3, high: 6, basis: estimated, date: 2026-12-24, source: "", note: "Single glands cost $1.14 to $1.36 at digikey.com"}
   - {id: STANDOFF-M3, quantity: 1, rig: 1, where: "circuit board 8, U1 2, U6 up to 4", need: "nylon, M3 × 10, with screws and nuts, at least 14", note: "U5 may stay on foam tape, as on the rig"}
   - {id: SCREWS-BOX, quantity: 1, rig: 1, where: "rails, U2, C1, D1"}
-  - {id: SCREWS-LEG, quantity: 1, text: "Screws with nuts and washers: 4 × M4 × 30, 4 × M4 × 50, 4 × M4 × 12, 11 × M3 × 12, 4 × washer M3, 8 spacers of 15 mm for M4 (aluminium or nylon), 8 toothed washers M4", where: "plate TR-E-103, fan, resistors and TH1, thermistors, earth of the plates", maker: any, part_number: "", need: "steel, zinc plated",
+  - {id: SCREWS-LEG, quantity: 1, text: "Screws with nuts and washers: 4 × M4 × 30, 4 × M4 × 50, 4 × M4 × 12, 11 × M3 × 12, 2 × M5 × 10, 4 × washer M3, 8 spacers of 15 mm for M4 (aluminium or nylon), 8 toothed washers M4", where: "plate TR-E-103, fan, C1, resistors and TH1, thermistors, earth of the plates", maker: any, part_number: "", need: "steel, zinc plated",
      low: 5, price: 9, high: 15, basis: estimated, date: 2026-12-24, source: "", note: "Compare the holes of R1 to R4 and TH1 before you order"}
   # --- plugs and cables ---
   - {id: XT60-F, quantity: 1, text: "XT60 socket for a cable, with cap", where: X1, maker: Amass, part_number: XT60H-F, need: "female contacts: the side that carries voltage must be the one you cannot touch",
@@ -165,7 +166,7 @@ leg:
   # --- small things ---
   - {id: FERRULE-KIT, quantity: 1, rig: 1, where: "every stranded wire in a terminal",
      later: "Yes. It is a tool for every box that follows"}
-  - {id: LUG-KIT, quantity: 1, rig: 1, where: "C1 (M5), D1 and TH1 (blades)"}
+  - {id: LUG-KIT, quantity: 1, rig: 1, where: "C1 (2 × M5), D1 and TH1 (blades), earth of the stand (3 × M6)", note: "Two rings M5 and two rings M6 more than the rig counts. A set or a bag has plenty. If yours is used up, buy a few"}
   - {id: SMALL-SET, quantity: 1, rig: 1, where: everywhere}
   - {id: SMALL-LEG, quantity: 1, text: "Heat-shrink tube 3, 6 and 12 mm, of the 6 mm one 1 m in one piece; heat paste", where: "second skin of wires 101 and 106, solder joints, plate TR-E-103", maker: any, part_number: "", need: "for 125 °C, 300 V or more",
      low: 8, price: 14, high: 22, basis: estimated, date: 2026-12-24, source: "", note: ""}
@@ -184,7 +185,7 @@ robot:
   - {id: IDEAL-DIODE, quantity: 2, text: "Ideal diode, 80 V, 60 A", where: "battery and tether", maker: "Analog Devices", part_number: "LTC4359", need: "blocks current back into the battery and into the tether, less than 5 W at 40 A", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Chip chosen: LTC4359. No ready-made module looked up"}
   - {id: FUSE-MAIN-60A, quantity: 1, text: "Main fuse 50 to 60 A, at least 58 V DC, with its holder", where: "main fuse", maker: "Littelfuse", part_number: "series BF1, number not looked up", need: "protects a trunk of 10 AWG, breaks at least the battery's short-circuit current", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "The 100 A fuse of the record is too large for the wire"}
   - {id: CONTACTOR-48V, quantity: 2, text: "Contactor that breaks battery current in both directions, with an auxiliary contact", where: "K1, K2 of the robot", maker: "Altran", part_number: "AREVS150-BAN", need: "60 A at 60 V DC in both directions, a contact that shows whether it is open", price: 54.45, date: 2026-07-24, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "One is in the record. The second one covers a welded first one"}
-  - {id: PNOZ-S5, quantity: 1, text: "Safety relay with two contacts that open at once and two that open after a delay you set", where: "stop relay of the robot", maker: "Pilz", part_number: "750105 or 751105", need: "as in the list `leg`", price: 325.04, date: 2026-12-24, source: "https://www.ebay.com/itm/185845541036", note: "The one from the leg's box can move into the robot"}
+  - {id: PNOZ-S5, quantity: 1, text: "Safety relay with two contacts that open at once and two that open after a delay you set", where: "stop relay of the robot", maker: "Pilz", part_number: "750105 or 751105", need: "as in the list `leg`", price: 390, date: 2026-12-24, source: "https://ie.rs-online.com/web/p/safety-relays/0155822", note: "The one from the leg's box can move into the robot"}
   - {id: ESTOP-22MM, quantity: 1, text: "Emergency-stop button for a panel, 2 NC", where: "on the robot's back", maker: "Schneider Electric", part_number: "XB4BS8444", need: "latches, 2 NC contacts that are forced open (IEC 60947-5-5)", price: 50, date: 2026-07-24, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "Price of the type with 1 NO + 1 NC"}
   - {id: RADIO-STOP, quantity: 1, text: "Radio stop button with a receiver that opens two contacts when the signal is lost", where: "hand-held stop", maker: "any", part_number: "", need: "two contacts, open without a signal for 0.5 s, 12 or 24 V DC", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "About $250 (estimated). No type chosen"}
   - {id: CLAMP-12S, quantity: 1, text: "Active clamp near 52.5 V", where: "bus of the robot", maker: "any", part_number: "", need: "works without any program, stands 603 W for 0.3 s, which is what one X6 drive gives back at most (calculated)", price: null, date: 2026-11-18, source: "hardware/triceratops_kickoff/PARTS_PREMIUM.md", note: "The regen clamp of the box works only behind a supply that it can compare with. To be checked for the robot"}

@@ -47,18 +47,18 @@
     "brings": "One leg that steps, presses and gestures on a stand",
     "state": "in design: the leg is being made lighter",
     "stop": "A leg on its stand that you can teach to move. Not for visitors: it breaks hands",
-    "low": 2892,
-    "likely": 4117,
-    "high": 7025,
-    "so_far": 6889,
+    "low": 3053,
+    "likely": 4191,
+    "high": 7033,
+    "so_far": 6963,
     "about": {
-      "low": "$2,900",
-      "likely": "$4,100",
+      "low": "$3,100",
+      "likely": "$4,200",
       "high": "$7,000"
     },
     "about_so_far": {
-      "low": "$5,200",
-      "likely": "$6,900",
+      "low": "$5,400",
+      "likely": "$7,000",
       "high": "$11,800"
     }
   },
@@ -71,14 +71,14 @@
     "low": 1840,
     "likely": 2778,
     "high": 4721,
-    "so_far": 9667,
+    "so_far": 9740,
     "about": {
       "low": "$1,800",
       "likely": "$2,800",
       "high": "$4,700"
     },
     "about_so_far": {
-      "low": "$7,100",
+      "low": "$7,200",
       "likely": "$9,700",
       "high": "$16,500"
     }
@@ -92,15 +92,15 @@
     "low": 4005,
     "likely": 5447,
     "high": 9058,
-    "so_far": 15114,
+    "so_far": 15187,
     "about": {
       "low": "$4,000",
       "likely": "$5,400",
       "high": "$9,100"
     },
     "about_so_far": {
-      "low": "$11,100",
-      "likely": "$15,100",
+      "low": "$11,200",
+      "likely": "$15,200",
       "high": "$25,600"
     }
   },
@@ -110,18 +110,18 @@
     "brings": "A robot that stands, bows, breathes and walks on a power cable",
     "state": "not designed yet, comes next",
     "stop": "A robot that walks on a cable, with weights in place of head and tail",
-    "low": 2811,
-    "likely": 3763,
-    "high": 6730,
-    "so_far": 18877,
+    "low": 2972,
+    "likely": 3839,
+    "high": 6747,
+    "so_far": 19027,
     "about": {
-      "low": "$2,800",
+      "low": "$3,000",
       "likely": "$3,800",
       "high": "$6,700"
     },
     "about_so_far": {
-      "low": "$13,900",
-      "likely": "$18,900",
+      "low": "$14,200",
+      "likely": "$19,000",
       "high": "$32,300"
     }
   },
@@ -134,15 +134,15 @@
     "low": 1296,
     "likely": 1500,
     "high": 2573,
-    "so_far": 20376,
+    "so_far": 20526,
     "about": {
       "low": "$1,300",
       "likely": "$1,500",
       "high": "$2,600"
     },
     "about_so_far": {
-      "low": "$15,200",
-      "likely": "$20,400",
+      "low": "$15,500",
+      "likely": "$20,500",
       "high": "$34,900"
     }
   },
@@ -155,16 +155,16 @@
     "low": 1324,
     "likely": 1807,
     "high": 2954,
-    "so_far": 22183,
+    "so_far": 22334,
     "about": {
       "low": "$1,300",
       "likely": "$1,800",
       "high": "$3,000"
     },
     "about_so_far": {
-      "low": "$16,500",
-      "likely": "$22,200",
-      "high": "$37,800"
+      "low": "$16,800",
+      "likely": "$22,300",
+      "high": "$37,900"
     }
   },
   {
@@ -176,15 +176,15 @@
     "low": 1680,
     "likely": 2415,
     "high": 4170,
-    "so_far": 24598,
+    "so_far": 24749,
     "about": {
       "low": "$1,700",
       "likely": "$2,400",
       "high": "$4,200"
     },
     "about_so_far": {
-      "low": "$18,200",
-      "likely": "$24,600",
+      "low": "$18,500",
+      "likely": "$24,700",
       "high": "$42,000"
     }
   },
@@ -197,16 +197,16 @@
     "low": 1893,
     "likely": 2596,
     "high": 4822,
-    "so_far": 27195,
+    "so_far": 27345,
     "about": {
       "low": "$1,900",
       "likely": "$2,600",
       "high": "$4,800"
     },
     "about_so_far": {
-      "low": "$20,100",
-      "likely": "$27,200",
-      "high": "$46,800"
+      "low": "$20,400",
+      "likely": "$27,300",
+      "high": "$46,900"
     }
   }
 ]

@@ -140,16 +140,19 @@ to 15 A or less.
 
 **Only 101, from the supply to F1, and 106, from F1 to K1.** Nothing in the box ends a contact between one of them and a
 24 V wire: the supply holds its limit of 15 A, and F1 does not open at 15 A
-([more](boards.md#when-48-v-touch-the-24-v-side)). So D1 and the sense wire of the supply hang behind K1, and these two
-wires get a second insulation: 106 over its whole length, 101 from the gland to F1.
+([more](boards.md#when-48-v-touch-the-24-v-side)). And if one of them touches the bus behind K2, no red button can
+switch the leg off. So D1 and the sense wire of the supply hang behind K1, and these two wires get a second insulation:
+106 over its whole length, 101 from the gland to F1.
 
 How else could they meet a 24 V wire? We went along both of them:
 
 | Place | What lies near | What keeps them apart |
 | --- | --- | --- |
-| K1, upper row | 106 ends at terminal 1. Beside it stand A1, 13 and 21 with 215, 322 and 316 | Each of the three is held by a cable tie 20 mm before the contactor, and none is tied to 106. A ferrule on every end, so no strand sticks out |
+| K1, upper row | 106 ends at terminal 1. Beside it stand A1, 13 and 21 with 215, 322 and 316 | Each of the three is held by a cable tie of its own 20 mm before the contactor, none tied to 106 or to another. A ferrule on every end, so no strand sticks out |
 | F1 and the stop relay below it | the lower end of F1 and the upper terminals of KS, 28 mm apart | both kinds of terminals lie deep in their housing |
-| Through the box | the other bundles | no wire crosses 101 or 106 in the drawing. Keep it like that |
+| Between F1 and K1 | 106 goes up here | only 107 of the same contactor runs beside it |
+| From gland A to F1 | 215 on its way to K1: A1. The voltmeter's 138 and 139, which are part of the bus | these three cannot avoid 101. They lie flat on the plate, and 101 passes over them with at least 20 mm of air |
+| Through the box | the other bundles | no other wire comes near 101 or 106 in the drawings. A test looks after that. Keep it like that in the box |
 | Left wall | gland A for the supply lead, gland C for the 24 V adapter, 100 mm apart | glands that hold the cables |
 | Outside | the supply lead and the adapter's lead on the floor | a crushed cable could join them: lay them where nobody steps, apart from each other |
 
