@@ -38,7 +38,11 @@ class Gone(Trouble):
 
 
 class Stopped(Trouble):
-    """The board has stopped the drives by itself."""
+    """The board has stopped the drives by itself. faults: its reasons at that moment."""
+
+    def __init__(self, text: str, faults: int = 0) -> None:
+        super().__init__(text)
+        self.faults = msg.Fault(faults)
 
 
 REASONS = {     # what a person can do about it
@@ -319,7 +323,7 @@ class Board:
         self.run(1.0, lambda: self.state == State.ARMING)
         self.stream = self.hold()
         if not self.run(3.0, lambda: self.state not in (State.OFF, State.ARMING)) or self.state != State.ACTIVE:
-            raise Stopped(f"The drives did not start: {why(self.status.faults)}.")
+            raise Stopped(f"The drives did not start: {why(self.status.faults)}.", self.status.faults)
 
     def refusal(self, ack: msg.Ack) -> str:
         """Why it does not arm."""
@@ -338,7 +342,7 @@ class Board:
     def check(self, *fine: State) -> None:
         """Raises if the board has stopped by itself, or is in another state than one of these."""
         if self.state == State.FAULT or fine and self.state not in fine:
-            raise Stopped(f"The board has stopped: {why(self.status.faults)}.")
+            raise Stopped(f"The board has stopped: {why(self.status.faults)}.", self.status.faults)
 
     def sit(self) -> None:
         """Damping only, then limp. Also right when nothing moves."""

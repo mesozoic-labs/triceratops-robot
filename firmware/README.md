@@ -305,9 +305,10 @@ It runs the real `Controller` from `core/` in real time. Around it are:
   locked arm on the load cell (`--setup arm`), a disc (`disc`), a brake on the load cell (`brake`) and a free output
   (`free`). Two drives face to face are `coupled`. The legs weigh what [`robot/bodies.yaml`](../robot/bodies.yaml) says.
 - **The electrical box:** contactor, START, emergency stop, supply, brake resistor. The profiles `leg` and `robot` have
-  the box of the leg: a safety relay, a supervisor board that watches the heartbeat, and 1.5 s to sit down before the
-  power goes (`--stop-delay` sets another time). The profile `bench` has the box of the motor rig, without all three.
-  Rig and leg have a load cell and thermistors, leg and robot a sensor for the bus current.
+  the box of the leg: a supervisor board that watches the heartbeat, and a stop relay. After a red button it cuts the
+  power at once for `leg`, as on the leg's stand, and 1.5 s later for `robot`, which sits down first (`--stop-delay`
+  sets another time). The profile `bench` has the box of the motor rig, without both. Rig and leg have a load cell and
+  thermistors, leg and robot a sensor for the bus current.
 
 A virtual person presses START whenever that is possible. To do it yourself, use `--start-by-hand`.
 
@@ -319,6 +320,7 @@ Type a command into its terminal, or send it from another one: `echo stop > /tmp
 | `start` | somebody presses START |
 | `guard open`, `guard close` | the same with the door of the guard |
 | `contactor open`, `contactor weld`, `contactor free` | the contactor falls off, its contacts are welded, it works again |
+| `relay 1.5` | the stop relay of leg or robot now waits 1.5 s after a red button. `relay 0`: it does not wait |
 | `supply off`, `supply on` | the switch OUTPUT of the 48 V supply |
 | `adapter off`, `adapter on` | the 24 V adapter of the motor rig. Without it the board reads "stop" and "closed", because two relays turn these signals round |
 | `permit stuck`, `permit free` | the permit's wire touches 5 V, so the board can no longer take the permit back |

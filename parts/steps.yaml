@@ -352,7 +352,7 @@ slower: 1.25            # and if everything takes a quarter longer
 # so that a page can change its sentences without a complaint.
 quotes:
   docs/guide/09-test-the-motors.md: ["3 times out of 3", "99 of 100 jumps", "within 10 ms"]
-  docs/guide/13-zero-and-test-the-leg.md: ["20 of 20 for each red button", "10 of 10 while the leg stands",
+  docs/guide/13-zero-and-test-the-leg.md: ["20 of 20 for each red button", "10 of 10 with `--standing --sit-down`",
     "20 to 91 N", "within 15 %", "at least 90 %", "up to 1.0 m/s", "up to 1.5 m/s"]
   docs/expression.md: ["7 ± 1.5 N·m", "160 N"]
   electrical/robot.md: ["150 to 280 W", "25 to 45 minutes", "1.5 s delay"]

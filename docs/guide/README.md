@@ -74,7 +74,7 @@ Nothing for the next stage has to be bought before the tests of this one have pa
 | --- | --- | --- |
 | **A** before the rig | You have pressed the red button of the virtual rig. Room, table, money and a second person are there | [the check of chapter 1](01-before-you-start.md#check-before-you-go-on) |
 | **B** before the hind leg | Both motors let go every time. Their numbers say which motors the leg gets | [chapter 9](09-test-the-motors.md), [what the answers decide](../../cad/rig/README.md#what-the-answers-decide) |
-| **C** before the front leg | The leg stands, sits down when somebody presses a red button, and lives through a stumble | [chapter 13](13-zero-and-test-the-leg.md) |
+| **C** before the front leg | The leg stands, each red button takes its power at once, and it lives through a stumble | [chapter 13](13-zero-and-test-the-leg.md) |
 | **D** before the other two legs and the body | The front leg has passed its tests too, and nothing in the body's plan is open | not written yet |
 
 Gate B has a second half: before more motors are ordered, the simulated robot has to walk once more, with the measured

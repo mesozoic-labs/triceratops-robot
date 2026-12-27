@@ -38,7 +38,7 @@ constexpr char kUsage[] =
     "  --set KEY=VALUE       what else a real motor has: play in its gear, friction that sticks, copper that resists\n"
     "                        more when it is hot, ... Once or more. The command set lists all of it\n"
     "  --timeout-reply R     how drives answer 0xB3: echo (as the manual's text says) or zero (as its example shows)\n"
-    "  --stop-delay S        leg and robot: how long the stop circuit waits for the sitting down, s (1.5)\n"
+    "  --stop-delay S        how long the stop relay waits for the sitting down, s (leg 0, robot 1.5)\n"
     "  --clock US            where the board's microsecond clock starts; it wraps at 4294967296 (0)\n"
     "\n"
     "  --setup NAME          bench: what is on the output of the first drive: free, disc, arm, brake or coupled "

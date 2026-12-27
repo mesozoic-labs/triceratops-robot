@@ -31,9 +31,10 @@ ros2 service call /trike/sit std_srvs/srv/Trigger      # the leg sinks and goes 
 
 End everything with Ctrl-C in the first terminal. The leg sits down, and all programs end together.
 
-Press a virtual stop button in the middle of a motion: `echo stop > /tmp/trike_board.control`. The leg sinks, and
-`/trike/arm` refuses from then on and says why. Turn the button back and clear the fault, then it works again. The
-virtual board presses START by itself.
+Press a virtual stop button in the middle of a motion: `echo stop > /tmp/trike_board.control`. The power goes at once,
+as on the leg's stand, and the leg drops limp. With `profile:=robot` it goes up to 1.5 s later, so that the robot can
+sit down first. From then on `/trike/arm` refuses and says why. Turn the button back and clear the fault, then it works
+again. The virtual board presses START by itself.
 
 ```bash
 echo release > /tmp/trike_board.control
@@ -122,8 +123,9 @@ Neither of them makes a leg safe to touch. For that the 48 V have to be gone: re
 
 ### When something fails
 
-Switching the driver on arms the motors, switching it off lets the leg sit down. If a motor or the cable fails, the
-Teensy decides what the leg does, and the driver reports it. It goes to the state "unconfigured" when the board is
+Switching the driver on arms the motors, switching it off lets the leg sit down. A red button takes the power away: at
+once on the leg's stand, after 1.5 s in the robot. If a motor or the cable fails, the Teensy decides what the leg does,
+and the driver reports it. It goes to the state "unconfigured" when the board is
 gone, and to "inactive" when the board has stopped by itself. Nothing starts again on its own: a person looks for the
 reason, calls `/trike/clear`, presses START, and calls `/trike/arm`.
 

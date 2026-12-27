@@ -238,7 +238,9 @@ TEST_SUITE("states") {
 
   // The table "what the lights mean" in chapter 7 of the guide.
   TEST_CASE("lights and fan in every state") {
-    sim::World w(options("leg", 3));
+    sim::Options o = options("leg", 3);
+    o.stop_delay = 1.5;  // or a stop would not let it sit down
+    sim::World w(o);
     Host h(w);
     const auto lights = [&](double seconds, double red, double green, float fan) {
       double reds = 0.0;
@@ -419,7 +421,7 @@ TEST_SUITE("states") {
   }
 
   TEST_CASE("a stop in OFF: the stop circuit takes its 1.5 s to open the contactor, and that is no fault") {
-    sim::World w(options("leg"));
+    sim::World w(options("robot"));
     Host h(w);
     REQUIRE(h.power_up());
     w.press_stop();
@@ -445,7 +447,9 @@ TEST_SUITE("states") {
     CAPTURE(seed);
     CAPTURE(moment);
     const uint8_t number = profile[0] == 'r' ? 3 : profile[0] == 'l' ? 2 : 1;
-    sim::World w(options(profile, seed));
+    sim::Options o = options(profile, seed);
+    if (number == 2) o.stop_delay = 1.5;  // as on the robot, but with three motors it is faster to compute
+    sim::World w(o);
     Host h(w);
     enum { kSelect, kWait, kArm, kRun, kSit } next = kSelect;
     Life life;

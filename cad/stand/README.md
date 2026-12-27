@@ -39,7 +39,7 @@ A **drive** is a motor with its gear and its electronics in one housing. The fou
 | Press on the plate, and compare with the torque of the drives | B | `press` |
 | How warm do the drives get under a steady load? | B | `warm` |
 | Stand, squat, sit | C | `ros2 run trike_motion move stand`, `squat`, `sit` |
-| Press the red button while it stands: it sits down | C, without the extra weight | `stops --standing` |
+| Press the red button while it stands, as in the robot: it sits down, then the power goes | C, without the extra weight | `stops --standing --sit-down` |
 | Cut the power while it stands: it drops on the stop of its knee | C, without the extra weight | none: switch the power strip off |
 | Run against a bar: may cost a drive | D, the last test | `stumble` |
 

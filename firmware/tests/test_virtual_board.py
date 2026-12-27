@@ -116,7 +116,7 @@ class PortTest(unittest.TestCase):
         self.assertTrue(c.run(LONG, lambda: c.state == msg.State.ACTIVE))
 
     def test_a_whole_session_with_a_stop(self) -> None:
-        with self.board("--profile", "leg", "--calibrated", "--seed", "3") as c:
+        with self.board("--profile", "leg", "--calibrated", "--seed", "3", "--stop-delay", "1.5") as c:
             c.send(msg.Hello())
             self.assertTrue(c.run(LONG, lambda: bool(c.all(msg.Identity))))
             who = c.all(msg.Identity)[-1]

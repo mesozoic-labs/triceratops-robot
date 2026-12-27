@@ -404,18 +404,23 @@ TEST_SUITE("faults") {
   TEST_CASE("a stop circuit in which every relay takes as long as it may raises no alarm") {
     struct Stop {
       const char* what;
-      double dark;  // s until the power is off
+      double dark;                       // s until the power is off
+      std::optional<double> delay = {};  // of the stop relay, or as on the leg's stand
     };
-    for (const Stop& c : {Stop{"a stop while limp", 1.78},
-                          {"a stop while standing", config::kSitTime + 0.23},
+    for (const Stop& c : {Stop{"a stop while limp", 1.78, 1.75},
+                          {"a stop while standing", config::kSitTime + 0.23, 1.75},
+                          {"a stop while limp", 0.03},
+                          {"a stop while standing", 0.03},
                           {"a fault", 0.23},
                           {"no profile", 0.23},
                           {"the board hangs", 0.23},
                           {"the board restarts", 0.23}}) {
       CAPTURE(c.what);
+      CAPTURE(c.dark);
       const std::string what = c.what;
       sim::Options o = options("leg", 7);
       o.slow_box = true;
+      o.stop_delay = c.delay;
       sim::World w(o);
       Host h(w);
       REQUIRE(h.activate());
@@ -428,7 +433,7 @@ TEST_SUITE("faults") {
       else if (what == "the board restarts") w.command("reboot");
       else w.command("stop");
       REQUIRE(h.run_until([&] { return !w.contactor(); }, 3.0));
-      CHECK(w.now() - begun == about(c.dark, 0.05));
+      CHECK(w.now() - begun == about(c.dark, c.dark < 0.1 ? 0.2 : 0.05));
       w.command("sensor normal");
       h.run(2.5);
       CHECK_FALSE(h.saw(Event::kFaultSet, 17.0F));
@@ -436,11 +441,9 @@ TEST_SUITE("faults") {
     }
   }
 
-  // The delay of the stop relay is a switch in the box. Without it nobody sits down: the power is simply gone.
-  TEST_CASE("a leg whose stop circuit does not wait") {
-    sim::Options o = options("leg", 7);
-    o.stop_delay = 0.0;
-    sim::World w(o);
+  // Nobody sits down there: the power is simply gone, because a hand may be in the leg.
+  TEST_CASE("on the leg's stand the stop circuit does not wait") {
+    sim::World w(options("leg", 7));
     Host h(w);
     REQUIRE(h.activate());
     w.command("stop");

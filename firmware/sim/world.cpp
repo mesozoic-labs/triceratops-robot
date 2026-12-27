@@ -25,7 +25,7 @@ constexpr double kPrecharge = 0.3;     // s from the start button to the closed 
 struct Box {
   double pump;    // the supervisor board stays awake this long after the last beat
   double relays;  // then the relays and the contactor open
-  double delay;   // and this much later after a stop, so that the leg can sit down. On the rig 0
+  double delay;   // and on the robot this much later after a stop, so that it can sit down
   double permit;  // on the rig the relay at the permit lets go first. A shorter break changes nothing. Estimated
 };
 constexpr Box kNormalBox{0.05, 0.01, 1.5, 0.005};
@@ -237,9 +237,10 @@ void World::run_stop_circuit() {
     else if (start_possible_since_ < 0.0) start_possible_since_ = time_;
     if (start_possible_since_ >= 0.0 && time_ - start_possible_since_ > 0.2) press_start();
   }
-  // Only a stop by a person leaves time to sit down, and nothing falls on the rig.
+  // On the rig and on the leg's stand the power goes at once: a hand may be in there. Only the robot would fall, so its
+  // stop relay leaves it time to sit down.
   const Box& box = options_.slow_box ? kSlowBox : kNormalBox;
-  const double delay = on_rig() ? 0.0 : options_.stop_delay.value_or(box.delay);
+  const double delay = options_.stop_delay.value_or(slots_.size() > 3 ? box.delay : 0.0);
   const bool still_closed = contactor_ && time_ - agreed_at_ < box.relays && time_ - relay_off_at_ < box.relays + delay;
   const bool closed = relay_ ? time_ - relay_on_at_ >= kPrecharge : still_closed;
   contactor_ = (closed || (contactor_ && contactor_welded_)) && !contactor_stuck_open_;
@@ -396,6 +397,7 @@ std::string World::help() {
                 static_cast<double>(config::kGroundBelowOrigin));
   return "stop | release | start           emergency stop pressed, released; start button pressed\n"
          "guard open | guard close         the cover's switch\n"
+         "relay S                          leg and robot: the stop relay is set to a delay of S seconds\n"
          "contactor open | contactor free  a contactor that drops out, and works again\n"
          "contactor weld                   once closed it stays closed, until \"contactor free\"\n"
          "supply off | supply on           the switch OUTPUT of the 48 V supply\n"
@@ -468,6 +470,9 @@ std::string World::command(const std::string& line) {
     } else if (word == "adapter" && (first == "off" || first == "on")) {
       if (!on_rig()) return "the leg's board lives on this adapter too: use reboot\n";
       adapter_on_ = first == "on";
+    } else if (word == "relay") {
+      if (on_rig()) return "the motor rig has no stop relay\n";
+      options_.stop_delay = std::clamp(number(first), 0.0, 10.0);
     } else if (word == "permit" && (first == "stuck" || first == "free")) {
       permit_stuck_ = first == "stuck";
     } else if (word == "plug" || word == "unplug") {

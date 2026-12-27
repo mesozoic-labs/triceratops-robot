@@ -27,7 +27,7 @@ struct Options {
   bool calibrated = false;           // leg and robot: the board's memory already holds the true calibration
   bool start_by_hand = false;        // nobody presses the start button unless told to
   bool slow_box = false;             // every relay takes the longest time of electrical/stop_circuit.md
-  std::optional<double> stop_delay;  // leg and robot: s that the stop relay waits for the sitting down, instead of 1.5
+  std::optional<double> stop_delay;  // s that the stop relay waits for the sitting down, instead of 1.5 (robot) or 0
   double heat_speed = 1.0;           // the drives warm up this much faster than in life
   std::optional<bool> timeout_echo;  // how all drives answer 0xB3, instead of as V4.4 says in its text
   uint32_t clock = 0;                // where the board's microsecond clock starts

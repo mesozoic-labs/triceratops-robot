@@ -2,11 +2,12 @@
 foot, the stop button, and the bar at the end."""
 
 import math
+from dataclasses import replace
 
 import pytest
 from bench import Bench, Trouble
 
-from trike_bench import foot, rig, stumble
+from trike_bench import foot, rig, stops, stumble
 from trike_bench.book import Book
 from trike_bench.kinematics import FOOT, SOLE_DROP, Leg
 from trike_bench.leg import raw_angles
@@ -137,35 +138,121 @@ def test_warm(leg):
     assert all(j["for_good"] is None or j["for_good"] > j["torque"] for j in result["joints"].values())
 
 
-def test_stops(leg):
+# --- the stop buttons -------------------------------------------------------------------------------------------------
+
+def somebody(instead=None, before=(), **deeds):
+    """Presses the red button whenever the program asks for it. instead: {n: command}, what happens in place of the n-th
+    press. A command that begins with a number is done so many seconds later."""
+    asked = []
+
     def prepare(world):
-        for i in range(3):
-            world.later(6.0 + 9.0 * i, "stop")
-            world.later(9.0 + 9.0 * i, "release")
+        command = world.command
 
-    result = leg.run("stops", "--times", "3", prepare=prepare, calibrated=True)
+        def act(line):
+            if line == "press":
+                asked.append(line)
+                line = (instead or {}).get(len(asked), "stop")
+            seconds, _, later = line.partition(" ")
+            return world.later(float(seconds), later) if seconds[0].isdigit() else command(line)
+
+        world.command = act
+        for line in before:
+            act(line)
+
+    return {"prepare": prepare, "calibrated": True, "deeds": {"PRESS THE RED BUTTON": "press",
+                                                              "turn the button back": "release"} | deeds}
+
+
+def the_run(leg):
+    return read(next((leg.folder / "runs").iterdir()))
+
+
+def test_stops(leg):
+    """The stop relay of the leg's stand does not wait: the power goes at once."""
+    result = leg.run("stops", "--times", "3", **somebody())
     assert result["passed"], result
-    for trial in result["trials"]:
-        assert 0.9 < trial["power_off_s"] < 1.3
+    assert [trial["number"] for trial in result["trials"]] == [0, 1, 2, 3]      # first with limp motors
+    assert all(trial["power_off_s"] < 0.1 for trial in result["trials"])
 
 
-def test_stops_while_it_stands(leg):
+@pytest.mark.parametrize(("words", "delay", "said"), [
+    ((), 1.5, "TOO LATE.*switch t belongs on 0 s"), (("--sit-down",), 0, "has to wait 1.5 s"),
+    (("--standing",), 1.5, "add --sit-down")])
+def test_a_stop_relay_that_is_set_for_another_test(leg, words, delay, said):
+    """That comes out before a motor moves."""
+    with pytest.raises(Trouble, match=said):
+        leg.run("stops", *words, "--times", "3", **somebody(before=[f"relay {delay}"]))
+    assert not (leg.folder / "runs").exists() or not the_run(leg).marks("ARMED")
+
+
+def test_stops_as_on_the_robot(leg):
+    result = leg.run("stops", "--sit-down", "--times", "3", **somebody(before=["relay 1.5"]))
+    assert result["passed"], result
+    limp, *trials = result["trials"]
+    assert 1.4 < limp["power_off_s"] < 1.6                                      # the relay by itself
+    assert all(0.9 < trial["power_off_s"] < 1.3 and trial["spare_s"] > stops.SPARE for trial in trials)
+    assert "BACK TO 0 s" in leg.person.text
+
+    # The same recording, but after the button the joints go on slowly until the power is gone
+    run = the_run(leg)
+    t_us, angle, speed = run["t_us"], run["actual_pos_rad"].copy(), run["actual_speed_rad_s"].copy()
+    for at in (t for t, d in run.marks("INPUT") if d == "STOP_REQUESTED on"):
+        after = (t_us >= at) & (t_us <= at + 2e6)
+        angle[after], speed[after] = 0.45e-6 * (t_us[after] - at), 0.45
+    result = stops.analyze(replace(run, samples=run.samples | {"actual_pos_rad": angle, "actual_speed_rad_s": speed}))
+    assert result["failed"] == 3 and not result["passed"], result
+
+
+@pytest.mark.parametrize("pin", ["all", "9"])
+def test_a_joint_that_does_not_move_cannot_show_that_it_stops(leg, pin):
+    with pytest.raises(Trouble, match="rl_flexion did not move. Is a pin still in"):
+        leg.run("stops", "--times", "3", **somebody(before=[f"pin {pin} in"]))
+
+
+@pytest.mark.parametrize(("trouble", "back"), [("mute 8", "unmute 8"), ("supply off", "supply on")])
+def test_a_stop_that_nobody_pressed_does_not_count(leg, trouble, back):
+    """Before the third press the board stops the leg by itself."""
+    def no(question):
+        leg.world.command(back)
+        return "n"
+
+    result = leg.run("stops", "--times", "3", answers={"Did you press": no}, **somebody({4: trouble}))
+    assert result["passed"] and result["by_itself"] == 1, result
+    assert [trial["number"] for trial in result["trials"]] == [0, 1, 2, 3]
+    assert "It was not the button" in leg.person.text
+
+
+def test_a_button_that_the_board_does_not_see(leg):
+    """The power goes, but the wire of the stop line is broken. A robot would fall instead of sitting down."""
+    def yes(question):
+        leg.world.command("contactor free")
+        return "y"
+
+    result = leg.run("stops", "--times", "2", answers={"Did you press": yes}, **somebody({2: "contactor open"}))
+    assert result["failed"] == 1 and "DID NOT SEE THE BUTTON" in leg.person.text
+
+
+def test_a_contactor_that_stays_closed(leg):
+    with pytest.raises(Trouble, match="DOES NOT OPEN. SWITCH OUTPUT OFF"):
+        leg.run("stops", "--times", "2", **somebody(**{"2 of 2": "contactor weld"}))
+
+
+@pytest.mark.parametrize("carries", [True, False])
+def test_stops_while_it_stands(leg, carries):
     """The virtual hip is screwed tight, so the leg stands on nothing. What counts here is the order of things, and that
-    the leg gets up from where it lies without power: with its knee on the rubber stop, outside the limits."""
+    the leg gets up from where it lies without power: with its knee on the rubber stop, outside the limits. Two hands
+    take the place of the carriage, whose weight pushes the leg down. Without them it still swings, slowly, when the
+    power goes: that is no rest."""
     pitch, flexion = Leg("rl").bend(0.0, SOLE_DROP - STAND["sit"]["hip_over_plate"])
     assert math.degrees(flexion) > JOINTS["rl_flexion"]["soft_deg"][1]
-
-    def press(world):
-        for name, angle in (("rl_pitch", pitch), ("rl_flexion", flexion)):
-            world.command(f"hand {name} {math.degrees(angle)}")
-            world.later(4.5, f"hand {name} off")        # its motors work by now
-        for i in range(2):
-            world.later(9.0 + 14.0 * i, "stop")
-            world.later(12.0 + 14.0 * i, "release")
-
-    result = leg.run("stops", "--standing", "--times", "2", prepare=press, calibrated=True)
-    assert result["passed"], result
-    run = read(next((leg.folder / "runs").iterdir()))
+    down = [f"hand rl_pitch {math.degrees(pitch)}", f"hand rl_flexion {math.degrees(flexion)}"]
+    when = ("PRESS THE", "THE RED BUTTON") if carries else ("turn the button", "the button back and press START")
+    hands = dict(zip(when, down)) | {"it stands up": "1.5 hand rl_pitch off",
+                                     "stands up now": "1.5 hand rl_flexion off"}
+    result = leg.run("stops", "--standing", "--sit-down", "--times", "2",
+                     **somebody(before=["relay 1.5", *down], **hands))
+    assert result["passed"] == carries and result["failed"] == (0 if carries else 2), result
+    run = the_run(leg)
     pitch, flexion = (run.of(name)["actual_pos_rad"] for name in ("rl_pitch", "rl_flexion"))
     ankle = [Leg("rl").in_plane(p, f)[1] for p, f in list(zip(pitch, flexion))[::50] if math.isfinite(p + f)]
     assert ankle[0][1] == pytest.approx(SOLE_DROP - STAND["sit"]["hip_over_plate"], abs=0.004)
