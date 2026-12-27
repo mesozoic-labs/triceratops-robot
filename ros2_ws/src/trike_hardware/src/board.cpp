@@ -32,6 +32,8 @@ constexpr double kLetGo = 0.6;       // s that the board may need until each dri
 constexpr double kPowerUp = 2.0;     // s that the power may need after START until it is there
 constexpr double kAwake = 4.0;       // s that a drive may need after START until it has told its name
 constexpr double kHoldLonger = 0.5;  // s that this thread keeps holding after the drives work, for the control loop
+constexpr double kSilent = 1.0;      // s without news: the connection is broken, not just a busy computer
+constexpr const char* kEnough = "somebody said sit meanwhile";
 
 Seconds seconds(double value) { return Seconds(value); }
 
@@ -114,9 +116,15 @@ Board::~Board() {
 
 std::string Board::open() {
   file_ = ::open(port_.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
-  if (file_ < 0) return port_ + " cannot be opened: " + std::strerror(errno);
-  if (::flock(file_, LOCK_EX | LOCK_NB) != 0) return port_ + " is in use by another program";
-  ::ioctl(file_, TIOCEXCL);
+  const int error = file_ < 0 ? errno : 0;
+  if (error == ENOENT) return "there is no " + port_ + ". Is the board's USB cable in?";
+  if (error == EACCES) {
+    return port_ + " is not open to you. The rule for the board's port is missing: chapter 6 of docs/guide";
+  }
+  if (error == EBUSY || (file_ >= 0 && ::flock(file_, LOCK_EX | LOCK_NB) != 0)) {
+    return port_ + " is in use by another program. End that one first";
+  }
+  if (file_ < 0) return port_ + " cannot be opened: " + std::strerror(error);
   termios t{};
   if (::tcgetattr(file_, &t) != 0) return port_ + " is no serial port";
   ::cfmakeraw(&t);
@@ -141,6 +149,9 @@ std::string Board::open() {
                   identity_.config_hash, config::kConfigHash);
     return text;
   }
+  // No serial monitor may take away what the board says. The virtual board's port is a pseudo terminal: that would keep
+  // the mark after us, and then only root could open it again.
+  if (!identity_.virtual_board) ::ioctl(file_, TIOCEXCL);
   lock.unlock();
 
   // A program that was killed may have left the drives at work. They sit down by themselves within about a second.
@@ -188,26 +199,77 @@ bool Board::powered() const {
   return (status_.inputs & both) == both;
 }
 
-std::string Board::obstacle() const {
-  if (lost_) return "the board is gone";
-  if (status_.faults != 0 || is(State::kFault)) {
-    return "the board has stopped (" + stopped_by() + "). Look for the reason, then clear it";
+std::string Board::choose_again() {
+  {
+    std::lock_guard lock(mutex_);
+    if (!is(State::kSetup)) return "";
   }
+  return choose();
+}
+
+std::string Board::broken() const {
+  const bool silent = count_ == 0 || Seconds(Clock::now() - came_).count() > kSilent;
+  return lost_ || silent ? "nothing comes from the board any more. Is its USB cable in?" : "";
+}
+
+std::string Board::obstacle() const {
+  if (const std::string link = broken(); !link.empty()) return link;
+  if (status_.faults != 0 || is(State::kFault)) {
+    return "the board has stopped (" + stopped_by() + "). Look for the reason, then call /trike/clear";
+  }
+  if (is(State::kSetup)) return "the board has started again. Call /trike/clear";
   if (!is(State::kOff)) {
     return std::string("the board is not ready, it says ") + link::name(static_cast<State>(status_.state));
   }
-  if (!powered()) return "there is no 48 V. Press START";
+  if (!powered()) return "there is no 48 V. Turn the red button back and press START, again if nothing happens";
   return "";
 }
 
 std::string Board::trouble() {
   std::lock_guard lock(mutex_);
-  return is(State::kActive) ? "" : obstacle();
+  return is(State::kActive) ? broken() : obstacle();
+}
+
+bool Board::speaks() {
+  std::lock_guard lock(mutex_);
+  return broken().empty();
+}
+
+bool Board::stopped() {
+  std::lock_guard lock(mutex_);
+  return status_.faults != 0 || is(State::kFault) || is(State::kSetup);
 }
 
 std::string Board::arm() {
+  {
+    std::lock_guard lock(mutex_);
+    arming_ = true;
+    armer_ = std::this_thread::get_id();
+    enough_ = false;
+  }
+  std::string problem = start();
+  bool enough = false;
+  {
+    std::lock_guard lock(mutex_);
+    enough = enough_;
+    if (enough || !problem.empty()) stream_ = Stream::kNone;
+  }
+  if (enough) {  // our ARM may have reached the board after the other thread's SIT
+    let_go();
+    problem = kEnough;
+  }
+  {
+    std::lock_guard lock(mutex_);
+    arming_ = false;
+  }
+  news_.notify_all();
+  return problem;
+}
+
+std::string Board::start() {
+  if (const std::string problem = choose_again(); !problem.empty()) return problem;
   // Somebody may have pressed START just now. It takes a moment until the power is there.
-  wait(kPowerUp, [this] { return powered() || !is(State::kOff) || status_.faults != 0; });
+  wait(kPowerUp, [this] { return enough_ || powered() || !is(State::kOff) || status_.faults != 0; });
   {
     std::lock_guard lock(mutex_);
     if (const std::string problem = obstacle(); !problem.empty()) return problem;
@@ -215,66 +277,70 @@ std::string Board::arm() {
   // After START a drive needs a moment before it says who it is. If one stays silent, ARM will say which.
   wait(kAwake, [this] {
     constexpr auto awake = link::slot_flag::kOnline | link::slot_flag::kModelMatches;
-    return std::all_of(status_.slots, status_.slots + profile_.count,
-                       [](const link::SlotState& slot) { return (slot.flags & awake) == awake; });
+    return enough_ || std::all_of(status_.slots, status_.slots + profile_.count,
+                                  [](const link::SlotState& slot) { return (slot.flags & awake) == awake; });
   });
   {
     std::lock_guard lock(mutex_);
+    if (enough_) return kEnough;
     target_ = {};
     hold(target_);
     stream_ = Stream::kHold;
     hold_until_ = after(Clock::now(), 6.0);
   }
-  const auto stop = [this](std::string text) {
-    std::lock_guard lock(mutex_);
-    stream_ = Stream::kNone;
-    return text;
-  };
   link::Request request{};
   request.action = static_cast<uint8_t>(Action::kArm);
   const auto ack = ask(request, 2.5, 1);  // the first time after START the drives are asked a lot
-  if (!ack) return stop("the board does not answer");
+  if (!ack) return "the board does not answer";
   if (ack->result != static_cast<uint8_t>(Result::kOk)) {
     const auto result = static_cast<Result>(ack->result);
     std::string who;
     for (unsigned i = 0; i < profile_.count; ++i) {
       if (ack->detail >> i & 1U) who += (who.empty() ? "" : ", ") + std::string(profile_.slots[i].name);
     }
-    std::string text = std::string("the board does not start the drives: ") + link::name(result);
-    if (result == Result::kNotReady) text += " (" + names(ack->detail, link::fault::name) + ")";
-    else if (!who.empty()) text += " (" + who + ")";
-    return stop(text);
+    if (result == Result::kNotReady) {
+      std::lock_guard lock(mutex_);
+      who = names(ack->detail, link::fault::name) + culprits();
+    }
+    return std::string("the board does not start the drives: ") + link::name(result) +
+           (who.empty() ? "" : " (" + who + ")");
   }
-  wait(3.0, [this] { return !is(State::kOff) && !is(State::kArming); });
+  wait(3.0, [this] { return enough_ || (!is(State::kOff) && !is(State::kArming)); });
   std::lock_guard lock(mutex_);
-  if (is(State::kActive)) {
-    hold_until_ = after(Clock::now(), kHoldLonger);
-    return "";
-  }
-  stream_ = Stream::kNone;
-  return "the drives did not start: " + stopped_by();
+  if (!is(State::kActive)) return "the drives did not start: " + stopped_by();
+  hold_until_ = after(Clock::now(), kHoldLonger);
+  return "";
 }
 
 std::string Board::sit() {
   {
     std::lock_guard lock(mutex_);
-    if (!is(State::kActive) && !is(State::kArming) && !is(State::kSitting)) {
+    enough_ = true;
+    if (!arming_ && !is(State::kActive) && !is(State::kArming) && !is(State::kSitting)) {
       stream_ = Stream::kNone;
       return "";
     }
   }
+  news_.notify_all();
+  return let_go();
+}
+
+std::string Board::let_go() {
   link::Request request{};
   request.action = static_cast<uint8_t>(Action::kSit);
   ask(request, 0.3, 3);
-  {
-    std::lock_guard lock(mutex_);
-    stream_ = Stream::kNone;
-  }
-  const bool done = wait(config::kSitTime + 1.0, [this] { return is(State::kOff) || is(State::kFault); });
-  return done ? "" : "the board did not say that it has sat down";
+  const auto me = std::this_thread::get_id();
+  std::unique_lock lock(mutex_);
+  stream_ = Stream::kNone;
+  const bool done = news_.wait_for(lock, seconds(config::kSitTime + 1.0), [&] {
+    const bool limp = is(State::kOff) || is(State::kFault) || is(State::kSetup);
+    return lost_ || (limp && (!arming_ || me == armer_));
+  });
+  return done && !lost_ ? "" : "the board did not say that it has sat down";
 }
 
 std::string Board::clear() {
+  if (const std::string problem = choose_again(); !problem.empty()) return problem;
   link::Request request{};
   request.action = static_cast<uint8_t>(Action::kClear);
   const auto ack = ask(request, 1.0, 2);
@@ -302,6 +368,21 @@ link::Identity Board::identity() {
 std::string Board::stopped_by() const {
   if (status_.faults != 0) return names(status_.faults, link::fault::name);
   return link::name(static_cast<State>(status_.state));
+}
+
+std::string Board::culprits() const {
+  std::string text;
+  for (std::size_t i = 0; i < profile_.count; ++i) {
+    const link::SlotState& slot = status_.slots[i];
+    std::string why;
+    if ((slot.flags & link::slot_flag::kOnline) == 0) why = "does not answer";
+    else if (slot.drive_errors != 0) why = "reports " + names(slot.drive_errors, link::drive_error::name);
+    else if (slot.temperature >= config::kTemperatureLimit)
+      why = "has " + std::to_string(static_cast<int>(slot.temperature)) + " °C";
+    else if ((slot.flags & link::slot_flag::kModelMatches) == 0) why = "is not the motor that belongs there";
+    if (!why.empty()) text += (text.empty() ? ": " : ", ") + std::string(profile_.slots[i].name) + " " + why;
+  }
+  return text;
 }
 
 bool Board::wait(double limit, const std::function<bool()>& until) {

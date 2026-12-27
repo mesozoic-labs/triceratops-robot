@@ -1,14 +1,20 @@
 // The connection against the virtual board as a program, over a real pseudo-terminal and in real time.
+#include <fcntl.h>
 #include <gtest/gtest.h>
 #include <signal.h>
+#include <sys/ioctl.h>
 #include <sys/wait.h>
+#include <termios.h>
 #include <unistd.h>
 
+#include <atomic>
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <future>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "trike_hardware/board.hpp"
@@ -47,6 +53,7 @@ class Teensy {
     (void)!std::system(("rm -r " + folder_).c_str());
   }
   void say(const std::string& line) const { std::ofstream(port + ".control") << line << std::endl; }
+  void freeze(bool still) const { ::kill(child_, still ? SIGSTOP : SIGCONT); }
   // The last thing that it told about something: "CONTACTOR  0" or "CONTACTOR  1", for example.
   std::string last(const std::string& about) const {
     std::ifstream file(folder_ + "/told");
@@ -68,6 +75,19 @@ class BoardTest : public ::testing::Test {
  protected:
   std::unique_ptr<Board> connect(const Teensy& teensy) {
     return std::make_unique<Board>(teensy.port, *find_profile("leg"), [](bool, const std::string&) {});
+  }
+  // Somebody arms, and somebody else says sit a little later. Returns what arm() says.
+  static std::string sit_during_arm(Board& board, double later) {
+    std::atomic<bool> begun = false;
+    auto arming = std::async(std::launch::async, [&] {
+      begun = true;
+      return board.arm();
+    });
+    while (!begun) std::this_thread::yield();
+    nap(later);
+    EXPECT_EQ(board.sit(), "") << later;
+    EXPECT_EQ(state(board), State::kOff) << later;
+    return arming.get();
   }
   static State state(Board& board) { return static_cast<State>(board.report().status.state); }
   static bool sees(Board& board, uint32_t input) { return (board.report().status.inputs & input) != 0; }
@@ -171,7 +191,8 @@ TEST_F(BoardTest, SaysWhyItDoesNotArm) {
   nap(0.5);
   EXPECT_NE(board->arm().find("START"), std::string::npos);
   EXPECT_NE(board->trouble().find("START"), std::string::npos);
-  teensy.say("start");
+  // Like a person: START does nothing before the board has given its permit, so press it until it works
+  ASSERT_TRUE(until(20.0, [&] { return teensy.say("start"), sees(*board, link::input::kContactorClosed); }));
   ASSERT_TRUE(powered(*board));
   EXPECT_EQ(board->trouble(), "");
   const std::string why = board->arm();
@@ -186,8 +207,78 @@ TEST_F(BoardTest, OnlyOneProgramAtATime) {
   auto second = connect(teensy);
   EXPECT_NE(second->open(), "");
   first.reset();
+  // The virtual board would keep a mark that nobody else may open its port. As root one does not notice it.
+  const int file = ::open(teensy.port.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK);
+  int marked = 1;
+  EXPECT_EQ(::ioctl(file, TIOCGEXCL, &marked), 0);
+  EXPECT_EQ(marked, 0);
+  ::close(file);
   auto third = connect(teensy);
   EXPECT_EQ(third->open(), "");
+}
+
+// sit() has the last word, also when the board's answer to ARM is still on its way.
+TEST_F(BoardTest, SitEndsAnArmingThatIsUnderWay) {
+  Teensy teensy;
+  auto board = connect(teensy);
+  ASSERT_EQ(board->open(), "");
+  ASSERT_TRUE(powered(*board));
+  for (const double later : {0.01, 0.015, 0.02, 0.05, 0.1, 0.3, 0.45, 0.6}) {
+    sit_during_arm(*board, later);
+    nap(0.3);
+    EXPECT_EQ(state(*board), State::kOff) << later;  // and nothing starts them later
+  }
+  EXPECT_EQ(board->arm(), "");
+  EXPECT_EQ(board->sit(), "");
+}
+
+TEST_F(BoardTest, SitEndsTheWaitForADriveThatIsSilent) {
+  Teensy teensy({"--calibrated", "--missing", "8"});
+  auto board = connect(teensy);
+  ASSERT_EQ(board->open(), "");
+  ASSERT_TRUE(until(20.0, [&] { return board->report().status.bus_voltage > 46.0F; }));
+  const auto begin = Clock::now();
+  EXPECT_EQ(sit_during_arm(*board, 0.3), "somebody said sit meanwhile");
+  EXPECT_LT(Seconds(Clock::now() - begin).count(), 2.0);
+  const std::string why = board->arm();
+  EXPECT_NE(why.find("rl_pitch does not answer"), std::string::npos) << why;
+  EXPECT_EQ(why.find("rl_roll"), std::string::npos) << why;
+}
+
+// The reset button, or a moment without power: the board has forgotten its profile and gives no permit.
+TEST_F(BoardTest, AfterARestartOfTheBoardClearMakesItReadyAgain) {
+  for (const bool at_work : {false, true}) {
+    Teensy teensy;
+    auto board = connect(teensy);
+    ASSERT_EQ(board->open(), "");
+    ASSERT_TRUE(powered(*board));
+    if (at_work) {
+      ASSERT_EQ(board->arm(), "");
+      drive(*board, 0.3, 0.0F);
+    }
+    teensy.say("reboot");
+    ASSERT_TRUE(until(5.0, [&] { return state(*board) == State::kSetup; }));
+    EXPECT_NE(board->trouble().find("started again"), std::string::npos) << board->trouble();
+    EXPECT_TRUE(board->stopped());
+    EXPECT_EQ(board->clear(), "");
+    EXPECT_FALSE(board->stopped());
+    ASSERT_TRUE(powered(*board));
+    EXPECT_EQ(board->arm(), "");
+  }
+}
+
+TEST_F(BoardTest, SaysThatNothingComesAnyMore) {
+  Teensy teensy;
+  auto board = connect(teensy);
+  ASSERT_EQ(board->open(), "");
+  ASSERT_TRUE(powered(*board));
+  EXPECT_TRUE(board->speaks());
+  teensy.freeze(true);
+  nap(1.5);
+  EXPECT_FALSE(board->speaks());
+  EXPECT_NE(board->trouble().find("nothing comes"), std::string::npos) << board->trouble();
+  teensy.freeze(false);
+  EXPECT_TRUE(until(3.0, [&] { return board->speaks(); }));
 }
 
 // The control program crashes or is killed. Nobody can take the permit back any more, so the board has to notice it.

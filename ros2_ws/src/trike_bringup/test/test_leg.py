@@ -3,6 +3,7 @@ lose a drive, pull the cable. The tests run in the order of their numbers, in on
 
 import math
 import os
+import subprocess
 import tempfile
 import threading
 import time
@@ -28,7 +29,7 @@ from rclpy.action import ActionClient
 from rclpy.executors import SingleThreadedExecutor
 from sensor_msgs.msg import JointState
 from std_srvs.srv import Trigger
-from trajectory_msgs.msg import JointTrajectoryPoint
+from trajectory_msgs.msg import JointTrajectory, JointTrajectoryPoint
 
 JOINTS = ["rl_roll", "rl_pitch", "rl_flexion"]
 FOLDER = tempfile.TemporaryDirectory(prefix="trike_leg_")
@@ -82,10 +83,13 @@ class TestLeg(unittest.TestCase):
             self.assertLess(time.monotonic(), end, f"after {seconds} s still not: {what}")
             time.sleep(0.02)
 
-    def call(self, name):
+    def ask(self, name):
         client = self.node.create_client(Trigger, f"/trike/{name}")
         self.assertTrue(client.wait_for_service(30.0), f"nobody offers /trike/{name}")
-        answer = client.call_async(Trigger.Request())
+        return client.call_async(Trigger.Request())
+
+    def call(self, name):
+        answer = self.ask(name)
         self.until(answer.done, 40.0, f"an answer of /trike/{name}")
         print(f"/trike/{name}: {answer.result().success}, {answer.result().message}", flush=True)
         return answer.result()
@@ -126,6 +130,24 @@ class TestLeg(unittest.TestCase):
     def state(self):
         values = self.health["board"].values if "board" in self.health else []
         return {v.key: v.value for v in values}.get("state", "")
+
+    def state_now(self):
+        self.health.clear()
+        self.until(lambda: self.state(), 10.0, "news of the board")
+        return self.state()
+
+    def fastest(self, seconds):
+        """rad/s that any joint reaches from now on, and how far they get."""
+        self.states.clear()
+        time.sleep(seconds)
+        states = list(self.states)
+        speed = max(abs(v) for s in states for v in s.velocity)
+        way = max(abs(a - b) for s in states for a, b in zip(s.position, states[0].position))
+        return speed, way
+
+    def ros2(self, *words):
+        done = subprocess.run(["ros2", *words], capture_output=True, text=True, timeout=60, check=False)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     # --- the story ----------------------------------------------------------------------------------------------------
 
@@ -191,7 +213,81 @@ class TestLeg(unittest.TestCase):
             time.sleep(1.0)
         self.move([0.0, 0.0, 0.0])
 
-    def test_6_sits_down(self):
+    def test_6_sit_has_the_last_word(self):
+        """Somebody says sit while the drives still start."""
+        for later in (0.02, 0.1, 0.25, 0.4):
+            self.call("sit")
+            arm = self.ask("arm")
+            time.sleep(later)
+            answer = self.call("sit")
+            self.assertTrue(answer.success, answer.message)
+            self.until(arm.done, 20.0, "an answer of /trike/arm")
+            time.sleep(0.5)                                         # nothing may start the drives later
+            self.assertEqual(self.state_now(), "OFF", f"sit {later} s after arm")
+
+    def test_7_nobody_gets_the_joints_back_after_a_sit(self):
+        """Another controller was at work, with a command far from where the leg hangs now."""
+        file = Path(FOLDER.name) / "other.yaml"
+        file.write_text(f"""other_controller:
+  ros__parameters:
+    type: joint_trajectory_controller/JointTrajectoryController
+    joints: [{", ".join(JOINTS)}]
+    command_interfaces: [position, velocity]
+    state_interfaces: [position, velocity]
+""", encoding="utf-8")
+        self.ros2("run", "controller_manager", "spawner", "other_controller", "--inactive", "-p", str(file))
+        for by_hand in (False, True):
+            self.arm()
+            self.move([0.0, 0.0, 0.0])
+            self.ros2("control", "switch_controllers", "--deactivate", "leg_controller", "--activate",
+                      "other_controller")
+            if by_hand:     # nobody asks the operator
+                self.ros2("control", "set_hardware_component_state", "trike", "inactive")
+                time.sleep(2.0)
+                hangs = self.angles()
+                self.ros2("control", "set_hardware_component_state", "trike", "active")
+            else:
+                self.assertTrue(self.call("sit").success)
+                time.sleep(2.0)
+                hangs = self.angles()
+                self.assertGreater(max(map(abs, hangs)), 0.3, "the leg has fallen, so the old command is far away")
+                self.arm()
+            speed, _ = self.fastest(2.0)
+            self.assertLess(speed, 0.5)
+            self.assertLess(max(abs(a - b) for a, b in zip(hangs, self.angles())), 0.1)
+            self.call("sit")
+
+    def test_8_a_program_still_sends(self):
+        """It would pull the leg away as soon as the drives work."""
+        self.arm()
+        self.call("sit")
+        sender = self.node.create_publisher(JointTrajectory, "/leg_controller/joint_trajectory", 1)
+        goal = JointTrajectory(joint_names=JOINTS, points=[JointTrajectoryPoint(
+            positions=[0.0, 0.4, 0.6], time_from_start=Duration(nanosec=50_000_000))])
+        timer = self.node.create_timer(0.1, lambda: sender.publish(goal))
+        time.sleep(1.0)
+        refused = self.call("arm")
+        self.assertFalse(refused.success)
+        self.assertIn("test_leg", refused.message)
+        self.node.destroy_timer(timer)
+        self.assertEqual(self.state_now(), "OFF")
+        time.sleep(1.5)
+        self.arm()
+
+    def test_9_no_joint_runs_away(self):
+        """A goal with next to no time for the way: 4 rad/s."""
+        self.arm()
+        self.move([0.0, 0.0, 0.0])
+        goal = FollowJointTrajectory.Goal()
+        goal.trajectory.joint_names = JOINTS
+        goal.trajectory.points = [JointTrajectoryPoint(positions=[0.0, -0.2, 0.2],
+                                                       time_from_start=Duration(nanosec=50_000_000))]
+        self.follow.send_goal_async(goal)
+        speed, way = self.fastest(2.0)
+        self.assertLess(speed, 2.5)                                 # the target runs with 1.5 rad/s at most
+        self.assertGreater(way, 0.15)
+
+    def test_a_sits_down(self):
         self.arm()
         answer = self.call("sit")
         self.assertTrue(answer.success, answer.message)

@@ -1,14 +1,17 @@
 // The robot, or one leg, as a hardware component of ros2_control.
 //
 //   configure     opens the port, compares the robot files, chooses the profile. The drives stay limp and tell angles
-//   activate      arms the drives. Every joint holds where it is until a controller moves it
+//   activate      arms the drives. Every joint holds where it is until a controller moves it. If the board refuses, the
+//                 connection stays as it is: a new one would open the contactor, and START would never help
 //   deactivate    sits down
 //   an error      the board sits down by itself when we fall silent. This driver never cuts the drives
 //
 // If the board stops by itself (stop button, a lost drive, …), write() asks for DEACTIVATE. A person then has to call
-// ~/clear, press START and activate again. ~/why says what is in the way.
+// ~/clear, press START and activate again. ~/why says what is in the way. ~/give_up ends an activation that is still
+// under way: /trike/sit of trike_bringup calls it. joint.hpp says which controller may move the joints, and when.
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -38,6 +41,8 @@ using std_srvs::srv::Trigger;
 namespace {
 
 constexpr double kStale = 0.1;  // s without news from the board while its drives work: the link is broken
+constexpr double kLongestCycle = 0.03;  // s. After a pause a target must not run faster to catch up
+constexpr const char* kApart = "there is no connection to the board. /trike/arm makes one";
 constexpr const char* kWishes[] = {"position", "velocity", "effort", "kp", "kd"};
 constexpr const char* kStates[] = {"position", "velocity", "effort"};
 constexpr const char* kImu[] = {"orientation.x",      "orientation.y",         "orientation.z",
@@ -71,13 +76,19 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
     if (gains != "" && gains != "stand" && gains != "walk") {
       return refuse("the parameter `gains` must be stand or walk");
     }
-    kp_ = gains == "walk" ? config::kWalkKp : config::kStandKp;
-    kd_ = gains == "walk" ? config::kWalkKd : config::kStandKd;
+    usual_.kp = gains == "walk" ? config::kWalkKp : config::kStandKp;
+    usual_.kd = gains == "walk" ? config::kWalkKd : config::kStandKd;
+    const std::string fastest = parameter("fastest");
+    char* rest = nullptr;
+    usual_.fastest = fastest.empty() ? Joints::kGlide : std::strtod(fastest.c_str(), &rest);
+    if (!std::isfinite(usual_.fastest) || usual_.fastest < 0.0 || (rest && *rest != '\0')) {
+      return refuse("the parameter `fastest` must be a speed in rad/s, or 0 for no limit but the board's");
+    }
     if (info_.joints.size() != profile_->count) {
       return refuse("the profile `" + std::string(profile_->name) + "` has " + std::to_string(profile_->count) +
                     " drives, the description " + std::to_string(info_.joints.size()) + " joints");
     }
-    joints_.clear();
+    drives_.clear();
     for (const auto& joint : info_.joints) {
       Drive drive;
       while (drive.slot < profile_->count && joint.name != profile_->slots[drive.slot].name) ++drive.slot;
@@ -88,13 +99,24 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
       for (const auto& i : joint.state_interfaces) {
         if (!contains(kStates, i.name)) return refuse(joint.name + " does not measure `" + i.name + "`");
       }
-      joints_.push_back(drive);
+      drives_.push_back(drive);
     }
+    joints_ = Joints(drives_.size());
+    wishes_.assign(drives_.size(), Wish{});
+    measured_.assign(drives_.size(), kNothing);
     return CallbackReturn::SUCCESS;
   }
 
   CallbackReturn on_configure(const rclcpp_lifecycle::State&) override {
     find_handles();
+    offer_services();  // they also answer when there is no board
+    report_ = {};
+    // The board was silent for a moment or has started again, and it speaks now. A new connection would open the
+    // contactor, although a person may have pressed START already.
+    if (const auto same = connected(); same && same->speaks()) {
+      const std::string problem = same->choose_again();
+      return problem.empty() ? agree() : refuse(problem);
+    }
     connect(nullptr);
     std::string port = port_;
     if (port.empty()) {
@@ -111,7 +133,6 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
       if (bad) RCLCPP_WARN(logger, "%s", text.c_str());
       else RCLCPP_INFO(logger, "%s", text.c_str());
     });
-    offer_services();
     if (const std::string problem = board->open(); !problem.empty()) return refuse(problem);
     const link::Identity identity = board->identity();
     const char* what = identity.virtual_board ? "VIRTUAL board" : "Teensy";
@@ -123,20 +144,38 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
 
   CallbackReturn on_cleanup(const rclcpp_lifecycle::State&) override {
     connect(nullptr);
-    return CallbackReturn::SUCCESS;
+    return agree();
   }
 
   CallbackReturn on_activate(const rclcpp_lifecycle::State&) override {
-    for (Drive& d : joints_) {
-      d.joint.forget();
+    for (Drive& d : drives_) {
+      d.last.fill(kNothing);
       for (auto& handle : d.wishes) {
         if (handle) set_command(handle, kNothing, true);
       }
     }
+    joints_.begin();
     stopped_ = false;
-    if (const std::string problem = board_->arm(); !problem.empty()) return refuse(problem);
+    if (const std::string problem = board_->arm(); !problem.empty()) {
+      refuse(problem);
+      return CallbackReturn::FAILURE;  // stays inactive, with the connection and the board's permit for the 48 V
+    }
+    report_ = board_->report();  // the control loop must not take the last word from before for a stop
     RCLCPP_INFO(get_logger(), "The drives work. Every joint holds where it is.");
     return agree();
+  }
+
+  // In the control loop, just before the controllers change over.
+  return_type perform_command_mode_switch(const std::vector<std::string>& start,
+                                          const std::vector<std::string>&) override {
+    for (std::size_t j = 0; j < drives_.size(); ++j) {
+      const std::string& name = info_.joints[j].name;
+      const bool ours = std::any_of(start.begin(), start.end(), [&](const std::string& wish) {
+        return wish.size() > name.size() && wish[name.size()] == '/' && wish.compare(0, name.size(), name) == 0;
+      });
+      if (ours) joints_.greet(j);
+    }
+    return return_type::OK;
   }
 
   // Also called by the control loop, right after write() has seen that the board stopped by itself. Then the board
@@ -170,18 +209,25 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
       stopped_ = true;
       return return_type::DEACTIVATE;
     }
-    link::Command command{};
-    for (Drive& d : joints_) {
-      Wish wish;
+    for (std::size_t j = 0; j < drives_.size(); ++j) {
+      Drive& d = drives_[j];
+      Wish& wish = wishes_[j];
       double* values[] = {&wish.position, &wish.velocity, &wish.effort, &wish.kp, &wish.kd};
       for (std::size_t i = 0; i < d.wishes.size(); ++i) {
         // If somebody else holds the value just now, the one of the last cycle counts.
         if (d.wishes[i]) get_command(d.wishes[i], d.last[i], false);
         *values[i] = d.wishes[i] ? d.last[i] : kNothing;
       }
-      command.slots[d.slot] = d.joint.command(wish, report_.status.slots[d.slot].position, kp_, kd_);
+      measured_[j] = report_.status.slots[d.slot].position;
     }
+    const Clock::time_point now = Clock::now();  // our own clock: nobody can set it
+    const double time = std::min(Seconds(now - wrote_).count(), kLongestCycle);
+    wrote_ = now;
+    link::Command command{};
+    joints_.command(wishes_, measured_, usual_, time,
+                    [&](std::size_t j, const link::SlotCommand& slot) { command.slots[drives_[j].slot] = slot; });
     board_->command(command);
+    complain();
     return return_type::OK;
   }
 
@@ -194,8 +240,23 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
     std::array<StateHandle, 3> states{};
     std::array<CommandHandle, 5> wishes{};
     std::array<double, 5> last{kNothing, kNothing, kNothing, kNothing, kNothing};
-    Joint joint;
   };
+
+  // Tells a person why a controller does not get the joints.
+  void complain() {
+    std::size_t joint = 0;
+    const double far = joints_.far(joint);
+    if (far > 0.0) {
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
+                           "A controller wants to begin with %s %.2f rad away from where it is. All its joints hold "
+                           "until it begins where the robot stands.",
+                           info_.joints[joint].name.c_str(), far);
+    } else if (joints_.too_early()) {
+      RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
+                           "A controller was switched on before the drives. It may still hold an old command, so "
+                           "nobody listens to it. Call /trike/sit, then /trike/arm.");
+    }
+  }
 
   CallbackReturn refuse(const std::string& why) {
     RCLCPP_ERROR(get_logger(), "%s.", why.c_str());
@@ -227,12 +288,12 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
     const auto state = [this](const std::string& name) {
       return has_state(name) ? get_state_interface_handle(name) : nullptr;
     };
-    for (std::size_t j = 0; j < joints_.size(); ++j) {
+    for (std::size_t j = 0; j < drives_.size(); ++j) {
       const std::string& name = info_.joints[j].name;
-      for (std::size_t i = 0; i < std::size(kStates); ++i) joints_[j].states[i] = state(name + "/" + kStates[i]);
+      for (std::size_t i = 0; i < std::size(kStates); ++i) drives_[j].states[i] = state(name + "/" + kStates[i]);
       for (std::size_t i = 0; i < std::size(kWishes); ++i) {
         const std::string wish = name + "/" + kWishes[i];
-        joints_[j].wishes[i] = has_command(wish) ? get_command_interface_handle(wish) : nullptr;
+        drives_[j].wishes[i] = has_command(wish) ? get_command_interface_handle(wish) : nullptr;
       }
     }
     sensors_.clear();
@@ -275,7 +336,7 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
 
   void publish() {
     const link::Status& s = report_.status;
-    for (const Drive& d : joints_) {
+    for (const Drive& d : drives_) {
       const link::SlotState& slot = s.slots[d.slot];
       const double values[] = {slot.position, slot.velocity, slot.torque};
       for (std::size_t i = 0; i < d.states.size(); ++i) {
@@ -291,9 +352,12 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
     services_->clear = get_node()->create_service<Trigger>(
         "~/clear", [this](Trigger::Request::ConstSharedPtr, Trigger::Response::SharedPtr answer) {
           const auto board = connected();
-          const std::string problem = board ? board->clear() : "there is no board";
+          const bool needed = board && board->stopped();
+          const std::string problem = board ? board->clear() : kApart;
           answer->success = problem.empty();
-          answer->message = problem.empty() ? "Cleared. Turn the stop button back and press START." : problem;
+          answer->message = !problem.empty() ? problem
+                            : needed         ? "Cleared. Turn the red button back and press START."
+                                             : "There is nothing to clear.";
         });
     services_->why = get_node()->create_service<Trigger>(
         "~/why", [this](Trigger::Request::ConstSharedPtr, Trigger::Response::SharedPtr answer) {
@@ -301,6 +365,13 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
           const std::string now = board ? board->trouble() : "";
           std::lock_guard lock(mutex_);
           answer->message = now.empty() ? why_ : now;
+          if (!board && why_.empty()) answer->message = kApart;
+          answer->success = answer->message.empty();
+        });
+    services_->give_up = get_node()->create_service<Trigger>(
+        "~/give_up", [this](Trigger::Request::ConstSharedPtr, Trigger::Response::SharedPtr answer) {
+          const auto board = connected();
+          answer->message = board ? board->sit() : "";
           answer->success = answer->message.empty();
         });
     services_->updater.setHardwareID(profile_->name);
@@ -359,13 +430,17 @@ class TrikeSystem final : public hardware_interface::SystemInterface {
     diagnostic_updater::Updater updater;
     rclcpp::Service<Trigger>::SharedPtr clear;
     rclcpp::Service<Trigger>::SharedPtr why;
+    rclcpp::Service<Trigger>::SharedPtr give_up;
   };
 
   std::string port_;
   const config::Profile* profile_ = nullptr;
-  double kp_ = 0.0;
-  double kd_ = 0.0;
-  std::vector<Drive> joints_;  // in the order of the description
+  Usual usual_;
+  std::vector<Drive> drives_;  // in the order of the description, like the next three
+  Joints joints_{0};
+  std::vector<Wish> wishes_;
+  std::vector<double> measured_;
+  Clock::time_point wrote_{};  // when the last command went out
   std::vector<std::pair<StateHandle, Source>> sensors_;
   mutable std::mutex mutex_;  // for the next two, see connect()
   std::shared_ptr<Board> board_;

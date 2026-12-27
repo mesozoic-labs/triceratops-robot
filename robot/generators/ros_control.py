@@ -41,16 +41,18 @@ IMU = """\
 
 
 def system(profile: str, joints: list[str], imu: bool) -> str:
-    """port: empty to look for the Teensy. gains: stand or walk, for joints that nobody gives a stiffness."""
+    """port: empty to look for the Teensy. gains: stand or walk, for joints that nobody gives a stiffness. fastest: how
+    fast a joint's target may run, rad/s, 0 for any speed."""
     places = [*joints, *(f"case_{i}" for i in range(1, 5))]
     warm = "".join(f'        <state_interface name="{name}"/>\n' for name in places)
-    return (f'\n  <xacro:macro name="{profile}_control" params="port gains">\n'
+    return (f'\n  <xacro:macro name="{profile}_control" params="port gains fastest">\n'
             '    <ros2_control name="trike" type="system">\n'
             "      <hardware>\n"
             "        <plugin>trike_hardware/TrikeSystem</plugin>\n"
             f'        <param name="profile">{profile}</param>\n'
             '        <param name="port">${port}</param>\n'
             '        <param name="gains">${gains}</param>\n'
+            '        <param name="fastest">${fastest}</param>\n'
             "      </hardware>\n"
             + "".join(f'      <xacro:drive name="{name}"/>\n' for name in joints) + (IMU if imu else "")
             + '      <sensor name="power">\n        <state_interface name="voltage"/>\n'

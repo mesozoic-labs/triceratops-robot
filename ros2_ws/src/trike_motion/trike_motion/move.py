@@ -7,7 +7,7 @@
     ros2 run trike_motion move sine pitch         one joint swings
     ros2 run trike_motion move to 0 10 20         roll, pitch and flexion in degrees
 
-Ctrl-C ends a motion at once. The leg then holds where it is.
+Ctrl-C ends a motion at once. The leg then holds where it is. While one motion runs, no other one can begin.
 """
 
 from __future__ import annotations
@@ -16,14 +16,16 @@ import argparse
 import math
 import signal
 import sys
+import time
 
 import rclpy
-from action_msgs.msg import GoalStatus
+from action_msgs.msg import GoalStatus, GoalStatusArray
 from builtin_interfaces.msg import Duration
 from control_msgs.action import FollowJointTrajectory
 from control_msgs.msg import JointTrajectoryControllerState
 from rclpy.action import ActionClient
 from rclpy.node import Node
+from rclpy.qos import qos_profile_action_status_default
 from rclpy.signals import SignalHandlerOptions
 from rclpy.utilities import remove_ros_args
 from trajectory_msgs.msg import JointTrajectoryPoint
@@ -32,6 +34,10 @@ from trike_bench.kinematics import Angles
 from . import motions
 
 CONTROLLER = "/leg_controller"
+UNDER_WAY = (GoalStatus.STATUS_ACCEPTED, GoalStatus.STATUS_EXECUTING, GoalStatus.STATUS_CANCELING)
+LISTEN = 0.4        # s in which we listen whether the leg already follows somebody
+STILL = 1e-4        # rad. Everything above that is a motion
+LEAD = 1.0          # s to get to the first angles, because somebody else may have moved the leg a little meanwhile
 
 
 class Trouble(Exception):
@@ -45,30 +51,48 @@ class Ended(Exception):
 class Mover(Node):
     def __init__(self) -> None:
         super().__init__("move")
-        self.state: JointTrajectoryControllerState | None = None
-        self.create_subscription(JointTrajectoryControllerState, f"{CONTROLLER}/controller_state", self.hear, 1)
-        self.client = ActionClient(self, FollowJointTrajectory, f"{CONTROLLER}/follow_joint_trajectory")
+        self.states: list[JointTrajectoryControllerState] = []
+        self.goals: list[GoalStatus] = []
+        action = f"{CONTROLLER}/follow_joint_trajectory"
+        self.create_subscription(JointTrajectoryControllerState, f"{CONTROLLER}/controller_state", self.states.append,
+                                 10)
+        self.create_subscription(GoalStatusArray, f"{action}/_action/status", self.hear,
+                                 qos_profile_action_status_default)
+        self.client = ActionClient(self, FollowJointTrajectory, action)
 
-    def hear(self, message: JointTrajectoryControllerState) -> None:
-        self.state = message
+    def hear(self, message: GoalStatusArray) -> None:
+        self.goals = message.status_list
 
     def wait(self, done, seconds: float) -> bool:
         """Listens until done() or until the time is over."""
-        end = self.get_clock().now().nanoseconds + seconds * 1e9
+        end = time.monotonic() + seconds
         while not done():
-            if self.get_clock().now().nanoseconds > end:
+            if time.monotonic() > end:
                 return False
             rclpy.spin_once(self, timeout_sec=0.05)
         return True
 
+    def alone(self) -> None:
+        """Nobody else may move the leg now. A second motion would pull it out of the first one."""
+        self.states.clear()
+        self.wait(lambda: False, LISTEN)
+        ways = zip(*(s.reference.positions for s in self.states))
+        if any(max(way) - min(way) > STILL for way in ways) or any(g.status in UNDER_WAY for g in self.goals):
+            raise Trouble("another motion runs. End it with Ctrl-C where it was started, or wait for its end")
+
     def now(self, leg: str | None) -> tuple[str, Angles]:
         """Which leg, and the angles that its joints are told to hold. Under load the real ones hang a little lower.
         A motion that began there would let the leg sag."""
-        self.state = None
-        if not self.wait(lambda: self.state is not None, 5.0):
-            raise Trouble("the leg controller is silent. Do the drives work? ros2 service call /trike/arm "
-                          "std_srvs/srv/Trigger")
-        told = dict(zip(self.state.joint_names, self.state.reference.positions))
+        silent = ("the leg controller is silent. Do the drives work? ros2 service call /trike/arm "
+                  "std_srvs/srv/Trigger")
+        # The controller first, then the angles: the client may sleep for a quarter of a second before it notices it.
+        if not self.wait(lambda: self.states, 5.0) or not self.client.wait_for_server(5.0):
+            raise Trouble(silent)
+        self.alone()
+        self.states.clear()
+        if not self.wait(lambda: self.states, 5.0):
+            raise Trouble(silent)
+        told = dict(zip(self.states[-1].joint_names, self.states[-1].reference.positions))
         legs = [name.removesuffix("_roll") for name in told if name.endswith("_roll")]
         if leg is None and len(legs) == 1:
             leg = legs[0]
@@ -79,20 +103,19 @@ class Mover(Node):
     def play(self, leg: str, moments: list[motions.Moment]) -> None:
         goal = FollowJointTrajectory.Goal()
         goal.trajectory.joint_names = [f"{leg}_{kind}" for kind in Angles._fields]
-        for moment in moments[1:]:          # the first one is where the leg is
+        for moment in moments:              # the first one is where the leg was a moment ago
             point = JointTrajectoryPoint(positions=list(moment.angles), velocities=list(moment.speeds))
-            whole = math.floor(moment.time)
-            point.time_from_start = Duration(sec=whole, nanosec=int(1e9 * (moment.time - whole)))
+            at = LEAD + moment.time
+            whole = math.floor(at)
+            point.time_from_start = Duration(sec=whole, nanosec=int(1e9 * (at - whole)))
             goal.trajectory.points.append(point)
-        if not self.client.wait_for_server(5.0):
-            raise Trouble("the leg controller does not listen")
         asked = self.client.send_goal_async(goal)
         if not self.wait(asked.done, 5.0) or not asked.result().accepted:
             raise Trouble("the leg controller refuses this motion. It says why in its own window")
         handle = asked.result()
         result = handle.get_result_async()
         try:
-            in_time = self.wait(result.done, moments[-1].time + 10.0)
+            in_time = self.wait(result.done, LEAD + moments[-1].time + 10.0)
         except (Ended, KeyboardInterrupt):
             cancelled = handle.cancel_goal_async()
             self.wait(cancelled.done, 2.0)
@@ -165,7 +188,7 @@ def main() -> None:
     try:
         leg, now = node.now(o.leg)
         text, moments = plan(o, leg, now)
-        print(f"{text}. It takes {moments[-1].time:.0f} s. Ctrl-C ends it.", flush=True)
+        print(f"{text}. It takes {LEAD + moments[-1].time:.0f} s. Ctrl-C ends it.", flush=True)
         node.play(leg, moments)
         print("Done. The leg holds.")
     except (Trouble, motions.NotPossible) as problem:

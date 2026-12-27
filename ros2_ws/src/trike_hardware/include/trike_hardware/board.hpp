@@ -53,10 +53,12 @@ class Board {
   Board& operator=(const Board&) = delete;
 
   // Each of these waits for the board, a few seconds at most. They return what is in the way, or nothing if it worked.
+  // sit() from another thread also ends an arm() that is still under way.
   std::string open();
   std::string arm();
   std::string sit();
   std::string clear();
+  std::string choose_again();  // the profile, if the board has forgotten it because it has started again
 
   // For the control loop: they never wait. latest() is false if there is nothing newer than last time.
   bool latest(Report& report);
@@ -64,6 +66,8 @@ class Board {
 
   // For everybody else.
   std::string trouble();  // what keeps the drives from working now, or nothing
+  bool stopped();         // a person has to look and call clear()
+  bool speaks();          // news have come within the last second
   Report report();
   link::Identity identity();
   bool lost() const { return lost_; }  // the port is gone for good
@@ -72,7 +76,9 @@ class Board {
   struct Question;
 
   std::optional<link::Ack> select(uint8_t profile, double seconds, int tries);
-  std::string choose();  // the profile, and how soon the board counts us as gone
+  std::string choose();        // the profile, and how soon the board counts us as gone
+  std::string start();         // the drives
+  std::string let_go();        // SIT, until the drives are limp
   bool is(link::State state) const { return status_.state == static_cast<uint8_t>(state); }  // with the mutex held
   bool powered() const;                                                                      // the same
 
@@ -85,8 +91,10 @@ class Board {
   template <typename T>
   std::optional<link::Ack> ask(const T& message, double seconds, int tries);
   bool wait(double seconds, const std::function<bool()>& until);  // until is called with the mutex held
-  std::string obstacle() const;                                   // with the mutex held, like the next one
+  std::string obstacle() const;                                   // with the mutex held, like the next four
+  std::string broken() const;                                     // the connection
   std::string stopped_by() const;
+  std::string culprits() const;                                   // the drives that are not ready, and why
 
   const std::string port_;
   const trike::config::Profile& profile_;
@@ -112,6 +120,9 @@ class Board {
   link::Command target_{};
   bool fresh_ = false;  // target_ has not been sent yet
   Clock::time_point hold_until_{};
+  bool arming_ = false;     // a thread is in arm() ...
+  std::thread::id armer_;   // ... this one ...
+  bool enough_ = false;     // ... and another one has said sit() since
 
   // Only the thread itself uses these.
   link::Decoder decoder_;

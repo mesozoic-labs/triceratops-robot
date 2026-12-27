@@ -15,13 +15,14 @@
     </joint>
   </xacro:macro>
 
-  <xacro:macro name="leg_control" params="port gains">
+  <xacro:macro name="leg_control" params="port gains fastest">
     <ros2_control name="trike" type="system">
       <hardware>
         <plugin>trike_hardware/TrikeSystem</plugin>
         <param name="profile">leg</param>
         <param name="port">${port}</param>
         <param name="gains">${gains}</param>
+        <param name="fastest">${fastest}</param>
       </hardware>
       <xacro:drive name="rl_roll"/>
       <xacro:drive name="rl_pitch"/>
@@ -42,13 +43,14 @@
     </ros2_control>
   </xacro:macro>
 
-  <xacro:macro name="robot_control" params="port gains">
+  <xacro:macro name="robot_control" params="port gains fastest">
     <ros2_control name="trike" type="system">
       <hardware>
         <plugin>trike_hardware/TrikeSystem</plugin>
         <param name="profile">robot</param>
         <param name="port">${port}</param>
         <param name="gains">${gains}</param>
+        <param name="fastest">${fastest}</param>
       </hardware>
       <xacro:drive name="fl_roll"/>
       <xacro:drive name="fl_pitch"/>

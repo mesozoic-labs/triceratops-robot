@@ -29,9 +29,11 @@ ros2 run trike_motion move circle
 ros2 service call /trike/sit std_srvs/srv/Trigger      # the leg sinks and goes limp
 ```
 
+End everything with Ctrl-C in the first terminal. The leg sits down, and all programs end together.
+
 Press a virtual stop button in the middle of a motion: `echo stop > /tmp/trike_board.control`. The leg sinks, and
-`/trike/arm` refuses from then on. Turn the button back and clear the fault, then it works again. The virtual board
-presses START by itself.
+`/trike/arm` refuses from then on and says why. Turn the button back and clear the fault, then it works again. The
+virtual board presses START by itself.
 
 ```bash
 echo release > /tmp/trike_board.control
@@ -80,7 +82,10 @@ flowchart TB
     fw == "CAN" ==> motors
 ```
 
-- **Only one program can have the board.** While ROS runs, the measuring tools are refused, and the other way round.
+- **Only one program can have the board.** While ROS runs, the measuring tools are refused, and the other way round. A
+  second launch on the same computer is refused too.
+- **Only programs on the same computer reach the robot.** Otherwise somebody who practices with the virtual leg in the
+  same Wi-Fi could start the motors of the real one. `network:=true` at the launch lets the other computers in.
 - **Both sides must come from the same version of `robot.yaml` and `link.yaml`.** They compare a fingerprint first.
   After a change: `python robot/generate.py`, `colcon build`, and flash the Teensy again. The build refuses if you
   forget the first step.
@@ -94,8 +99,28 @@ flowchart TB
 | Commands for each joint | `position`, `velocity`, `effort`, `kp`, `kd`. NaN means "stay as it is": without a position the joint holds where it stands, without gains it takes those of `gains:=stand` or `walk` |
 | States for each joint | `position`, `velocity`, `effort` |
 | Sensors | `power` (voltage and current of the 48 V line), `temperature` (each motor, and four sensors on the housings), on the robot also `imu` |
-| Services | `/trike/clear` forgets a fault after a person has looked. `/trike/why` says what is in the way |
+| Services | `/trike/clear` forgets a fault after a person has looked. `/trike/why` says what is in the way. `/trike/give_up` is for `/trike/sit`, which uses it to end an arming that is still under way |
 | Diagnostics | `/diagnostics`: state, stop line, faults in words, each motor |
+
+### Who may move a leg
+
+A leg must never move because of an old command. So the driver has rules that hold for every controller:
+
+- **When the motors start, every joint holds where it is.** Nobody who was switched on before that is listened to. The
+  leg may hang somewhere else than when that controller sent its last command.
+- **A controller that is switched on later has to begin where the leg is:** every joint within 0.15 rad (9°), with less
+  than 20 rpm and 3 N·m. It gets all its joints at the same moment. Until then they hold, and the driver writes which
+  joint is how far away.
+- **No joint's target runs faster than 1.5 rad/s (86° a second),** whatever anybody sends. `fastest:=0` at the launch
+  takes this limit away, for a policy that has proven itself in simulation. Its way to the first command stays slow.
+
+`/trike/arm` takes the joints away from everybody, starts the motors and gives them to `leg_controller`. It refuses
+while a program still sends motions to that controller, and says which one. `/trike/sit` is never refused. It also ends
+an arming that is under way, and it has the last word.
+
+Neither of them makes a leg safe to touch. For that the 48 V have to be gone: red button, then look at the voltmeter.
+
+### When something fails
 
 Switching the driver on arms the motors, switching it off lets the leg sit down. If a motor or the cable fails, the
 Teensy decides what the leg does, and the driver reports it. It goes to the state "unconfigured" when the board is
@@ -130,7 +155,8 @@ change of `up`.
 
 **A trained policy.** Write it as a `ros2_control` controller that takes `position`, `kp` and `kd` of the twelve leg
 joints and reads the joint states and the `imu`. It then runs in step with the driver, without topics in between. For a
-first try a node that publishes to a `forward_command_controller` will do. The Teensy draws a straight line from one
+first try a node that publishes to a `forward_command_controller` will do. Let it begin in the pose in which the robot
+stands, or [the driver does not listen to it](#who-may-move-a-leg). The Teensy draws a straight line from one
 command to the next, as the simulation does in training. That costs up to 10 ms of delay, 5 ms on average, and belongs
 into the training.
 
@@ -149,7 +175,9 @@ colcon test-result --verbose
 ```
 
 They start the virtual board by themselves. Among other things they press the stop button in the middle of a motion,
-pull the USB cable, take a motor away, kill and freeze the program, and check that the contactor opens each time. All
+pull the USB cable, take a motor away, kill and freeze the program, and check that the contactor opens each time. They
+say `sit` while the motors start, let an old controller go on sending, and follow the answers of `/trike/arm` out of
+every fault. All
 of them take less than ten minutes on a PC that has nothing else to do (estimated from the processor time).
 
 | What is tested | How well |

@@ -3,6 +3,7 @@
 What counts is the end: whatever happens to the program on the computer, the contactor has to open.
 """
 
+import contextlib
 import os
 import signal
 import subprocess
@@ -16,6 +17,7 @@ from world import program
 
 from trike_bench import ports
 from trike_bench.board import Trouble
+from trike_bench.book import Book
 
 PACKAGE = Path(__file__).resolve().parents[1]
 
@@ -98,10 +100,14 @@ def tool(tmp_path):
 
 
 def close(board):
-    """Somebody presses START. Returns where the board's text ends."""
+    """Somebody presses START, and again if nothing happens: the board gives its permit a moment after it has begun.
+    Returns where the board's text ends."""
     at = len(board.text)
-    board.say("start")
-    return board.until("CONTACTOR  1", after=at)
+    for _ in range(9):
+        board.say("start")
+        with contextlib.suppress(AssertionError):
+            return board.until("CONTACTOR  1", 0.6, after=at)
+    raise AssertionError(f"START does nothing:\n{board.text}")
 
 
 @pytest.mark.parametrize("number", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
@@ -261,10 +267,9 @@ def turning_motor(board, tool):
 
 @pytest.mark.parametrize("number", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGKILL, signal.SIGSTOP])
 def test_a_turning_motor_comes_to_rest(board, tool, number, tmp_path):
-    (tmp_path / "calibration").mkdir()
-    (tmp_path / "calibration/test.yaml").write_text(
-        "schema: triceratops.calibration/v1\nrobot: test\nsynthetic: true\non_rig: A-1\ndrives:\n"
-        "  A-1: {model: X4, name: X4, can_id: 1}\njoints: {}\n", encoding="utf-8")
+    book = Book.open(tmp_path / "calibration/test.yaml")
+    book.content |= {"synthetic": True, "on_rig": "A-1", "drives": {"A-1": {"model": "X4", "name": "X4", "can_id": 1}}}
+    book.save()
     rig, turning = turning_motor(board, tool)
     at = len(rig.text)
     rig.until("ACTIVE", after=at)

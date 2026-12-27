@@ -100,3 +100,15 @@ class TestMove(unittest.TestCase):
         self.assertIn("holds where it is", program.communicate(timeout=20)[0])
         code, said = self.move("stand")             # and it works on
         self.assertEqual(code, 0, said)
+
+    def test_5_one_motion_at_a_time(self):
+        """A second one would pull the leg out of the first."""
+        self.arm()
+        self.assertEqual(self.move("stand")[0], 0)
+        first = self.start("squat", "--times", "2")
+        self.assertIn("Ctrl-C", first.stdout.readline())
+        time.sleep(1.5)
+        code, said = self.move("stand")
+        self.assertEqual(code, 1)
+        self.assertIn("another motion runs", said)
+        self.assertIn("Done", first.communicate(timeout=60)[0])         # and the first one has not noticed it

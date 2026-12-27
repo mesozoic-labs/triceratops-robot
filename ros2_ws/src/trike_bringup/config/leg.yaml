@@ -7,6 +7,7 @@
       leg_controller: {type: joint_trajectory_controller/JointTrajectoryController}
       hardware_components_initial_state:
         inactive: [trike]       # connected and limp. /trike/arm starts the drives
+        shutdown_on_initial_state_failure: false    # no board yet: /trike/arm says so, and connects it when it is there
 
   joint_state_broadcaster:
     ros__parameters:
