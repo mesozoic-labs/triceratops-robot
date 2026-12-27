@@ -10,11 +10,11 @@ that you will have seen the same program work with motors that exist only in you
 
 **Time:** one hour (estimated). **Cost:** nothing new.
 
-| You need | ID | |
+| You need | ID | Good to know |
 | --- | --- | --- |
 | Teensy 4.1 | `TEENSY-4.1` | from the list of the motor rig |
 | USB cable, A to Micro-B | `USB-A-MICROB` | It must carry data. Many cables that came with a charger do not. The one in the list is 0.3 m long. If that is too short, put `USB-A-EXTENSION` from the same list between it and the computer |
-| Computer with Ubuntu 24.04 | | from [chapter 6](06-set-up-the-computer.md). Another system: see [below](#other-computers) |
+| Computer with Ubuntu 24.04 | | from [chapter 6](06-set-up-the-computer.md). Another system: see [other computers](#other-computers) |
 | Internet | | 137 MB of packages for part A and 574 MB for part B, on a computer that has none of them yet |
 | Room on the disk | | 0.5 GB for part A and 3.1 GB for part B |
 

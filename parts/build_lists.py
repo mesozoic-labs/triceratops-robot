@@ -495,7 +495,7 @@ def sums_block(name: str, page: str) -> str:
     if said:
         body.append((f"**With {100 * said.tax:.0f} % sales tax and {whole(said.shipping)} for shipping**",
                      *(f"**{whole(said.all_in(x))}**" for x in total)))
-    return rows(("", "Low", "Likely", "High"), body)
+    return rows(("Kind of part", "Low", "Likely", "High"), body)
 
 
 def leave_out_block(name: str, page: str) -> str:
@@ -567,13 +567,13 @@ def made_block(name: str, page: str) -> str:
     for x in sorted((x for x in lines(name) if x.shop == "laser"), key=lambda x: x.ids):
         part = made[x.ids[0]]
         files = {f.rsplit(".", 1)[1]: link(f.rsplit(".", 1)[1].upper(), f"{folder}/{f}", page) for f in part["files"]}
-        body.append((f"`{x.ids[0]}`<br>{part['name']}", x.order, f"{part['material']}<br>{part['stock']}",
-                     " × ".join(f"{side:g}" for side in part["size_mm"][:2]) + " mm",
+        size = " × ".join(f"{side:g}" for side in part["size_mm"][:2])
+        body.append((f"`{x.ids[0]}`<br>{part['name']}", x.order, f"{part['material']}<br>{part['stock']}<br>{size} mm",
                      " ".join(files[k] for k in ("dxf", "pdf", "step")),
                      f"**{whole(x.price)}**<br>{whole(x.low)} to {whole(x.high)}"))
-    body.append(("together", "", "", "", "", "**{1}**<br>{0} to {2}".format(*map(whole, add(
+    body.append(("together", "", "", "", "**{1}**<br>{0} to {2}".format(*map(whole, add(
         x for x in lines(name) if x.shop == "laser")))))
-    return rows(("Part", "Pieces", "Material and sheet", "Size", "Files", "Fair price for all pieces"), body)
+    return rows(("Part", "Pieces", "Material, sheet, size", "Files", "Fair price for all pieces"), body)
 
 
 def pictures_block(name: str, page: str) -> str:

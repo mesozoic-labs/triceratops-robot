@@ -1,7 +1,9 @@
-"""The robot in nine steps, each paid by itself: makes the tables of docs/steps.md from steps.yaml and the bills.
+"""The robot in nine stages, each paid by itself: makes the tables of docs/steps.md from steps.yaml and the bills.
 
-    python -m parts.steps               check everything, then write the tables into docs/steps.md
-    python -m parts.steps --check       check, and say whether the page is up to date; writes nothing
+In this program and in steps.yaml a stage is called a step. On the pages it is a stage, because a chapter has steps.
+
+    python -m parts.steps               check everything, then write the tables into docs/steps.md, and parts/steps.json
+    python -m parts.steps --check       check, and say whether both are up to date; writes nothing
     python -m parts.steps --pace 1500   show when you pay what if you put aside $1,500 a month
     python -m parts.steps --json        the steps with today's costs, for other programs
     python -m parts.steps --names       every amount that steps.yaml can take from another list
@@ -32,6 +34,7 @@ from parts.build_lists import (HERE, STAGES, all_tools, anchor, domain, link, pr
 from robot.definition import ROOT, load as robot_definition
 
 PAGE = "docs/steps.md"
+FOR_PROGRAMS = "parts/steps.json"               # the website makes its own table of the stages from it
 GUIDE = "docs/guide/README.md"                  # its table has the same steps
 TOOLS = STAGES["rig"].tools                     # adds up the tools for the rig
 MARK = re.compile(r"(<!-- made by parts/steps\.py: ([\w ]+) -->\n)(.*?)(<!-- end: \2 -->)", re.S)
@@ -222,7 +225,7 @@ def problems() -> Iterator[str]:
     yield from check_rig()
     yield from check_motors()
     if legs_one_by_one() <= data()["at_once"]:
-        yield f"legs: \"{LEGS}\" cost {whole(legs_one_by_one())} in steps 2 to 4. Is `at_once` still right?"
+        yield f"legs: \"{LEGS}\" cost {whole(legs_one_by_one())} in stages 2 to 4. Is `at_once` still right?"
     for page, some in data()["quotes"].items():
         text = " ".join(read(page).split())
         yield from (f"{page} no longer says \"{x}\". Is {PAGE} still right? Then correct `quotes`"
@@ -242,7 +245,7 @@ def check_order() -> Iterator[str]:
     before: set[str] = set()
     for step in data()["steps"]:
         for x in (*step.get("payments", []), *([step["reached"]] if "reached" in step else [])):
-            yield from (f"step {step['number']}, {x['name']}: waits for \"{name}\", which does not come before it"
+            yield from (f"stage {step['number']}, {x['name']}: waits for \"{name}\", which does not come before it"
                         for name in x.get("after", {}) if name not in before)
             before.add(x["name"])
 
@@ -255,7 +258,7 @@ def guide_table() -> dict[str, list[str]]:
 
 
 def check_step(step: Step) -> Iterator[str]:
-    here = f"step {step.number}"
+    here = f"stage {step.number}"
     said = guide_table().get(f"{step.number}. {step.name}")
     if said is None:
         yield f"{here}: {GUIDE} does not call it \"{step.name}\""
@@ -270,7 +273,7 @@ def check_step(step: Step) -> Iterator[str]:
             yield f"{here}, {x.text}: a shop's price needs its date"
     now = step.amount.likely
     if (abs(now - step.told) > MOVED) != bool(step.moved):
-        yield (f"{here}: {whole(now)} today, {whole(step.told)} when the steps were decided. "
+        yield (f"{here}: {whole(now)} today, {whole(step.told)} when the stages were decided. "
                + ("Take `moved` out" if step.moved else "Say why under `moved`"))
 
 
@@ -329,7 +332,7 @@ def steps_block() -> str:
     body.append(("**Together**", "", f"**{about(total.likely)}**<br>{span(total)}", "", ""))
     body.append((f"**With {100 * data()['reserve']:.0f} % in reserve**", "",
                  f"**{about(total.likely * (1 + data()['reserve']))}**", "", ""))
-    head = ("Step", "What you have at the end", "Likely cost,<br>low to high", "Sum so far", "How far it is")
+    head = ("Stage", "What you have at the end", "Likely cost,<br>low to high", "Sum so far", "How far it is")
     return rows(head, body) + "\n\n" + wrapped(
         f"US dollars, with {100 * data()['tax']:.0f} % sales tax and shipping in the United States. Elsewhere count "
         "with your own tax, and with duty on what comes from abroad.")
@@ -358,7 +361,7 @@ def moved_block() -> str:
     body = [(f"{x.number}. {x.name}", f"{whole(x.told)} then, {whole(round(x.amount.likely, -1))} today. {x.moved}")
             for x in all_steps() if x.moved]
     told, today = sum(x.told for x in all_steps()), add(x.amount for x in all_steps()).likely
-    return points([*body, ("All nine steps", f"{whole(told)} then, {about(today)} today.")])
+    return points([*body, ("All nine stages", f"{whole(told)} then, {about(today)} today.")])
 
 
 def stop_block() -> str:
@@ -368,7 +371,7 @@ def stop_block() -> str:
         so_far += x.amount.likely
         if x.stop:
             body.append((f"{x.number}. {x.name}", about(so_far), x.stop))
-    return rows(("After step", "Paid so far", "What you have"), body)
+    return rows(("After stage", "Paid so far", "What you have"), body)
 
 
 def nearest(months: float) -> int:
@@ -390,7 +393,7 @@ def pace_table(rates: Iterable[float]) -> str:
             body.append(line(step.reached["name"], step.reached["name"], bold="**"))
     last = all_steps()[-1].reached["name"]
     body.append(line(last, f"{last}, if everything takes a quarter longer", slower=data()["slower"]))
-    body.append(line(last, f"{last}, if no order goes out before all tests of the step before", strict=True))
+    body.append(line(last, f"{last}, if no order goes out before all tests of the stage before", strict=True))
     return rows(("Order", "Pay,<br>then wait",
                  *(f"{whole(x)} a month" if x < 50_000 else "Money is no question" for x in rates)), body)
 
@@ -404,7 +407,7 @@ def pace_block() -> str:
     return pace_table(rates) + "\n\n" + wrapped(
         f"**The first public demo is possible about {nearest(fast)} months after the first order with "
         f"{whole(rates[1])} a month,** and after about {nearest(slow)} with {whole(rates[0])}. More than "
-        f"{whole(rates[1])} a month saves {saves}, because each step waits for the tests of the one before.")
+        f"{whole(rates[1])} a month saves {saves}, because each stage waits for the tests of the one before.")
 
 
 def motors_block() -> str:
@@ -432,7 +435,7 @@ def motors_block() -> str:
 
 def again_block() -> str:
     """Parts that work again in a later step."""
-    return rows(("What", "Bought in step", "Works again in step", "New it costs"),
+    return rows(("What", "Bought in stage", "Works again in stage", "New it costs"),
                 [(x["text"], x["from"], x["to"], whole(cost(x).likely)) for x in data()["again"]])
 
 
@@ -463,7 +466,7 @@ def sums_block() -> str:
             body.append((extra, *map(whole, x.extra), ""))
             if len(step.payments) > 1:
                 body.append((f"*{x.name}*", *(f"*{whole(y)}*" for y in x.amount), ""))
-        body.append((f"**Step {step.number}**", *(f"**{whole(y)}**" for y in step.amount), ""))
+        body.append((f"**Stage {step.number}**", *(f"**{whole(y)}**" for y in step.amount), ""))
         out += [f"### {step.number}. {step.name}", rows(("What", "Low", "Likely", "High", "Source"), body),
                 points((y.text, y.note) for x in step.payments for y in x.lines if y.note)]
     return "\n\n".join(out)
@@ -480,18 +483,20 @@ def page_text() -> str:
 
 
 def for_programs() -> str:
-    """The steps in JSON. Dollars with tax and shipping."""
-    out, so_far = [], 0.0
+    """The stages in JSON. Dollars with tax and shipping, and in words as the page rounds them."""
+    out, so_far = [], Amount(0.0, 0.0, 0.0)
     for x in all_steps():
-        so_far += x.amount.likely
+        so_far = add((so_far, x.amount))
         out.append({"number": x.number, "name": x.name, "brings": x.brings, "state": x.state, "stop": x.stop,
-                    **{which: round(y) for which, y in x.amount._asdict().items()}, "so_far": round(so_far)})
+                    **{which: round(y) for which, y in x.amount._asdict().items()}, "so_far": round(so_far.likely),
+                    **{name: {which: about(y) for which, y in amount._asdict().items()}
+                       for name, amount in (("about", x.amount), ("about_so_far", so_far))}})
     return json.dumps(out, indent=2, ensure_ascii=False)
 
 
 def main(words: list[str] | None = None) -> int:
     ask = argparse.ArgumentParser(prog="python -m parts.steps", description="Makes the tables of docs/steps.md.")
-    ask.add_argument("--check", action="store_true", help="only say whether the page is up to date")
+    ask.add_argument("--check", action="store_true", help="only say whether both files are up to date")
     ask.add_argument("--pace", type=float, metavar="DOLLARS", help="show the dates for another amount per month")
     ask.add_argument("--json", action="store_true", help="show the steps with today's costs, for other programs")
     ask.add_argument("--names", action="store_true", help="show what steps.yaml can take from other lists")
@@ -508,12 +513,14 @@ def main(words: list[str] | None = None) -> int:
     if asked.pace or asked.json:
         print(pace_table([asked.pace]) if asked.pace else for_programs())
         return 0
-    if (text := page_text()) != read(PAGE):
+    for name, text in {PAGE: page_text(), FOR_PROGRAMS: for_programs() + "\n"}.items():
+        if (ROOT / name).is_file() and read(name) == text:
+            continue
         if asked.check:
-            print(f"OUT OF DATE {PAGE}\nrun python -m parts.steps")
+            print(f"OUT OF DATE {name}\nrun python -m parts.steps")
             return 1
-        (ROOT / PAGE).write_text(text, encoding="utf-8", newline="\n")
-        print("wrote", PAGE)
+        (ROOT / name).write_text(text, encoding="utf-8", newline="\n")
+        print("wrote", name)
     for x in all_steps():
         print(f"{x.number}. {x.name:40} {whole(x.amount.likely):>8}   {span(x.amount)}")
     total = add(x.amount for x in all_steps()).likely

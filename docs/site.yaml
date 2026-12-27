@@ -18,25 +18,25 @@ pages:
   stages: docs/steps.md
   changes: docs/CHANGES.md
 
-# The stages, from the first look to the finished robot. In this file "stage" is what `parts/steps.yaml` calls a step.
+# The stages, from the first look to the finished robot. `parts/steps.yaml` calls them steps.
 stages:
   data: parts/steps.json        # name, what it brings, state, costs: made by `python -m parts.steps --json`
-  table: docs/guide/README.md#the-steps       # the website puts its ladder in the place of this table and its picture
+  table: docs/guide/README.md#the-stages      # the website puts its ladder in the place of this table and its picture
   path:                         # one line for each stage in the data, in the same order
     # ready    a stranger can do it today. Nothing may be ordered from the pages of a stage without this word
     # block    its chapters, see below. `from: owner/repository` takes the block of that repository
     # begin    for a stage without chapters: where it is described
     # before   what has to be true before anybody pays for it
     - {number: 0, ready: true, begin: docs/guide/README.md#what-you-can-do-today-for-nothing}
-    - {number: 1, ready: true, block: motor-rig, before: docs/steps.md#gate-a-before-step-1-you-are-ready}
-    - {number: 2, block: first-hind-leg, before: docs/steps.md#gate-b-before-step-2-the-motors-have-answered}
-    - {number: 3, before: docs/steps.md#gate-c-before-step-3-the-first-leg-has-lived-through-a-stumble}
-    - {number: 4, before: docs/steps.md#gate-d-before-steps-4-and-5-the-front-leg-has-passed-too}
-    - {number: 5, before: docs/steps.md#gate-d-before-steps-4-and-5-the-front-leg-has-passed-too}
-    - {number: 6, before: docs/steps.md#before-steps-6-to-9}
-    - {number: 7, before: docs/steps.md#before-steps-6-to-9}
-    - {number: 8, before: docs/steps.md#before-steps-6-to-9}
-    - {number: 9, before: docs/steps.md#before-steps-6-to-9}
+    - {number: 1, ready: true, block: motor-rig, before: docs/steps.md#gate-a-before-stage-1-you-are-ready}
+    - {number: 2, block: first-hind-leg, before: docs/steps.md#gate-b-before-stage-2-the-motors-have-answered}
+    - {number: 3, before: docs/steps.md#gate-c-before-stage-3-the-first-leg-has-lived-through-a-stumble}
+    - {number: 4, before: docs/steps.md#gate-d-before-stages-4-and-5-the-front-leg-has-passed-too}
+    - {number: 5, before: docs/steps.md#gate-d-before-stages-4-and-5-the-front-leg-has-passed-too}
+    - {number: 6, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+    - {number: 7, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+    - {number: 8, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+    - {number: 9, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
 
 # A block is a set of chapters that other robots can use too. Its name never changes: the readers' ticks hang on it.
 # The chapters stand in the order in which a person does them.

@@ -19,17 +19,17 @@ order the plates. If you cannot wait: the plates `TR-R-102` and `TR-R-112` fit b
 
 <!-- made by parts/build_lists.py: rig made parts -->
 
-| Part | Pieces | Material and sheet | Size | Files | Fair price for all pieces |
-| --- | --- | --- | --- | --- | --- |
-| `TR-R-101`<br>Drive plate X4 | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in | 165 × 165 mm | [DXF](../../machine/rig/TR-R-101_drive_plate_x4.dxf) [PDF](../../machine/rig/TR-R-101_drive_plate_x4.pdf) [STEP](../../machine/rig/TR-R-101_drive_plate_x4.step) | **$25**<br>$16 to $40 |
-| `TR-R-102`<br>Drive plate X6 | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in | 165 × 165 mm | [DXF](../../machine/rig/TR-R-102_drive_plate_x6.dxf) [PDF](../../machine/rig/TR-R-102_drive_plate_x6.pdf) [STEP](../../machine/rig/TR-R-102_drive_plate_x6.step) | **$26**<br>$17 to $42 |
-| `TR-R-111`<br>Spacer X4 | 2 | 6061-T6 aluminium<br>5 mm plate, or 3/16 in | 35.5 × 35.5 mm | [DXF](../../machine/rig/TR-R-111_spacer_x4.dxf) [PDF](../../machine/rig/TR-R-111_spacer_x4.pdf) [STEP](../../machine/rig/TR-R-111_spacer_x4.step) | **$15**<br>$10 to $25 |
-| `TR-R-112`<br>Spacer X6 | 2 | 6061-T6 aluminium<br>5 mm plate, or 3/16 in | 55.5 × 55.5 mm | [DXF](../../machine/rig/TR-R-112_spacer_x6.dxf) [PDF](../../machine/rig/TR-R-112_spacer_x6.pdf) [STEP](../../machine/rig/TR-R-112_spacer_x6.step) | **$19**<br>$12 to $31 |
-| `TR-R-113`<br>Face plate | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in | 100 × 100 mm | [DXF](../../machine/rig/TR-R-113_face_plate.dxf) [PDF](../../machine/rig/TR-R-113_face_plate.pdf) [STEP](../../machine/rig/TR-R-113_face_plate.step) | **$28**<br>$18 to $44 |
-| `TR-R-114`<br>Ring | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in | 100 × 100 mm | [DXF](../../machine/rig/TR-R-114_ring.dxf) [PDF](../../machine/rig/TR-R-114_ring.pdf) [STEP](../../machine/rig/TR-R-114_ring.step) | **$15**<br>$10 to $24 |
-| `TR-R-121`<br>Lever arm | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in | 225 × 100 mm | [DXF](../../machine/rig/TR-R-121_lever_arm.dxf) [PDF](../../machine/rig/TR-R-121_lever_arm.pdf) [STEP](../../machine/rig/TR-R-121_lever_arm.step) | **$22**<br>$14 to $34 |
-| `TR-R-122`<br>Disc | 1 | S235 steel<br>6 mm plate, or 1/4 in, any mild steel | 320 × 320 mm | [DXF](../../machine/rig/TR-R-122_disc.dxf) [PDF](../../machine/rig/TR-R-122_disc.pdf) [STEP](../../machine/rig/TR-R-122_disc.step) | **$38**<br>$25 to $61 |
-| together |  |  |  |  | **$189**<br>$123 to $302 |
+| Part | Pieces | Material, sheet, size | Files | Fair price for all pieces |
+| --- | --- | --- | --- | --- |
+| `TR-R-101`<br>Drive plate X4 | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in<br>165 × 165 mm | [DXF](../../machine/rig/TR-R-101_drive_plate_x4.dxf) [PDF](../../machine/rig/TR-R-101_drive_plate_x4.pdf) [STEP](../../machine/rig/TR-R-101_drive_plate_x4.step) | **$25**<br>$16 to $40 |
+| `TR-R-102`<br>Drive plate X6 | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in<br>165 × 165 mm | [DXF](../../machine/rig/TR-R-102_drive_plate_x6.dxf) [PDF](../../machine/rig/TR-R-102_drive_plate_x6.pdf) [STEP](../../machine/rig/TR-R-102_drive_plate_x6.step) | **$26**<br>$17 to $42 |
+| `TR-R-111`<br>Spacer X4 | 2 | 6061-T6 aluminium<br>5 mm plate, or 3/16 in<br>35.5 × 35.5 mm | [DXF](../../machine/rig/TR-R-111_spacer_x4.dxf) [PDF](../../machine/rig/TR-R-111_spacer_x4.pdf) [STEP](../../machine/rig/TR-R-111_spacer_x4.step) | **$15**<br>$10 to $25 |
+| `TR-R-112`<br>Spacer X6 | 2 | 6061-T6 aluminium<br>5 mm plate, or 3/16 in<br>55.5 × 55.5 mm | [DXF](../../machine/rig/TR-R-112_spacer_x6.dxf) [PDF](../../machine/rig/TR-R-112_spacer_x6.pdf) [STEP](../../machine/rig/TR-R-112_spacer_x6.step) | **$19**<br>$12 to $31 |
+| `TR-R-113`<br>Face plate | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in<br>100 × 100 mm | [DXF](../../machine/rig/TR-R-113_face_plate.dxf) [PDF](../../machine/rig/TR-R-113_face_plate.pdf) [STEP](../../machine/rig/TR-R-113_face_plate.step) | **$28**<br>$18 to $44 |
+| `TR-R-114`<br>Ring | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in<br>100 × 100 mm | [DXF](../../machine/rig/TR-R-114_ring.dxf) [PDF](../../machine/rig/TR-R-114_ring.pdf) [STEP](../../machine/rig/TR-R-114_ring.step) | **$15**<br>$10 to $24 |
+| `TR-R-121`<br>Lever arm | 1 | 6061-T6 aluminium<br>6 mm plate, or 1/4 in<br>225 × 100 mm | [DXF](../../machine/rig/TR-R-121_lever_arm.dxf) [PDF](../../machine/rig/TR-R-121_lever_arm.pdf) [STEP](../../machine/rig/TR-R-121_lever_arm.step) | **$22**<br>$14 to $34 |
+| `TR-R-122`<br>Disc | 1 | S235 steel<br>6 mm plate, or 1/4 in, any mild steel<br>320 × 320 mm | [DXF](../../machine/rig/TR-R-122_disc.dxf) [PDF](../../machine/rig/TR-R-122_disc.pdf) [STEP](../../machine/rig/TR-R-122_disc.step) | **$38**<br>$25 to $61 |
+| together |  |  |  | **$189**<br>$123 to $302 |
 
 <!-- end: rig made parts -->
 
@@ -40,7 +40,7 @@ button **Code** on [the front page](../../README.md), then **Download ZIP**. The
 
 Both work, and the files are the same. **Mixing them is what goes wrong.** Decide once, for all parts:
 
-|  | Metric | US |
+| Part | Metric | US |
 | --- | --- | --- |
 | Drive plates, face plate, ring, lever arm: aluminium | 6 mm | 1/4 in (0.250 in, 6.35 mm) |
 | Spacers: aluminium | 5 mm, or 3/16 in | **only 3/16 in** (0.187 in, 4.75 mm) |
@@ -206,7 +206,7 @@ while you wait. The drawings: [board](../../machine/rig/TR-R-141_base_board.pdf)
 | The stand of the leg | [`machine/stand/`](../../machine/stand/) | not ready to order: it waits for the leg |
 | The first hind leg | [`machine/leg/`](../../machine/leg/) | not ready: it is being made lighter |
 | The head | [`machine/head/`](../../machine/head/) | not ready: drawn, then paused until the robot walks |
-| The circuit board of leg and robot | [its own page](../../electrical/pcb/README.md) | drawn and checked on the computer. The rig does not need it |
+| The circuit board of leg and robot | [the page of the circuit board](../../electrical/pcb/README.md) | drawn and checked on the computer. The rig does not need it |
 | Front leg, body, tail | | not drawn |
 
 ## Check before you go on

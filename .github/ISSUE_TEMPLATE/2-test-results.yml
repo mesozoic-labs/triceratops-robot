@@ -31,6 +31,12 @@ body:
     attributes:
       label: How did you measure it?
       description: Only if none of our programs did it. With what, how often, how sure are you?
+  - type: input
+    id: hours
+    attributes:
+      label: How many hours did it take?
+      description: Hands on, per chapter if you know it. Your hours will replace our estimate.
+      placeholder: "Chapter 4: 3 h, chapter 5: 5 h"
   - type: textarea
     id: unusual
     attributes:

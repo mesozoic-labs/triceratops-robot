@@ -1,5 +1,8 @@
 # 4. Build the motor rig
 
+**You need:** the bought parts from [chapter 2](02-order-the-rig.md) and the made parts from
+[chapter 3](03-order-made-parts.md), counted and measured.
+
 **Status, December 2026: designed and checked on the computer. Not bought, not built.**
 
 **What you will have at the end:** a board on your table with one X4 on a black plate, a clear sheet in front of it and
@@ -328,6 +331,9 @@ Start with the X4. Write down the type and the serial number of the drive first:
 **If a screw does not start,** do not force it: compare the circle of holes with the table in
 [Before you start](#before-you-start).
 
+**The usual mistake:** an X4 fits in six positions, and it sits one hole too far. Then its plugs point to the side. With
+the small single hole at the bottom, one large plug has to point straight up.
+
 ## Step 5. Spacers and face plate
 
 The face plate stays on the drive in every test. The bolt in its middle centers the disc and the arm. Later it also
@@ -509,25 +515,28 @@ The cable ties are in the `SMALL-SET` of the electronics.
 
 ## Check before you go on
 
-Everything is still without power.
+Everything is still without power. Behind each line stands where to look if it is not true.
 
-| Check | Pass | If not |
-| --- | --- | --- |
-| Push the top of each post behind the drive, as hard as you would push a stuck door | Nothing moves, nothing rocks | Clamps, brackets, step 2 |
-| Turn the face plate by hand, one full turn | The same light resistance all the way, nothing touches | Steps 5 and 6 |
-| Paint lines on the six screws of the drive | Unbroken | 1.2 N·m, new lines |
-| Large plug that points down | Covered | Step 4 |
-| Lift the sheet out and let it down again | No jamming. It stays in both slots when you push it aside. | Step 7 |
-| Hand on the stop button | More than a hand's width of room between button and sheet | Step 8 |
-| Stop button, both pairs of contacts, with the multimeter | Closed. Pressed: open, and they stay open until you turn the button back. | Replace it |
-| Earth screw to both rails and both posts | Less than 0.5 Ω | Step 8, point 5 |
-| A screw of the drive to the earth screw | More than 1 MΩ | Something bridges an insulator: a screw, a wire, a tool |
-| Pull at the board | It does not move on the table | Clamps |
-| Behind the sheet | No tool, no loose screw, no cable near the face plate | Clear it |
+- [ ] You pushed the top of each post behind the drive as hard as a stuck door, and nothing moved or rocked. If not:
+      clamps, brackets, step 2.
+- [ ] The face plate turns by hand, one full turn, with the same light resistance all the way, and touches nothing. If
+      not: steps 5 and 6.
+- [ ] The paint lines on the six screws of the drive are unbroken. If not: 1.2 N·m and new lines.
+- [ ] The large plug that points down is covered. If not: step 4.
+- [ ] The sheet lifts out and comes down again without jamming, and stays in both slots when you push it aside. If not:
+      step 7.
+- [ ] Your hand on the stop button has more than a hand's width of room to the sheet. If not: step 8.
+- [ ] Both pairs of contacts in the stop button are closed on the multimeter. Pressed they are open, and stay open until
+      you turn the button back. If not: replace the button.
+- [ ] From the earth screw to both rails and both posts the meter shows less than 0.5 Ω. If not: step 8, point 5.
+- [ ] From a screw of the drive to the earth screw it shows more than 1 MΩ. If not: a screw, a wire or a tool bridges an
+      insulator.
+- [ ] You pulled at the board, and it did not move on the table. If not: the clamps.
+- [ ] Behind the sheet lies no tool and no loose screw, and no cable hangs near the face plate.
 
 Next: [chapter 5, wire the rig](05-wire-the-rig.md).
 
-## Change the setup for a test
+## Later: change the setup for a test
 
 [Chapter 9](09-test-the-motors.md) says which setup a test needs. What stands now is the free setup: nothing sits on the
 face plate.
@@ -575,6 +584,9 @@ the reference, so weigh and measure it.
 
 **Right when** the disc turns freely in front of the rails and its rim runs true to 2 mm. **If it wobbles more,** look
 for dirt or a burr between disc, ring and face plate.
+
+**The usual mistake:** the ring has been left out. Then disc or arm lies on the heads of the six small screws, not on a
+flat face, and comes loose.
 
 ### Step 10. The lever arm and the load cell (setup A)
 
@@ -638,6 +650,10 @@ and hear no click when you push and pull the end of the arm. **If it clicks,** a
 play. A rod end with play must be replaced, because it falsifies every reading near zero. **If the arm is not level,**
 the insulators are too high or too low: step 3.
 
+**The usual mistake:** the rod end sits in the other hole of the arm. Nothing looks wrong, but every torque that the
+programs show is wrong by 30 % or more. 110 mm for an X4, 160 mm for an X6, unless chapter 9 names another one for a
+test.
+
 **If an X4 clicks in a test with high torque** and its angle at rest has moved by a degree or two, the face plate has
 slipped on the output. Take it off, clean the faces and do step 5 again with six new M3 × 20: the old ones are bent.
 
@@ -694,9 +710,9 @@ braking the disc can be 60 °C warmer than the room near the cork, and it has no
 
 ![What is different with an X6](images/rig/change-x6.png)
 
-1. Take the power off [as before every change](#change-the-setup-for-a-test), and wait until motor and plate show less
-   than 45 °C. Take arm, disc or brake off. Unplug the motor lead and take the tape of sensor 1 off. Take out the four
-   M8 × 16 at the corners and lift the plate off with its drive.
+1. Take the power off [as before every change](#later-change-the-setup-for-a-test), and wait until motor and plate show
+   less than 45 °C. Take arm, disc or brake off. Unplug the motor lead and take the tape of sensor 1 off. Take out the
+   four M8 × 16 at the corners and lift the plate off with its drive.
 2. Take the six M3 × 20 out of the face plate and pull it off the X4 with its bolt. The threadlocker gives way with a
    firm turn of the key. Keep pins and spacers with the X4.
 3. Wipe the X6 (0.82 kg) and its plate `TR-R-102` as in step 4, and screw them together. Only one face fits, the one
@@ -718,7 +734,7 @@ braking the disc can be 60 °C warmer than the room near the cork, and it has no
 **Right when** the same checks pass as in steps 4 to 6. The X6 is harder to turn by hand than the X4: take the face
 plate with both hands.
 
-## After the tests
+## Later: after the tests
 
 **Do not give any part away yet.** The X4 goes into the first leg and the X6 into the robot. The board, the profiles,
 the brackets, the clear sheet, the load cell, two clamps and the steel disc become the stand for the first leg: [what

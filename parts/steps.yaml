@@ -1,4 +1,6 @@
-# The robot in nine steps, each paid by itself: what every step brings, what it costs, what it has to wait for.
+# The robot in nine stages, each paid by itself: what every stage brings, what it costs, what it has to wait for. In this
+# file a stage is called a step.
+#
 # `python -m parts.steps` makes the tables of docs/steps.md from this file. Nothing has been ordered, and no shop has
 # made an offer.
 #
@@ -73,7 +75,7 @@ steps:
              basis: read, source: "electrical/bill.yaml",
              note: "What the leg needs besides the electronics of the rig. The safety relay alone is {PNOZ-S5} of it."}
           - {text: "Two circuit boards, made and fitted", take: {TR-E-101-102: 1}, basis: estimated,
-             source: "electrical/pcb/README.md#price", note: "One is the spare. It goes into the body in step 5."}
+             source: "electrical/pcb/README.md#price", note: "One is the spare. It goes into the body in stage 5."}
           - {text: "Duty on these boards, 37.5 %", take: {TR-E-101-102: 0.375}, basis: estimated,
              source: "electrical/pcb/README.md#shipping-and-duty",
              note: "In the United States, on boards from China. It changes often."}
@@ -180,7 +182,7 @@ steps:
           - {text: "Plugs, sockets and wires in the body", low: 120, likely: 170, high: 300, basis: estimated,
              note: "For four legs and the power cable. A data socket alone is {M12-SOCKET-5F}, and the body has four."}
           - {text: "Small controller and plugs for the circuit board", take: {TEENSY-4.1: 1, BOARD-PLUGS: 1},
-             basis: read, source: "electrical/bill.yaml", note: "The board itself is the spare one of step 2."}
+             basis: read, source: "electrical/bill.yaml", note: "The board itself is the spare one of stage 2."}
           - {text: "Motion sensor BNO085", low: 24.95, likely: 29.50, high: 35, basis: read, date: 2026-12-24,
              source: "https://www.adafruit.com/products/4754"}
           - {text: "Second small controller", low: 30, likely: 45, high: 100, basis: estimated,
@@ -264,7 +266,7 @@ steps:
     state: room, weight and plugs are kept for them
     told: 2700
     moved: >-
-      The amount for the skin in the old parts record covers the head too, whose skin is already in step 7. And
+      The amount for the skin in the old parts record covers the head too, whose skin is already in stage 7. And
       loudspeaker, touch pads and lights cost less than was thought.
     payments:
       - name: Tail, voice, lights, skin

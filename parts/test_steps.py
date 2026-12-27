@@ -1,4 +1,4 @@
-"""Tests of the plan in nine steps, in a few seconds. Run from the root of the repository:
+"""Tests of the plan in nine stages, in a few seconds. Run from the root of the repository:
 
     python -m pytest parts/test_steps.py
 """
@@ -58,7 +58,7 @@ def test_the_tables_add_up():
         cells = [[c.strip() for c in row.strip("|").split(" | ")][:4] for row in table.splitlines()[2:]]
         amounts = [[lists.number(c.strip("*$")) for c in row[1:]] for row in cells if not row[0].startswith("*")]
         total = [lists.number(c.strip("*$")) for c in cells[-1][1:]]
-        assert cells[-1][0] == f"**Step {step.number}**"
+        assert cells[-1][0] == f"**Stage {step.number}**"
         for i in range(3):                                                  # each line is rounded to a dollar
             assert abs(sum(x[i] for x in amounts) - total[i]) <= len(amounts) / 2 + 1, (step.number, i)
 

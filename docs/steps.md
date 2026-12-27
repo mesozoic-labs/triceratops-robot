@@ -1,24 +1,24 @@
-# The robot in nine steps, each paid by itself
+# The robot in nine stages, each paid by itself
 
 **Status, December 2026: a plan. Nothing has been ordered or built, and no shop has made an offer.** The owner of this
-project chose this order on 24 December 2026, and approved the order list of step 1, up to $3,000. Every later step
+project chose this order on 24 December 2026, and approved the order list of stage 1, up to $3,000. Every later stage
 gets a list and an answer of its own (D82 and D83 in the
-[decision log](../hardware/triceratops_build/DECISION_LOG.md)).
+[decision log](../hardware/triceratops_build/DECISION_LOG.md), which calls the stages steps).
 
-You pay for one step at a time. Each one ends with something that works, and its tests say whether the money for the
+You pay for one stage at a time. Each one ends with something that works, and its tests say whether the money for the
 next one is well spent. How to build them stands in [the guide](guide/README.md), so far for the rig and parts of the
 first leg.
 
 > [!CAUTION]
-> Step 0 is for everybody. From step 1 on you work with 48 V and with motors that break fingers. While they have power,
-> a second person is near you, and children and visitors are out of the room. Read [Safety](../SAFETY.md) before you
-> pay for anything.
+> Stage 0 is for everybody. From stage 1 on you work with 48 V and with motors that break fingers. While they have
+> power, a second person is near you, and children and visitors are out of the room. Read [Safety](../SAFETY.md) before
+> you pay for anything.
 
-## The nine steps
+## The nine stages
 
 <!-- made by parts/steps.py: steps -->
 
-| Step | What you have at the end | Likely cost,<br>low to high | Sum so far | How far it is |
+| Stage | What you have at the end | Likely cost,<br>low to high | Sum so far | How far it is |
 | --- | --- | --- | --- | --- |
 | 0. Look at it on your computer | A simulated robot that bows for you, and a virtual motor that you have stopped yourself | **$0** | $0 | works today |
 | [1. Motor rig](#1-motor-rig) | One motor after the other on a table, measured. You know which ones the robot needs | **$2,800**<br>$2,300 to $4,800 | $2,800 | designed and checked. Files and chapters are here |
@@ -73,11 +73,11 @@ times (estimated). In return you pay for no leg twice when the first one shows a
 
 ## Where you can stop
 
-After these steps you have something whole:
+After these stages you have something whole:
 
 <!-- made by parts/steps.py: stop -->
 
-| After step | Paid so far | What you have |
+| After stage | Paid so far | What you have |
 | --- | --- | --- |
 | 1. Motor rig | $2,800 | A test stand for both kinds of motors, and numbers about them that stand in no data sheet |
 | 2. First hind leg with its control box | $6,900 | A leg on its stand that you can teach to move. Not for visitors: it breaks hands |
@@ -86,7 +86,7 @@ After these steps you have something whole:
 
 <!-- end: stop -->
 
-**Start for less:** step 0 costs nothing. Step 1 can begin
+**Start for less:** stage 0 costs nothing. Stage 1 can begin
 [with the smaller motor alone](guide/02-order-the-rig.md#what-it-costs-and-what-can-wait). And
 [the head on a stand](../cad/head/README.md) is a small project of its own for your desk, without rig and legs. Its
 guide is not written yet.
@@ -115,10 +115,10 @@ its tests. The other columns count months from the day on which you order the ri
 | 9. Spares, road case, barriers | $2,780<br>2 weeks | 13 | 9 | 8 |
 | **First public demo** |  | **14** | **11** | **11** |
 | First public demo, if everything takes a quarter longer |  | 15 | 13 | 13 |
-| First public demo, if no order goes out before all tests of the step before |  | 16 | 14 | 14 |
+| First public demo, if no order goes out before all tests of the stage before |  | 16 | 14 | 14 |
 
 **The first public demo is possible about 11 months after the first order with $3,000 a month,** and after about 14 with
-$2,000. More than $3,000 a month saves a week at most, because each step waits for the tests of the one before.
+$2,000. More than $3,000 a month saves a week at most, because each stage waits for the tests of the one before.
 
 <!-- end: pace -->
 
@@ -126,10 +126,10 @@ What the table assumes:
 
 1. **Everything works at the first try.** The last two lines show what happens when it does not, and when you order
    nothing early.
-2. **The drawings are ready when their turn comes.** Today that is true for step 1 only.
+2. **The drawings are ready when their turn comes.** Today that is true for stage 1 only.
 3. You put aside the same amount at the start of every month, and keep what is left. With $2,000 a month the rig is paid
    for with the second amount, so you begin to save a month before you order.
-4. All times are estimated. A single part can hold up a step for months when it is sold out, such as two parts of
+4. All times are estimated. A single part can hold up a stage for months when it is sold out, such as two parts of
    [the body](#5-body-with-computer).
 5. [What is safe to order early](#what-you-may-order-early-and-what-never) is ordered early.
 
@@ -139,18 +139,18 @@ For another amount in a month:
 python -m parts.steps --pace 1500
 ```
 
-## What has to be true before you pay for the next step
+## What has to be true before you pay for the next stage
 
 [The guide](guide/README.md#the-gates) calls these places gates A to D. The numbers here are calculated or simulated.
 Your tests replace them.
 
-### Gate A, before step 1: you are ready
+### Gate A, before stage 1: you are ready
 
 You have pressed the red button of the virtual rig, and you have the table, the tools and a second person:
 [the check of chapter 1](guide/01-before-you-start.md#check-before-you-go-on). The shops have answered
 [your questions](guide/02-order-the-rig.md#ask-before-you-pay), and with their answers the sum still fits.
 
-### Gate B, before step 2: the motors have answered
+### Gate B, before stage 2: the motors have answered
 
 The rig asks both motors, one after the other ([chapter 9](guide/09-test-the-motors.md)):
 
@@ -182,7 +182,7 @@ it holds less, the robot has to get lighter before anybody pays for a front leg.
 **The robot weighs 20 to 21 kg as it is drawn today.** The 18.5 kg are an aim, and a heavier robot needs more torque.
 [The rig's page](../cad/rig/README.md#what-the-answers-decide) has the numbers for other weights.
 
-### Gate C, before step 3: the first leg has lived through a stumble
+### Gate C, before stage 3: the first leg has lived through a stumble
 
 [Chapter 13](guide/13-zero-and-test-the-leg.md) tests the leg on its stand:
 
@@ -199,7 +199,7 @@ The last test may break a motor. That is its purpose: one now is cheaper than se
 And the stand has to get stronger, because a front leg's stumble is too much for it
 ([the frame under load](../cad/stand/README.md#the-frame-under-load)).
 
-### Gate D, before steps 4 and 5: the front leg has passed too
+### Gate D, before stages 4 and 5: the front leg has passed too
 
 - **The front leg passes the same four tests.** Its chapter is not written yet. A stumble hits its hip harder than the
   hip of a hind leg (simulated).
@@ -209,11 +209,11 @@ And the stand has to get stronger, because a front leg's stumble is too much for
   the clamp for twelve motors, and the small controller that cuts the power when a joint runs too fast. Today all of it
   is open.
 
-### Before steps 6 to 9
+### Before stages 6 to 9: the robot walks on its cable and stops every time
 
-These steps are not designed yet, and neither are their tests. The design names these numbers today.
+These stages are not designed yet, and neither are their tests. The design names these numbers today.
 
-**Before the battery, the head and the skin** (steps 6 to 8):
+**Before the battery, the head and the skin** (stages 6 to 8):
 
 | What you test | The design says |
 | --- | --- |
@@ -222,7 +222,7 @@ These steps are not designed yet, and neither are their tests. The design names 
 | It walks on its cable until no motor gets warmer | Below 75 °C, where the controller warns |
 | How much power it takes for that | 150 to 280 W (assumed, [the robot's current](../electrical/robot.md#how-much-current)). Then the battery lasts 25 to 45 minutes. With more it has to be larger |
 
-**Before a public demo** (step 9):
+**Before a public demo** (stage 9):
 
 | What you test | The design says |
 | --- | --- |
@@ -254,7 +254,7 @@ stay 1 m away from everything that the robot can reach (proposed).
 
 <!-- made by parts/steps.py: again -->
 
-| What | Bought in step | Works again in step | New it costs |
+| What | Bought in stage | Works again in stage | New it costs |
 | --- | --- | --- | --- |
 | Motor X4 of the rig | 1 | 2, in the first hind leg | $269 |
 | Motor X6 of the rig | 1 | 3, in the knee of the first front leg | $428 |
@@ -279,7 +279,7 @@ rest of the box. We count nothing for that, because nobody has looked for prices
 - **estimated**: nobody has seen a price for just this.
 
 Look again before you order. The order lists with part numbers stand in [`parts/`](../parts/README.md), so far for
-step 1 only.
+stage 1 only.
 
 <!-- made by parts/steps.py: sums -->
 
@@ -292,7 +292,7 @@ step 1 only.
 | Two motors, an X4 and an X6 | $697 | $697 | $1,142 | read 24 Dec 2026, [the rig's list](../cad/rig/README.md#prices) |
 | Electronics box with supplies and cables | $819 | $1,079 | $1,852 | read, [the rig's list](../cad/rig/README.md#prices) |
 | Sales tax of 8 %, $200 for shipping | $357 | $391 | $540 |  |
-| **Step 1** | **$2,323** | **$2,772** | **$4,786** |  |
+| **Stage 1** | **$2,323** | **$2,772** | **$4,786** |  |
 
 - **Frame, lever, disc, clear sheet, load cell:** The plates from the laser shop are estimated.
 - **Two motors, an X4 and an X6:** The maker's shop in the United States. High: other shops.
@@ -312,11 +312,11 @@ step 1 only.
 | The stand, on top of the rig's frame | $76 | $97 | $216 | read, [the stand's page](../cad/stand/README.md) |
 | Sales tax of 8 %, $120 for shipping | $256 | $324 | $470 |  |
 | *First hind leg and its stand* | *$1,961* | *$2,868* | *$4,847* |  |
-| **Step 2** | **$2,892** | **$4,117** | **$7,025** |  |
+| **Stage 2** | **$2,892** | **$4,117** | **$7,025** |  |
 
 - **More parts for the box, cables along the leg:** What the leg needs besides the electronics of the rig. The safety
   relay alone is $325 of it.
-- **Two circuit boards, made and fitted:** One is the spare. It goes into the body in step 5.
+- **Two circuit boards, made and fitted:** One is the spare. It goes into the body in stage 5.
 - **Duty on these boards, 37.5 %:** In the United States, on boards from China. It changes often.
 - **Two motors X4:** The third one comes from the rig.
 - **Metal and printed parts of the leg:** Calculated from the shapes of the lighter leg, which is still being drawn.
@@ -332,7 +332,7 @@ step 1 only.
 | Cables and plugs along the leg | $64 | $101 | $159 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
 | Changes to the stand | $20 | $60 | $150 | estimated, [the stand's page](../cad/stand/README.md#the-frame-under-load) |
 | Sales tax of 8 %, $100 for shipping | $229 | $298 | $442 |  |
-| **Step 3** | **$1,840** | **$2,778** | **$4,721** |  |
+| **Stage 3** | **$1,840** | **$2,778** | **$4,721** |  |
 
 - **Two motors X4:** The X6 for the knee comes from the rig.
 - **Metal and printed parts of the leg:** The same as for the hind leg, until this one is drawn.
@@ -353,7 +353,7 @@ step 1 only.
 | Cables and plugs along two legs | $127 | $202 | $317 | read, [the list of the leg's electrics](../electrical/bill.yaml) |
 | Sales tax of 8 %, $120 for shipping | $263 | $370 | $560 |  |
 | *Metal parts for two legs* | *$2,050* | *$3,492* | *$6,057* |  |
-| **Step 4** | **$4,005** | **$5,447** | **$9,058** |  |
+| **Stage 4** | **$4,005** | **$5,447** | **$9,058** |  |
 
 - **Metal and printed parts of two legs:** One hind and one front leg. They cost less than two first legs, because their
   parts are the same or mirrored, and perhaps half of them fit front and hind legs.
@@ -377,7 +377,7 @@ step 1 only.
 | Crane or frame on wheels, with a strap | $200 | $400 | $1,100 | read 24 Dec 2026, [homedepot.com](https://www.homedepot.com/b/Automotive-Shop-Equipment-Engine-Hoists/N-5yc1vZclaz) |
 | Weights in place of head, tail, skin, battery | $20 | $40 | $80 | estimated |
 | Sales tax of 8 %, $150 for shipping | $347 | $418 | $637 |  |
-| **Step 5** | **$2,811** | **$3,763** | **$6,730** |  |
+| **Stage 5** | **$2,811** | **$3,763** | **$6,730** |  |
 
 - **Computer Jetson Orin Nano Super, disk of 500 GB:** The computer costs $399 since July 2026, $249 before. The disk is
   $80 to $140.
@@ -388,7 +388,7 @@ step 1 only.
   costs $60 at Pololu, where it is often sold out.
 - **Plugs, sockets and wires in the body:** For four legs and the power cable. A data socket alone is $21, and the body
   has four.
-- **Small controller and plugs for the circuit board:** The board itself is the spare one of step 2.
+- **Small controller and plugs for the circuit board:** The board itself is the spare one of stage 2.
 - **Second small controller:** It cuts the power when a joint runs too fast. Not designed yet.
 - **48 V supply for the cable:** It takes 12 to 21 weeks when it is sold out. The rig's supply may do, but nobody has
   checked it.
@@ -408,7 +408,7 @@ step 1 only.
 | Radio stop | $150 | $250 | $500 | estimated, [the plan of the robot's electrics](../electrical/robot.md#what-has-to-be-settled-before-anyone-buys) |
 | Main fuse, diodes, relay, small parts | $30 | $60 | $120 | estimated |
 | Sales tax of 8 %, $80 for shipping | $170 | $185 | $265 |  |
-| **Step 6** | **$1,296** | **$1,500** | **$2,573** |  |
+| **Stage 6** | **$1,296** | **$1,500** | **$2,573** |  |
 
 - **Two battery packs with six cells each:** One pack is up to $150 in other shops.
 - **Battery guard:** It watches every cell and can switch the battery off. Orion BMS Jr 2, the maker's list price. High:
@@ -427,7 +427,7 @@ step 1 only.
 | Head and neck | $1,090 | $1,503 | $2,520 | estimated, [the plan for head and tail](expression.md) |
 | Its converters, fuses and USB hub in the body | $80 | $115 | $160 | estimated, [the plan for head and tail](expression.md) |
 | Sales tax of 8 %, $60 for shipping | $154 | $189 | $274 |  |
-| **Step 7** | **$1,324** | **$1,807** | **$2,954** |  |
+| **Stage 7** | **$1,324** | **$1,807** | **$2,954** |  |
 
 - **Head and neck:** Skull, jaw, eyes, lids, brows, skin, lights, touch, controller:
   [the head's list of parts](../cad/head/PARTS.md). About half of the amount are servos and electronics with prices from
@@ -444,7 +444,7 @@ step 1 only.
 | Depth camera, two distance sensors, cables | $329 | $349 | $610 | read 24 Dec 2026, [shop.luxonis.com](https://shop.luxonis.com/products/oak-d-lite-1) |
 | Skin of body, legs and tail, soft parts, paint | $700 | $1,190 | $2,300 | estimated, [the parts record of November 2026](../hardware/triceratops_build/design/PARTS_60CM.md) |
 | Sales tax of 8 %, $120 for shipping | $236 | $290 | $420 |  |
-| **Step 8** | **$1,680** | **$2,415** | **$4,170** |  |
+| **Stage 8** | **$1,680** | **$2,415** | **$4,170** |  |
 
 - **Depth camera, two distance sensors, cables:** The camera OAK-D Lite is $269, a sensor VL53L8CX $25. The cables are
   estimated. High: a camera for dark halls, $529 in our notes.
@@ -460,7 +460,7 @@ step 1 only.
 | Sixteen posts with belts | $220 | $356 | $412 | read 24 Dec 2026, [homedepot.com](https://homedepot.com/p/p/330459957) |
 | Liability insurance for one event | $75 | $280 | $1,000 | estimated 24 Dec 2026, [insureon.com](https://www.insureon.com/small-business-insurance/special-event/cost) |
 | Sales tax of 8 %, $120 for shipping | $251 | $303 | $468 |  |
-| **Step 9** | **$1,893** | **$2,596** | **$4,822** |  |
+| **Stage 9** | **$1,893** | **$2,596** | **$4,822** |  |
 
 - **Small spares:** Rod ends, fuses, plugs, springs.
 - **Road case with foam:** A case of 36 × 30 × 24 in is $729 at Sweetwater, elsewhere $480 to $810. It is large enough
@@ -474,7 +474,7 @@ step 1 only.
 
 ## What has changed since the owner chose
 
-These steps cost at least $100 more or less than on 24 December 2026:
+These stages cost at least $100 more or less than on 24 December 2026:
 
 <!-- made by parts/steps.py: moved -->
 
@@ -483,8 +483,8 @@ These steps cost at least $100 more or less than on 24 December 2026:
 - **4. The other two legs:** $5,200 then, $5,450 today. Cables and plugs along two legs were counted with the body
   before.
 - **8. Tail, voice, lights, skin:** $2,700 then, $2,420 today. The amount for the skin in the old parts record covers
-  the head too, whose skin is already in step 7. And loudspeaker, touch pads and lights cost less than was thought.
-- **All nine steps:** $27,000 then, $27,200 today.
+  the head too, whose skin is already in stage 7. And loudspeaker, touch pads and lights cost less than was thought.
+- **All nine stages:** $27,000 then, $27,200 today.
 
 <!-- end: moved -->
 
@@ -497,6 +497,6 @@ them there. Then write this page again, with Python 3.10 or newer and PyYAML:
 python -m parts.steps
 ```
 
-With `--check` behind it the program only looks. Is the page up to date? Is step 1 still the sum of
-[the rig's page](../cad/rig/README.md#prices)? Do the steps still buy exactly the motors of one robot? Does
-[the guide](guide/README.md#the-steps) say the same about each step?
+With `--check` behind it the program only looks. Is the page up to date? Is stage 1 still the sum of
+[the rig's page](../cad/rig/README.md#prices)? Do the stages still buy exactly the motors of one robot? Does
+[the guide](guide/README.md#the-stages) say the same about each stage?

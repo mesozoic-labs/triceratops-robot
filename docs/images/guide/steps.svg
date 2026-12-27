@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="372" viewBox="0 0 960 372" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
-<title>The ten steps from a look at the computer to the first public demo, and the gates between them</title>
-<desc>Steps 0 to 9 in a line: look at it on your computer, motor rig, first hind leg with its control box, first front leg, the other two legs, body with computer, battery and wireless stop button, head, tail with voice, lights and skin, and spares for the first public demo. Steps 0 and 1 are ready. A gate stands before each next step: go on only when the tests of the step before have passed.</desc>
+<title>The ten stages from a look at the computer to the first public demo, and the gates between them</title>
+<desc>Stages 0 to 9 in a line: look at it on your computer, motor rig, first hind leg with its control box, first front leg, the other two legs, body with computer, battery and wireless stop button, head, tail with voice, lights and skin, and spares for the first public demo. Stages 0 and 1 are ready. A gate stands before each next stage: go on only when the tests of the stage before have passed.</desc>
 <rect width="960" height="372" fill="#ffffff"/>
 <path d="M104 115H856" fill="none" stroke="#1d4f9c" stroke-width="3"/>
 <path d="M104 289H856" fill="none" stroke="#1d4f9c" stroke-width="3"/>
@@ -72,5 +72,5 @@
 <rect x="340" y="16" width="26" height="18" rx="4" fill="#ffffff" stroke="#5b646e" stroke-width="1.6" stroke-dasharray="6 4"/>
 <text x="376" y="30" font-size="14" fill="#1b1f24">not ready yet</text>
 <path d="M475 25L482 18L489 25L482 32Z" fill="#1d4f9c" stroke="#ffffff" stroke-width="2"/>
-<text x="498" y="30" font-size="14" fill="#1b1f24">a gate: go on, and pay, only when the step before it has passed its tests</text>
+<text x="498" y="30" font-size="14" fill="#1b1f24">gate: go on, and pay, only when the stage before it has passed its tests</text>
 </svg>

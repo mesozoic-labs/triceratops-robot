@@ -1,5 +1,10 @@
 # 5. Wire the rig
 
+**You need:** the finished rig from [chapter 4](04-build-the-rig.md) and the electric parts from
+[chapter 2](02-order-the-rig.md). **From part E on** also the computer from
+[chapter 6](06-set-up-the-computer.md) and the Teensy with its program from [chapter 7](07-flash-the-teensy.md). Neither
+of the two needs anything from this chapter. Do them before part E.
+
 **Status, December 2026: designed, calculated and simulated. Not bought, not built.** Nobody
 has held these parts yet. Where a bought part may look different from the drawing, the text says so.
 
@@ -27,11 +32,6 @@ used again in the leg. Motors, load cell and tools are not included.
 | [G](#part-g-the-first-motor) | The first motor | 30 minutes |
 
 Take two days. You need no soldering iron.
-
-**Before you start:** the parts of [chapter 2](02-order-the-rig.md) are there, and the rig of [chapter
-4](04-build-the-rig.md) is built. **From part E on you also need the computer of
-[chapter 6](06-set-up-the-computer.md) and a Teensy with the program of [chapter 7](07-flash-the-teensy.md).** Neither
-of the two needs anything from this chapter. Do them before part E.
 
 ## What cuts the power
 
@@ -318,7 +318,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 01. 48 V main path
 
-![Step 01](images/rig-wiring/step-01.svg)
+![Step 01: the thick red path of the 48 V: from fuse F1 through all three contacts of the contactor K1, one after the other, to the clamp U2, and on to the red block XD1](images/rig-wiring/step-01.svg)
 
 <!-- table: step-01 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -336,7 +336,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 02. 0 V star point and earth
 
-![Step 02](images/rig-wiring/step-02.svg)
+![Step 02: the black wires of 0 V: the clamp U2 and the two blue blocks XD3 and XD4 each go to the star point XD0, and one green-yellow wire goes from there to the earth stud PE, another one from PE to the door](images/rig-wiring/step-02.svg)
 
 <!-- table: step-02 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -355,7 +355,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 03. Diode, brake resistor and voltmeter
 
-![Step 03](images/rig-wiring/step-03.svg)
+![Step 03: Diode D1 between the way in of the contactor and XD0, two red wires from the clamp U2 to the brake resistor R2, and two wires from XD1 and XD0 to the voltmeter H3 in the door](images/rig-wiring/step-03.svg)
 
 <!-- table: step-03 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -382,7 +382,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 04. 24 V for the relay module
 
-![Step 04](images/rig-wiring/step-04.svg)
+![Step 04: 24 V from fuse F4 to the red block XD2, and two wires from the blocks XD2 and XD3 to the supply terminals of the relay module KR](images/rig-wiring/step-04.svg)
 
 <!-- table: step-04 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -397,7 +397,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 05. The coil's line
 
-![Step 05](images/rig-wiring/step-05.svg)
+![Step 05: the way of the coil's current in yellow and blue: from XD2 through the terminals XS, the thermal switch TH1 and relay 3 to K1, and back from the coil through relay 1 and relay 3 to XD3](images/rig-wiring/step-05.svg)
 
 <!-- table: step-05 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -417,7 +417,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 06. START and the self-holding contact
 
-![Step 06](images/rig-wiring/step-06.svg)
+![Step 06: three yellow wires at the contactor K1: two go up to the START button S2 in the upper wall, one joins contact 14 with the coil](images/rig-wiring/step-06.svg)
 
 <!-- table: step-06 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -431,7 +431,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 07. Stop request, feedback and permit
 
-![Step 07](images/rig-wiring/step-07.svg)
+![Step 07: yellow wires from XD2 through the resistor R18 to the watching contacts of button and contactor and on to the inputs of the relay module, and green wires between the relay module and the pins 2, 3 and 5 of the Teensy](images/rig-wiring/step-07.svg)
 
 <!-- table: step-07 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -459,7 +459,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 08. 0 V of the Teensy, and the bus voltage
 
-![Step 08](images/rig-wiring/step-08.svg)
+![Step 08: black wires from the three GND terminals of the Teensy to XD4, and the sense wire for the bus voltage from XD1 through the resistor R6 to pin 14, with R14 to 0 V](images/rig-wiring/step-08.svg)
 
 <!-- table: step-08 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -480,7 +480,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 09. CAN module and USB
 
-![Step 09](images/rig-wiring/step-09.svg)
+![Step 09: the CAN module U3 with its four wires to the Teensy, its three wires to the lever connectors WH and WL and to XD0, and the USB cable from the Teensy to the isolator U6](images/rig-wiring/step-09.svg)
 
 <!-- table: step-09 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -504,7 +504,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 10. Load-cell amplifier
 
-![Step 10](images/rig-wiring/step-10.svg)
+![Step 10: the amplifier U5 between the terminals XM and the Teensy: four white wires for 3.3 V, four black ones for 0 V, four green ones to the pins 10 to 13, and three grey ones to pin 9 and for the signal of the load cell](images/rig-wiring/step-10.svg)
 
 <!-- table: step-10 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -533,7 +533,7 @@ Both mains plugs are out and stay out until part E. The Teensy is not in its ada
 
 ### Step 11. Thermistor inputs
 
-![Step 11](images/rig-wiring/step-11.svg)
+![Step 11: three green wires from the terminals XM to the pins 24, 25 and 26 of the Teensy, each with a resistor of 10 kΩ to the lever connector XP, which gets its 3.3 V from the Teensy](images/rig-wiring/step-11.svg)
 
 <!-- table: step-11 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -590,7 +590,7 @@ on the cores. Loose wires get a turn of tape where the gland grips. Tug at each 
 
 ### Step 12. The red button
 
-![Step 12](images/rig-wiring/step-12.svg)
+![Step 12: the cable of the red button S0 comes through the right wall. Its four cores end at the terminals XS 1, 2, 4 and 5](images/rig-wiring/step-12.svg)
 
 <!-- table: step-12 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -609,7 +609,7 @@ on the cores. Loose wires get a turn of tape where the gland grips. Tug at each 
 
 ### Step 13. Load cell and thermistors
 
-![Step 13](images/rig-wiring/step-13.svg)
+![Step 13: the cable of the load cell and the three cables of the thermistors come through the right wall and end at the terminals XM and at XD4](images/rig-wiring/step-13.svg)
 
 <!-- table: step-13 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -635,7 +635,7 @@ on the cores. Loose wires get a turn of tape where the gland grips. Tug at each 
 
 ### Step 14. Motor lead and the two CAN resistors
 
-![Step 14](images/rig-wiring/step-14.svg)
+![Step 14: the motor lead comes through the right wall. Its thick cores end at XD1 and XD0, its two thin ones at the lever connectors WH and WL, which two resistors of 120 Ω join](images/rig-wiring/step-14.svg)
 
 <!-- table: step-14 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -661,7 +661,7 @@ longer and has an open end, it may take the place of this lead.
 
 ### Step 15. Supply lead and the wire to the frame
 
-![Step 15](images/rig-wiring/step-15.svg)
+![Step 15: the supply lead comes through the left wall: red to fuse F1, black to XD0, green-yellow to the earth stud PE. One more green-yellow wire leaves for the frame of the rig](images/rig-wiring/step-15.svg)
 
 <!-- table: step-15 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -837,7 +837,7 @@ The box stands at its place, its door is open.
 2. Plug the adapter into the strip, strip on. Do test V1 below. Strip off, the plug out again, wait 10 seconds.
 3. Mark the wire that is plus yellow and the other one blue. Then connect them:
 
-![Step 16](images/rig-wiring/step-16.svg)
+![Step 16: the two cores of the 24 V adapter come through the left wall to fuse F4 and to XD3, and the USB cable goes from the isolator U6 through the right wall to the computer](images/rig-wiring/step-16.svg)
 
 <!-- table: step-16 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -932,8 +932,8 @@ because the red button is released and K1 is open.
 **If it says that there is no board** although V12 and V13 are right, look at the switch of the isolator (A5). Then try
 without the isolator: strip off, join the short cable and the extension directly, start the program again. If the board
 answers now, your isolator does not get along with the Teensy.
-[This page](../../electrical/rig/README.md#what-nobody-has-checked-yet) names a faster one. Do not go on to part F
-without an isolator. If the board stays silent, [chapter 7](07-flash-the-teensy.md) helps.
+[What nobody has checked yet](../../electrical/rig/README.md#what-nobody-has-checked-yet) names a faster one. Do not go
+on to part F without an isolator. If the board stays silent, [chapter 7](07-flash-the-teensy.md) helps.
 
 ## Part F. 48 V without a motor
 
@@ -1028,7 +1028,7 @@ rubs the film off.
 Start `watch.py permit` again. "Power on" means: OUTPUT is off, press START, then switch OUTPUT on. The door is closed
 for rows 1 to 4. Open it for the others.
 
-| | Do | Right |
+| No. | Do | Right |
 | --- | --- | --- |
 | 1 | Power on, press the red button, wait until the voltmeter is dark, OUTPUT off, turn the button back. **Ten times** | The same each time. K1 opens at once |
 | 2 | Power on. Pull the USB plug out of the computer. OUTPUT off. Plug it in again and start the program again | K1 opens at once. Nothing starts by itself |

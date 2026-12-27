@@ -2,8 +2,8 @@
 
 | You want to | Read |
 | --- | --- |
-| **build the robot, or just look at it on your computer** | [the guide](guide/README.md): where to begin, the steps, all chapters |
-| know what each step costs and how far it is | [the steps](steps.md) |
+| **build the robot, or just look at it on your computer** | [the guide](guide/README.md): where to begin, the stages, all chapters |
+| know what each stage costs and how far it is | [the stages](steps.md) |
 | know what can hurt you | [Safety](../SAFETY.md) |
 | order everything for the motor rig | [the order list](../parts/rig.md), and [the files for the workshop](../machine/README.md) |
 | see how the robot shows a mood, or add something of your own | [Expression](expression.md) |

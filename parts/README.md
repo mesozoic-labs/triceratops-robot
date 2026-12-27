@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | [`rig.md`](rig.md), and for a spreadsheet [`rig.csv`](rig.csv) | The [motor rig](../docs/guide/02-order-the-rig.md) | Complete. Nobody has ordered it yet |
 | Stand, first leg, head, robot | | Not written yet. Order nothing for them |
-| [The steps and their costs](../docs/steps.md) | All nine steps of the robot | Estimates to plan with, not a list to order from |
+| [The stages and their costs](../docs/steps.md) | All nine stages of the robot | Estimates to plan with, not a list to order from |
 
 ## Use a list
 
@@ -38,17 +38,18 @@ contactor, red button, clamp and supplies** add the link to the maker's data she
 | You want to change | Edit | Then run |
 | --- | --- | --- |
 | Price or link of a mechanical part | [`cad/rig/prices.yaml`](../cad/rig/prices.yaml) | A, C, D |
-| Price, link, number or "Must" of an electronic part | [`electrical/rig/bill.yaml`](../electrical/rig/bill.yaml) | B, A, C, D |
+| Price, link, number or "Must" of an electronic part | [`electrical/rig/bill.yaml`](../electrical/rig/bill.yaml) | B, E, A, C, D |
 | How many mechanical parts, which screws, a plate | [`cad/rig/model.py`](../cad/rig/model.py) | A, C, D |
 | Kind of shop, other shops, "Must" of a mechanical part | [`catalog.yaml`](catalog.yaml) | C |
-| What a later step of the robot costs | [`steps.yaml`](steps.yaml) | D |
+| What a later stage of the robot costs | [`steps.yaml`](steps.yaml) | D |
 | A sentence around the tables | [`rig.md`](rig.md) | nothing |
 
 ```bash
 python -m cad.rig.build                 # A: needs the CAD packages
 python -m electrical.rig.generate       # B
 python -m parts.build_lists             # C
-python -m parts.steps                   # D: the costs of all steps
+python -m parts.steps                   # D: the costs of all stages, and the same for programs in steps.json
+python -m electrical.generate           # E: the box of the leg, which takes many parts over from the rig
 ```
 
 [Contributing](../CONTRIBUTING.md#change-something) says how to install what they need. Program A writes the sums into

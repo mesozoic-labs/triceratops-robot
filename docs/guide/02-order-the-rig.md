@@ -96,8 +96,8 @@ Thank you.
 A motor that brakes pushes its energy back into the wires. The clamp burns it there. **Without a clamp no motor may ever
 brake:** the voltage would rise until something breaks.
 
-Look at [its page](https://shop.odriverobotics.com/products/odrive-regeneration-clamp) first. If PWR-CLMP1-ST is no
-longer "Sold out", order it and leave out question 1.
+Look at [the shop's page of the clamp](https://shop.odriverobotics.com/products/odrive-regeneration-clamp) first. If
+PWR-CLMP1-ST is no longer "Sold out", order it and leave out question 1.
 
 ```text
 Subject: Regen Clamp PWR-CLMP1-ST: when is it back in stock?
@@ -119,7 +119,8 @@ knows the answers to (2) and (3) yet. [Tell us](../../CONTRIBUTING.md) if you ge
 
 ### Ask for the load cell
 
-[Its page](https://www.phidgets.com/?prodid=1319) may show a drawing with these sizes. We could not open it.
+[The page of the load cell](https://www.phidgets.com/?prodid=1319) may show a drawing with these sizes. We could not
+open it.
 
 ```text
 Subject: Phidgets S-type load cell 50 kg, class C3 (FRC4163): dimensions
@@ -158,7 +159,7 @@ shop of the M3 and M4 screws: "Which strength class are they?" It must be 12.9.
 
 ## In this order
 
-| | Buy | Wait for | Why |
+| No. | Buy | Wait for | Why |
 | --- | --- | --- | --- |
 | 1 | The controller `TEENSY-4.1` with its cable | nothing | [Chapters 6 and 7](06-set-up-the-computer.md) fill the time until the parcels come |
 | 2 | Motors, clamp, load cell, supply | their answers | They take longest, cost most, and other parts depend on them |
@@ -177,8 +178,8 @@ shop of the M3 and M4 screws: "Which strength class are they?" It must be 12.9.
 **Order two or three more** of everything that costs less than a dollar and that you could lose under the table: thin
 nuts, tee nuts, resistors, washers.
 
-**Fewer parcels.** What the sum counts for shipping is little for so many shops.
-[This table](../../parts/rig.md#fewer-parcels) shows how to need fewer of them. For lugs, ferrules, brackets, slot nuts
+**What the sum counts for shipping is little for so many shops.** [Fewer
+parcels](../../parts/rig.md#fewer-parcels) shows how to need fewer of them. For lugs, ferrules, brackets, slot nuts
 and other small parts the maker does not matter: one large marketplace may have them all. Compare what stands under
 "Must".
 
@@ -186,7 +187,7 @@ and other small parts the maker does not matter: one large marketplace may have 
 
 The list was made for the US. Most of it is easier to find elsewhere, because the screws and the sheet are metric.
 
-| | In the list | Elsewhere |
+| Part | In the list | Elsewhere |
 | --- | --- | --- |
 | **48 V supply** | for 120 V | **Order it for the voltage of your outlets,** and look at its label and its switch before you plug it in. The wrong voltage breaks it, or worse |
 | 24 V adapter | the same | [Takes 90 to 264 V](https://uk.rs-online.com/web/p/ac-dc-adapters/8808414), so it works all over the world |
@@ -231,7 +232,7 @@ Seen in search results on 24 December 2026. No page was opened and nothing was o
 
 ## Used and cheaper parts
 
-| | Parts | |
+| How | Parts | What to look at |
 | --- | --- | --- |
 | **Used is fine** | Frame, brackets, clamps, plywood, steel box, rail, computer, hand tools | Look for cracks and bent ends |
 | **No name is fine** | Slot nuts, insulators, washers, lugs, ferrules, glands, resistors, thermistors, USB cables | If they do what stands under "Must". You measure most of them in chapter 5 |

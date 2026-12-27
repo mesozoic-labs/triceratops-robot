@@ -3,6 +3,9 @@
 **Status, December 2026: nothing on this list has been ordered, and no shop has made an offer.** The prices are US
 dollars without tax and shipping, in most cases from a search result.
 
+**What you will have at the end:** every part of the rig in some shop's basket, once and in the right number, and for
+each one what another product has to do to take its place.
+
 **Read [chapter 2](../docs/guide/02-order-the-rig.md) before you order.** It has the questions to ask first, says what
 can wait, and what is different outside the US. Then come back and go through the tables from top to bottom.
 
@@ -12,7 +15,7 @@ The same list for a spreadsheet, with columns to tick off: [`rig.csv`](rig.csv).
 
 <!-- made by parts/build_lists.py: rig sums -->
 
-|  | Low | Likely | High |
+| Kind of part | Low | Likely | High |
 | --- | --- | --- | --- |
 | [Motors](#motors) | $697 | $697 | $1,142 |
 | [Electronic and electrical parts](#electronic-and-electrical-parts) | $694 | $910 | $1,611 |
@@ -25,7 +28,7 @@ The same list for a spreadsheet, with columns to tick off: [`rig.csv`](rig.csv).
 
 <!-- end: rig sums -->
 
-The limit for this project is $3,000. Tools are not included: [below](#tools). What you can leave out or buy later, and
+The limit for this project is $3,000. The [tools](#tools) are not included. What you can leave out or buy later, and
 what you lose by it: [chapter 2](../docs/guide/02-order-the-rig.md#what-it-costs-and-what-can-wait).
 
 ## How to read the tables

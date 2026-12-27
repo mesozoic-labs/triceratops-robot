@@ -70,9 +70,9 @@ These prices were read in shops and search results, or estimated. No shop has ma
 
 **You keep the rig,** for the first leg and for your next robot. Both motors, the frame, the load cell and most of the
 electrics work again in the legs: [what works again](../steps.md#what-works-again-and-what-is-left-over). What the next
-steps cost stands in [the steps and their costs](../steps.md).
+stages cost stands in [the stages and their costs](../steps.md).
 
-**Buy no batteries now.** They come late, in step 6, and have rules of their own for shipping and storing.
+**Buy no batteries now.** They come late, in stage 6, and have rules of their own for shipping and storing.
 
 ## Room and table
 
@@ -161,7 +161,7 @@ The tool for the other wire ends comes with `FERRULE-KIT`, a part of the order.
 
 ### To protect you
 
-| Tool | | First in | About |
+| Tool | What counts | First in | About |
 | --- | --- | --- | --- |
 | Safety glasses | for you and for whoever helps | 4 | $5 |
 | Fire extinguisher for electrical equipment | in the US with the letter C, such as ABC | 5 | [$27, Target](https://target.com/p/first-alert-dhome1-designer-home-multipurpose-abc-rechargeable-fire-extinguisher-gray/-/A-13794210) |

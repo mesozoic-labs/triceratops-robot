@@ -69,24 +69,25 @@ says so at its top. In a page, such text stands between two lines that begin wit
 | Head, tail, poses, reserved room and weight | [`robot/expression.yaml`](robot/expression.yaml) | `python3 robot/generate.py` |
 | A message between computer and controller | [`robot/link.yaml`](robot/link.yaml) | `python3 robot/generate.py`. Then flash the controller again |
 | A part of the rig, the stand or the leg | `model.py` in [`cad/rig/`](cad/rig/), [`cad/stand/`](cad/stand/), [`cad/leg/`](cad/leg/) | `python -m cad.rig.build`, or `stand`, `leg`. It checks the fit and writes drawings, files and tables |
-| The price of a mechanical part | `prices.yaml` in `cad/rig/` or `cad/stand/` | [the four commands for prices](#prices-and-quantities) |
-| A wire, a plug, a test, a part in the rig's box | `wiring.yaml`, `tests.yaml`, `bill.yaml` in [`electrical/rig/`](electrical/rig/README.md#change-something) | `python -m electrical.rig.generate`. If a part changes, [the four commands for prices](#prices-and-quantities) |
+| The price of a mechanical part | `prices.yaml` in `cad/rig/` or `cad/stand/` | [the five commands for prices](#prices-and-quantities) |
+| A wire, a plug, a test, a part in the rig's box | `wiring.yaml`, `tests.yaml`, `bill.yaml` in [`electrical/rig/`](electrical/rig/README.md#change-something) | `python -m electrical.rig.generate`. If a part changes, [the five commands for prices](#prices-and-quantities) |
 | The same for the leg's box | the same files in [`electrical/`](electrical/README.md#change-something) | `python -m electrical.generate --full` |
 | Which shop sells a part, and what may take its place | [`parts/catalog.yaml`](parts/catalog.yaml) | `python -m parts.build_lists` |
-| What a step of the build costs | [`parts/steps.yaml`](parts/steps.yaml) | `python -m parts.steps` |
+| What a stage of the build costs | [`parts/steps.yaml`](parts/steps.yaml) | `python -m parts.steps` |
 | What the controller does | [`firmware/core/`](firmware/README.md#change-something), and a test first | `cmake --workflow --preset host` in `firmware/` |
 | A measuring program, a motion of the leg | [`ros2_ws/src/`](ros2_ws/README.md) | its tests: [the checks](#the-checks) |
 | A page | the page | `python docs/check_docs.py` |
 
 ### Prices and quantities
 
-Each one stands in one file, and several lists are made from it. After a change run these four, in this order:
+Each one stands in one file, and several lists are made from it. After a change run these five, in this order:
 
 ```bash
 python -m electrical.rig.generate       # the box of the rig
-python -m cad.rig.build                 # its frame, and the sums
+python -m electrical.generate           # the box of the leg, which takes many parts over
+python -m cad.rig.build                 # the frame of the rig, and the sums
 python -m parts.build_lists             # the order list
-python -m parts.steps                   # the costs of the steps
+python -m parts.steps                   # the costs of the stages
 ```
 
 Quote a price only in the words of a link to the page that has it, as chapter 1 does. Then `python docs/check_docs.py`
