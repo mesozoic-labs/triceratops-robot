@@ -220,11 +220,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # The first `rosdep install` only looks whether every package that we ask for exists. The second one leaves the 3D
-      # view out: it is large, and nobody looks at it here.
+      # view out: it is large, and nobody looks at it here. GitHub's own file server is too busy now and then, so the
+      # list of packages gets four tries.
       - name: Install what the packages ask for
         run: |
           apt-get update
-          rosdep update
+          for wait in 15 30 60 0; do rosdep update && break; sleep "$wait"; done
           rosdep install --from-paths src --ignore-src -y --simulate
           rosdep install --from-paths src --ignore-src -y --skip-keys "rviz2 joint_state_publisher_gui"
       - name: Build
