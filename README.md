@@ -6,6 +6,8 @@
 The build repository of the 60 cm Triceratops: a four-legged walking robot for education, interaction and entertainment.
 It is 60 cm tall at the top of the frill and 1.2 m long.
 
+![The simulated robot, a green Triceratops with an orange frill, tilts its head](docs/images/expression/curious.jpg)
+
 **Nothing has been bought, built or measured yet.** Everything here is simulation, desk work and plans.
 
 **It should do more than walk.** It will tilt its head at a stranger, bow, flinch at a noise and fall asleep.
