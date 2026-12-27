@@ -18,6 +18,8 @@ import sys
 from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import unquote
+from xml.etree import ElementTree
 
 import yaml
 
@@ -34,14 +36,16 @@ FORM = {"schema": str, "robot": str, "letters": str, "pages": dict, "stages": di
 PAGES = {"overview": str, "safety": str, "stages": str, "changes": str}
 STAGE = {"ready": bool, "block": str, "from": str, "begin": str, "before": str}
 CHAPTER = {"as": str, "group": str, "safety_first": bool, "list": str, "workshop": list}
+AGAIN = {"what": str, "begin": str, "chapters": list}
 DATA = {"number": int, "name": str, "brings": str, "state": str, "likely": int, "about": dict, "about_so_far": dict}
 RANGE = {"low", "likely", "high"}                                               # of `about`: costs as words, "$2,800"
 BOUGHT = ("maker and number", "must", "order", "needed")                        # columns that change what you buy
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 TAKEN = {*PAGES, "license", "files", "parts"}                                   # addresses below every robot
-STEP = re.compile(r"(?:Step \d+[a-z]?|[A-Z]\d+|Part (?:[A-Z]|\d+))[.:] +(.+)")   # Step 5. A1. Part A.
+STEP = re.compile(r"(?:Later: +)?(?:Step \d+[a-z]?|[A-Z]\d+|Part (?:[A-Z]|\d+))[.:] +(.+)")    # Step 5. A1. Part A.
 BOX = re.compile(r"\s*>\s*\[!(\w+)\]")
+ALMOST = re.compile(r"\s*>[\s>*_]*\[!?\s*(?:caution|warning|note|tip|important)\s*\](?!\()", re.I)    # meant as a box
 TICK = re.compile(r"\s*[-*+] \[[ xX]\] +(.+)")
 RULER = re.compile(r"\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*")                  # | --- | --- |
 WORDS = r"((?:[^\[\]]|\[[^\[\]]*\])*)"                                          # between the brackets of a link
@@ -51,7 +55,22 @@ END, STATUS, WHAT = "**What you will have at the end:**", "**Status, ", "**What 
 MAY = "**You may "                                  # who may use it, and for what
 URGENT = ("Stop", "Before you go on", "If you like")
 ANSWERS = ("Not ordered yet", "Ordered or on the table", "Built in")
-RUNS = re.compile(r"<script|<foreignObject|\son\w+\s*=|javascript:|(?:href|src)\s*=\s*[\"'](?!#|data:image/)")
+URGENTLY = re.compile(r"\s*[-*+]\s+\*\*Urgent")
+MAKES = (".dxf", ".pdf", ".step", ".stp", ".stl", ".3mf")                       # what a workshop opens
+# The words of a drawing. Whatever else stands in an SVG could be a program, or call one from another place.
+DRAWS = set("""svg g defs symbol use marker clipPath mask pattern linearGradient radialGradient stop title desc
+    path rect circle ellipse line polyline polygon text tspan textPath image""".split())
+LOOKS = set("""id class viewBox preserveAspectRatio version width height x y x1 y1 x2 y2 dx dy cx cy r rx ry fx fy d
+    points transform rotate textLength lengthAdjust startOffset offset href
+    fill fill-rule fill-opacity stroke stroke-width stroke-linejoin stroke-linecap stroke-miterlimit stroke-dasharray
+    stroke-dashoffset stroke-opacity opacity color paint-order vector-effect shape-rendering text-rendering display
+    visibility overflow font-family font-size font-style font-weight letter-spacing word-spacing text-anchor
+    text-decoration dominant-baseline alignment-baseline baseline-shift white-space
+    marker-start marker-mid marker-end refX refY markerWidth markerHeight markerUnits orient
+    clip-path clip-rule clipPathUnits mask maskUnits maskContentUnits patternUnits patternContentUnits patternTransform
+    gradientUnits gradientTransform spreadMethod stop-color stop-opacity
+    role lang aria-label aria-labelledby aria-describedby aria-hidden""".split())
+DESCRIPTION = 155                                   # characters that a search engine shows
 LARGEST, LIMIT = 500_000, 25 * 2**20                # bytes: of a picture, and of any file on the website
 SMALLEST, WIDTH = 7, 700                            # pixels: a label can be read, in a picture as wide as this
 
@@ -61,6 +80,50 @@ Problems = Iterator[tuple[int, str]]                # line, what is wrong
 def plain(words: str) -> str:
     """Without links, bold letters and code signs."""
     return re.sub(r"[*`]", "", re.sub(rf"!?\[{WORDS}\]\([^)]*\)", r"\1", words)).strip()
+
+
+def unreadable(address: str) -> bool:
+    """Does a browser stumble over a % in it?"""
+    try:
+        return bool(re.search(r"%(?![0-9A-Fa-f]{2})", address)) or not unquote(address, errors="strict")
+    except UnicodeDecodeError:
+        return True
+
+
+def broken(name: str, data: bytes) -> str:
+    """What is wrong with this picture? It may be cut off, no picture of its kind, or a drawing with a program in it."""
+    if name.endswith(".png"):
+        whole = data.startswith(b"\x89PNG\r\n\x1a\n") and data.endswith(b"IEND\xaeB`\x82")
+    elif name.endswith((".jpg", ".jpeg")):
+        whole = data.startswith(b"\xff\xd8\xff") and b"\xff\xd9" in data[-64:]
+    elif name.endswith(".webp"):
+        whole = data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) >= 8 + int.from_bytes(data[4:8], "little")
+    else:
+        return strange(data)
+    return "" if whole else "is no whole picture, or of another kind than its name says"
+
+
+def strange(svg: bytes) -> str:
+    """Is there more in a drawing than shapes and words?"""
+    if m := re.search(rb"<!(?!--)\w*|<\?(?!xml )[\w-]*", svg):
+        return f"holds {m.group().decode()}: only shapes and words belong in a drawing"
+    try:
+        parts = [x for x in ElementTree.fromstring(svg).iter() if isinstance(x.tag, str)]
+    except ElementTree.ParseError as error:
+        return f"is no whole drawing: {error}"
+    for part in parts:
+        space, _, name = part.tag.rpartition("}")
+        if space != "{http://www.w3.org/2000/svg" or name not in DRAWS:
+            return f"holds <{name}>: only shapes and words belong in a drawing. DRAWS in check_site.py lists them"
+        for key, value in part.items():
+            key = re.sub(r"^\{http://www\.w3\.org/(?:1999/xlink|XML/1998/namespace)\}", "", key)
+            if key not in LOOKS and key != "space":
+                return f"has {key}=... in <{name}>: nobody knows it. LOOKS in check_site.py lists what a drawing needs"
+            if key == "href" and not re.match(r"#|data:image/(?:png|jpeg|webp);base64,", value):
+                return f"takes something from another place: {value[:60]}"
+            if re.search(r"url\((?!\s*[\"']?#)", value):
+                return f"takes something from another place: {value[:60]}"
+    return ""
 
 
 class Page:
@@ -147,6 +210,8 @@ def words(page: Page) -> Problems:
     for number, target in links(prose):
         if re.match(r"(?!https:|mailto:)[A-Za-z][A-Za-z0-9+.-]*:|/", target):
             yield number, f"{target}: only https:, mailto: and paths without / in front can be used"
+        elif unreadable(target):
+            yield number, f"{target}: a browser cannot read this address. A percent sign is %25 there"
     for m in re.finditer(r"<(?!https:|mailto:)[A-Za-z/!?][^>]*>?", prose):
         number = prose.count("\n", 0, m.start()) + 1
         if not re.fullmatch(r"<br\s*/?>", m.group()):
@@ -160,6 +225,11 @@ def words(page: Page) -> Problems:
             yield number, f"a box [!{kind}]. Only CAUTION (people) and WARNING (parts) are left"
         if sections[:i].count(sections[i]) == 2:
             yield number, "the third box in one section. Nobody reads three"
+    for (_, above, _), (number, line, kind) in zip([(0, "", ""), *page.rows], page.rows):
+        if kind == "text" and ALMOST.match(line) and (above.lstrip().startswith(">")
+                                                      or not re.fullmatch(r" {0,3}> ?\[!\w+\] *", line)):
+            yield number, ("looks like a box and becomes none, so nobody sees that it is a warning. A box is a quote "
+                           "that begins with `> [!CAUTION]`, alone in its line")
     for number, line, kind in page.rows:
         if kind == "open" and not line.strip().strip("`~"):
             yield number, "a block of code without a language. What a computer answers is `text`"
@@ -179,10 +249,13 @@ def pictures(page: Page, folder: Path) -> Problems:
             yield number, f"{file}: a picture has to lie in this repository"
         elif not file.endswith((".svg", ".png", ".jpg", ".jpeg", ".webp")):
             yield number, f"{file}: only svg, png, jpg and webp"
-        elif (folder / file).is_file() and (size := (folder / file).stat().st_size) > LARGEST:
-            yield number, f"{file} has {size // 1000} kB, the most is {LARGEST // 1000}"
-        elif file.endswith(".svg") and (folder / file).is_file() and RUNS.search((folder / file).read_text("utf-8")):
-            yield number, f"{file} holds a program or takes something from another place: not on the website"
+        elif unreadable(file):
+            yield number, f"{file}: a browser cannot read this address. A percent sign is %25 there"
+        elif (picture := folder / unquote(file)).is_file():             # if it is not there, check_docs.py says so
+            if (size := picture.stat().st_size) > LARGEST:
+                yield number, f"{file} has {size // 1000} kB, the most is {LARGEST // 1000}"
+            if problem := broken(file, picture.read_bytes()):
+                yield number, f"{file} {problem}"
         if len(shows.split()) < 3:
             yield number, f"![{shows}] does not tell whoever cannot see it what it shows"
 
@@ -301,7 +374,7 @@ class Site(Documents):
         except (OSError, yaml.YAMLError) as error:
             self.say(MANIFEST, 1, f"cannot be read: {error}")
             return
-        if not self.fits(data, "schema", FORM, {"renamed": dict}):
+        if not self.fits(data, "schema", FORM, {"about": dict, "renamed": dict}):
             return
         self.data = data
         if data["schema"] != SCHEMA:
@@ -313,9 +386,14 @@ class Site(Documents):
         for name, block in data["blocks"].items():
             if not NAME.fullmatch(str(name)):
                 self.complain(name, f"{name}: small letters, digits and hyphens only")
-            if self.fits(block, name, {"chapters": list}):
+            if self.fits(block, name, {"chapters": list}, {"again": dict}):
                 for chapter in block["chapters"]:
                     self.chapter(name, chapter)
+                if "again" in block and self.fits(block["again"], "again", AGAIN):
+                    ours = {x.get("file") for x in block["chapters"]}
+                    for place in (block["again"]["begin"], *block["again"]["chapters"]):
+                        if self.place(place) and place.partition("#")[0] not in ours:
+                            self.complain(place, f"{place} is in no chapter of {name}")
         folders = {Path(file).parent for file in self.pages}
         for file in map(Path, sorted(self.files - self.pages.keys())):
             if file.parent in folders and re.fullmatch(r"\d+-.*\.md", file.name):
@@ -333,6 +411,13 @@ class Site(Documents):
             if all([self.place(file) for file in (give["page"], *give["downloads"])]):
                 if give["credit"] not in self.read(give["page"]):
                     self.complain("credit", f"{give['page']} gives the credit in other words")
+
+        for name, words in data.get("about", {}).items():
+            if name not in {*PAGES, "license", *self.chapters}:
+                self.complain(f"{name}:", f"about: this robot has no page {name}")
+            elif not isinstance(words, str) or not re.fullmatch(rf"[^\[\]*`<>]{{20,{DESCRIPTION}}}[.!?]", words):
+                self.complain(f"{name}:", f"about: {name} needs one sentence of at most {DESCRIPTION} characters, "
+                                          "without links and bold words. Search engines show it")
 
     def chapter(self, block: str, entry: object) -> None:
         if isinstance(entry, dict) and "coming" in entry:
@@ -399,8 +484,13 @@ class Site(Documents):
         for number, part in json.loads(self.read(file))["parts"].items():
             if not number.startswith(self.data["letters"] + "-"):
                 self.say(file, 1, f"{number} does not begin with {self.data['letters']}")
+            if not re.fullmatch(r"[a-z0-9-]+", part.get("process", "")):
+                self.say(file, 1, f"{number} needs a process in small letters. The download has a folder for each")
             for name in part["files"]:
-                if f"{folder}/{name}" not in self.files:
+                if not re.fullmatch(r"[\w-][\w.-]*", name, re.A) or not name.lower().endswith(MAKES):
+                    self.say(file, 1, f"{name} of {number}: a workshop opens {', '.join(MAKES)}, with plain letters in "
+                                      "the name")
+                elif f"{folder}/{name}" not in self.files:
                     self.say(file, 1, f"{name} of {number} is missing")
                 elif (self.root / str(folder) / name).stat().st_size > LIMIT:
                     self.say(file, 1, f"{name} is larger than the website can hold")
@@ -429,6 +519,9 @@ class Site(Documents):
 
     def rules(self, file: str, kind: str) -> None:
         page, folder = Page(self.read(file)), (self.root / file).parent
+        for number, line in enumerate(self.read(file).split("\n"), 1):
+            if "\ufffd" in line:
+                self.say(file, number, "a letter is broken. This file has to be saved as UTF-8")
         checks = [headings(page), words(page), tables(page), pictures(page, folder)]
         checks += [beginning(page)] if kind in ("chapter", "list") else []
         checks += [ending(page)] if kind == "chapter" else []
@@ -480,8 +573,21 @@ class Site(Documents):
     # --- what has changed ---
 
     def changes(self, file: str) -> None:
+        page = Page(self.read(file))
         found, days = entries(self.read(file)), []
-        lines = {title: number for number, _, title in Page(self.read(file)).headings}
+        lines = {title: number for number, _, title in page.headings}
+        starts, there = [n for n, level, _ in page.headings if level == 2], set()
+        for number, line, _ in page.rows:
+            if URGENTLY.match(line):
+                entry = max((n for n in starts if n < number), default=0)
+                if entry in there | {0, starts[-1]}:
+                    self.say(file, number, "this line belongs to no entry, so nobody would be told. An entry begins "
+                                           "with its day: `## 14 Mar 2027: what has changed`")
+                there.add(entry)
+        hidden = [n for n, line in enumerate(self.read(file).split("\n"), 1)
+                  if URGENTLY.match(line) and not page.rows[n - 1][1].strip()]
+        for number in hidden[1:]:                                               # the first one is the example
+            self.say(file, number, "this entry stands inside a comment, so nobody would be told")
         for title, text in found.items():
             try:
                 days.append(datetime.strptime(title.split(": ")[0], "%d %b %Y"))
@@ -513,6 +619,12 @@ class Site(Documents):
         for title in known.keys() - now.keys():
             self.say(changes, 1, f"the entry `{title}` is gone or has another heading. Who has built something may not "
                                  "have read it yet, and the website remembers by its heading who has")
+        for title in known.keys() & now.keys():
+            before, after = (next((i for i, word in enumerate(URGENT) if f"**Urgent?** {word}" in text), len(URGENT))
+                             for text in (known[title], now[title]))
+            if after < before:
+                self.say(changes, 1, f"the entry `{title}` says `{URGENT[after]}` now. Who has read it already would "
+                                     "not look again. Leave it as it was, and write a new one with today's date on top")
         said = "\n".join([title + text for title, text in now.items() if known.get(title) != text] + notes)
 
         def named(was: dict, now: dict, same) -> None:

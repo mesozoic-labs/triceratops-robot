@@ -8,8 +8,10 @@ The robot in these tests is invented. It has three stages and two legs, so that 
 from __future__ import annotations
 
 import json
+import struct
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 import pytest
@@ -19,6 +21,9 @@ import check_docs  # noqa: E402
 import check_site  # noqa: E402
 
 COST = {"low": "$10", "likely": "$20", "high": "$30"}
+PNG = b"\x89PNG\r\n\x1a\n" + b"".join(                                           # one gray dot
+    struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data)) for kind, data in (
+        (b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 0, 0, 0, 0)), (b"IDAT", zlib.compress(b"\0\x80")), (b"IEND", b"")))
 FILES = {
     "docs/site.yaml": """# A comment about docs/stages.md
 schema: mesozoic.guide/v1
@@ -68,7 +73,10 @@ renamed: {build-the-legs#the-old-knee: build-the-legs#the-knee}
     "docs/stages.md": "# The stages\n\n## 1. Motor rig\n\n## 2. Two legs\n\n## Before 1\n\n## Before 2\n",
     "docs/CHANGES.md": """# What has changed
 
-<!-- ## Not an entry: an example -->
+<!-- an example
+## 1 Jan 2027: not an entry
+- **Urgent?** Stop
+-->
 
 ## 14 Mar 2027: the knee has one more hole
 
@@ -145,12 +153,14 @@ Next: the rest.
 
 ## Later: another foot
 """,
-    "docs/guide/knee.svg": '<svg viewBox="0 0 700 300"><text font-size="12">M3</text></svg>',
-    "docs/robot.png": "", "LICENSE.md": "# License\n\n> Testosaurus by a lab\n", "NOTICE": "x\n",
+    "docs/guide/knee.svg": '<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg" '
+                           'xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 700 300">'
+                           '<text font-size="12">M3</text></svg>',
+    "LICENSE.md": "# License\n\n> Testosaurus by a lab\n", "NOTICE": "x\n",
     ".github/form.yml": "body: [{type: markdown}, {id: where}, {id: version}]\n",
     "machine/legs/manifest.json": json.dumps({"parts": {
-        "TX-L-101": {"files": ["TX-L-101.pdf"], "signature": "a", "shape": [100.0, 2.0]},
-        "TX-L-102": {"files": [], "signature": "b", "shape": [5.0]}}}),
+        "TX-L-101": {"process": "cut", "files": ["TX-L-101.pdf"], "signature": "a", "shape": [100.0, 2.0]},
+        "TX-L-102": {"process": "bend-by-hand", "files": [], "signature": "b", "shape": [5.0]}}}),
     "machine/legs/TX-L-101.pdf": "",
 }
 
@@ -161,6 +171,7 @@ def root(tmp_path, monkeypatch) -> Path:
     for name, text in FILES.items():
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(text, encoding="utf-8")
+    (tmp_path / "docs/robot.png").write_bytes(PNG)
     return tmp_path
 
 
@@ -260,21 +271,75 @@ GUIDE, SITE = "docs/guide/10-build-the-legs.md", "docs/site.yaml"
     (GUIDE, "A knee with its hole", "Step 01", f"{GUIDE}:11: ![Step 01] does not tell"),
     (GUIDE, "(knee.svg)", "(knee.gif)", "knee.gif: only svg, png, jpg and webp"),
     (GUIDE, "(knee.svg)", "(https://a.example/knee.svg)", "a picture has to lie in this repository"),
-    ("docs/guide/knee.svg", "<text", "<script>1</script><text", f"{GUIDE}:11: knee.svg holds a program"),
-    ("docs/guide/knee.svg", "<text", '<image href="https://a.example/x.png"/><text', "knee.svg holds a program"),
-    ("docs/guide/knee.svg", "<text", '<use href="#a"/><image href="data:image/png;base64,x"/><text', None),
+    (GUIDE, "(knee.svg)", "(knee%.svg)", f"{GUIDE}:11: knee%.svg: a browser cannot read this address"),
+    (GUIDE, "https://a.example/x", "https://a.example/%ff", "https://a.example/%ff: a browser cannot read this"),
+    (GUIDE, "https://a.example/x", "https://a.example/%C2%B0%25", None),
+    (GUIDE, "a list", "20 \ufffdC", f"{GUIDE}:3: a letter is broken"),
+    # a drawing holds shapes and words, nothing else
+    *[("docs/guide/knee.svg", "<text", f"{more}<text", f"{GUIDE}:11: knee.svg {message}") for more, message in (
+        ("<script>1</script>", "holds <script>"),
+        ("<s:script>1</s:script>", "holds <script>"),
+        ("<SCRIPT>1</SCRIPT>", "holds <SCRIPT>"),
+        ("<foreignObject/>", "holds <foreignObject>"),
+        ("<style>@import 'x'</style>", "holds <style>"),
+        ("<a href='https://a.example'>x</a>", "holds <a>"),
+        ("<animate attributeName='href' to='javascript:1'/>", "holds <animate>"),
+        ("<text xmlns='http://www.w3.org/1999/xhtml'/>", "holds <text>"),
+        ("<g onclick='1'/>", "has onclick=... in <g>"),
+        ("<g style='fill: red'/>", "has style=... in <g>"),
+        ("<image href='https://a.example/x.png'/>", "takes something from another place: https://a.example/x.png"),
+        ("<image href='data:image/svg+xml,x'/>", "takes something from another place: data:image/svg+xml,x"),
+        ("<image xlink:href='//a.example/x.png'/>", "takes something from another place: //a.example/x.png"),
+        ("<use href='other.svg#a'/>", "takes something from another place: other.svg#a"),
+        ("<g fill='url(https://a.example/x)'/>", "takes something from another place: url(https://a.example/x)"),
+        ("<?xml-stylesheet href='x.css'?>", "holds <?xml-stylesheet"),
+        ("<![CDATA[x]]>", "holds <!"),
+        ("<g>", "is no whole drawing: mismatched tag"),
+    )],
+    ("docs/guide/knee.svg", "<svg", "<!DOCTYPE svg [<!ENTITY a 'b'>]>\n<svg", "knee.svg holds <!DOCTYPE"),
+    ("docs/guide/knee.svg", "<svg", "<?xml version='1.0'?>\n<!-- drawn by a program -->\n<svg", None),
+    ("docs/guide/knee.svg", "<text", "<defs><marker id='a' refX='1'/></defs><use href='#a'/><g marker-end='url(#a)'/>"
+                                     "<image xlink:href='data:image/png;base64,x'/><text xml:space='preserve'", None),
+    # a warning that nobody would see
+    *[(GUIDE, "> [!CAUTION]\n> Sharp.", wrong, f"{GUIDE}:{line}: looks like a box and becomes none")
+      for line, wrong in ((16, "> [!CAUTION] Sharp."), (16, "> **[!CAUTION]**\n> Sharp."), (16, "> [CAUTION]\n> x."),
+                          (16, "> [! Caution ]\n> Sharp."), (17, "> x.\n> [!CAUTION]"), (16, "> > [!CAUTION]\n> x."))],
+    (GUIDE, "> Sharp.", "> [Caution](../../SAFETY.md): sharp.", None),
+    # one more time
+    (SITE, "  two-legs:\n", "  two-legs:\n    again: {what: leg, begin: docs/guide/10-build-the-legs.md#a1-the-knee, "
+                            "chapters: [docs/guide/10-build-the-legs.md]}\n", None),
+    (SITE, "  two-legs:\n", "  two-legs:\n    again: {what: leg, chapters: []}\n", "again: begin is missing"),
+    (SITE, "  two-legs:\n", "  two-legs:\n    again: {what: leg, begin: docs/guide/10-build-the-legs.md#a9, "
+                            "chapters: []}\n", "docs/guide/10-build-the-legs.md#a9: no such heading"),
+    (SITE, "  two-legs:\n", "  two-legs:\n    again: {what: leg, begin: parts/list.md, chapters: [SAFETY.md]}\n",
+     "SAFETY.md is in no chapter of two-legs"),
+    # what a search engine shows
+    (SITE, "renamed:", "about: {stages: What each stage costs you., license: Who may use it and how.}\nrenamed:", None),
+    (SITE, "renamed:", "about: {stage: What each stage costs you.}\nrenamed:", "about: this robot has no page stage"),
+    (SITE, "renamed:", "about: {stages: What **each** stage costs you.}\nrenamed:", "about: stages needs one sentence"),
+    (SITE, "renamed:", f"about: {{stages: {'What it costs ' * 12}.}}\nrenamed:", "about: stages needs one sentence"),
+    # files for a workshop
+    ("machine/legs/manifest.json", "TX-L-101.pdf", "TX-L-101.html", "TX-L-101.html of TX-L-101: a workshop opens"),
+    ("machine/legs/manifest.json", "TX-L-101.pdf", "../TX-L-101.pdf", "../TX-L-101.pdf of TX-L-101: a workshop"),
+    ("machine/legs/manifest.json", '"cut"', '"../../cut"', "TX-L-101 needs a process in small letters"),
     (GUIDE, "**Status, December 2026: drawn.**", "Drawn.", "needs a paragraph that begins with Status,"),
     (GUIDE, "- [ ] It stands.\n- [x] It does not fall.", "It stands.", f"{GUIDE}:32: this list has no boxes"),
     (GUIDE, "It does not fall.", "It `stands`.", "two lines of this list have the same words"),
     (GUIDE, "## Check before you go on", "## Check", "ends without `## Check before you go on`"),
     (GUIDE, "## Later: another foot", "## Another foot", f"{GUIDE}:39: Another foot comes after the check"),
     # the page of changes
-    ("docs/CHANGES.md", "14 Mar 2027:", "March 2027:", "docs/CHANGES.md:5: an entry begins with its day"),
+    ("docs/CHANGES.md", "14 Mar 2027:", "March 2027:", "docs/CHANGES.md:8: an entry begins with its day"),
     ("docs/CHANGES.md", "14 Mar 2027:", "14 Mar 2026:", "needs its entries in order"),
     ("docs/CHANGES.md", "Before you go on", "Soon", "after **Urgent?** comes Stop, Before you go on or If you like"),
     ("docs/CHANGES.md", "`two-legs`", "legs", "**Concerns:** names no block: two-legs"),
     ("docs/CHANGES.md", "- **Why:** it was loose\n", "", "this entry does not say **Why:**"),
     ("docs/CHANGES.md", "**Built in:**", "Built in:", "this entry does not say **Not ordered yet:** or"),
+    ("docs/CHANGES.md", "## 14 Mar", "### 14 Mar", "docs/CHANGES.md:12: this line belongs to no entry"),
+    ("docs/CHANGES.md", "it was loose\n", "it was loose\n\n### 3 Mar 2027: news\n\n* **Urgent?** Stop\n",
+     "docs/CHANGES.md:18: this line belongs to no entry"),
+    ("docs/CHANGES.md", "Nothing before it.", "- **Urgent?** Stop", "CHANGES.md:18: this line belongs to no entry"),
+    ("docs/CHANGES.md", "- **Built in:** drill it", "- **Built in:** drill it\n<!--\n- **Urgent?** Stop\n-->",
+     "docs/CHANGES.md:15: this entry stands inside a comment"),
 ])
 def test_a_mistake_is_found(root, file, old, new, message):
     change(root, file, old, new)
@@ -297,9 +362,27 @@ def test_steps_that_never_say_when_they_are_right(root):
     assert look(root).warnings == [f"{GUIDE}: these steps do not say when they are right: A1"]
 
 
+@pytest.mark.parametrize("name, data, right", [
+    ("a.png", PNG, True), ("a.png", PNG[:-3], False), ("a.png", b"", False), ("a.png", b"<html>", False),
+    ("a.png", b"\xff\xd8\xff\xe0 x \xff\xd9", False), ("a.jpg", b"\xff\xd8\xff\xe0 x \xff\xd9", True),
+    ("a.jpg", b"\xff\xd8\xff\xe0 x", False), ("a.webp", b"RIFF\x06\0\0\0WEBPxx", True),
+    ("a.webp", b"RIFF\x07\0\0\0WEBPxx", False),
+])
+def test_a_picture_is_whole(root, name, data, right):
+    (root / "docs" / name).write_bytes(data)
+    change(root, "docs/README.md", "robot.png", name)
+    assert [f"docs/README.md:{line}: {name} is no whole picture, or of another kind than its name says"
+            for line in (3, 13)] == look(root).wrong or right and not look(root).wrong
+
+
+def test_a_step_for_another_day_can_be_ticked(root):
+    change(root, GUIDE, "## Later: another foot", "## Later: Part C. Another foot\n\nIt is right at once.")
+    assert look(root).wrong == [] and "build-the-legs#another-foot" in look(root).steps
+
+
 def test_large_pictures_and_small_labels(root):
     change(root, "docs/guide/knee.svg", 'viewBox="0 0 700 300"', 'viewBox="0 0 1400 600"')
-    (root / "docs/robot.png").write_bytes(b"x" * 500_001)
+    (root / "docs/robot.png").write_bytes(PNG[:33] + b"x" * 500_001 + PNG[33:])
     site = look(root)
     assert site.warnings == [f"{GUIDE}: labels below 7 pixels, if the drawing is 700 pixels wide: knee.svg 6.0"]
     assert {text.split(": ", 1)[1] for text in site.wrong} == {"robot.png has 500 kB, the most is 500"}
@@ -367,6 +450,13 @@ def test_an_old_note_does_not_hide_a_new_change(published):
 def test_an_entry_stays(published):
     change(published, "docs/CHANGES.md", "one more hole", "a hole more")
     assert "the entry `14 Mar 2027: the knee has one more hole` is gone" in look(published).wrong[0]
+
+
+def test_what_gets_worse_needs_an_entry_of_its_own(published):
+    change(published, "docs/CHANGES.md", "Before you go on", "If you like")
+    assert look(published).wrong == []
+    change(published, "docs/CHANGES.md", "If you like", "Stop")
+    assert "the entry `14 Mar 2027: the knee has one more hole` says `Stop` now" in look(published).wrong[0]
 
 
 def test_ticks_are_not_lost(published):
