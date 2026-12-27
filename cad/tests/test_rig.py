@@ -228,6 +228,8 @@ def test_both_holes_of_the_arm_show_what_the_gear_gives():
 
 
 FIRST = load()["control"]["bringup_limits"]
+RIG_FIRST = load()["profiles"]["bench"]["limits"]["first_torque"]
+BEFORE = f"it allows an X4 {RIG_FIRST['X4']:g} N·m, an X6 {RIG_FIRST['X6']:g} N·m, and both {FIRST['speed_rpm']} rpm"
 SIZE_OF_CELL = "{:g} to {:g} mm high, at most {:g} mm wide and {:g} mm thick".format(*bought.CELLS, *bought.CELL_MOST)
 
 
@@ -273,7 +275,7 @@ def test_the_guide_names_the_sizes_of_the_model():
         f"{bought.BRACKETS[0]:g} to {bought.BRACKETS[1]:g} mm thick where the screws go through": "brackets",
         f"circle of small holes, **{calc.TIGHTEN['M4']:g} N·m**": "output of the X6",
         f"on turning for {slowest():.0f} seconds or longer": "disc after a stop",
-        f"it allows {FIRST['torque']:g} N·m and {FIRST['speed_rpm']} rpm": "before the calibration",
+        BEFORE: "before the calibration",
         f"can be up to {load()['temperature_c']['limit']} °C hot": "hot drive",
     }
     missing = [f"{what}: {words!r}" for words, what in lengths.items() if words not in text]
@@ -315,7 +317,7 @@ def test_the_readme_names_the_sizes_of_the_model():
     cool, least = calc.both(calc.WALK[calc.PLANNED]["hind knee"], "hind knee")
     apart = round(100 * (1 - least / cool))
     numbers = {
-        f"it allows {FIRST['torque']:g} N·m and {FIRST['speed_rpm']} rpm": "before the calibration",
+        BEFORE: "before the calibration",
         f"warns at {hot['warn']} °C and stops the drive at {hot['limit']} °C": "too hot",
         f"The robot's own limits, {hot['warn']} and {hot['limit']} °C in a warm room, are already in": "hold on the robot",
         f"limit, {limit['X4']:g} rpm with an X4 and {limit['X6']:g} rpm with an X6": "braking",
