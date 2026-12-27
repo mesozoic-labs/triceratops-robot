@@ -44,13 +44,14 @@ bool warned(const Host& h, unsigned bit) { return h.saw(Event::kWarningSet, stat
 struct Bare final : trike::Board {
   uint32_t time = 0;
   link::Status status{};  // the last one
+  link::Ack ack{};
   link::Decoder decoder;
 
   uint32_t now_us() override { return time; }
   bool can_send(uint8_t, const trike::CanFrame&) override { return true; }
   bool host_send(const uint8_t* data, std::size_t size) override {
     for (std::size_t i = 0; i < size; ++i) {
-      if (decoder.feed(data[i])) decoder.packet().read(status);
+      if (decoder.feed(data[i]) && !decoder.packet().read(status)) decoder.packet().read(ack);
     }
     return true;
   }
@@ -367,6 +368,95 @@ TEST_SUITE("faults") {
       CHECK(h.has_fault(fault::kContactorStuck));
       CHECK_FALSE(w.outputs().permit);
       CHECK(beats(h) == 0);
+    }
+  }
+
+  // Then the contactor opens and closes as always, but no stop button cuts the power any more.
+  TEST_CASE("nothing starts while a wire leads around the contactor") {
+    for (const char* profile : {"bench", "leg"}) {
+      for (const char* since : {"before the first start", "while the contactor is open", "while the drives work"}) {
+        CAPTURE(profile);
+        CAPTURE(since);
+        const std::string when = since;
+        sim::Options o = options(profile, 7);
+        o.start_by_hand = true;
+        sim::World w(o);
+        Host h(w);
+        const auto start = [&] {
+          REQUIRE(h.run_until([&] { return w.outputs().permit; }, 0.5));
+          CHECK(w.command("start").empty());
+          REQUIRE(h.run_until([&] { return h.has_power() && h.all_online(); }, 3.0));
+          h.run(0.5);
+          h.hold();
+          return h.request(Action::kArm);
+        };
+        const auto refused = [&](Result result) {
+          CHECK(result == Result::kNotReady);
+          CHECK(h.ack.detail == fault::kContactorStuck);
+          CHECK(h.state() == State::kOff);
+          CHECK(h.status.faults == 0);
+        };
+        if (when == "before the first start") CHECK(w.command("bypass on").empty());
+        REQUIRE(h.select(profile[0] == 'b' ? 1 : 2) == Result::kOk);
+        h.run(0.5);
+        if (when == "while the drives work") {
+          CHECK(start() == Result::kOk);
+          CHECK(w.command("bypass on").empty());
+          h.run(0.5);
+        } else {
+          CHECK(w.command("bypass on").empty());
+          h.run(2.1);
+          CHECK_FALSE(w.contactor());
+          CHECK(h.status.bus_voltage > config::kBusMin);
+          refused(start());
+        }
+        for (const double pause : {0.3, 3.0}) {
+          CHECK(w.command("stop").empty());
+          h.run(pause);
+          CHECK_FALSE(w.contactor());
+          CHECK(h.status.bus_voltage > config::kBusMin);
+          CHECK(w.command("release").empty());
+          CHECK(h.request(Action::kClear) == Result::kOk);
+          refused(start());
+        }
+
+        // Somebody has taken the wire away. Only a bus that goes dark proves it.
+        CHECK(w.command("bypass off").empty());
+        h.run(3.0);
+        refused(h.request(Action::kArm));
+        CHECK(w.command("stop").empty());
+        h.run(1.0);
+        CHECK(h.status.bus_voltage < config::kBusMin);
+        CHECK(w.command("release").empty());
+        CHECK(start() == Result::kOk);
+      }
+    }
+  }
+
+  // With a dead clamp only small resistors empty the bus. That is slow, but no reason to refuse the next start.
+  TEST_CASE("a bus that falls slowly does not look like a wire around the contactor") {
+    for (const char* profile : {"bench", "leg"}) {
+      CAPTURE(profile);
+      sim::Options o = options(profile, 7);
+      o.start_by_hand = true;
+      sim::World w(o);
+      Host h(w);
+      CHECK(w.command("set clamp 0").empty());
+      REQUIRE(h.select(profile[0] == 'b' ? 1 : 2) == Result::kOk);
+      for (int i = 0; i < 2; ++i) {
+        REQUIRE(h.run_until([&] { return w.outputs().permit; }, 0.5));
+        CHECK(w.command("start").empty());
+        REQUIRE(h.run_until([&] { return h.has_power() && h.all_online(); }, 3.0));
+        h.run(0.5);
+        h.hold();
+        CHECK(h.request(Action::kArm) == Result::kOk);
+        CHECK(h.request(Action::kLimp) == Result::kOk);
+        CHECK(w.command("stop").empty());
+        CHECK(h.run_until([&] { return h.status.bus_voltage < config::kBusMin; }, 1.5));
+        h.run(0.05);
+        CHECK(h.status.bus_voltage > 0.5F * config::kBusMin);
+        CHECK(w.command("release").empty());
+      }
     }
   }
 
@@ -919,6 +1009,50 @@ TEST_SUITE("faults") {
       CHECK(state() == State::kOff);
       CHECK(says(link::input::kContactorPermitted));
       CHECK(says(link::input::kHeartbeat));
+    }
+  }
+
+  // The precharge resistor fills the bus before the contactor closes, and after a stop it empties. Both take a moment.
+  TEST_CASE("how long the bus may have power while the contactor is open") {
+    struct Way {
+      const char* what;
+      float volts;
+      int cycles;
+      bool opened_before;  // the contactor was closed, and opens now
+      bool fine;
+    };
+    for (const Way& c : {Way{"it fills in time", 48.0F, 990, false, true},
+                         {"it stays", 48.0F, 1002, false, false},
+                         {"the supply stands low", 39.0F, 2000, false, true},
+                         {"it never goes dark", 48.0F, 500, true, false},
+                         {"it goes dark too short", 39.0F, 10, true, false},
+                         {"it goes dark", 39.0F, 11, true, true}}) {
+      CAPTURE(c.what);
+      Bare board;
+      trike::Controller controller(board, {"test", link::ResetCause::kPower, true});
+      trike::Inputs in;
+      in.stop_requested = false;
+      uint16_t sequence = 0;
+      uint8_t data[link::kMaxEncoded];
+      const auto run = [&](int cycles, bool closed, float volts) {
+        in.contactor_closed = closed;
+        in.bus_voltage = volts;
+        for (; cycles > 0; --cycles) {
+          board.time += 2000;
+          controller.step(in);
+        }
+      };
+      controller.on_host(data, link::encode(link::SelectProfile{config::kConfigHash, 2, 0, {}}, ++sequence, 0, data));
+      run(200, false, 0.0F);
+      if (c.opened_before) run(100, true, 48.0F);
+      run(c.cycles, false, c.volts);
+      run(100, true, 48.0F);
+      controller.on_host(data,
+                         link::encode(link::Request{0, static_cast<uint8_t>(Action::kArm), {}}, ++sequence, 0, data));
+      run(2, true, 48.0F);
+      CHECK(board.ack.sequence == sequence);
+      CHECK(((board.ack.detail & fault::kContactorStuck) == 0) == c.fine);
+      CHECK(board.status.faults == 0);
     }
   }
 

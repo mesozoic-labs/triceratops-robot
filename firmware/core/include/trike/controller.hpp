@@ -179,6 +179,9 @@ class Controller {
   bool alone_ = false;                  // that has happened
   bool has_opened_ = false;             // the contactor, since the board had to do without its permit
   uint32_t open_cycles_ = 0;
+  bool went_dark_ = false;  // the bus, since the contactor opened for the last time
+  uint32_t dark_cycles_ = 0;
+  uint64_t innocent_;  // when it was closed, or the bus dark, for the last time
   uint32_t low_voltage_cycles_ = 0;
   uint32_t high_voltage_cycles_ = 0;
   uint64_t voltage_agreed_ = 0;

@@ -49,8 +49,8 @@ WHY = {
     "SENSOR_LOST": "A sensor fell silent. Or a motor does not tell its angle any more, or tells one that does not fit "
                    "its speed. In the first run of a motor that can mean that we read its speed in the wrong scale.",
     "INTERNAL": "The board's program found a mistake of its own. Please report it.",
-    "CONTACTOR_STUCK": "There was still power when the contactor had to be open. It may be welded. Switch the 48 V "
-                       "supply off, and keep out until you know why.",
+    "CONTACTOR_STUCK": "There was still power when the contactor had to be open. It may be welded, or a wire leads "
+                       "around it. Switch the 48 V supply off, and keep out until you know why.",
     "DRIVE_NOT_LIMP": "A motor did not confirm that it lets go. Do not use it before you know why.",
     "JOINT_BLOCKED": "A joint did not get where it should, although its motor pushed. Is a pin still in, is something "
                      "in the way, or does its zero belong to another motor?"}

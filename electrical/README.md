@@ -139,9 +139,9 @@ the two 24 V inputs pass optocouplers and the 48 V input passes a divider.
 <!-- table: bill-sums -->
 | What | Low | Likely | High |
 | --- | --- | --- | --- |
-| **to buy for the leg, if you built the motor rig** | $882 | $1,076 | $1,823 |
+| **to buy for the leg, if you built the motor rig** | $882 | $1,122 | $1,823 |
 | worth of the parts that come from the rig | $718 | $959 | $1,670 |
-| to buy for the leg, if you never built the rig | $1,600 | $2,036 | $3,494 |
+| to buy for the leg, if you never built the rig | $1,600 | $2,081 | $3,494 |
 <!-- end -->
 
 The prices were read in December 2026, mostly in search results, without opening the shop's page. "Estimated" means that
@@ -170,7 +170,7 @@ shipping.
 | `FUSE-80V-15A` | 5 | Blade fuse 15 A, 80 V DC. OptiFuse ANR80-UL-15A | $17.90 | $18.25 | $26.50 | [read 2026-12-24](https://www.masterelectronics.com/en/optifuse/anr80ul15a-60458379.html) |
 | `FUSE-ATO-3A` | 3 | Blade fuse 3 A, 32 V. Littelfuse 0287003.PXCN | $0.63 | $1.50 | $2.37 | [read 2026-12-24](https://octopart.com/part/littelfuse/0287003.PXCN) |
 | `FUSE-HOLDER-ST4` | 1 of 3 | Fuse terminal for blade fuses, DIN rail. Phoenix Contact 3036372 (ST 4-FSI/C) | $6.76 | $8.89 | $13.00 | [read 2026-12-24](https://www.electricautomationnetwork.com/en/phoenixcontact/fuse-modular-terminal-block-phoenix-contact-st-4-fsi-c-3036372) |
-| `PNOZ-S5` | 1 | Safety relay with two contacts that open at once and two that open after a delay you set. Pilz 750105 (screws) or 751105 (spring terminals) | $379.15 | $390.00 | $643.99 | [read 2026-12-24](https://ie.rs-online.com/web/p/safety-relays/0155822) |
+| `PNOZ-S5` | 1 | Safety relay with two contacts that open at once and two that open after a delay you set. Pilz 750105 (screws) or 751105 (spring terminals) | $379.15 | $435.35 | $643.99 | [read 2026-12-27](https://octopart.com/part/pilz/750105) |
 | `XALK178F` | 1 of 2 | Emergency-stop button in a yellow box, turn to release, 2 NC. Schneider Electric XALK178F | $36.00 | $42.79 | $143.33 | [records](https://www.kempstoncontrols.com/XALK178F/Schneider/sku/167934) |
 | `LAMP-22-GREEN` | 1 | Lamp, green, LED, 24 V, for a 22 mm hole, screw terminals | $0.99 | $2.50 | $15.39 | [read 2026-12-24](https://abra-electronics.com/opto-illumination/led-indicators/led-indicators-22mm/ad16-22ds-24v-gn-24v-22mm-green-panel-mount-led-indicator-light.html) |
 | `LAMP-22-RED` | 1 | Lamp, red, LED, 24 V, for a 22 mm hole, screw terminals | $0.99 | $2.50 | $15.15 | [read 2026-12-24](https://abra-electronics.com/opto-illumination/led-indicators/led-indicators-22mm/ad16-22ds-24v-rd-24v-22mm-red-panel-mount-led-indicator-light.html) |
@@ -195,7 +195,7 @@ shipping.
 | `WIRE-24AWG-SET` | 1 | Silicone wire 24 AWG, ten colors with 10 ft (3 m) of each. BNTECHGO 24 AWG, ten colors, 10 ft each | $12.95 | $16.71 | $25.00 | [read 2026-12-24](https://www.ebay.com/itm/276739678564) |
 | `SLEEVE-12` | 1 | Braided sleeve 1/2 in (12 mm), 25 ft (7.6 m). Techflex CCP0.50BK25 | $12.89 | $14.95 | $37.49 | [read 2026-12-24](https://www.jameco.com/z/CCP0-50BK25-Techflex-25-Flexo-reg-1-2-Clean-Cut-Braided-Sleeve_162165.html?CID=MERCH) |
 | `SMALL-LEG` | 1 | Heat-shrink tube 3, 6 and 12 mm, of the 6 mm one 1 m in one piece; heat paste | $8.00 | $14.00 | $22.00 | estimated |
-| **Sum** |  |  | **$882.26** | **$1,076.50** | **$1,823.34** |  |
+| **Sum** |  |  | **$882.26** | **$1,121.85** | **$1,823.34** |  |
 <!-- end -->
 
 ### What comes from the rig
@@ -272,7 +272,7 @@ Take another part whenever it does all of this. Prices are in US dollars unless 
 | `FUSE-80V-15A` | blade fuse of the regular size (ATO, FKS), 15 A, for 60 V DC or more. The usual car fuse is made for 32 V and does not break 48 V safely | jameco.com sells it in fives, masterelectronics.com ten at once. 19 × 5 × 20 mm, breaks 1,000 A (maker's data sheet, seen as a search result). Littelfuse 166.7000.5152 is the same size, but its maker ends the series: last deliveries on 30 December 2026 |
 | `FUSE-ATO-3A` | blade fuse of the regular size, 3 A, 32 V DC or more. This circuit has 24 V | The usual car fuse |
 | `FUSE-HOLDER-ST4` | for blade fuses ATO or FKS, 15 A, 60 V DC, takes 14 AWG | Takes blade fuses by ISO 8820 and DIN 72581-3 (maker), the size of FUSE-80V-15A and FUSE-ATO-3A |
-| `PNOZ-S5` | two channels with detection of shorts between them; monitored start; 2 contacts at once and 2 delayed by 0 to 1.5 s, all opening on time by themselves; 24 V DC; EN ISO 13849-1 PL d or better; new, from a dealer who can name its origin | The low price is EUR 354.21 at ie.rs-online.com (EUR 358 at pilz.com), the high one zoro.com. octopart.com names $435.35 (search result). The likely one is that of Omron G9SE-221-T05 DC24 at digikey.com, which may take its place. **But chapter 12, its pictures and its tests are written for the Pilz.** Read the end of stop_circuit.md before you order another one. **Not from an auction site,** where new ones are offered from $228: nobody can see whether such a relay was used or is a copy. One shop, Farnell in Japan, calls it no longer made, others have more than 60 in stock: ask |
+| `PNOZ-S5` | two channels with detection of shorts between them; monitored start; 2 contacts at once and 2 delayed by 0 to 1.5 s, all opening on time by themselves; 24 V DC; EN ISO 13849-1 PL d or better; new, from a dealer who can name its origin | The likely price is the one that octopart.com names (search result). The low one is EUR 354.21 at ie.rs-online.com (EUR 358 at pilz.com), without shipping to America. The high one is zoro.com. Omron G9SE-221-T05 DC24, about $390 at digikey.com, may take its place. **But chapter 12, its pictures and its tests are written for the Pilz.** Read the end of stop_circuit.md before you order another one. **Not from an auction site,** where new ones are offered from $228: nobody can see whether such a relay was used or is a copy. One shop, Farnell in Japan, calls it no longer made, others have more than 60 in stock: ask |
 | `XALK178F` | red mushroom on yellow, latches, 2 NC contacts that are forced open (IEC 60947-5-5) |  |
 | `LAMP-22-GREEN` | 24 V DC LED, at most 100 mA, for a 22.3 mm hole | The high price is Dayton 30G213 at zoro.com. Schneider XB5AVB3 also fits, about $40 |
 | `LAMP-22-RED` | as the green one | The price is that of the green one. The high price is Dayton 30G210 at zoro.com. Schneider XB5AVB4 also fits, $42 at standardelectricsupply.com |

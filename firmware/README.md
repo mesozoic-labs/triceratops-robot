@@ -100,6 +100,9 @@ ARM is refused, with the reason, unless all of this is true:
   `SelectProfile`. Nothing can be built after an edit of these files until `robot/generate.py` has run.
 - Nobody asks for a stop, and the contactor is closed. Somebody has pressed START since the board last took its permit
   back.
+- The power went when the contactor opened for the last time: the bus fell below 40.0 V (`bus_voltage.min`). And while
+  the contactor was open, the bus never had more than that for 2 s. Otherwise a wire leads around the contactor, no
+  stop button can cut the power, and the reason is `CONTACTOR_STUCK`. The board cannot cut this power either.
 - The bus has 40.0 V (`bus_voltage.min`) to 52.5 V (`bus_voltage.clamp`), and every drive measures the same within 4 V.
 - Every drive of the profile answers, is the right model, reports no error and is colder than 85 °C
   (`temperature_c.limit`).
@@ -320,6 +323,7 @@ Type a command into its terminal, or send it from another one: `echo stop > /tmp
 | `start` | somebody presses START |
 | `guard open`, `guard close` | the same with the door of the guard |
 | `contactor open`, `contactor weld`, `contactor free` | the contactor falls off, its contacts are welded, it works again |
+| `bypass on`, `bypass off` | a wire leads around the contactor, so no stop button cuts the power |
 | `relay 1.5` | the stop relay of leg or robot now waits 1.5 s after a red button. `relay 0`: it does not wait |
 | `supply off`, `supply on` | the switch OUTPUT of the 48 V supply |
 | `adapter off`, `adapter on` | the 24 V adapter of the motor rig. Without it the board reads "stop" and "closed", because two relays turn these signals round |

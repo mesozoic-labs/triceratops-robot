@@ -260,18 +260,19 @@ void World::run_supply(double step) {
     power += d.power_used();
   }
   const bool charging = relay_ && !contactor_ && !contactor_stuck_open_;  // through the precharge resistor
-  const double ohms = contactor_ ? kSupplyOhms : 20.0;
-  const bool fed = supply_on_ && (contactor_ || charging);
+  const bool joined = contactor_ || bypassed_;
+  const double ohms = joined ? kSupplyOhms : 20.0;
+  const bool fed = supply_on_ && (joined || charging);
   supply_current_ = fed ? std::max((kSupplyVolts - volts_) / ohms, 0.0) : 0.0;
   if (!fed) clamp_input_ *= 1.0 - step / kClampEmpty;
-  else clamp_input_ = contactor_ ? kSupplyVolts : volts_;
+  else clamp_input_ = joined ? kSupplyVolts : volts_;
   if (volts_ > clamp_input_ + kClampOn && real_.clamp > 0.5) braking_ = true;
   if (volts_ < clamp_input_ + kClampOff || volts_ < kClampNeeds) braking_ = false;
   const double lost = volts_ / (braking_ ? kBrakeOhms : 1000.0);
   const double capacitor = on_rig() ? real_.capacitor : kCapacitor;
   volts_ += (supply_current_ - power / std::max(volts_, 10.0) - lost) * step / capacitor;
   volts_ = std::max(volts_, 0.0);
-  if (forced_volts_ && contactor_) volts_ = *forced_volts_;
+  if (forced_volts_ && joined) volts_ = *forced_volts_;
 }
 
 // --- buses and machines ----------------------------------------------------------------------------------------------
@@ -402,6 +403,7 @@ std::string World::help() {
          "relay S                          leg and robot: the stop relay is set to a delay of S seconds\n"
          "contactor open | contactor free  a contactor that drops out, and works again\n"
          "contactor weld                   once closed it stays closed, until \"contactor free\"\n"
+         "bypass on | bypass off           a wire leads around the contactor: no stop button cuts the power\n"
          "supply off | supply on           the switch OUTPUT of the 48 V supply\n"
          "adapter off | adapter on         24 V for the relays of the motor rig (--profile bench)\n"
          "permit stuck | permit free       the permit's wire touches 5 V: power is allowed whatever the board says\n"
@@ -467,6 +469,8 @@ std::string World::command(const std::string& line) {
     } else if (word == "contactor" && (first == "open" || first == "free" || first == "weld")) {
       contactor_stuck_open_ = first == "open";
       contactor_welded_ = first == "weld";
+    } else if (word == "bypass" && (first == "off" || first == "on")) {
+      bypassed_ = first == "on";
     } else if (word == "supply" && (first == "off" || first == "on")) {
       supply_on_ = first == "on";
     } else if (word == "adapter" && (first == "off" || first == "on")) {

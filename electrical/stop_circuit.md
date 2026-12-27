@@ -198,8 +198,10 @@ What the table says in short:
 - **A wire around both contactors.** If 48 V get from wire 101 or 106 straight to K2: 6, to K5: 24 or to anything behind
   them, both red buttons are useless: only OUTPUT or the switch of the strip ends it. That is why these two wires have a
   [second insulation](power.md#the-two-wires-that-have-48-v-before-start). Tests C11 and C12 find such a wire before the
-  first power. If an insulation wears through later, only the voltmeter shows it: BUS LIVE is lit before START. The
-  first test before each session looks at that.
+  first power. If an insulation wears through later, BUS LIVE is lit before START. The first test before each session
+  looks at that. The Teensy sees it too, as a bus that keeps its voltage for 2 s while the contactors are open: `watch`
+  says so, and the board starts no motor before it has seen the bus go dark ([what ARM
+  checks](../firmware/README.md#what-arm-checks)). But no program can cut this power.
 - **A touch that comes and goes.** The stop relay starts when START lets go. A wire with 24 V that touches the START
   line and lets go again looks the same to it: in the model the contactors then close without START. It can happen at
   K1, where the terminals 13 and 21 lie side by side, at S34 of the stop relay, and at the START button. The contactors

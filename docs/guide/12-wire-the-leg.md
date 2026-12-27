@@ -15,8 +15,8 @@ times before a drive gets any.
 ![What is joined with what: the two supplies and the two stop buttons on the left, the electronics box in the middle, the three drives of the leg on the right, the computer below](images/wiring/blocks-leg.svg)
 
 <!-- table: cost -->
-**Cost:** the parts that you buy for the leg's electrics cost $882 to $1,823, likely $1,076, before tax and shipping.
-Parts for $959 more come from the motor rig. Without the rig it is $1,600 to $3,494, likely $2,036. Motors, load cell
+**Cost:** the parts that you buy for the leg's electrics cost $882 to $1,823, likely $1,122, before tax and shipping.
+Parts for $959 more come from the motor rig. Without the rig it is $1,600 to $3,494, likely $2,081. Motors, load cell
 and tools are not included.
 <!-- end -->
 
@@ -1433,7 +1433,9 @@ lamps. **If not:**
   is full. Red button, and no START before you have found the reason: later, with more current, that can weld its
   contacts. Wire 222 touches 0 V, or the switch for K2 on the board is broken.
 - **You pressed START while OUTPUT was off:** one click is right then. The second one comes when you switch OUTPUT on.
-- **The program says `stop line OPEN` or `contactor open`** although BUS LIVE is lit: rows V38 and V39.
+- **The program says `stop line OPEN` or `contactor open`** although BUS LIVE is lit: rows V38 and V39. After three
+  seconds it also says `THE MOTORS HAVE POWER`, because it cannot tell a broken wire of this line from a wire around the
+  contactors. If BUS LIVE was dark before START and you heard two clicks, it is this line.
 
 **If the lamp 24V on the circuit board goes dark while the 48 V supply runs into its limit,** switch the strip off at
 once. 48 V have touched the 24 V side somewhere. The board has then joined 24 V with 0 V, so that every relay lets go,
@@ -1816,14 +1818,14 @@ beside the box.
 | `the bus voltage was too high` | The clamp: [F3](#f3-the-first-braking-with-this-box). No fast motion before it works |
 | `bus_signed_A` in a log of the leg is below zero while the motors work | Wires 112 and 113 are swapped at the current sensor U1. No danger, because the stop circuit does not use this value. But no measured power is right before you have swapped them, with everything off |
 | `A MOTOR WAS TOLD TO LET GO AND DID NOT CONFIRM IT` | OUTPUT off. Do not use this drive before you know why |
-| `THE CONTACTOR DID NOT OPEN` | The next section, at once |
+| `THE POWER DID NOT GO` or `THE MOTORS HAVE POWER` | The next section, at once |
 
 After a fault the board gives no permit until somebody clears it. A program does that when you start it again. Then
 START.
 
 ## If the power does not go
 
-A red button is pressed, and BUS LIVE stays lit, or the program says `THE CONTACTOR DID NOT OPEN`.
+A red button is pressed, and BUS LIVE stays lit. Or a program says `THE POWER DID NOT GO` or `THE MOTORS HAVE POWER`.
 
 1. **Switch OUTPUT off.**
 2. **Switch the power strip off.**

@@ -65,7 +65,8 @@ REASONS = {     # what a person can do about it
     "SENSOR_LOST": "a sensor stopped answering, a motor stopped telling its angle, or its angle and its speed do not "
                    "fit together. In the first run of a motor that can mean that we read its speed in a wrong scale",
     "INTERNAL": "the firmware found a mistake of its own. Please report it",
-    "CONTACTOR_STUCK": "THE CONTACTOR DID NOT OPEN. Switch the supply off and keep out until you know why",
+    "CONTACTOR_STUCK": "THE POWER DID NOT GO WHEN THE CONTACTOR HAD TO BE OPEN. Switch the supply off and keep out "
+                       "until you know why",
     "DRIVE_NOT_LIMP": "A MOTOR WAS TOLD TO LET GO AND DID NOT CONFIRM IT. Do not go on with it before you know why",
     "JOINT_BLOCKED": "a joint did not get where it should, although its motor pushed hard. Is a pin still in, is "
                      "something in its way, does it carry too much, or does its zero belong to another motor?",

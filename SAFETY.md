@@ -68,7 +68,7 @@ of these is true:
 | **It takes the 48 V away from the motors** | at once. Its first contact opens the contactor, with no program in the way | at once too, within 0.2 seconds. A safety relay opens two contactors, one behind the other, with no program in the way |
 | **What the motor does then** | It lets go. The steel disc keeps turning: for up to 10 seconds with an X4, less than one with an X6 | All three let go, and the leg drops until the stand catches it. A limp leg still pinches |
 | **What stays on** | The supply and the wires up to the contactor (48 V), the 24 V side, the mains | the same |
-| **If the contactor sticks** | There is only one. The voltmeter stays lit. The motor should stop all the same: the button also tells the controller | A second one opens. A safety relay tests both before every start |
+| **If the contactor sticks** | There is only one. The voltmeter stays lit. The motor should stop all the same: the button also tells the controller | A second one opens. A safety relay tests both before every start. **But if the voltmeter is lit before START, a wire leads around both: no red button can cut the power. Switch OUTPUT off** |
 
 **It never does this:** brake, hold something up, cool something down, or help a hand that is already inside.
 

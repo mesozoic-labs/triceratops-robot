@@ -445,6 +445,10 @@ foot of the standing robot.
      The first press comes with limp motors again. Now the power goes off after 1.2 to 1.8 s. Then the leg stands up
      before each press. Right when all ten are right: the joints were at rest 0.2 s and more before the power went.
      They have to brake a falling weight.
+   - **You had no steel disc for** [the first braking with this box](12-wire-the-leg.md#f3-the-first-braking-with-this-box)**?**
+     Then look at the voltage now. Open `samples.csv` in the folder that the program calls `The log`: the column `bus_V`
+     may never climb by more than 3 V above its value at rest. If it does, the clamp does not work, and no fast motion
+     follows before it does.
    - OUTPUT off, BUS LIVE dark, strip off. **Set t back to 0 s,** otherwise the motors go on for a second and a half
      with a hand between them. Then do rows 1 to 4 of
      [part E4 of chapter 12](12-wire-the-leg.md#e4-every-stop): the contactors click at once.
@@ -516,6 +520,9 @@ gears or another motor begin anew.
    and type `yes` for the next hit.
 7. After each hit say whether it sounded and felt the same, and measure again. Take your time: ten hits need about two
    hours.
+
+   Without [the first braking](12-wire-the-leg.md#f3-the-first-braking-with-this-box), look at `bus_V` in `samples.csv`
+   after the very first hit, as in part G: never more than 3 V above its value at rest.
 
    Right when it ends with `The leg took 10 hits up to 1 m/s on a bar of 45 mm.` Damage is an answer too.
 

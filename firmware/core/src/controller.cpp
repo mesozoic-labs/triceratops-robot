@@ -34,6 +34,7 @@ constexpr uint32_t kPowerSettled = cycles(0.1F);  // by then every drive has mea
 
 constexpr float kContactorOpens = 2.0F;   // s after a stop. The slowest way of electrical/stop_circuit.md takes 1.78
 constexpr float kPermitOpens = 0.3F;      // s after the board has taken its permit back. The slowest way takes 0.23
+constexpr float kGoesDark = 2.0F;         // s with an open contactor. With a dead clamp the bus falls to 40 V in 1.1
 constexpr float kLowVoltageTime = 0.02F;  // s, so that one hard step does not make the robot sit
 constexpr float kVoltageMismatch = 4.0F;  // V between this board's reading and the drives' own
 constexpr float kVoltageMismatchTime = 0.5F;  // s
@@ -89,7 +90,8 @@ Controller::Controller(Board& board, const Start& start)
       now_(kStart + board.now_us()),
       permitted_(now_),
       unstopped_(now_),
-      heard_(now_) {
+      heard_(now_),
+      innocent_(now_) {
   load_since_ = now_;
   notice(Event::kBoot, static_cast<float>(start.reset_cause));
   if (const auto whole = store_.load()) notice(Event::kCalibrationDamaged, static_cast<float>(*whole));
@@ -228,6 +230,7 @@ void Controller::watch_inputs() {
   if (settle(inputs_.contactor_closed, contactor_closed_, contactor_cycles_,
              inputs_.contactor_closed ? kPowerSettled : kBadNews)) {
     notice(Event::kContactor, contactor_closed_ ? 1.0F : 0.0F);
+    if (!contactor_closed_) went_dark_ = false;
   }
   // Without the permit, and after a stop, it has to open. The line of the motor rig also reads "closed" while its 24 V
   // are off. So there, and before a profile tells which box this is, it counts only with power behind it.
@@ -242,6 +245,12 @@ void Controller::watch_inputs() {
   // A board that has just started must see the contactor open too. Otherwise contacts that were welded in the last
   // session would show only at the next stop.
   if (!has_opened_) settle(!inputs_.contactor_closed, has_opened_, open_cycles_, kGoodNews);
+  // With the contactor open the bus must go dark, and stay dark. Otherwise a wire leads around the contactor, no stop
+  // button can cut the power, and nothing may start. Only the precharge resistor may fill the bus while it is open.
+  const bool live = inputs_.bus_voltage > config::kBusMin;
+  if (inputs_.contactor_closed || !live) innocent_ = now_;
+  if (since(innocent_) > kGoesDark) went_dark_ = false;
+  if (!went_dark_) settle(!inputs_.contactor_closed && !live, went_dark_, dark_cycles_, kGoodNews);
   for (std::size_t i = 0; i < inputs_.load_cell_count; ++i) {
     // A running mean over about 0.1 s, for the tare.
     const float share = std::clamp(inputs_.load_cell_period_us * 1e-5F, 0.0F, 1.0F);
@@ -394,7 +403,7 @@ Result Controller::ready(uint32_t& detail) const {
   unsigned silent = 0;
   if (stop_requested_) in_the_way |= fault::kStopRequest;
   if (!contactor_closed_) in_the_way |= fault::kContactorOpen;
-  if (!has_opened_) in_the_way |= fault::kContactorStuck;
+  if (!has_opened_ || !went_dark_) in_the_way |= fault::kContactorStuck;
   if (std::isnan(volts)) in_the_way |= fault::kSensorLost;
   if (volts < config::kBusMin) in_the_way |= fault::kBusUndervoltage;
   if (volts > config::kBusClamp) in_the_way |= fault::kBusOvervoltage;

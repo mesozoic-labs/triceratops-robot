@@ -68,6 +68,9 @@ steps:
     state: "in design: the leg is being made lighter"
     stop: "A leg on its stand that you can teach to move. Not for visitors: it breaks hands"
     told: 4100
+    moved: >-
+      The safety relay of the control box counts with a dealer's price now. Before, it was an offer on an auction site,
+      where nobody can see whether a relay was used or is a copy.
     payments:
       - name: Control box
         shipping: 90
@@ -163,8 +166,7 @@ steps:
     stop: A robot that walks on a cable, with weights in place of head and tail
     told: 3700
     moved: >-
-      The safety relay counts with a dealer's price now. Before, it was an offer on an auction site, where nobody can see
-      whether a relay was used or is a copy. The rest is the rounding of the first sum.
+      The safety relay counts with a dealer's price here too. The rest is the rounding of the first sum.
     payments:
       - name: Body with computer
         shipping: 150

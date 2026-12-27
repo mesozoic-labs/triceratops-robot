@@ -249,7 +249,8 @@ The firmware is the same, so what is missing was looked up in its sources.
 **Power that does not go** is a fault for the firmware, with or without a supervisor board. If K1 still reads as closed
 2 s after a stop, or 0.3 s after the permit is gone, and there is voltage behind it, the board reports
 `CONTACTOR_STUCK`. It lets no motor work until it has seen K1 open. It cannot open a welded contactor: only your hand at
-OUTPUT or at the strip can cut the power then.
+OUTPUT or at the strip can cut the power then. If a strand of wire leads around K1, K1 itself opens as always and the
+board reports no fault. But it starts no motor before it has seen the bus go dark behind an open K1.
 
 ## Every single failure
 

@@ -1149,7 +1149,9 @@ they find. Everything off, voltmeter dark, motor unplugged:
 > **The red button is pressed, and the voltmeter stays lit:** the power is still there. Keep your hands out until the
 > voltmeter is dark.
 
-Two seconds after the stop the program's line ends with `CONTACTOR_STUCK`.
+If K1 hangs, the program's line ends with `CONTACTOR_STUCK` two seconds after the stop. If a strand of wire leads around
+K1, `watch.py` says `THE POWER DOES NOT GO AWAY` after five seconds. From then on every program that wants to start a
+motor ends with `THE POWER DID NOT GO`.
 
 1. **Switch OUTPUT off.**
 2. **Switch the power strip off.**

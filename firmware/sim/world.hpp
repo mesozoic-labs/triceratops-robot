@@ -150,6 +150,7 @@ class World final : public trike::Board {
   bool contactor_ = false;
   bool contactor_stuck_open_ = false;
   bool contactor_welded_ = false;
+  bool bypassed_ = false;  // 48 V reach the drives past the contactor
   double permitted_at_ = -1.0;
   double fed_at_ = -1.0;  // the supervisor board, by a change of the heartbeat while it had the permit
   bool beat_ = false;

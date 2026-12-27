@@ -14,11 +14,18 @@ from . import framing
 from . import link_messages as msg
 from .board import DEAF, Board, Gone, why
 from .ports import open_port, who
+from .robot import BUS_VOLTAGE
 
 Input, Flag, State = msg.Input, msg.SlotFlag, msg.State
 SLOTS = {number: slots for number, slots in msg.PROFILES.values()}
 OTHER_VERSION = ("Bytes come from the board, but no message that this computer understands. Board and computer are "
                  "from different versions of the repository, or another device has this name. Chapter 7 of docs/guide.")
+
+
+AROUND = ("THE CONTACTOR SAYS THAT IT IS OPEN, BUT THE MOTORS HAVE POWER. Then no red button can cut it. SWITCH "
+          "OUTPUT OFF NOW, and keep your hands out until the voltmeter is dark. A wire leads around the contactor, or "
+          "the line that watches it is broken: chapter {} of docs/guide.")
+LONG = 3        # lines, one a second. The bus is below 40 V 1.1 s after a stop, even if the clamp is dead
 
 
 def options(parser) -> None:
@@ -69,13 +76,17 @@ def hold(board: Board, tell: Callable[[str], None], profile: str, end: Callable[
         tell(f"The board gives its permit for the {profile}. START closes the contactor. No drive will move. The stop "
              "line is open while a stop button is pressed, and after that until START. End with Ctrl-C: then the board "
              "takes its permit back, and the contactor opens.")
-        told = False
+        told, live = False, 0
         while not end():
             board.run(1.0)
             tell(line(board.status, board.slots))
             if board.status.faults and not told:
                 tell("The board stays like that. When you know why, end this program and start it again.")
             told = bool(board.status.faults)
+            power = board.status.bus_voltage > BUS_VOLTAGE["min"]
+            live = live + 1 if power and not board.sees(Input.CONTACTOR_CLOSED) else 0
+            if live == LONG:
+                tell(AROUND.format("5" if profile == "bench" else "12"))
     finally:
         try:
             gone = board.release()
