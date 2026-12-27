@@ -711,6 +711,10 @@ braking the disc can be 60 °C warmer than the room near the cork, and it has no
 
 ![What is different with an X6](images/rig/change-x6.png)
 
+**Give the X4 its number for the leg first:**
+[part B of chapter 8](08-set-up-the-drives.md#later-part-b-the-number-of-its-place-in-the-leg). That is the last thing
+before it leaves the rig.
+
 1. Take the power off [as before every change](#later-change-the-setup-for-a-test), and wait until motor and plate show
    less than 45 °C. Take arm, disc or brake off. Unplug the motor lead and take the tape of sensor 1 off. Take out the
    four M8 × 16 at the corners and lift the plate off with its drive.

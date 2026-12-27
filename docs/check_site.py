@@ -44,8 +44,10 @@ BOUGHT = ("maker and number", "must", "order", "needed")                        
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 TAKEN = {*PAGES, "license", "files", "parts"}                                   # addresses below every robot
 STEP = re.compile(r"(?:Later: +)?(?:Step \d+[a-z]?|[A-Z]\d+|Part (?:[A-Z]|\d+))[.:] +(.+)")    # Step 5. A1. Part A.
+NEARLY = re.compile(r"(?:Later: *)?(?:step|part) (?:\d|[a-z]\b(?! ))", re.I)    # meant as a step: "Step 5 Spacers"
 BOX = re.compile(r"\s*>\s*\[!(\w+)\]")
-ALMOST = re.compile(r"\s*>[\s>*_]*\[!?\s*(?:caution|warning|note|tip|important)\s*\](?!\()", re.I)    # meant as a box
+ALMOST = re.compile(r"(?:\s*>[\s>*_]*\[!?|[\s*_]*\[!)\s*(?:caution|warning|note|tip|important)\s*\](?!\()",
+                    re.I)                           # meant as a box
 TICK = re.compile(r"\s*[-*+] \[[ xX]\] +(.+)")
 RULER = re.compile(r"\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*")                  # | --- | --- |
 WORDS = r"((?:[^\[\]]|\[[^\[\]]*\])*)"                                          # between the brackets of a link
@@ -70,8 +72,11 @@ LOOKS = set("""id class viewBox preserveAspectRatio version width height x y x1 
     clip-path clip-rule clipPathUnits mask maskUnits maskContentUnits patternUnits patternContentUnits patternTransform
     gradientUnits gradientTransform spreadMethod stop-color stop-opacity
     role lang aria-label aria-labelledby aria-describedby aria-hidden""".split())
+# What may stand before a bracket in a value. url() leads to a place in the same drawing, and nothing else can load.
+CALLS = set("matrix translate scale rotate skewX skewY rgb rgba hsl hsla url".split())
 DESCRIPTION = 155                                   # characters that a search engine shows
 LARGEST, LIMIT = 500_000, 25 * 2**20                # bytes: of a picture, and of any file on the website
+LINKED = 2_000_000                                  # bytes: up to here a picture behind a link opens on the website
 SMALLEST, WIDTH = 7, 700                            # pixels: a label can be read, in a picture as wide as this
 
 Problems = Iterator[tuple[int, str]]                # line, what is wrong
@@ -103,10 +108,25 @@ def broken(name: str, data: bytes) -> str:
     return "" if whole else "is no whole picture, or of another kind than its name says"
 
 
+def foreign(key: str, value: str) -> bool:
+    """Does this value of a drawing take something from another place?"""
+    if key == "href":
+        return not re.match(r"#|data:image/(?:png|jpeg|webp);base64,", value)
+    calls = re.findall(r"([\w-]+)\(\s*[\"']?(#?)", value)
+    return key != "aria-label" and ("\\" in value or any(name not in CALLS or name == "url" and not here
+                                                         for name, here in calls))
+
+
 def strange(svg: bytes) -> str:
     """Is there more in a drawing than shapes and words?"""
-    if m := re.search(rb"<!(?!--)\w*|<\?(?!xml )[\w-]*", svg):
-        return f"holds {m.group().decode()}: only shapes and words belong in a drawing"
+    try:
+        text = svg.decode()
+    except UnicodeDecodeError:
+        text = ""
+    if not text or re.match(r"\s*<\?xml[^>]*\sencoding\s*=\s*[\"'](?!utf-8[\"'])", text, re.I):
+        return "has to be saved as UTF-8"
+    if m := re.search(r"<!(?!--)\w*|<\?(?!xml\s)[\w-]*", text):
+        return f"holds {m.group()}: only shapes and words belong in a drawing"
     try:
         parts = [x for x in ElementTree.fromstring(svg).iter() if isinstance(x.tag, str)]
     except ElementTree.ParseError as error:
@@ -119,9 +139,7 @@ def strange(svg: bytes) -> str:
             key = re.sub(r"^\{http://www\.w3\.org/(?:1999/xlink|XML/1998/namespace)\}", "", key)
             if key not in LOOKS and key != "space":
                 return f"has {key}=... in <{name}>: nobody knows it. LOOKS in check_site.py lists what a drawing needs"
-            if key == "href" and not re.match(r"#|data:image/(?:png|jpeg|webp);base64,", value):
-                return f"takes something from another place: {value[:60]}"
-            if re.search(r"url\((?!\s*[\"']?#)", value):
+            if foreign(key, value):
                 return f"takes something from another place: {value[:60]}"
     return ""
 
@@ -197,6 +215,8 @@ def headings(page: Page) -> Problems:
             yield number, f"{'#' * level} comes after {'#' * before}: a level is left out"
         if anchor(words) in seen:
             yield number, f"the same words as the heading in line {seen[anchor(words)]}"
+        if NEARLY.match(words) and not STEP.fullmatch(words):
+            yield number, f"`{words}` gets no box to tick. A step begins like `Step 5. Spacers` or `Part A. Try it`"
         seen.setdefault(anchor(words), number)
         before = level
 
@@ -258,6 +278,12 @@ def pictures(page: Page, folder: Path) -> Problems:
                 yield number, f"{file} {problem}"
         if len(shows.split()) < 3:
             yield number, f"![{shows}] does not tell whoever cannot see it what it shows"
+    shown = {file for _, _, file in page.pictures()}
+    for number, file in links(page.prose):                              # a picture behind a link opens on the website
+        if file not in shown and re.fullmatch(r"(?!/|[A-Za-z][\w+.-]*:).*\.(?:svg|png|jpe?g|webp)", file):
+            if (picture := folder / unquote(file)).is_file() and picture.stat().st_size <= LINKED:
+                if problem := broken(file, picture.read_bytes()):
+                    yield number, f"{file} {problem}"
 
 
 def beginning(page: Page) -> Problems:
@@ -300,7 +326,7 @@ def silent_steps(page: Page) -> list[str]:
     for i, (number, level, words) in enumerate(page.headings):
         stop = next((n for n, other, _ in page.headings[i + 1:] if other <= level), None)
         if number in dict(page.steps()) and not re.search(r"\bRight\b", page.text(number + 1, stop)):
-            found.append(re.split(r"[.:] ", words)[0])
+            found.append(re.split(r"[.:] ", words.removeprefix("Later: "))[0])
     return found
 
 
@@ -392,8 +418,15 @@ class Site(Documents):
                 if "again" in block and self.fits(block["again"], "again", AGAIN):
                     ours = {x.get("file") for x in block["chapters"]}
                     for place in (block["again"]["begin"], *block["again"]["chapters"]):
-                        if self.place(place) and place.partition("#")[0] not in ours:
+                        file, _, heading = place.partition("#")
+                        if self.place(place) and file not in ours:
                             self.complain(place, f"{place} is in no chapter of {name}")
+                        elif heading and place in block["again"]["chapters"] and file in self.files:
+                            page = Page(self.read(file))
+                            boxes = {number for number, _ in page.steps()}
+                            if not any(number in boxes and anchor(words) == heading and not words.startswith("Later")
+                                       for number, _, words in page.headings):
+                                self.complain(place, f"{place} has no box to tick on the first day")
         folders = {Path(file).parent for file in self.pages}
         for file in map(Path, sorted(self.files - self.pages.keys())):
             if file.parent in folders and re.fullmatch(r"\d+-.*\.md", file.name):
@@ -565,6 +598,11 @@ class Site(Documents):
         if self.stages and names != wanted:
             odd = {*names} ^ {*wanted} or "the order"
             self.say(file, rows[0][0], f"this table and {self.data['stages']['data']} do not agree: {odd}")
+        for stage, (number, row) in zip(self.stages, rows[1:]):
+            for said in (plain(m.group(1)) for m in re.finditer(rf"(?<!!)\[{WORDS}\]\(", " ".join(row[1:]))):
+                if said not in stage["state"]:
+                    self.say(file, number, f"the website shows `state` from {self.data['stages']['data']}. `{said}` is "
+                                           "not in it, so this link would be lost")
         for number, line, _ in page.rows[start - 1:rows[0][0] - 1]:
             if line.strip() and not re.fullmatch(rf"\s*!\[{WORDS}\]\([^)]*\)\s*", line):
                 self.say(file, number, "only a picture may stand between this heading and its table: the website puts "
@@ -586,8 +624,9 @@ class Site(Documents):
                 there.add(entry)
         hidden = [n for n, line in enumerate(self.read(file).split("\n"), 1)
                   if URGENTLY.match(line) and not page.rows[n - 1][1].strip()]
-        for number in hidden[1:]:                                               # the first one is the example
-            self.say(file, number, "this entry stands inside a comment, so nobody would be told")
+        for number in hidden:                                                   # one may stand there as an example
+            if number != hidden[0] or "Stop" in self.read(file).split("\n")[number - 1]:
+                self.say(file, number, "this entry stands inside a comment, so nobody would be told")
         for title, text in found.items():
             try:
                 days.append(datetime.strptime(title.split(": ")[0], "%d %b %Y"))
@@ -668,6 +707,8 @@ class Site(Documents):
                 if anchor(name) not in there:
                     self.say(files["stages"], 1, f"needs a heading `{name}`: what its sum consists of")
         for name, goal in self.data.get("renamed", {}).items():
+            if name in self.chapters:
+                self.complain(f"{name}:", f"renamed: {name} is a chapter. Its address cannot lead to another one")
             if goal and goal not in self.chapters and goal not in self.steps:
                 self.complain(name, f"{goal} is neither a chapter nor a step")
         if "changes" not in files:

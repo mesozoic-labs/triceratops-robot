@@ -75,7 +75,7 @@ renamed: {build-the-legs#the-old-knee: build-the-legs#the-knee}
 
 <!-- an example
 ## 1 Jan 2027: not an entry
-- **Urgent?** Stop
+- **Urgent?** If you like
 -->
 
 ## 14 Mar 2027: the knee has one more hole
@@ -156,6 +156,7 @@ Next: the rest.
     "docs/guide/knee.svg": '<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg" '
                            'xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 700 300">'
                            '<text font-size="12">M3</text></svg>',
+    "docs/guide/notes.svg": "<svg>",                                             # no whole drawing, and nobody shows it
     "LICENSE.md": "# License\n\n> Testosaurus by a lab\n", "NOTICE": "x\n",
     ".github/form.yml": "body: [{type: markdown}, {id: where}, {id: version}]\n",
     "machine/legs/manifest.json": json.dumps({"parts": {
@@ -244,6 +245,7 @@ GUIDE, SITE = "docs/guide/10-build-the-legs.md", "docs/site.yaml"
     ("docs/README.md", "[!CAUTION]", "[!WARNING]", "docs/README.md:1: needs one red box"),
     ("docs/README.md", "| 2. Two `legs`", "| 2. Two arms", "README.md:15: this table and stages.json do not agree"),
     ("docs/README.md", "<!-- made by a program -->", "Three.", "docs/README.md:12: only a picture may stand between"),
+    ("docs/README.md", "| It stands |", "| It [stands](../SAFETY.md) |", "README.md:19: the website shows `state`"),
     ("docs/README.md", "| ---", "| --", None),
     ("docs/stages.md", "## 2. Two legs", "## 2. Legs", "needs a heading `2. Two legs`"),
     ("parts/list.md", "`M3x8` Screw", "Screw M3x8", "parts/list.md:13: this row does not begin with an ID"),
@@ -292,19 +294,34 @@ GUIDE, SITE = "docs/guide/10-build-the-legs.md", "docs/site.yaml"
         ("<image xlink:href='//a.example/x.png'/>", "takes something from another place: //a.example/x.png"),
         ("<use href='other.svg#a'/>", "takes something from another place: other.svg#a"),
         ("<g fill='url(https://a.example/x)'/>", "takes something from another place: url(https://a.example/x)"),
+        ("<g fill='URL(https://a.example/x)'/>", "takes something from another place: URL(https://a.example/x)"),
+        ("<g fill='u\\72l(https://a.example/x)'/>", "takes something from another place: u\\72l(https://a.example/x)"),
+        ("<g mask='image-set(\"//a.example/x\")'/>", "takes something from another place: image-set("),
         ("<?xml-stylesheet href='x.css'?>", "holds <?xml-stylesheet"),
         ("<![CDATA[x]]>", "holds <!"),
         ("<g>", "is no whole drawing: mismatched tag"),
     )],
     ("docs/guide/knee.svg", "<svg", "<!DOCTYPE svg [<!ENTITY a 'b'>]>\n<svg", "knee.svg holds <!DOCTYPE"),
     ("docs/guide/knee.svg", "<svg", "<?xml version='1.0'?>\n<!-- drawn by a program -->\n<svg", None),
+    ("docs/guide/knee.svg", "<svg", "<?xml version='1.0' encoding='UTF-8'?>\n<svg", None),
+    ("docs/guide/knee.svg", "<svg", "<?xml version='1.0' encoding='UTF-7'?>\n<svg", "has to be saved as UTF-8"),
+    ("docs/guide/knee.svg", "<text", "<g transform='translate(1 2) rotate(3)' aria-label='M3 (left)'/><text", None),
+    # a picture behind a link opens on the website too
+    (GUIDE, "Next: the rest.", "Next: [the plate](notes.svg).", f"{GUIDE}:37: notes.svg is no whole drawing"),
+    (GUIDE, "Next: the rest.", "Next: [the knee](knee.svg), [one](https://a.example/x.png), [none](gone.svg).", None),
     ("docs/guide/knee.svg", "<text", "<defs><marker id='a' refX='1'/></defs><use href='#a'/><g marker-end='url(#a)'/>"
                                      "<image xlink:href='data:image/png;base64,x'/><text xml:space='preserve'", None),
     # a warning that nobody would see
     *[(GUIDE, "> [!CAUTION]\n> Sharp.", wrong, f"{GUIDE}:{line}: looks like a box and becomes none")
       for line, wrong in ((16, "> [!CAUTION] Sharp."), (16, "> **[!CAUTION]**\n> Sharp."), (16, "> [CAUTION]\n> x."),
                           (16, "> [! Caution ]\n> Sharp."), (17, "> x.\n> [!CAUTION]"), (16, "> > [!CAUTION]\n> x."))],
+    (GUIDE, "> [!CAUTION]\n> Sharp.", "[!CAUTION]\nSharp.", f"{GUIDE}:16: looks like a box and becomes none"),
     (GUIDE, "> Sharp.", "> [Caution](../../SAFETY.md): sharp.", None),
+    (GUIDE, "> Sharp.", "> Sharp.\n\n[Note] `[!CAUTION]` begins a box.", None),
+    # a step without a box
+    *[(GUIDE, "### Step 02. The foot", f"### {words}", f"{GUIDE}:27: `{words}` gets no box to tick")
+      for words in ("Step 02 The foot", "step 02. The foot", "Step 02.The foot", "Part B", "Later:Part B. The foot")],
+    (GUIDE, "### Step 02. The foot", "### Part of the foot", None),
     # one more time
     (SITE, "  two-legs:\n", "  two-legs:\n    again: {what: leg, begin: docs/guide/10-build-the-legs.md#a1-the-knee, "
                             "chapters: [docs/guide/10-build-the-legs.md]}\n", None),
@@ -313,6 +330,12 @@ GUIDE, SITE = "docs/guide/10-build-the-legs.md", "docs/site.yaml"
                             "chapters: []}\n", "docs/guide/10-build-the-legs.md#a9: no such heading"),
     (SITE, "  two-legs:\n", "  two-legs:\n    again: {what: leg, begin: parts/list.md, chapters: [SAFETY.md]}\n",
      "SAFETY.md is in no chapter of two-legs"),
+    *[(SITE, "  two-legs:\n", "  two-legs:\n    again: {what: leg, begin: parts/list.md, "
+                              f"chapters: [docs/guide/10-build-the-legs.md#{place}]}}\n", message)
+      for place, message in (("step-02-the-foot", None), ("part-a-metal", "#part-a-metal has no box to tick"),
+                             ("later-another-foot", "#later-another-foot has no box to tick"))],
+    (SITE, "{build-the-legs#the-old-knee: build-the-legs#the-knee}", "{build-the-legs: legs-parts}",
+     f"{SITE}:21: renamed: build-the-legs is a chapter"),
     # what a search engine shows
     (SITE, "renamed:", "about: {stages: What each stage costs you., license: Who may use it and how.}\nrenamed:", None),
     (SITE, "renamed:", "about: {stage: What each stage costs you.}\nrenamed:", "about: this robot has no page stage"),
@@ -340,6 +363,7 @@ GUIDE, SITE = "docs/guide/10-build-the-legs.md", "docs/site.yaml"
     ("docs/CHANGES.md", "Nothing before it.", "- **Urgent?** Stop", "CHANGES.md:18: this line belongs to no entry"),
     ("docs/CHANGES.md", "- **Built in:** drill it", "- **Built in:** drill it\n<!--\n- **Urgent?** Stop\n-->",
      "docs/CHANGES.md:15: this entry stands inside a comment"),
+    ("docs/CHANGES.md", "If you like", "Stop", "docs/CHANGES.md:5: this entry stands inside a comment"),
 ])
 def test_a_mistake_is_found(root, file, old, new, message):
     change(root, file, old, new)
@@ -455,7 +479,7 @@ def test_an_entry_stays(published):
 def test_what_gets_worse_needs_an_entry_of_its_own(published):
     change(published, "docs/CHANGES.md", "Before you go on", "If you like")
     assert look(published).wrong == []
-    change(published, "docs/CHANGES.md", "If you like", "Stop")
+    change(published, "docs/CHANGES.md", "If you like\n- **Built", "Stop\n- **Built")
     assert "the entry `14 Mar 2027: the knee has one more hole` says `Stop` now" in look(published).wrong[0]
 
 
