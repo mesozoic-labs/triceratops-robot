@@ -172,6 +172,7 @@ class Session:
         if "lever_m" in settings:                   # an arm or the brake pulls at the load cell
             self.log.torque = lambda cell: felt(settings, cell)
         self.log.slots = self.board.slots
+        self.log.asking = lambda: self.person.asking
         self.board.listeners.append(self.log.status)
         self.board.notices.append(self.log.notice)
         self.board.said.append(self._said)
@@ -186,7 +187,8 @@ class Session:
             serial = str(joints.get(name) or "")
             ampere = self.book.content["drives"].get(serial, {}).get("torque_per_amp")
             if ampere:
-                found[name] = {"drive": serial, "torque_per_amp": ampere["value"], "friction": ampere.get("friction")}
+                found[name] = {"drive": serial, "torque_per_amp": ampere["value"]} | {
+                    k: ampere.get(k) for k in ("error", "friction", "friction_error")}
         return found
 
     def _said(self, command: msg.Command, when: float) -> None:

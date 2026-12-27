@@ -145,7 +145,7 @@ void VirtualDrive::supply(double volts, double step) {
   if (powered_) {
     flag(kUndervoltage, volts < 20.0);
     if (volts > 57.0) flag(kOvervoltage, true);  // stays until a restart
-    flag(kMotorHot, winding_ > kHottest);
+    flag(kMotorHot, told_temperature() > kHottest);  // it knows no more than its sensor
     if (errors_ != 0) go_limp();
   }
 }

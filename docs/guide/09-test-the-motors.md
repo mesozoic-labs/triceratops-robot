@@ -251,7 +251,8 @@ python -m trike_bench torque-constant
   `direction` and whether the load cell feels the push the right way round.
 - `scaling` finds out what stiffness and damping mean to this motor. Its manual can be read in two ways, which differ
   by a factor of 2 for the stiffness and of 10 for the damping.
-- The second `torque-constant` goes up to 21 N·m (X4) or 37.8 N·m (X6) and is the one that counts.
+- The second `torque-constant` first presses once with 3 or 6 N·m to find the friction of the gear. Then it goes up to
+  21 N·m (X4) or 37.8 N·m (X6). It is the one that counts.
 
 | Result | Expected | If not |
 | --- | --- | --- |
@@ -302,6 +303,8 @@ python -m trike_bench hold
 ```
 
 1. Thermistor 1 sits on the motor, 2 on its plate, 3 hangs in the air beside the rig, not above it and not in the sun.
+   They also watch the motor's own thermometer, because the board goes by that one when it protects the motor. So the
+   program does not begin before all three give a number.
 2. Read the amperes on the supply when the program asks, before it begins. **Write them down whenever you look later.**
    At the end it asks for the last ones, because the motor is limp by then. So it learns how many watts became heat.
 3. **Stay near it.** It takes 30 to 90 minutes. Every five minutes a line tells how warm the motor is, and between which
@@ -475,7 +478,9 @@ voltmeter, OUTPUT off, then a quarter turn at the nut. Stop when it smells burnt
 
 The gear takes its friction before the cork gets anything, and at a small torque that is a large part. So the program
 adds what `torque-constant` has found. Right when torque at the cork and friction together are **0.90 to 1.10 times what
-the amperes promise** (our choice). If not, look whether disc or ring rub somewhere else than on the cork.
+the amperes promise** (our choice). A gear rubs more when it turns faster, so at 30 rpm the program also accepts a
+little less than 0.90, and says how much. If it is still less, look whether disc or ring rub somewhere else than on the
+cork.
 
 ## What the numbers decide
 
@@ -536,6 +541,8 @@ python -m trike_bench analyze bench_data/rig/2027-01-15_141210_hold --keep
 | `... because it does not know the name that it tells` | No fault of the motor. Its name has to go into the program of the board first. Until then the board holds it to 3 N·m. Send us what `python -m trike_bench find` shows |
 | `This result is not good enough to be used` | It says why. Nothing was kept. Put right what it names, then take the test again. An older good result still counts |
 | `The motor had no power for a moment ...` | Somebody pressed the button, or OUTPUT was off for a moment. The board forgets a motor on the rig when it loses power. Start the command again, it tells the board everything once more |
+| `THE MOTOR'S OWN THERMOMETER SEEMS WRONG` | The metal around the motor got warmer than the motor says that it is itself. The board protects a motor by this thermometer alone, so one that is wrong lets it burn. If both of our thermistors speak against it, **do not let this motor press again,** and show the seller the numbers. If only one does, look at its two leads first, and what it touches |
+| `Thermistor ... gives no number` or `... cannot be right` | OUTPUT off. One of its two leads is loose or broken, or it does not sit where it should. The program names the terminals |
 | `The arm went down where it should go up` | An answer in `direction` was wrong. Do it again |
 | `The load cell feels the push the other way round` | Its two signal wires are swapped, green and white at XM 7 and 8. Swap them with the 48 V off. The motor is fine |
 | `So the load line hangs in the ... mm hole, not in the ... mm hole` | Look at the arm. When the program asks for the hole, answer what you see |

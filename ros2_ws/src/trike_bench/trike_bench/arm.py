@@ -171,15 +171,20 @@ def measure_sweep(s: Session, o) -> None:
     most, _ = limits(s.motor, s.full)
     most = min(most - 0.05, o.most or most)
     rate, turns = most / 2.0, 3         # not slower: with its full torque an X6 gets 20 K warmer in these 24 seconds
+    # Friction shows best where the motor pushes little and slowly. With the full torque a gear sticks at the top only
+    little = min(first_torque(s.motor) - 0.05, most) if s.full and s.command == "torque-constant" else 0.0
     more = "" if s.full else ("\nIt is held to the limits for new motors. After `scaling`, do this once more with the "
                               "full torque.")
-    s.person.confirm(f"The motor presses the arm up and down against the load cell, {turns} times slowly, with up to "
+    s.person.confirm(f"The motor presses the arm up and down against the load cell, "
+                     f"{f'once with {little:.0f} N·m, then ' if little else ''}{turns} times slowly, with up to "
                      f"{most:.0f} N·m. The arm moves by less than half a degree. It takes "
-                     f"{turns * 4 * most / rate + 5:.0f} seconds.{more}")
+                     f"{turns * 4 * most / rate + (8 if little else 0) + 5:.0f} seconds.{more}")
     s.record("A", **cell.settings(), most=most, rate=rate, full=s.full,
              torque_per_amp=s.motor.get("torque_per_amp", {}).get("value"))
     with s.armed():
         rig.push(s, cell)
+        if little:
+            sweep(s, cell, "LITTLE", little, little / 2.0, 1, torque)
         sweep(s, cell, "SWEEP", most, rate, turns, torque)
 
 
@@ -228,9 +233,11 @@ def amperes(run: Run, name: str) -> dict:
         raise Trouble("The load cell did not follow the motor's amperes. Does the load line hang in the lever arm, and is "
                       "its cable connected (XM 5 to 8)?")
     value, bend = abs(r["slope"]), r["bend"] * math.copysign(1.0, r["slope"])
-    error = math.sqrt(r["error"] ** 2 + (rig.doubt(run.about["settings"]) * value) ** 2 + (0.5 * bend) ** 2)
+    # One value for all torques: what the motor loses at the top is no chance, so it counts in full
+    error = 0.5 * abs(bend) + math.hypot(r["error"], rig.doubt(run.about["settings"]) * value)
     return {"value": value, "small": value - 0.5 * bend, "at_the_top": value + 0.5 * bend, "error": error,
             "own_error": r["error"], "direction": 1 if r["slope"] > 0 else -1, "friction": r["friction"],
+            "friction_error": r["friction_error"],
             "holds": r["holds"], "sticks": r["sticks"], "friction_of_the_load": r["load"], "offset": r["offset"],
             "rest": r["rest"], "left_out": r["left_out"], "most": 0.5 * r["span"],
             "motor_C": float(np.nanmean(d["drive_temp_C"]))}
@@ -248,6 +255,7 @@ BY_HAND = ("With the 48 V off, turn the bare motor by hand ten times both ways: 
 def analyze_constant(run: Run) -> dict:
     k, drive = run.about["settings"], run.about["drive"]
     a, full = amperes(run, "SWEEP"), bool(k["full"])
+    little = amperes(run, "LITTLE") if rig.parts(run, "LITTLE") else a
     value, most, why = a["value"], a["most"], []
     sheet = DRIVES[drive["model"]]["torque_per_phase_arms"]
     if not 0.5 * sheet < value < 1.3 * sheet:
@@ -261,7 +269,8 @@ def analyze_constant(run: Run) -> dict:
     elif a["own_error"] > (UNSURE if full else FIRST_UNSURE) * value:
         why.append(f"friction hides too much: the value is {100 * a['own_error'] / value:.0f} % uncertain. {BY_HAND}")
     return {"good": not why, "why": why, "value": value, "error": a["error"], "direction": a["direction"],
-            "friction": a["friction"], "holds": a["holds"], "friction_of_the_load": a["friction_of_the_load"],
+            "friction": little["friction"], "friction_error": little["friction_error"], "holds": little["holds"],
+            "friction_of_the_load": a["friction_of_the_load"],
             "most": most, "of_the_maker": value / sheet, "at_the_top": a["at_the_top"], "small": a["small"],
             "bends_percent": 100.0 * (a["at_the_top"] / a["small"] - 1.0), "full_torque": full,
             "zero_N": a["offset"] / k["lever_m"], "motor_C": a["motor_C"], "hole_mm": round(1000 * k["lever_m"])}
@@ -271,8 +280,8 @@ def say_constant(r: dict) -> list[str]:
     lines = [f"One ampere makes {r['value']:.3f} N·m at the output, give or take {r['error']:.3f}, with the load line in "
              f"the {r['hole_mm']} mm hole and the motor at {r['motor_C']:.0f} °C. That is {r['of_the_maker']:.2f} times "
              "the maker's figure.",
-             f"The friction in the gear holds back {r['friction']:.2f} N·m while it moves, and {r['holds']:.2f} N·m "
-             "until it moves."]
+             f"The friction in the gear holds back {r['friction']:.2f} N·m while it moves, give or take "
+             f"{r['friction_error']:.2f}, and {r['holds']:.2f} N·m until it moves."]
     if PEAK[0] < r["of_the_maker"] < PEAK[1]:
         lines.insert(1, "A factor near 0.71 means that the motor counts peak amperes" + (
             ". Or that the load line hangs in the 160 mm hole and not in the 110 mm hole. Look now: which hole is it?"

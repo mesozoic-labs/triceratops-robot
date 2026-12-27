@@ -44,9 +44,11 @@ struct Real {
   double side_out = 1.0;
   double sensor = 0.0;
   double sensor_share = 1.0;
+  double sensor_moves = 1.0;
   double air = 25.0;
   double air_rate = 0.0;
   double plate = 0.5;
+  double thermistor_off = 0.0;
   // The motor rig: what sits on the face plate, and the load cell
   double face_plate = 0.0;
   double arm_inertia = 0.01;

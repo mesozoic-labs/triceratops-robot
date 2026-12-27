@@ -57,7 +57,8 @@ def keep_constant(book: Book, run: Run, r: dict) -> None:
     if known and known["value"] != r["direction"]:
         raise Trouble("The arm went down where it should go up. Either an answer in `direction` was wrong, or the load "
                       "cell counts backward. Nothing was written into the calibration file.")
-    book.note(serial, "torque_per_amp", {k: r[k] for k in ("value", "error", "most", "friction", "motor_C")}, run.folder)
+    book.note(serial, "torque_per_amp", {k: r[k] for k in ("value", "error", "most", "friction", "friction_error",
+                                                           "motor_C")}, run.folder)
 
 
 def keep_scaling(book: Book, run: Run, r: dict) -> None:

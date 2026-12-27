@@ -259,16 +259,22 @@ Two things come first:
 
 Then:
 
-1. Turn the torque round each time the drive reaches 60 rpm, ten times or more. Use only the readings between 5 and
-   50 rpm, and none from the first 20 ms after a turn: delays and filters inside the drive spoil those.
-2. Start an X4 with 1.5 N·m and the bare face plate. If it needs about 50 ms from standstill to 60 rpm, its rotor is the
-   light one: stay at 1.5 N·m, because with more it gets too fast for a clean reading. If it needs about half a second,
-   the rotor is the heavy one: take 3 N·m, as for the X6.
-3. Run it with the bare face plate and with the disc, at the same torque and the same motor temperature.
-4. Do both again with another torque. The inertia must come out the same.
+1. Turn the torque round each time the drive reaches 60 rpm, ten times or more. Use the time in which the speed goes
+   from 5 to 50 rpm or back, but not the first 20 ms after a turn: delays and filters inside the drive spoil those.
+   After each turn the disc shakes in the play of the gear, and the readings swing around the trend. So the trend says
+   which readings count, and the first and the last of them count least.
+2. Take two torques, one about half as large again as the other. Start an X4 with 1.7 N·m and the bare face plate. If it
+   needs about 50 ms from standstill to 60 rpm, its rotor is the light one: take 1.2 and 1.7 N·m, because with more it
+   gets too fast for a clean reading. If it needs about half a second, the rotor is the heavy one: take 3 and 4.5 N·m,
+   as for the X6. **A gear that rubs more than others needs more,** at least twice its friction. With less it stands
+   still, or never comes to 60 rpm.
+3. Run it with the bare face plate and with the disc, with the same torques and at the same temperature of the motor.
+   Both torques must give the same inertia.
 
-Let a₁ be the acceleration with the bare face plate and a₂ the one with the disc, both with the same torque. Take each
-as the mean of speeding up and braking with that torque: then friction drops out.
+Let a₁ be the acceleration with the bare face plate and a₂ the one with the disc, both with the same torque and without
+friction. Friction slows the drive down while it speeds up, and helps while it brakes, so it drops out of the mean of
+both. A light rotor in a gear that rubs brakes too fast to be read. Then the two torques show the friction: it is the
+same with both.
 
 - Rotor plus face plate: J = J_added × a₂ / (a₁ − a₂). The torque is not needed.
 - Torque: T = J_added × a₁ × a₂ / (a₁ − a₂). Compare it with the torque per ampere from setup A. If both agree, both
@@ -291,7 +297,9 @@ Force = change of the reading in mV/V ÷ slope. Torque = force × lever length, 
 4. Press slowly up and down again, both ways, and draw the torque over the motor's amperes. Loading and unloading make
    two lines. The slope between them is the torque per ampere, and half their distance is the friction of the gear.
    **An X6 does not follow smoothly:** its gear sticks and then slips, and the torque climbs in stairs. Only the last
-   moment before each slip lies on the line. The programs use only those moments.
+   moment before each slip lies on the line. The programs use only those moments. What the gear holds there is more than
+   what it holds back while it turns. Half the height of a slip is the difference. This shows best at a small torque that
+   changes slowly, so `torque-constant` begins with 3 N·m (X4) or 6 N·m (X6) in 8 seconds.
 5. **No result rests on the zero,** because all of them use slopes. The zero shows something else: when it moves by more
    than 5 N, somebody has pulled too hard at the load cell, or its cable pulls.
 6. **Look in which hole the load line hangs.** No sensor sees it before the torque per ampere is known, and the wrong
@@ -333,6 +341,13 @@ the slower the plate gets warm (simulated, for plates that need 8 to 45 minutes)
 4. The error holds everything that may be wrong: the lag, the load cell, the friction, magnets that get weaker when they
    are warm, and the sensors. The run ends as soon as no limit of the table lies inside it, or after 90 minutes.
 
+**Who watches the motor's own thermometer?** The controller, the board and this program all go by that one sensor. If it
+stood still, nothing would stop a motor that burns: in the simulation the winding of an X6 got to 244 °C, and the sensor
+said 25 °C. So thermistors 1 and 2 are the witnesses. A winding that makes heat is never colder than the metal around it.
+The program lets the motor go when one of the two shows more than 5 K above the motor's own sensor for a minute, or gets
+5 K warmer while that sensor stands still. And it does not begin before all three thermistors give numbers that can be
+right.
+
 **Three positions.** A motor that stands still heats its three windings unevenly, and the angle of its rotor decides
 how. So run the test in three positions and keep the lowest result: as built, then with the upper rod end one full turn
 farther out, then one full turn farther in than as built, which is two full turns in from the second position. To turn
@@ -365,6 +380,9 @@ amperes from the supply.
   The table under [Calculations](#calculations) has the W/K for two joints of the leg, and what comes out if A is as the
   maker's test suggests.
 - Read the amperes of the supply before the hold and while the motor still presses. When the hold is over it is limp.
+- A run that is clear after half an hour ends before the plate has stopped getting warmer. The program knows how much
+  less heat the motor will get in the end (point 3 above), but not how much warmer the plate will be by then. So both
+  numbers lie between two ends, and their errors hold both of them.
 
 ### Delay
 
@@ -428,7 +446,8 @@ choice as well. The program is `python -m trike_bench quiet`, and
 Torque = force × 0.110 m, corrected by 0.26 N·m for the weight of the load line. The nut sets the torque, the load cell
 tells you how large it really is. Turn the nut only with the power off. The friction of the gear takes its part before
 the cork gets anything. So compare the torque at the cork **plus this friction** with what the amperes promise: 0.90 to
-1.10 times is fine (our choice).
+1.10 times is fine (our choice). Friction also grows with the speed, in a healthy gear by up to 0.1 N·m for each rad/s
+(assumed). So the program accepts a little less at 30 rpm, and says how much more the gear takes there than at 5 rpm.
 
 ## Parts to make
 

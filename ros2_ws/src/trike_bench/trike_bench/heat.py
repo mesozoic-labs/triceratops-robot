@@ -34,6 +34,8 @@ INSIDE = (0.45, 0.2)    # share of the rise between winding and case, and how fa
 QUICK = 1.0             # minutes that the winding needs to get away from its case
 CLOSE = 0.012           # of the torque: with a smaller doubt about the end the run has lasted long enough
 TARGET = TEMPERATURE["limit"] - 7.0     # °C, that a motor is kept at. The board stops it at the limit
+COLDER, WHILE = 5.0, 1.0    # K that a motor may seem colder than the metal around it, and for how many minutes
+MOVES = 1.5             # K, by which a thermometer has to change to be called alive
 
 
 @dataclass(frozen=True)
@@ -68,6 +70,48 @@ class Keeper:
             now = self._share * (1.0 + 0.03 * min(max(short, -4.0), 4.0))
             self.torque = math.sqrt(min(max(now, 0.0), self._most))
         return self.torque
+
+
+class Witness:
+    """The board stops a motor that gets too hot, and `hold` keeps it at 78 °C. Both go by the motor's own thermometer.
+    If that stands still, nothing stops a motor that burns. But a winding that makes heat is never colder than the metal
+    around it, and on that metal sit thermistors of ours. where: what they sit on, one word for each."""
+
+    def __init__(self, *where: str) -> None:
+        self.where = where
+        self._around = np.full(len(where), math.nan)        # °C, what they showed at first
+        self._low = self._high = math.nan                   # °C, the motor's ends since then
+        self._since: float | None = None
+
+    def before(self, motor_C: float, *around_C: float) -> str:
+        """The same question before anything moves: all of them have been equally cold."""
+        hotter = np.array(around_C) > motor_C + COLDER
+        return self._say(motor_C, around_C, hotter) if hotter.any() else ""
+
+    def __call__(self, minutes: float, motor_C: float, *around_C: float) -> str:
+        """Call it every two seconds or so while the motor presses. Returns what is wrong, or nothing."""
+        around = np.array(around_C)
+        self._around = np.where(np.isnan(self._around), around, self._around)
+        self._low, self._high = np.fmin(self._low, motor_C), np.fmax(self._high, motor_C)
+        hotter = around > motor_C + COLDER
+        self._since = None if not hotter.any() else minutes if self._since is None else self._since
+        # Beyond the target the program itself takes torque away and keeps it there. Then it may well stand still
+        stands = self._high - self._low < MOVES and self._high <= TARGET and (around > self._around + COLDER).any()
+        if not stands and (self._since is None or minutes - self._since < WHILE):
+            return ""
+        return self._say(motor_C, around_C, hotter | (around > self._around + MOVES),
+                         f"In {minutes:.0f} minutes it has not moved. " if stands else "")
+
+    def _say(self, motor_C: float, around_C: tuple[float, ...], against: np.ndarray, first: str = "") -> str:
+        seen = " and ".join(f"on its {place} {x:.0f} °C" for place, x in zip(self.where, around_C) if not math.isnan(x))
+        return (f"THE MOTOR'S OWN THERMOMETER SEEMS WRONG. It shows {motor_C:.0f} °C, our own thermistors show {seen}. "
+                f"{first}A motor that works is never colder than the metal around it. The board protects it by this same "
+                "thermometer, so it may be much hotter than anybody sees. "
+                + ("All of our thermistors speak against it. Do not let this motor press again, and show the seller these "
+                   "numbers." if against.all() and len(against) > 1 else
+                   f"Look first at the thermistor on its {self.where[int(np.argmax(against))]}: its two leads, and what it "
+                   "touches. If nothing is wrong there, it is the motor. Then do not let it press again, and show the "
+                   "seller these numbers."))
 
 
 def nothing(why: str) -> ForGood:

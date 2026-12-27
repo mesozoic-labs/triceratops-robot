@@ -35,6 +35,8 @@ def wrapped(text: str) -> str:
 
 
 class Person:
+    asking = False      # a question stands on the screen
+
     def __init__(self, board: Board | None = None) -> None:
         self.board = board
 
@@ -58,11 +60,13 @@ class Person:
         beside = threading.Thread(target=attend, daemon=True) if self.board and self.board.identity else None
         if beside:
             beside.start()
+        self.asking = True
         try:
             return input(prompt)
         except EOFError:
             raise No("Nobody answers.") from None
         finally:
+            self.asking = False
             done.set()
             if beside:
                 beside.join()

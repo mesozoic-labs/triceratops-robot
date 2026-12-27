@@ -15,6 +15,7 @@ import numpy as np
 from .board import Trouble
 from .book import load
 from .log import Run, read
+from .rig import LOAD, LOAD_UNSURE
 from .robot import DRIVES
 
 SCHEMA = "mesozoic.robot-bench/v1"
@@ -53,16 +54,21 @@ def at_output(run: Run, joint: str, entry: dict) -> tuple[np.ndarray, dict]:
     """The torque behind the gear, as the format wants it, and what it rests on."""
     if np.isfinite(run["torque_measured_Nm"]).all():
         return run["torque_measured_Nm"], {"torque_from": "load cell at the output"}
-    friction = entry.get("friction_nm", run.about.get("known", {}).get(joint, {}).get("friction"))
+    known = run.about.get("known", {}).get(joint, {})
+    friction = entry.get("friction_nm", known.get("friction"))
     if friction is None:
         raise Trouble(f"{entry['run']}: the motor tells the torque before the friction of its gear, and nobody has "
                       f"written down how much friction the gear of {joint} has. `torque-constant` on the rig finds it. "
                       "Write it into the plan, in N·m: friction_nm.")
-    speed = run["actual_speed_rad_s"]
+    speed, told = run["actual_speed_rad_s"], run["torque_drive_Nm"]
     turns = np.abs(speed) >= STILL
-    return run["torque_drive_Nm"] - turns * np.sign(speed) * friction, {
+    # At rest the friction holds back or helps, and nobody knows which. While it turns, it may be a little more or less,
+    # and it grows with the load
+    unsure = friction if turns.mean() <= 0.9 or known.get("friction_error") is None else known["friction_error"]
+    share = LOAD + LOAD_UNSURE / 2.0 + (known.get("error") or 0.0) / (known.get("torque_per_amp") or 1.0)
+    return told - turns * np.sign(speed) * friction, {
         "torque_from": f"the motor's amperes, less the {friction:g} N·m of friction in its gear while it turns",
-        "torque_error_nm": 0.0 if turns.mean() > 0.9 else float(friction)}     # at rest it holds back or helps
+        "torque_error_nm": float(unsure + share * np.abs(told).mean())}
 
 
 def rms(run: Run, joint: str, component: str, entry: dict) -> tuple[np.ndarray, dict]:

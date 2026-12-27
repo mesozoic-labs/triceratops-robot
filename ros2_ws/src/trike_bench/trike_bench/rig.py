@@ -242,6 +242,8 @@ def piece(s: Session, name: str, seconds: float, target, until=None, every: floa
 LOAD, LOAD_UNSURE = 0.02, 0.02  # share of the load that the gear's friction grows with: expected, and how sure
 SLIP = 0.012                    # s, by which a slip of the gear on the locked arm is over
 TOGETHER = 50.0                 # samples that count as one, because neighbors are not independent of each other
+SLIPS_UNSURE = 0.15             # share by which a slip may lie off our picture of it: damping ends it sooner
+FRICTION_UNSURE = 0.05          # share by which the friction may be off anyway: a filter in the box rounds the turns
 
 
 def loop(t: np.ndarray, x: np.ndarray, y: np.ndarray, side: np.ndarray, bends: bool = False) -> dict:
@@ -273,7 +275,7 @@ def loop(t: np.ndarray, x: np.ndarray, y: np.ndarray, side: np.ndarray, bends: b
             slipped += z[end] - z[k]
             if k >= 8:
                 stairs.append(a + k)
-                after.append(side[a] * (z[end] - z[k]))
+                after.append(z[end] - z[k] - pace * (clock[end] - clock[k]))        # the push went on rising
     sticks = (slipped > 0.4 * whole and len(stairs) >= 5 and len(set(side[stairs])) == 2
               and np.ptp(x[stairs]) > 0.2 * np.ptp(x))
     use, each = (np.array(stairs), 1.0) if sticks else (np.flatnonzero(slides), TOGETHER)
@@ -298,13 +300,17 @@ def loop(t: np.ndarray, x: np.ndarray, y: np.ndarray, side: np.ndarray, bends: b
         good = now if now.sum() > 5 * each or not sticks else good
     bend = float(solution[4]) if bends else 0.0
     of = np.array([1.0, 0.0, 0.0, 0.0, 0.5][:len(columns)])
-    holds = -float(solution[2])
+    holds, load, less, unsure = -float(solution[2]), float(solution[3]), 0.0, 0.0
+    if sticks:      # A slip ends about as far behind the middle as it began ahead. Both grow with the load
+        each_slip = 0.5 * np.array(after)[good] / np.maximum(holds + load * np.abs(y[good]), 0.01 * span)
+        less = min(float(np.median(each_slip)), 1.0)
+        unsure = 2.0 * float(np.median(np.abs(each_slip - less))) / math.sqrt(good.sum()) + SLIPS_UNSURE * less
     return {"slope": float(solution[0]) + 0.5 * bend, "error": 2.0 * math.sqrt(float(of @ spread @ of)), "bend": bend,
-            "small": float(solution[0]), "offset": float(solution[1]), "load": float(solution[3]), "span": span,
-            "rest": float(rest[good].std()), "left_out": float(1.0 - good.mean()),
-            # While it slides, and until it breaks loose. A slip ends about as far behind the middle as it began ahead
-            "friction": max(holds - 0.5 * float(np.median(np.abs(after))), 0.0) if sticks else holds, "holds": holds,
-            "sticks": bool(sticks)}
+            "small": float(solution[0]), "offset": float(solution[1]), "load": load, "span": span,
+            "rest": float(rest[good].std()), "left_out": float(1.0 - good.mean()), "sticks": bool(sticks),
+            # Without a load: while it slides, and until it breaks loose
+            "friction": holds * (1.0 - less), "holds": holds,
+            "friction_error": 2.0 * math.sqrt(float(spread[2, 2])) * (1.0 - less) + abs(holds) * (unsure + FRICTION_UNSURE)}
 
 
 def line(x: np.ndarray, y: np.ndarray, side: np.ndarray) -> dict:

@@ -37,12 +37,13 @@ RANGES = {"load_cell": {"newton_per_mV_per_V": (150, 350), "zero": (-1, 1), "cal
           "foot_plate": {"newton_per_mV_per_V": (-1000, 1000)},     # the hinges carry a part, and it may hang either way
           "disc": {"mass": (1, 8), "outside_mm": (200, 400), "hole_mm": (0, 60)}}
 RANGES_DRIVE = {"direction": {"value": (-1, 1)},
-                "torque_per_amp": {"value": (0.5, 1.3), "error": (0, 1), "friction": (0, 10)},
+                "torque_per_amp": {"value": (0.5, 1.3), "error": (0, 1), "friction": (0, 10),
+                                   "friction_error": (0, 10)},
                 "motion": {"position_range": (1, 200), "velocity_range": (1, 500), "torque_range": (1, 200),
                            "kp_max": (1, 5000), "kd_max": (0.1, 500)},
                 "first_motion": {"ms": (1, 1000)}, "rotor_inertia": {"value": (0.0001, 1), "error": (0, 1)},
                 "hold": {"for_good": (0, 60), "low": (0, 60), "high": (0, 60)}}
-MAY_MISS = ("error", "friction", "calibrated_zero", "low", "high")      # older files do not have them
+MAY_MISS = ("error", "friction", "friction_error", "calibrated_zero", "low", "high")    # older files do not have them
 # What a result is called in the recording that it came from, where that is not its name in the file
 IN_RUN = {"rotor_inertia": {"value": "rotor", "error": "rotor_error"},
           "hold": {"for_good": "worst_for_good", "low": "worst_low", "high": "worst_high"}}

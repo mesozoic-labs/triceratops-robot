@@ -48,6 +48,9 @@ WATCHED = (msg.Input.STOP_REQUESTED, msg.Input.CONTACTOR_CLOSED, msg.Input.CONTA
            msg.Input.LOADCELL_PRESENT)
 
 
+PATIENCE = 60_000_000   # µs that a question may wait. From then on one row a second is enough
+
+
 class Log:
     """Writes from a thread of its own, so that a slow disk never delays a command to a motor."""
 
@@ -55,6 +58,7 @@ class Log:
         folder.mkdir(parents=True)
         self.folder, self.about = folder, about
         self.torque: Callable[[float], float] = lambda cell: math.nan   # N·m from mV/V, where an arm is on the cell
+        self.asking: Callable[[], bool] = lambda: False     # does the program wait for somebody's answer?
         self.every = 1                          # statuses in one row. More than 1: numbers are their mean
         self.commands = 0                       # sequence of the last command
         self.slots: list[tuple[str, int, int]] = []
@@ -63,6 +67,7 @@ class Log:
         self._told = False
         self._gathered: dict[int, list[list]] = {}
         self._inputs = 0
+        self._asked = self._rare = -1           # µs, since when a question waits, and the last row of that time
         self._files = {name: (folder / f"{name}.csv").open("w", newline="", encoding="utf-8")
                        for name in ("samples", "events")}
         self._rows: queue.SimpleQueue = queue.SimpleQueue()
@@ -104,6 +109,12 @@ class Log:
                 self.event(time_us, "board", "INPUT", msg.State(s.state).name,
                            f"{item.name} {'on' if s.inputs & item else 'off'}")
         self._inputs = s.inputs
+        if self._asked < 0 or not self.asking():
+            self._asked = self._rare = time_us
+        elif time_us - self._asked > PATIENCE:      # Somebody went home. Until tomorrow that would fill the disk
+            if time_us - self._rare < 1_000_000:
+                return
+            self._rare = time_us
         cell = cell_mean(s)
         for i, (name, node, bus) in enumerate(self.slots):
             slot = s.slots[i]

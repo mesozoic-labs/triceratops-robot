@@ -26,6 +26,9 @@ POSITIONS = {"built": "as in chapter 4", "out": "one full turn farther out than 
 TURN = 0.00125                      # m that a full turn moves the rod end: M8
 UNEVEN = 0.03                       # by which a rotor angle that nobody tried may be worse than the worst of three
 COLD = 45.0                         # °C, below which hands may go to the motor again
+# The three thermistors of the rig, step 13 of chapter 5: where they sit, and between which °C they can be right
+THERMISTORS = (("on the motor", 0.0, 90.0), ("on its plate", 0.0, 90.0), ("in the air", 5.0, 45.0))
+AROUND = ("housing (number 1)", "plate (number 2)")
 AGAIN = (f"Before anybody touches motor, plate or arm: switch OUTPUT off and wait until motor and plate both show less "
          f"than {COLD:g} °C, the first two temperatures in the line of electrical/rig/watch.py. That can take an hour.")
 
@@ -111,11 +114,11 @@ class Watch:
                  other: float) -> None:
         self.s, self.keeper, self.speed, self.longest = s, keeper, speed, longest
         self.per_amp, self.doubt, self.other = per_amp, doubt, other
-        self.kind, self.inertia = rig.model(s), heaviest(s.motor)
+        self.kind, self.inertia, self.witness = rig.model(s), heaviest(s.motor), heat.Witness(*AROUND)
         self.begin = s.board.port.now()
         self.rows: list[tuple[float, float, float, float]] = []     # minutes, motor, room, N·m from the amperes
-        self._gathered: list[tuple[float, float, float]] = []
-        self._next, self._ask, self._tell = 0.0, LEAST, 5.0         # minutes
+        self._gathered: list[tuple[float, ...]] = []
+        self._next, self._ask, self._tell, self._fine = 0.0, LEAST, 5.0, 0.0        # minutes
         self._work: threading.Thread | None = None
         self.answer: heat.ForGood | None = None
         self.end = ""
@@ -130,13 +133,22 @@ class Watch:
     def __call__(self) -> bool:
         status, now = self.s.board.status, self.minutes()
         slot = status.slots[0]
-        self._gathered.append((float(slot.temperature), status.case_temperature[2], abs(slot.current)))
+        self._gathered.append((float(slot.temperature), abs(slot.current), *status.case_temperature[:3]))
         if now < self._next:
             return False
         self._next = now + 1.0 / 30.0
-        motor, room, amps = np.nanmean(self._gathered, axis=0)
+        rows = np.array(self._gathered)
         self._gathered.clear()
-        self.rows.append((now, motor, room, amps * self.per_amp))
+        there = np.isfinite(rows)
+        motor, amps, *warm = np.where(there, rows, 0.0).sum(axis=0) / np.where(there.any(axis=0), there.sum(axis=0), np.nan)
+        room = warm[2]
+        if not (problem := broken(warm)):
+            self._fine = now
+            self.rows.append((now, motor, room, amps * self.per_amp))
+        elif now - self._fine > heat.WHILE:         # not for a loose contact of some seconds, after an hour of work
+            raise Trouble(f"{problem} The motor is limp, and it is hot. {AGAIN}")
+        if problem := self.witness(now, motor, *warm[:2]):
+            raise Trouble(f"{problem} It is limp now. {AGAIN}")
         self.keeper(now, motor)
         if now >= self._ask and not (self._work and self._work.is_alive()):
             self._ask = now + 1.0
@@ -147,7 +159,7 @@ class Watch:
                 self._work.join()
         if now >= self._tell:
             self._tell += 5.0
-            self._say(now, motor, status.case_temperature[1], room)
+            self._say(now, motor, warm[1], room)
         low, high = self.between()
         if self.answer and not undecided(self.kind, low, high, self.inertia, self.other):
             self.end = "decided"
@@ -201,11 +213,34 @@ def same_place(s: Session, place: str, angle: float, lever: float, done: dict[st
                           f"for `{place}`: {POSITIONS[place]}.")
 
 
+def broken(warm) -> str:
+    """warm: what the three thermistors show, °C. Returns which one cannot be right, or nothing."""
+    for number, (where, low, high) in enumerate(THERMISTORS, 1):
+        shows = warm[number - 1]
+        if not low <= shows <= high:
+            said = "gives no number: a wire is broken or loose, or both touch" if math.isnan(shows) else (
+                f"shows {shows:.0f} °C, and that cannot be right")
+            return (f"Thermistor {number}, {where}, {said}. Its two leads end at XM: {number} and XD4: {number + 4} (step "
+                    "13 of chapter 5 of docs/guide, tests T63 and T64).")
+    return ""
+
+
+def thermometers(s: Session) -> None:
+    """An hour hangs on them, and the motor. Does each one give a number, and one that can be right?"""
+    s.board.run(0.2)
+    warm = s.board.status.case_temperature
+    if problem := broken(warm):
+        raise Trouble(f"{problem} Nothing has moved. OUTPUT off before you look.")
+    if problem := heat.Witness(*AROUND).before(float(s.board.status.slots[0].temperature), *warm[:2]):
+        raise Trouble(f"{problem} Nothing has moved.")
+
+
 def measure(s: Session, o) -> None:
     if o.heat_speed != 1.0 and not s.board.virtual:
         raise Trouble("--heat-speed is for the virtual board. A real motor gets warm at its own speed.")
     rig.begin(s, "A")
     need_full(s)
+    thermometers(s)
     kind, drive = rig.model(s), s.motor
     first, most = o.torque or FIRST[kind], limits(drive, True)[0]
     if not 0.5 < first <= most:
@@ -292,13 +327,28 @@ def analyze(run: Run) -> dict:
         result |= {"for_good": answer.torque, "error": answer.torque * far, "low": answer.torque * (1.0 - far),
                    "high": answer.torque * (1.0 + far)}
     supply = [float(d.split("=")[1]) for _, d in run.marks("SUPPLY")]
-    if supply and supply[-1] > 1.0:
-        watts, inside, outside = supply[-1], result["motor_C"] - result["plate_C"], result["plate_C"] - result["room_C"]
-        result |= {"watts": watts, "winding_to_plate_K_per_W": inside / watts, "mount_to_air_W_per_K": watts / outside,
-                   # Two readings of the supply to 0.02 A, two sensors to 1 K, and the motor's own to 2
-                   "winding_to_plate_error": inside / watts * math.hypot(1.4 / watts, 2.2 / max(inside, 1.0)),
-                   "mount_to_air_error": watts / outside * math.hypot(1.4 / watts, 1.4 / max(outside, 1.0))}
+    if supply and supply[-1] > 1.0 and "for_good" in result:
+        result |= ways_of_the_heat(supply[-1], result)
     return {"good": not why, "why": why} | result
+
+
+def ways_of_the_heat(watts: float, r: dict) -> dict:
+    """How well the heat gets from the winding to the plate and from there into the air. After half an hour the plate may
+    still be getting warmer. Then the motor needs less from minute to minute to stay as warm as it is, and `for_good`
+    tells how little in the end. Until then either all of the change goes into the plate, or none: two ends for each
+    number, and the truth lies between them."""
+    def heat_of(torque: float, motor_C: float) -> float:
+        return torque ** 2 * (1.0 + heat.COPPER * (motor_C - 25.0))
+
+    rise, inside = r["rise_K"], r["motor_C"] - r["plate_C"]
+    at_the_end = min(rise / RISE * heat_of(r["for_good"], r["room_C"] + RISE) / heat_of(r["torque"], r["motor_C"]), 1.0)
+    plate = [max(rise - x, 1.0) for x in (inside * at_the_end, inside)]                     # K above the room
+    to_plate, to_air = [inside / watts, inside / watts / at_the_end], [watts * at_the_end / x for x in plate]
+    # Two readings of the supply to 0.02 A, two sensors to 1 K, and the motor's own to 2
+    return {"watts": watts, "winding_to_plate_K_per_W": sum(to_plate) / 2.0, "mount_to_air_W_per_K": sum(to_air) / 2.0,
+            "winding_to_plate_error": abs(to_plate[1] - to_plate[0]) / 2.0
+            + to_plate[1] * math.hypot(1.4 / watts, 2.2 / max(inside, 1.0)),
+            "mount_to_air_error": abs(to_air[1] - to_air[0]) / 2.0 + to_air[1] * math.hypot(1.4 / watts, 1.4 / plate[1])}
 
 
 def found(runs: list[Run]) -> dict[str, dict]:

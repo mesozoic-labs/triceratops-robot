@@ -238,7 +238,9 @@ def say_braking(r: dict) -> list[str]:
 TURN_AT = 60.0 * RPM        # there the torque turns round
 USE = (5.0 * RPM, 50.0 * RPM)
 SETTLE = 0.020              # s after each turn that nobody uses: delays and filters in the drive
+STICKS = 1.9                # times its friction that a gear may hold at rest: 1.5, and 1.25 one way. Assumed
 RING = 0.00032              # kg·m², ring, screws and small holes of the disc (cad/rig/README.md)
+RUBS_FASTER = 0.05          # A for each rad/s, by which friction may grow with the speed. Virtual motors: 0.01 to 0.06
 
 
 def inertia_options(parser) -> None:
@@ -277,7 +279,10 @@ def swing(s: Session, value: float, turns: int) -> None:
         return torque(state["way"] * value)
 
     if not rig.piece(s, "SWING", 60.0, target, until=lambda: state["turns"] >= turns, every=0.0, torque=value):
-        raise Trouble(f"With {value:g} N·m the motor does not come to 60 rpm. Is something else on the face plate?")
+        most = RIG["most_jump"]["X4"]
+        raise Trouble(f"With {value:g} N·m the motor does not come to 60 rpm. Does something touch the face plate, or "
+                      "is something else on it? If not, its gear only rubs more than others. Then give it more: "
+                      f"--torque {min(value + 1.5, most - 1.5):.1f} --torque {min(1.5 * value + 2.0, most):.1f}")
     brake(s, BRAKE, "BRAKE")
 
 
@@ -292,10 +297,13 @@ def measure_inertia(s: Session, o) -> None:
     before = s.older("inertia", s.serial)
     chosen = o.torque or next(([p["torque"] for p in r.result["parts"]] for r in reversed(before)
                                if setup == "B" and r.about["setup"] == "free" and r.result.get("good")), None)
+    # Less would leave a gear standing that sticks, or never bring it to 60 rpm
+    least = STICKS * s.motor["torque_per_amp"].get("friction", 0.0) + 0.3
+    heavy = [round(x * max(3.0, least), 1) for x in (1.0, 1.5)]
     s.person.confirm("First some gentle stops, each from a higher speed, up to 60 rpm: does the clamp burn what the motor "
                      "gives back? Then the motor swings " + ("the disc" if setup == "B" else "the bare face plate") +
                      f" to and fro, up to 60 rpm each way, twelve times with each of two torques (1 to "
-                     f"{max(chosen or [5]):g} N·m).")
+                     f"{max(chosen or heavy):g} N·m).")
     # Its share of the face plate and spacers, which are not on the robot. The virtual motor has none.
     plate = 0.0 if s.board.virtual else RIG["sheet"]["metric"]["added_inertia"][f"adapter_{kind}"]
     s.record(setup, added_inertia=added, disc=known, face_plate_inertia=plate, turn_at_rpm=60.0,
@@ -303,51 +311,90 @@ def measure_inertia(s: Session, o) -> None:
     still_alive(s, TURN_AT / RPM)
     with s.armed():
         if not chosen:
-            begin = s.board.port.now()
-            first = 1.5 if kind == "X4" else 3.0
-            s.move(3.0, lambda t: torque(first), until=lambda: velocity(s) > 0.8 * TURN_AT, every=0.0)
-            heavy = s.board.port.now() - begin > 0.2
-            brake(s, BRAKE, "BRAKE")
-            chosen = [3.0, 4.5] if heavy or kind == "X6" else [1.5, 1.2]
+            chosen = heavy
+            if kind == "X4":            # is its rotor a light one, which 3 N·m would throw about?
+                begin, light = s.board.port.now(), [round(x * max(1.2, least), 1) for x in (1.4, 1.0)]
+                s.move(3.0, lambda t: torque(light[0]), until=lambda: velocity(s) > 0.8 * TURN_AT, every=0.0)
+                chosen = heavy if s.board.port.now() - begin > 0.2 else light
+                brake(s, BRAKE, "BRAKE")
         for value in chosen:
             swing(s, value, 12)
             s.move(1.0, lambda t: speed(0.0, BRAKE))
 
 
-def accelerations(d: dict, value: float) -> dict:
-    """The mean of speeding up and of braking with the same torque: then friction drops out."""
+def trend(t: np.ndarray, v: np.ndarray, use: np.ndarray, low: float, high: float) -> tuple[float, np.ndarray] | None:
+    """rad/s², and the readings that count, between two speeds. After each turn the disc shakes in the gear's play, and
+    the readings swing around the trend. So the trend says which of them lie between both speeds, not they themselves,
+    and the first and the last count least."""
+    part = use & (v > low) & (v < high)
+    for _ in range(4):
+        if part.sum() < 5 or np.ptp(v[part]) < 10.0 * RPM:
+            return None
+        x = t[part]
+        soft = np.sin(np.pi * (x - x[0] + 0.001) / (x[-1] - x[0] + 0.002))
+        slope, start = np.polyfit(x, v[part], 1, w=soft)
+        if slope <= 0.0:
+            return None
+        found, part = part, use & (t >= (low - start) / slope) & (t <= (high - start) / slope)
+    return float(slope), found
+
+
+def swings(d: dict, value: float) -> list[tuple[float, float, float, float, float]]:
+    """Every piece in which the motor speeds up (1) or is braked (-1) with the same torque: (which of the two, which way
+    it turns, A, rad/s in the middle, rad/s²)."""
     way = np.sign(d["cmd_torque_Nm"])
     turns = np.flatnonzero(np.diff(way)) + 1
-    found: dict[str, list] = {"up": [], "down": [], "amps": []}
+    pieces = []
     for a, b in zip(np.r_[0, turns], np.r_[turns, len(way)]):
-        t, v = d["t"][a:b], d["actual_speed_rad_s"][a:b] * way[a]
+        t, v = d["t"][a:b] - d["t"][a], d["actual_speed_rad_s"][a:b] * way[a]
         # The board gives less along the motion near its speed limit. Only the full torque counts.
-        whole = (t - t[0] > SETTLE) & (np.abs(d["cmd_torque_Nm"][a:b]) > 0.99 * value)
-        for name, part in (("up", (v > USE[0]) & (v < USE[1])), ("down", (v < -USE[0]) & (v > -USE[1]))):
-            use = whole & part
-            if use.sum() >= 5 and np.ptp(v[use]) > 10.0 * RPM:
-                found[name].append(np.polyfit(t[use], v[use], 1)[0])
-                found["amps"].append(np.abs(d["current_A"][a:b][use]).mean())
-    return found
+        whole = (t > SETTLE) & (np.abs(d["cmd_torque_Nm"][a:b]) > 0.99 * value)
+        for side, low, high in ((1.0, *USE), (-1.0, -USE[1], -USE[0])):
+            if (read := trend(t, v, whole, low, high)):
+                pieces.append((side, side * way[a], float(np.abs(d["current_A"][a:b][read[1]]).mean()),
+                               float(np.abs(v[read[1]]).mean()), read[0]))
+    return pieces
+
+
+def without_friction(parts: list[dict]) -> dict | None:
+    """rad/s² for each ampere, if nothing rubbed. Friction slows down who speeds up and helps who brakes. It may differ
+    between both ways and grow with the speed. A light rotor in a gear that rubs stops before anybody can read how fast
+    it brakes. But it speeds up long enough, and two torques show the same. Returns nothing if there is too little."""
+    side, way, amps, speed, change = np.array([x for p in parts for x in p["swings"]]).T
+    which = np.array([k for k, p in enumerate(parts) for _ in p["swings"]])
+    up = [amps[(which == k) & (side > 0)] for k in range(len(parts))]
+    if min(len(x) for x in up) < 5 or (side < 0).sum() < 5 and max(map(np.mean, up)) < 1.2 * min(map(np.mean, up)):
+        return None
+    table = np.column_stack([amps, -side, -side * way, -side * speed])
+    rough = float((change / amps).mean())
+    believed = np.diag([0.0, 1e-9, 1e-9, (RUBS_FASTER * rough) ** -2])     # friction that grows more is not a gear's
+    good, sigma = np.ones(len(change), bool), 0.05 * rough * amps.mean()
+    for _ in range(10):
+        spread = np.linalg.inv(table[good].T @ table[good] / sigma ** 2 + believed)
+        solution = spread @ (table[good].T @ change[good] / sigma ** 2)
+        rest = change - table @ solution
+        good = np.abs(rest) < max(4.4 * np.median(np.abs(rest)), 1e-6)      # three times a bell curve
+        sigma = max(float(rest[good].std()), 2e-3 * rough * amps.mean())
+    each = [float(rest[good & (which == k)].mean()) if (good & (which == k)).any() else 0.0 for k in range(len(parts))]
+    return {"each": float(solution[0]), "error": 2.0 * math.sqrt(spread[0, 0]), "left": each,
+            "friction": float(solution[1] + solution[3] * speed.mean())}
 
 
 def analyze_inertia(run: Run) -> dict:
     k, why, rows = run.about["settings"], [], []
-    for settings, d in rig.parts(run, "SWING"):
-        found = accelerations(d, settings["torque"])
-        if min(len(found["up"]), len(found["down"])) < 5:
-            why.append(f"with {settings['torque']:g} N·m only {len(found['up'])} and {len(found['down'])} swings could "
-                       "be read. Take less torque (--torque)")
-            continue
-        up, down, amps = (float(np.mean(found[n])) for n in ("up", "down", "amps"))
-        spread = math.hypot(np.std(found["up"]) / math.sqrt(len(found["up"])),
-                            np.std(found["down"]) / math.sqrt(len(found["down"]))) / (up + down)
-        push = amps * k["torque_per_amp"]
-        rows.append({"torque": settings["torque"], "acceleration": 0.5 * (up + down), "error": 2.0 * spread,
-                     "current_A": amps, "motor_torque": push, "friction": 0.5 * (down - up) * 2.0 * push / (up + down),
-                     "inertia_with_everything": 2.0 * push / (up + down),
-                     "motor_C": float(np.nanmean(d["drive_temp_C"]))})
-    result = {"setup": run.about["setup"], "parts": rows, "good": bool(rows) and not why, "why": why}
+    parts = [{"torque": settings["torque"], "swings": swings(d, settings["torque"]),
+              "motor_C": float(np.nanmean(d["drive_temp_C"]))} for settings, d in rig.parts(run, "SWING")]
+    fit = without_friction(parts) if parts and all(p["swings"] for p in parts) else None
+    if not fit:
+        why.append("too few swings could be read with " + " and ".join(f"{p['torque']:g}" for p in parts) + " N·m. "
+                   "Take two torques, one half as large again as the other, and both smaller: --torque, twice")
+    for x, left in zip(parts, fit["left"] if fit else []):
+        amps = float(np.mean([a for _, _, a, _, _ in x["swings"]]))
+        push, change = amps * k["torque_per_amp"], fit["each"] * amps + left
+        rows.append({"torque": x["torque"], "acceleration": change, "error": fit["error"] / fit["each"],
+                     "current_A": amps, "motor_torque": push, "friction": fit["friction"] * push / change,
+                     "inertia_with_everything": push / change, "motor_C": x["motor_C"]})
+    result = {"setup": run.about["setup"], "parts": rows, "good": not why, "why": why}
     if rows:
         whole = float(np.mean([r["inertia_with_everything"] for r in rows]))
         result["rotor"] = whole - k["added_inertia"] - k["face_plate_inertia"]

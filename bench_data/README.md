@@ -115,7 +115,8 @@ groups:
   and the current in the windings in amperes rms. From setup A the load cell tells the torque. Everywhere else the
   exporter takes the friction of the gear off what the motor tells. `torque-constant` has found that friction. If nobody
   has, write it into the plan at that run, in N·m: `friction_nm: 0.3`. Each trial says what its numbers rest on:
-  `torque_from`, `torque_error_nm` and `phase_from`.
+  `torque_from` and `phase_from`, and in `torque_error_nm` how far off the torque may be. That holds the friction, the
+  load cell and the torque per ampere.
 - `others_a` is the current in ampere that the other motors and the board took meanwhile. The leg's sensor sees only
   the sum, so let one joint move alone while the others hold still.
 - The motor rig has no sensor for the supply's current. From there only `hold` can be used, with `supply_a`: what the

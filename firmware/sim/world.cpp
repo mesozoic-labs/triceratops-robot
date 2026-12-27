@@ -355,6 +355,8 @@ trike::Inputs World::read_inputs() {
     // Chapter 5 of the guide: on the motor, on its plate, in the air, none. Chapter 12: on the plates of the drives.
     if (on_rig()) in.case_temperature = {drive(0), plate(0), air, NAN};
     else in.case_temperature = {plate(0), plate(1), plate(2), air};
+    const auto off = static_cast<std::size_t>(real_.thermistor_off);
+    if (off >= 1 && off <= in.case_temperature.size()) in.case_temperature[off - 1] = NAN;
     in.load_cell_present = true;
     in.load_cell_count = samples_.size();
     for (std::size_t i = 0; i < samples_.size(); ++i) in.load_cell[i] = static_cast<float>(samples_[i]);

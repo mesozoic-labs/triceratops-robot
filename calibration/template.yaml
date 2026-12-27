@@ -44,7 +44,8 @@ drives:                         # what belongs to a motor. It goes with the moto
       value: 1.79               # N·m for each ampere
       error: 0.02
       most: 21.0                # N·m, the highest torque of that test
-      friction: 0.3             # N·m
+      friction: 0.3             # N·m that the gear holds back while it turns without a load
+      friction_error: 0.04
       motor_C: 31.0             # °C that the motor had during that test
       date: '2027-01-02'
       run: 2027-01-02_090000_torque-constant

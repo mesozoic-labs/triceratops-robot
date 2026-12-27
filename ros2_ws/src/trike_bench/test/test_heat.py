@@ -6,7 +6,8 @@ import math
 import numpy as np
 import pytest
 
-from trike_bench.heat import COPPER, RISE, Keeper, for_good
+from trike_bench.heat import COPPER, RISE, Keeper, Witness, for_good
+from trike_bench.robot import TEMPERATURE
 
 ROOM = 22.0
 
@@ -76,3 +77,41 @@ def test_too_little_to_say_anything():
     assert not short.settled and short.why
     assert math.isnan(for_good([], [], [], []).torque)
     assert math.isnan(for_good([0.0, 1.0], [20.0, 21.0], [20.0, 20.0], [0.0, 0.0]).torque)
+
+
+def test_a_witness_for_the_motors_own_thermometer():
+    """Thermistors on the metal around the winding show when the motor's own thermometer is wrong."""
+    def winding(t):
+        return ROOM + 56.0 * (1.0 - math.exp(-t / 3.0))
+
+    def housing(t):
+        return ROOM + 35.0 * (1.0 - math.exp(-t / 15.0))
+
+    def noticed(motor, around=housing):
+        watch = Witness("housing", "plate")
+        return next((t for t in np.arange(0.0, 60.0, 1.0 / 30.0) if watch(t, motor(t), around(t), 0.5 * (ROOM + around(t)))),
+                    math.inf)
+
+    assert noticed(winding) == noticed(lambda t: winding(t) - 8.0) == math.inf          # healthy, or a little wrong
+    assert noticed(winding, lambda t: math.nan) == math.inf                             # nobody can tell
+    assert housing(noticed(lambda t: 25.0)) < ROOM + 5.2                                # it stands still
+    assert housing(noticed(lambda t: 40.0)) < ROOM + 5.2                                # too high, and stands still
+    assert winding(noticed(lambda t: ROOM + 0.3 * (winding(t) - ROOM))) < TEMPERATURE["limit"]      # it tells a third
+    # It stands at the target, because it was that hot already when the program began: no fault
+    assert noticed(lambda t: 77.6 + min(t, 1.0)) == math.inf
+    assert housing(noticed(lambda t: 78.0)) < ROOM + 5.2                                # but this one stands still
+    # One wrong number for some seconds is no fault either
+    assert noticed(lambda t: 0.0 if 9.0 < t < 9.5 else winding(t)) == math.inf
+
+
+def test_the_witness_says_who_is_wrong():
+    """Two thermistors against the motor: it is the motor. One alone may itself be the odd one."""
+    before = Witness("housing", "plate").before
+    assert before(21.0, 22.0, 23.0) == ""
+    assert "speak against it. Do not let this motor press again" in before(14.0, 22.0, 23.0)
+    assert "Look first at the thermistor on its plate" in before(21.0, 22.0, 45.0)
+    # The only thermistor of a motor on the leg cannot be sure
+    assert "Look first at the thermistor on its plate" in Witness("plate").before(14.0, 23.0)
+    watch = Witness("housing", "plate")
+    said = [watch(t, 25.0, 25.0 + t, 25.0 + 0.5 * t) for t in range(8)]
+    assert not any(said[:6]) and "In 6 minutes it has not moved" in said[6] and "speak against it" in said[6]

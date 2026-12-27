@@ -14,10 +14,11 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from bench import Bench, ordinary
-from test_rig import DISC, POWER_CUTS, SUPPLY, TURNS, angle, by_hand, turned_by_hand
+from test_rig import DISC, POWER_CUTS, TURNS, angle, by_hand, turned_by_hand
 
 from trike_bench import delay, hold
 from trike_bench.board import Trouble
@@ -26,6 +27,7 @@ from trike_bench.robot import RIG
 
 A, B, FREE = ({"How does the rig stand": place} for place in ("A", "B", "free"))
 MASS, FAST = 3.7615, 100.0          # kg, the virtual steel disc. A motor that gets warm so many times faster
+WAYS = {"x4": (1.5, 4.1), "x6": (1.0, 2.4)}     # K/W, from winding to housing and from there into the air
 STUDY = 20261227                    # another number, other motors
 
 
@@ -99,6 +101,8 @@ def evening(n: int) -> dict:
         if found:
             number(f"torque per ampere {turn}", real["kt"] * (1.0 + real["kt_warm"] * (found["motor_C"] - 25.0)),
                    found["value"], found["error"])
+            number(f"friction {turn}", 0.5 * real["friction"] * (1.0 + real["friction_minus"]), found["friction"],
+                   found["friction_error"])
         if turn == 1:
             found = go("scaling", bench="arm", answers=A)
             for x in ("torque_range", "kp_max", "kd_max"):
@@ -112,15 +116,27 @@ def evening(n: int) -> dict:
         half = 0.5 * delay.LATER_MS
         number("delay, 99 %", slowest(real, rng), found["cable_to_torque_ms"]["p99"] - half,
                found["clock_error_ms"] + half)
-    held = {}
+    held, plain = {}, hold.sweep
+
+    def presses(*arguments, **more):    # The holding is over, now it presses up and down
+        last[0] = bench.world.present["supply_A"]
+        return plain(*arguments, **more)
+
+    looks_at = {"What does the supply show now": lambda _: f"{bench.world.present['supply_A']:.2f}",
+                "did you write down last": lambda _: f"{last[0]:.2f}"}
     for place, turned in TURNS.items():
-        held = go("hold", "--heat-speed", f"{FAST:g}", name=f"hold {place}", bench="arm", heat_speed=FAST,
-                  answers=SUPPLY | {"upper rod end sit": place}, real={"rod_out": turned})
+        with mock.patch.object(hold, "sweep", presses):
+            held = go("hold", "--heat-speed", f"{FAST:g}", name=f"hold {place}", bench="arm", heat_speed=FAST,
+                      answers=looks_at | {"upper rod end sit": place}, real={"rod_out": turned})
         if held:        # by_hand() knows nothing of magnets that get weaker when they are warm
             true = good * (1.0 + real["kt_warm"] * (held["room_C"] + hold.RISE - 25.0))
             middle = 0.5 * (held["low"] + held["high"])
             number(f"hold {place}", true, middle, held["high"] - middle)
             out[f"minutes {place}"] = [held["minutes"], held["ended"]]
+            inside, outside = WAYS[dut]         # the virtual plate is half as warm as the housing
+            number(f"winding to plate {place}", inside + outside / 2.0, held["winding_to_plate_K_per_W"],
+                   held["winding_to_plate_error"])
+            number(f"mount to air {place}", 2.0 / outside, held["mount_to_air_W_per_K"], held["mount_to_air_error"])
     lever = {"x4": 0.16, "x6": 0.11}[dut]
     found = go("gear", "--hole", f"{1000 * lever:g}", name="gear, other hole", bench="arm", arm_length=lever)
     if found.get("gear_deg_per_Nm"):

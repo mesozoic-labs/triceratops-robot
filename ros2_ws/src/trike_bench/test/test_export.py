@@ -38,7 +38,8 @@ def make_run(folder, name, seed, seconds=6.0, profile="leg", per_amp=PER_AMP, jo
         for i in range(len(t)):
             rows.writerow([v[i] if isinstance(v := values.get(c, ""), np.ndarray) else v for c in SAMPLES])
     (place / "events.csv").write_text(",".join(EVENTS) + "\n", encoding="utf-8")
-    known = {joint: {"drive": "V9", "torque_per_amp": per_amp, "friction": FRICTION}}
+    known = {joint: {"drive": "V9", "torque_per_amp": per_amp, "error": 0.02 * per_amp, "friction": FRICTION,
+                     "friction_error": 0.05}}
     (place / "run.yaml").write_text(yaml.safe_dump({"synthetic": True, "profile": profile, "known": known}), "utf-8")
 
 
@@ -86,7 +87,9 @@ def test_the_file(plan, tmp_path):
             assert np.abs(loss - wanted).max() < 1.5
             assert np.abs(np.array(t["phase_a"]) - np.abs(torque) / PER_AMP).max() < 0.1 + FRICTION / PER_AMP
             assert "less the 0.4 N·m" in t["torque_from"] and "divided by 1.8 N·m per ampere" in t["phase_from"]
-            assert t["torque_error_nm"] == (FRICTION if kind == "hold" else 0.0)     # nobody knows which way it holds
+            # Nobody knows which way it holds at rest. And 2 % of the torque per ampere, up to 3 % that grow with the load
+            wrong = (FRICTION if kind == "hold" else 0.05) + 0.05 * np.abs(torque).mean()
+            assert t["torque_error_nm"] == pytest.approx(wrong, abs=0.03)
 
 
 @pytest.mark.parametrize(("per_amp", "rms"), [(1.8, 1.0), (1.65, 1.0), (1.8 / 2 ** 0.5, 2 ** -0.5), (1.4, 2 ** -0.5)])

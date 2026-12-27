@@ -91,7 +91,8 @@ class VirtualDrive {
   int node() const { return node_; }
   double temperature() const { return winding_; }
   double told_temperature() const {
-    return real.sensor_share * winding_ + (1.0 - real.sensor_share) * case_ + real.sensor;
+    const double there = real.sensor_share * winding_ + (1.0 - real.sensor_share) * case_;
+    return 25.0 + real.sensor_moves * (there - 25.0) + real.sensor;
   }
   double air() const { return air_; }
   double case_temperature() const { return case_; }

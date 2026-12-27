@@ -368,6 +368,37 @@ def test_torque_constant_and_scaling(tmp_path, seed):
     limp(bench)
 
 
+@pytest.mark.parametrize(("dut", "real"), [
+    ("x4", {"friction": 0.19, "friction_static": 1.48, "friction_minus": 1.02, "friction_load": 0.028}),
+    ("x4", {"friction": 0.41, "friction_static": 1.18, "friction_minus": 1.03, "friction_load": 0.022, "inertia": 0.067}),
+    ("x6", {"friction": 1.8, "friction_static": 1.4, "friction_minus": 1.2, "friction_load": 0.02})])
+def test_friction_of_a_gear_that_sticks(tmp_path, dut, real):
+    """What it holds and how far it slips both grow with the load. The program mixed them up and told 0.00 instead of
+    0.19 N·m. With the full torque a gear may stick at the top only. Then what it holds at zero was a guess: 0.71 instead
+    of 0.42."""
+    bench = Bench(tmp_path, MOTORS[dut], dut=dut, real=real)
+    bench.know("direction", "torque_per_amp", "motion")
+    result, truth = bench.run("torque-constant", bench="arm"), 0.5 * real["friction"] * (1.0 + real["friction_minus"])
+    assert result["good"], result["why"]
+    assert abs(result["friction"] - truth) < result["friction_error"] < 0.03 + 0.3 * truth
+    assert result["holds"] == pytest.approx(truth * real["friction_static"], rel=0.1)
+    assert drive(bench)["torque_per_amp"]["friction_error"] == pytest.approx(result["friction_error"])
+
+
+@pytest.mark.parametrize(("dut", "less"), [("x4", 0.10), ("x6", 0.03)])
+def test_a_motor_that_gets_weaker_under_load(tmp_path, dut, less):
+    """`less`: the share that an ampere makes less at 21 N·m. It was told as a tenth of that, and the value for small
+    torques, which count in most of a walk, lay outside its error."""
+    bench = Bench(tmp_path, MOTORS[dut], dut=dut, real={"saturation": less})
+    bench.know("direction", "torque_per_amp", "motion")
+    result = bench.run("torque-constant", bench="arm")
+    assert result["good"], result["why"]
+    small, top = ampere(bench, result), ampere(bench, result) * (1.0 - less * (result["most"] / 21.0) ** 2)
+    assert abs(result["value"] - small) < result["error"] and abs(result["value"] - top) < result["error"]
+    assert result["small"] == pytest.approx(small, rel=0.01)
+    assert result["bends_percent"] == pytest.approx(100.0 * (top / small - 1.0), abs=1.5)
+
+
 def test_wrong_direction_shows_at_the_arm(tmp_path):
     bench = Bench(tmp_path, 1)
     truth = bench.know()
@@ -449,6 +480,77 @@ def test_hold(tmp_path, dut, good):
     assert "robot of 18.5 kg" in " ".join(result["verdict"])
     assert "45 °C" in bench.person.text         # before anybody touches the rod end
     limp(bench)
+
+
+@pytest.mark.parametrize(("dut", "good"), [("x4", 8.0), ("x6", 10.2)])
+def test_the_motors_own_thermometer_stands_still(tmp_path, dut, good):
+    """The board and `hold` both go by it. For 90 minutes it said 25 °C, while the winding of the X6 got to 244."""
+    bench = Bench(tmp_path, MOTORS[dut], dut=dut, real={"sensor_moves": 0.0})
+    bench.know("direction", "torque_per_amp", "motion")
+    with pytest.raises(Trouble, match="OWN THERMOMETER SEEMS WRONG.*speak against it.*limp now"):
+        hold_in(bench, "built", by_hand(bench.real, good, dut=dut))
+    assert bench.world.present["winding"] < 70.0
+    limp(bench)
+
+
+@pytest.mark.parametrize("number", [1, 2, 3])
+def test_a_thermistor_without_a_number(tmp_path, number):
+    """Without the room `hold` had no answer after 90 minutes, and without the others nobody watches the motor."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    with pytest.raises(Trouble, match=f"Thermistor {number}, .*XM: {number} and XD4: {number + 4}.*Nothing has moved"):
+        hold_in(bench, "built", by_hand(bench.real, 8.0) | {"thermistor_off": number})
+    # And in the middle of the hour
+    with pytest.raises(Trouble, match=f"Thermistor {number}, .*The motor is limp, and it is hot"):
+        hold_in(bench, "built", by_hand(bench.real, 8.0),
+                prepare=lambda world: world.later(12.0, f"set thermistor_off {number}"))
+    limp(bench)
+
+
+def test_a_loose_contact_does_not_cost_an_hour(tmp_path):
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+
+    def loose(world):       # For 20 seconds of the hour, one after the other
+        for number in (1, 2, 3):
+            world.later(12.0 + number, f"set thermistor_off {number}")
+            world.later(12.2 + number, "set thermistor_off 0")
+
+    result = hold_in(bench, "built", by_hand(bench.real, 8.0), prepare=loose)
+    assert result["good"] and abs(result["for_good"] - 8.0) < result["error"], result
+
+
+def test_the_motors_own_thermometer_shows_less_than_its_plate(tmp_path):
+    """Before anything moves: cold, all of them have to show about the same."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    with pytest.raises(Trouble, match="OWN THERMOMETER SEEMS WRONG.*Nothing has moved"):
+        hold_in(bench, "built", by_hand(bench.real, 8.0) | {"sensor": -8.0})
+    assert bench.world.present["winding"] < 26.0
+
+
+@pytest.mark.parametrize(("dut", "good", "tau"), [("x4", 9.6, 25.0), ("x6", 12.5, 40.0)])
+def test_the_ways_of_the_heat(tmp_path, monkeypatch, dut, good, tau):
+    """A run that is clear after half an hour leaves a plate that still gets warmer. The way from the plate into the air
+    looked half as good again as it is, two and a half times the stated error."""
+    bench, plain, last = Bench(tmp_path, MOTORS[dut], dut=dut), hold.sweep, []
+
+    def sweep(*arguments, **more):      # the motor has held for the last time, and now it presses up and down
+        last.append(bench.world.present["supply_A"])
+        return plain(*arguments, **more)
+
+    monkeypatch.setattr(hold, "sweep", sweep)
+    bench.know("direction", "torque_per_amp", "motion")
+    reads = {"What does the supply show now": lambda _: f"{bench.world.present['supply_A']:.2f}",
+             "did you write down last": lambda _: f"{last[0]:.2f}", "upper rod end sit": "built"}
+    result = bench.run("hold", *FAST, bench="arm", heat_speed=100.0, answers=reads,
+                       real=by_hand(bench.real, good, tau, dut))
+    assert result["good"] and result["ended"] == "decided", result
+    inside, outside = {"x4": (1.5, 4.1), "x6": (1.0, 2.4)}[dut]         # K/W. The virtual plate is half as warm as
+    for name, truth in (("winding_to_plate_{}K_per_W", inside + outside / 2.0),         # the housing
+                        ("mount_to_air_{}W_per_K", 2.0 / outside)):
+        error = result[name.split("{")[0] + "error"]
+        assert abs(result[name.format("")] - truth) < error < 0.45 * truth, (name, result[name.format("")], truth, error)
 
 
 def test_the_same_position_does_not_count_twice(tmp_path):
@@ -556,7 +658,7 @@ def test_the_zero_of_the_load_cell_has_moved(tmp_path, dut):
         result = bench.run("torque-constant", bench="arm", real={"cell_zero": newton / 245.25})
         assert result["good"] and abs(result["value"] - ampere(bench, result)) < result["error"]
         assert "take the zero again" not in bench.person.text
-    moved = {"x4": 5.7, "x6": 7.0}[dut]         # the first push sees it less clearly, the more the gear sticks
+    moved = {"x4": 5.4, "x6": 7.0}[dut]         # the first push sees it less clearly, the more the gear sticks
     result = bench.run("torque-constant", bench="arm", real={"cell_zero": moved / 245.25})
     assert "This result does not depend on it" in bench.person.text and result["zero_N"] == pytest.approx(moved, abs=0.6)
     with pytest.raises(Trouble, match="load-cell --zero"):
@@ -643,6 +745,22 @@ def with_a_disc(tmp_path, **real):
     assert bench.run("inertia", answers={"How does the rig stand": "free"})["good"]
     assert bench.run("first-braking", bench="disc", answers=B)["clamp"] == "works"
     return bench
+
+
+def test_inertia_with_a_gear_that_sticks(tmp_path):
+    """At rest the gear of this X6 holds more than the 3 N·m with which the test used to begin: 2.0 × 1.25 one way, half
+    as much again until it moves. And after each turn the disc shakes in its play. That made the torque 4 % too small."""
+    bench = Bench(tmp_path, 2, dut="x6", real={"friction": 2.0, "friction_static": 1.5, "friction_minus": 1.25,
+                                               "inertia": 0.022, "gear": 15600.0, "play": 0.0029, "delay": 0.0043,
+                                               "jitter": 0.0})
+    bench.know("direction", "torque_per_amp", "motion")
+    assert bench.run("inertia", answers={"How does the rig stand": "free"})["good"]
+    assert bench.run("first-braking", bench="disc", answers=B)["clamp"] == "works"
+    result = bench.run("inertia", bench="disc", answers=B | DISC)
+    assert result["good"], result["why"]
+    assert abs(result["torques_differ_percent"]) < 2.0
+    assert abs(result["rotor"] - 0.022) < result["rotor_error"] < 0.0012
+    limp(bench)
 
 
 def test_a_wrong_disc_is_found_out(tmp_path):
@@ -769,6 +887,17 @@ def test_friction_in_the_gear_is_no_loss_of_the_motor(tmp_path, dut, friction, c
     assert all(0.9 < row["of_promised"] < 1.05 for row in result["both_ways"])
     row = result["both_ways"][0]
     assert row["torque"] / row["current_A"] / bench.real["kt"] < 0.95       # that is what it said before
+
+
+def test_friction_that_grows_with_the_speed(tmp_path):
+    """A healthy gear rubs more when it turns faster and when it carries more. That looked like a disc that rubs."""
+    bench = Bench(tmp_path, 1, real={"damping": 0.1, "friction_load": 0.03})
+    bench.know("direction", "torque_per_amp", "motion")
+    result = bench.run("brake", "--seconds", "3", bench="brake", brake=3.0)
+    assert result["good"], result["why"]
+    assert result["both_ways"][-1]["of_promised"] < 0.9         # that was refused at every speed
+    assert result["grows"] == pytest.approx(0.1 * math.radians(25.0 * 6.0), abs=0.05)
+    assert "From 5 to 30 rpm the gear takes 0.2" in bench.person.text
 
 
 def test_a_disc_that_rubs(tmp_path):

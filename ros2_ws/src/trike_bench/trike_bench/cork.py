@@ -16,6 +16,7 @@ from .session import RPM, Session, limits, speed
 FASTEST = 30.0      # rpm. Above it the cork gets too hot
 APART = 0.1         # so far, as a share, the torque may lie from what the amperes promise (our choice). Friction that
                     # grows with the load, warm magnets and the grabbing of the cork are in it
+GROWS = 0.1         # N·m for each rad/s, by which the friction in a healthy gear may grow with the speed. Assumed
 MOST = 12.0         # N·m. For more the face plate of the rig was not calculated in this setup
 
 
@@ -59,20 +60,26 @@ def analyze(run: Run) -> dict:
     for rpm in sorted({abs(r["wanted_rpm"]) for r in turned}):
         pair = [r for r in turned if abs(r["wanted_rpm"]) == rpm]
         torque, amps = (float(np.mean([abs(r[name]) for r in pair])) for name in ("torque", "current_A"))
-        both.append({"rpm": rpm, "torque": torque, "current_A": amps,
-                     "of_promised": (torque + k["friction"]) / (amps * k["torque_per_amp"]) if amps > 0.05 else math.nan})
-    far = [r for r in both if abs(r["of_promised"] - 1.0) > APART]
+        promised = max(amps, 0.05) * k["torque_per_amp"]
+        both.append({"rpm": rpm, "torque": torque, "current_A": amps, "in_the_gear": promised - torque,
+                     "of_promised": (torque + k["friction"]) / promised, "least": 1.0 - APART - GROWS * rpm * RPM / promised})
+    far = [r for r in both if not r["least"] <= r["of_promised"] <= 1.0 + APART]
     if far:
         why.append(f"with {far[0]['rpm']:g} rpm the motor makes {far[0]['of_promised']:.2f} times the torque that its "
                    "amperes promise. Look whether the disc or the ring rubs somewhere else than on the cork, and whether "
                    "the load line hangs free. If all is well there, take `torque-constant` again")
     return {"good": not why, "why": why, "drive": run.about["drive"]["serial"], "speeds": rows, "both_ways": both,
-            "friction": k["friction"]}
+            "friction": k["friction"], "grows": both[-1]["in_the_gear"] - both[0]["in_the_gear"] if both else None}
 
 
 def say(r: dict) -> list[str]:
-    return ([f"{v['wanted_rpm']:+5.0f} rpm: {v['torque']:+.2f} N·m (ripple {v['torque_ripple']:.2f}), "
-             f"{v['current_A']:+.2f} A, motor {v['motor_C']:.0f} °C" for v in r["speeds"]]
-            + [f"{v['rpm']:g} rpm, both ways together: {v['torque']:.2f} N·m at the cork and {r['friction']:.2f} N·m in "
-               f"the gear are {v['of_promised']:.2f} times what {v['current_A']:.2f} A promise. {1 - APART:.2f} to "
-               f"{1 + APART:.2f} is fine." for v in r["both_ways"]])
+    both = r["both_ways"]
+    lines = ([f"{v['wanted_rpm']:+5.0f} rpm: {v['torque']:+.2f} N·m (ripple {v['torque_ripple']:.2f}), "
+              f"{v['current_A']:+.2f} A, motor {v['motor_C']:.0f} °C" for v in r["speeds"]]
+             + [f"{v['rpm']:g} rpm, both ways together: {v['torque']:.2f} N·m at the cork and {r['friction']:.2f} N·m in "
+                f"the gear are {v['of_promised']:.2f} times what {v['current_A']:.2f} A promise. {v['least']:.2f} to "
+                f"{1 + APART:.2f} is fine at this speed." for v in both])
+    if len(both) > 1:
+        lines.append(f"From {both[0]['rpm']:g} to {both[-1]['rpm']:g} rpm the gear takes {r['grows']:.2f} N·m more. Up "
+                     f"to {GROWS * (both[-1]['rpm'] - both[0]['rpm']) * RPM:.2f} is what we expect of a healthy one.")
+    return lines

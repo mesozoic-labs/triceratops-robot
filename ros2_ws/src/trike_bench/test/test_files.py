@@ -5,11 +5,12 @@ import re
 import shlex
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
 import yaml
-from bench import Bench, Script
+from bench import Bench, Script, World
 
 from trike_bench import cli, hold
 from trike_bench import link_messages as msg
@@ -17,10 +18,11 @@ from trike_bench.board import REASONS, Trouble
 from trike_bench.book import SCHEMA, Book
 from trike_bench.foot import FEET, SHARE
 from trike_bench.kinematics import SOLE_DROP, Leg
-from trike_bench.log import read
+from trike_bench.log import Run, read
 from trike_bench.person import Person
 from trike_bench.report import report
 from trike_bench.robot import RIG, STAND
+from trike_bench.session import Session
 
 ROOT = Path(__file__).resolve().parents[4]
 TEMPLATE = ROOT / "calibration/template.yaml"
@@ -346,6 +348,28 @@ def test_the_report_of_a_leg(tmp_path):
     assert "foot-plate" in leg.split("Not done yet:")[1] and "stops" not in leg.split("Not done yet:")[1].split("\n")[0]
 
 
+HELD = {"good": True, "why": [], "position": "built", "minutes": 90.0, "torque": 7.0, "friction": 0.2, "motor_C": 78.0,
+        "plate_C": 40.0, "room_C": 22.0, "rise_K": 56.0}
+
+
+def test_two_runs_of_one_position(tmp_path):
+    """Whoever repeats `hold` until it says what he hopes for keeps the lower result, and hears of both."""
+    about = {"command": "hold", "made_on": "here", "drive": {"serial": "A", "model": "X4"},
+             "settings": {"position": "built", "rotor_inertia": None}}
+    said = []
+    for hour, for_good in ((14, 7.7), (19, 8.05)):
+        place = tmp_path / f"2027-01-04_{hour}0000_hold"
+        place.mkdir()
+        result = hold.three_positions(HELD | {"for_good": for_good, "low": for_good - 0.2, "high": for_good + 0.2},
+                                      Run(place, about, {}, [], {}))
+        for file, content in (("run.yaml", about), ("result.yaml", result)):
+            (place / file).write_text(yaml.safe_dump(content), encoding="utf-8")
+        said.append("\n".join(hold.say(result)))
+    assert result["positions"]["built"]["for_good"] == result["worst_for_good"] == 7.7
+    assert "more than once" not in said[0]
+    assert "`built` was measured more than once. The lowest result counts: 7.70 N·m." in said[1] and "8.05" in said[1]
+
+
 def test_the_report_uses_the_newest_inertia(tmp_path):
     """`hold` comes before the disc, so it has to show both columns. Afterwards one of them is of no use."""
     book = Book.open(TEMPLATE)
@@ -355,10 +379,8 @@ def test_the_report_uses_the_newest_inertia(tmp_path):
     low = RIG["needed"]["light_rotor"]["hind_knee"]["cool"] + 0.1
     high = low + 0.2
     one = {"for_good": low + 0.1, "low": low, "high": high}
-    result = one | {"good": True, "position": "in", "minutes": 90.0, "torque": 7.0, "friction": 0.2, "motor_C": 78.0,
-                    "plate_C": 40.0, "room_C": 22.0, "rise_K": 56.0, "positions": dict.fromkeys(hold.POSITIONS, one),
-                    "missing": [], "worst_for_good": low + 0.1, "worst_low": low, "worst_high": high,
-                    "verdict": hold.verdict("X4", low, high, None)}
+    result = HELD | one | {"positions": dict.fromkeys(hold.POSITIONS, one), "missing": [], "worst_for_good": low + 0.1,
+                           "worst_low": low, "worst_high": high, "verdict": hold.verdict("X4", low, high, None)}
     about = {"command": "hold", "profile": "bench", "setup": "A", "synthetic": True, "date": "2027-01-04T14:00:00",
              "drive": {"serial": serial, "model": "X4"}, "settings": {"position": "in"}}
     for file, content in (("run.yaml", about), ("result.yaml", result)):
@@ -437,3 +459,28 @@ def test_the_example_run_gives_its_result_again():
     again = cli.COMMANDS[run.about["command"]].analyze(run)
     for name in ("torque", "motor_C", "for_good", "watts"):
         assert again[name] == pytest.approx(run.result[name], rel=1e-4)
+
+
+def test_a_question_that_nobody_answers_does_not_fill_the_disk(tmp_path, monkeypatch):
+    """The board tells 500 times a second how it is, and all of that was written while somebody was away: 0.3 GB an hour."""
+    bench, world = Bench(tmp_path), World("bench")
+    bench.know("direction")
+    waited = {}
+
+    def away(prompt):
+        waited["from"] = world.now()
+        while world.now() < waited["from"] + 180.0:
+            time.sleep(0.01)
+        return "Here again"
+
+    monkeypatch.setattr("builtins.input", away)
+    with Session("find", "bench", bench.book, Person(), world, tmp_path / "runs") as s:
+        log = s.record("A")
+        s.power([0])
+        s.person.ask("Are you there?")
+        back = s.board.time
+        s.board.run(2.0)
+    clock = read(log.folder)["t_us"]
+    quiet = (clock > back - 110_000_000) & (clock < back - 1_000_000)
+    assert 100 <= quiet.sum() <= 120                    # one row a second
+    assert (clock > back).sum() > 900                   # and all of them again as soon as somebody answers
