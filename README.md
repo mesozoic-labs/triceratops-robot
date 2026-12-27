@@ -12,8 +12,8 @@ It is 60 cm tall at the top of the frill and 1.2 m long.
 [Expression](docs/expression.md) shows the poses, says how much room, weight and power is kept for them, and how you add
 something of your own.
 
-**[Build your own](docs/guide/README.md):** what you can try today without spending anything, the steps to the finished
-robot, and every chapter. [What each step costs](docs/steps.md) stands beside it. Read [Safety](SAFETY.md) before you
+**[Build your own](docs/guide/README.md):** what you can try today without spending anything, the stages to the finished
+robot, and every chapter. [What each stage costs](docs/steps.md) stands beside it. Read [Safety](SAFETY.md) before you
 buy anything.
 
 **Something does not work, or you want to help?** [Contributing](CONTRIBUTING.md) says how.
@@ -25,7 +25,7 @@ Why the robot is built like this: [build overview](hardware/triceratops_build/RE
 
 | Folder | What it holds |
 | --- | --- |
-| [`docs/`](docs/README.md) | The build guide, [from the first look](docs/guide/README.md) to the measured motors, [what each step costs](docs/steps.md), and how the robot [shows its moods](docs/expression.md) |
+| [`docs/`](docs/README.md) | The build guide, [from the first look](docs/guide/README.md) to the measured motors, [what each stage costs](docs/steps.md), and how the robot [shows its moods](docs/expression.md) |
 | [`parts/`](parts/README.md) | What to order: [the list for the motor rig](parts/rig.md), with prices, links and what may take the place of a part |
 | [`cad/`](cad/), [`machine/`](machine/), [`print/`](print/) | The parts as programs, and the drawings and files for the workshop and the print service |
 | [`electrical/`](electrical/) | Wiring and stop circuits, what happens when something fails, and the [circuit board](electrical/pcb/README.md) for leg and robot with the files to order it |

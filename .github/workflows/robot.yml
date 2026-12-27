@@ -55,8 +55,6 @@ jobs:
           python -m pytest -q -rs parts
       - name: Programs of the PLEM trial, without PLEM
         run: python -m pytest -q hardware/plem_trial/software/test_software.py
-      - name: Programs of the PLEM trial, without PLEM
-        run: python -m pytest -q hardware/plem_trial/software/test_software.py
 
   docs:
     name: Links and part numbers in the documents
