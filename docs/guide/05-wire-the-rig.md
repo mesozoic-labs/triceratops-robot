@@ -191,7 +191,8 @@ properly only in this position (maker).
 2. Lay all parts on it as in the picture. The sizes in the picture are rounded, and those of KR, TA, U5 and U6 are not
    certain. Your parts may need a little more or less. Every terminal must be reachable with a screwdriver.
 3. Mark the holes for the rails, R2, D1, U2 and the modules through the parts.
-4. Drill 4.3 mm for M4, 3.2 mm for M3 and 5.3 mm for M5. Deburr both sides.
+4. Clamp the plate onto waste wood at the edge of the table, with the two F-clamps of chapter 4. Never hold it by hand
+   under the drill. **Glasses on, no gloves.** Drill 4.5 mm for M4, 3.5 mm for M3 and 5.5 mm for M5. Deburr both sides.
 
 **Right when** everything lies on the plate without touching, nothing stands over its edge, and the holes at its corners
 stay free.
@@ -225,9 +226,23 @@ The step drill makes all of the big ones: 20.5 mm is right for J too, and 22.5 m
 1. For hole S measure how far the mounting plate sits from the left and from the upper edge of the box. Add that to the
    numbers in the table.
 2. Put masking tape on the walls, mark the centers and punch them.
-3. Drill 3 mm first, then open the holes with the step drill. Work from outside. Hold the box in a vise or have somebody
-   hold it.
-4. Deburr both sides and vacuum out all chips. One chip under a board is a short circuit.
+3. **Glasses on, no gloves.** Drill every mark with a 3 mm bit first, from outside, the door closed.
+4. **Nobody holds the box by hand for the big holes.** A step drill can catch in thin steel. Then it tears the box
+   around, with all its edges. The two F-clamps hold it: take them off the rig, and stand the box at the edge of the
+   table.
+
+   | Hole in | The box stands | Both clamps hold |
+   | --- | --- | --- |
+   | Left or right wall | on the opposite wall, its open side toward you | the wall that lies on the table, through the open door |
+   | Upper wall, door | as it will later, on waste wood. The open door lies flat in front of it, on wood of the same thickness | the edge of the door |
+
+   If a rim keeps the clamps out, screw a long board to the back of the box, through the holes that are there for a wall,
+   and clamp the board.
+5. Open the holes with the step drill: the walls from outside, the door from inside. Slowly, both hands on the drill,
+   and with less push when a step is about to break through. It can twist the drill out of your hands too.
+6. Deburr both sides and vacuum out all chips. One chip under a board is a short circuit.
+7. **Put both clamps back on the rig now,** as in [step 8 of
+   chapter 4](04-build-the-rig.md#step-8-table-stop-button-tape-earth-screw).
 
 **Right when** each part goes through its hole without force.
 
@@ -679,6 +694,8 @@ This is the part that finds mistakes for free. Do every row, in this order, and 
 4. **Do not use an insulation tester.** Its high voltage destroys the electronics.
 5. "Push K1 in" means: press the small slide in its front with a screwdriver. Clip one probe on, then you have a hand
    free.
+6. **Each row starts from the normal state:** the red button turned back, START and K1 let go, the meter back on Ω, and
+   everything put back that the row before has taken off.
 
 ### Earth and 0 V
 
@@ -1021,6 +1038,11 @@ end the program and start it again with the word `permit` or `test`. That clears
 
 The motor is on the rig, with nothing but the face plate at its output, and the clear sheet is in (chapter 4).
 
+**Every motor goes through points 1 to 7 before it gets 48 V for the first time, the second one too.** With the second:
+
+- Set the current limit of the supply back to **1 A** before point 5. Point 8 sets it to 10 A again.
+- If R13 was taken out for the first motor, V31 may now show 118 to 122 Ω. Then put R13 back.
+
 ![The contacts of the motor's plugs, the lead in the upper one, a cap on the lower one](images/rig-wiring/plug.svg)
 
 1. OUTPUT off, red button pressed, voltmeter dark, strip off. Wait 10 seconds.
@@ -1036,7 +1058,7 @@ The motor is on the rig, with nothing but the face plate at its output, and the 
 <!-- table: live-4 -->
 | Test | One probe on | Other probe on, one after the other | Right | If not, look at |
 | --- | --- | --- | --- | --- |
-| V31 | **Everything off, 10 seconds after the voltmeter went dark. Then plug in the motor.**<br>WH: 2 | WL: 2 | 57 to 63 Ω | 38 to 42: the motor has its own resistor. Take R13 out, then it is 57 to 63. 118 to 122: R12 or R13 is loose |
+| V31 | **Everything off, 10 seconds after the voltmeter went dark. Then plug in the motor.**<br>WH: 2 | WL: 2 | 57 to 63 Ω | 38 to 42: the motor has its own resistor. Take R13 out, then it is 57 to 63. 118 to 122: R12 or R13 is loose, or R13 was taken out for another motor: put it back |
 | V32 | **START, then OUTPUT on.**<br>XD1: F | XD0: F | 47 to 48.5 V | lamp CC on the supply: OUTPUT off, pull the motor's plug, test again without it |
 <!-- end -->
 

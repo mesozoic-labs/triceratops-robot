@@ -59,6 +59,7 @@ of these is true:
 8. **No rings, no watch, no necklace** near 48 V. Near anything that turns: no gloves, no scarf, sleeves rolled up, long
    hair tied back.
 9. **Safety glasses** when you saw, drill or file. **Sturdy shoes** when you carry the rig or its steel disc.
+10. **Clamps hold what you drill or saw, never a hand,** neither yours nor a helper's.
 
 ## What the red button does, and what it does not
 
@@ -72,7 +73,8 @@ of these is true:
 **It never does this:** brake, hold something up, cool something down, or help a hand that is already inside.
 
 **After a stop nothing starts by itself.** Always in this order: OUTPUT off, turn the red button back, press START,
-OUTPUT on. OUTPUT goes off first, because a contact that is stuck would bring the 48 V back at once.
+OUTPUT on. OUTPUT goes off first, because a contact that is stuck would bring the 48 V back at once. Only the last step
+of the test of the day leaves it on, to prove that this does not happen.
 
 Two more ways to cut the power, for the moment when the button fails: **OUTPUT** at the 48 V supply and the **switch of
 the power strip.** Know both without looking.
@@ -95,6 +97,7 @@ Chapters 4 to 9 of [the guide](docs/guide/README.md). One motor on a frame, on a
 | **Heat** | Motor, plate and brake disc reach 85 °C after a long test | Wait until motor and plate both show less than 45 °C: the first two temperatures in the line of `watch.py`. That can take an hour. The brake disc has no sensor: give it that hour | The red button, a dark voltmeter |
 | **Something falls on your foot** | The steel disc weighs 3.8 kg. Up to 20 kg at a time hang from a hook while you calibrate the load cell | Sturdy shoes, one hand on the disc while you turn its screws, no foot below a weight. A hook in a ceiling beam, or a pull-up bar, made for 50 kg or more. Each weight hangs a hand's width above the floor | A hook in plasterboard, a lamp hook, the rig |
 | **The spring of the brake,** an extra | is pressed together with up to 1,200 N | Turn its nut only when the power is off | |
+| **The step drill catches** in the steel box | It tears the box around, with its sharp edges, or the drill out of your hands | Two clamps hold the box. Both hands on the drill, slowly | Somebody who holds the box. Gloves: the drill winds them up |
 | **Edges, chips, paint** | cuts, something in your eye, fumes | File every edge blunt, wear glasses, spray outdoors and away from flames | |
 
 **It can be worse than in the table:** closer to the axis the arm pushes harder. And if the controller failed too, the

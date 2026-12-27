@@ -721,7 +721,7 @@ def report() -> str:
             "as large. The maker's figure for the X4 can be read in two ways, as it stands or as a tenth of it. This "
             "test decides even then."]
     out += ["", "**The disc at speed, and after a stop**", ""]
-    out.append(table(("Rotor", "Speed", "How it gets there", "Energy (J)", "Turns on after a stop (s)"), [
+    out.append(table(("Rotor", "Speed", "How it gets there", "Energy (J)", "Keeps turning after a stop (s)"), [
         (n, f"{rpm:.4g} rpm", why, f"{energy(rotor, n[:2], rpm):.1f}", f"{coast(rotor, n[:2], rpm):.1f}")
         for n, rotor in candidates() for why, rpm in speeds(n[:2]).items()]))
     trip, most = (max(speeds(name)[why] for name in DRIVES) * RPM * m.DISC_D / 2000

@@ -234,7 +234,7 @@ SIZE_OF_CELL = "{:g} to {:g} mm high, at most {:g} mm wide and {:g} mm thick".fo
 
 
 def slowest() -> float:
-    """s that the disc turns on after the controller has switched a drive off that was too fast."""
+    """s that the disc keeps turning after the controller has switched a drive off that was too fast."""
     return max(calc.coast(rotor, name[:2], calc.speeds(name[:2])["the controller switches the drive off"])
                for name, rotor in calc.candidates())
 
@@ -326,7 +326,7 @@ def test_the_readme_names_the_sizes_of_the_model():
         f"moves at {max(trip.values()) * calc.RPM * m.DISC_D / 2000:.1f} m/s, and disc and rotor hold "
         f"{joules['trip']:.0f} J": "disc at that speed",
         f"an X4 could reach {free['X4']:.0f} rpm and {joules['free']:.0f} J": "disc without the controller",
-        f"turn on for {slowest():.0f} seconds": "disc after a stop",
+        f"keep turning for {slowest():.0f} seconds": "disc after a stop",
         f"swings at {min(hz for hz, _ in swings):.0f} to {max(hz for hz, _ in swings):.0f} Hz and delays the reading "
         f"by {late}": "swing of the locked arm",
         f"the rig adds {late}": "delay",

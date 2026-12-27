@@ -604,6 +604,27 @@ def test_every_link_leads_somewhere(path):
     assert wrong == []
 
 
+def test_what_a_test_takes_off_is_missed_later():
+    """Some rows take a wire off or a fuse out. Whoever forgets to put it back must hear of it in a later row. If not, 0 V
+    could stay without its joint to earth, and everything after it would pass."""
+    rows, w = [r for b in meter.tests()["cold"] for r in b["rows"]], load_rig()
+    missing = {(r["id"], x): Failure(cut=(x,)) for r in rows for x in r.get("without", ())}
+    missing |= {(r["id"], x): Failure(blown=(x,)) for r in rows for x in r.get("pulled", ())}
+    assert {104, "F1"} <= {what for _, what in missing}
+    for (row, what), failure in missing.items():
+        found = [x.row["id"] for x in meter.cold(w, failure) + meter.live(w, failure) if not x.good]
+        assert any(TESTS.index(one) > TESTS.index(row) for one in found), f"{what} may stay off after {row}"
+
+
+def test_the_red_button_is_turned_back():
+    """After a row for which somebody has pressed it, the next one says so. Without the sentence a right box fails."""
+    text, rows = CHAPTER.read_text(), {r["id"]: r for k in ("cold", "live") for b in meter.tests()[k] for r in b["rows"]}
+    for order in (TESTS, [r["id"] for r in meter.tests()["monthly"]]):
+        for before, now in zip(order, order[1:]):
+            if "S0" in rows[before].get("pressed", ()) and "S0" not in rows[now].get("pressed", ()):
+                assert re.search(rf"^\| {now} \| \*\*Turn the red button back\.", text, re.M), f"{before}, then {now}"
+
+
 def test_every_test_number_exists():
     for path in (CHAPTER, README, ROOT / "electrical/rig/watch.py", ROOT / "electrical/rig/mistakes.yaml"):
         assert named(path.read_text()) <= set(TESTS), path.name

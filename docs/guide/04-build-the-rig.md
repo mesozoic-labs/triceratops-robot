@@ -43,6 +43,8 @@ dries overnight in between.
 - **The steel disc weighs 3.8 kg.** Wear sturdy shoes, and keep your fingers out from under it.
 - **Cut plates and profiles have sharp edges.** File them blunt before you handle them. Wear safety glasses when you
   saw, drill or file.
+- **What you drill or saw is held by the clamps, never by a hand.** A drill can catch and tear the part around. No
+  gloves at the drill: it winds them up.
 - **Never hammer on a drive** or on anything that is screwed to it. A blow can mark the balls of its bearing.
 - **Do not force parts together.** If two holes do not line up, stop and compare the part with its drawing in
   [`machine/rig/`](../../machine/rig/). Do not pull it straight with the screws.
@@ -57,7 +59,9 @@ dries overnight in between.
    sheet is back in its slots. With an X4 the disc can go on turning for 10 seconds or longer.
 5. Sleeves are rolled up and long hair is tied back. No gloves, no scarf, no loose cable near the disc.
 6. Nobody leaves the rig while a drive has power, also not during the long hold.
-7. After a long test the drive and its plate can be up to 85 °C hot. Let them cool for half an hour.
+7. After a long test the motor and its plate can be up to 85 °C hot. **Wait until motor and plate both show less than
+   45 °C** (the first two temperatures in the line of `watch.py`). That can take an hour. The brake disc has no sensor:
+   give it that hour.
 
 ## Tools
 
@@ -120,7 +124,7 @@ Check these first. A wrong part costs a day if you find it in step 5.
 | Plates | 6 mm or 1/4 in thick, all alike. | |
 | Spacers | 5 mm or 3/16 in thick. **With 1/4 in plates only 3/16 in.** The face plate and two spacers, laid on each other, are 15.2 to 16.3 mm thick. | Order new spacers. Longer screws would hit the bottom in the drives. |
 | Face plate | An M6 × 20 turns through each of the six outer threads by hand. | Cut the threads: 5.0 mm drill, M6 tap, a drop of oil. |
-| Holes in all plates | Each screw goes through by hand. | Open the hole with a drill of the size on the drawing. |
+| Holes in all plates | Each screw goes through by hand. | Open the hole with a drill of the size on the drawing, the plate clamped onto waste wood. |
 | Load cell | Its body is 60 to 88 mm high, at most 53 mm wide and 18 mm thick, with a thread M8 at both ends that is 12 mm deep or more. | Another load cell |
 | Corner brackets | 4 to 8 mm thick where the screws go through. | Thinner: put a washer M8 under the head of each M8 × 16. Thicker: use M8 × 20. |
 | Insulators | An M8 screw goes in for 9 mm or more, at both ends. | 8 mm will do: let the set screws in step 3 stick out by 8 mm, and use two washers in step 6. |
@@ -206,8 +210,8 @@ scrape it off with a plastic card and rub the spot with alcohol.
 
 1. Saw the board to 600 × 600 mm and the two battens to the same length. A board of 610 × 610 mm (2 × 2 ft) may stay as
    it is. Sand the edges.
-2. Mark one edge as the front. Measure everything from the front left corner, as the first picture shows, and drill six
-   holes of 10 mm. Put a piece of waste wood underneath, so that the board does not splinter.
+2. Mark one edge as the front. Measure everything from the front left corner, as the first picture shows. Clamp the
+   board to the table with a piece of waste wood underneath, so that it does not splinter, and drill six holes of 10 mm.
 3. Turn the board over. Lay the battens along the left and the right edge, flush with the outside. Drill four holes of
    4.5 mm through each batten, sink them, and drill on into the board with 2.5 mm, 10 mm deep. Turn in the wood screws.
 4. Hammer a tee nut into each of the two holes for the guard posts, from below, until its flange lies flat on the wood.
@@ -531,7 +535,8 @@ Before every change:
 1. Press the stop button. Wait until everything stands still and the voltmeter is dark. A voltmeter that was never lit
    proves nothing.
 2. Switch OUTPUT off at the supply. Leave the button pressed.
-3. Lift the clear sheet out.
+3. After a long test: wait until motor and plate both show less than 45 °C, as in [rule 7](#safety).
+4. Lift the clear sheet out.
 
 After every change, turn the output by hand and look for anything that touches. Put the sheet back. Only then turn the
 button back.
@@ -677,15 +682,16 @@ spring presses it on a ring of cork that turns with the drive.
 
 **Right when** the drive turns at 10 to 30 rpm and the load cell shows a torque that stays within a tenth. **If the
 drive stands still,** the cork grabs: press the stop button and loosen the nut by half a turn. **If the torque keeps
-falling,** the cork wears or gets hot: let it cool, then tighten by a quarter turn. After half an hour the disc can be
-60 °C warmer than the room near the cork. Open a window when it smells.
+falling,** the cork wears or gets hot: let it cool for an hour, then tighten by a quarter turn. After half an hour of
+braking the disc can be 60 °C warmer than the room near the cork, and it has no sensor. Open a window when it smells.
 
 ### Put the X6 on the rig
 
 ![What is different with an X6](images/rig/change-x6.png)
 
-1. Take the power off as before every change. Take arm, disc or brake off. Unplug the motor lead and take the tape of
-   sensor 1 off. Take out the four M8 × 16 at the corners and lift the plate off with its drive.
+1. Take the power off [as before every change](#change-the-setup-for-a-test), and wait until motor and plate show less
+   than 45 °C. Take arm, disc or brake off. Unplug the motor lead and take the tape of sensor 1 off. Take out the four
+   M8 × 16 at the corners and lift the plate off with its drive.
 2. Take the six M3 × 20 out of the face plate and pull it off the X4 with its bolt. The threadlocker gives way with a
    firm turn of the key. Keep pins and spacers with the X4.
 3. Wipe the X6 (0.82 kg) and its plate `TR-R-102` as in step 4, and screw them together. Only one face fits, the one
@@ -696,8 +702,11 @@ falling,** the cork wears or gets hot: let it cool, then tighten by a quarter tu
    **2 N·m**. As in step 5, 3.7 to 4.8 mm of them must stick out behind the spacers before you put them on.
 5. Cover the large plug that points down, as in step 4. Move sensors 1 and 2 to the new drive and plate, as in step 6.
    Hang the plate on the four insulators, **10 N·m**. If an insulator has turned with its screw, tighten it again by
-   hand first. Plug the motor lead in at the top.
-6. In setup A the load line now goes to the 160 mm hole of the arm.
+   hand first.
+6. **Do not plug the motor lead in yet.** First do [part G of chapter 5](05-wire-the-rig.md#part-g-the-first-motor) with
+   this motor as well, points 1 to 7. It compares the plug, looks for a short circuit, and only then plugs the lead in.
+   A plug with other contacts would get 48 V the wrong way round and destroy the motor.
+7. In setup A the load line now goes to the 160 mm hole of the arm.
 
    ![Setup A with an X6: the load line sits farther out](images/rig/setup-a-x6.png)
 

@@ -178,7 +178,7 @@ What can hurt you:
 | Disc or face plate catches a finger, a sleeve or hair | At 124.5 rpm (X4) or 161.7 rpm (X6) the controller switches off. Then the rim moves at 2.7 m/s, and disc and rotor hold 13 J. If the controller failed too, an X4 could reach 222 rpm and 42 J (calculated). Nothing breaks and flies even then. But a drive can break a finger. | Clear sheet in front, tape on the other three sides, stop button |
 | Arm and load line crush a finger | 191 to 236 N at the robot's limits, up to 375 N at the X6's peak | the same |
 | Disc falls on your foot | 3.8 kg | sturdy shoes, one hand on the disc |
-| Drive, plate and brake disc are hot after a long test | up to about 85 °C | wait half an hour |
+| Drive, plate and brake disc are hot after a long test | up to about 85 °C | wait until motor and plate show less than 45 °C (the first two temperatures in the line of `watch.py`). That can take an hour. The brake disc has no sensor: give it that hour |
 
 The sheet stands between you and everything that turns: 72 mm in front of the disc and 20 mm in front of the center
 bolt. It is 405 mm wide and high, the disc 320 mm. The stop button stands 104 mm in front of the sheet, on your side,
@@ -629,7 +629,7 @@ maker's figure for the X4 can be read in two ways, as it stands or as a tenth of
 
 **The disc at speed, and after a stop**
 
-| Rotor | Speed | How it gets there | Energy (J) | Turns on after a stop (s) |
+| Rotor | Speed | How it gets there | Energy (J) | Keeps turning after a stop (s) |
 | --- | --- | --- | --- | --- |
 | X4, a tenth of the maker's figure | 83 rpm | the controller's limit | 2.2 | 2.6 |
 | X4, a tenth of the maker's figure | 124.5 rpm | the controller switches the drive off | 5.1 | 3.9 |
@@ -736,8 +736,8 @@ the brake's heat. Spring and thrust bearing carry 1,620 N and 3,000 N.
 - **No test on a plastic mount.** Work it out from the temperatures.
 - **The rig's own delay** is up to 1.8 ms. Differences of less than about 0.3 ms cannot be seen (estimated).
 - **Shocks** are not covered: no drop tests, no hammering, no running into a hard stop.
-- **The stop button cuts the power, it does not brake.** With an X4 the disc may turn on for 10 seconds, and for 18 if
-  the controller had let it run away.
+- **The stop button cuts the power, it does not brake.** With an X4 the disc may keep turning for 10 seconds, and for
+  18 if the controller had let it run away.
 
 ## Open points
 

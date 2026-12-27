@@ -175,10 +175,10 @@ drill and the usual toolbox in the house: about $340.
 | Chapter | What |
 | --- | --- |
 | 4 | Pencil, paint pen, masking tape, rubbing alcohol, a little grease, dish soap, aluminium foil, a plastic card, waste wood |
-| 5 | Vacuum cleaner, flashlight, sewing needle, pliers and a pot of boiling water. A vise, or somebody who holds the box while you drill |
+| 5 | Vacuum cleaner, flashlight, sewing needle, pliers and a pot of boiling water. Waste wood of one thickness for under the drill. The two clamps of the order hold what you drill, never a hand |
 | 6 | A computer with 4 processor cores and 8 GB of memory, best with [Ubuntu 24.04](06-set-up-the-computer.md#which-computer) |
 | 8 | A felt pen that writes on metal |
-| 9 | Colored tape, a phone that records sound, a strong hook, about 35 kg to hang from it in pieces of 5, 10 and 20 kg, each on a string. Water canisters are fine |
+| 9 | Colored tape, a phone that records sound, three weights of about 5, 10 and 20 kg, each on a string. Water canisters are fine. And something to hang them from, one at a time: a hook in a ceiling beam, or a pull-up bar, made for 50 kg or more. Not in plasterboard, not a lamp hook, and not on the rig |
 
 ## How to read a drawing
 

@@ -138,7 +138,7 @@ live:                               # with power, block after block
   - block: "One motor"
     motor: true
     rows:
-      - {id: V31, from: WH.2, to: WL.2, do: "Everything off, 10 seconds after the voltmeter went dark. Then plug in the motor", ohm: [57, 63], look: "38 to 42: the motor has its own resistor. Take R13 out, then it is 57 to 63. 118 to 122: R12 or R13 is loose"}
+      - {id: V31, from: WH.2, to: WL.2, do: "Everything off, 10 seconds after the voltmeter went dark. Then plug in the motor", ohm: [57, 63], look: "38 to 42: the motor has its own resistor. Take R13 out, then it is 57 to 63. 118 to 122: R12 or R13 is loose, or R13 was taken out for another motor: put it back"}
       - {id: V32, from: XD1.F, to: XD0.F, do: "START, then OUTPUT on", acts: [permit, START, OUTPUT on], volt: [47, 48.5], look: "lamp CC on the supply: OUTPUT off, pull the motor's plug, test again without it"}
 
 monthly:                            # what the test of the day cannot see. Everything off, voltmeter dark, motor unplugged
