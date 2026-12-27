@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import arm, cork, delay, disc, drives, export, first, foot, free, hold, leg, rig, share, stops, stumble, watch
 from .board import Trouble
-from .book import Book, load
+from .book import Book, load, when
 from .log import Run, older, read
 from .person import Person, signals
 from .report import report
@@ -35,6 +35,7 @@ class Command:
     more: Callable[[dict, Run], dict] | None = None             # what follows together with older runs
     options: list[Callable[[argparse.ArgumentParser], None]] = field(default_factory=list)
     profiles: tuple[str, ...] = ("bench",)      # "": no motors, and no permit
+    trouble: str = ""           # whose trouble it is when the result holds one: the motor's or the rig's
 
     def words(self, result: dict) -> list[str]:
         """The result in words, with the doubt that goes for everything that came from the load cell."""
@@ -42,13 +43,18 @@ class Command:
 
 
 def keep_cell(book: Book, run: Run, r: dict) -> None:
-    from .book import today
-    if "moved_N" in r:
-        known = book.content["load_cell"]
-        known |= {"calibrated_zero": known.get("calibrated_zero", known["zero"]), "zero": r["zero"], "zero_date": today()}
-        return
-    book.content["load_cell"] = {"newton_per_mV_per_V": r["newton_per_mV_per_V"], "zero": r["zero"],
-                                 "calibrated_zero": r["zero"], "date": today(), "run": run.folder.name}
+    known, name = book.content.get("load_cell") or {}, run.folder.name
+    if "moved_N" not in r:
+        found = {"newton_per_mV_per_V": r["newton_per_mV_per_V"], "zero": r["zero"], "calibrated_zero": r["zero"]}
+        if str(known.get("zero_run") or "") > name:         # somebody has read the zero again since that day
+            found |= {k: known[k] for k in ("zero", "zero_date", "zero_run")}
+        return book.note("", "load_cell", found, run.folder)
+    last = max(str(known.get("run") or ""), str(known.get("zero_run") or ""))
+    if last > name:
+        raise Trouble(f"{book.path} has a newer zero, from {last}. The one of {name} does not replace it. Nothing was "
+                      "written into the file.")
+    known |= {"calibrated_zero": known.get("calibrated_zero", known["zero"]), "zero": r["zero"],
+              "zero_date": when(name)[0], "zero_run": name}
 
 
 def keep_constant(book: Book, run: Run, r: dict) -> None:
@@ -101,7 +107,7 @@ COMMANDS: dict[str, Command] = {
                            options=[drives.setup_options], profiles=("bench", "leg")),
     "first-motion": Command("free: the very first run of a motor. Does it tell its angle, does it let go when it is "
                             "told to, and does it switch itself off when nobody talks to it?", first.measure,
-                            first.analyze, first.say, first.keep),
+                            first.analyze, first.say, first.keep, trouble="motor"),
     "direction": Command("free: which way does the motor count? In a leg you move the joints by hand",
                          lambda s, o: direction_on(s.profile).measure_direction(s, o),
                          lambda run: direction_on(run.about["profile"]).analyze_direction(run),
@@ -127,7 +133,7 @@ COMMANDS: dict[str, Command] = {
                      free.analyze_quiet, free.say_quiet, free.keep_quiet),
     "first-braking": Command("free and with the disc: does the clamp burn what a braking motor gives back?",
                              disc.measure_braking, disc.analyze_braking, disc.say_braking,
-                             options=[disc.braking_options]),
+                             options=[disc.braking_options], trouble="rig"),
     "inertia": Command("free, then with the disc: how heavy does the rotor feel at the output?", disc.measure_inertia,
                        disc.analyze_inertia, disc.say_inertia, disc.keep_inertia, more=with_both_setups,
                        options=[disc.inertia_options]),
@@ -174,10 +180,22 @@ def finish(name: str, folder: Path, person: Person, book: Book | None) -> dict:
     person.tell("\n" + "\n".join(command.words(result)))
     if not result.get("good", True):
         person.tell("This result is not good enough to be used: " + "; ".join(result["why"]) + ".")
-    elif command.keep and book:
-        command.keep(book, run, result)
+        if book and command.trouble and result.get("trouble"):
+            serial = run.about["drive"]["serial"] if command.trouble == "motor" else ""
+            book.trouble(name, result["trouble"], folder.name, serial)
+            person.tell(f"That is written into {book.path}, and it stays there. The next run of `{name}` asks what you "
+                        "have changed.")
+    elif book:
+        stay = book.settle(run.about, folder.name)
+        if stay:
+            person.tell(f"THE TROUBLE STAYS OPEN, from {', '.join(t['run'] for t in stay)}: {stay[-1]['said']}. This run "
+                        "was good, but nobody has said what was changed since then, and what goes wrong only sometimes is "
+                        "worse than what always does. If you do not find the reason, send us the folders of all these "
+                        f"runs: {share.FORM}")
+        elif command.keep:
+            command.keep(book, run, result)
+            person.tell(f"Written into {book.path}")
         book.save()
-        person.tell(f"Written into {book.path}")
     return result
 
 
@@ -192,7 +210,7 @@ def perform(name: str, options: argparse.Namespace, book: Book, person: Person |
     book.same_as_recorded([runs, runs.parent / str(book.content.get("motors_from") or book.path.stem)])
     profile = getattr(options, "profile", None) or command.profiles[0]
     with Session(name, profile, book, person, port or getattr(options, "port", None), out,
-                 getattr(options, "note", "") or "") as s:
+                 getattr(options, "note", "") or "", getattr(options, "button", False) is True) as s:
         command.measure(s, options)
         folder = s.log.folder if s.log else None
     person.board = None

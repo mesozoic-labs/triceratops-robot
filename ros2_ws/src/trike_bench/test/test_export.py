@@ -102,6 +102,14 @@ def test_amperes_are_rms(tmp_path, per_amp, rms):
     assert ("peak" in t["phase_from"]) == (rms < 1.0)
 
 
+@pytest.mark.parametrize("kind", ["hold", "acceleration"])
+def test_two_swapped_wires_at_the_current_sensor(tmp_path, kind):
+    """Every loss became 0, without a word."""
+    make_run(tmp_path, "one", 0, bus_signed_A=-0.5)
+    with pytest.raises(Trouble, match="Wires 112 and 113 are swapped"):
+        export.trial(tmp_path, {"run": "one", "joint": "rl_flexion", "kind": kind}, 0.02, 25.0, "X4")
+
+
 def test_the_load_cell_counts_where_there_is_one(tmp_path):
     make_run(tmp_path, "one", 0, joint="dut", profile="bench", bus_signed_A="", torque_measured_Nm=3.7, case_C=30.0)
     t = export.trial(tmp_path, {"run": "one", "kind": "hold", "supply_a": 0.4}, 0.02, 25.0, "X4")

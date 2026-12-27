@@ -229,7 +229,7 @@ minute and saves an evening.
 ![The rig's mounting plate after this section: F1, K1, the clamp, five distribution blocks, F4, the terminals XS and XM, and the wires between them that stay](images/wiring/from-the-rig.svg)
 
 <!-- table: rig-count -->
-**44 of the rig's 117 wires stay.** They are in the table. All others go out.
+**44 of the rig's 118 wires stay.** They are in the table. All others go out.
 <!-- end -->
 
 <!-- table: rig-wires -->
@@ -1689,35 +1689,32 @@ column `bus_V` may never climb by more than 3 V above its value at rest.
    ```bash
    source ~/trike/bin/activate
    export TRIKE_ROBOT=rig
-   python -m trike_bench first-braking
+   python -m trike_bench first-braking --box leg
    ```
 
-   It asks how the rig stands: answer `B`. It asks whether the test of the day has passed: answer `y`. **Leave its
-   option `--to` away.** The big capacitor of this box takes what a slower motor gives back. A row that ends at 60 to
-   80 rpm says `The clamp works` even when the clamp is dead (simulated).
+   **Do not forget `--box leg`.** The big capacitor of this box takes what a slower motor gives back, so a dead clamp
+   shows only at the last speeds. With `--box leg` the program knows that. It asks how the rig stands: answer `B`. It
+   asks whether the test of the day has passed: answer `y`.
 7. The program knows the order of the rig: START first, then OUTPUT. This box does that too. You hear one click at
    START, and the second one when OUTPUT comes. The motor turns with 5 rpm, brakes, and goes a quarter faster each time.
 8. Then the same with the red button. You press it each time the program says so, and the clamp has to work without the
-   supply. After each press: OUTPUT off, button back, START, OUTPUT on. The voltage rises less this time, by 2 V at
-   most (simulated): when the contactors open, the clamp's input empties, and the clamp begins earlier.
+   supply. After each press: OUTPUT off, button back, START, OUTPUT on. The program stops at 2 V this time. A good
+   clamp lets the voltage rise by 1.7 V, one that stops together with the contactors by 2.1 to 3.2 V (simulated).
 
    ```bash
-   python -m trike_bench first-braking --button
+   python -m trike_bench first-braking --box leg --button
    ```
-
-   **Read each line yourself.** The program is content up to 3 V. In this box a clamp that stops together with the
-   contactors shows 2.1 to 3.2 V (simulated).
 
 | The program says | It means |
 | --- | --- |
-| `The clamp works` | The voltage has never risen by more than 3 V, although the motor gave back enough to prove it. That holds only for a row up to the last speed |
-| `the clamp also works alone` | With the red button it has never risen by more than 3 V. **It counts only when no line shows more than 2 V** |
-| more than 2 V in a line **with the red button** | The clamp may stop when the contactors open. Do row 2 of E4 once more: less than 10 V after two seconds means that it works alone |
-| `The motor gave back too little` | Nothing is proved: the motor has burned the little energy itself. Is the disc on, and have you answered `B`? |
-| `THE CLAMP DOES NOT BURN THE ENERGY` | It has risen by more than 3 V. **No drive goes onto this box** before that is repaired. Look at the clamp's lamps, at its switch `OTP EN`, at R2 and at the wires 113 to 118 |
+| `The clamp works` | The voltage has never risen by more than 3 V, although the motor gave back enough to prove it |
+| `the clamp also works alone` | With the red button it has never risen by more than 2 V |
+| `The motor gave back too little` | Nothing is proved. Is the disc on, have you answered `B`, and did the row go up to its last speed? |
+| `THE CLAMP DOES NOT BURN THE ENERGY` | It has risen too far. **No drive goes onto this box** before that is repaired. Look at the clamp's lamps, at its switch `OTP EN`, at R2 and at the wires 113 to 118 |
+| the same, but **only with the red button** | The clamp may stop when the contactors open. Do row 2 of E4 once more: less than 10 V after two seconds means that it works alone |
 
-**Right when** the first program has gone up to the last speed and ends with `The clamp works`, and with the red button
-no line shows more than 2 V. **If not:** the table says what to do.
+**Right when** the first program ends with `The clamp works`, and the one with the red button with `the clamp also works
+alone`. **If not:** the table says what to do.
 
 Afterwards: red button, OUTPUT off, BUS LIVE dark, plugs out. Now the frame of the rig can [become the stand of the
 leg](../../cad/stand/BUILD.md#take-the-rig-apart).
@@ -1869,8 +1866,8 @@ around both contactors at once. Do not stop at the first thing that you find. Th
 - [ ] The hot plate opened K3 between 80 and 90 °C.
 - [ ] Too much voltage opened the contactors between 52.9 and 53.9 V.
 - [ ] The stop relay has shown its delay once, 1.2 to 1.8 s, and is **back at 0 s**.
-- [ ] The first braking, up to the last speed, has ended with `The clamp works`, and with the red button the bus never
-      rose by more than 2 V. Or the frame of the rig was gone.
+- [ ] The first braking with `--box leg` has ended with `The clamp works`, and with the red button with `the clamp also
+      works alone`. Or the frame of the rig was gone.
 - [ ] `find --profile leg` finds three motors: 7 `rl_roll`, 8 `rl_pitch`, 9 `rl_flexion`.
 - [ ] The free connector of every drive is covered.
 - [ ] The supply stands at 48.0 V, limit 15 A, protection 52 V, and this is written on it.

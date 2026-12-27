@@ -28,6 +28,7 @@ def measure_direction(s: Session, o) -> None:
     s.person.confirm("The motor turns the bare face plate five times by a quarter of a turn, with 7 rpm, sometimes to "
                      "one side and sometimes to the other. Each time you say which way it went.")
     s.record("free", direction_assumed=int(s.board.calibration(0).direction))
+    rig.feel(s, "free")
     ways = [1, 1, -1, -1, random.choice((1, -1))]
     random.shuffle(ways)
     for way in ways:
@@ -91,7 +92,8 @@ def measure_remember(s: Session, o) -> None:
     s.mark("ANGLE", f"turned={now:.6f}")
     s.mark("QUARTER", "yes" if s.person.yes("Did you turn it about as far as from 12 to 3 on a clock?") else "no")
     s.person.confirm("The motor turns the face plate slowly back to where it believes the line is.")
-    way = s.board.calibration(0).direction * math.remainder(before - now, math.tau)
+    rig.feel(s, "free")
+    way = s.board.calibration(0).direction * math.remainder(before - rig.own_angle(s), math.tau)
     target = s.board.angle(0) + way
     with s.armed():
         rig.piece(s, "BACK", 30.0, lambda t: speed(max(-0.3, min(0.3, 3.0 * (target - s.board.angle(0))))),
@@ -157,6 +159,7 @@ def measure_quiet(s: Session, o) -> None:
     s.person.confirm("The motor creeps with 3, 10 and 30 degrees per second, to both sides, a minute in all. Go one "
                      "meter away and listen. Switch off what hums in the room.")
     s.record("free", **gains, full=s.full)
+    rig.feel(s, "free")
     for rate in SPEEDS:
         seconds = {3.0: 10.0, 10.0: 6.0, 30.0: 4.0}[rate]
         with s.armed():

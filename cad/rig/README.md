@@ -159,7 +159,9 @@ pitch, the small crank of a hind knee does less. A skin over the leg would keep 
   them, and all together hold about 44 N·m. The screws are bent then and have to be replaced. On the X6 twelve M4 screws
   hold 99 N·m by friction.
 - **Lever arm.** Two holes: 110 mm for the X4, 160 mm for the X6. At the robot's limits they press with 191 N and
-  236 N. The load cell takes 490 N.
+  236 N. The load cell takes 490 N. An X6 hangs in the short hole only for the second half of `gear`. There no program
+  asks it for more than an X4 gives, 21 N·m. All that it has, 60 N·m, would press with 545 N and spoil the reading of
+  the load cell.
 - **Load line.** The load cell hangs between two rod ends with a plastic liner and no play. Lock nuts hold it, so it
   presses and pulls.
 - **Disc.** 320 mm across, 6 mm of steel. A larger one would need higher posts.
@@ -177,7 +179,7 @@ What can hurt you:
 | Danger | How bad | What protects |
 | --- | --- | --- |
 | Disc or face plate catches a finger, a sleeve or hair | At 124.5 rpm (X4) or 161.7 rpm (X6) the controller switches off. Then the rim moves at 2.7 m/s, and disc and rotor hold 13 J. If the controller failed too, an X4 could reach 222 rpm and 42 J (calculated). Nothing breaks and flies even then. But a drive can break a finger. | Clear sheet in front, tape on the other three sides, stop button |
-| Arm and load line crush a finger | 191 to 236 N at the robot's limits, up to 375 N at the X6's peak | the same |
+| Arm and load line crush a finger | 191 to 236 N at the robot's limits, up to 545 N at the X6's peak in the short hole | the same |
 | Disc falls on your foot | 3.8 kg | sturdy shoes, one hand on the disc |
 | Drive, plate and brake disc are hot after a long test | up to about 85 °C | wait until motor and plate show less than 45 °C (the first two temperatures in the line of `watch.py`). That can take an hour. The brake disc has no sensor: give it that hour |
 

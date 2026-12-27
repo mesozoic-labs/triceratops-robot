@@ -19,7 +19,7 @@
 cold:                               # nothing has power, the Teensy is not in its adapter, no motor is plugged in
   - block: Earth and 0 V
     rows:
-      - {id: T1, from: PE.a, to: [PS1.EARTH, DOOR.stud, FRAME.stud], do: "PS1: EARTH is still the loose end of wire 103", ohm: [0, 0.5], look: "wires 103, 105, 137, toothed washers"}
+      - {id: T1, from: PE.a, to: [PS1.EARTH, DOOR.stud, FRAME.stud, RAIL.stud], do: "PS1: EARTH is still the loose end of wire 103. At both rails touch the bare cut end, not the screw", ohm: [0, 0.5], look: "wires 103, 105, 137, 705, toothed washers"}
       - {id: T2, text: "PE and a bare spot of the mounting plate, of each wall and of the door", ohm: [0, 0.5], by_hand: true, look: "toothed washers, paint under them"}
       - {id: T3, from: XD0.F, to: PE.a, do: "Take wire 104 off the PE stud", without: [104], ohm: [100000, null], look: "0 V touches metal somewhere"}
       - {id: T4, from: XD0.F, to: [PE.a, PS1.-, XD3.F, XD4.F, U2.IN-, U2.OUT-, D1.-, H3.-], do: "Put wire 104 back on the PE stud and tighten its nut. PS1: − is still the loose end of wire 102", ohm: [0, 0.5], look: "PE a: wire 104 is not back. The others: steps 02, 03, wire 102"}

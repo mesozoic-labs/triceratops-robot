@@ -493,7 +493,7 @@ def step_08b() -> None:
     near = cq.Workplane("XY").box(150, 120, 60).translate((m.EARTH_X + 30, 60, -20)).val()
     items = []
     for i in m.setup("free").items:
-        if i.name.startswith("earth screw"):
+        if i.name.startswith(("earth screw", "front rail screw")):
             items.append(i)
         elif i.name in ("back rail", "front rail"):
             piece = Item(i.name, i.thing, cq.Location(), i.group, i.step)
@@ -511,7 +511,8 @@ def step_08b() -> None:
         ("toothed washer M8", "earth screw/tooth out"),
         ("washer M8", names[0]),
         ("screw M8 × 16", "earth screw"),
-    ], new=lambda i: i.name.startswith("earth screw"), eye=(-1.1, 1.0, 0.7), size=(1080, 760))
+        ("the same again on top of the front rail", "front rail screw"),
+    ], new=lambda i: i.name.startswith(("earth screw", "front rail screw")), eye=(-1.1, 1.0, 0.7), size=(1080, 760))
 
 
 @picture
@@ -546,6 +547,9 @@ def step_08c() -> None:
             (left, -200, low), (m.STOP[0] - 70, -200, low), (m.STOP[0] - 10, -190, low), (m.STOP[0], -204, -18)], 8.0),
         cable("earth wire", colors["earth wire"], [
             (left, 172, low), (m.EARTH_X - 60, 172, low), (m.EARTH_X, 130, low), (m.EARTH_X, 90, -20)], 5.0),
+        cable("wire of the front rail", colors["earth wire"], [
+            (m.EARTH_X + 10, 87, -14), (m.EARTH_X - 24, 92, -8), (m.EARTH_X - 38, 60, 4), (m.EARTH_X - 32, 24, 8),
+            (m.EARTH_X - 12, m.RAIL_Y[0], 4)], 4.0),
     ]
     for n, z in enumerate((70, 185)):                           # cable ties around post and cables
         band = cq.Workplane("XY").rect(45, 60).rect(42, 57).extrude(5).translate((post, m.POST_Y + 9, z))
@@ -559,6 +563,7 @@ def step_08c() -> None:
         ("load cell (setups A and C): in front of the rails, far from the motor lead", (-220, -56, low)),
         ("stop button: in front of the clear sheet", (-250, -200, low)),
         ("earth wire", (-220, 172, low)),
+        ("short earth wire of the front rail", (m.EARTH_X - 38, 60, 4)),
     ], eye=(-1.15, 0.8, 1.05), zoom=1.2, size=(1080, 960), title="The cables, seen from behind and from the left")
 
 

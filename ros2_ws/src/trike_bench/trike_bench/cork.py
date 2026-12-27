@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from . import rig
+from .board import Trouble
 from .disc import need_full
 from .log import Run, felt
 from .person import between
@@ -17,6 +16,7 @@ FASTEST = 30.0      # rpm. Above it the cork gets too hot
 APART = 0.1         # so far, as a share, the torque may lie from what the amperes promise (our choice). Friction that
                     # grows with the load, warm magnets and the grabbing of the cork are in it
 GROWS = 0.1         # N·m for each rad/s, by which the friction in a healthy gear may grow with the speed. Assumed
+LEAST = 0.5         # N·m. A cork that brakes less is not pressed on the disc
 MOST = 12.0         # N·m. For more the face plate of the rig was not calculated in this setup
 
 
@@ -38,10 +38,15 @@ def measure(s: Session, o) -> None:
     s.record("C", **cell.settings(), most=most, torque_per_amp=known.get("value"), friction=known.get("friction"))
     with s.armed():
         for rpm in plan:
+            pull = []
             for way in (1.0, -1.0):
                 s.move(1.0, lambda t, v=way * rpm: speed(min(t / 0.5, 1.0) * v * RPM, most))
+                pull.append(cell.torque(rig.means(s, 0.5)[0]))
                 rig.piece(s, "BRAKE", o.seconds, lambda t, v=way * rpm: speed(v * RPM, most), wanted=way * rpm)
                 s.move(0.5, lambda t: speed(0.0, most))
+            if abs(pull[0] - pull[1]) < 2.0 * LEAST:
+                raise Trouble(f"You said: {rig.SETUPS['C']}. But the load cell feels no cork while the motor turns. "
+                              f"{rig.WHERE}")
 
 
 def analyze(run: Run) -> dict:
@@ -62,7 +67,8 @@ def analyze(run: Run) -> dict:
         torque, amps = (float(np.mean([abs(r[name]) for r in pair])) for name in ("torque", "current_A"))
         promised = max(amps, 0.05) * k["torque_per_amp"]
         both.append({"rpm": rpm, "torque": torque, "current_A": amps, "in_the_gear": promised - torque,
-                     "of_promised": (torque + k["friction"]) / promised, "least": 1.0 - APART - GROWS * rpm * RPM / promised})
+                     "of_promised": (torque + k["friction"]) / promised,
+                     "least": 1.0 - APART - GROWS * rpm * RPM / promised})
     far = [r for r in both if not r["least"] <= r["of_promised"] <= 1.0 + APART]
     if far:
         why.append(f"with {far[0]['rpm']:g} rpm the motor makes {far[0]['of_promised']:.2f} times the torque that its "

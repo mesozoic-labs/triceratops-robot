@@ -27,7 +27,7 @@ from .arm import arm, lever_options, motion
 from .board import Trouble
 from .log import Run
 from .person import between
-from .session import Session, limits, torque
+from .session import Session, torque
 
 TABLES = {"steps": ("command_ns", "from_nm", "to_nm"), "frames": ("sent_ns", "sent_nm", "reported_nm"),
           "cell": ("board_us", "value"), "clock": ("asked_ns", "board_us", "answered_ns")}
@@ -139,8 +139,8 @@ class Clock:
 
 def measure(s: Session, o) -> None:
     rig.begin(s, "A")
-    kind = rig.model(s)
-    most, _ = limits(s.motor, s.full)
+    kind, cell = rig.model(s), arm(s, o.hole)
+    most = rig.hardest(s, cell)
     jump = rig.RIG["most_jump"][kind]
     holds = 2.5 * s.motor.get("torque_per_amp", {}).get("friction", 0.3 if kind == "X4" else 1.6)
     low = o.low if o.low is not None else LOW if not s.full else max(LOW, 0.5 + holds)
@@ -150,7 +150,6 @@ def measure(s: Session, o) -> None:
         raise Trouble(f"A step may be {jump:g} N·m high at most and end at {most:g}: after a step the arm swings on by "
                       "nearly as much again.")
     mode = o.by if s.full else "torque"
-    cell = arm(s, o.hole)
     s.person.confirm(f"The motor presses the arm up, {o.steps} times in turn with {low:g} and {high:g} N·m. It "
                      f"knocks. It takes {o.steps * PERIOD + rig.push_seconds(s):.0f} seconds.")
     log = s.record("A", **cell.settings(), low=low, high=high, farther=farther, steps=o.steps, by=mode)

@@ -129,6 +129,10 @@ def trial(folder: Path, entry: dict, dt: float, ambient: float, component: str =
     if kind == "braking" and not (amps < 0.0).any():
         raise Trouble(f"{entry['run']}: the motor brakes, but no current flows back. The leg's sensor sits in front of "
                       "the clamp's diode and cannot see it. This kind needs a sensor in the lead of the motor itself.")
+    if kind != "braking" and float(np.mean(amps)) < 0.0:
+        raise Trouble(f"{entry['run']}: the current from the supply is below zero while the motor works. Wires 112 and "
+                      "113 are swapped at the current sensor U1 of the leg's box. Swap them with everything off and take "
+                      "the run again.")
     speed = run["actual_speed_rad_s"]
     (torque, torque_from), (phase, phase_from) = at_output(run, joint, entry), rms(run, joint, component, entry)
     found |= torque_from | phase_from

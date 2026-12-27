@@ -7,22 +7,23 @@ from pathlib import Path
 
 from . import hold
 from .book import NEEDED, RESULTS, Book
-from .log import Run, summary
+from .log import summary
 from .robot import DRIVES
 from .session import first_torque
 
 EXAMPLE = "example-virtual"     # its motor has the same serial number as the one that everybody practices with
 
 
-def results(folder: Path, synthetic: bool) -> list[dict]:
-    """Every run, the oldest first, also one that did not come to its end. Without the samples: a year of them would
-    take long to read. A motor comes from the rig into the leg, so its runs may lie in another folder beside this one."""
+def results(folder: Path, synthetic: bool, made_on: list[str]) -> list[dict]:
+    """Every run that was made on these computers, the oldest first, also one that did not come to its end. Without the
+    samples: a year of them would take long to read. A motor comes from the rig into the leg, so its runs may lie in
+    another folder beside this one."""
     found = []
     for place in sorted((p.parent for p in folder.parent.glob("*/*/run.yaml")), key=lambda p: p.name):
         run = summary(place)
         serial = (run.about.get("drive") or {}).get("serial", "")
         here = place.parent == folder
-        ours = here or serial and place.parent.name != EXAMPLE
+        ours = run.about.get("made_on") in made_on and (here or serial and place.parent.name != EXAMPLE)
         if ours and bool(run.about.get("synthetic")) == synthetic:
             found.append({"folder": place.name if here else f"{place.parent.name}/{place.name}", "about": run.about,
                           "result": run.result, "serial": serial})
@@ -89,9 +90,16 @@ def chapter(title: str, runs: list[dict], commands: dict, wanted: list[str], dri
     return lines
 
 
+def troubles(book: Book, serial: str = "") -> list[str]:
+    """What once went wrong with a motor or with the rig stands here for ever, also after it was put right."""
+    return [f"- **{'Put right' if t.get('closed') else 'STILL OPEN'}**, {t.get('date')}, `{t['run']}`: {t['said']}. "
+            + (f"You changed: {t.get('changed')}. After that `{t['closed']}` went well." if t.get("closed") else
+               f"The next run of `{t['test']}` asks what you have changed.") for t in book.troubles(serial)]
+
+
 def report(book: Book, folder: Path, commands: dict) -> str:
     content = book.content
-    runs = results(folder, bool(content.get("synthetic")))
+    runs = results(folder, bool(content.get("synthetic")), [*book.marks(), content.get("made_on")])
     on_rig = [n for n, c in commands.items() if c.say and "bench" in c.profiles]
     in_leg = ["foot-plate", *(n for n, c in commands.items() if c.say and "leg" in c.profiles)]
     out = [f"# What we know about {content['robot']}", ""]
@@ -99,13 +107,18 @@ def report(book: Book, folder: Path, commands: dict) -> str:
         out += ["**Made with the virtual board. No motor was there. These numbers say nothing about a real one.**", ""]
     out += ["Written by `python -m trike_bench report`. The numbers that the robot uses are in "
             f"`calibration/{book.path.name}`.", ""]
+    if of_the_rig := troubles(book):
+        out += ["## What once went wrong with the rig", "", *of_the_rig, ""]
     for serial, drive in content["drives"].items():
         kind = DRIVES.get(drive["model"], {})
         gaps = [n for n in NEEDED if n not in drive]
         out += chapter(f"## Motor {serial}: {drive.get('name') or kind.get('name', drive['model'])}, CAN number "
                        f"{drive.get('can_id', '?')}", [r for r in runs if r["serial"] == serial], commands, on_rig, drive)
+        if of_the_motor := troubles(book, serial):
+            out += ["What once went wrong with it:", "", *of_the_motor, ""]
+        gaps += ["what was changed since the trouble above"] * bool(book.troubles(serial, still_open=True))
         out += [f"The board holds this motor to {first_torque(drive):g} N·m and 20 rpm, until it has: "
-                f"{', '.join(RESULTS[g] for g in gaps)}." if gaps else
+                f"{', '.join(RESULTS.get(g, g) for g in gaps)}." if gaps else
                 "Calibrated: the board allows its full torque and speed.", ""]
     others = [r for r in runs if not r["serial"] and r["about"]["command"] in in_leg]
     if others or content["joints"]:

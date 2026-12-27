@@ -17,7 +17,7 @@ from electrical.rig.net import Rig, load_rig
 ENDS = {"thermal": "blade receptacle 6.3 mm", "bridge": "blade receptacle 6.3 mm", "source48": "to fit the supply",
         "source24": "own cable", "usb_isolator": "plug", "computer": "plug", "connector": "molded plug",
         "amplifier": "socket", "thermistor": "own lead", "load_cell": "own cable", "resistor": "see below"}
-LUGS = {"PE": "ring lug M6", "DOOR": "ring lug M6", "FRAME": "ring lug M8"}
+LUGS = {"PE": "ring lug M6", "DOOR": "ring lug M6", "FRAME": "ring lug M8", "RAIL": "ring lug M8"}
 LEVER = "bare, 11 mm"
 # How each kind of device is held
 FIX = {"contactor": "clips onto the rail, upright", "relay_module": "clips onto the rail",

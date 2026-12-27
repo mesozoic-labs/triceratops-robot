@@ -295,7 +295,7 @@ def expected_color(w: Rig, x: Wire) -> str:
     near = {split(x.start)[0], split(x.end)[0]}
     nets = w.net(x.start)
     live = reach(copper(w, SETUP, inside=("link", "fuse", "no", "diode")), "PS1.+") | {"R2.2", "U2.BR2"}
-    if "PE" in near:
+    if near & {"PE", "FRAME"}:
         return "green-yellow"
     if "XD0.F" in nets:
         return "blue" if "XD0" not in near and (near & {"XD3"} or "KR.GND" in (x.start, x.end)) else "black"
@@ -343,7 +343,7 @@ def check_places(w: Rig) -> list[str]:
     cables = {str(h["for"]) for h in w.data["holes"]}
     for x in w.wires.values():
         places = {w.devices[split(e)[0]]["place"] for e in (x.start, x.end)}
-        if "outside" in places and "wall" not in places and (x.cable or str(x.id)) not in cables:
+        if "outside" in places and places & {"plate", "door"} and (x.cable or str(x.id)) not in cables:
             out.append(f"wire {x.id} leaves the box, but there is no hole for it")
     return out
 

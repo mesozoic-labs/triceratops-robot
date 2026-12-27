@@ -45,6 +45,9 @@ its torque. **Cost:** nothing new. The brake of setup C is an extra for about $3
 **Press the red button and stop for the day** if you smell something burnt, if the motor clicks, scrapes or whistles in
 a new way, or if anything happens that this page does not explain.
 
+**If the voltmeter stays lit after you pressed the red button,** switch OUTPUT off, then the strip, and keep your hands
+away. Then go to [If the power does not go](05-wire-the-rig.md#if-the-power-does-not-go).
+
 ## The order
 
 It matters. The first run shows that the motor obeys. Until that is written down, no other command moves it. Then setup
@@ -61,9 +64,16 @@ A shows what an ampere and a number in a command mean. Only then the board allow
 
 **Every command works the same way.** It says which board answers and **which motor it believes to have on the rig**. It
 asks whether the rig stands right, waits for START and OUTPUT, says what will move, and begins only after you typed
-`yes`. At the end it prints the result, **and how far off that may be.** The recording goes into `bench_data/rig/`, what
-belongs to the motor into `calibration/rig.yaml`. If a result cannot be right, the program says why and keeps nothing.
-`y` always means that all is well.
+`yes`. Then it feels whether the rig really stands as you said. At the end it prints the result, **and how far off that
+may be.** The recording goes into `bench_data/rig/`, what belongs to the motor into `calibration/rig.yaml`. If a result
+cannot be right, the program says why and keeps nothing. `y` always means that all is well.
+
+**What went wrong once is not forgotten.** A motor that did not let go, a clamp that did not burn, two results that
+contradict each other: that is written into `calibration/rig.yaml`, and it stays there. The next run of the same command
+asks `What have you changed since then?` Write it down in a few words, for example `new plug on the CAN cable`. A good
+run after that closes the matter. Only Enter means that you have changed nothing. Then nothing is closed, however good
+the run is: **what goes wrong only sometimes is worse than what always does.** If you do not find the reason,
+[send us](../../CONTRIBUTING.md#send-in-measurements) the folders of all these runs.
 
 > [!CAUTION]
 > **Another motor on the rig needs `setup-drive` before anything else** ([chapter 8](08-set-up-the-drives.md), part A).
@@ -141,7 +151,8 @@ you heard. Put that right and take the test again. Until it is good, no other co
 
 **If it says `STOP HERE`,** believe it: this motor has shown that it does not obey. OUTPUT off. Send us the folder of
 the run, and ask the maker about what failed: 0x92 is the question for the angle, 0x80 the order to let go, 0xB3 the
-time of silence after which the motor switches itself off.
+time of silence after which the motor switches itself off. No other command moves this motor before you have changed
+something, written it down and seen a good run. A second try that goes well by itself does not count.
 
 **If much more current flows in one place or in one direction,** something rubs. Power off, turn the face plate by
 hand, look at [step 5 of chapter 4](04-build-the-rig.md#step-5-spacers-and-face-plate). The same if it scrapes, clicks
@@ -427,13 +438,15 @@ times with an X6.** After each press: OUTPUT off, button back, START, OUTPUT on.
 
 | It says | It means |
 | --- | --- |
-| `The clamp has not been needed yet. With the disc it will be` | Go on. A bare motor gives back too little to prove anything |
+| `The clamp has not been needed yet` | Go on. A bare motor gives back too little to prove anything |
 | `Without the supply the bus rose by ... V at most` | Go on. Between 0 and 3 V are fine |
 | `THE CLAMP DOES NOT BURN THE ENERGY`: the bus rose by more than 3 V | The program stops. **No faster motion, no disc, no leg** until the clamp is repaired. See [the first braking](../../electrical/rig/README.md#the-first-braking) |
+| `THE POWER DOES NOT GO AWAY` | You pressed the red button, and two seconds later the motor still had power. **No red button can stop this motor now.** OUTPUT off, then the strip. Then [If the power does not go](05-wire-the-rig.md#if-the-power-does-not-go). No program moves a motor before you have written down what you repaired |
 
 **A dead clamp stays dead for the program,** whatever an older test said and whatever motor is on the rig, until you
-have repaired it and `first-braking` with the disc has gone well. Do both rows again after every change at the clamp or
-its wires. Later tests with a fast motor begin with some gentle stops of their own and watch the voltage.
+have written down what you repaired and `first-braking` has gone well. With the disc it needs **both rows,** without the
+red button and with it: a clamp may work only as long as the supply is on. Do both again after every change at the clamp
+or its wires. Later tests with a fast motor begin with some gentle stops of their own and watch the voltage.
 
 ### How heavy does the rotor feel? First half
 
@@ -464,7 +477,9 @@ python -m trike_bench speed
 | `first-braking` | as in part 4, now with much more energy | `The clamp works`. The voltage rises by 2 to 3 V, and no more |
 | `first-braking --button` | the same, stopped by you | `the clamp also works alone`. It rises by 0 to 3 V |
 | `inertia` | It asks for weight, width and hole of the disc. Some gentle stops, then the disc swings to and fro, up to 60 rpm | The torque that follows from the disc differs by 5 % or less from the one by `torque-constant` |
-| `speed` | Some gentle stops, then up to 83 rpm (X4) or 107.8 rpm (X6), then braking harder and harder | The speeds are as asked for. The voltage stays below 4 V more than at rest |
+| `speed` | Some gentle stops, then up to 81 rpm (X4) or 106 rpm (X6), then braking harder and harder | The speeds are as asked for. The voltage stays below 4 V more than at rest |
+
+`inertia` and `speed` refuse to begin until both rows of `first-braking` were good with the disc and with this motor.
 
 **What the inertia decides.** The maker's own figure for the X4 can be read in two ways, a factor of ten apart: 0.011
 or 0.106 kg·m² at the output. The program says `LIGHT` or `HEAVY`, and that is the column of
@@ -544,11 +559,15 @@ python -m trike_bench analyze bench_data/rig/2027-01-15_141210_hold --keep
 | --- | --- |
 | `Nobody has seen yet whether motor ... lets go when it is told to` | `first-motion` is missing, or it has said `STOP HERE` |
 | `This is not the motor that you believe to have on the rig` | Look at the label of the motor. Then `setup-drive`, part A of [chapter 8](08-set-up-the-drives.md) |
-| `The last first braking with the disc ... was not good` | The clamp was dead. Repair it, then `first-braking` with the disc |
+| `This went wrong before: ... What have you changed since then?` | It names the run. Write down what you repaired or changed. If you have changed nothing, press Enter and send us the folders of both runs |
+| `THIS CONTRADICTS WHAT IS KNOWN` | Two runs of the same test differ by more than both allow for themselves. The old number stays. Look for what was different: the hole of the load line, a screw, the disc, another motor. Then take the test again and write down what it was |
+| `You said: ... But the motor feels ...` or `... does not turn with ...` | The rig does not stand as you answered. Nothing was measured. Look at the face plate, then start again |
+| `THE POWER DOES NOT GO AWAY` | OUTPUT off, then the strip, hands away. Then [If the power does not go](05-wire-the-rig.md#if-the-power-does-not-go) |
+| `The last first braking with the disc ... was not good` | The clamp was dead, or the row was not finished. Repair it if it was the clamp. Then take the row that it names, with `--button` if it says so |
 | `The board has stopped: a sensor stopped answering, a motor stopped telling its angle, or its angle and its speed do not fit together` | The plug of the motor or of the load cell. If it happens in the first run of a motor and both plugs are in, we may read its speed in a wrong scale. Do nothing else with it and send us the folder of the run |
 | `The board still holds this motor to 20 rpm` | It names what is missing, and when the last try was not accepted and why. The order in setup A is `torque-constant`, `scaling`, `torque-constant` |
 | `... because it does not know the name that it tells` | No fault of the motor. Its name has to go into the program of the board first. Until then the board holds it to 3 N·m. Send us what `python -m trike_bench find` shows |
-| `This result is not good enough to be used` | It says why. Nothing was kept. Put right what it names, then take the test again. An older good result still counts |
+| `This result is not good enough to be used` | It says why. Nothing was kept. Put right what it names, then take the test again. An older good result still counts, but not after `STOP HERE` |
 | `The motor had no power for a moment ...` | Somebody pressed the button, or OUTPUT was off for a moment. The board forgets a motor on the rig when it loses power. Start the command again, it tells the board everything once more |
 | `THE MOTOR'S OWN THERMOMETER SEEMS WRONG` | The metal around the motor got warmer than the motor says that it is itself. The board protects a motor by this thermometer alone, so one that is wrong lets it burn. If both of our thermistors speak against it, **do not let this motor press again,** and show the seller the numbers. If only one does, look at its two leads first, and what it touches |
 | `Thermistor ... gives no number` or `... cannot be right` | OUTPUT off. One of its two leads is loose or broken, or it does not sit where it should. The program names the terminals |

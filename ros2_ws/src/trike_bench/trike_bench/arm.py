@@ -12,7 +12,7 @@ from .board import Trouble
 from .log import Run, cell_mean, felt
 from .person import between
 from .robot import CONTROL, DRIVES, RIG
-from .session import Session, first_torque, limits, smooth, torque
+from .session import Session, first_torque, smooth, torque
 
 G = 9.80665     # m/s². It is 0.3 % less at the equator and 0.3 % more at the poles
 Flag, Mode = msg.SlotFlag, msg.Mode
@@ -168,7 +168,7 @@ def sweep(s: Session, cell: rig.Cell, name: str, most: float, rate: float, turns
 def measure_sweep(s: Session, o) -> None:
     rig.begin(s, "A")
     cell = arm(s, o.hole)
-    most, _ = limits(s.motor, s.full)
+    most = rig.hardest(s, cell)
     most = min(most - 0.05, o.most or most)
     rate, turns = most / 2.0, 3         # not slower: with its full torque an X6 gets 20 K warmer in these 24 seconds
     # Friction shows best where the motor pushes little and slowly. With the full torque a gear sticks at the top only
@@ -448,6 +448,7 @@ def measure_scaling_free(s: Session) -> None:
     calibration = provisional(s, scales)
     s.record("free", full=s.full, position_assumed=scales["position_range"], velocity_assumed=scales["velocity_range"],
              direction=int(calibration.direction), zero=float(calibration.drive_zero))
+    rig.feel(s, "free")
     with s.armed():
         here = s.board.angle(0)
         for turn in (0.5, 1.0, 0.0, -0.5, -1.0, 0.0):

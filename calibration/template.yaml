@@ -15,6 +15,7 @@ load_cell:                      # the rig's load cell, from `load-cell`
   date: '2027-01-01'
   run: 2027-01-01_090000_load-cell
   zero_date: '2027-01-02'       # when its zero was read again, from `load-cell --zero`
+  zero_run: 2027-01-02_083000_load-cell
 disc:                           # the steel disc of the rig, weighed and measured by you, from `inertia`
   mass: 3.76                    # kg, without its ring
   outside_mm: 320.0
@@ -23,6 +24,13 @@ disc:                           # the steel disc of the rig, weighed and measure
 foot_plate:                     # the load cell under the foot, from `foot-plate`
   newton_per_mV_per_V: 247.0
   date: '2027-01-21'
+troubles:                       # what once went wrong with the rig: its clamp, its contactor, its load cell. It stays here
+  - test: first-braking         # the test that asks about it. It is open as long as it has no `closed`
+    said: 'at 47 rpm the bus rose by 3.3 V: the clamp did not burn what the motor gave back'
+    date: '2027-01-03'
+    run: 2027-01-03_140000_first-braking
+    changed: the clamp was switched off by its switch OTP EN. It is on now      # your words, before the next run
+    closed: 2027-01-03_151500_first-braking     # the good run after them
 drives:                         # what belongs to a motor. It goes with the motor from the rig into the robot
   '000000000001':               # serial number, as on its label
     model: X4                   # X4 or X6, the name in robot/robot.yaml
@@ -34,6 +42,16 @@ drives:                         # what belongs to a motor. It goes with the moto
     as_delivered:               # its settings before we changed anything: question and answer, in hex
       30 01: 30 01 00 00 00 00 80 3f
     for: rl_pitch               # the joint for which it got its number, from `setup-drive --for`
+    feels: {amps: 0.0128, date: '2027-01-01', run: 2027-01-01_100500_first-motion}      # A that the bare motor needs
+                                # for each rad/s². By it a program feels whether the disc is on
+    taken_back: {}              # results that do not count any more, and the run that has taken each of them back
+    troubles:                   # what once went wrong with this motor. While one is open, its first limits stay
+      - test: first-motion
+        said: it went on turning when the board fell silent
+        date: '2027-01-01'
+        run: 2027-01-01_093000_first-motion
+        changed: new plug on the CAN cable. The old one was loose
+        closed: 2027-01-01_100500_first-motion
     load_line_mm: 110           # the hole of the lever arm in which the load line hung last, as you said
     first_motion:               # it tells its angle, it lets go, and it switches itself off after so many ms of silence
       ms: 50

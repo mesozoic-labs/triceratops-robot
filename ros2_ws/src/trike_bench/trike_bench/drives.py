@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import re
 from typing import TYPE_CHECKING
 
@@ -126,8 +127,8 @@ def measure_setup(s: Session, o) -> None:
     if known and drive.get("version") and version and drive["version"] != version:
         s.person.tell(f"The program inside {serial} is of {version} now, it was of {drive['version']}. So nothing that was "
                       "measured before counts any more. Begin with chapter 9 again.")
-        for what in RESULTS:
-            drive.pop(what, None)
+        drive.pop("feels", None)
+        book.take_back(serial, list(RESULTS), f"{datetime.datetime.now():%Y-%m-%d_%H%M%S}_{s.command}")
     drive |= {"model": kind, "name": name, "version": version, "can_id": node, "seen": today()}
     if by_label:
         from .session import first_torque, limits       # that file needs this one

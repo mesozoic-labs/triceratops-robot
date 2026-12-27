@@ -35,9 +35,9 @@
       "only_for": "setup C (extra)"
     },
     "DIN6797-A-M8": {
-      "quantity": 2,
+      "quantity": 4,
       "text": "Toothed lock washer M8, outside teeth (DIN 6797 A)",
-      "where": "earth screw 2"
+      "where": "earth screws 4"
     },
     "DIN9021-M8": {
       "quantity": 7,
@@ -107,9 +107,9 @@
       "where": "arm and load line 6, disc 6"
     },
     "ISO4762-M8x16-8.8": {
-      "quantity": 16,
+      "quantity": 17,
       "text": "Socket head screw M8 × 16, class 8.8",
-      "where": "posts 8, plate and thermistor 4, guard 2, earth screw 1, arm and load line 1, setup C (extra) 1"
+      "where": "posts 8, plate and thermistor 4, guard 2, earth screws 2, arm and load line 1, setup C (extra) 1"
     },
     "ISO4762-M8x30-8.8": {
       "quantity": 6,
@@ -132,9 +132,9 @@
       "where": "plate and thermistor 2"
     },
     "ISO7089-M8-200HV": {
-      "quantity": 15,
+      "quantity": 16,
       "text": "Washer M8, 200 HV",
-      "where": "plate and thermistor 4, guard 2, earth screw 1, arm and load line 8, setup C (extra) 8"
+      "where": "plate and thermistor 4, guard 2, earth screws 2, arm and load line 8, setup C (extra) 8"
     },
     "ISO8734-3x20": {
       "quantity": 3,
@@ -201,9 +201,9 @@
       "where": "guard 1"
     },
     "SLOTNUT-S8-M8": {
-      "quantity": 20,
+      "quantity": 21,
       "text": "Slot nut M8 for slot 8, steel, the kind that goes in from the front (drop-in)",
-      "where": "board and rails 4, posts 8, insulators 4, guard 2, earth screw 1, arm and load line 1, setup C (extra) 1"
+      "where": "board and rails 4, posts 8, insulators 4, guard 2, earth screws 2, arm and load line 1, setup C (extra) 1"
     },
     "TAPE-DOUBLE-SIDED": {
       "quantity": 1,

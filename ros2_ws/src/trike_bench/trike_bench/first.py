@@ -19,7 +19,7 @@ from . import link_messages as msg
 from . import rig
 from .arm import NOMINAL, motion, provisional, readings
 from .board import Stopped, Trouble
-from .book import Book
+from .book import Book, Grave
 from .log import Run
 from .robot import CONTROL
 from .session import RPM, Session, first_torque, smooth, speed, torque
@@ -71,8 +71,8 @@ def let_go(s: Session, by: str, ways: list) -> None:
             s.mark("COAST_END")
             s.board.check()
             if not stands:
-                raise Trouble("PRESS THE RED BUTTON. The motor was told to let go, and it goes on turning. "
-                              + NOTHING_ELSE)
+                raise Grave("PRESS THE RED BUTTON. The motor was told to let go, and it goes on turning. "
+                            + NOTHING_ELSE, f"told to let go ({by}), it went on turning", of_motor=True)
         return
     raise Trouble(f"The motor does not turn with {most:g} N·m. Red button, OUTPUT off. When the voltmeter is dark, "
                   "turn the face plate by hand, ten times both ways. Does something hold it, or rub? If it turns, the "
@@ -92,9 +92,8 @@ def measure(s: Session, o) -> None:
                      f"The board allows it {first_torque(s.motor):g} N·m and 20 rpm, not more. The clear sheet is in its "
                      "place. Keep a hand at the red button, and press it as soon as anything happens that you do not "
                      "expect.")
-    s.book.drive(s.serial).pop("first_motion", None)    # if this run goes wrong, an older one does not count any more
-    s.book.save()
     s.record("free")
+    s.book.take_back(s.serial, ["first_motion"], s.log.folder.name)     # if this run goes wrong, no older one counts
     s.person.tell("First a push that grows until the motor turns. Then it is told to let go. Twice.")
     let_go(s, "torque", [lambda: torque])
     rig.unwind(s)
@@ -102,6 +101,7 @@ def measure(s: Session, o) -> None:
     scales = {name: values[0] for name, values in choices.items()} | {"velocity_range": NOMINAL["velocity_range"]}
     let_go(s, "motion", [functools.partial(in_motion_mode, s, scales, most) for most in choices["torque_range"]])
     s.drive_on_rig()                        # without the motion mode again
+    rig.feel(s, "free", first=True)
 
     s.person.tell("Next the board falls silent for a fifth of a second while the motor turns, three times. The motor "
                   "has to stop by itself.")
@@ -133,6 +133,25 @@ def share(pieces: list[dict]) -> float:
     return float(by_angle / by_speed) if by_speed else math.nan
 
 
+def switched_off(run: Run, coasts: list[dict]) -> list[bool]:
+    """Did it let go by itself each time when the board fell silent? A motor that still works keeps its speed. One that has
+    let go is as slow afterwards as when it was told to: a heavy rotor in an easy gear coasts on for a while, and that is
+    no fault. The board itself only sees whether three quarters of the speed are gone, and then it says 1."""
+    t, heard, turns, found = run["t_us"], run["rx_us"], np.abs(run["actual_speed_rad_s"]), []
+    for when, details in run.marks("TIMEOUT_TESTED"):
+        last = heard[min(int(np.searchsorted(t, when - 50_000)), len(t) - 1)]       # µs, its last answer before
+        before = turns[(heard <= last) & (heard > last - 50_000)].mean()
+        again = int(np.argmax(heard > last))
+        alone = 1e-6 * (heard[again] - last) - CONTROL["drive_timeout"]
+        ordinary = []
+        for d in coasts:
+            v = np.abs(d["actual_speed_rad_s"])
+            since = d["t"] - max(d["t"][v >= before], default=math.nan)
+            ordinary += list(v[np.abs(since - alone) < 0.01])
+        found.append(details.endswith("1") or bool(turns[again] < 0.5 * (before + np.mean(ordinary or [0.0]))))
+    return found
+
+
 def analyze(run: Run) -> dict:
     why, proven, rows = [], [], []              # proven: this motor is dangerous. why: it may be the rig, or us
     turns = [d for _, d in rig.parts(run, "TURN")]
@@ -146,8 +165,8 @@ def analyze(run: Run) -> dict:
         why.append("asked for " + ", ".join(f"{r['wanted_rpm']:g}" for r in slow) + " rpm, it turned with "
                    + ", ".join(f"{r['rpm']:.1f}" for r in slow) + ". Something rubs. With the voltmeter dark, turn the "
                    "face plate by hand, ten times both ways: does it touch the sheet, or a screw?")
-    told = [details for _, details in run.marks("TIMEOUT_TESTED")]
-    off = sum(t.endswith("1") for t in told)
+    told = switched_off(run, [d for _, d in rig.parts(run, "COAST")])
+    off = sum(told)
     if len(rows) < 6 or len(told) < 3:
         why.append("it did not come to its end")
         return {"good": False, "why": why, "turns": rows, "stop_here": False}
@@ -174,7 +193,7 @@ def analyze(run: Run) -> dict:
     if run.marks("ANSWER")[-1:] and run.marks("ANSWER")[-1][1] != "fine":
         why.append("you heard or saw something that should not be there. Look whether the face plate or a screw touches "
                    "something. If the sound comes out of the motor itself, send us a film of it before you go on")
-    return {"good": not why and not proven, "why": proven + why, "stop_here": bool(proven),
+    return {"good": not why and not proven, "why": proven + why, "stop_here": bool(proven), "trouble": "; ".join(proven),
             "missing_answers_percent": 100.0 * missing, "angle_by_speed": fit, "rest_after_s": stops, "switched_off": off,
             "tries": len(told), "ms": round(1000 * CONTROL["drive_timeout"]), "turns": rows}
 

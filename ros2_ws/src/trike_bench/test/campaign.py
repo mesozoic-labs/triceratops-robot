@@ -18,7 +18,7 @@ from unittest import mock
 
 import numpy as np
 from bench import Bench, ordinary
-from test_rig import DISC, POWER_CUTS, TURNS, angle, by_hand, turned_by_hand
+from test_rig import BUTTON, DISC, POWER_CUTS, TURNS, angle, by_hand, turned_by_hand
 
 from trike_bench import delay, hold
 from trike_bench.board import Trouble
@@ -125,14 +125,23 @@ def evening(n: int) -> dict:
 
     looks_at = {"What does the supply show now": lambda _: f"{bench.world.present['supply_A']:.2f}",
                 "did you write down last": lambda _: f"{last[0]:.2f}"}
-    for place, turned in TURNS.items():
-        warm = 25 if place == "built" else 44           # °C. From 45 on hands may turn the rod end
+    def resists(room: float) -> float:          # copper, as much warmer than the room as it may get
+        return 1.0 + real["copper"] * (room + hold.RISE - 25.0)
+
+    for place, turned in TURNS.items():         # each on another day: another room, and its own noise
+        warm, waits = 25 if place == "built" else 44, rng.uniform(0.0, 2.0)     # °C. From 45 on hands may turn the rod end
+        room = {"air": real["air"] + rng.uniform(-2.0, 2.0), "air_rate": rng.uniform(-0.5, 2.0)}
+
+        def before(world, warm=warm, waits=waits) -> None:
+            world.run(waits)
+            world.command(f"heat 1 {warm}")
+
         with mock.patch.object(hold, "sweep", presses):
             held = go("hold", "--heat-speed", f"{FAST:g}", name=f"hold {place}", bench="arm", heat_speed=FAST,
-                      answers=looks_at | {"upper rod end sit": place}, real={"rod_out": turned},
-                      prepare=lambda world, warm=warm: world.command(f"heat 1 {warm}"))
+                      answers=looks_at | {"upper rod end sit": place}, real=room | {"rod_out": turned}, prepare=before)
         if held:        # by_hand() knows nothing of magnets that get weaker when they are warm
-            true = good * (1.0 + real["kt_warm"] * (held["room_C"] + hold.RISE - 25.0))
+            true = good * (math.sqrt(resists(real["air"]) / resists(held["room_C"]))
+                           * (1.0 + real["kt_warm"] * (held["room_C"] + hold.RISE - 25.0)))
             middle = 0.5 * (held["low"] + held["high"])
             number(f"hold {place}", true, middle, held["high"] - middle)
             out[f"minutes {place}"] = [held["minutes"], held["ended"]]
@@ -149,6 +158,7 @@ def evening(n: int) -> dict:
     go("first-braking", answers=FREE)
     go("inertia", name="inertia free", answers=FREE)
     go("first-braking", name="first-braking, disc", bench="disc", answers=B)
+    go("first-braking", "--button", name="first-braking, button", bench="disc", answers=B, deeds=BUTTON)
     weighed = DISC | {"steel disc weigh": f"{MASS * (1.0 + rng.uniform(-0.003, 0.003)):.3f}"}
     found = go("inertia", bench="disc", answers=B | weighed)
     if "rotor_error" in found:

@@ -123,6 +123,10 @@ def power(w: Rig, title: str) -> Circuit:
         c.pin(end, x, 552)
         c.wire("PE.c" if x == 440 else "PE.d", end)
         s.text(x, 566, name, 11, INK, "middle", True)
+    c.on(("FRAME.stud-2", 440, 552))
+    c.pin("RAIL.stud", 340, 552)
+    c.wire("FRAME.stud-2", "RAIL.stud")
+    s.text(340, 566, "front rail", 11, INK, "middle", True)
 
     # 0 V of 24 V and of the logic
     for end, bar, x, text in (("XD0.9", "XD3.1", 620, "XD3: 24 V −"),

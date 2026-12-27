@@ -31,6 +31,7 @@ NEEDED = ("first_motion", "direction", "torque_per_amp", "motion")      # before
 # What stands about a motor in the file, and the command that finds it out
 RESULTS = {"first_motion": "first-motion", "direction": "direction", "torque_per_amp": "torque-constant",
            "motion": "scaling", "quiet": "quiet", "rotor_inertia": "inertia", "hold": "hold"}
+OF_THE_RIG = {"load_cell": "load-cell", "foot_plate": "foot-plate"}     # the same without a motor
 # What a number in the file may be, for people who change it by hand: far more than any motor and any rig needs. The
 # torque per ampere is told as a share of the maker's. The board takes no other (firmware/core/src/calibration.cpp)
 RANGES = {"load_cell": {"newton_per_mV_per_V": (150, 350), "zero": (-1, 1), "calibrated_zero": (-1, 1)},
@@ -47,9 +48,26 @@ MAY_MISS = ("error", "friction", "friction_error", "calibrated_zero", "low", "hi
 # What a result is called in the recording that it came from, where that is not its name in the file
 IN_RUN = {"rotor_inertia": {"value": "rotor", "error": "rotor_error"},
           "hold": {"for_good": "worst_for_good", "low": "worst_low", "high": "worst_high"}}
+# How far a repeat may lie from the number in the file, as a share, where the file tells no error for it. Two weighings
+# with the same scale, and the readings of the manual, which lie a fifth apart
+AGAIN = {"newton_per_mV_per_V": 0.02, "torque_range": 0.1, "kp_max": 0.1, "kd_max": 0.1}
+UNITS = {"torque_per_amp": "N·m for each ampere", "rotor_inertia": "kg·m²", "load_cell": "N for each mV/V",
+         "direction": "for the way in which it counts"}
 MARK = ".this-computer"     # beside the calibration files: the number of this computer. Private, git leaves it alone
 WHEN = re.compile(r"(\d{4}-\d\d-\d\d)_\d{6}")     # so begins the name of every run
 Flag = msg.SlotFlag
+
+
+class Grave(Trouble):
+    """What nobody may forget: a motor that did not let go, a clamp that did not burn. The session writes it into the
+    calibration file. said: one sentence for it. test: the command that asks about it the next time, if that is not
+    the one that found it. of_motor: it goes with the motor, not with the rig. nothing_moves: until somebody has said
+    what was changed, no motor gets any power."""
+
+    def __init__(self, text: str, said: str, test: str = "", of_motor: bool = False,
+                 nothing_moves: bool = False) -> None:
+        super().__init__(text)
+        self.said, self.test, self.of_motor, self.nothing_moves = said, test, of_motor, nothing_moves
 
 
 def today() -> str:
@@ -84,6 +102,24 @@ def dates(content) -> list[str]:
     for key, value in content.items() if isinstance(content, dict) else ():
         found += [str(value)] if key == "date" and value else dates(value)
     return sorted(found)
+
+
+def when(entry: dict | str) -> tuple[str, str]:
+    """Day and run of an entry, or of the name of a run, which begins with its time. The larger one is the newer one."""
+    return (entry[:10], entry) if isinstance(entry, str) else (str(entry.get("date", "")), str(entry.get("run", "")))
+
+
+def apart(what: str, kept: dict, found: dict) -> str:
+    """Does a repeat contradict what is known, so that the errors of both do not reach each other? In words."""
+    for name in ("value", *AGAIN):
+        a, b = kept.get(name), found.get(name)
+        if a is None or b is None or name in kept.get("decided", name) and name not in found.get("decided", name):
+            continue
+        reach = (AGAIN[name] * abs(a) if name in AGAIN else        # an old file may tell no error
+                 (kept.get("error") or 0.02 * abs(a)) + (found.get("error") or 0.02 * abs(b)))
+        if abs(a - b) > reach:
+            return f"{a:.4g} on {kept.get('date', 'an unknown day')} and {b:.4g} now {UNITS.get(what, 'for ' + name)}"
+    return ""
 
 
 def check(path: Path, content: dict) -> None:
@@ -133,6 +169,7 @@ def check(path: Path, content: dict) -> None:
 class Book:
     def __init__(self, path: Path, content: dict) -> None:
         self.path, self.content = path, content
+        self.answered: set[str] = set()     # runs whose open trouble somebody has had words for in this sitting
 
     @classmethod
     def open(cls, path: Path) -> Book:
@@ -148,6 +185,12 @@ class Book:
             if not isinstance(entries, dict) or not all(isinstance(entry, dict) for entry in entries.values()):
                 raise Trouble(f"{path} is damaged: `{part}` does not look as in calibration/template.yaml.")
             content[part] = {str(k): v for k, v in entries.items()}
+        for place in (content, *content["drives"].values()):
+            troubles, back = place.get("troubles") or [], place.get("taken_back") or {}
+            if (not isinstance(troubles, list) or not isinstance(back, dict)
+                    or not all(isinstance(t, dict) and {"test", "said", "run"} <= t.keys() for t in troubles)):
+                raise Trouble(f"{path} is damaged: `troubles` or `taken_back` does not look as in calibration/"
+                              "template.yaml.")
         content["robot"] = path.stem        # also in a file that somebody has copied
         check(path, content)
         return cls(path, content)
@@ -252,15 +295,86 @@ class Book:
         return f"motor {serial} ({drive['model']}, CAN number {drive.get('can_id', '?')})"
 
     def note(self, serial: str, what: str, values: dict, run: Path, adds: bool = False) -> None:
-        """Writes one result about a motor, with the day and the folder of its run. adds: it leaves in place what other
-        runs have found. Otherwise the result of a newer run stays, when somebody works out an old one again."""
-        drive = self.drive(serial)
-        kept = str((drive.get(what) or {}).get("run", ""))
-        if not adds and WHEN.match(kept) and WHEN.match(run.name) and kept > run.name:
-            raise Trouble(f"{self.path} has a newer result for this, from {kept}. The one of {run.name} does not "
-                          "replace it. Nothing was written into the file.")
+        """Writes one result of a run, with its day and its folder: about a motor, or, without a serial number, about the
+        rig. adds: it leaves in place what other runs have found."""
+        place = self.drive(serial) if serial else self.content
+        self.gate(serial, what, values, run, adds)
         day = WHEN.match(run.name)
-        drive[what] = {**values, "date": day[1] if day else today(), "run": run.name}
+        place[what] = {**values, "date": day[1] if day else today(), "run": run.name}
+        back = place.get("taken_back") or {}
+        if back.pop(what, "") and not back:
+            del place["taken_back"]
+
+    def gate(self, serial: str, what: str, values: dict, run: Path, adds: bool = False) -> None:
+        """The one place that decides whether a run may write its result. Newer knowledge is never replaced by older.
+        What has been taken back stays away. And a repeat that contradicts what is known needs somebody who says what
+        was changed in between."""
+        place = self.drive(serial) if serial else self.content
+        about = load(run / "run.yaml") if (run / "run.yaml").exists() else {}
+        changed, command = about.get("changed") or {}, (RESULTS | OF_THE_RIG).get(what, what)
+        kept, back = place.get(what) or {}, (place.get("taken_back") or {}).get(what, "")
+        nothing = "Nothing was written into the file."
+        timed = WHEN.match(run.name)
+        if timed and not adds and WHEN.match(str(kept.get("run", ""))) and str(kept["run"]) > run.name:
+            raise Trouble(f"{self.path} has a newer result for this, from {kept['run']}. The one of {run.name} does "
+                          f"not replace it. {nothing}")
+        if timed and back and when(back) > when(run.name):
+            raise Trouble(f"{back} has taken back what was known about this. The older {run.name} does not bring it "
+                          f"back: take the test again. {nothing}")
+        old, now = (about.get("drive") or {}).get("version"), place.get("version")
+        if serial and old and now and old != now:
+            raise Trouble(f"In {run.name} the program inside the motor was of {old}, now it is of {now}. What was "
+                          f"measured with another program does not count: take the test again. {nothing}")
+        for t in self.troubles(serial, still_open=True):
+            if t["run"] not in changed and (timed and t["run"] > run.name or t["test"].split()[0] == command):
+                raise Trouble(f"A trouble is still open, from {t['run']}: {t['said']}. {run.name} does not count until "
+                              f"`{t['test']}` has gone well after somebody has said what was changed. {nothing}")
+        found = apart(what, kept, values) if kept.get("run") != run.name else ""
+        if found and not any(t["run"] in changed for t in self.troubles(serial) if t["test"].split()[0] == command):
+            self.trouble(command, f"two runs contradict each other: {found}", run.name, serial)
+            raise Trouble(f"THIS CONTRADICTS WHAT IS KNOWN: {found}, and the errors of the two do not reach each other. "
+                          f"One of them is wrong. {self.path} keeps the old number. Look for what was different: the hole "
+                          "of the load line, a screw, the disc, another motor or load cell. Then take the test again. It "
+                          "asks what you have changed.")
+
+    # --- what must not be forgotten -----------------------------------------------------------------------------------
+
+    def troubles(self, serial: str = "", still_open: bool = False) -> list[dict]:
+        """What once went wrong with this motor, or, without one, with the rig itself, the oldest first."""
+        place = self.content["drives"].get(serial, {}) if serial else self.content
+        return [t for t in place.get("troubles") or [] if not (still_open and t.get("closed"))]
+
+    def trouble(self, test: str, said: str, run: str, serial: str = "", nothing_moves: bool = False) -> None:
+        """Writes down for good that something went wrong. It stays open until a good run of the same test, whose person
+        had words for what was changed."""
+        place, day = self.drive(serial) if serial else self.content, WHEN.match(run)
+        known = place["troubles"] = list(place.get("troubles") or [])
+        if not any(t["run"] == run and t["test"] == test for t in known):
+            known.append({"test": test, "said": said, "date": day[1] if day else today(), "run": run}
+                         | ({"nothing_moves": True} if nothing_moves else {}))
+            known.sort(key=lambda t: t["run"])
+        self.save()
+
+    def settle(self, about: dict, run: str) -> list[dict]:
+        """After a good run. It closes each trouble of its test for which its person had words. Returns the others."""
+        words, stay = about.get("changed") or {}, []
+        for serial in {"", (about.get("drive") or {}).get("serial") or ""}:
+            for t in self.troubles(serial, still_open=True):
+                if not asks(t, about["command"], (about.get("settings") or {}).get("button")) or t["run"] >= run:
+                    continue
+                if words.get(t["run"]):
+                    t |= {"changed": words[t["run"]], "closed": run}
+                else:
+                    stay.append(t)
+        return stay
+
+    def take_back(self, serial: str, results: list[str], run: str) -> None:
+        """These results do not count any more since this run, also not when somebody works out an old one again."""
+        drive = self.drive(serial)
+        for what in results:
+            drive.pop(what, None)
+        drive["taken_back"] = (drive.get("taken_back") or {}) | dict.fromkeys(results, run)
+        self.save()
 
     def beside(self, person=None) -> dict[Path, Book]:
         """The other files of this folder that know a motor: real ones beside a real one, virtual beside virtual. One
@@ -315,11 +429,17 @@ class Book:
         for path, theirs in self.others().get(serial, {}).items():
             mine = self.content["drives"].get(serial, {})
             both = later(mine, theirs)
-            new = [what for what, value in both.items() if isinstance(value, dict) and mine.get(what) != value]
+            new = [what for what, value in both.items() if isinstance(value, dict) and mine.get(what) != value
+                   and what != "taken_back"]
+            gone = [command for what, command in RESULTS.items() if what in mine and what not in both]
             if both != mine:
                 self.content["drives"][serial] = both
                 said.append(f"Taken over from {path} for motor {serial}: {', '.join(new) or 'its name and number'}.")
-        return said
+            if gone:
+                said.append(f"{path} has taken back what `{'`, `'.join(gone)}` once found out about motor {serial}. So it "
+                            "does not count here any more either.")
+        return said + [f"Motor {serial} has an open trouble, from {t['run']}: {t['said']}."
+                       for t in self.troubles(serial, still_open=True)]
 
     # --- what the board gets ------------------------------------------------------------------------------------------
 
@@ -335,7 +455,8 @@ class Book:
         if "direction" in drive:
             c.direction = drive["direction"]["value"]
             flags |= Flag.DIRECTION_CONFIRMED
-        if "torque_per_amp" in drive and "first_motion" in drive:       # this one opens the full limits
+        wait = [t for t in self.troubles(serial or "", still_open=True) if t["run"] not in self.answered]
+        if "torque_per_amp" in drive and "first_motion" in drive and not wait:      # this one opens the full limits
             c.torque_per_amp = drive["torque_per_amp"]["value"]
             flags |= Flag.TORQUE_CONFIRMED
         if "motion" in drive:
@@ -363,20 +484,34 @@ class Book:
             if drive["model"] != JOINTS[name]["drive"]:
                 gaps.append(f"{name}: motor {joint['drive']} is an {drive['model']}, not an {JOINTS[name]['drive']}")
             gaps += [f"{name}: motor {joint['drive']} has no {what}" for what in NEEDED if what not in drive]
+            gaps += [f"{name}: motor {joint['drive']} has an open trouble, from {t['run']}: {t['said']}. First, on the "
+                     f"rig: python -m trike_bench {t['test']}"
+                     for t in self.troubles(str(joint["drive"]), still_open=True)]
         return gaps
 
 
-def later(mine: dict, theirs: dict) -> dict:
-    """Two notes about the same motor in one: of each result the later one, the rest from the file that saw it last."""
-    def when(result: dict) -> tuple[str, str]:
-        return str(result.get("date", "")), str(result.get("run", ""))      # the name of a run begins with its time
+def asks(trouble: dict, command: str, button) -> bool:
+    """Is it a run of this command that asks about that trouble? button: with the option --button."""
+    name, *option = trouble["test"].split()
+    return name == command and (not option or button is True)
 
+
+def later(mine: dict, theirs: dict) -> dict:
+    """Two notes about the same motor in one: of each result the later one, the rest from the file that saw it last. What
+    one of them has taken back is gone from both, and a trouble that one of them knows stands in both."""
     last, first = (theirs, mine) if str(theirs.get("seen", "")) > str(mine.get("seen", "")) else (mine, theirs)
     both = {**first, **last}
     for what in both:
         if isinstance(first.get(what), dict) and isinstance(last.get(what), dict):
             both[what] = first[what] if when(first[what]) > when(last[what]) else last[what]
-    return both
+    back = {what: max((d.get("taken_back") or {}).get(what, "") for d in (first, last)) for what in RESULTS}
+    for what in [what for what in RESULTS if what in both and back[what] and when(back[what]) > when(both[what])]:
+        del both[what]
+    both["taken_back"] = {what: run for what, run in back.items() if run and what not in both}
+    known = {(t["run"], t["test"], bool(t.get("closed"))): t for d in (first, last) for t in d.get("troubles") or []}
+    both["troubles"] = [t for (run, test, closed), t in sorted(known.items(), key=lambda x: x[0])
+                        if closed or (run, test, True) not in known]
+    return {what: value for what, value in both.items() if value or what not in ("taken_back", "troubles")}
 
 
 def model_of(name: str) -> str:

@@ -25,8 +25,21 @@ about the motors, [chapter 13](../docs/guide/13-zero-and-test-the-leg.md) the pa
 on is always in it: the date, and as `run` the folder in [`bench_data/`](../bench_data) with the recording.
 
 A result that is not good is shown to you, but not written here. Numbers with an `error` lie within it in 95 of 100
-cases. An old recording that you [work out again](../bench_data/README.md) keeps its own date, and it never replaces a
-newer result.
+cases.
+
+**A new result does not always replace the old one.** The program says so in one line, and the file stays as it was:
+
+- when an old recording that you [work out again](../bench_data/README.md) is older than what stands in the file, or
+  older than the run that has taken such a result back,
+- when it was made with another program inside the motor,
+- when the two contradict each other, so that not even their errors meet. Then something was different: the hole of the
+  load line, a screw, the disc, the load cell. Take the test again. It asks what you have changed, and with your answer
+  the new number counts.
+
+**What once went wrong stays here** (`troubles`): a motor that did not let go, a clamp that burned nothing, power that did
+not go away. Something that works only sometimes is worse than something that is broken. So the next run asks what you
+have changed since then. A good run after your answer closes the trouble. A good run without an answer changes nothing:
+the motor keeps its first limits, or no fast test begins. `python -m trike_bench report` shows open and closed ones.
 
 **Whose file is it?** Each computer writes a random number of its own into its files and recordings (`made_on`). It
 keeps that number in `.this-computer`, beside the files. A file with another number is asked for once, by its name and
@@ -34,7 +47,8 @@ its date. Say `y` only if you made it yourself, on another computer, with the ve
 
 **From the rig into the leg:** nothing to copy. When a motor sits in a leg, `direction` and `zero` look for its serial
 number in the file of the rig (`motors_from`), take over the newest result of each test, and tell you from which file.
-So keep the files of the rig and of the leg side by side.
+What the rig has taken back since then does not count in the leg any more either, and an open trouble comes along. So
+keep the files of the rig and of the leg side by side.
 
 ## How it gets onto the board
 
@@ -45,9 +59,10 @@ So keep the files of the rig and of the leg side by side.
 | After flashing the board | nothing to do | `python -m trike_bench load --profile leg`. The board may have forgotten everything |
 
 The board opens a motor's full torque and speed only when its direction, its torque per ampere, the numbers of its
-motion mode and, in a leg, its zero are confirmed. Until then every motor turns with 20 rpm at most. On the rig the
-board holds an X4 to 3 N·m and an X6 to 6 N·m, in a leg every motor to 3 N·m. A motor whose name the board does not know
-counts as an X4, whatever its label says. The tools confirm none of that before `first_motion` stands in the file.
+motion mode and, in a leg, its zero are confirmed, and no trouble of this motor is open. Until then every motor turns
+with 20 rpm at most. On the rig the board holds an X4 to 3 N·m and an X6 to 6 N·m, in a leg every motor to 3 N·m. A
+motor whose name the board does not know counts as an X4, whatever its label says. The tools confirm none of that before
+`first_motion` stands in the file.
 
 ## What stands in the file
 
@@ -57,6 +72,7 @@ counts as an X4, whatever its label says. The tools confirm none of that before 
 | `joints` | one place in the robot, with the motor that sits there | after every change of a motor, a link or a mount, and after a new CAN number |
 | `load_cell` | the load cell of the rig | after an overload, or once a year |
 | `disc`, `foot_plate` | the steel disc of the rig, the plate under the foot | when somebody changed or moved them |
+| `troubles` | what once went wrong with the rig, or, below a motor, with this motor | the programs write it and close it |
 
 After you put another motor into a leg, take `direction` and `zero` again. The board cannot see that a motor was
 exchanged: a motor does not tell its serial number.

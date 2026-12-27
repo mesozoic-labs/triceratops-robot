@@ -525,7 +525,7 @@ def test_stops_while_it_stands(leg, carries):
     pitch, flexion = Leg("rl").bend(0.0, SOLE_DROP - STAND["sit"]["hip_over_plate"])
     assert math.degrees(flexion) > JOINTS["rl_flexion"]["soft_deg"][1]
     down = [f"hand rl_pitch {math.degrees(pitch)}", f"hand rl_flexion {math.degrees(flexion)}"]
-    when = ("PRESS THE", "THE RED BUTTON") if carries else ("turn the button", "the button back and press START")
+    when = ("PRESS THE", "THE RED BUTTON") if carries else ("turn the button", "the button back")
     hands = dict(zip(when, down)) | {"it stands up": "1.5 hand rl_pitch off",
                                      "stands up now": "1.5 hand rl_flexion off"}
     result = leg.run("stops", "--standing", "--sit-down", "--times", "2",

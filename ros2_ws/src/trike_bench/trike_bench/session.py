@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import contextlib
 import datetime
+import functools
 import math
+import operator
 import os
 import platform
 import tempfile
@@ -14,13 +16,14 @@ from pathlib import Path
 import yaml
 
 from . import link_messages as msg
-from .board import FULL, Board, Gone, Trouble
-from .book import Book, plain, today
+from .board import FULL, Board, Gone, Stopped, Trouble, why
+from .book import Book, Grave, asks, plain, today
 from .drives import name_of, version_of
 from .log import Log, Run, felt, older
 from .person import Person
 from .ports import open_port, who
 from .robot import CONTROL, DESIGN_REVISION, DRIVES, RIG, RIG_LIMITS
+from .share import FORM
 
 Mode, State, Flag = msg.Mode, msg.State, msg.SlotFlag
 NO_ANSWER = """
@@ -28,6 +31,13 @@ NO_ANSWER = """
 THE BOARD DID NOT SAY THAT IT HAS TAKEN ITS PERMIT BACK.
 Press the red button. Switch OUTPUT of the 48 V supply off. Keep out until the voltmeter is dark.
 ****************************************************************************************************"""
+DARK = 0.5 * FULL[0]    # V. Behind an open contactor the bus of the rig is at 12 V after 0.6 s (simulated)
+GOES_DARK = 2.0         # s that it may need
+# Faults that the board finds by itself and that nobody may forget: the test that asks about it, if it is not the one that
+# was running, and what goes with it. The words are those of board.REASONS
+GRAVE = {msg.Fault.BUS_OVERVOLTAGE: {"test": "first-braking"},
+         msg.Fault.DRIVE_NOT_LIMP: {"test": "first-motion", "of_motor": True},
+         msg.Fault.CONTACTOR_STUCK: {"nothing_moves": True}}
 
 
 def home() -> Path:
@@ -65,8 +75,9 @@ class Session:
     """Use it with `with`. However the block ends, the drives are limp and the permit is gone afterwards."""
 
     def __init__(self, command: str, profile: str, book: Book, person: Person | None = None, port=None,
-                 out: Path | None = None, note: str = "") -> None:
-        self.command, self.profile, self.book = command, profile, book
+                 out: Path | None = None, note: str = "", button: bool = False) -> None:
+        self.command, self.profile, self.book, self.button = command, profile, book, button
+        self.changed: dict[str, str] = {}       # what somebody has changed since a trouble, by the run that found it
         self.person = person or Person()
         self._port = port
         self.log_folder = out or home() / "bench_data" / book.path.stem     # with all runs of this robot or rig
@@ -74,6 +85,8 @@ class Session:
         self.serial = ""            # of the motor on the rig
         self.board: Board | None = None
         self.log: Log | None = None
+        self._pressed = False
+        self._dark: bool | None = None  # since the last press of the red button. None: nobody has pressed
 
     # --- begin and end ------------------------------------------------------------------------------------------------
 
@@ -82,6 +95,7 @@ class Session:
             self._port = open_port(self._port)
         self.person.tell(who(self._port.name))
         self.board = Board(self._port)
+        self.board.listeners.append(self._see)
         try:
             self.board.begin()
             if self.board.cleared:
@@ -95,6 +109,7 @@ class Session:
                 if self.command not in ("find", "setup-drive"):     # they look for one
                     # No motor tells its serial number. If somebody has changed it, only a person can see that
                     self.person.tell(f"This program believes: {self.book.in_words(self.book.on_rig())} is on the rig.")
+            self._open_troubles()
         except BaseException:
             self._end()
             raise
@@ -105,20 +120,70 @@ class Session:
             self.log.ending = True
             name = "" if kind is None else kind.__name__
             self.log.event(self.board.time, "program", "END", "", name if not error else f"{name}: {error}")
+        faults = [error.faults] if isinstance(error, Stopped) else []
         try:
-            self._end()
+            self._end(faults)
         finally:
             if self.log:
-                self.log.about["ended"] = "complete" if kind is None else f"{kind.__name__}: {error}".strip(": ")
+                self.log.about["ended"] = ("complete" if kind is None else "you stopped it" if kind is KeyboardInterrupt
+                                           else str(error) if isinstance(error, Trouble) else f"{kind.__name__}: {error}")
                 self.log.close()
                 self.person.tell(f"\nThe log: {self.log.folder}")
+            self._write_down(error, faults)
 
-    def _end(self) -> None:
+    def _write_down(self, error, faults: list) -> None:
+        """What nobody may forget goes into the calibration file: what this program found out, and what the board did."""
+        found = [error] if isinstance(error, Grave) else []
+        seen = msg.Fault(functools.reduce(operator.or_, faults, 0))
+        if faults and (more := seen & ~msg.Fault(faults[0])):
+            self.person.tell(f"The board has noticed more than that: {why(more)}.")
+        if self.profile == "bench":
+            found += [Grave("", why(fault), **how) for fault, how in GRAVE.items() if seen & fault]
+        for trouble in found:
+            test = trouble.test or self.command + " --button" * self.button
+            self.book.trouble(test, trouble.said, self.log.folder.name if self.log else self._name(),
+                              self.serial if trouble.of_motor else "", trouble.nothing_moves)
+            self.person.tell(f"That is written into {self.book.path}, and it stays there. The next run of `{test}` "
+                             "asks what you have changed.")
+
+    def _open_troubles(self) -> None:
+        """What once went wrong stays open until somebody says what was changed since then, and a good run follows."""
+        serial = str(self.book.content.get("on_rig") or "") if self.profile == "bench" else ""
+        waits = [t for s in dict.fromkeys(("", serial)) for t in self.book.troubles(s, still_open=True)]
+        mine = [t for t in waits if asks(t, self.command, self.button)]
+        for t in waits:
+            if t.get("nothing_moves") and t not in mine and self.profile:
+                raise Trouble(f"In {t['run']} this went wrong: {t['said']}. No motor gets any power before that is "
+                              "repaired. Then do the test of the day, and after it: python -m trike_bench "
+                              f"{t['test']}")
+        if not mine:
+            return
+        words = self.person.ask("This went wrong before:\n" + "\n".join(f"  {t['run']}: {t['said']}." for t in mine)
+                                + "\nWhat have you changed since then? Write it down in a few words. Enter alone means: "
+                                "nothing.")
+        if len(words) > 3:      # more than a habit such as "yes"
+            self.changed = {t["run"]: words for t in mine}
+            self.book.answered |= set(self.changed)
+        else:
+            self.person.tell("Then this run is only recorded. However good it is, the trouble stays open. If you do not "
+                             f"find the reason, send us the folders of both runs: {FORM}")
+
+    def _end(self, faults: list | None = None) -> None:
+        """faults: a list if the board has stopped by itself. A stop often has two reasons, and the second one comes a
+        moment later: without its supply a clamp may do nothing, and the voltage rises. So listen a little longer."""
+        listen = lambda status, _: faults.append(status.faults)     # noqa: E731
+        if faults:
+            self.board.listeners.append(listen)
         gone = self.board.release()
+        if faults:
+            with contextlib.suppress(Trouble, OSError):
+                self.board.run(0.5)
         self._port.close()
         if gone:
-            if self.profile == "bench" and not self.board.virtual:
-                self.person.tell("\nThe board has taken its permit back. Switch OUTPUT off.")
+            if self.profile and not self.board.virtual:
+                self.person.tell("\nThe board has taken its permit back. " + (
+                    "Switch OUTPUT off." if self.profile == "bench" else
+                    "Before anybody goes to the leg: red button, OUTPUT off, BUS LIVE dark."))
         elif not self.board.virtual:
             self.person.tell(NO_ANSWER)
 
@@ -144,10 +209,14 @@ class Session:
 
     # --- the log ------------------------------------------------------------------------------------------------------
 
+    def _name(self) -> str:
+        """The name of a run that begins now."""
+        return f"{datetime.datetime.now():%Y-%m-%d_%H%M%S}_{self.command}"
+
     def record(self, setup: str = "", every: int = 1, **settings) -> Log:
         """Opens the log. Everything that the board says from here on goes into it."""
         now = datetime.datetime.now()
-        folder = self.log_folder / f"{now:%Y-%m-%d_%H%M%S}_{self.command}"
+        folder = self.log_folder / self._name()
         while folder.exists():
             folder = folder.with_name(folder.name + "x")
         drive = self.book.content["drives"].get(self.serial, {})
@@ -158,7 +227,7 @@ class Session:
             "robot": self.book.content["robot"], "made_on": self.book.marks()[0], "profile": self.profile,
             "drive": {"serial": self.serial, "model": drive.get("model", ""), "name": drive.get("name", ""),
                       "version": drive.get("version")} if self.serial else None,
-            "known": self._known(),
+            "known": self._known(), "changed": self.changed,
             "firmware": self.board.identity.firmware.decode(errors="replace"),
             "config_hash": f"0x{msg.CONFIG_HASH:08X}", "design_revision": DESIGN_REVISION,
             "computer": f"{platform.system()} {platform.release()}, Python {platform.python_version()}",
@@ -226,12 +295,15 @@ class Session:
                           f"python -m trike_bench find" + (f" --profile {self.profile}" if self.profile != "bench"
                                                            else ""))
         board.run(3.0, lambda: all(Flag.MODEL_MATCHES in board.flags(i) for i in slots))    # they tell their names
+        self._dark = None
 
     def recover(self, needed: list[int] | None = None) -> None:
         """After a stop button: power back on, and on the rig the motor's calibration, which the board has forgotten."""
         board, rig = self.board, self.profile == "bench"
+        if rig:
+            self.goes_dark()
         self.person.tell("Now: OUTPUT off. Turn the red button back. Press START. OUTPUT on." if rig else
-                         "Now turn the button back and press START.")
+                         "Now turn the button back. Is OUTPUT on? Then press START.")
         board.run(1.5, lambda: board.state in (msg.State.FAULT, msg.State.OFF))
         if board.state == msg.State.FAULT:
             board.request(msg.Action.CLEAR)
@@ -245,6 +317,26 @@ class Session:
         if rig:
             self.drive_on_rig()
 
+    def _see(self, status, _) -> None:
+        """Whoever is quick has turned the button back and has power again before a program looks."""
+        pressed = bool(status.inputs & msg.Input.STOP_REQUESTED)
+        if status.bus_voltage < DARK:
+            self._dark = True
+        elif pressed and not self._pressed:
+            self._dark = False
+        self._pressed = pressed
+
+    def goes_dark(self) -> None:
+        """After a red button the power has to go. If it stays, the contactor is welded or a wire leads around it. Then no
+        button can stop the motor, and nobody may touch it."""
+        board = self.board
+        if not board.run(300.0, lambda: board.state == msg.State.FAULT or self._dark is not None):
+            raise Trouble("Nobody pressed the red button.")
+        if not board.run(GOES_DARK, lambda: self._dark):
+            raise Grave("THE POWER DOES NOT GO AWAY. Switch OUTPUT off, then the strip. Keep your hands away from the "
+                        "motor.", f"after the red button the power did not go away. {GOES_DARK:g} seconds later there "
+                        f"were still {board.status.bus_voltage:.0f} V", nothing_moves=True)
+
     def off_and_on(self) -> None:
         """The motor starts anew."""
         later = " Switch OUTPUT off and on later, then look with python -m trike_bench find."
@@ -255,6 +347,7 @@ class Session:
         self.person.tell("The voltage is gone. Switch OUTPUT on.")
         if not self.board.run(300.0, self.board.powered):
             raise Trouble("The 48 V did not come back in five minutes." + later)
+        self._dark = None
 
     def drive_on_rig(self) -> dict:
         """Sends the board what is known about the motor on the rig. It forgets that whenever the motor has no power."""

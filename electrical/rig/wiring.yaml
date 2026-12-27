@@ -50,7 +50,8 @@ devices:
   H3: {name: Voltmeter, kind: voltmeter, bill: VOLTMETER-22, place: door, box: [150, 376, 28, 25], top: ["+", "-"]}
   PE: {name: Earth stud of the box, kind: bar, bill: EARTH-STUD-M6, place: wall, box: [-50, 100, 30, 32], right: [a, b, c, d]}
   DOOR: {name: Earth stud of the door, kind: bar, bill: "", place: door, box: [10, 372, 40, 24], top: [stud]}
-  FRAME: {name: Frame of the rig, kind: bar, bill: "", place: outside, box: [-78, 112, 36, 14], right: [stud]}
+  FRAME: {name: Frame of the rig, kind: bar, bill: "", place: outside, box: [-78, 112, 36, 14], right: [stud, stud-2]}
+  RAIL: {name: Front rail of the frame, kind: bar, bill: "", place: outside, box: [-78, 129, 36, 14], right: [stud]}
   # --- 24 V and stop ------------------------------------------------------------------------------------------------
   PS2: {name: 24 V adapter, kind: source24, bill: ADAPTER-24V-60W, place: outside, box: [-78, 146, 36, 24], right: ["+", "-"]}
   F4: {name: Fuse 4 (24 V), kind: fuse, amps: 1, bill: FUSE-ATO-1A, place: plate, box: [108, 144, 10, 70], top: ["1"], bottom: ["2"]}
@@ -126,7 +127,7 @@ steps:
   - {id: "12", title: Cable of the emergency stop, view: cables, wires: [302, 303, 309, 310]}
   - {id: "13", title: Load cell and thermistors, view: cables, wires: [471, 472, 473, 474, 475, 461, 462, 463, 464, 465, 466]}
   - {id: "14", title: Motor lead and the two CAN resistors, view: cables, wires: [711, 712, 713, 714, 715, 778, 779, 780, 781]}
-  - {id: "15", title: "Supply lead and the wire to the frame", view: cables, wires: [101, 102, 103, 105]}
+  - {id: "15", title: "Supply lead and the wires to the frame", view: cables, wires: [101, 102, 103, 105, 705]}
   - {id: "16", title: "24 V adapter and computer, after the tests without power", view: cables, wires: [201, 202, 425]}
 
 wires:
@@ -136,6 +137,7 @@ wires:
     - {id: 103, from: PS1.EARTH, to: PE.a, awg: 14, color: green-yellow, mm: 1500, cable: C01, amps: 0, for: earth of the supply to the box}
     - {id: 104, from: PE.b, to: XD0.1, awg: 14, color: green-yellow, mm: 350, amps: 0, for: the one place where 0 V meets earth}
     - {id: 105, from: PE.c, to: FRAME.stud, awg: 14, color: green-yellow, mm: 2500, amps: 0, for: frame of the rig}
+    - {id: 705, from: FRAME.stud-2, to: RAIL.stud, awg: 14, color: green-yellow, mm: 300, amps: 0, for: "front rail, which touches no other metal"}
     - {id: 137, from: PE.d, to: DOOR.stud, awg: 14, color: green-yellow, mm: 700, amps: 0, for: door of the box}
     - {id: 106, from: F1.2, to: K1.1, awg: 14, color: red, mm: 0, amps: 10, for: fused supply}
     - {id: 107, from: K1.2, to: K1.3, awg: 14, color: red, mm: 0, amps: 10, for: contactor pole 1 to pole 2}

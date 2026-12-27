@@ -659,9 +659,9 @@ on the cores. Loose wires get a turn of tape where the gland grips. Tug at each 
 The cable in the motor's box is too short, 0.2 m by the maker's accessory sheet. Put it aside. If yours is 2 m or
 longer and has an open end, it may take the place of this lead.
 
-### Step 15. Supply lead and the wire to the frame
+### Step 15. Supply lead and the wires to the frame
 
-![Step 15: the supply lead comes through the left wall: red to fuse F1, black to XD0, green-yellow to the earth stud PE. One more green-yellow wire leaves for the frame of the rig](images/rig-wiring/step-15.svg)
+![Step 15: the supply lead comes through the left wall: red to fuse F1, black to XD0, green-yellow to the earth stud PE. One more green-yellow wire leaves for the frame of the rig, and a short one joins its front rail](images/rig-wiring/step-15.svg)
 
 <!-- table: step-15 -->
 | Wire | From | To | What to cut | Ends, if not a plain ferrule |
@@ -670,13 +670,16 @@ longer and has an open end, it may take the place of this lead.
 | 102 | PS1: - | XD0: F | 14 AWG black, 1500 mm | PS1: to fit the supply |
 | 103 | PS1: EARTH | PE: a | 14 AWG green-yellow, 1500 mm | PS1: to fit the supply, PE: ring lug M6 |
 | 105 | PE: c | FRAME: stud | 14 AWG green-yellow, 2500 mm | PE: ring lug M6, FRAME: ring lug M8 |
+| 705 | FRAME: stud-2 | RAIL: stud | 14 AWG green-yellow, 300 mm | FRAME: ring lug M8, RAIL: ring lug M8 |
 <!-- end -->
 
 1. **The three ends at the supply stay loose until part F.** Tape each one. They will go to the big terminals at its
    back. The small pair in front is for 5 A only (maker's manual).
-2. The ring lug for the frame already sits under the earth screw at the back of the rig. Take it off, crimp it onto wire
-   105 and put it back between the two toothed washers. Tighten the screw to 20 N·m
-   ([chapter 4, step 8](04-build-the-rig.md#step-8-table-stop-button-tape-earth-screw)).
+2. Two ring lugs M8 already sit on the rig, under the earth screw at the back and under the one on the front rail
+   ([chapter 4, step 8](04-build-the-rig.md#step-8-table-stop-button-tape-earth-screw)). Take both off. Crimp the first
+   onto wire 105, the second onto one end of the short wire 705, and a third lug onto its other end. Then put them back:
+   105 and 705 lie on each other under the screw at the back, the other end of 705 under the one on the front rail, each
+   time between the two toothed washers. Tighten both screws to 20 N·m.
 3. The supply's mains plug is out. Measure at its terminals, from − to the earth sign. Right: OL or above 100 kΩ. **If
    it shows less,** look for a metal bridge between the two terminals and take it off: 0 V meets earth in the box
    already. If there is no bridge, go on. Part of the current then returns through the green-yellow wires, and they are
@@ -711,7 +714,7 @@ This is the part that finds mistakes for free. Do every row, in this order, and 
 <!-- table: cold-1 -->
 | Test | One probe on | Other probe on, one after the other | Right | If not, look at |
 | --- | --- | --- | --- | --- |
-| T1 | **PS1: EARTH is still the loose end of wire 103.**<br>PE: a | PS1: EARTH; DOOR: stud; FRAME: stud | below 0.5 Ω | wires 103, 105, 137, toothed washers |
+| T1 | **PS1: EARTH is still the loose end of wire 103. At both rails touch the bare cut end, not the screw.**<br>PE: a | PS1: EARTH; DOOR: stud; FRAME: stud; RAIL: stud | below 0.5 Ω | wires 103, 105, 137, 705, toothed washers |
 | T2 | PE | a bare spot of the mounting plate, of each wall and of the door | below 0.5 Ω | toothed washers, paint under them |
 | T3 | **Take wire 104 off the PE stud.**<br>XD0: F | PE: a | OL or above 100 kΩ | 0 V touches metal somewhere |
 | T4 | **Put wire 104 back on the PE stud and tighten its nut. PS1: − is still the loose end of wire 102.**<br>XD0: F | PE: a; PS1: -; XD3: F; XD4: F; U2: IN-, OUT-; D1: -; H3: - | below 0.5 Ω | PE a: wire 104 is not back. The others: steps 02, 03, wire 102 |
@@ -1130,7 +1133,7 @@ they find. Everything off, voltmeter dark, motor unplugged:
 <!-- table: monthly -->
 | Test | One probe on | Other probe on, one after the other | Right | If not |
 | --- | --- | --- | --- | --- |
-| T1 | PE: a | PS1: EARTH; DOOR: stud; FRAME: stud | below 0.5 Ω | The earth wire of the supply, the door or the frame is off |
+| T1 | PE: a | PS1: EARTH; DOOR: stud; FRAME: stud; RAIL: stud | below 0.5 Ω | The earth wire of the supply, the door or the frame is off |
 | T4 | XD0: F | PE: a; PS1: -; XD3: F; XD4: F; U2: IN-, OUT-; D1: -; H3: - | below 0.5 Ω | 0 V has lost its joint with earth, wire 104 |
 | T13 | **Red probe on XD1. Wait until the number stands still.**<br>XD1: F | U2: IN+ | OL or above 1 kΩ | The clamp lets braking energy back into the supply |
 | T17 | U2: BR1 | U2: BR2 | 1.8 to 2.4 Ω | The brake resistor is broken or loose. Then nothing burns the braking energy |
@@ -1151,7 +1154,8 @@ they find. Everything off, voltmeter dark, motor unplugged:
 
 If K1 hangs, the program's line ends with `CONTACTOR_STUCK` two seconds after the stop. If a strand of wire leads around
 K1, `watch.py` says `THE POWER DOES NOT GO AWAY` after five seconds. From then on every program that wants to start a
-motor ends with `THE POWER DID NOT GO`.
+motor ends with `THE POWER DID NOT GO`. The programs of chapter 9 look by themselves whenever you press the button. They
+say `THE POWER DOES NOT GO AWAY`, and none of them moves a motor again before you have written down what you repaired.
 
 1. **Switch OUTPUT off.**
 2. **Switch the power strip off.**

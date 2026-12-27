@@ -245,7 +245,7 @@ beside the leg, you need all of them a second time.
 | `WIRE-14AWG-GREEN-YELLOW` | 1 | Wire 14 AWG, green or green and yellow, 25 ft (7.6 m). Cerrowire 14 AWG stranded THHN, green | earth | $16.83 |
 | `WIRE-20AWG-SET` | 1 | Wire 20 AWG, six colors with 7 m each: black, red, yellow, green, blue, white. Plusivo 20 AWG hook-up wire kit | 0 V, 24 V minus, signals to the measuring terminals | $23.93 |
 | `FERRULE-KIT` | 1 | Wire-end ferrules 0.25 to 2.5 mm² with their crimping tool | every stranded wire in a terminal | $28.13 |
-| `LUG-KIT` | 1 | Crimp terminals: ring lugs for 14 AWG, 6 × M6, 2 × M8, 3 × M5 and 2 × M3, and insulated blade receptacles 6.3 mm, 4 for 14 AWG and 4 for 20 AWG | C1 (2 × M5), D1 and TH1 (blades), earth of the stand (3 × M6) | $10.55 |
+| `LUG-KIT` | 1 | Crimp terminals: ring lugs for 14 AWG, 6 × M6, 4 × M8, 3 × M5 and 2 × M3, and insulated blade receptacles 6.3 mm, 4 for 14 AWG and 4 for 20 AWG | C1 (2 × M5), D1 and TH1 (blades), earth of the stand (3 × M6) | $10.55 |
 | `SMALL-SET` | 1 | Cable ties, adhesive tie mounts, wire numbers 0 to 9, thin tube for bare resistor legs, double-sided foam tape, insulating tape, masking tape | everywhere | $14.00 |
 | **Sum** |  |  |  | **$959.41** |
 <!-- end -->

@@ -67,7 +67,7 @@ SPRING_PRESSED = 21.0                   # length of the brake's spring in the pi
 
 GUARD_X, GUARD_Y = 212.0, -100.0        # middle of the guard posts. The sheet stands in the slots that face each other
 STOP = (165.0, -240.0)                  # middle of the stop button's box: the board's corner stays free for a clamp
-EARTH_X = -105.0                        # earth screw, in the slot at the back of the back rail
+EARTH_X = -105.0                        # earth screw, at the back of the back rail, and the one on top of the front rail
 TAPE = 50.0                             # width of the marking tape along the left, the back and the right edge
 
 # The step of docs/guide/04-build-the-rig.md that adds a thing. Its pictures color what is new by this number.
@@ -435,17 +435,19 @@ def add_guard(a: Assembly, s: Stock) -> None:
 
 
 def add_places(a: Assembly) -> None:
-    """The earth screw at the back of the back rail, and as a reference what chapter 5 brings: stop button, ring lug."""
+    """The earth screw at the back of the back rail, the same again on top of the front rail, which touches no other metal,
+    and as a reference what chapter 5 brings: stop button, ring lugs."""
     how = {"group": "frame", "step": STEP["stop button"]}
     shown = {"group": "reference", "step": STEP["stop button"]}
-    at = (EARTH_X, RAIL_Y[1] + 20, -20.0)
-    a.add("earth screw/nut", fr.slot_nut("M8"), plane(at, X, BACK), **how)
-    pile = Pile(a, "earth screw", at, BACK, **how).put(b.toothed_washer(), 0.8, "tooth in")
     tail = cq.Workplane("XY").box(8, 24, 1.5, centered=(True, False, False))
     lug = cq.Workplane("XY").circle(7.5).extrude(1.5).union(tail).cut(cq.Workplane("XY").circle(4.2).extrude(1.5))
-    a.add("earth screw/lug", Bought("reference: ring lug", "", lug), plane(pile.at, UP, BACK), **shown)
-    pile.skip(1.5).put(b.toothed_washer(), 0.8, "tooth out").washers()
-    a.add("earth screw", Screw("M8", 16, grade="8.8"), pointing(pile.at, FRONT), **how)
+    for name, at, out, back, side in (("earth screw", (EARTH_X, RAIL_Y[1] + 20, -20.0), BACK, FRONT, UP),
+                                      ("front rail screw", (EARTH_X, RAIL_Y[0], 0.0), UP, DOWN, BACK)):
+        a.add(f"{name}/nut", fr.slot_nut("M8"), plane(at, X, out), **how)
+        pile = Pile(a, name, at, out, **how).put(b.toothed_washer(), 0.8, "tooth in")
+        a.add(f"{name}/lug", Bought("reference: ring lug", "", lug), plane(pile.at, side, out), **shown)
+        pile.skip(1.5).put(b.toothed_washer(), 0.8, "tooth out").washers()
+        a.add(name, Screw("M8", 16, grade="8.8"), pointing(pile.at, back), **how)
     # sizes of the box from search results, not verified
     box = cq.Workplane("XY").box(68, 68, 53, centered=(True, True, False)).edges("|Z").fillet(6)
     a.add("stop button box", Bought("reference: stop button box", "", box), cq.Location(cq.Vector(*STOP, -40)), **shown)
@@ -612,7 +614,7 @@ def describe(thing: Bought | Screw | Drive) -> tuple[str, str]:
 
 PLACE = {"board": "board and rails", "posts": "posts", "insulators": "insulators", "drive": "drive on its plate",
          "adapter": "spacers and face plate", "on the posts": "plate and thermistor", "guard": "guard",
-         "stop button": "earth screw", "disc": "disc", "arm": "arm and load line", "brake": BRAKE_ONLY}
+         "stop button": "earth screws", "disc": "disc", "arm": "arm and load line", "brake": BRAKE_ONLY}
 
 
 def bill() -> dict:

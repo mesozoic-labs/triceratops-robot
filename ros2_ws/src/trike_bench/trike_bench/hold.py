@@ -15,7 +15,7 @@ from .disc import need_full
 from .log import Run, older
 from .person import between
 from .robot import DRIVES, RIG, TEMPERATURE
-from .session import Session, limits, smooth, torque
+from .session import Session, smooth, torque
 
 FIRST = {"X4": 10.0, "X6": 15.0}    # N·m, to warm it up. Not the maker's figure: see cad/rig/README.md, Holding torque
 LEAST, MOST = 30.0, 90.0            # minutes
@@ -243,10 +243,10 @@ def measure(s: Session, o) -> None:
     need_full(s)
     thermometers(s)
     kind, drive = rig.model(s), s.motor
-    first, most = o.torque or FIRST[kind], limits(drive, True)[0]
-    if not 0.5 < first <= most:
-        raise Trouble(f"The rig takes up to {most:g} N·m.")
     cell = arm(s, o.hole)
+    first, most = o.torque or FIRST[kind], rig.hardest(s, cell)
+    if not 0.5 < first <= most:
+        raise Trouble(f"The rig takes up to {most:g} N·m with the load line in this hole.")
     known = drive.get("torque_per_amp", {})
     per_amp = known.get("value") or DRIVES[kind]["torque_per_phase_arms"]
     done = found(s.older("hold", s.serial), per_amp)
@@ -433,4 +433,4 @@ def say(r: dict) -> list[str]:
 def keep(book: Book, run: Run, r: dict) -> None:
     book.note(run.about["drive"]["serial"], "hold", {
         "for_good": r["worst_for_good"], "low": r["worst_low"], "high": r["worst_high"],
-        "positions": {place: x["for_good"] for place, x in r["positions"].items()}}, run.folder, adds=True)
+        "positions": {place: x["for_good"] for place, x in r["positions"].items()}}, run.folder)

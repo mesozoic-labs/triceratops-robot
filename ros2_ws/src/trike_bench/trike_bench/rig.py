@@ -9,9 +9,10 @@ import numpy as np
 
 from . import link_messages as msg
 from .board import Trouble
+from .book import Grave, today
 from .log import Run, cell_mean
-from .robot import CONTROL, RIG
-from .session import Session, first_torque, speed, torque
+from .robot import CONTROL, DRIVES, RIG
+from .session import Session, first_torque, limits, speed, torque
 
 SETUPS = {
     "free": "nothing sits on the face plate",
@@ -26,8 +27,13 @@ OTHER = "Another motor needs this first: python -m trike_bench setup-drive"
 def begin(s: Session, *setups: str, first: bool = False) -> str:
     """Asks how the rig stands, then for power, and tells the board what is known about the motor. Returns the setup.
     first: this is the first run of a motor, on which everything else rests."""
-    motor = s.book.in_words(s.serial or s.book.on_rig())
-    if not first and "first_motion" not in s.book.drive(s.serial or s.book.on_rig()):
+    serial = s.serial or s.book.on_rig()
+    motor = s.book.in_words(serial)
+    for t in [] if first else s.book.troubles(serial, still_open=True):
+        if t["test"] == "first-motion":
+            raise Trouble(f"In {t['run']} this went wrong with {motor}: {t['said']}. Nothing else before that is cleared "
+                          "up: python -m trike_bench first-motion")
+    if not first and "first_motion" not in s.book.drive(serial):
         raise Trouble(f"Nobody has seen yet whether {motor} lets go when it is told to. That comes before everything "
                       "else: python -m trike_bench first-motion")
     if len(setups) > 1:
@@ -42,6 +48,77 @@ def begin(s: Session, *setups: str, first: bool = False) -> str:
     s.power([0])
     s.drive_on_rig()
     return setup
+
+
+SWINGS, TURNS = 1.5, 8      # rad/s, to which the motor swings while a program feels what sits on it, and how often it
+                    # turns round
+SLIDES = 0.25       # rad/s, from which on friction no longer sticks
+MORE = 0.5          # N·m above what it takes to move it
+TURNED = math.radians(3.0)      # no gear has so much play, and an arm that is tied does not give so much
+DISC = RIG["sheet"]["metric"]["added_inertia"]["disc_with_ring_and_screws"]     # kg·m²
+
+
+def feel(s: Session, setup: str, first: bool = False) -> None:
+    """What sits on the face plate, before anything else moves? The push grows until the motor turns. Then it swings to and
+    fro, slowly. How many amperes it needs to change its speed tells the disc from the bare plate, and what does not
+    turn at all is held. So a wrong answer to the question how the rig stands ends here. first: this is `first-motion`,
+    with nothing on the plate. All later ones are compared with it."""
+    most, seen, here = first_torque(s.motor) - 0.1, [], s.board.angle(0)
+    push, way, turns, last = 0.0, 1.0, 0, 0.0
+
+    def swing(t: float) -> msg.SlotCommand:
+        nonlocal push, way, turns, last
+        slot = s.board.status.slots[0]
+        seen.append((1e-6 * s.board.time, slot.velocity, slot.current))
+        if abs(slot.velocity) < 0.2:        # it stands, or it turns round
+            push = min(push + 4.0 * (t - last), most)
+        elif way * slot.velocity > SWINGS:
+            way, turns = -way, turns + 1
+        last = t
+        return torque(way * min(push + MORE * moved(), most))
+
+    def moved() -> bool:
+        return turns > 0 or abs(s.board.angle(0) - here) > TURNED
+
+    s.person.tell("First the motor moves a little to and fro: the program feels what sits on the face plate.")
+    with s.armed():
+        piece(s, "FEEL", 10.0, swing, every=0.0, until=lambda: turns >= TURNS or push >= most and not moved())
+        s.move(0.3, lambda t: speed(0.0, most))
+    said = f"You said: {SETUPS[setup]}. But the motor"
+    if turns < TURNS:
+        raise Trouble(f"{said} does not turn with {push:.1f} N·m. Is the lever arm on it and tied to the front rail, or "
+                      f"does something else hold the plate? The test has not begun.\n{WHERE}")
+    amps, drive = needs(np.array(seen)), s.motor
+    if first:
+        drive["feels"] = {"amps": amps, "date": today(), "run": s.log.folder.name}
+        s.book.save()
+    ampere = drive.get("torque_per_amp", {}).get("value") or DRIVES[drive["model"]]["torque_per_phase_arms"]
+    more = ampere * (amps - drive.get("feels", {}).get("amps", math.nan)) / DISC       # 0: the bare motor, 1: the disc
+    s.mark("FELT", f"amps={amps:.6f} discs={more:.3f}")
+    if setup == "B" and more < 0.5:
+        raise Trouble(f"{said} feels as light as in `first-motion`, with the bare face plate. The test has not begun. If "
+                      "the disc is on it now, it was on it then, too: do `first-motion` once more, without it.\n" + WHERE)
+    if setup == "free" and more > 0.5:
+        raise Trouble(f"{said} feels as heavy as if the steel disc were on it. The test has not begun.\n{WHERE}")
+    if setup == "free" and more < -0.5:
+        raise Trouble("The motor feels much lighter than in `first-motion`. So something was on it then, perhaps the disc. "
+                      "Do `first-motion` once more, with the bare face plate.")
+
+
+def needs(seen: np.ndarray) -> float:
+    """A for each rad/s² by which the motor changes its speed, from its swings: s, rad/s, A. Friction holds back who
+    speeds up and helps who brakes, one way perhaps more than the other. So it takes no part in the result."""
+    t, v, amps = seen.T
+    step, way = np.diff(t, prepend=t[0]), np.where(np.abs(v) > SLIDES, np.sign(v), 0.0)
+    cuts, rows = np.flatnonzero(np.diff(way)) + 1, []
+    for a, b in zip(np.r_[0, cuts], np.r_[cuts, len(t)]):
+        if way[a] and b - a >= 4:
+            part = np.column_stack([v[a:b], np.cumsum(amps[a:b] * step[a:b]), t[a:b] * (way[a] > 0),
+                                    t[a:b] * (way[a] < 0)])
+            rows.append(part - part.mean(axis=0))
+    table = np.concatenate(rows)
+    each, *_ = np.linalg.lstsq(table[:, 1:], table[:, 0], rcond=None)
+    return 1.0 / abs(each[0])
 
 
 def own_angle(s: Session) -> float:
@@ -131,6 +208,13 @@ def reading(s: Session, seconds: float) -> tuple[float, float]:
     return means(s, seconds)[:2]
 
 
+def hardest(s: Session, cell: Cell) -> float:
+    """N·m that the motor may press with now while the arm is tied. In the short hole, which was made for an X4, no motor
+    pulls harder at the load cell than an X4 at its limit does."""
+    most = limits(s.motor, s.full)[0]
+    return min(most, RIG["most_torque"]["X4"]) if cell.lever <= RIG["lever"]["X4"] else most
+
+
 LOOSE = math.radians(2.0)       # a locked arm turns by a tenth of that at the highest torque
 MOVED = 5.0                     # N that the zero may move since the calibration: 1 % of what the cell carries (our choice)
 HOLES = (110, 160)              # mm from the axis
@@ -178,13 +262,14 @@ def push(s: Session, cell: Cell) -> dict:
     if known:
         # Not from these two pushes: a gear that sticks lets the arm stand anywhere within its friction. That looked like
         # the other hole with 2 of 35 good X6, and hid the other hole with 7 of 70 motors (simulated)
-        slope = slowly(s, cell, value)
-        problem = fits(cell, slope / known["value"]) if slope else ""
+        share = slowly(s, cell, value) / known["value"]
+        problem = fits(cell, share) if share else ""
         if problem and s.command != "torque-constant":
             raise Trouble(problem)
-        if problem:         # this one is about to measure it anew
-            s.person.tell(f"LOOK AT THIS FIRST: {problem} This run measures it, and a good result takes the place of the "
-                          f"one of {known.get('date', 'before')}.")
+        if problem and not s.changed:       # nobody has said yet why a new number should take the place of the old one
+            raise Grave(f"{problem}\n{s.book.path} keeps the number of {known.get('date', 'before')}. Find out which of the "
+                        "two was wrong, then take `torque-constant` again. It asks what you have changed.",
+                        f"the load cell felt {share:.2f} times what the motor's amperes promise", of_motor=True)
     # A gear that sticks, and that rubs more one way than the other, moves the middle too: by up to 0.7 of its friction.
     # `torque-constant` sees the zero better, because it goes up and down slowly
     if cell.calibrated and abs(middle) > MOVED * cell.lever + 0.7 * friction:

@@ -235,6 +235,38 @@ def test_first_motion_of_a_motor_with_a_fault(fresh):
     limp(fresh)
 
 
+def test_what_a_motor_has_done_wrong_is_not_forgotten(tmp_path):
+    """Twice it did not switch itself off. The third time it did, by itself, and it got its full torque."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    for _ in range(2):
+        bench.run("first-motion", prepare=lambda w: w.command("timeout 1 fails"))
+    assert bench.run("first-motion")["good"]                    # a good minute, and nobody has changed anything
+    assert "it went on turning when the board fell silent. What have you changed since then?" in bench.person.text
+    assert "THE TROUBLE STAYS OPEN" in bench.person.text
+    book = bench.book
+    assert "first_motion" not in drive(bench) and len(book.troubles("V1", still_open=True)) == 2
+    assert not msg.SlotFlag(book.message(0, 1, "V1", zero=0.0).flags) & msg.SlotFlag.TORQUE_CONFIRMED
+    with pytest.raises(Trouble, match="this went wrong with motor V1.*Nothing else before that is cleared up"):
+        bench.run("quiet")
+    assert report.report(book, tmp_path / "runs", cli.COMMANDS).count("STILL OPEN") == 2
+    bench.run("first-motion", answers={"What have you changed": "a new plug on the CAN cable"})
+    assert "first_motion" in drive(bench) and not bench.book.troubles("V1", still_open=True)
+    text = report.report(bench.book, tmp_path / "runs", cli.COMMANDS)
+    assert text.count("a new plug on the CAN cable") == 2 and "STILL OPEN" not in text
+
+
+@pytest.mark.parametrize("friction", [0.10, 0.13])
+def test_a_heavy_rotor_that_turns_easily_is_no_fault(tmp_path, friction):
+    """It coasts longer than the board is silent. That looked like a motor that does not switch itself off."""
+    bench = Bench(tmp_path, 1, real={"inertia": 0.106, "friction": friction})
+    bench.know(seen=False)
+    result = bench.run("first-motion")
+    assert result["good"] and result["switched_off"] == 3, result["why"]
+    bad = bench.run("first-motion", prepare=lambda w: w.command("timeout 1 fails"))
+    assert not bad["good"] and bad["switched_off"] == 0
+
+
 def test_a_first_run_in_which_something_does_not_fit(tmp_path):
     """No virtual motor breaks its word in these ways, so a good recording is spoiled by hand."""
     bench = Bench(tmp_path, 1)
@@ -328,6 +360,23 @@ def test_remember(fresh):
     lazy = fresh.run("remember", answers={"by about a quarter": turned_by_hand(fresh, 5), "from 12 to 3": "n"},
                      deeds=POWER_CUTS)
     assert not lazy["lost_count"] and "not turned far enough" in " ".join(lazy["why"])
+
+
+def test_remember_and_somebody_quick(tmp_path):
+    """One types Enter when the power is back already. The other one types it before he has done anything."""
+    bench = Bench(tmp_path, 1)
+    bench.know()
+
+    def everything(question):
+        turned_by_hand(bench, 100)(question)
+        bench.world.command("release")
+        bench.person.board.run(4.0)
+        return ""
+    result = bench.run("remember", answers={"by about a quarter": everything}, deeds=POWER_CUTS)
+    assert result["good"] and result["turned_by_hand_deg"] == pytest.approx(100, abs=3)
+    with pytest.raises(Trouble, match="Nobody pressed the red button"):
+        bench.run("remember", deeds=POWER_CUTS)
+    assert not bench.book.troubles()
 
 
 def test_a_motor_that_loses_count_without_power(fresh):
@@ -617,6 +666,29 @@ def test_the_verdict_for_a_heavier_robot():
     assert "hind knee only with rests" in planned and "enough at the front knees." in heavier and "hind" not in heavier
 
 
+# --- what a person can get wrong, and nobody sees ---------------------------------------------------------------------
+
+@pytest.mark.parametrize(("command", "really", "said", "words"), [
+    ("quiet", "arm", "free", "does not turn with"), ("direction", "arm", "free", "does not turn with"),
+    ("scaling", "arm", "free", "does not turn with"), ("first-braking", "arm", "B", "does not turn with"),
+    ("speed", "arm", "B", "does not turn with"), ("quiet", "disc", "free", "as heavy as if the steel disc were on it"),
+    ("inertia", "disc", "free", "as heavy as if the steel disc were on it"),
+    ("first-braking", "free", "B", "feels as light as in `first-motion`"),
+    ("inertia", "free", "B", "feels as light as in `first-motion`"),
+    ("speed", "free", "B", "feels as light as in `first-motion`")])
+def test_the_rig_does_not_stand_as_the_person_says(tmp_path, command, really, said, words):
+    """Without the disc a dead clamp passed for a good one. And `quiet` pressed on the locked arm with 21 N·m until the
+    motor was too hot."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    bench.braked()
+    with pytest.raises(Trouble, match=f"You said: .*{words}.*The test has not begun"):
+        bench.run(command, bench=really, answers={"How does the rig stand": said} | DISC)
+    run = read(sorted((tmp_path / "runs").iterdir())[-1])
+    assert np.nanmax(np.abs(run["torque_drive_Nm"])) < 3.2 and not (run.folder / "result.yaml").exists()
+    limp(bench)
+
+
 # --- what a person can get wrong at the arm, and nobody sees -----------------------------------------------------------
 
 ARM = {"How does the rig stand": "A", "How does the upper rod end sit": "built", "What does the supply show now": "1.0"}
@@ -667,9 +739,34 @@ def test_the_first_value_in_the_wrong_hole(tmp_path):
     bench.know("direction")
     result = bench.run("torque-constant", bench="arm", arm_length=0.16)
     assert "the load line in the 110 mm hole" in bench.person.text and "Look now: which hole is it?" in bench.person.text
-    right = bench.run("torque-constant", bench="arm")
-    assert "it hung in the 160 mm hole when `torque-constant` was taken" in bench.person.text
-    assert right["value"] == pytest.approx(1.8, rel=0.03) and result["value"] == pytest.approx(1.8 * 0.6875, rel=0.03)
+    assert result["value"] == pytest.approx(1.8 * 0.6875, rel=0.03)
+    with pytest.raises(Trouble, match="it hung in the 160 mm hole when `torque-constant` was taken"):
+        bench.run("torque-constant", bench="arm")
+    assert drive(bench)["torque_per_amp"]["value"] == result["value"]       # nobody has said yet which one is wrong
+    right = bench.run("torque-constant", bench="arm", answers={"What have you changed": "the hole of the load line"})
+    assert drive(bench)["torque_per_amp"]["value"] == right["value"] == pytest.approx(1.8, rel=0.03)
+
+
+def test_a_wrong_hole_does_not_write_over_a_right_number(tmp_path):
+    """One wrong Enter stored a third less, and three good runs of `hold` lost their weight without a word."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    before = drive(bench)["torque_per_amp"]
+    with pytest.raises(Trouble, match="hangs in the 160 mm hole, not in the 110 mm hole"):
+        bench.run("torque-constant", bench="arm", arm_length=0.16)
+    assert drive(bench)["torque_per_amp"] == before
+    said = report.report(bench.book, tmp_path / "runs", cli.COMMANDS)
+    assert "STILL OPEN" in said and "the load cell felt 0.69 times what the motor's amperes promise" in said
+    limp(bench)
+
+
+def test_an_x6_in_the_short_hole_presses_no_harder_than_an_x4(tmp_path):
+    """37.8 N·m there are 343 N, and the load cell should never carry more than 236."""
+    bench = Bench(tmp_path, 1, dut="x6")
+    bench.know("direction", "torque_per_amp", "motion")
+    result = bench.run("gear", "--hole", "110", bench="arm", arm_length=0.11)
+    run = read(sorted((tmp_path / "runs").iterdir())[-1])
+    assert result["good"] and 19.0 < np.nanmax(np.abs(run["torque_drive_Nm"])) < 1.03 * RIG["most_torque"]["X4"]
 
 
 def test_a_motor_that_counts_peak_amperes_in_the_long_hole(tmp_path):
@@ -780,6 +877,10 @@ def test_first_braking_and_inertia(known):
         braking = known.run("first-braking", bench=bench, answers={"How does the rig stand": setup})
         assert braking["good"], braking
         print(setup, [(round(r["rpm"]), round(r["rise"], 2)) for r in braking["steps"]])
+        if setup == "B":
+            with pytest.raises(Trouble, match="First the first braking with the disc.*first-braking --button"):
+                known.run("inertia", bench=bench, answers=B | DISC)
+            known.braked(True)
         inertia = known.run("inertia", bench=bench, answers={"How does the rig stand": setup} | DISC)
         assert inertia["good"], inertia["why"]
     truth = known.truth["inertia"]
@@ -798,7 +899,7 @@ def with_a_disc(tmp_path, **real):
     bench = Bench(tmp_path, 1, real={"inertia": 0.1063} | real)
     bench.know("direction", "torque_per_amp", "motion")
     assert bench.run("inertia", answers={"How does the rig stand": "free"})["good"]
-    assert bench.run("first-braking", bench="disc", answers=B)["clamp"] == "works"
+    bench.braked()
     return bench
 
 
@@ -810,7 +911,7 @@ def test_inertia_with_a_gear_that_sticks(tmp_path):
                                                "jitter": 0.0})
     bench.know("direction", "torque_per_amp", "motion")
     assert bench.run("inertia", answers={"How does the rig stand": "free"})["good"]
-    assert bench.run("first-braking", bench="disc", answers=B)["clamp"] == "works"
+    bench.braked()
     result = bench.run("inertia", bench="disc", answers=B | DISC)
     assert result["good"], result["why"]
     assert abs(result["torques_differ_percent"]) < 2.0
@@ -853,11 +954,92 @@ BUTTON = {"PRESS THE RED BUTTON": "stop", "Turn the red button back": "release"}
 def test_first_braking_by_button(tmp_path):
     bench = Bench(tmp_path, 1)
     bench.know("direction", "torque_per_amp", "motion")
-    result = bench.run("first-braking", "--button", "--to", "20", bench="disc", answers=B, deeds=BUTTON)
+    short = bench.run("first-braking", "--button", "--to", "20", bench="disc", answers=B, deeds=BUTTON)
+    assert short["good"] and short["clamp"] == "not needed yet", short      # a dead clamp would look the same
+    result = bench.run("first-braking", "--button", bench="disc", answers=B, deeds=BUTTON)
     assert result["good"] and result["clamp"] == "works alone", result
     assert "the clamp also works alone" in bench.person.text and "With the disc" not in bench.person.text
     text = report.report(bench.book, tmp_path / "runs", cli.COMMANDS)
     assert "Without the supply the bus rose by" in text
+
+
+FAILS = {"PRESS THE RED": "set clamp 0", "RED BUTTON": "stop", "Turn the red button back": "release"}
+
+
+def test_a_clamp_that_works_only_with_the_supply(tmp_path):
+    """The first row cannot see it. `speed` ran with it, and the red button at 106 rpm put 57 V on the bus."""
+    bench = Bench(tmp_path, 2, dut="x6")
+    bench.know("direction", "torque_per_amp", "motion")
+    bench.braked(False)
+    result = bench.run("first-braking", "--button", bench="disc", answers=B, deeds=FAILS)
+    assert not result["good"] and result["clamp"] == "dead" and result["to_rpm"] < 60.0 and highest(bench) < 54.0
+    for command in ("inertia", "speed"):
+        with pytest.raises(Trouble, match="No fast test before the clamp is repaired"):
+            bench.run(command, bench="disc", answers=B | DISC)
+    bench.braked(True)                  # an older good row says nothing about today
+    with pytest.raises(Trouble, match="No fast test before the clamp is repaired"):
+        bench.run("speed", bench="disc")
+
+
+@pytest.mark.parametrize("dut", MOTORS)
+def test_first_braking_on_the_box_of_the_leg(tmp_path, dut):
+    """Its large capacitors take what a slow motor gives back. So a dead clamp shows late, and a row that ends early
+    proves nothing. It said `works` up to 80 rpm."""
+    bench = Bench(tmp_path, MOTORS[dut], dut=dut, real={"capacitor": 0.00553})
+    bench.know("direction", "torque_per_amp", "motion")
+
+    def row(clamp: float, *options: str, deeds=BUTTON) -> str:
+        bench.real["clamp"] = clamp
+        return bench.run("first-braking", "--box", "leg", *options, bench="disc", answers=B, deeds=deeds)["clamp"]
+
+    assert row(0.0, "--to", {"x4": "47", "x6": "73"}[dut]) == "not needed yet"
+    assert row(1.0) == "works" and row(1.0, "--button") == "works alone"
+    with pytest.raises(Trouble, match="First the first braking with the disc"):       # the rig has a clamp of its own
+        bench.run("speed", bench="disc")
+    assert row(1.0, "--button", deeds=FAILS) == "dead" and row(0.0) == "dead"
+
+
+def test_a_stop_may_have_two_reasons(tmp_path, monkeypatch):
+    """Somebody presses the red button at full pace, and the clamp works only with the supply. The program told of the
+    button alone."""
+    bench = Bench(tmp_path, 2, dut="x6")
+    bench.know("direction", "torque_per_amp", "motion")
+    bench.braked()
+    plain = disc.brake
+
+    def at_full_pace(s, value, name, **more):
+        if more.get("rpm", 0.0) > 100.0 and name == "BRAKE":
+            for line in ("set clamp 0", "stop"):
+                bench.world.command(line)
+        plain(s, value, name, **more)
+
+    monkeypatch.setattr(disc, "brake", at_full_pace)
+    with pytest.raises(Trouble, match="stop"):
+        bench.run("speed", bench="disc")
+    assert highest(bench) > 54.0
+    assert "The board has noticed more than that: the bus voltage was too high" in bench.person.text
+    (trouble,) = bench.book.troubles(still_open=True)
+    assert trouble["test"] == "first-braking" and trouble["run"].endswith("speed")
+    with pytest.raises(Trouble, match="No fast test before the clamp is repaired"):
+        bench.run("speed", bench="disc")
+
+
+@pytest.mark.parametrize("wrong", ["contactor weld", "bypass on"])
+def test_the_red_button_does_not_take_the_power_away(tmp_path, wrong):
+    """The contactor is welded, or a strand of wire leads around it. The program went on and asked for START."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    press = {"PRESS THE RED": wrong, "RED BUTTON": "stop", "Turn the red button back": "release"}
+    with pytest.raises(Trouble, match="THE POWER DOES NOT GO AWAY. Switch OUTPUT off, then the strip"):
+        bench.run("first-braking", "--button", bench="disc", answers=B, deeds=press)
+    assert "Now: OUTPUT off. Turn the red button back" not in bench.person.text
+    assert "ACTIVE" not in bench.world.status
+    with pytest.raises(Trouble, match="No motor gets any power before that is repaired"):
+        bench.run("quiet")
+    assert "Press START" not in bench.person.text
+    repaired = {"What have you changed": "a new contactor"}
+    assert bench.run("first-braking", "--button", "--to", "10", bench="disc", answers=B | repaired, deeds=BUTTON)["good"]
+    assert bench.run("quiet", answers={"What did you hear": "1"})["good"]
 
 
 def highest(bench):
@@ -875,21 +1057,31 @@ def test_a_dead_clamp(tmp_path, dut):
     with pytest.raises(Trouble, match="may turn with (83|107.8) rpm at most. Nothing in this robot needs more"):
         bench.run("speed", "--to", "120", bench="disc")
 
-    bench.real["clamp"] = 0.0                               # a wire comes off, and nobody has noticed it yet
-    for command in ("inertia", "speed"):
+    bench.braked(True)
+    good, bench.real["clamp"] = bench.path.read_text("utf-8"), 0.0      # a wire comes off, and nobody has noticed it yet
+    for command in ("speed", "inertia"):
+        bench.path.write_text(good, encoding="utf-8")
         with pytest.raises(Trouble, match="THE CLAMP DOES NOT BURN THE ENERGY"):
             bench.run(command, bench="disc", answers=B | DISC)
         assert highest(bench) < 54.0                        # where the board itself would stop it
         limp(bench)
     result = bench.run("first-braking", bench="disc", answers=B)
     assert result["clamp"] == "dead" and not result["good"] and highest(bench) < 54.0
+    # The wire makes contact again, and nobody knows why. However good the row is now, the fast tests wait
+    bench.real["clamp"] = 1.0
+    assert bench.run("first-braking", bench="disc", answers=B)["good"]
+    assert "This went wrong before:" in bench.person.text and "THE TROUBLE STAYS OPEN" in bench.person.text
     before = len(list((tmp_path / "runs").iterdir()))
     for command in ("inertia", "speed"):
-        with pytest.raises(Trouble, match="with motor V1, was not good: the bus rose too far"):
+        with pytest.raises(Trouble, match="first-braking this went wrong: at .* rpm the bus rose by"):
             bench.run(command, bench="disc", answers=B | DISC)
     assert len(list((tmp_path / "runs").iterdir())) == before       # nothing has moved
+    assert "STILL OPEN" in report.report(bench.book, tmp_path / "runs", cli.COMMANDS)
+    bench.run("first-braking", bench="disc", answers=B | {"What have you changed": "the wire at BR1 was loose"})
+    with pytest.raises(Trouble, match="up to its last speed: python -m trike_bench first-braking --button"):
+        bench.run("speed", bench="disc")                    # the older row with the button does not count any more
     text = report.report(bench.book, tmp_path / "runs", cli.COMMANDS)
-    assert "**first-braking: the last try was not good.**" in text and "the clamp does not work" in text
+    assert "STILL OPEN" not in text and "the wire at BR1 was loose" in text
 
 
 @pytest.mark.parametrize("real", [{"inertia": 0.0144, "friction": 0.13, "capacitor": 0.0016},
@@ -914,7 +1106,7 @@ def test_hard_braking_is_told_as_it_was(tmp_path):
     """Torque may not jump on the rig, so a disc stands still before the hardest braking has grown."""
     bench = Bench(tmp_path, 2, dut="x6")
     bench.know("direction", "torque_per_amp", "motion")
-    bench.run("first-braking", bench="disc", answers=B)
+    bench.braked()
     result = bench.run("speed", "--to", "60", bench="disc")
     assert result["good"], result["why"]
     run = read(sorted((tmp_path / "runs").glob("*speed*"))[-1])
@@ -1019,9 +1211,11 @@ def test_nobody_types_yes(tmp_path, command, monkeypatch):
     """Every command asks before a motor gets its torque, and only the whole word counts."""
     bench = Bench(tmp_path, 1)
     bench.know("direction", "torque_per_amp", "motion")
+    bench.braked()
     monkeypatch.setattr(Board, "arm", lambda board: pytest.fail("Nobody has typed yes, and the motor gets its torque"))
-    monkeypatch.setattr(disc, "need_clamp", lambda s: None)
     with pytest.raises(Trouble, match="Nothing has moved"):
         bench.run(command, bench=PLACE[MOVING[command]], deeds=POWER_CUTS, answers=DISC | {
-            "How does the rig stand": MOVING[command], "Type yes": "y", "What does the supply show": "0.2"})
-    assert "Type yes" in bench.person.text and not list((tmp_path / "runs").glob("*/result.yaml"))
+            "How does the rig stand": MOVING[command], "Type yes": "y", "What does the supply show": "0.2",
+            "by about a quarter": turned_by_hand(bench, 100)})
+    assert "Type yes" in bench.person.text
+    assert all("2026-01-01" in str(r) for r in (tmp_path / "runs").glob("*/result.yaml"))       # those of bench.braked()

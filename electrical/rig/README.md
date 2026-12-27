@@ -282,9 +282,9 @@ Where a failure shows first:
 | Test of the day, step 4: START | 38 |
 | Test of the day, step 7: OUTPUT on | 55 |
 | Test of the day, step 8: emergency stop | 13 |
-| Only the tests without power | 81 |
+| Only the tests without power | 82 |
 | No test | 10 |
-| **All** | **330** |
+| **All** | **331** |
 <!-- end -->
 
 **What the test of the day cannot see,** but your safety needs, is in the monthly list of
@@ -303,7 +303,7 @@ year. A dead clamp shows in [the first braking](#the-first-braking).
 | --- | --- | --- |
 | power goes off | 101, 102, 106 to 108, 115, 201, 202, 204, 302, 303, 309, 310, 406, 431, 701, 711 to 714, 720 to 726, 729 to 734, 743, 744, 751 to 755, 764 to 767, 771 to 776 | the test of the day |
 | nothing, it goes on working | 114, 116, 475 | no test |
-| nothing, it goes on working | 103 to 105, 117, 118, 130, 137, 471 to 474, 704, 715, 756, 757, 761 to 763, 768, 777 to 781, 794, 797, 803 to 805, 821 | only the tests before power |
+| nothing, it goes on working | 103 to 105, 117, 118, 130, 137, 471 to 474, 704, 705, 715, 756, 757, 761 to 763, 768, 777 to 781, 794, 797, 803 to 805, 821 | only the tests before power |
 | nothing, it goes on working | 461 to 466, 702, 703, 727, 728, 741, 742, 791 to 793, 795, 796, 798 to 802, 811 to 820 | the test of the day |
 <!-- end -->
 
@@ -557,7 +557,7 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `WIRE-14AWG-GREEN-YELLOW` | 1 | Wire 14 AWG, green or green and yellow, 25 ft (7.6 m). Cerrowire 14 AWG stranded THHN, green | $10.00 | $16.83 | $20.00 | [read 2026-12-23](https://www.homedepot.com/p/Cerrowire-25-ft-14-Gauge-Green-Stranded-Copper-THHN-Wire-112-3405A/202564778) | yes |
 | `WIRE-20AWG-SET` | 1 | Wire 20 AWG, six colors with 7 m each: black, red, yellow, green, blue, white. Plusivo 20 AWG hook-up wire kit | $15.00 | $23.93 | $28.00 | [read 2026-12-23](https://www.robotshop.com/products/plusivo-20awg-hook-up-wire-kit-6-colors-7m-each) | yes |
 | `FERRULE-KIT` | 1 | Wire-end ferrules 0.25 to 2.5 mm² with their crimping tool | $19.99 | $28.13 | $41.00 | [read 2026-12-24](https://www.ebay.com/itm/156927997960) | yes |
-| `LUG-KIT` | 1 | Crimp terminals: ring lugs for 14 AWG, 6 × M6, 2 × M8, 3 × M5 and 2 × M3, and insulated blade receptacles 6.3 mm, 4 for 14 AWG and 4 for 20 AWG | $6.00 | $10.55 | $15.00 | [read 2026-12-23](https://www.ebay.com/itm/385522778073) | yes |
+| `LUG-KIT` | 1 | Crimp terminals: ring lugs for 14 AWG, 6 × M6, 4 × M8, 3 × M5 and 2 × M3, and insulated blade receptacles 6.3 mm, 4 for 14 AWG and 4 for 20 AWG | $6.00 | $10.55 | $15.00 | [read 2026-12-23](https://www.ebay.com/itm/385522778073) | yes |
 | `SMALL-SET` | 1 | Cable ties, adhesive tie mounts, wire numbers 0 to 9, thin tube for bare resistor legs, double-sided foam tape, insulating tape, masking tape | $8.00 | $14.00 | $22.00 | estimated | yes |
 | **Sum** |  |  | **$819.24** | **$1,078.84** | **$1,852.08** |  |  |
 <!-- end -->
@@ -601,7 +601,7 @@ number below 700 has the same number and the same two ends there.
 
 <!-- table: wires-that-stay -->
 Wires 101 to 108, 114 to 118, 130, 137, 201, 202, 204, 302, 303, 309, 310, 406, 425, 431, 461 to 466, 471 to 475: 36
-of 117. The others go.
+of 118. The others go.
 <!-- end -->
 
 <!-- table: moves -->

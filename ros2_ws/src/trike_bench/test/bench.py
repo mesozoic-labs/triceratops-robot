@@ -55,7 +55,7 @@ TEMPLATE = yaml.safe_load((Path(__file__).resolve().parents[4] / "calibration/te
 def not_in_template(content: dict) -> list[str]:
     """What a tool wrote into the calibration file although calibration/template.yaml does not show it."""
     def compare(found, shown, where):
-        if not isinstance(found, dict) or where.endswith("as_delivered"):
+        if not isinstance(found, dict) or where.endswith(("as_delivered", "taken_back")):
             return []
         return ([f"{where}.{k}" for k in found if k not in shown]
                 + [x for k, v in found.items() if k in shown for x in compare(v, shown[k], f"{where}.{k}")])
@@ -123,6 +123,9 @@ class Bench:
                      "motion": {n: t[f"motion_{n}"] for n in SCALES} | {"decided": list(SCALES)},
                      "first_motion": {"ms": 50}}
             drive |= {k: known[k] | {"date": "2026-01-01"} for k in ("first_motion",) * seen + things if k in known}
+            if self.profile == "bench" and seen:
+                rotor = self.real.get("inertia", t["inertia"])
+                drive["feels"] = {"amps": rotor / t["torque_per_amp"], "date": "2026-01-01"}
             if self.profile == "bench":
                 book.content["on_rig"] = serial
                 book.content["load_cell"] = {"newton_per_mV_per_V": 245.25, "zero": 0.0, "date": "2026-01-01"}
@@ -131,6 +134,19 @@ class Bench:
                                                 "date": "2026-01-01"}
         book.save()
         return truth["dut"] if self.profile == "bench" else truth
+
+    def braked(self, *buttons: bool, made_on: str = "") -> None:
+        """Good rows of `first-braking` with the disc, as if somebody had taken them long ago. buttons: with the red
+        button? Without a word both rows."""
+        for button in buttons or (False, True):
+            run = self.folder / f"runs/2026-01-01_00000{button:d}_first-braking"
+            run.mkdir(parents=True, exist_ok=True)
+            about = {"command": "first-braking", "setup": "B", "date": "2026-01-01T00:00:00", "ended": "complete",
+                     "made_on": made_on or self.book.marks()[0], "drive": {"serial": self.book.on_rig()},
+                     "settings": {"button": button}}
+            result = {"good": True, "setup": "B", "clamp": "works alone" if button else "works"}
+            for name, content in (("run", about), ("result", result)):
+                (run / f"{name}.yaml").write_text(yaml.safe_dump(content), encoding="utf-8")
 
     def run(self, command: str, *arguments: str, bench: str = "free", answers: dict | None = None,
             deeds: dict | None = None, prepare: Callable[[World], None] = lambda world: None, real: dict | None = None,

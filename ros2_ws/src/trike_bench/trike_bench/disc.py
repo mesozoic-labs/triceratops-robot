@@ -9,7 +9,7 @@ import numpy as np
 from . import link_messages as msg
 from . import rig
 from .board import Stopped, Trouble
-from .book import NEEDED, RESULTS, Book, today
+from .book import NEEDED, RESULTS, Book, Grave, today
 from .log import Run
 from .person import between
 from .robot import DRIVES, RIG
@@ -19,19 +19,25 @@ BRAKE = 2.0                 # N·m. Harder braking burns more in the windings an
 SPEED_UP = 5.0              # N·m. The gear of an X6 alone may eat 2 of them
 MOST_RISE = 3.0             # V. A clamp that works stays below that. See electrical/rig/README.md, the first braking
 TOO_MUCH = MOST_RISE + 1.0  # V, the same for hard braking
-CAPACITOR = 0.0012          # F on the bus of the rig at most: 0.8 mF in the clamp (not measured) and the motor's own
-PROOF = 3.0                 # times MOST_RISE that the bus would have to rise without a clamp, before we say that it works
+# What the box that feeds the motor does with the energy. capacitor: F on its bus at most, with the motor's own. The
+# clamp of the rig has 0.8 mF (not measured), the leg's box 4.7 mF more. proof: times MOST_RISE that the bus would have to
+# rise without a clamp, before we say that it works. alone: V that it may rise when the red button has cut the supply
+BOXES = {"rig": {"capacitor": 0.0012, "proof": 3.0, "alone": MOST_RISE},
+         "leg": {"capacitor": 0.0055, "proof": 2.0, "alone": 2.0}}
 AGREE = 0.05                # share by which the torque from the disc may differ from the one by `torque-constant`
 STEEL, THICK = 7850.0, (5.7, 6.6)       # kg/m³, and mm that a disc of the parts list may be thick
 CREEP = 0.8                 # rad/s. Below this the motor is stopped by its own speed loop
 DEAD = ("THE CLAMP DOES NOT BURN THE ENERGY. Do not let this motor run faster. Check the clamp: F1 to F4 in chapter 5 "
-        "of docs/guide. A dead clamp can destroy the motor.")
+        "of docs/guide, for the box of the leg F3 in chapter 12. A dead clamp can destroy the motor.")
 
 
 def need_full(s: Session) -> None:
     """The board gives a motor its full torque and speed only when it knows all its numbers. Which one is missing?"""
     if s.full:
         return
+    if waits := [t for t in s.book.troubles(s.serial, still_open=True) if t["run"] not in s.book.answered]:
+        raise Trouble(f"The board still holds this motor to 20 rpm, because a trouble is open, from {waits[0]['run']}: "
+                      f"{waits[0]['said']}. First: python -m trike_bench {waits[0]['test']}")
     open_tests = []
     for command in (RESULTS[what] for what in NEEDED if what not in s.motor):
         tries = [r for r in s.older(command, s.serial) if not r.result.get("good", True)]
@@ -91,7 +97,10 @@ class Peak:
 
 def braking_options(parser) -> None:
     parser.add_argument("--button", action="store_true", help="the second row: you press the red button at each speed")
-    parser.add_argument("--to", type=between(5, 200), help="rpm of the last step. Without it, the motor's limit")
+    parser.add_argument("--to", type=between(5, 200), help="rpm of the last step, for a first try. Only a row up to the "
+                        "motor's limit proves that the clamp works")
+    parser.add_argument("--box", choices=list(BOXES), default="rig", help="which box feeds the motor (rig). The one of "
+                        "the leg has much larger capacitors")
 
 
 def steps(top: float) -> list[float]:
@@ -115,22 +124,27 @@ def rest_voltage(s: Session) -> float:
 def measure_braking(s: Session, o) -> None:
     setup = rig.begin(s, "free", "B")
     need_full(s)
-    top = min(o.to or 1e9, 0.98 * limits(s.motor, True)[1] / RPM)
+    last, box = 0.98 * limits(s.motor, True)[1] / RPM, BOXES[o.box]
+    top, most = min(o.to or 1e9, last), box["alone"] if o.button else MOST_RISE
     rows = steps(top)
     s.person.confirm(f"The motor turns with 5 rpm and brakes with {BRAKE:g} N·m, then each time a quarter faster, up "
                      f"to {top:.0f} rpm, {len(rows)} times. " + (
                          "This time YOU stop it, each time with the red button." if o.button else
                          "The bus voltage shows whether the clamp burns what the motor gives back. The program stops "
-                         f"when it rises by more than {MOST_RISE:g} V."))
-    s.record(setup, button=bool(o.button), brake_torque=BRAKE, most_rise=MOST_RISE)
+                         f"when it rises by more than {most:g} V."))
+    s.record(setup, button=bool(o.button), brake_torque=BRAKE, most_rise=most, last_rpm=last, box=o.box,
+             capacitor=box["capacitor"], proof=box["proof"])
+    rig.feel(s, setup)
     for rpm in rows:
         rest = rest_voltage(s)
         rise = press_button(s, rpm, rest) if o.button else brake_from(s, rpm, rest)
         s.mark("STEP", f"rpm={rpm:.2f} rest={rest:.3f} rise={rise:.3f}")
         s.person.tell(f"{rpm:5.1f} rpm: {rest:.1f} V at rest, {rise:+.1f} V while braking")
-        if rise > MOST_RISE:
+        if rise > most:
             s.person.tell(f"STOP. {DEAD}")
             return
+        if o.button and rpm != rows[-1]:
+            s.recover()
 
 
 def still_alive(s: Session, top: float) -> None:
@@ -141,22 +155,32 @@ def still_alive(s: Session, top: float) -> None:
         rise = brake_from(s, rpm, rest)
         s.mark("ALIVE", f"rpm={rpm:.2f} rest={rest:.3f} rise={rise:.3f}")
         if rise > MOST_RISE:
-            raise Trouble(f"At {rpm:.0f} rpm the bus rose by {rise:.1f} V. {DEAD}")
+            text = f"t {rpm:.0f} rpm the bus rose by {rise:.1f} V"
+            raise Grave(f"A{text}. {DEAD}", f"a{text}: the clamp did not burn what the motor gave back", "first-braking")
 
 
-def need_clamp(s: Session) -> None:
-    """With the disc a motor gives back enough to destroy itself. The newest first braking with the disc on this rig
-    counts, whatever motor made it and whatever came out. And this motor needs a good one of its own."""
-    first = "python -m trike_bench first-braking"
-    done = [r for r in s.older("first-braking") if r.about["setup"] == "B"]
-    if done and not done[-1].result["good"]:
-        last = done[-1]
-        raise Trouble(f"The last first braking with the disc, on {last.about['date'][:10]} with motor "
-                      f"{last.about['drive']['serial']}, was not good: {'; '.join(last.result['why'])}. Repair what it "
-                      f"names, then take it again: {first}")
-    if not any(r.about["drive"]["serial"] == s.serial for r in done):
-        raise Trouble(f"First the first braking with the disc and this motor: {first}. This test brakes hard and often, "
-                      "and with a dead clamp that destroys the motor.")
+def need_clamp(s: Session, disc_on: bool = True) -> None:
+    """A clamp that was dead once stops every fast test until somebody has said what was changed. With the disc a motor
+    gives back enough to destroy itself. So there both rows of `first-braking` have to be good, since the last trouble,
+    without the red button and with it: a clamp may work only as long as the supply is on. Of each row the newest one
+    on this rig counts, whatever motor made it and whatever came out. And this motor needs a good one of its own."""
+    clamp = [t for t in s.book.troubles() if t["test"] == "first-braking"]
+    if clamp and not clamp[-1].get("closed"):
+        raise Trouble(f"In {clamp[-1]['run']} this went wrong: {clamp[-1]['said']}. No fast test before the clamp is "
+                      "repaired and has shown it: python -m trike_bench first-braking")
+    done = [r for r in s.older("first-braking") if r.about["setup"] == "B" and r.about["settings"].get("box") != "leg"
+            and r.folder.name > (clamp[-1]["run"] if clamp else "")]
+    for button in (False, True) if disc_on else ():
+        command = "python -m trike_bench first-braking" + " --button" * button
+        row = [r for r in done if bool(r.about["settings"].get("button")) == button]
+        last = row[-1] if row else None
+        if last and not last.result["good"]:
+            raise Trouble(f"The last first braking with the disc{' and the red button' if button else ''}, on "
+                          f"{last.about['date'][:10]} with motor {last.about['drive']['serial']}, was not good: "
+                          f"{'; '.join(last.result['why'])}. Put right what it names, then take it again: {command}")
+        if not any(r.about["drive"]["serial"] == s.serial and r.result.get("clamp", "").startswith("works") for r in row):
+            raise Trouble(f"First the first braking with the disc and this motor, up to its last speed: {command}. This "
+                          "test brakes hard and often, and with a dead clamp that destroys the motor.")
 
 
 def brake_from(s: Session, rpm: float, rest: float) -> float:
@@ -179,10 +203,10 @@ def press_button(s: Session, rpm: float, rest: float) -> float:
                 raise Stopped
             raise Trouble("Nobody pressed the button for two minutes.")
     except Stopped:
-        board.run(1.5)
+        s.goes_dark()
+        board.run(0.5)
     finally:
         peak.close()
-    s.recover()
     return peak.volts - rest
 
 
@@ -191,46 +215,45 @@ def analyze_braking(run: Run) -> dict:
             for _, details in run.marks("STEP")]
     if not rows:
         raise Trouble(f"{run.folder} is not complete. Take the test again.")
-    button, disc_on = run.about["settings"]["button"], run.about["setup"] == "B"
+    k, disc_on = BOXES["rig"] | run.about["settings"], run.about["setup"] == "B"
     for row, (_, d) in zip(rows, rig.parts(run, "BRAKE")):
-        row["without_clamp"] = without_clamp(run, d, row["rest"])
+        row["without_clamp"] = without_clamp(d, run.about["drive"]["model"], row["rest"], k["capacitor"])
     most, would = max(r["rise"] for r in rows), max(r.get("without_clamp", 0.0) for r in rows)
-    if most > run.about["settings"]["most_rise"]:
-        clamp = "dead"
-    elif button:
-        clamp = "works alone"
-    else:       # Only the disc gives back so much that nobody can mistake a dead clamp for one that works
-        clamp = "works" if disc_on and would > PROOF * MOST_RISE else "not needed yet"
-    return {"good": clamp != "dead", "why": ["the bus rose too far: the clamp does not work"] if clamp == "dead" else [],
-            "button": button, "setup": run.about["setup"], "steps": rows, "highest_rise_V": most,
-            "without_clamp_V": would, "clamp": clamp, "to_rpm": rows[-1]["rpm"]}
+    # Only the disc gives back so much that nobody can mistake a dead clamp for one that works. With the red button the
+    # brake is short, and only the last speeds show it
+    enough = rows[-1]["rpm"] > 0.97 * k.get("last_rpm", 0.0) if k["button"] is True else would > k["proof"] * MOST_RISE
+    clamp = ("dead" if most > k["most_rise"] else "not needed yet" if not (disc_on and enough) else
+             "works alone" if k["button"] is True else "works")
+    dead = f"at {rows[-1]['rpm']:.0f} rpm the bus rose by {most:.1f} V: the clamp did not burn what the motor gave back"
+    return {"good": clamp != "dead", "why": [dead] if clamp == "dead" else [], "button": k["button"],
+            "setup": run.about["setup"], "steps": rows, "highest_rise_V": most, "without_clamp_V": would, "clamp": clamp,
+            "trouble": dead if clamp == "dead" else "", "to_rpm": rows[-1]["rpm"]}
 
 
-def without_clamp(run: Run, d: dict, rest: float) -> float:
+def without_clamp(d: dict, model: str, rest: float, capacitor: float) -> float:
     """V by which this braking would have lifted the bus, had nothing burned the energy: what the motor took out of the
     motion, less what its windings burned."""
-    amps, about = d["current_A"], run.about["drive"]
-    given = -d["torque_drive_Nm"] * d["actual_speed_rad_s"] - 1.5 * amps ** 2 * DRIVES[about["model"]]["line_resistance"]
+    burned = 1.5 * d["current_A"] ** 2 * DRIVES[model]["line_resistance"]
+    given = -d["torque_drive_Nm"] * d["actual_speed_rad_s"] - burned
     joule = float(np.sum(np.maximum(given[1:], 0.0) * np.diff(d["t"])))
-    return math.sqrt(rest ** 2 + 2.0 * joule / CAPACITOR) - rest
+    return math.sqrt(rest ** 2 + 2.0 * joule / capacitor) - rest
 
 
 def say_braking(r: dict) -> list[str]:
     rose, disc_on = f"rose by {r['highest_rise_V']:.1f} V at most", r["setup"] == "B"
-    first = f"Up to {r['to_rpm']:.0f} rpm the bus {rose}."
+    alone = "Without the supply the bus " if r["button"] is True else "The bus "
+    first = f"{alone}{rose}, up to {r['to_rpm']:.0f} rpm."
     if r["clamp"] == "dead":
         return [first, DEAD]
     if r["clamp"] == "works alone":
-        return [f"Without the supply the bus {rose}, up to {r['to_rpm']:.0f} rpm: the clamp also works alone."
-                if disc_on else f"Without the supply the bus {rose}, up to {r['to_rpm']:.0f} rpm. With the disc this row "
-                "comes once more, and asks much more of the clamp."]
+        return [f"{first[:-1]}: the clamp also works alone."]
     if r["clamp"] == "works":
         return [first, f"The clamp works: without it the bus would have risen by {r['without_clamp_V']:.0f} V "
                 "(calculated).", "Now the same row with the red button: add --button."]
     if disc_on:
-        return [first, "The motor gave back too little to prove that the clamp works. The next tests give back more, and "
-                "they watch the bus from their first turn."]
-    return [first, "The clamp has not been needed yet. With the disc it will be."]
+        return [first, "The motor gave back too little to prove that the clamp works. Take the row up to its last speed, "
+                "without --to."]
+    return [first, "The clamp has not been needed yet. With the disc this row comes once more, and asks much more of it."]
 
 
 # --- inertia ----------------------------------------------------------------------------------------------------------
@@ -290,8 +313,7 @@ def measure_inertia(s: Session, o) -> None:
     setup = rig.begin(s, "free", "B")
     need_full(s)
     kind = rig.model(s)
-    if setup == "B":
-        need_clamp(s)
+    need_clamp(s, setup == "B")
     known = disc(s) if setup == "B" else None
     added = feels_like(known) if known else 0.0
     before = s.older("inertia", s.serial)
@@ -308,6 +330,7 @@ def measure_inertia(s: Session, o) -> None:
     plate = 0.0 if s.board.virtual else RIG["sheet"]["metric"]["added_inertia"][f"adapter_{kind}"]
     s.record(setup, added_inertia=added, disc=known, face_plate_inertia=plate, turn_at_rpm=60.0,
              torque_per_amp=s.book.drive(s.serial)["torque_per_amp"]["value"])
+    rig.feel(s, setup)
     still_alive(s, TURN_AT / RPM)
     with s.armed():
         if not chosen:
@@ -464,11 +487,10 @@ def say_inertia(r: dict) -> list[str]:
 
 def keep_inertia(book: Book, run: Run, r: dict) -> None:
     if "pairs" in r:
-        known = run.about["settings"].get("disc")
-        if known:
-            book.content["disc"] = known
         book.note(run.about["drive"]["serial"], "rotor_inertia", {"value": r["rotor"], "error": r["rotor_error"]},
                   run.folder)
+        if run.about["settings"].get("disc"):
+            book.content["disc"] = run.about["settings"]["disc"]
 
 
 # --- speed ------------------------------------------------------------------------------------------------------------
@@ -498,6 +520,7 @@ def measure_speed(s: Session, o) -> None:
                      f"brakes harder and harder, up to {hardest:.0f} N·m.\nRotor and disc then hold {energy:.0f} J: "
                      "enough to break a finger. Press the red button at the first strange noise.")
     s.record("B", to=top, hardest=hardest)
+    rig.feel(s, "B")
     still_alive(s, top)
     with s.armed():
         rest = rest_voltage(s)

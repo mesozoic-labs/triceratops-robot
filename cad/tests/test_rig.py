@@ -270,7 +270,7 @@ def test_the_guide_names_the_sizes_of_the_model():
         f"{bracket - m.ARM['X6']:.0f} mm for the {m.ARM['X6']:.0f} mm hole": "bracket of the load line",
         f"inner hole, {m.RING_BORE:.0f} mm": "cork ring",
         f"{m.DRIVES['X4'].body_d + 5:.0f} mm for the X4, {m.DRIVES['X6'].body_d + 5:.0f} mm for the X6": "bare spot",
-        f"can press with up to {calc.PEAK['X6'] / m.ARM['X6'] * 1000:.0f} N": "force",
+        f"can press with up to {calc.PEAK['X6'] / m.ARM['X4'] * 1000:.0f} N": "force, an X6 in the short hole",
         f"body is {SIZE_OF_CELL}, with a thread": "load cell",
         f"{bought.BRACKETS[0]:g} to {bought.BRACKETS[1]:g} mm thick where the screws go through": "brackets",
         f"circle of small holes, **{calc.TIGHTEN['M4']:g} N·m**": "output of the X6",
