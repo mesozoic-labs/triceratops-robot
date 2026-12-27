@@ -194,9 +194,15 @@ jobs:
         run: python -m pytest -q -rs --durations=8 simulation/tests
 
   measuring:
-    name: Measuring programs
+    name: Measuring programs (${{ matrix.name }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: motor rig, tests: test/test_rig.py}
+          - {name: leg and everything else, tests: test --ignore test/test_rig.py}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -206,7 +212,8 @@ jobs:
           cache-dependency-path: ros2_ws/src/trike_bench/setup.py
       - run: python -m pip install pytest==9.2.0 -e ros2_ws/src/trike_bench
       - name: They find the truth about simulated motors, and stop when they should
-        run: python -m pytest -q -rs --durations=8 ros2_ws/src/trike_bench/test
+        working-directory: ros2_ws/src/trike_bench
+        run: python -m pytest -q -rs --durations=8 ${{ matrix.tests }}
 
   ros:
     name: ROS 2
