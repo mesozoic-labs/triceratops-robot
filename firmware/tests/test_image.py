@@ -104,14 +104,19 @@ class ImageTest(unittest.TestCase):
         chip = Teensy(FOLDER, **options)
         if wired:
             chip.drive(STOP, False)
-            chip.drive(CONTACTOR, True)
-            # Somebody presses START as soon as the board permits it. Without the permit the contactor opens.
-            chip.wiring = lambda pin, level: chip.drive(CONTACTOR, not level) if pin == PERMIT else None
-            chip.volts[BUS_VOLTAGE] = 48.0 / DIVIDER
             chip.volts[BUS_CURRENT] = 1.65
+            # Somebody presses START as soon as the board permits it. Without the permit the contactor opens.
+            chip.wiring = lambda pin, level: self.contactor(chip, level) if pin == PERMIT else None
+            self.contactor(chip, False)
         for can in chip.can:
             can.blocked = True       # nobody on the bus acknowledges
         return chip
+
+    @staticmethod
+    def contactor(chip: Teensy, closed: bool) -> None:
+        """Its line to the board, and the 48 V behind it."""
+        chip.drive(CONTACTOR, not closed)
+        chip.volts[BUS_VOLTAGE] = 48.0 / DIVIDER if closed else 0.0
 
     def connect(self, chip: Teensy, fast: bool = True) -> Cable:
         chip.run(320_000)
@@ -186,7 +191,7 @@ class ImageTest(unittest.TestCase):
         chip.volts[BUS_CURRENT] = 1.65 + 0.045 * 10.0
         c = self.connect(chip)
         chip.wiring = lambda pin, level: None  # the contactor is closed, although nobody has permitted it
-        chip.drive(CONTACTOR, False)
+        self.contactor(chip, True)
         who = c.hello()
         self.assertEqual((who.config_hash, who.virtual_board, who.profile), (msg.CONFIG_HASH, 0, 0))
         self.assertEqual(who.reset_cause, msg.ResetCause.POWER)
@@ -232,6 +237,20 @@ class ImageTest(unittest.TestCase):
         self.assertFalse(chip.level(PERMIT))
         drives.heard.clear()
         c.run(0.2)
+        self.assertFalse([d for _, _, d in drives.heard if d[0] in (0xA1, 0xA2, 0xA9)])
+
+    def test_a_wire_leads_around_the_contactor(self) -> None:
+        """The motors have power while it is open. No red button could cut that, so no motor may start."""
+        chip = self.start()
+        chip.wiring = lambda pin, level: chip.drive(CONTACTOR, not level) if pin == PERMIT else None
+        chip.volts[BUS_VOLTAGE] = 48.0 / DIVIDER
+        c, drives = self.bench(chip)
+        c.hold(kp=20.0, kd=0.5)
+        drives.heard.clear()
+        ack = c.answer(msg.Request(action=msg.Action.ARM))
+        self.assertEqual((ack.result, ack.detail), (msg.Result.NOT_READY, msg.Fault.CONTACTOR_STUCK))
+        c.run(0.2)
+        self.assertEqual((c.state, c.status.faults), (msg.State.OFF, 0))
         self.assertFalse([d for _, _, d in drives.heard if d[0] in (0xA1, 0xA2, 0xA9)])
 
     def test_twelve_drives(self) -> None:
