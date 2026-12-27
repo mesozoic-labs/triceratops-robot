@@ -58,6 +58,16 @@ def test_the_thermostat_keeps_the_motor_where_it_should_be():
     assert np.abs(np.diff(torque)).max() < 0.5      # no blow against the lever arm
 
 
+@pytest.mark.parametrize("good, tau, first", [(6.6, 9.0, 10.0), (8.6, 9.0, 15.0), (8.6, 25.0, 20.0)])
+def test_a_weak_motor_does_not_get_too_hot(good, tau, first):
+    """The board stops a motor at 85 °C, and nobody gets an answer. The motor has three times the heat that it can take,
+    and is still warm from the position before."""
+    t, motor, room, torque = warm_up(good, tau, 60.0, first=first, begin=22.0)
+    assert motor.max() <= 81.0
+    answer = for_good(t, motor, room, torque)
+    assert answer.low < good < answer.high
+
+
 def test_a_motor_that_is_warm_already():
     """The second position of `hold` begins with a motor of 45 °C."""
     answer = for_good(*warm_up(8.2, 25.0, 60.0, begin=23.0))

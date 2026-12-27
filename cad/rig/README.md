@@ -228,22 +228,33 @@ The build program writes it from the model. `sheet` has one entry for metric and
 ### How exact the programs are
 
 Every result names its own error. The truth should lie inside it in 95 of 100 cases. **Nobody has measured a real motor
-yet.** So the programs were tried on 27 December 2026 with 5 healthy virtual motors, whose true values are known.
+yet.** So the programs were tried on 27 December 2026 with 64 healthy virtual motors, whose true values are known.
 Friction, play, torque per ampere, rotor, heat and delay were different for each motor, at random. So were the errors of
-the load cell and of the scale, up to 0.4 and 0.3 %, and the warmth of the room. Not one of the 40 results
-lay outside the error that it names (simulated):
+the load cell (up to 0.4 %), of the scale (0.3 %) and of the motor's own thermometer (1 K), and the warmth of the room.
+Not one of the 1008 results lay outside the error that it names (simulated):
 
 | Result | X4: error it names (±) | X4: farthest off | X6: error it names (±) | X6: farthest off |
 | --- | --- | --- | --- | --- |
-| Torque per ampere | 0.9 to 1.0 % | −0.4 to +0.3 % | 0.9 to 1.0 % | −0.5 to +0.2 % |
-| Delay, 99 of 100 steps | 1.5 ms | +0.0 to +0.1 ms | 1.5 ms | −0.1 to −0.0 ms |
-| Torque for good, `hold` | 3.6 to 6.9 % | −3.1 to +0.6 % | 7.4 to 8.9 % | +0.1 to +1.4 % |
-| How much the gear gives | 1.5 to 3.6 % | +0.2 to +0.4 % | 0.8 to 2.0 % | +0.3 to +0.5 % |
-| Inertia of the rotor | 3.2 to 4.2 % | −0.7 to +2.1 % | 3.3 to 4.2 % | −1.5 to +1.2 % |
+| Torque per ampere | 0.9 to 1.3 % | −0.5 to +0.5 % | 0.9 to 4.3 % | −0.5 to +2.4 % |
+| Friction in the gear | 0.02 to 0.07 N·m | −0.01 to +0.02 N·m | 0.05 to 0.44 N·m | −0.06 to +0.07 N·m |
+| Delay, 99 of 100 steps | 1.5 ms | −0.2 to +0.4 ms | 1.5 ms | −0.3 to +0.2 ms |
+| Torque for good, `hold` | 1.9 to 11.6 % | −2.5 to +3.0 % | 2.6 to 24.0 % | −6.3 to +5.0 % |
+| From the winding to the plate, K/W | 15 to 35 % | −5 to +7 % | 10 to 37 % | −4 to +11 % |
+| From the plate to the air, W/K | 16 to 45 % | −15 to +1 % | 11 to 50 % | −25 to +3 % |
+| How much the gear gives | 1.1 to 9.0 % | −2.4 to +2.2 % | 0.7 to 5.3 % | −0.6 to +2.8 % |
+| Inertia of the rotor | 3.0 to 3.3 % | 0 to +2.1 % | 3.0 to 3.9 % | +0.2 to +2.7 % |
+
+63 of these 64 motors got their full limits in one evening. The last one was refused by mistake, and that mistake is
+repaired. No motor was called better than it is. But for 33 of them `hold` ended with `TOO CLOSE TO CALL`, because the
+limits of the [table](#what-the-answers-decide) lie closer together than one evening can tell apart.
 
 What no error covers:
 
-- **The wrong hole,** when nobody notices it (point 6 of [Torque from the load cell](#torque-from-the-load-cell)).
+- **The wrong hole** in the first `torque-constant`, when nobody looks (point 6 of
+  [Torque from the load cell](#torque-from-the-load-cell)). `scaling` finds it out.
+- **The motor's own thermometer.** `hold` goes by it, and its error counts with 1 K. If it shows a tenth less than the
+  warmth of its copper, the result is about 4 % too high, with a fifth less about 8 % (simulated). The program [notices
+  it](#holding-torque-at-0-rpm) only when it stands still, or when the metal around the motor is warmer than it says.
 - **A scale that is wrong.** If it shows 5 % too much, the inertia comes out 5 % too large.
 - **The next motor.** You measure one, and the next one may be some percent weaker.
 - **The leg.** It [cools a drive less](#what-is-less-exact-than-on-a-full-bench) than the rig.
@@ -305,7 +316,10 @@ Force = change of the reading in mV/V ÷ slope. Torque = force × lever length, 
 6. **Look in which hole the load line hangs.** No sensor sees it before the torque per ampere is known, and the wrong
    hole makes every torque a third too small or half too large. An X4 in the 160 mm hole looks like a motor that counts
    peak amperes (0.69 times the maker's figure), and an X6 that does count them looks like a good one in the 110 mm hole
-   (1.03 times). Only the test with the disc finds that out.
+   (1.03 times). `scaling` comes next and finds that out, because all its torques then seem 1.45 or 0.69 times as large
+   as the manual says. The disc finds it once more. From then on every program that presses on the locked arm goes up
+   and down first, for 8 seconds, and compares load cell and amperes. Not by one quick push: a gear that sticks lets the
+   arm stand anywhere within its friction, and that can look like the wrong hole or hide it.
 
 **Most torque that a program may ask for:** 21 N·m from an X4 and 37.8 N·m from an X6. Up to there nothing slips, and
 every part holds twice as much before it bends or breaks. No question needs more. At the drives' own peak of 36 and
@@ -317,10 +331,12 @@ Let the torque rise over 0.2 s or longer, or jump by 8 N·m at most with an X4 a
 
 ### Holding torque at 0 rpm
 
-**Keep the temperature and watch the torque.** Press with 10 N·m (X4) or 15 N·m (X6) until the motor's own sensor
-shows 78 °C. That lies between two limits: the controller warns at 75 °C and stops the drive at 85 °C. From then on take
-torque away, just so much that the motor stays at 78 °C. The plate goes on getting warmer for hours, so the torque goes
-on falling, more and more slowly. Nobody has to wait for its end: 30 to 90 minutes of the curve show where it leads.
+**Keep the temperature and watch the torque.** Press with 10 N·m (X4) or 15 N·m (X6) until the motor's own sensor shows
+78 °C. That lies between two limits: the controller warns at 75 °C and stops the drive at 85 °C. From then on take
+torque away, just so much that the motor stays at 78 °C. A weak motor that is still warm gains 20 K in a minute, so
+begin a little earlier with it: the program looks a third of a minute ahead. The plate goes on getting warmer for hours,
+so the torque goes on falling, more and more slowly. Nobody has to wait for its end: 30 to 90 minutes of the curve show
+where it leads.
 
 Do not hold a fixed torque and wait until the temperature looks steady. The aluminium of rig and arm needs hours for the
 last degrees. Whoever stops when the motor gets less than 1 K warmer in ten minutes reads 2 to 14 % too much, the more

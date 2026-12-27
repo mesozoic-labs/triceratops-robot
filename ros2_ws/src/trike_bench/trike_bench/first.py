@@ -165,7 +165,9 @@ def analyze(run: Run) -> dict:
     for settings, d in rig.parts(run, "COAST"):
         away = np.abs(d["actual_pos_rad"] - d["actual_pos_rad"][-1]) > STILL
         stops[settings["by"]] = float(d["t"][away][-1]) if away.any() else 0.0
-        if not np.ptp(d["actual_pos_rad"][d["t"] > d["t"][-1] - 0.25]) < STILL:     # also if it did not answer
+        # The run ended when it had stood for 0.25 s by the computer's clock. The board's clock is some ms away from it.
+        # With the same 0.25 s here, a good motor of our campaign was "proven" dangerous
+        if not np.ptp(d["actual_pos_rad"][d["t"] > d["t"][-1] - 0.2]) < STILL:      # also if it did not answer
             proven.append(f"told to let go ({settings['by']}), it went on turning")
     if off < len(told):
         proven.append("it went on turning when the board fell silent")

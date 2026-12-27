@@ -26,6 +26,7 @@ POSITIONS = {"built": "as in chapter 4", "out": "one full turn farther out than 
 TURN = 0.00125                      # m that a full turn moves the rod end: M8
 UNEVEN = 0.03                       # by which a rotor angle that nobody tried may be worse than the worst of three
 COLD = 45.0                         # °C, below which hands may go to the motor again
+OTHER = 0.12                        # by which N·m per ampere may have changed before an older run no longer counts
 # The three thermistors of the rig, step 13 of chapter 5: where they sit, and between which °C they can be right
 THERMISTORS = (("on the motor", 0.0, 90.0), ("on its plate", 0.0, 90.0), ("in the air", 5.0, 45.0))
 AROUND = ("housing (number 1)", "plate (number 2)")
@@ -246,15 +247,15 @@ def measure(s: Session, o) -> None:
     if not 0.5 < first <= most:
         raise Trouble(f"The rig takes up to {most:g} N·m.")
     cell = arm(s, o.hole)
-    done = found(s.older("hold", s.serial))
+    known = drive.get("torque_per_amp", {})
+    per_amp = known.get("value") or DRIVES[kind]["torque_per_phase_arms"]
+    done = found(s.older("hold", s.serial), per_amp)
     place = where(s, done)
     idle = s.person.number("What does the supply show now, in amperes?", 0.0, 10.0)
     s.person.confirm(f"The motor presses on the locked arm, with {first:g} N·m at first. When its own sensor shows "
                      f"{heat.TARGET:.0f} °C, the torque goes down so that it stays that warm. That takes {LEAST:.0f} to "
                      f"{o.minutes:.0f} minutes, and then it stops by itself. Stay near it. Motor and plate get up to "
                      f"85 °C hot. Whenever you look, write down the amperes that the supply shows.")
-    known = drive.get("torque_per_amp", {})
-    per_amp = known.get("value") or DRIVES[kind]["torque_per_phase_arms"]
     s.record("A", every=max(1, round(50 / o.heat_speed)), **cell.settings(), torque=first, position=place, idle_A=idle,
              heat_speed=o.heat_speed, longest=o.minutes, rotor_inertia=heaviest(drive),
              known={x: known[x] for x in ("value", "error", "motor_C") if x in known})
@@ -351,12 +352,15 @@ def ways_of_the_heat(watts: float, r: dict) -> dict:
             "mount_to_air_error": abs(to_air[1] - to_air[0]) / 2.0 + to_air[1] * math.hypot(1.4 / watts, 1.4 / plate[1])}
 
 
-def found(runs: list[Run]) -> dict[str, dict]:
-    """{position: result} of the good runs. Where one was measured twice, the lower result counts."""
+def found(runs: list[Run], per_amp: float | None) -> dict[str, dict]:
+    """{position: result} of the good runs. Where one was measured twice, the lower result counts. per_amp: N·m per
+    ampere, as `torque-constant` says now. A run that believed in quite another number had the load line in the wrong
+    hole, or a load cell with a wrong factor. All its torques are wrong."""
     best: dict[str, dict] = {}
     for run in runs:
-        r = run.result
-        if r.get("good") and "low" in r and r.get("position") in POSITIONS:
+        r, believed = run.result, believed_in(run)
+        if (r.get("good") and "low" in r and r.get("position") in POSITIONS
+                and not (per_amp and believed and abs(believed / per_amp - 1.0) > OTHER)):
             place = r["position"]
             if place not in best or r["for_good"] < best[place]["for_good"]:
                 best[place] = r | {"times": best.get(place, {}).get("times", 0) + 1}
@@ -365,13 +369,18 @@ def found(runs: list[Run]) -> dict[str, dict]:
     return {p: best[p] for p in POSITIONS if p in best}
 
 
+def believed_in(run: Run) -> float | None:
+    """N·m per ampere, as the calibration file said when the run began."""
+    return (run.about["settings"].get("known") or {}).get("value")
+
+
 def three_positions(result: dict, run: Run) -> dict:
     """The rotor's angle decides how unevenly the windings get warm. The weakest of three positions counts."""
     if not result["good"]:
         return result
     before = [r for r in older(run.folder.parent, "hold", [run.about.get("made_on")], run.about["drive"]["serial"])
               if r.folder != run.folder]
-    all_of_them = found([*before, Run(run.folder, run.about, {}, [], result)])
+    all_of_them = found([*before, Run(run.folder, run.about, {}, [], result)], believed_in(run))
     missing = [p for p in POSITIONS if p not in all_of_them]
     worst = min(all_of_them.values(), key=lambda r: r["for_good"])
     low, high = min(r["low"] for r in all_of_them.values()), min(r["high"] for r in all_of_them.values())

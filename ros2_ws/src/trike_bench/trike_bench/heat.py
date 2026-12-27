@@ -34,6 +34,7 @@ INSIDE = (0.45, 0.2)    # share of the rise between winding and case, and how fa
 QUICK = 1.0             # minutes that the winding needs to get away from its case
 CLOSE = 0.012           # of the torque: with a smaller doubt about the end the run has lasted long enough
 TARGET = TEMPERATURE["limit"] - 7.0     # °C, that a motor is kept at. The board stops it at the limit
+AHEAD, RUNS = 0.3, 3.0  # minutes that the thermostat looks ahead, and K beyond the target that make it let go quickly
 COLDER, WHILE = 5.0, 1.0    # K that a motor may seem colder than the metal around it, and for how many minutes
 MOVES = 1.5             # K, by which a thermometer has to change to be called alive
 
@@ -52,21 +53,28 @@ class ForGood:
 class Keeper:
     """Finds the torque with which a motor stays as warm as it is. It warms up with `first`. As soon as its own sensor
     counts beyond the target, the torque goes down, slowly, so that the sensor flickers between the target and one more.
-    What the torque does then says much sooner where it ends than a temperature that creeps up for hours."""
+    What the torque does then says much sooner where it ends than a temperature that creeps up for hours.
+
+    A weak motor that is still warm from the last run gets warmer by 20 K in a minute. So the thermostat looks ahead, and
+    lets go quickly while the motor is about to run far beyond the target. Without that, the board stopped 2 to 9 of 100
+    good X6 at 85 °C (simulated)."""
 
     def __init__(self, first: float, target: float = TARGET) -> None:
         self.torque, self.target, self.reached = first, target, False      # N·m, °C
         self._most = self._share = first ** 2           # heat goes with the square of the torque
-        self._last: float | None = None
+        self._seen: list[tuple[float, float]] = []      # (minute, °C), as far back as it looks ahead
 
     def __call__(self, minutes: float, motor_C: float) -> float:
         """The torque from now on. Call it every two seconds or so."""
-        pause = 0.0 if self._last is None else minutes - self._last
-        self._last = minutes
-        self.reached |= motor_C > self.target
+        pause = minutes - self._seen[-1][0] if self._seen else 0.0
+        self._seen = [x for x in self._seen if x[0] > minutes - AHEAD] + [(minutes, motor_C)]
+        since, was = self._seen[0]
+        beyond = motor_C - self.target + (AHEAD * (motor_C - was) / (minutes - since) if minutes > since else 0.0)
+        self.reached |= motor_C > self.target or beyond > RUNS
         if self.reached:
             short = self.target + 0.5 - motor_C
-            self._share = min(self._share * (1.0 + min(max(0.12 * short, -0.6), 0.3) * pause), self._most)
+            change = -0.3 * beyond if beyond > RUNS else min(max(0.12 * short, -0.6), 0.3)      # share of the heat, 1/min
+            self._share = min(self._share * max(1.0 + change * pause, 0.5), self._most)
             now = self._share * (1.0 + 0.03 * min(max(short, -4.0), 4.0))
             self.torque = math.sqrt(min(max(now, 0.0), self._most))
         return self.torque

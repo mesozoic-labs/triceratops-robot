@@ -152,7 +152,7 @@ def measure(s: Session, o) -> None:
     mode = o.by if s.full else "torque"
     cell = arm(s, o.hole)
     s.person.confirm(f"The motor presses the arm up, {o.steps} times in turn with {low:g} and {high:g} N·m. It "
-                     f"knocks. It takes {o.steps * PERIOD + 5:.0f} seconds.")
+                     f"knocks. It takes {o.steps * PERIOD + rig.push_seconds(s):.0f} seconds.")
     log = s.record("A", **cell.settings(), low=low, high=high, farther=farther, steps=o.steps, by=mode)
     make = (lambda v: motion(extra=v)) if mode == "motion" else torque
     port = s.board.port

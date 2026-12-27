@@ -421,7 +421,7 @@ def check(path):
 
 
 @pytest.mark.parametrize("words", ["press --force 910", "hold --torque nan", "delay --steps 0", "inertia --torque 30",
-                                   "stumble --speeds 0.5 5", "warm --window 0", "stops --times -1"])
+                                   "stumble --speeds 0.5 5", "warm --force 5", "stops --times -1"])
 def test_a_slip_of_the_finger_ends_before_anything_starts(words, capsys):
     with pytest.raises(SystemExit):
         cli.parser().parse_args(words.split())
@@ -461,8 +461,9 @@ def test_the_example_run_gives_its_result_again():
         assert again[name] == pytest.approx(run.result[name], rel=1e-4)
 
 
-def test_a_question_that_nobody_answers_does_not_fill_the_disk(tmp_path, monkeypatch):
-    """The board tells 500 times a second how it is, and all of that was written while somebody was away: 0.3 GB an hour."""
+def test_a_question_that_nobody_answers(tmp_path, monkeypatch):
+    """Whoever thinks for three minutes finds the contactor as it was. And the disk does not fill meanwhile: the board
+    tells 500 times a second how it is, and all of that was written while somebody was away, 0.3 GB an hour."""
     bench, world = Bench(tmp_path), World("bench")
     bench.know("direction")
     waited = {}
@@ -480,6 +481,8 @@ def test_a_question_that_nobody_answers_does_not_fill_the_disk(tmp_path, monkeyp
         s.person.ask("Are you there?")
         back = s.board.time
         s.board.run(2.0)
+        assert s.board.status.inputs & msg.Input.CONTACTOR_CLOSED
+    assert not [e for e in read(log.folder).events if "CONTACTOR_CLOSED off" in e["details"] and int(e["t_us"]) <= back]
     clock = read(log.folder)["t_us"]
     quiet = (clock > back - 110_000_000) & (clock < back - 1_000_000)
     assert 100 <= quiet.sum() <= 120                    # one row a second

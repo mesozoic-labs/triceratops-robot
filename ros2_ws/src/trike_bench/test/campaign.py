@@ -118,16 +118,19 @@ def evening(n: int) -> dict:
                found["clock_error_ms"] + half)
     held, plain = {}, hold.sweep
 
-    def presses(*arguments, **more):    # The holding is over, now it presses up and down
+    def presses(*arguments, **more):    # The holding is over, now it presses up and down, and warmth takes its time again
         last[0] = bench.world.present["supply_A"]
+        bench.world.set(winding_heat=FAST, case_heat=FAST * real["case_heat"])
         return plain(*arguments, **more)
 
     looks_at = {"What does the supply show now": lambda _: f"{bench.world.present['supply_A']:.2f}",
                 "did you write down last": lambda _: f"{last[0]:.2f}"}
     for place, turned in TURNS.items():
+        warm = 25 if place == "built" else 44           # °C. From 45 on hands may turn the rod end
         with mock.patch.object(hold, "sweep", presses):
             held = go("hold", "--heat-speed", f"{FAST:g}", name=f"hold {place}", bench="arm", heat_speed=FAST,
-                      answers=looks_at | {"upper rod end sit": place}, real={"rod_out": turned})
+                      answers=looks_at | {"upper rod end sit": place}, real={"rod_out": turned},
+                      prepare=lambda world, warm=warm: world.command(f"heat 1 {warm}"))
         if held:        # by_hand() knows nothing of magnets that get weaker when they are warm
             true = good * (1.0 + real["kt_warm"] * (held["room_C"] + hold.RISE - 25.0))
             middle = 0.5 * (held["low"] + held["high"])

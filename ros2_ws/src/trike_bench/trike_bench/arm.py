@@ -178,7 +178,7 @@ def measure_sweep(s: Session, o) -> None:
     s.person.confirm(f"The motor presses the arm up and down against the load cell, "
                      f"{f'once with {little:.0f} N·m, then ' if little else ''}{turns} times slowly, with up to "
                      f"{most:.0f} N·m. The arm moves by less than half a degree. It takes "
-                     f"{turns * 4 * most / rate + (8 if little else 0) + 5:.0f} seconds.{more}")
+                     f"{turns * 4 * most / rate + (8 if little else 0) + rig.push_seconds(s):.0f} seconds.{more}")
     s.record("A", **cell.settings(), most=most, rate=rate, full=s.full,
              torque_per_amp=s.motor.get("torque_per_amp", {}).get("value"))
     with s.armed():

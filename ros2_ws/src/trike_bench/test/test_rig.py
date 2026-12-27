@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from bench import Bench, Trouble
 
-from trike_bench import cli, delay, drives, first, hold, report, rig
+from trike_bench import cli, delay, disc, drives, first, hold, report, rig
 from trike_bench import link_messages as msg
 from trike_bench.board import Board
 from trike_bench.log import read
@@ -18,6 +18,11 @@ from trike_bench.robot import CONTROL, DRIVES, RIG
 
 DISC = {"steel disc weigh": "3.7615", "mm is it wide": "320", "hole in its middle": "8.4"}
 MOTORS = {"x4": 1, "x6": 2}         # and the seed: two motors that differ in direction, scales and rotor
+MOVING = {"first-motion": "A", "direction": "A", "remember": "A", "torque-constant": "A", "scaling": "A", "gear": "A",
+          "delay": "A", "hold": "A", "quiet": "A", "first-braking": "B", "inertia": "free", "speed": "B", "brake": "C",
+          "stops": "A"}             # every command that gives a motor torque, and the setup that these tests answer
+PLACE = {"A": "arm", "B": "disc", "C": "brake", "free": "free"}
+POWER_CUTS = {"supply off, wait": "supply off", "Switch OUTPUT on": "supply on", "Turn the red button back": "release"}
 
 
 @pytest.fixture(params=MOTORS)
@@ -106,14 +111,12 @@ def test_another_program_inside_the_motor(tmp_path):
     assert not bench.book.known("V1") and "nothing that was measured before counts" in bench.person.text
 
 
-@pytest.mark.parametrize("command", ["first-motion", "direction", "remember", "torque-constant", "scaling", "gear", "delay",
-                                     "hold", "quiet", "first-braking", "inertia", "speed", "brake", "stops"])
+@pytest.mark.parametrize("command", MOVING)
 def test_every_command_says_which_motor_it_believes_to_have(tmp_path, command):
     """No motor tells its serial number. Only the person can see that another one sits on the rig."""
     bench = Bench(tmp_path, 1, dut="x4")
     bench.know("direction", "torque_per_amp", "motion")
-    setup = {"speed": "B", "brake": "C", "scaling": "A", "first-braking": "B", "inertia": "free"}.get(command, "A")
-    place = {"A": "arm", "B": "disc", "C": "brake", "free": "free"}[setup]
+    setup, place = MOVING[command], PLACE[MOVING[command]]
     try:                                                    # quiet and remember move only after a question of their own
         bench.run(command, bench=place, answers={"How does the rig stand": setup, "Type yes": "no",
                                                  "(y or n)": "n"} | DISC)
@@ -241,7 +244,10 @@ def test_a_first_run_in_which_something_does_not_fit(tmp_path):
     assert first.analyze(good)["good"]
     begin = {name: good.marks(name)[-1][0] for name in ("PUSH", "COAST", "TURN")}
     t, angle, speed, missed = (good[name] for name in ("t_us", "actual_pos_rad", "actual_speed_rad_s", "drop_count"))
-    still, gone = angle.copy(), angle.copy()
+    still, gone, just = angle.copy(), angle.copy(), angle.copy()
+    end = good.marks("COAST_END")[-1][0]
+    just[(t > begin["COAST"]) & (t < end - 0.24e6)] -= 0.1              # comes to rest 0.24 s before the end
+    assert first.analyze(dataclasses.replace(good, samples=good.samples | {"actual_pos_rad": just}))["good"]
     still[t <= good.marks("COAST")[0][0]] = 0.0                         # no angle beside the orders for its torque
     after = t > begin["COAST"]
     gone[after] += 1e-6 * (t[after] - begin["COAST"])                   # goes on with 1 rad/s after its motion mode
@@ -308,9 +314,6 @@ def turned_by_hand(bench, degrees):
         board.run(0.5)
         return ""
     return deed
-
-
-POWER_CUTS = {"supply off, wait": "supply off", "Switch OUTPUT on": "supply on", "Turn the red button back": "release"}
 
 
 def test_remember(fresh):
@@ -565,6 +568,24 @@ def test_the_same_position_does_not_count_twice(tmp_path):
     limp(bench)
 
 
+def test_an_old_run_with_a_wrong_load_cell_does_not_count(tmp_path):
+    """The disc or a better scale shows that the factor of the load cell was wrong. After that `torque-constant` says
+    something else, and what `hold` found before is not true any more. It was the lowest, and so it would have counted."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    real = by_hand(bench.real, 8.0, tau=8.0)
+    book = bench.book
+    book.content["load_cell"]["newton_per_mV_per_V"] *= 0.8
+    known = book.content["drives"]["V1"]
+    for entry, name in (("torque_per_amp", "value"), ("motion", "torque_range"), ("motion", "kp_max"), ("motion", "kd_max")):
+        known[entry][name] *= 0.8
+    book.save()
+    assert hold_in(bench, "built", real)["worst_for_good"] == pytest.approx(6.4, rel=0.05)
+    bench.know("direction", "torque_per_amp", "motion")
+    result = hold_in(bench, "out", real)
+    assert result["missing"] == ["built", "in"] and result["worst_for_good"] == pytest.approx(8.0, rel=0.05)
+
+
 @pytest.mark.parametrize("kind", ["X4", "X6"])
 @pytest.mark.parametrize("inertia", [None, 0.0106, 0.1063])
 def test_the_verdict_takes_the_lower_end(kind, inertia):
@@ -617,6 +638,33 @@ def test_the_load_line_hangs_in_the_other_hole(tmp_path, command):
         bench.run(command, "--hole", "160", bench="arm", arm_length=0.11, answers=ARM)
 
 
+@pytest.mark.parametrize("seed, sticks", [(1, (1.8, 1.5, 1.25)), (3, (1.2, 1.5, 1.2)), (20261348, (1.75, 1.4, 1.01))])
+def test_a_gear_that_sticks_does_not_confuse_the_holes(tmp_path, seed, sticks):
+    """Three healthy X6, whose first value is 6 % too high. Two quick pushes let the arm stand anywhere within its
+    friction. That hid the wrong hole here, and it sent another motor away from the right one."""
+    real = dict(zip(("friction", "friction_static", "friction_minus"), sticks))
+    bench = Bench(tmp_path, seed, dut="x6", real=real)
+    bench.know("direction", "torque_per_amp")
+    book = bench.book
+    known = book.drive(*book.content["drives"])["torque_per_amp"]
+    known |= {"value": 1.063 * known["value"], "error": 0.07 * known["value"]}
+    book.save()
+    with pytest.raises(Trouble, match="hangs in the 110 mm hole, not in the 160 mm hole"):
+        bench.run("scaling", bench="arm", arm_length=0.11, answers=ARM)
+    limp(bench)
+    result = bench.run("scaling", bench="arm", answers=ARM)
+    assert result["good"], result["why"]
+
+
+def test_an_x6_whose_gear_holds_all_of_the_torque_back(tmp_path, monkeypatch):
+    """The board does not know its name and gives it 3 N·m. Then nobody can judge the hole, and nobody blames it."""
+    monkeypatch.setattr(rig, "first_torque", lambda motor: 3.0)
+    bench = Bench(tmp_path, 1, dut="x6", real={"friction": 2.0, "friction_static": 1.2, "friction_minus": 1.1})
+    bench.know("direction", "torque_per_amp")
+    bench.run("torque-constant", bench="arm", answers=ARM)
+    assert "LOOK AT THIS FIRST" not in bench.person.text
+
+
 def test_the_first_value_in_the_wrong_hole(tmp_path):
     """Nothing is known yet that could show it. So the program asks for a look, and the disc finds it out later."""
     bench = Bench(tmp_path, 1, real={"kt": 1.8})
@@ -636,6 +684,17 @@ def test_a_motor_that_counts_peak_amperes_in_the_long_hole(tmp_path):
     assert result["good"] and result["of_the_maker"] == pytest.approx(0.707, rel=0.03)
     assert "counts peak amperes, not rms. That is no fault." in bench.person.text
     assert "which hole is it" not in bench.person.text
+
+
+def test_a_motor_that_counts_peak_amperes_in_the_short_hole(tmp_path):
+    """It looks like a good X6. But then all commands of its motion mode seem half as strong again."""
+    bench = Bench(tmp_path, 1, dut="x6", real={"kt": 2.1 * math.sqrt(0.5)})
+    bench.know("direction")
+    result = bench.run("torque-constant", bench="arm", arm_length=0.11)
+    assert result["good"] and result["of_the_maker"] == pytest.approx(1.03, rel=0.03)
+    result = bench.run("scaling", bench="arm", arm_length=0.11, answers=ARM)
+    assert not result["good"] and "motion" not in drive(bench)
+    assert "whether the load line hangs in the hole that you named (160 mm)" in " ".join(result["why"])
 
 
 def test_the_load_cell_is_wired_the_wrong_way_round(tmp_path):
@@ -959,10 +1018,14 @@ def test_a_file_of_the_virtual_board_is_refused_on_a_real_one(tmp_path):
         bench.run("find")
 
 
-def test_nobody_says_yes(tmp_path):
+@pytest.mark.parametrize("command", MOVING)
+def test_nobody_types_yes(tmp_path, command, monkeypatch):
+    """Every command asks before a motor gets its torque, and only the whole word counts."""
     bench = Bench(tmp_path, 1)
-    bench.know()
-    with pytest.raises((Trouble, KeyboardInterrupt)):
-        bench.run("first-motion", answers={"Type yes": "no"})
-    assert not list((tmp_path / "runs").glob("*/result.yaml"))
-    assert math.isclose(angle(bench), 0.0, abs_tol=1.5)
+    bench.know("direction", "torque_per_amp", "motion")
+    monkeypatch.setattr(Board, "arm", lambda board: pytest.fail("Nobody has typed yes, and the motor gets its torque"))
+    monkeypatch.setattr(disc, "need_clamp", lambda s: None)
+    with pytest.raises(Trouble, match="Nothing has moved"):
+        bench.run(command, bench=PLACE[MOVING[command]], deeds=POWER_CUTS, answers=DISC | {
+            "How does the rig stand": MOVING[command], "Type yes": "y", "What does the supply show": "0.2"})
+    assert "Type yes" in bench.person.text and not list((tmp_path / "runs").glob("*/result.yaml"))

@@ -11,6 +11,7 @@ import gzip
 import math
 import queue
 import threading
+import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,6 +30,8 @@ EVENTS = "t_us source event state seq details".split()
 WORDS = {"joint", "status", "source", "event", "state", "details"}
 MEANS = {"actual_pos_rad", "actual_speed_rad_s", "current_A", "torque_measured_Nm", "bus_V", "bus_signed_A", "case_C",
          "drive_temp_C", "cmd_torque_Nm", "torque_drive_Nm", "load_cell_mV_per_V", "plate_C", "room_C"}
+DIGITS = {"bus_V": 2, "case_C": 2, "drive_temp_C": 2, "plate_C": 2, "room_C": 2, "bus_signed_A": 3, "current_A": 3}
+FORMATS = [f"%.{DIGITS.get(column, 5)}f" for column in SAMPLES]
 
 
 def cell_mean(status: msg.Status) -> float:
@@ -49,6 +52,8 @@ WATCHED = (msg.Input.STOP_REQUESTED, msg.Input.CONTACTOR_CLOSED, msg.Input.CONTA
 
 
 PATIENCE = 60_000_000   # µs that a question may wait. From then on one row a second is enough
+GATHER = 0.02           # s that the writing thread sleeps when it has caught up. Awake for each single row, it would
+                        # take the computer away from the program 500 times a second
 
 
 class Log:
@@ -89,6 +94,7 @@ class Log:
                 if self._rows.empty():
                     for file in self._files.values():
                         file.flush()
+                    time.sleep(GATHER)
         except OSError as problem:
             self.problem = str(problem)
 
@@ -99,16 +105,14 @@ class Log:
             raise Trouble(f"The recording cannot be written: {self.problem}")
 
     def status(self, s: msg.Status, time_us: int) -> None:
-        def text(value: float, digits: int) -> str:
-            return "" if math.isnan(value) else f"{value:.{digits}f}"
-
         if not self.ending:
             self._check()
-        for item in WATCHED:
-            if (s.inputs ^ self._inputs) & item:
-                self.event(time_us, "board", "INPUT", msg.State(s.state).name,
-                           f"{item.name} {'on' if s.inputs & item else 'off'}")
-        self._inputs = s.inputs
+        if s.inputs != self._inputs:
+            for item in WATCHED:
+                if (s.inputs ^ self._inputs) & item:
+                    self.event(time_us, "board", "INPUT", msg.State(s.state).name,
+                               f"{item.name} {'on' if s.inputs & item else 'off'}")
+            self._inputs = s.inputs
         if self._asked < 0 or not self.asking():
             self._asked = self._rare = time_us
         elif time_us - self._asked > PATIENCE:      # Somebody went home. Until tomorrow that would fill the disk
@@ -133,14 +137,13 @@ class Log:
             gathered.append(row)
             if len(gathered) < self.every:
                 continue
-            for at, column in enumerate(SAMPLES):
-                if column in MEANS and len(gathered) > 1:
-                    row[at] = math.fsum(r[at] for r in gathered) / len(gathered)
+            if len(gathered) > 1:
+                for at, column in enumerate(SAMPLES):
+                    if column in MEANS:
+                        row[at] = math.fsum(r[at] for r in gathered) / len(gathered)
             gathered.clear()
-            digits = {"bus_V": 2, "case_C": 2, "drive_temp_C": 2, "plate_C": 2, "room_C": 2, "bus_signed_A": 3,
-                      "current_A": 3}
-            self._rows.put(("samples", [text(v, digits.get(c, 5)) if isinstance(v, float) else v
-                                        for c, v in zip(SAMPLES, row)]))
+            self._rows.put(("samples", [v if not isinstance(v, float) else form % v if v == v else ""
+                                        for form, v in zip(FORMATS, row)]))     # nan: nobody measured it
 
     def event(self, time_us: int, source: str, event: str, state: str = "", details: str = "") -> None:
         self._rows.put(("events", [time_us, source, event, state, self.commands, details]))

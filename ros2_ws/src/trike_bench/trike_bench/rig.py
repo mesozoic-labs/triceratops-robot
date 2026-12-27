@@ -134,17 +134,28 @@ def reading(s: Session, seconds: float) -> tuple[float, float]:
 LOOSE = math.radians(2.0)       # a locked arm turns by a tenth of that at the highest torque
 MOVED = 5.0                     # N that the zero may move since the calibration: 1 % of what the cell carries (our choice)
 HOLES = (110, 160)              # mm from the axis
+SLOWLY = 8.0                    # s, for one slow way up and down against the arm
+
+
+def against_the_arm(s: Session, seconds: float, target) -> None:
+    """Moves like Session.move, and stops if the arm gives way."""
+    here = s.board.angle(0)
+    if s.move(seconds, target, until=lambda: abs(s.board.angle(0) - here) > LOOSE):
+        raise Trouble("The arm moves. It is not tied to the load cell, or a screw is loose. The test has stopped.")
+
+
+def push_seconds(s: Session) -> float:
+    """How long the first push takes."""
+    return 5.0 + (SLOWLY if s.motor.get("torque_per_amp") else 0.0)
 
 
 def push(s: Session, cell: Cell) -> dict:
     """The first push against the arm, up and down. Is the arm tied, does the load cell feel it, the right way round
     and as much as the amperes promise, and where is its zero? Returns what it saw. The angle is the arm's while the
     motor presses upward, as the motor itself counts it: the board counts from where it stood at the start."""
-    here, value, saw = s.board.angle(0), first_torque(s.motor) - 0.5, []
+    value, saw = first_torque(s.motor) - 0.5, []
     for way in (value, -value):
-        if s.move(1.0, lambda t, way=way: torque(way * min(t / 0.6, 1.0)),
-                  until=lambda: abs(s.board.angle(0) - here) > LOOSE):
-            raise Trouble("The arm moves. It is not tied to the load cell, or a screw is loose. The test has stopped.")
+        against_the_arm(s, 1.0, lambda t, way=way: torque(way * min(t / 0.6, 1.0)))
         saw.append(means(s, 0.3))
     s.move(0.3, lambda t: torque(0.0))
     up, down = (cell.torque(x[0]) for x in saw)
@@ -164,8 +175,11 @@ def push(s: Session, cell: Cell) -> dict:
                       f"that you named ({1000 * cell.lever:.0f} mm). Then take the zero and the weights of the load "
                       "cell again: python -m trike_bench load-cell")
     friction = known.get("friction", max(0.0, value - abs(felt)))
-    if known and amps > 0.05:
-        problem = fits(cell, (abs(felt) + friction) / (amps * known["value"]))
+    if known:
+        # Not from these two pushes: a gear that sticks lets the arm stand anywhere within its friction. That looked like
+        # the other hole with 2 of 35 good X6, and hid the other hole with 7 of 70 motors (simulated)
+        slope = slowly(s, cell, value)
+        problem = fits(cell, slope / known["value"]) if slope else ""
         if problem and s.command != "torque-constant":
             raise Trouble(problem)
         if problem:         # this one is about to measure it anew
@@ -179,6 +193,22 @@ def push(s: Session, cell: Cell) -> dict:
                       "cable pulls now. Look at the cable. Then take its zero again, off the rig: python -m "
                       "trike_bench load-cell --zero")
     return {"middle": middle, "angle": angle}
+
+
+def slowly(s: Session, cell: Cell, most: float) -> float:
+    """N·m at the load cell for each of the motor's amperes, once slowly up and down. 0: it does not show, because the
+    gear holds nearly everything back. That happens to an X6 that gets 3 N·m only, because the board does not know it."""
+    seen, begin, rate = [], s.board.time, 4.0 * most / SLOWLY
+    listen = lambda status, time_us: seen.append((1e-6 * (time_us - begin), status.slots[0].current,     # noqa: E731
+                                                  cell.torque(cell_mean(status))))
+    s.board.listeners.append(listen)
+    try:
+        against_the_arm(s, SLOWLY, lambda t: torque(triangle(t, most, rate)))
+    finally:
+        s.board.listeners.remove(listen)
+    t, amps, felt = np.array(seen).T
+    found = loop(t, amps, felt, rising(t, most, rate))
+    return abs(found["slope"]) if found["error"] < 0.5 * abs(found["slope"]) else 0.0
 
 
 def fits(cell: Cell, share: float) -> str:
