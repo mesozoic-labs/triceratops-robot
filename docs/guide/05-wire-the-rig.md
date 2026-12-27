@@ -1067,8 +1067,16 @@ The motor is on the rig, with nothing but the face plate at its output, and the 
 
 1. OUTPUT off, red button pressed, voltmeter dark, strip off. Wait 10 seconds.
 2. Compare the motor's connector with the picture. The big contact at the flat end is VCC, the one at the end with the
-   cut corners is GND. **If yours looks different, stop.**
-   [`can.md`](../../electrical/can.md#the-plug-on-the-drives) says what to measure.
+   cut corners is GND. **If yours looks different, stop,** and measure it:
+
+   | Measure | Fits the lead | If it differs |
+   | --- | --- | --- |
+   | Two thick pins | 2.0 mm across, 5.0 mm between their middles | 3.5 mm pins, 7.2 mm apart: that is an XT60 |
+   | Two thin pins beside the end with the cut corners | about 2 mm apart | no thin pins: the drive has a separate small CAN plug. Look at the drive's sheet for its type |
+   | Outside of the body | about 13.9 × 5.1 mm, without the part with the thin pins | another type |
+
+   If it is another type, only the plug of the motor lead has to change. The box stays as it is.
+   [More about this plug](../../electrical/can.md#the-plug-on-the-drives).
 3. Measure at the motor. From its housing to VCC: more than 100 kΩ. From VCC to GND: no short circuit, the number
    climbs. Write down what you read from the housing to GND. Some drives join the two, which does no harm here.
 4. The lower plug of the motor has its cap (`XT30-CAP`) or tape around it since

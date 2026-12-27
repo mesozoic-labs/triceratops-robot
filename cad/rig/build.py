@@ -4,9 +4,9 @@
     python -m cad.rig.build --check     run the checks and say which files are out of date; writes nothing
 
 It writes machine/rig/ (what a workshop gets, and the plans for the wooden board), cad/rig/bill.json (what to make and
-to buy), cad/rig/constants.json (numbers for the test programs), four parts of cad/rig/README.md and the tables in
-docs/guide/04-build-the-rig.md. Text between two marker comments is written by this program: change the model, not the
-text. The pictures have their own command, cad.rig.pictures.
+to buy), cad/rig/constants.json (numbers for the test programs), four parts of cad/rig/README.md, the tables in
+docs/guide/04-build-the-rig.md and one in docs/guide/09-test-the-motors.md. Text between two marker comments is written
+by this program: change the model, not the text. The pictures have their own command, cad.rig.pictures.
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ from . import model as m
 
 HERE = Path(__file__).parent
 GUIDE = ROOT / "docs/guide/04-build-the-rig.md"
+TESTS = ROOT / "docs/guide/09-test-the-motors.md"
 HOW = {"cut": "laser cut", "hand": "sawn and drilled by hand"}
 
 
@@ -56,7 +57,7 @@ def texts() -> dict[Path, str]:
     guide = fill(GUIDE.read_text(), "tightening", calc.tightening())
     for step, found in m.by_step().items():
         guide = fill(guide, f"parts for step {step}", parts_table(found))
-    return out | {readme: page, GUIDE: guide}
+    return out | {readme: page, GUIDE: guide, TESTS: fill(TESTS.read_text(), "answers", calc.answers())}
 
 
 def as_json(data: dict) -> str:

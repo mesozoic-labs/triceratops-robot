@@ -501,21 +501,32 @@ def both(torque: float, joint: str, drive: str | None = None) -> tuple[float, fl
     return tuple(round(needed(torque, joint, motor, drive), 1) for motor in (WARN, STOP))
 
 
+GETS = ("X4 on all six joints, as planned", "X4 on all six, but the robot rests in between",
+        "X6 on the two hind knees", "X6 on the two hind hips as well, or a robot that only crawls")
+
+
+def limits(walk: dict[str, float]) -> tuple[str, ...]:
+    """What the X4 holds, for each line of GETS."""
+    safe, limit = both(walk["hind knee"], "hind knee")
+    hips = both(walk["hind hip pitch"], "hind hip pitch")[1]
+    return f"{safe} N·m or more", f"{limit} to {safe} N·m", f"{hips} to {limit} N·m", "less"
+
+
+def answers() -> str:
+    """The table in chapter 9 of the guide. For the heaviest robot nobody has worked out a heavy rotor."""
+    heaviest = max(WALK)
+    walks = {f"{PLANNED:g} kg, light rotor": WALK[PLANNED], f"{PLANNED:g} kg, heavy rotor": WALK_HEAVY,
+             f"{heaviest:g} kg, light rotor": WALK[heaviest]}
+    return table(("The robot gets", *walks), list(zip(GETS, *map(limits, walks.values()))))
+
+
 def decision() -> str:
     """The two tables of the README that say what the hold test decides."""
-    planned = WALK[PLANNED]
-    rows = []
-    for walk in (planned, WALK_HEAVY):
-        safe, limit = both(walk["hind knee"], "hind knee")
-        hips = both(walk["hind hip pitch"], "hind hip pitch")[1]
-        rows.append((f"{safe} N·m or more", f"{limit} to {safe} N·m", f"{hips} to {limit} N·m", "less"))
     lighter = max(kg for kg in WALK if kg < PLANNED)
-    gets = ("X4 on all six joints, as planned",
-            f"X4 on all six, but the robot rests in between, or it weighs {lighter:g} kg at most",
-            "X6 on the two hind knees", "X6 on the two hind hips as well, or a robot that only crawls")
+    gets = (GETS[0], f"{GETS[1]}, or it weighs {lighter:g} kg at most", *GETS[2:])
     first = table(("The robot gets", f"if the X4's rotor is light ({ROTORS['light']} kg·m² at the output, or less) and "
                    "the X4 holds", f"or if it is heavy (near {ROTORS['heavy']} kg·m²) and the X4 holds"),
-                  list(zip(gets, *rows)))
+                  list(zip(gets, limits(WALK[PLANNED]), limits(WALK_HEAVY))))
     names = [f"{joint[0].upper()}{joint[1:]}, {drive}" for joint, (_, drive) in JOINTS.items()]
     second = table(("The robot weighs", *names),
                    [(f"{kg:g} kg", *("{} / {}".format(*both(walk[joint], joint)) for joint in JOINTS))

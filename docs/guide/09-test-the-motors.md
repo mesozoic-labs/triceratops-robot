@@ -329,11 +329,25 @@ Right when each run ends with `With 71 K it holds ... N·m for good in this posi
 which it lies. **The friction in the gear would hide a part of the load,** 0.1 to 0.5 N·m in an X4 and up to 2 N·m in an
 X6. So the program presses once more at the end, up and down, and takes the friction out.
 
-After the third run it says which torque counts, the weakest of the three, and which row of
-[What the answers decide](../../cad/rig/README.md#what-the-answers-decide) fits. The table has two columns, for light
-and for heavy rotors. Which one is yours comes out in part 5. Until then the program tells you both. It also says what the
-table asks for if the robot weighs 20 kg. **Go by that answer** as long as the drawn parts weigh more than the 18.5 kg
-that are planned. Today they add up to about 21 kg.
+After the third run it says which torque counts, the weakest of the three, and which row of this table fits. The numbers
+say what the X4 has to hold:
+
+<!-- made by cad/rig/build.py: answers -->
+
+| The robot gets | 18.5 kg, light rotor | 18.5 kg, heavy rotor | 20 kg, light rotor |
+| --- | --- | --- | --- |
+| X4 on all six joints, as planned | 8.0 N·m or more | 8.8 N·m or more | 8.8 N·m or more |
+| X4 on all six, but the robot rests in between | 7.2 to 8.0 N·m | 7.9 to 8.8 N·m | 7.9 to 8.8 N·m |
+| X6 on the two hind knees | 5.8 to 7.2 N·m | 6.2 to 7.9 N·m | 6.2 to 7.9 N·m |
+| X6 on the two hind hips as well, or a robot that only crawls | less | less | less |
+
+<!-- end: answers -->
+
+- **Go by the last column for now.** The robot is planned to weigh 18.5 kg, but the parts that are drawn today add up to
+  about 21 kg. The program gives its answer for both weights.
+- **Light or heavy rotor?** That comes out in part 5. Until then the program tells you both. For 20 kg only the light
+  one has been worked out.
+- [Where these numbers come from](../../cad/rig/README.md#what-the-answers-decide), and those for other weights.
 
 | It says | It means |
 | --- | --- |
@@ -343,8 +357,7 @@ that are planned. Today they add up to about 21 kg.
 | `This result is not good enough to be used` | It says why. Most often something slipped or touched. Look at the six screws of the arm and at both rod ends, let everything cool, and take this position again |
 
 **Compare the result as it is.** This rig cools a motor better than the leg will, and a leg loses some torque on its way
-to the foot. Both are in the table already. The exact limits depend on the weight of the robot, so they stand only in
-that table.
+to the foot. Both are in the table already.
 
 ### The other hole of the arm
 
