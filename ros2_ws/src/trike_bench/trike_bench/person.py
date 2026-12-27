@@ -81,9 +81,10 @@ class Person:
             if answer in ("y", "yes", "n", "no"):
                 return answer[0] == "y"
 
-    def choose(self, question: str, choices: list[str]) -> str:
+    def choose(self, question: str, choices: list[str], usual: str = "") -> str:
+        """usual: what Enter alone means."""
         while True:
-            answer = self.ask(f"{question} ({', '.join(choices)})")
+            answer = self.ask(f"{question} ({', '.join(choices)}{'; Enter means ' + usual if usual else ''})") or usual
             if answer in choices:
                 return answer
 

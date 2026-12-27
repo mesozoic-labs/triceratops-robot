@@ -11,7 +11,7 @@ from . import link_messages as msg
 from .board import Trouble
 from .log import Run, cell_mean
 from .robot import CONTROL, RIG
-from .session import Session, speed, torque
+from .session import Session, first_torque, speed, torque
 
 SETUPS = {
     "free": "nothing sits on the face plate",
@@ -47,8 +47,7 @@ def begin(s: Session, *setups: str, first: bool = False) -> str:
 def own_angle(s: Session) -> float:
     """What the motor itself counts, in rad: without our direction and zero."""
     s.board.run(0.3)
-    known = s.board.calibration(0)
-    return known.direction * s.board.angle(0) + (known.drive_zero if known.flags & msg.SlotFlag.ZEROED else 0.0)
+    return s.own(s.board.angle(0))
 
 
 def unwind(s: Session, room: float = 1.0) -> None:
@@ -88,55 +87,116 @@ class Cell:
                 "arm_weight_torque_Nm": self.weight, "load_cell_calibrated": self.calibrated}
 
 
+def doubt(settings: dict) -> float:
+    """How far everything that the load cell says may be off, as a share: weights, lever and rod ends (cad/rig/README.md:
+    0.4 to 0.9 %), or, if nobody has calibrated it, its data sheet."""
+    return 0.009 if settings["load_cell_calibrated"] else 0.05
+
+
+NOT_CALIBRATED = "Nobody has calibrated the load cell (python -m trike_bench load-cell), so it may be 5 % off."
+
+
 def load_cell(s: Session, lever: float, weight: float) -> Cell:
     """With its own calibration if there is one. Without it, with the figure of the data sheet."""
     known = s.book.content.get("load_cell")
     if not s.board.sees(msg.Input.LOADCELL_PRESENT):
         raise Trouble("The load cell does not answer. Check T57 to T62 in chapter 5 of docs/guide.")
+    weight = 0.0 if s.board.virtual else weight
     if known:
-        return Cell(known["zero"], known["newton_per_mV_per_V"], lever, 0.0 if s.board.virtual else weight, True)
-    if not s.board.virtual:
-        s.person.tell("Nobody has calibrated the load cell yet (python -m trike_bench load-cell). The figure of its "
-                      "data sheet is used, and its zero is not known.")
+        return Cell(known["zero"], known["newton_per_mV_per_V"], lever, weight, True)
+    s.person.tell(f"{NOT_CALIBRATED} The figure of its data sheet is used, and every result of today says so.")
     sheet = RIG["load_cell"]
-    return Cell(0.0, sheet["rated_load"] / sheet["rated_output_mv_per_v"], lever, 0.0 if s.board.virtual else weight,
-                False)
+    return Cell(0.0, sheet["rated_load"] / sheet["rated_output_mv_per_v"], lever, weight, False)
 
 
-def reading(s: Session, seconds: float) -> tuple[float, float]:
-    """The load cell's mean over this time and its spread, in mV/V."""
-    values: list[float] = []
-    listen = lambda status, _: values.append(cell_mean(status))    # noqa: E731
+def means(s: Session, seconds: float) -> tuple[float, float, float, float]:
+    """The load cell's mean over this time and its spread, in mV/V, the motor's amperes and its angle in rad."""
+    values: list[tuple[float, float, float]] = []
+    listen = lambda status, _: values.append((cell_mean(status), status.slots[0].current,    # noqa: E731
+                                              status.slots[0].position))
     s.board.listeners.append(listen)
     try:
         s.board.run(seconds)
     finally:
         s.board.listeners.remove(listen)
-    good = np.array([v for v in values if not math.isnan(v)])
+    good = np.array([v for v in values if not math.isnan(v[0])])
     if len(good) < 10:
         raise Trouble("The load cell gives no numbers. Check its plug and its cable: on the rig T57 to T62 in chapter "
                       "5 of docs/guide, on the leg step 21 of chapter 12.")
-    return float(good.mean()), float(good.std())
+    return float(good[:, 0].mean()), float(good[:, 0].std()), *(float(x) for x in good[:, 1:].mean(axis=0))
+
+
+def reading(s: Session, seconds: float) -> tuple[float, float]:
+    """The load cell's mean over this time and its spread, in mV/V."""
+    return means(s, seconds)[:2]
 
 
 LOOSE = math.radians(2.0)       # a locked arm turns by a tenth of that at the highest torque
+MOVED = 5.0                     # N that the zero may move since the calibration: 1 % of what the cell carries (our choice)
+HOLES = (110, 160)              # mm from the axis
 
 
-def push(s: Session, cell: Cell) -> None:
-    """The first push against the arm, up and down. Is the arm tied, and does the load cell feel it?"""
-    here, value, felt = s.board.angle(0), 2.5, []
+def push(s: Session, cell: Cell) -> dict:
+    """The first push against the arm, up and down. Is the arm tied, does the load cell feel it, the right way round
+    and as much as the amperes promise, and where is its zero? Returns what it saw. The angle is the arm's while the
+    motor presses upward, as the motor itself counts it: the board counts from where it stood at the start."""
+    here, value, saw = s.board.angle(0), first_torque(s.motor) - 0.5, []
     for way in (value, -value):
         if s.move(1.0, lambda t, way=way: torque(way * min(t / 0.6, 1.0)),
                   until=lambda: abs(s.board.angle(0) - here) > LOOSE):
             raise Trouble("The arm moves. It is not tied to the load cell, or a screw is loose. The test has stopped.")
-        felt.append(cell.torque(reading(s, 0.3)[0]))
+        saw.append(means(s, 0.3))
     s.move(0.3, lambda t: torque(0.0))
-    span = abs(felt[0] - felt[1]) / 2.0
-    s.mark("PUSH", f"{value:g} N·m up and down moves the load cell by {span:.3f} N·m")
-    # Friction may swallow half of an X4's push, and all of an X6's.
-    if span > 1.6 * value or (span < 0.2 and model(s) == "X4"):
-        raise Trouble(f"The motor pushed with {value:g} N·m, and the load cell felt {span:.2f} N·m. Something else "
-                      "holds the arm, or the load cell's wires or its calibration are wrong.")
+    up, down = (cell.torque(x[0]) for x in saw)
+    felt, middle, amps = (up - down) / 2.0, (up + down) / 2.0, abs(saw[0][2] - saw[1][2]) / 2.0
+    angle = s.own(saw[0][3])
+    s.mark("PUSH", f"asked={value:g} felt={felt:.3f} middle={middle:.3f} amps={amps:.3f} angle={angle:.5f}")
+    known = s.motor.get("torque_per_amp", {})
+    if abs(felt) < 0.02:
+        raise Trouble(f"The motor pushed with {value:g} N·m up and down, and the reading of the load cell did not "
+                      "change. Is the cable of the load cell connected (XM 5 to 8)? Is the load line hung in?")
+    if felt < -0.1 and known:
+        raise Trouble("The load cell feels the push the other way round: its two signal wires are swapped, green and "
+                      "white (terminals XM 7 and 8). Swap them, with the 48 V off. The motor is fine.")
+    if abs(felt) > 1.6 * value:
+        raise Trouble(f"The motor pushed with {value:g} N·m, and the load cell felt {abs(felt):.2f} N·m. That is more "
+                      "than any reading of the manual explains. Look first whether the load line hangs in the hole "
+                      f"that you named ({1000 * cell.lever:.0f} mm). Then take the zero and the weights of the load "
+                      "cell again: python -m trike_bench load-cell")
+    friction = known.get("friction", max(0.0, value - abs(felt)))
+    if known and amps > 0.05:
+        problem = fits(cell, (abs(felt) + friction) / (amps * known["value"]))
+        if problem and s.command != "torque-constant":
+            raise Trouble(problem)
+        if problem:         # this one is about to measure it anew
+            s.person.tell(f"LOOK AT THIS FIRST: {problem} This run measures it, and a good result takes the place of the "
+                          f"one of {known.get('date', 'before')}.")
+    # A gear that sticks, and that rubs more one way than the other, moves the middle too: by up to 0.7 of its friction.
+    # `torque-constant` sees the zero better, because it goes up and down slowly
+    if cell.calibrated and abs(middle) > MOVED * cell.lever + 0.7 * friction:
+        raise Trouble(f"With nothing pressing, the load cell reads {middle / cell.lever:+.1f} N. When it was calibrated "
+                      f"it was nothing. More than {MOVED:g} N mean that something pulled too hard at it, or that its "
+                      "cable pulls now. Look at the cable. Then take its zero again, off the rig: python -m "
+                      "trike_bench load-cell --zero")
+    return {"middle": middle, "angle": angle}
+
+
+def fits(cell: Cell, share: float) -> str:
+    """share: the torque that the load cell feels, for each N·m that the motor's amperes promise. With the load line
+    in the hole that the person named, now and in `torque-constant`, it is 1. Returns what is wrong."""
+    if 0.8 < share < 1.25:
+        return ""
+    mine = round(1000 * cell.lever)
+    other = next((h for h in HOLES if h != mine), mine)
+    felt = f"The load cell feels {share:.2f} times what the motor's amperes promise."
+    if 0.85 < share * other / mine < 1.18:
+        return (f"{felt} So the load line hangs in the {other} mm hole, not in the {mine} mm hole. Look, and start again. "
+                "When it asks for the hole, answer what you see.")
+    if 0.85 < share * mine / other < 1.18:
+        return (f"{felt} If the load line really hangs in the {mine} mm hole, it hung in the {other} mm hole when "
+                "`torque-constant` was taken, and nobody noticed. Then do `torque-constant` once more.")
+    return (f"{felt} In `torque-constant` both agreed. Look whether the load line hangs free, whether the six screws of "
+            "the arm are tight, and whether another motor or another load cell came onto the rig since then.")
 
 
 def triangle(t: float, most: float, rate: float) -> float:
@@ -177,6 +237,74 @@ def piece(s: Session, name: str, seconds: float, target, until=None, every: floa
         return s.move(seconds, target, until, every)
     finally:
         s.mark(name + "_END")
+
+
+LOAD, LOAD_UNSURE = 0.02, 0.02  # share of the load that the gear's friction grows with: expected, and how sure
+SLIP = 0.012                    # s, by which a slip of the gear on the locked arm is over
+TOGETHER = 50.0                 # samples that count as one, because neighbors are not independent of each other
+
+
+def loop(t: np.ndarray, x: np.ndarray, y: np.ndarray, side: np.ndarray, bends: bool = False) -> dict:
+    """The slope of y, the torque at the load cell, over x, what pushes, in a loop that friction opens. side: +1 while
+    the push rises. bends: iron full of field gives less at the top.
+
+    A gear that slides lies on two lines, one up and one down, but for the way after each turn, until friction has
+    changed its side. A gear that sticks makes stairs: it waits until the push is ahead by what friction holds, slips
+    too far, and waits again. Then only the last moment before each slip lies on a line. A plain fit through stairs was
+    up to 38 % wrong with an X6 that rubs with 1.8 N·m, this one 1 %."""
+    keep = np.isfinite(x) & np.isfinite(y)
+    t, x, y, side = t[keep], x[keep], y[keep], side[keep]
+    cuts = np.flatnonzero((np.diff(side) != 0) | (np.diff(t) > 0.05)) + 1
+    ways = [(a, b) for a, b in zip(np.r_[0, cuts], np.r_[cuts, len(t)]) if b - a > 30]
+    span = float(np.ptp(y)) if ways else 0.0
+    side = side * (math.copysign(1.0, sum(side[a] * (y[b - 1] - y[a]) for a, b in ways)))
+    quiet = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(y, 2, mode="edge"), 5), axis=1)
+    noise = 1.05 * float(np.median(np.abs(np.diff(y)))) if len(y) > 1 else 0.0
+    pace = np.median([abs(y[b - 1] - y[a]) / (t[b - 1] - t[a]) for a, b in ways]) if ways else 0.0
+    slides, stairs, after, slipped, whole = np.zeros(len(t), bool), [], [], 0.0, 1e-9
+    for a, b in ways:
+        z, clock = side[a] * quiet[a:b], t[a:b]
+        slides[a:b] = np.maximum.accumulate(z - z[0] > 0.1 * span)
+        ahead = np.minimum(np.searchsorted(clock, clock + SLIP), b - a - 1)
+        fast = np.flatnonzero(z[ahead] - z > max(6.0 * noise, 3.0 * SLIP * pace))
+        whole += max(z[-1] - z[0], 0.0)
+        for slip in np.split(fast, np.flatnonzero(np.diff(fast) > 1) + 1) if len(fast) else []:
+            k, end = slip[0], ahead[slip[-1]]
+            slipped += z[end] - z[k]
+            if k >= 8:
+                stairs.append(a + k)
+                after.append(side[a] * (z[end] - z[k]))
+    sticks = (slipped > 0.4 * whole and len(stairs) >= 5 and len(set(side[stairs])) == 2
+              and np.ptp(x[stairs]) > 0.2 * np.ptp(x))
+    use, each = (np.array(stairs), 1.0) if sticks else (np.flatnonzero(slides), TOGETHER)
+    if len(use) < 5 * each:
+        return {"slope": 0.0, "error": math.inf, "span": span}
+    x, y, way = x[use], quiet[use], side[use]
+    columns = [x, np.ones_like(x), way, -way * np.abs(y)] + [x ** 3 / np.abs(x).max() ** 2] * bends
+    believed = np.diag([0.0, 0.0, 0.0, LOAD_UNSURE ** -2, *[(0.1 * span / np.ptp(x)) ** -2] * bends])
+    table, pull = np.column_stack(columns), believed @ np.array([0.0, 0.0, 0.0, LOAD, 0.0][:len(columns)])
+    good, sigma = np.ones(len(y), bool), 0.05 * span
+    for _ in range(15):
+        weight = 1.0 / (sigma ** 2 * each)
+        spread = np.linalg.pinv(weight * table[good].T @ table[good] + believed)
+        solution = spread @ (weight * table[good].T @ y[good] + pull)
+        rest = y - table @ solution
+        free = max(good.sum() / each - 3.0, 1.0)
+        before, sigma = sigma, max(math.sqrt(float((rest[good] ** 2).sum()) / each / free), 0.004 * span)
+        # Not the moments in which the teeth strike because the torque goes through zero
+        now = np.abs(rest) < max(4.4 * np.median(np.abs(rest[good])), 0.01 * span)     # three times a bell curve
+        if (now == good).all() and abs(sigma / before - 1.0) < 0.01:
+            break
+        good = now if now.sum() > 5 * each or not sticks else good
+    bend = float(solution[4]) if bends else 0.0
+    of = np.array([1.0, 0.0, 0.0, 0.0, 0.5][:len(columns)])
+    holds = -float(solution[2])
+    return {"slope": float(solution[0]) + 0.5 * bend, "error": 2.0 * math.sqrt(float(of @ spread @ of)), "bend": bend,
+            "small": float(solution[0]), "offset": float(solution[1]), "load": float(solution[3]), "span": span,
+            "rest": float(rest[good].std()), "left_out": float(1.0 - good.mean()),
+            # While it slides, and until it breaks loose. A slip ends about as far behind the middle as it began ahead
+            "friction": max(holds - 0.5 * float(np.median(np.abs(after))), 0.0) if sticks else holds, "holds": holds,
+            "sticks": bool(sticks)}
 
 
 def line(x: np.ndarray, y: np.ndarray, side: np.ndarray) -> dict:

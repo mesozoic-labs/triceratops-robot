@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from . import hold
 from .book import NEEDED, RESULTS, Book
 from .log import Run, summary
 from .robot import DRIVES
@@ -30,9 +31,11 @@ def results(folder: Path, synthetic: bool) -> list[dict]:
 
 def question(run: dict) -> tuple:
     """Runs of one command with the same setup answer the same question. Each stop button has to pass by itself, so has
-    the red button at the first braking, and so has a leg that carries weight."""
+    the red button at the first braking, and so has a leg that carries weight. A stop that lets the leg sit down first
+    says nothing about one that cuts the power at once."""
     about, settings = run["about"], run["about"].get("settings") or {}
-    alone = {"stops": (settings.get("button"), about["setup"]), "first-braking": (about["setup"], settings.get("button")),
+    alone = {"stops": (settings.get("button"), settings.get("sit_down"), about["setup"]),
+             "first-braking": (about["setup"], settings.get("button")),
              "scaling": (about["setup"],), "gear": (settings.get("lever_m"),), "hold": (settings.get("position"),)}
     return alone.get(about["command"], ())
 
@@ -71,7 +74,8 @@ def chapter(title: str, runs: list[dict], commands: dict, wanted: list[str], dri
             if run is None:
                 continue
             said += [f"**{name}**, {run['about']['date'][:10]}, `{run['folder']}`", ""]
-            said += [f"- {line}" for line in commands[name].say(run["result"]) if line.strip()]
+            result = hold.up_to_date(run["result"], drive) if name == "hold" else run["result"]
+            said += [f"- {line}" for line in commands[name].words(result) if line.strip()]
             better = [r for r in later if r["result"].get("good", True)]
             if better:
                 said.append(f"- A newer run went well, too, but the calibration file still names this one: "

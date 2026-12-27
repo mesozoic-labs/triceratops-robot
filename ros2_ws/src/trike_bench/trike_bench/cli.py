@@ -14,7 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import arm, cork, delay, disc, drives, export, first, foot, free, hold, leg, share, stops, stumble, watch
+from . import arm, cork, delay, disc, drives, export, first, foot, free, hold, leg, rig, share, stops, stumble, watch
 from .board import Trouble
 from .book import Book, load
 from .log import Run, older, read
@@ -36,14 +36,19 @@ class Command:
     options: list[Callable[[argparse.ArgumentParser], None]] = field(default_factory=list)
     profiles: tuple[str, ...] = ("bench",)      # "": no motors, and no permit
 
+    def words(self, result: dict) -> list[str]:
+        """The result in words, with the doubt that goes for everything that came from the load cell."""
+        return self.say(result) + [rig.NOT_CALIBRATED] * (result.get("load_cell_calibrated") is False)
+
 
 def keep_cell(book: Book, run: Run, r: dict) -> None:
     from .book import today
     if "moved_N" in r:
-        book.content["load_cell"] |= {"zero": r["zero"], "zero_date": today()}
+        known = book.content["load_cell"]
+        known |= {"calibrated_zero": known.get("calibrated_zero", known["zero"]), "zero": r["zero"], "zero_date": today()}
         return
-    book.content["load_cell"] = {"newton_per_mV_per_V": r["newton_per_mV_per_V"], "zero": r["zero"], "date": today(),
-                                 "run": run.folder.name}
+    book.content["load_cell"] = {"newton_per_mV_per_V": r["newton_per_mV_per_V"], "zero": r["zero"],
+                                 "calibrated_zero": r["zero"], "date": today(), "run": run.folder.name}
 
 
 def keep_constant(book: Book, run: Run, r: dict) -> None:
@@ -52,7 +57,7 @@ def keep_constant(book: Book, run: Run, r: dict) -> None:
     if known and known["value"] != r["direction"]:
         raise Trouble("The arm went down where it should go up. Either an answer in `direction` was wrong, or the load "
                       "cell counts backward. Nothing was written into the calibration file.")
-    book.note(serial, "torque_per_amp", {k: r[k] for k in ("value", "error", "most", "friction")}, run.folder)
+    book.note(serial, "torque_per_amp", {k: r[k] for k in ("value", "error", "most", "friction", "motor_C")}, run.folder)
 
 
 def keep_scaling(book: Book, run: Run, r: dict) -> None:
@@ -66,7 +71,7 @@ def keep_scaling(book: Book, run: Run, r: dict) -> None:
         raise Trouble("Begin with `scaling` in setup A.")
     decided = set(motion.get("decided", [])) | {k for k in names if k in r}
     motion["decided"] = [k for k in names if k in decided]
-    book.note(serial, "motion", motion, run.folder)
+    book.note(serial, "motion", motion, run.folder, adds=True)
 
 
 def before(run: Run) -> list[Run]:
@@ -152,6 +157,8 @@ def finish(name: str, folder: Path, person: Person, book: Book | None) -> dict:
     try:
         run = read(folder)
         result = command.analyze(run)
+        if (run.about.get("settings") or {}).get("load_cell_calibrated") is False:
+            result = result | {"load_cell_calibrated": False}
     except (ArithmeticError, LookupError, TypeError, ValueError) as problem:
         ours = [f for f in traceback.extract_tb(problem.__traceback__) if Path(f.filename).parent.name == __package__]
         raise Trouble(f"The recording {folder} cannot be worked out: {type(problem).__name__} in "
@@ -163,7 +170,7 @@ def finish(name: str, folder: Path, person: Person, book: Book | None) -> dict:
     if command.more:
         result = command.more(result, run)
     write_result(folder, ({"synthetic": True} if run.about.get("synthetic") else {}) | result)
-    person.tell("\n" + "\n".join(command.say(result)))
+    person.tell("\n" + "\n".join(command.words(result)))
     if not result.get("good", True):
         person.tell("This result is not good enough to be used: " + "; ".join(result["why"]) + ".")
     elif command.keep and book:
@@ -179,6 +186,9 @@ def perform(name: str, options: argparse.Namespace, book: Book, person: Person |
     command = COMMANDS[name]
     person = person or Person()
     book.ask_whose(person)
+    book.clock()
+    runs = out or home() / "bench_data" / book.path.stem
+    book.same_as_recorded([runs, runs.parent / str(book.content.get("motors_from") or book.path.stem)])
     profile = getattr(options, "profile", None) or command.profiles[0]
     with Session(name, profile, book, person, port or getattr(options, "port", None), out,
                  getattr(options, "note", "") or "") as s:

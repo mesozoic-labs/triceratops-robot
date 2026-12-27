@@ -4,7 +4,8 @@ Every measuring command of [`trike_bench`](../ros2_ws/src/trike_bench) leaves a 
 
 ```text
 bench_data/<robot>/<date>_<time>_<command>/
-    run.yaml        who, when, with which motor, setup, settings, version of the program on the board
+    run.yaml        who, when, with which motor, setup, settings, version of the program on the board, and what was
+                    known about the motor by then (torque per ampere, friction)
     samples.csv     what the board saw, 500 times a second for each motor (a mean of 50 in tests that take an hour)
     events.csv      what happened: states, faults, buttons, and the marks that the analysis looks for
     result.yaml     the numbers that follow, and whether they are good enough
@@ -54,8 +55,8 @@ columns are those of the [bench plan](../hardware/triceratops_build/bench/BENCH_
 | `feedback_sample_us` | Always empty: the motors do not tell when they took a reading. It is between the `tx_us` of the command before and the `rx_us` of this row |
 | `cmd_pos_rad`, `actual_pos_rad` | Commanded and measured angle of the joint. Commanded only when a position was commanded |
 | `actual_speed_rad_s` | Speed of the joint |
-| `current_A` | Current in the motor's windings as the motor reports it, with its own sign: a motor whose [`direction`](../calibration/README.md#direction) is −1 shows minus when it pushes the joint to plus |
-| `torque_measured_Nm` | Torque at the output from the load cell, in setups A and C of the rig. Else empty |
+| `current_A` | Current in the motor's windings as the motor reports it, with its own sign: a motor whose [`direction`](../calibration/README.md#direction) is −1 shows minus when it pushes the joint to plus. Some motors count peak amperes, others rms: `torque-constant` shows which. In a leg this is `torque_drive_Nm` divided by the torque per ampere in the calibration file, so it is only as good as that number |
+| `torque_measured_Nm` | Torque at the output from the load cell, in setups A and C of the rig: behind the gear, so without its friction. Else empty |
 | `bus_V`, `bus_signed_A` | Voltage of the 48 V line at the board. Current from the supply. The rig has no sensor for it, so there it is empty. The leg's sensor sees only what flows toward the motors |
 | `case_C`, `drive_temp_C` | Thermistor on the motor's housing (rig only), and the sensor inside the motor |
 | `status` | State of the board: `SETUP`, `OFF`, `ARMING`, `ACTIVE`, `SITTING`, `FAULT` |
@@ -110,6 +111,11 @@ groups:
       - {run: 2027-01-23_140000_warm, joint: rl_flexion, kind: hold, others_a: 0.9}
 ```
 
+- **Torque and current** go into the file as the training project wants them: the torque at the output behind the gear,
+  and the current in the windings in amperes rms. From setup A the load cell tells the torque. Everywhere else the
+  exporter takes the friction of the gear off what the motor tells. `torque-constant` has found that friction. If nobody
+  has, write it into the plan at that run, in N·m: `friction_nm: 0.3`. Each trial says what its numbers rest on:
+  `torque_from`, `torque_error_nm` and `phase_from`.
 - `others_a` is the current in ampere that the other motors and the board took meanwhile. The leg's sensor sees only
   the sum, so let one joint move alone while the others hold still.
 - The motor rig has no sensor for the supply's current. From there only `hold` can be used, with `supply_a`: what the

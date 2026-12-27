@@ -28,6 +28,7 @@ def sweep(tmp_path_factory):
 def with_soft_gear(run, hole, rng):
     """The same run with a gear that gives and has play, on a rig that gives. The motor's sensor sits at the rotor."""
     run = copy.deepcopy(run)
+    run.samples["load_cell_mV_per_V"] = run["load_cell_mV_per_V"] * run.about["settings"]["lever_m"] * 1000 / hole
     run.about["settings"]["lever_m"] = hole / 1000
     torque = arm.torque_of(run, run["load_cell_mV_per_V"])
     gives = GEAR + RIG_GIVES / (1.0 if hole == 110 else 2.0)        # half at the outer hole, says cad/rig/README.md

@@ -1,8 +1,9 @@
 """first-motion: the very first run of a motor.
 
 Everything that comes later rests on three things that only the motor itself can show. It tells its angle while it gets
-orders. It lets go when it is told to, whatever it was doing. And it switches itself off when nobody talks to it. Until
-they are written down, the tools do nothing else with this motor, and the board holds it to 3 N·m and 20 rpm.
+orders. It comes to rest when it is told to let go, whatever it was doing. And it switches itself off when nobody talks
+to it. Until they are written down, the tools do nothing else with this motor, and the board holds it to its first
+limit, 3 N·m (X4) or 6 N·m (X6), and to 20 rpm.
 """
 
 from __future__ import annotations
@@ -21,9 +22,8 @@ from .board import Stopped, Trouble
 from .book import Book
 from .log import Run
 from .robot import CONTROL
-from .session import RPM, Session, smooth, speed, torque
+from .session import RPM, Session, first_torque, smooth, speed, torque
 
-MOST = CONTROL["bringup_limits"]["torque"] - 0.1        # N·m
 TURNING = 0.5       # rad/s, 5 rpm. Then the motor is told to let go
 STILL = 0.005       # rad within a quarter of a second. The motor's own angle comes in steps of 0.0002
 CREEP = 0.06        # rad/s, half an rpm. The motor tells its speed in steps of 0.017
@@ -32,6 +32,8 @@ FIT = 0.05          # that the change of the angle and the motor's own speed may
 TOLD = 0.3          # share of the way by its speed that its angle must have changed in the short first push
 SILENT = 0.01       # share of answers that may be missing
 NOTHING_ELSE = "Do nothing else with this motor, and send us the folder of this run."
+MAY_BE_FINE = ("The motor may be fine. Put right what stands above, then do `first-motion` once more. If it says the same "
+               "again, send us the folder of this run.")
 
 
 def turning(s: Session) -> float:
@@ -55,10 +57,11 @@ def standing(s: Session) -> Callable[[], bool]:
 
 def let_go(s: Session, by: str, ways: list) -> None:
     """A push that grows until the motor turns. Then it is told to let go, and friction has to stop it."""
+    most = first_torque(s.motor) - 0.1
     for way in ways:
         push = way()
         with s.armed():
-            if not rig.piece(s, "PUSH", MOST + 0.3, lambda t, push=push: push(min(t, MOST)),
+            if not rig.piece(s, "PUSH", most + 0.3, lambda t, push=push: push(min(t, most)),
                              until=lambda: turning(s) > TURNING, by=by):
                 continue
             s.board.stream = None
@@ -71,8 +74,9 @@ def let_go(s: Session, by: str, ways: list) -> None:
                 raise Trouble("PRESS THE RED BUTTON. The motor was told to let go, and it goes on turning. "
                               + NOTHING_ELSE)
         return
-    raise Trouble(f"The motor does not turn with {MOST:g} N·m. Red button, OUTPUT off. When the voltmeter is dark, "
-                  "turn the face plate by hand: does something hold it, or rub?")
+    raise Trouble(f"The motor does not turn with {most:g} N·m. Red button, OUTPUT off. When the voltmeter is dark, "
+                  "turn the face plate by hand, ten times both ways. Does something hold it, or rub? If it turns, the "
+                  "grease was stiff: do `first-motion` once more.")
 
 
 def in_motion_mode(s: Session, scales: dict, most: float):
@@ -85,8 +89,9 @@ def in_motion_mode(s: Session, scales: dict, most: float):
 def measure(s: Session, o) -> None:
     rig.begin(s, "free", first=True)
     s.person.confirm("The first run of a motor. It turns the bare face plate slowly, a few times, for a minute in all. "
-                     "The board allows it 3 N·m and 20 rpm, not more. The clear sheet is in its place. Keep a hand at "
-                     "the red button, and press it as soon as anything happens that you do not expect.")
+                     f"The board allows it {first_torque(s.motor):g} N·m and 20 rpm, not more. The clear sheet is in its "
+                     "place. Keep a hand at the red button, and press it as soon as anything happens that you do not "
+                     "expect.")
     s.book.drive(s.serial).pop("first_motion", None)    # if this run goes wrong, an older one does not count any more
     s.book.save()
     s.record("free")
@@ -117,7 +122,8 @@ def measure(s: Session, o) -> None:
             for way in (1.0, -1.0):
                 rig.piece(s, "TURN", 3.0, lambda t, v=way * rpm * RPM: speed(smooth(t, 0.0, v, 0.5)), wanted=way * rpm)
                 s.move(0.6, lambda t: speed(0.0))
-    s.mark("ANSWER", "bad" if s.person.yes("Did it scrape, click, whistle or stop on its way?") else "fine")
+    s.mark("ANSWER", "fine" if s.person.yes("Did it turn evenly to its end each time, without scraping, clicking or "
+                                            "knocking?") else "bad")
 
 
 def share(pieces: list[dict]) -> float:
@@ -128,43 +134,47 @@ def share(pieces: list[dict]) -> float:
 
 
 def analyze(run: Run) -> dict:
-    why, rows = [], []
+    why, proven, rows = [], [], []              # proven: this motor is dangerous. why: it may be the rig, or us
     turns = [d for _, d in rig.parts(run, "TURN")]
     pushes = [d for settings, d in rig.parts(run, "PUSH") if settings["by"] == "torque"]
     for settings, d in rig.parts(run, "TURN"):
         late = d["t"] > 1.0
         rows.append({"wanted_rpm": settings["wanted"], "rpm": float(d["actual_speed_rad_s"][late].mean() / RPM),
                      "current_A": float(d["current_A"][late].mean())})
-        if abs(rows[-1]["rpm"] - settings["wanted"]) > 0.1 * abs(settings["wanted"]) + 0.3:
-            why.append(f"asked for {settings['wanted']:g} rpm, it turned with {rows[-1]['rpm']:.1f}")
+    slow = [r for r in rows if abs(r["rpm"] - r["wanted_rpm"]) > 0.1 * abs(r["wanted_rpm"]) + 0.3]
+    if slow:
+        why.append("asked for " + ", ".join(f"{r['wanted_rpm']:g}" for r in slow) + " rpm, it turned with "
+                   + ", ".join(f"{r['rpm']:.1f}" for r in slow) + ". Something rubs. With the voltmeter dark, turn the "
+                   "face plate by hand, ten times both ways: does it touch the sheet, or a screw?")
     told = [details for _, details in run.marks("TIMEOUT_TESTED")]
     off = sum(t.endswith("1") for t in told)
     if len(rows) < 6 or len(told) < 3:
         why.append("it did not come to its end")
-        return {"good": False, "why": why, "turns": rows}
+        return {"good": False, "why": why, "turns": rows, "stop_here": False}
 
     # While it gets orders for its torque or its speed, the board asks for its angle in between.
     missing = sum(float(np.ptp(d["drop_count"])) for d in turns + pushes) / sum(len(d["t"]) for d in turns + pushes)
     if missing > SILENT:
-        why.append(f"{100 * missing:.1f} of 100 answers are missing. Its plug, the CAN wires")
+        why.append(f"{100 * missing:.1f} of 100 answers are missing. Look at the motor's plug and at the CAN wires")
     if not share(pushes) > TOLD:
-        why.append("while it got orders for its torque, it turned and did not tell its angle")
+        proven.append("while it got orders for its torque, it turned and did not tell its angle")
     fit = share(turns)
     if not abs(fit - 1.0) < FIT:
-        why.append(f"it turned {fit:.2f} times as far as its own speed says. We read one of the two in a wrong scale")
+        proven.append(f"it turned {fit:.2f} times as far as its own speed says. We read one of the two in a wrong scale")
     stops = {}
     for settings, d in rig.parts(run, "COAST"):
         away = np.abs(d["actual_pos_rad"] - d["actual_pos_rad"][-1]) > STILL
         stops[settings["by"]] = float(d["t"][away][-1]) if away.any() else 0.0
         if not np.ptp(d["actual_pos_rad"][d["t"] > d["t"][-1] - 0.25]) < STILL:     # also if it did not answer
-            why.append(f"told to let go ({settings['by']}), it went on turning")
+            proven.append(f"told to let go ({settings['by']}), it went on turning")
     if off < len(told):
-        why.append("it went on turning when the board fell silent")
+        proven.append("it went on turning when the board fell silent")
     if run.marks("ANSWER")[-1:] and run.marks("ANSWER")[-1][1] != "fine":
-        why.append("you heard or saw something that should not be there")
-    return {"good": not why, "why": why, "missing_answers_percent": 100.0 * missing, "angle_by_speed": fit,
-            "rest_after_s": stops, "switched_off": off, "tries": len(told),
-            "ms": round(1000 * CONTROL["drive_timeout"]), "turns": rows}
+        why.append("you heard or saw something that should not be there. Look whether the face plate or a screw touches "
+                   "something. If the sound comes out of the motor itself, send us a film of it before you go on")
+    return {"good": not why and not proven, "why": proven + why, "stop_here": bool(proven),
+            "missing_answers_percent": 100.0 * missing, "angle_by_speed": fit, "rest_after_s": stops, "switched_off": off,
+            "tries": len(told), "ms": round(1000 * CONTROL["drive_timeout"]), "turns": rows}
 
 
 def say(r: dict) -> list[str]:
@@ -174,11 +184,12 @@ def say(r: dict) -> list[str]:
         lines += [
             f"1. It tells its angle while it gets orders: {r['missing_answers_percent']:.1f} of 100 answers missing, "
             f"and it turned {r['angle_by_speed']:.2f} times as far as its speed says.",
-            "2. It lets go when it is told to: at rest " + " and ".join(
+            "2. It comes to rest when it is told to let go: " + " and ".join(
                 f"{seconds:.1f} s after {'a torque' if by == 'torque' else 'its motion mode'}"
-                for by, seconds in rest.items()) + ".",
+                for by, seconds in rest.items()) + ". The program sees only that it stands, not whether it is limp or "
+            "holds its place. So no hand goes past the clear sheet before the voltmeter is dark.",
             f"3. It switched itself off when the board fell silent, {r['switched_off']} times out of {r['tries']}."]
-    return lines + ([] if r["good"] else [f"STOP HERE. {NOTHING_ELSE}"])
+    return lines + ([] if r["good"] else [f"STOP HERE. {NOTHING_ELSE}"] if r["stop_here"] else [MAY_BE_FINE])
 
 
 def keep(book: Book, run: Run, r: dict) -> None:

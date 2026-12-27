@@ -10,7 +10,8 @@ motors_from: my-rig             # only for a leg: the file in this folder with t
 on_rig: '000000000001'          # the motor that is on the rig now, from `setup-drive`
 load_cell:                      # the rig's load cell, from `load-cell`
   newton_per_mV_per_V: 245.0
-  zero: 0.012                   # mV/V with nothing on it
+  zero: 0.012                   # mV/V with nothing on it, now
+  calibrated_zero: 0.011        # and on the day of the calibration
   date: '2027-01-01'
   run: 2027-01-01_090000_load-cell
   zero_date: '2027-01-02'       # when its zero was read again, from `load-cell --zero`
@@ -33,6 +34,7 @@ drives:                         # what belongs to a motor. It goes with the moto
     as_delivered:               # its settings before we changed anything: question and answer, in hex
       30 01: 30 01 00 00 00 00 80 3f
     for: rl_pitch               # the joint for which it got its number, from `setup-drive --for`
+    load_line_mm: 110           # the hole of the lever arm in which the load line hung last, as you said
     first_motion:               # it tells its angle, it lets go, and it switches itself off after so many ms of silence
       ms: 50
       date: '2027-01-01'
@@ -43,6 +45,7 @@ drives:                         # what belongs to a motor. It goes with the moto
       error: 0.02
       most: 21.0                # N·m, the highest torque of that test
       friction: 0.3             # N·m
+      motor_C: 31.0             # °C that the motor had during that test
       date: '2027-01-02'
       run: 2027-01-02_090000_torque-constant
     motion:                     # what the numbers in the drive's motion command mean, from `scaling`
@@ -58,6 +61,8 @@ drives:                         # what belongs to a motor. It goes with the moto
     rotor_inertia: {value: 0.05, error: 0.002, date: '2027-01-03', run: 2027-01-03_100000_inertia}
     hold:                       # the torque that it holds for good
       for_good: 8.2             # N·m, the weakest of the three positions
+      low: 7.9                  # N·m. The truth lies between these two in 95 of 100 cases
+      high: 8.4
       positions: {built: 8.4, out: 8.2, in: 8.5}
       date: '2027-01-04'
       run: 2027-01-04_140000_hold

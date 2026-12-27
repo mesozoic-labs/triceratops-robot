@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+import numpy as np
 import yaml
 from world import World
 
@@ -65,13 +66,33 @@ def not_in_template(content: dict) -> list[str]:
 
 
 SCALES = ("position_range", "velocity_range", "torque_range", "kp_max", "kd_max")
+STIFF = {0.11: 6600.0, 0.16: 13200.0}       # N·m/rad of the locked arm, by its lever (cad/rig/constants.json)
+
+
+def ordinary(dut: str = "x4", seed: int = 1) -> dict[str, float]:
+    """What every motor and every rig has in life, and what the virtual board leaves out unless it is asked: a gear with
+    play that gives, friction that sticks, that is not the same both ways and grows with the load, copper that resists
+    more when it is warm, a motor with its own idea of an ampere, a room that gets warmer, and a load cell and rod ends
+    as good as chapter 9 asks for. Drawn at random, and always the same for a seed."""
+    rng = np.random.default_rng((seed, dut == "x6"))
+    u = rng.uniform
+    return {"kt": (1.8 if dut == "x4" else 2.1) * u(0.9, 1.1), "own_idea": u(0.9, 1.1),
+            "friction": u(0.1, 0.5) if dut == "x4" else u(0.6, 2.0), "friction_static": u(1.0, 1.5),
+            "friction_minus": u(1.0, 1.25), "friction_load": u(0.0, 0.03),
+            "gear": float(np.exp(u(np.log(2900.0), np.log(25800.0)))),
+            "play": np.radians(u(0.03, 0.25 if dut == "x4" else 0.17)), "copper": 0.00393, "kt_warm": u(-0.001, 0.0),
+            "sensor": u(-1.0, 1.0), "air": u(18.0, 27.0), "air_rate": u(-0.5, 2.0), "cell_scale": u(0.996, 1.004),
+            "cell_zero": u(-2.0, 2.0) / 245.25, "cell_creep": u(0.0, 0.001), "rod": 0.0072, "arm_inertia": 0.00157,
+            "face_plate": 0.00016}
 
 
 class Bench:
-    """One motor on one rig over many tests, or one leg. The motors stay the same (seed), the setups change."""
+    """One motor on one rig over many tests, or one leg. The motors stay the same (seed), the setups change. On the rig
+    it is an ordinary() one. real: what is different with this one."""
 
-    def __init__(self, folder: Path, seed: int = 1, profile: str = "bench", **world) -> None:
+    def __init__(self, folder: Path, seed: int = 1, profile: str = "bench", real: dict | None = None, **world) -> None:
         self.folder, self.seed, self.profile, self.options = folder, seed, profile, world
+        self.real = (ordinary(world.get("dut", "x4"), seed) if profile == "bench" else {}) | (real or {})
         self.path = folder / "calibration" / "test.yaml"
         self.world: World | None = None
         self.person: Script | None = None
@@ -84,7 +105,10 @@ class Bench:
         """Writes the truth about the motors into the file, as if it had been measured already, after a good first run
         (unless `seen` is false). Returns the truth: of the one motor on the rig, or of all as {joint: truth}. The
         motor with CAN number 7 is called V7."""
-        truth = {t["slot"]: t for t in World(self.profile, seed=self.seed, **self.options).truth["drives"]}
+        truth = {t["slot"]: t for t in World(self.profile, seed=self.seed, real=self.real, **self.options).truth["drives"]}
+        for t in truth.values():        # what goes with the motor's own idea of an ampere
+            for name in ("torque_range", "kp_max", "kd_max"):
+                t[f"motion_{name}"] *= self.real.get("own_idea", 1.0)
         book = self.book
         book.content["synthetic"] = True
         for slot, t in truth.items():
@@ -93,13 +117,15 @@ class Bench:
             serial = f"V{t['node']}"
             drive = book.content["drives"].setdefault(serial, {})
             drive |= {"model": "X6" if "X6" in t["model"] else "X4", "name": t["model"], "can_id": t["node"]}
-            known = {"direction": {"value": t["direction"]}, "torque_per_amp": {"value": t["torque_per_amp"],
-                                                                                      "friction": t["friction"]},
+            known = {"direction": {"value": t["direction"]},
+                     "torque_per_amp": {"value": t["torque_per_amp"], "error": 0.01 * t["torque_per_amp"],
+                                        "friction": t["friction"]},
                      "motion": {n: t[f"motion_{n}"] for n in SCALES} | {"decided": list(SCALES)},
                      "first_motion": {"ms": 50}}
             drive |= {k: known[k] | {"date": "2026-01-01"} for k in ("first_motion",) * seen + things if k in known}
             if self.profile == "bench":
                 book.content["on_rig"] = serial
+                book.content["load_cell"] = {"newton_per_mV_per_V": 245.25, "zero": 0.0, "date": "2026-01-01"}
             elif "zero" in things:
                 book.content["joints"][slot] = {"drive": serial, "can_id": t["node"], "zero": t["drive_zero"],
                                                 "date": "2026-01-01"}
@@ -107,8 +133,12 @@ class Bench:
         return truth["dut"] if self.profile == "bench" else truth
 
     def run(self, command: str, *arguments: str, bench: str = "free", answers: dict | None = None,
-            deeds: dict | None = None, prepare: Callable[[World], None] = lambda world: None, **world) -> dict:
-        self.world = World(self.profile, bench=bench, seed=self.seed, **(self.options | world))
+            deeds: dict | None = None, prepare: Callable[[World], None] = lambda world: None, real: dict | None = None,
+            **world) -> dict:
+        options = self.options | world
+        lever = options.get("arm_length", 0.16 if options.get("dut") == "x6" else 0.11)
+        real = {"arm_stiffness": STIFF[lever]} | self.real | (real or {}) if self.profile == "bench" else real
+        self.world = World(self.profile, bench=bench, seed=self.seed, real=real, **options)
         prepare(self.world)
         self.person = Script(answers, deeds)
         self.person.world = self.world
@@ -120,4 +150,4 @@ class Bench:
         return result
 
 
-__all__ = ["Bench", "Script", "Trouble", "World"]
+__all__ = ["Bench", "Script", "Trouble", "World", "ordinary"]

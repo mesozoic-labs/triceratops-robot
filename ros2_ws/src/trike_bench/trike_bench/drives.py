@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from . import link_messages as msg
 from .board import Board, Trouble
 from .book import RESULTS, model_of, today
-from .robot import CONTROL, JOINTS
+from .robot import CONTROL, DRIVES, JOINTS
 
 if TYPE_CHECKING:
     from .session import Session
@@ -109,8 +109,11 @@ def measure_setup(s: Session, o) -> None:
         else:
             s.person.tell("Then this one needs a name of its own. Write it on the motor.")
     kind, by_label = model_of(name), False
-    if kind and not s.person.yes(f"Does its label say {kind}?"):
-        raise Trouble(f"The motor says '{name}' and its label something else. Ask the shop before you use it.")
+    # The name that a motor tells is too short to know its kind: an X6-P20-50 may begin with the same letters
+    if kind and not s.person.yes(f"Does its label say {DRIVES[kind]['sku']}?"):
+        raise Trouble(f"The motor tells the name '{name}', and all limits and the table of decisions are for the "
+                      f"{DRIVES[kind]['sku']}. Others are weaker, or nobody has checked them for these plates. Ask the "
+                      "shop before you use this one.")
     if not kind:
         kind = s.person.choose("What does its label say?", ["X4", "X6", "neither"])
         by_label = True
@@ -127,7 +130,13 @@ def measure_setup(s: Session, o) -> None:
             drive.pop(what, None)
     drive |= {"model": kind, "name": name, "version": version, "can_id": node, "seen": today()}
     if by_label:
+        from .session import first_torque, limits       # that file needs this one
         drive["label_read"] = True
+        s.person.tell(f"The board does not know the name '{name}'. That is no fault of the motor. But the board holds such "
+                      f"a motor to the limits of the smallest one: {first_torque(drive):g} N·m until it is calibrated, "
+                      f"{limits(drive, True)[0]:g} N·m later." + (" For an X6 with much friction that may be too little to "
+                      "get through `torque-constant`." if kind == "X6" else "") + " Its name has to go into "
+                      "firmware/core/src/rmd.cpp. Send us what `python -m trike_bench find` shows.")
     if "as_delivered" not in drive:     # nobody can ask for it later: the board changes the timeout at its first start
         questions = [(0x30, i) for i in (1, 2, 4, 5, 7, 8, 9)] + [(0x42, i) for i in range(4)] + [(0x62, 0), (0x70, 0)]
         answers = {f"{a:02X} {b:02X}": ask(s.board, bus, node, a, b) for a, b in questions}

@@ -17,7 +17,7 @@ from . import link_messages as msg
 from .board import FULL, Board, Gone, Trouble
 from .book import Book, plain, today
 from .drives import name_of, version_of
-from .log import Log, Run, older
+from .log import Log, Run, felt, older
 from .person import Person
 from .ports import open_port, who
 from .robot import CONTROL, DESIGN_REVISION, DRIVES, RIG, RIG_LIMITS
@@ -158,6 +158,7 @@ class Session:
             "robot": self.book.content["robot"], "made_on": self.book.marks()[0], "profile": self.profile,
             "drive": {"serial": self.serial, "model": drive.get("model", ""), "name": drive.get("name", ""),
                       "version": drive.get("version")} if self.serial else None,
+            "known": self._known(),
             "firmware": self.board.identity.firmware.decode(errors="replace"),
             "config_hash": f"0x{msg.CONFIG_HASH:08X}", "design_revision": DESIGN_REVISION,
             "computer": f"{platform.system()} {platform.release()}, Python {platform.python_version()}",
@@ -168,11 +169,25 @@ class Session:
         }
         self.log = Log(folder, about)
         self.log.every = every
+        if "lever_m" in settings:                   # an arm or the brake pulls at the load cell
+            self.log.torque = lambda cell: felt(settings, cell)
         self.log.slots = self.board.slots
         self.board.listeners.append(self.log.status)
         self.board.notices.append(self.log.notice)
         self.board.said.append(self._said)
         return self.log
+
+    def _known(self) -> dict[str, dict]:
+        """What the file said about each motor when this run began. Its amperes and its torque rest on it."""
+        joints = {"dut": self.serial} if self.profile == "bench" else {
+            name: entry.get("drive") for name, entry in self.book.content["joints"].items()}
+        found = {}
+        for name, _, _ in self.board.slots:
+            serial = str(joints.get(name) or "")
+            ampere = self.book.content["drives"].get(serial, {}).get("torque_per_amp")
+            if ampere:
+                found[name] = {"drive": serial, "torque_per_amp": ampere["value"], "friction": ampere.get("friction")}
+        return found
 
     def _said(self, command: msg.Command, when: float) -> None:
         self.log.commands += 1
@@ -255,11 +270,15 @@ class Session:
                               f"{old}, this one has {new}. Look at its label, then: python -m trike_bench setup-drive")
         before = board.calibration(0)
         raw = before.direction * board.angle(0) + (before.drive_zero if before.flags & Flag.ZEROED else 0.0)
-        message = self.book.message(0, board.slots[0][1], self.serial, zero=raw)
+        self.sent = message = self.book.message(0, board.slots[0][1], self.serial, zero=raw)
         board.calibrate(message)
         board.run(0.1)
         self.mark("CALIBRATION", f"motor {self.serial}, flags {Flag(message.flags)!r}, zero {raw:.4f} rad")
         return drive
+
+    def own(self, angle: float) -> float:
+        """What the drive on the rig itself counts, in rad. The board's angle begins with 0 in every run."""
+        return self.sent.drive_zero + self.sent.direction * angle
 
     @property
     def motor(self) -> dict:

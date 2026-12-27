@@ -9,19 +9,18 @@ import numpy as np
 from . import link_messages as msg
 from . import rig
 from .board import Trouble
-from .log import Run, cell_mean
+from .log import Run, cell_mean, felt
 from .person import between
 from .robot import CONTROL, DRIVES, RIG
-from .session import Session, limits, torque
+from .session import Session, first_torque, limits, smooth, torque
 
 G = 9.80665     # m/s². It is 0.3 % less at the equator and 0.3 % more at the poles
 Flag, Mode = msg.SlotFlag, msg.Mode
-HOLES = {110: 0.110, 160: 0.160}
 
 
 def lever_options(parser) -> None:
-    parser.add_argument("--hole", type=int, choices=sorted(HOLES), help="mm from the axis to the hole of the arm that "
-                        "carries the load line. Without it: 110 for an X4, 160 for an X6")
+    parser.add_argument("--hole", type=int, choices=rig.HOLES, help="mm from the axis to the hole of the arm in which "
+                        "the load line hangs. Without it the program asks")
 
 
 def sweep_options(parser) -> None:
@@ -30,29 +29,33 @@ def sweep_options(parser) -> None:
 
 
 def arm(s: Session, hole: int | None) -> rig.Cell:
-    kind = rig.model(s)
-    lever = HOLES[hole] if hole else RIG["lever"][kind]
-    weight = RIG["weight_torque"]["X4" if lever == HOLES[110] else "X6"]
-    return rig.load_cell(s, lever, weight)
+    """Asks in which hole the load line hangs. No sensor sees it before the torque per ampere is known, and a wrong
+    answer makes every torque a third too small or half too large."""
+    drive, kind = s.motor, rig.model(s)
+    usual = drive.get("load_line_mm") or round(1000 * RIG["lever"][kind])
+    hole = hole or int(s.person.choose("Look at the lever arm: in which hole does the load line hang? It is so many mm "
+                                       "from the axis.", [str(h) for h in rig.HOLES], str(usual)))
+    if drive.get("load_line_mm") != hole:
+        drive["load_line_mm"] = hole
+        s.book.save()
+    s.person.tell(f"{s.book.in_words(s.serial)}, load line in the {hole} mm hole.")
+    return rig.load_cell(s, hole / 1000.0, RIG["weight_torque"]["X4" if hole == 110 else "X6"])
 
 
 # --- load-cell --------------------------------------------------------------------------------------------------------
-
-MOVED = 5.0                 # N that the zero may move between two days: 1 % of what the cell carries (our choice)
-
 
 def cell_options(parser) -> None:
     parser.add_argument("--zero", action="store_true", help="only read its zero again, before it goes back to the rig")
 
 
-def steady(s: Session, name: str, kilograms: float) -> None:
-    """Reads until nothing swings any more."""
+def steady(s: Session, name: str, kilograms: float) -> float:
+    """Reads until nothing swings any more. Returns mV/V."""
     for _ in range(12):
         mean, spread = rig.reading(s, 3.0)
         if spread < 0.002:
             s.mark(name, f"kg={kilograms:.4f} reading={mean:.6f} spread={spread:.6f}")
             s.person.tell(f"{mean:+.4f} mV/V")
-            return
+            return mean
         s.person.tell("It still swings. Wait.")
     raise Trouble("The reading does not come to rest. Is something touching the load?")
 
@@ -67,12 +70,18 @@ def measure_cell(s: Session, o) -> None:
     steady(s, "ZERO", 0.0)
     if o.zero:
         return
-    s.person.enter("Hang it from a hook by one of its rod ends.")
-    steady(s, "WEIGHT", 0.0)
+    s.person.enter("Hang it by one of its rod ends from a hook in a ceiling beam, or from a pull-up bar, made for 50 kg "
+                   "or more. Not in plasterboard, not a lamp hook, and not on the rig.")
+    empty = steady(s, "WEIGHT", 0.0)
     for about in (5, 10, 20):
-        weight = s.person.number(f"Weigh about {about} kg, hook and string too, and hang it from the other rod end. "
-                                 "How many kilograms are it exactly?", 0.5, 45.0)
-        steady(s, "WEIGHT", weight)
+        weight = s.person.number(f"Weigh about {about} kg, hook and string too, and hang it from the other rod end, a "
+                                 "hand's width above the floor. How many kilograms are it exactly?", 0.5, 25.0)
+        reading = steady(s, "WEIGHT", weight)
+        expected = weight * G / (RIG["load_cell"]["rated_load"] / RIG["load_cell"]["rated_output_mv_per_v"])
+        if abs(reading - empty) < 0.1 * expected:
+            raise Trouble("The reading does not change with the weight. Is the cable of the load cell connected, all four "
+                          "wires (terminals XM 5 to 8)?" + (" The virtual board cannot feel a weight. This command cannot "
+                                                            "be practiced on it." if s.board.virtual else ""))
     s.person.enter("Take the weight off again.")
     steady(s, "WEIGHT", 0.0)
 
@@ -85,9 +94,9 @@ def analyze_cell(run: Run) -> dict:
     zero, weights = numbers("ZERO"), numbers("WEIGHT")
     if not len(weights):
         known, now = run.about["settings"]["known"], float(zero[:, 1].mean())
-        moved = (now - known["zero"]) * known["newton_per_mV_per_V"]
-        why = [f"it has moved by {moved:+.1f} N. The load cell may have been overloaded. Calibrate it with weights "
-               "again"] if abs(moved) > MOVED else []
+        moved = (now - known.get("calibrated_zero", known["zero"])) * known["newton_per_mV_per_V"]
+        why = [f"it has moved by {moved:+.1f} N since the day of the calibration. The load cell may have been "
+               "overloaded. Calibrate it with weights again"] if abs(moved) > rig.MOVED else []
         return {"good": not why, "why": why, "zero": now, "moved_N": moved}
     slope, start = np.polyfit(weights[:, 0], weights[:, 1], 1)
     rest = np.abs(weights[:, 1] - slope * weights[:, 0] - start).max() / np.ptp(weights[:, 1])
@@ -106,8 +115,8 @@ def analyze_cell(run: Run) -> dict:
 
 def say_cell(r: dict) -> list[str]:
     if "moved_N" in r:
-        return [f"Its zero is {r['zero']:+.4f} mV/V, {r['moved_N']:+.2f} N away from the last one. Up to {MOVED:g} N "
-                "is fine."]
+        return [f"Its zero is {r['zero']:+.4f} mV/V, {r['moved_N']:+.2f} N away from the one of the day when it was "
+                f"calibrated. Up to {rig.MOVED:g} N is fine."]
     return [f"One mV/V are {r['newton_per_mV_per_V']:.2f} N ({r['of_the_data_sheet']:.3f} of the data sheet's figure). "
             f"Its zero is {r['zero']:+.4f} mV/V.",
             f"The weights lie within {r['off_the_line_percent']:.2f} % of a straight line. Up to 0.3 % is fine."]
@@ -115,10 +124,13 @@ def say_cell(r: dict) -> list[str]:
 
 # --- torque-constant and gear: slowly up and down against the arm -----------------------------------------------------
 
-def sweep(s: Session, cell: rig.Cell, name: str, most: float, rate: float, turns: int, target, **settings) -> float:
+def sweep(s: Session, cell: rig.Cell, name: str, most: float, rate: float, turns: int, target, top: bool = False,
+          **settings) -> tuple[float, float]:
     """Goes from +most to -most and back, `turns` times. target(value) makes a command from the torque in N·m. Returns
-    the share of it that the load cell felt."""
+    how much of it the load cell felt, without the friction, and at most how much. top: the motor presses with +most
+    already, and does so again at the end."""
     here, felt, force, last = s.board.angle(0), [0.0, 0.0], 0.0, s.board.time
+    begin, seen = s.board.time, []
 
     def wrong() -> bool:
         nonlocal force, last
@@ -128,18 +140,29 @@ def sweep(s: Session, cell: rig.Cell, name: str, most: float, rate: float, turns
             # milliseconds the cell feels twice as much. That is no wrong scale.
             force += min((s.board.time - last) / 1e5, 1.0) * (now - force)
             felt[:] = min(felt[0], force), max(felt[1], force)
+            seen.append(((s.board.time - begin) / 1e6, now))
         last = s.board.time
         return abs(s.board.angle(0) - here) > rig.LOOSE or felt[1] - felt[0] > 3.2 * most
 
-    if rig.piece(s, name, turns * 4.0 * most / rate, lambda t: target(rig.triangle(t, most, rate)), wrong,
-                 most=most, rate=rate, **settings):
+    later = most / rate if top else 0.0
+    if rig.piece(s, name, turns * 4.0 * most / rate, lambda t: target(rig.triangle(t + later, most, rate)), wrong,
+                 most=most, rate=rate, later=later, **settings):
         if abs(s.board.angle(0) - here) > rig.LOOSE:
             raise Trouble("The arm has moved by more than two degrees: a screw is loose, or the face plate slips on "
                           "the output (step 5 of chapter 4).")
-        raise Trouble(f"The load cell felt {felt[0]:.1f} to {felt[1]:.1f} N·m where the motor was asked for "
-                      f"{most:.1f}. Nothing in the manual explains that much. Do not go on with this motor. Ask first.")
-    s.move(0.3, lambda t: target(0.0))
-    return (felt[1] - felt[0]) / (2.0 * most)
+        raise Trouble(f"The load cell felt {felt[0]:.1f} to {felt[1]:.1f} N·m where the motor was asked for no more than "
+                      f"{most:.1f}. The motor is limp. No reading of the manual explains that much. Look whether the load "
+                      f"line hangs in the hole that you named ({1000 * cell.lever:.0f} mm), then take the test once more. "
+                      "If it comes again, leave this motor off the rig and send us the folder of this run. The motor may "
+                      "be fine, but nobody knows yet how it counts.")
+    if top:
+        s.move(1.0, lambda t: target(smooth(t, most, 0.0, 1.0)))
+    else:
+        s.move(0.3, lambda t: target(0.0))
+    clock, cell_torque = np.array(seen).T
+    r = rig.loop(clock, np.array([rig.triangle(t + later, most, rate) for t in clock]), cell_torque,
+                 rig.rising(clock + later, most, rate))
+    return r["slope"], r["slope"] + (r["error"] if r["slope"] else 0.0)
 
 
 def measure_sweep(s: Session, o) -> None:
@@ -147,14 +170,14 @@ def measure_sweep(s: Session, o) -> None:
     cell = arm(s, o.hole)
     most, _ = limits(s.motor, s.full)
     most = min(most - 0.05, o.most or most)
-    rate = min(1.5 if not s.full else 10.0, most)
-    turns = 3
+    rate, turns = most / 2.0, 3         # not slower: with its full torque an X6 gets 20 K warmer in these 24 seconds
     more = "" if s.full else ("\nIt is held to the limits for new motors. After `scaling`, do this once more with the "
                               "full torque.")
     s.person.confirm(f"The motor presses the arm up and down against the load cell, {turns} times slowly, with up to "
                      f"{most:.0f} N·m. The arm moves by less than half a degree. It takes "
                      f"{turns * 4 * most / rate + 5:.0f} seconds.{more}")
-    s.record("A", **cell.settings(), most=most, rate=rate, full=s.full)
+    s.record("A", **cell.settings(), most=most, rate=rate, full=s.full,
+             torque_per_amp=s.motor.get("torque_per_amp", {}).get("value"))
     with s.armed():
         rig.push(s, cell)
         sweep(s, cell, "SWEEP", most, rate, turns, torque)
@@ -162,25 +185,27 @@ def measure_sweep(s: Session, o) -> None:
 
 def torque_of(run: Run, column: np.ndarray) -> np.ndarray:
     """N·m at the output, from the load cell."""
-    k = run.about["settings"]
-    return (column - k["cell_zero_mV_per_V"]) * k["newton_per_mV_per_V"] * k["lever_m"] + k["arm_weight_torque_Nm"]
+    return felt(run.about["settings"], column)
 
 
-def sweeps(run: Run, name: str) -> tuple[dict, dict]:
-    """The last sweep of this name, with `side` (+1 upward), `wanted` (N·m) and `cell` (N·m).
-
-    After each turn, friction first has to change its side, and until then the load cell feels nothing new. These
-    moments are left out: everything up to the point where the reading has moved by a tenth of its range.
-    """
+def whole(run: Run, name: str) -> tuple[dict, dict]:
+    """The last sweep of this name with `side`, `wanted` and `cell`, with everything after its turns."""
     found = rig.parts(run, name)
     if not found:
         raise Trouble(f"{run.folder} holds no complete sweep. Take the test again.")
     settings, d = found[-1]
+    most, rate, clock = settings["most"], settings["rate"], d["t"] + settings.get("later", 0.0)
+    d |= {"side": rig.rising(clock, most, rate), "wanted": np.array([rig.triangle(t, most, rate) for t in clock]),
+          "cell": torque_of(run, d["load_cell_mV_per_V"])}
+    return settings, d
+
+
+def sweeps(run: Run, name: str) -> tuple[dict, dict]:
+    """The same without what follows each turn: friction first has to change its side, and until then the load cell
+    feels nothing new. That is everything up to the point where the reading has moved by a tenth of its range."""
+    settings, d = whole(run, name)
     most, rate = settings["most"], settings["rate"]
-    d["side"] = rig.rising(d["t"], most, rate)
-    d["wanted"] = np.array([rig.triangle(t, most, rate) for t in d["t"]])
-    d["cell"] = torque_of(run, d["load_cell_mV_per_V"])
-    good = np.isfinite(d["cell"]) & (d["t"] > most / rate)
+    good = np.isfinite(d["cell"]) & (d["t"] + settings.get("later", 0.0) > most / rate)
     since = most + d["side"] * d["wanted"]                      # N·m asked for since the last turn
     keep = np.zeros_like(good)
     for way in (1.0, -1.0):
@@ -193,39 +218,74 @@ def sweeps(run: Run, name: str) -> tuple[dict, dict]:
     return settings, {k: v[keep] for k, v in d.items()}
 
 
+def amperes(run: Run, name: str) -> dict:
+    """What an ampere makes at the output, from the sweep of this name. Friction holds back on the way up and helps on
+    the way down, a part of it grows with the load, and iron that is full of field gives less at the top. The zero of
+    the load cell does not matter: only what the torque changes counts."""
+    settings, d = whole(run, name)
+    r = rig.loop(d["t"], d["current_A"], d["cell"], d["side"], bends=settings["most"] > 15.0)
+    if not r["slope"]:
+        raise Trouble("The load cell did not follow the motor's amperes. Does the load line hang in the lever arm, and is "
+                      "its cable connected (XM 5 to 8)?")
+    value, bend = abs(r["slope"]), r["bend"] * math.copysign(1.0, r["slope"])
+    error = math.sqrt(r["error"] ** 2 + (rig.doubt(run.about["settings"]) * value) ** 2 + (0.5 * bend) ** 2)
+    return {"value": value, "small": value - 0.5 * bend, "at_the_top": value + 0.5 * bend, "error": error,
+            "own_error": r["error"], "direction": 1 if r["slope"] > 0 else -1, "friction": r["friction"],
+            "holds": r["holds"], "sticks": r["sticks"], "friction_of_the_load": r["load"], "offset": r["offset"],
+            "rest": r["rest"], "left_out": r["left_out"], "most": 0.5 * r["span"],
+            "motor_C": float(np.nanmean(d["drive_temp_C"]))}
+
+
+OFF_THE_LINE = 0.05         # share of the torque that the points may lie off the line
+FIRST_UNSURE = 0.12         # share by which the value with the first limit may be off: enough to go on with `scaling`
+UNSURE = 0.03               # the same with the full torque, where friction counts little
+LEFT_OUT = 0.4              # share of the points that may lie far off: play takes up to a quarter with the first limit
+PEAK = (0.62, 0.8)          # times the maker's figure: peak amperes, 1 / sqrt(2). Or 110 mm / 160 mm
+BY_HAND = ("With the 48 V off, turn the bare motor by hand ten times both ways: that spreads the grease. Then take it "
+           "again")
+
+
 def analyze_constant(run: Run) -> dict:
-    settings, d = sweeps(run, "SWEEP")
-    most = float(np.abs(d["cell"]).max())
-    fit = rig.line(d["current_A"], d["cell"], d["side"])
-    value = abs(fit["slope"])
-    # The same for the lower and the upper half of the torque: does it get weaker?
-    high = np.abs(d["cell"]) > 0.6 * most
-    bends = (abs(rig.line(d["current_A"][high], d["cell"][high], d["side"][high])["slope"]) / value - 1.0) * 100.0
-    systematic = 0.005 if run.about["settings"]["load_cell_calibrated"] else 0.02     # lever, weights, data sheet
-    error = math.hypot(fit["slope_error"], systematic * value)
-    sheet = DRIVES[run.about["drive"]["model"]]["torque_per_phase_arms"]
-    why = []
+    k, drive = run.about["settings"], run.about["drive"]
+    a, full = amperes(run, "SWEEP"), bool(k["full"])
+    value, most, why = a["value"], a["most"], []
+    sheet = DRIVES[drive["model"]]["torque_per_phase_arms"]
     if not 0.5 * sheet < value < 1.3 * sheet:
         why.append(f"the maker says {sheet} N·m per ampere, and the board does not accept less than half of that or "
-                   "more than 1.3 times that")
-    if fit["rest"] > 0.05 * most:
-        why.append(f"the points lie {fit['rest']:.2f} N·m off the line: something slips or touches")
-    full = bool(run.about["settings"]["full"])
-    return {"good": not why, "why": why, "value": value, "error": error, "direction": 1 if fit["slope"] > 0 else -1,
-            "friction": abs(fit["half"]), "most": most, "of_the_maker": value / sheet, "bends_percent": bends,
-            "full_torque": full, "offset": fit["offset"], "motor_C": float(np.nanmean(d["drive_temp_C"]))}
+                   "more than 1.3 times that. Look first whether the load line hangs in the hole that you named "
+                   f"({round(1000 * k['lever_m'])} mm)")
+    if full and a["rest"] > OFF_THE_LINE * most or a["left_out"] > LEFT_OUT:
+        why.append(f"the points lie {a['rest']:.2f} N·m off the line, and {100 * a['left_out']:.0f} % of them far off: "
+                   "something slips or touches. Look at the six screws of the arm and at the two rod ends, then take it "
+                   "again")
+    elif a["own_error"] > (UNSURE if full else FIRST_UNSURE) * value:
+        why.append(f"friction hides too much: the value is {100 * a['own_error'] / value:.0f} % uncertain. {BY_HAND}")
+    return {"good": not why, "why": why, "value": value, "error": a["error"], "direction": a["direction"],
+            "friction": a["friction"], "holds": a["holds"], "friction_of_the_load": a["friction_of_the_load"],
+            "most": most, "of_the_maker": value / sheet, "at_the_top": a["at_the_top"], "small": a["small"],
+            "bends_percent": 100.0 * (a["at_the_top"] / a["small"] - 1.0), "full_torque": full,
+            "zero_N": a["offset"] / k["lever_m"], "motor_C": a["motor_C"], "hole_mm": round(1000 * k["lever_m"])}
 
 
 def say_constant(r: dict) -> list[str]:
-    lines = [f"One ampere makes {r['value']:.3f} N·m at the output, give or take {r['error']:.3f}. That is "
-             f"{r['of_the_maker']:.2f} times the maker's figure"
-             + (". A factor near 0.71 means that the motor counts peak amperes." if 0.62 < r["of_the_maker"] < 0.8
-                else "."),
-             f"Between going up and going down, friction holds back {r['friction']:.2f} N·m."]
+    lines = [f"One ampere makes {r['value']:.3f} N·m at the output, give or take {r['error']:.3f}, with the load line in "
+             f"the {r['hole_mm']} mm hole and the motor at {r['motor_C']:.0f} °C. That is {r['of_the_maker']:.2f} times "
+             "the maker's figure.",
+             f"The friction in the gear holds back {r['friction']:.2f} N·m while it moves, and {r['holds']:.2f} N·m "
+             "until it moves."]
+    if PEAK[0] < r["of_the_maker"] < PEAK[1]:
+        lines.insert(1, "A factor near 0.71 means that the motor counts peak amperes" + (
+            ". Or that the load line hangs in the 160 mm hole and not in the 110 mm hole. Look now: which hole is it?"
+            if r["hole_mm"] == min(rig.HOLES) else ", not rms. That is no fault."))
+    if abs(r["zero_N"]) > rig.MOVED + 0.15 * r["friction"] / (1e-3 * r["hole_mm"]) and "load_cell_calibrated" not in r:
+        lines.append(f"With nothing pressing, the load cell would show {r['zero_N']:+.1f} N. When it was calibrated it was "
+                     "nothing. This result does not depend on it. But something pulled too hard at the cell, or its cable "
+                     "pulls now. Look at the cable, then take the zero again: python -m trike_bench load-cell --zero")
     if r["full_torque"]:
-        lines.append(f"Near {r['most']:.0f} N·m an ampere makes {r['bends_percent']:+.1f} % compared with the mean.")
+        lines.append(f"At {r['most']:.0f} N·m an ampere makes {r['bends_percent']:+.1f} % compared with a small torque.")
     else:
-        lines.append("Taken with 3 N·m. After `scaling`, take it once more with the full torque.")
+        lines.append(f"Taken with up to {r['most']:.0f} N·m only. After `scaling`, take it once more with the full "
+                     "torque.")
     return lines
 
 
@@ -239,10 +299,17 @@ def analyze_gear(run: Run) -> dict:
     solution, *_ = np.linalg.lstsq(table, y[loaded], rcond=None)
     rest = y[loaded] - table @ solution
     error = 2.0 * rest.std() * math.sqrt(np.linalg.inv(table.T @ table)[0, 0] * 50.0)
-    enough = settings["most"] > 10.0
+    k, why = run.about["settings"], []
+    if settings["most"] < 10.0:
+        why.append("the full torque is needed: do `scaling` first")
+    if k.get("torque_per_amp"):         # the result takes both holes, and nothing else shows which one it was
+        share = amperes(run, "SWEEP")["value"] / k["torque_per_amp"]
+        if not 0.85 < share < 1.15:
+            why.append(f"the load cell felt {share:.2f} times what the amperes promise. The load line hung in the other "
+                       f"hole, not in the {round(1000 * k['lever_m'])} mm hole")
     # A positive slope: the angle follows the torque, whatever the drive's direction, because both are joint angles.
-    return {"good": enough, "why": [] if enough else ["the full torque is needed: do `scaling` first"],
-            "hole_mm": round(1000 * run.about["settings"]["lever_m"]), "deg_per_Nm": float(solution[0]),
+    return {"good": not why, "why": why,
+            "hole_mm": round(1000 * k["lever_m"]), "deg_per_Nm": float(solution[0]),
             "error": error, "play_deg": float(solution[2]), "rubs_deg": float(abs(solution[3])),
             "off_the_line_deg": float(rest.std())}
 
@@ -328,17 +395,18 @@ def measure_scaling(s: Session, o) -> None:
     if rig.begin(s, "A", "free") == "free":
         return measure_scaling_free(s)
     cell = arm(s, o.hole)
-    most, choices = CONTROL["bringup_limits"]["torque"] - 0.1, readings(rig.model(s))
+    # The board keeps to the first limit here, whatever it knows: half of the readings below are wrong
+    most, choices = first_torque(s.motor) - 0.1, readings(rig.model(s))
     s.person.confirm(f"The motor presses the arm up and down with up to {most:.0f} N·m, in three ways: with a torque, "
                      "with a stiffness and with a damping. The arm moves by less than half a degree. It takes one to "
                      "two minutes.")
     scales = {name: choices[name][0] for name in choices} | {"velocity_range": NOMINAL["velocity_range"]}
     calibration = provisional(s, scales)
-    kp, kd, rate, turns = 60.0, 1.8, 1.0, 2     # with that damping the target stays below 20 rpm, the limit until now
+    # With that damping the target stays below 20 rpm, the limit until now
+    kp, kd, rate, turns = 60.0, round(most / 1.6, 1), most / 3.0, 2
     s.record("A", **cell.settings(), most=most, full=s.full, position_assumed=scales["position_range"],
              velocity_assumed=scales["velocity_range"], direction=int(calibration.direction),
              zero=float(calibration.drive_zero), kp=kp, kd=kd)
-    outside, inside = [mean_angle(s)], []
     first = True
     for name, part in (("torque_range", "TORQUE"), ("kp_max", "STIFFNESS"), ("kd_max", "DAMPING")):
         for scale in choices[name]:
@@ -349,17 +417,15 @@ def measure_scaling(s: Session, o) -> None:
                     rig.push(s, cell)
                     first = False
                 s.move(0.3, lambda t: motion())
-                inside.append(mean_angle(s))
                 here = s.board.angle(0)
                 target = {"TORQUE": lambda v: motion(extra=v),
                           "STIFFNESS": lambda v, here=here: motion(here + v / kp, kp=kp),
                           "DAMPING": lambda v: motion(velocity=v / kd, kd=kd)}[part]
-                felt = sweep(s, cell, part, most, rate, turns, target, scale=scale)
-            if felt > 0.5:      # or else friction swallows too much of it: the true scale is one of the smaller ones
+                _, at_most = sweep(s, cell, part, most, rate, turns, target, scale=scale)
+            # If the true scale were one of the smaller ones, the motor would make 0.65 of what it is asked for at most.
+            # Never try a smaller one when that is not sure: the motor would do up to ten times what it is told
+            if at_most > 0.65:
                 break
-    s.board.run(0.5)
-    outside.append(mean_angle(s))
-    s.mark("ANGLES", f"0x92={np.mean(outside):.6f} motion={np.mean(inside):.6f}")
 
 
 def measure_scaling_free(s: Session) -> None:
@@ -393,12 +459,54 @@ def nearest(value: float, choices: tuple[float, ...]) -> float:
 
 
 def analyze_scaling(run: Run) -> dict:
-    k, why = run.about["settings"], []
+    if run.about["setup"] == "free":
+        return analyze_scaling_free(run)
+    why: list[str] = []
+    k, model = run.about["settings"], run.about["drive"]["model"]
+    choices, measured, errors, sign = readings(model), {}, {}, 0.0
+    for name, part in (("torque_range", "TORQUE"), ("kp_max", "STIFFNESS"), ("kd_max", "DAMPING")):
+        settings, d = whole(run, part)
+        # What the board asked for, at the angle where the arm really was
+        wanted = d["wanted"] if part != "STIFFNESS" else k["kp"] * (d["cmd_pos_rad"] - d["actual_pos_rad"])
+        r = rig.loop(d["t"], wanted, d["cell"], d["side"])
+        if not r["slope"]:
+            raise Trouble(f"The arm did not feel the motor in the part {part}. {BY_HAND}.")
+        sign += math.copysign(1.0, r["slope"])
+        measured[name] = settings["scale"] * abs(r["slope"])
+        errors[name] = r["error"] / abs(r["slope"])
+    # The motor has its own idea of what an ampere makes, and that goes into all three. The readings of stiffness and
+    # damping are a factor of 2 and 10 apart, so they show it whatever it is. Only then the torque range is clear, whose
+    # readings lie as close as a fifth together.
+    true = {name: nearest(measured[name], choices[name]) for name in ("kp_max", "kd_max")}
+    weight = {name: 1.0 / (errors[name] + 0.005) ** 2 for name in true}
+    idea = sum(weight[n] * measured[n] / true[n] for n in true) / sum(weight.values())
+    true = {"torque_range": nearest(measured["torque_range"] / idea, choices["torque_range"])} | true
+    left = {name: measured[name] / true[name] for name in true}
+    common, error = float(np.median(list(left.values()))), max(errors.values()) + 0.005
+    if abs(sign) != 3.0 or sign < 0.0:
+        why.append("the arm went down where it should go up. `direction` is wrong, or the load cell counts backward")
+    if error > 0.08:
+        why.append(f"friction hides too much: {100 * error:.0f} % uncertain. {BY_HAND}")
+    why += [f"{name} fits none of the manual's readings: measured {measured[name]:.4g}, and with the factor {common:.2f} "
+            f"that all three share {measured[name] / common:.4g}. Take it once more. If it stays so, send us the folder: "
+            "the maker has changed his program" for name, factor in left.items() if not 0.92 < factor / common < 1.08]
+    if not 0.8 < common < 1.2:
+        why.append(f"all torques are {common:.2f} times what the manual promises, and the board accepts only 0.8 to 1.2. "
+                   "Look first whether the load line hangs in the hole that you named "
+                   f"({round(1000 * k['lever_m'])} mm)")
+    return {"setup": "A", "unclear": ["position_range", "velocity_range"], "readings": true, "measured": measured,
+            "common_factor": common, "error": error, **{name: value * common for name, value in true.items()},
+            "good": not why, "why": why}
+
+
+def analyze_scaling_free(run: Run) -> dict:
+    """The scales of position and speed. On the locked arm the play of the gear moves the angle, so only a free motor
+    shows them."""
+    k, why, result = run.about["settings"], [], {"setup": "free", "unclear": []}
     raw = np.array([[k["direction"] * float(word.split("=")[1]) + k["zero"] for word in details.split()]
                     for _, details in run.marks("ANGLES")])         # the drive's own angle: by 0x92, by the motion mode
     if len(raw) == 0:
         raise Trouble(f"{run.folder} is not complete. Take the test again.")
-    result: dict = {"setup": run.about["setup"], "unclear": []}
     # Telling 12.5 from 12.566 takes an angle of some size, because the difference is half a percent of it.
     if float(np.abs(raw[:, 0]).max()) > 0.35:
         measured = k["position_assumed"] * float((raw[:, 0] @ raw[:, 0]) / (raw[:, 0] @ raw[:, 1]))
@@ -408,33 +516,7 @@ def analyze_scaling(run: Run) -> dict:
             why.append(f"the position scale fits none of the manual's readings: {measured:.3f} rad")
     else:
         result["unclear"].append("position_range")
-    if run.about["setup"] == "free":
-        return result | scaling_of_speed(run, result.get("position_range", k["position_assumed"]), why)
-
-    result["unclear"].append("velocity_range")
-    choices, measured, errors, sign = readings(run.about["drive"]["model"]), {}, [], 0.0
-    for name, part in (("torque_range", "TORQUE"), ("kp_max", "STIFFNESS"), ("kd_max", "DAMPING")):
-        settings, d = sweeps(run, part)
-        # What the board asked for, at the angle where the arm really was
-        wanted = d["wanted"] if part != "STIFFNESS" else k["kp"] * (d["cmd_pos_rad"] - d["actual_pos_rad"])
-        fit = rig.line(wanted, d["cell"], d["side"])
-        sign += math.copysign(1.0, fit["slope"])
-        measured[name] = settings["scale"] * abs(fit["slope"])
-        errors.append(fit["slope_error"] / max(abs(fit["slope"]), 0.01))
-    true = {name: nearest(value, choices[name]) for name, value in measured.items()}
-    # What is left over must be the same for all three: the motor's own idea of its torque per ampere.
-    left = {name: measured[name] / true[name] for name in true}
-    common, error = float(np.median(list(left.values()))), max(errors) + 0.005
-    if abs(sign) != 3.0 or sign < 0.0:
-        why.append("the arm went down where it should go up. `direction` is wrong, or the load cell counts backward")
-    if error > 0.05:
-        why.append(f"friction hides too much: {100 * error:.0f} % uncertain")
-    why += [f"{name} fits none of the manual's readings: measured {measured[name]:.4g}"
-            for name, factor in left.items() if not 0.9 < factor / common < 1.1]
-    if not 0.75 < common < 1.25:
-        why.append(f"all torques are {common:.2f} times what the manual promises")
-    return result | {"readings": true, "measured": measured, "common_factor": common, "error": error,
-                     **{name: value * common for name, value in true.items()}, "good": not why, "why": why}
+    return result | scaling_of_speed(run, result.get("position_range", k["position_assumed"]), why)
 
 
 def scaling_of_speed(run: Run, position_range: float, why: list[str]) -> dict:

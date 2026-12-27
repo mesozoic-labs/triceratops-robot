@@ -1,192 +1,377 @@
-"""hold: how much torque does the motor hold for good at standstill? Setup A, one to one and a half hours."""
+"""hold: how much torque does the motor hold for good at standstill? Setup A, half an hour to one and a half hours."""
 
 from __future__ import annotations
 
 import math
+import threading
 
 import numpy as np
 
-from . import rig
-from .arm import arm, lever_options, torque_of
+from . import heat, rig
+from .arm import LEFT_OUT, amperes, arm, lever_options, sweep
 from .board import Trouble
 from .book import Book
 from .disc import need_full
 from .log import Run, older
 from .person import between
-from .robot import RIG, TEMPERATURE
+from .robot import DRIVES, RIG, TEMPERATURE
 from .session import Session, limits, smooth, torque
 
-START = {"X4": 7.0, "X6": 10.0}     # N·m. Not the maker's figure: see cad/rig/README.md, Holding torque
-END_AT = TEMPERATURE["limit"] - 3.0     # °C, before the board stops the motor by itself
-POSITIONS = {"built": "as it was built", "out": "one turn farther out", "in": "one turn farther in"}
-RISE = RIG["needed"]["motor_rise"]
+FIRST = {"X4": 10.0, "X6": 15.0}    # N·m, to warm it up. Not the maker's figure: see cad/rig/README.md, Holding torque
+LEAST, MOST = 30.0, 90.0            # minutes
+END_AT = TEMPERATURE["limit"] - 3.0     # °C, before the board stops a motor by itself. `warm` ends there
+RISE = heat.RISE
+POSITIONS = {"built": "as in chapter 4", "out": "one full turn farther out than in chapter 4",
+             "in": "one full turn farther in than in chapter 4"}
+TURN = 0.00125                      # m that a full turn moves the rod end: M8
+UNEVEN = 0.03                       # by which a rotor angle that nobody tried may be worse than the worst of three
+COLD = 45.0                         # °C, below which hands may go to the motor again
+AGAIN = (f"Before anybody touches motor, plate or arm: switch OUTPUT off and wait until motor and plate both show less "
+         f"than {COLD:g} °C, the first two temperatures in the line of electrical/rig/watch.py. That can take an hour.")
 
 
 def options(parser) -> None:
     lever_options(parser)
-    parser.add_argument("--torque", type=between(1, 50), help="N·m. Without it 7 for an X4 and 10 for an X6")
-    parser.add_argument("--minutes", type=between(1, 600), default=150.0, help="the longest time (150)")
-    parser.add_argument("--window", type=between(0.05, 60), default=10.0, help="it is over when the motor gets less "
-                        "than 1 K warmer in this many minutes (10). Shorter only on a virtual board that heats faster")
+    parser.add_argument("--torque", type=between(1, 50), help="N·m to warm it up with. Without it 10 for an X4 and 15 "
+                        "for an X6")
+    parser.add_argument("--minutes", type=between(1, 600), default=MOST, help=f"the longest time ({MOST:g})")
+    parser.add_argument("--heat-speed", type=between(1, 1000), default=1.0, help="only with a virtual board that was "
+                        "started with the same option: its motor gets warm that many times faster")
 
 
-class Heat:
-    """Looks at the temperatures once a second."""
+# --- what the answers decide ------------------------------------------------------------------------------------------
 
-    def __init__(self, s: Session, window: float) -> None:
-        self.s, self.window = s, window
-        self.rows: list[tuple[float, float, float, float]] = []     # s, motor, plate, room
-        self.begin = self.next = self.told = s.board.port.now()
-        self.gathered: list[tuple[float, float, float]] = []
+def tables(kind: str, inertia: float | None, needed: dict) -> list[tuple[str, list[tuple[float, str]]]]:
+    """The rows of the table in cad/rig/README.md, 'What the answers decide', for this motor: (which robot, [(N·m that
+    it takes, what follows)]), the best first. Two tables as long as nobody knows the X4's rotor. What nobody has
+    worked out for this weight is left out."""
+    about = f"a robot of {needed['robot_mass']:g} kg"
+    if kind == "X6":
+        knee, front = needed.get("X6_at_hind_knee"), needed["light_rotor"]["front_knee"]
+        both = [(knee["cool"], "an X6 is enough at front and hind knees"),
+                (knee["least"], "an X6 is enough at a front knee, and at a hind knee only with rests in between")
+                ] if knee else []
+        return [(about, [*both,
+                         (front["cool"], "an X6 is enough at the front knees" + (" only" if knee else "")),
+                         (front["least"], "an X6 is enough at the front knees only, and with rests in between"),
+                         (0.0, "an X6 is NOT ENOUGH, not even at a front knee")])]
+    found = []
+    for name in ("light", "heavy"):
+        rotor = needed.get(f"{name}_rotor")
+        if not rotor or inertia is not None and (inertia > needed["light_rotor"]["inertia"]) != (name == "heavy"):
+            continue
+        knee, hip = rotor["hind_knee"], rotor["hind_hip_pitch"]
+        found.append((f"{about} and an X4 with a {name} rotor",
+                      [(knee["cool"], "X4 on all six joints, as planned"),
+                       (knee["least"], "X4 on all six, but the robot has to rest in between, or weigh less"),
+                       (hip["least"], "X6 on the two hind knees"),
+                       (0.0, "X6 on the two hind hips as well, or a robot that only crawls")]))
+    return found
+
+
+def verdict(kind: str, low: float, high: float, inertia: float | None, final: bool = True) -> list[str]:
+    """What the numbers between low and high decide. The lower end counts."""
+    lines = []
+    robots = [RIG["needed"], *([RIG["needed_heavier"]] if "needed_heavier" in RIG else [])]
+    for robot, rows in (x for needed in robots for x in tables(kind, inertia, needed)):
+        bad, best = (next(i for i, (least, _) in enumerate(rows) if value >= least) for value in (low, high))
+        asks = ", ".join(f"{least:g}" for least, _ in rows if least)
+        text = f"For {robot} the table asks for {asks} N·m. "
+        if bad == best:
+            lines.append(text + f"So: {rows[bad][1]}.")
+        else:
+            limit = " and ".join(f"{least:g}" for least, _ in rows[best:bad])
+            lies = "lies" if bad == best + 1 else "lie"
+            lines.append(text + f"TOO CLOSE TO CALL: {limit} N·m {lies} inside the error. Either: {rows[best][1]}. Or: "
+                         f"{rows[bad][1]}. Plan with the second one"
+                         + (", or with the larger motor, until the first leg on its stand has shown more." if final else
+                            "."))
+    return lines
+
+
+def undecided(kind: str, low: float, high: float, inertia: float | None, other: float) -> bool:
+    """Does a limit of the tables lie inside the error? other: what the weakest position up to now holds at most. What
+    lies above it does not matter any more."""
+    return any(low * 0.995 < least < min(high * 1.005, other) for _, rows in tables(kind, inertia, RIG["needed"])
+               for least, _ in rows if least)
+
+
+def heaviest(drive: dict) -> float | None:
+    """The rotor's inertia, at the end of its error that asks for more."""
+    known = drive.get("rotor_inertia", {})
+    return known["value"] + known.get("error", 0.0) if "value" in known else None
+
+
+# --- the run ----------------------------------------------------------------------------------------------------------
+
+class Watch:
+    """Looks at the temperatures, says which torque comes next, and when it is enough."""
+
+    def __init__(self, s: Session, keeper: heat.Keeper, speed: float, longest: float, per_amp: float, doubt: float,
+                 other: float) -> None:
+        self.s, self.keeper, self.speed, self.longest = s, keeper, speed, longest
+        self.per_amp, self.doubt, self.other = per_amp, doubt, other
+        self.kind, self.inertia = rig.model(s), heaviest(s.motor)
+        self.begin = s.board.port.now()
+        self.rows: list[tuple[float, float, float, float]] = []     # minutes, motor, room, N·m from the amperes
+        self._gathered: list[tuple[float, float, float]] = []
+        self._next, self._ask, self._tell = 0.0, LEAST, 5.0         # minutes
+        self._work: threading.Thread | None = None
+        self.answer: heat.ForGood | None = None
         self.end = ""
 
-    def slope(self) -> float:
-        """K in the window, from a straight line through it: the motor's own sensor counts whole degrees."""
-        late = np.array([r for r in self.rows if r[0] > self.rows[-1][0] - self.window])
-        return float(np.polyfit(late[:, 0], late[:, 1] - late[:, 3], 1)[0]) * self.window
+    def minutes(self) -> float:
+        return (self.s.board.port.now() - self.begin) / 60.0 * self.speed
+
+    def _think(self) -> None:
+        t, motor, room, held = np.array(self.rows).T
+        self.answer = heat.for_good(t, motor, room, held)
 
     def __call__(self) -> bool:
-        status, now = self.s.board.status, self.s.board.port.now()
-        self.gathered.append((float(status.slots[0].temperature), status.case_temperature[1],
-                              status.case_temperature[2]))
-        if now < self.next:
+        status, now = self.s.board.status, self.minutes()
+        slot = status.slots[0]
+        self._gathered.append((float(slot.temperature), status.case_temperature[2], abs(slot.current)))
+        if now < self._next:
             return False
-        self.next = now + self.window / 100.0
-        self.rows.append((now - self.begin, *np.mean(self.gathered, axis=0)))
-        self.gathered.clear()
-        t, motor, plate, room = self.rows[-1]
-        long_enough = t > 1.5 * self.window
-        slope = self.slope() if len(self.rows) > 10 else math.nan
-        if now - self.told > self.window / 5.0:
-            self.told = now
-            self.s.person.tell(f"{t / 60:5.1f} min: motor {motor:.0f} °C, plate {plate:.0f} °C, room {room:.1f} °C, "
-                               f"{slope:+.1f} K in the last {self.window / 60:.0f} minutes")
-        if motor >= END_AT:
-            self.end = "too hot"
-        elif long_enough and abs(slope) < 1.0:         # still warm from the run before, it may also get colder
-            self.end = "settled"
+        self._next = now + 1.0 / 30.0
+        motor, room, amps = np.nanmean(self._gathered, axis=0)
+        self._gathered.clear()
+        self.rows.append((now, motor, room, amps * self.per_amp))
+        self.keeper(now, motor)
+        if now >= self._ask and not (self._work and self._work.is_alive()):
+            self._ask = now + 1.0
+            # Beside the loop, because the board wants to hear a command every tenth of a second
+            self._work = threading.Thread(target=self._think, daemon=True)
+            self._work.start()
+            if self.speed > 1.0:
+                self._work.join()
+        if now >= self._tell:
+            self._tell += 5.0
+            self._say(now, motor, status.case_temperature[1], room)
+        low, high = self.between()
+        if self.answer and not undecided(self.kind, low, high, self.inertia, self.other):
+            self.end = "decided"
+        elif now >= self.longest:
+            self.end = "time is over"
         return bool(self.end)
+
+    def between(self) -> tuple[float, float]:
+        """What it holds for good, at least and at most, as far as one can say now."""
+        a = self.answer
+        if a is None or math.isnan(a.torque):
+            return 0.0, math.inf
+        far = math.hypot((a.high - a.low) / (2.0 * a.torque), self.doubt)
+        return a.torque * (1.0 - far), a.torque * (1.0 + far)
+
+    def _say(self, now: float, motor: float, plate: float, room: float) -> None:
+        low, high = self.between()
+        self.s.person.tell(f"{now:4.0f} min: motor {motor:.0f} °C, plate {plate:.0f} °C, room {room:.1f} °C, it presses "
+                           f"with {self.keeper.torque:.1f} N·m"
+                           + (f". For good: between {low:.1f} and {high:.1f} N·m" if low and high < 100.0 else ""))
+
+
+def where(s: Session, done: dict[str, dict]) -> str:
+    """Asks for the position of the rod end. The rotor's angle decides how unevenly the three windings get warm."""
+    due = next((p for p in POSITIONS if p not in done), "")
+    if done:
+        s.person.tell("Done before: " + "; ".join(f"{p}, {r['for_good']:.1f} N·m" for p, r in done.items()) + "."
+                      + (f" Next comes `{due}`: {POSITIONS[due]}" + (", so two full turns in from where it was for "
+                                                                     "`out`." if due == "in" and "out" in done else ".")
+                         if due else " All three positions are done."))
+    place = s.person.choose("How does the upper rod end sit? " + "; ".join(f"{p}: {t}" for p, t in POSITIONS.items())
+                            + ".", list(POSITIONS), due)
+    if place in done and not s.person.yes(f"`{place}` has been measured. The lower one of both results will count. "
+                                          "Measure it once more?"):
+        raise Trouble("Turn the rod end, then start again.")
+    return place
+
+
+def same_place(s: Session, place: str, angle: float, lever: float, done: dict[str, dict]) -> None:
+    """One turn of the rod end moves the arm by half a degree. The motor sees whether that has happened."""
+    turn = math.atan(TURN / lever)
+    round_trip = math.tau / DRIVES[rig.model(s)]["gear_ratio"]      # without power it may forget the turns of its rotor
+    for other, r in done.items():
+        if other == place or "angle_rad" not in r or abs(r.get("lever_m", lever) - lever) > 0.001:
+            continue
+        away = abs((angle - r["angle_rad"] + round_trip / 2.0) % round_trip - round_trip / 2.0)
+        if away < 0.4 * turn:
+            raise Trouble(f"The arm stands within {math.degrees(away):.2f} degrees of where it stood for `{other}`, and "
+                          f"a full turn of the rod end moves it by {math.degrees(turn):.2f}. So nobody has turned the "
+                          f"rod end, and this would be `{other}` once more. Nothing was measured.\n{AGAIN}\nThen turn it "
+                          f"for `{place}`: {POSITIONS[place]}.")
 
 
 def measure(s: Session, o) -> None:
+    if o.heat_speed != 1.0 and not s.board.virtual:
+        raise Trouble("--heat-speed is for the virtual board. A real motor gets warm at its own speed.")
     rig.begin(s, "A")
     need_full(s)
-    kind = rig.model(s)
-    value = o.torque or START[kind]
-    most, _ = limits(s.motor, True)
-    if not 0.5 < value <= most:
+    kind, drive = rig.model(s), s.motor
+    first, most = o.torque or FIRST[kind], limits(drive, True)[0]
+    if not 0.5 < first <= most:
         raise Trouble(f"The rig takes up to {most:g} N·m.")
     cell = arm(s, o.hole)
-    place = s.person.choose("How does the upper rod end sit? built: as in chapter 4, out: one full turn farther out, "
-                            "in: one full turn farther in", list(POSITIONS))
+    done = found(s.older("hold", s.serial))
+    place = where(s, done)
     idle = s.person.number("What does the supply show now, in amperes?", 0.0, 10.0)
-    s.person.confirm(f"The motor presses with {value:g} N·m on the locked arm until it gets no warmer: 60 to 90 "
-                     f"minutes. It stops by itself at {END_AT:.0f} °C. Stay near it. Its housing and plate get hot.")
-    drive = s.book.drive(s.serial)
-    s.record("A", every=50, **cell.settings(), torque=value, position=place, window_minutes=o.window, idle_A=idle,
-             rotor_inertia=drive.get("rotor_inertia", {}).get("value"),
-             friction=drive.get("torque_per_amp", {}).get("friction", 0.0))
+    s.person.confirm(f"The motor presses on the locked arm, with {first:g} N·m at first. When its own sensor shows "
+                     f"{heat.TARGET:.0f} °C, the torque goes down so that it stays that warm. That takes {LEAST:.0f} to "
+                     f"{o.minutes:.0f} minutes, and then it stops by itself. Stay near it. Motor and plate get up to "
+                     f"85 °C hot. Whenever you look, write down the amperes that the supply shows.")
+    known = drive.get("torque_per_amp", {})
+    per_amp = known.get("value") or DRIVES[kind]["torque_per_phase_arms"]
+    s.record("A", every=max(1, round(50 / o.heat_speed)), **cell.settings(), torque=first, position=place, idle_A=idle,
+             heat_speed=o.heat_speed, longest=o.minutes, rotor_inertia=heaviest(drive),
+             known={x: known[x] for x in ("value", "error", "motor_C") if x in known})
     with s.armed():
-        rig.push(s, cell)
-        s.move(1.0, lambda t: torque(smooth(t, 0.0, value, 1.0)))
-        heat = Heat(s, 60.0 * o.window)
+        seen = rig.push(s, cell)
+        same_place(s, place, seen["angle"], cell.lever, done)
+        keeper = heat.Keeper(first)
+        s.move(1.5, lambda t: torque(smooth(t, 0.0, first, 1.5)))
         s.mark("HOLD")
-        s.move(60.0 * o.minutes, lambda t: torque(value), until=heat)
-        s.mark("HOLD_END", heat.end or "time is over")
-        if heat.end == "settled":
-            amps = s.person.number("The motor gets no warmer. What does the supply show now, in amperes?", 0.0, 15.0)
-            volts = s.board.status.bus_voltage
-            s.mark("SUPPLY", f"watts={volts * (amps - idle):.3f}")
-        s.move(0.5, lambda t: torque(smooth(t, value, 0.0, 0.5)))
-    if heat.end == "too hot":
-        s.person.tell(f"The motor reached {END_AT:.0f} °C. Let everything cool down for an hour. Then start again with "
-                      f"--torque {value - 1.5:g}")
+        look = Watch(s, keeper, o.heat_speed, o.minutes, per_amp, rig.doubt(cell.settings()),
+                     min((r["high"] for r in done.values()), default=math.inf))
+        s.move(60.0 * o.minutes / o.heat_speed + 5.0, lambda t: torque(keeper.torque), until=look)
+        s.mark("HOLD_END", look.end)
+        s.log.every = 1
+        # The gear's friction carries a part of the load, or adds to it. Once down and up again shows both sides
+        sweep(s, cell, "PRESS", keeper.torque, keeper.torque / 1.5, 1, torque, top=True)
+    amps = s.person.number("It is over, and the motor is limp. Which amperes did you write down last, while it still "
+                           "pressed? 0 if you did not look.", 0.0, 15.0)
+    if amps > idle:
+        s.mark("SUPPLY", f"watts={s.board.status.bus_voltage * (amps - idle):.3f}")
+    s.person.tell(f"The motor shows {s.board.status.slots[0].temperature:.0f} °C, its plate "
+                  f"{s.board.status.case_temperature[1]:.0f} °C. {AGAIN}")
+
+
+def warm_ampere(run: Run, motor_C: float) -> dict:
+    """What an ampere makes in the warm motor, without the friction of the gear: from the last press, and from what
+    `torque-constant` found in the cold one. A gear that sticks and slips lets the load cell rise in steps, and then the
+    press alone says too little. Warm magnets give less, but nobody knows how much in this motor."""
+    press, known = amperes(run, "PRESS"), run.about["settings"]["known"]
+    value, own = press["value"], press["own_error"]
+    if "error" in known:
+        less = heat.MAGNETS * (motor_C - known.get("motor_C", 25.0))
+        cold, doubt = known["value"] * (1.0 - less), math.hypot(known["error"], known["value"] * less)
+        apart = abs(value - cold) / math.hypot(own, doubt)
+        weights = np.array([own ** -2, doubt ** -2])
+        value = float(weights @ [value, cold] / weights.sum())
+        own = max(1.0, apart) / math.sqrt(weights.sum())
+    return press | {"value": value, "own_error": own,
+                    "error": math.hypot(own, rig.doubt(run.about["settings"]) * value)}
 
 
 def analyze(run: Run) -> dict:
     k = run.about["settings"]
-    held = run.marks("HOLD")
-    ended = run.marks("HOLD_END")
+    held, ended = run.marks("HOLD"), run.marks("HOLD_END")
     if not held or not ended:
-        return {"good": False, "why": ["the motor stopped before the end"]}
-    if ended[-1][1] != "settled":
-        return {"good": False, "why": [f"it did not settle: {ended[-1][1]}"], "torque": k["torque"]}
-    t = (run["t_us"] - held[-1][0]) * 1e-6
-    last = (t > 0) & (run["t_us"] <= ended[-1][0])
-    late = last & (run["t_us"] > ended[-1][0] - 0.3 * 60e6 * k["window_minutes"])
-    held_torque = abs(float(torque_of(run, run["load_cell_mV_per_V"][late]).mean()))
-    motor, plate, room = (float(run[c][late].mean()) for c in ("drive_temp_C", "plate_C", "room_C"))
-    rise = motor - room
-    factor = math.sqrt(RISE / rise) * (0.97 if RISE - rise > 20.0 else 1.0)
+        return {"good": False, "why": ["the motor stopped before the end"], "position": k["position"]}
+    on = (run["t_us"] > held[-1][0]) & (run["t_us"] <= ended[-1][0])
+    t = (run["t_us"][on] - held[-1][0]) / 60e6 * k["heat_speed"]
+    motor, plate, room = (run[c][on] for c in ("drive_temp_C", "plate_C", "room_C"))
+    late = t > t[-1] - 3.0
+    press = warm_ampere(run, float(motor[late].mean()))
+    answer = heat.for_good(t, motor, room, np.abs(run["current_A"][on]) * press["value"])
+    result = {"position": k["position"], "torque": float(np.abs(run["current_A"][on][late]).mean() * press["value"]),
+              "friction": press["friction"], "motor_C": float(motor[late].mean()), "plate_C": float(plate[late].mean()),
+              "room_C": float(room[late].mean()), "minutes": float(t[-1]), "ended": ended[-1][1],
+              "current_A": float(np.abs(run["current_A"][on][late]).mean()), "torque_per_amp": press["value"],
+              "lever_m": k["lever_m"]}
+    result["rise_K"] = result["motor_C"] - result["room_C"]
+    pushed = [dict(word.split("=") for word in d.split()) for _, d in run.marks("PUSH")]
+    if pushed:
+        result["angle_rad"] = float(pushed[-1]["angle"])
     why = []
-    if rise < 15.0:
-        why.append(f"the motor got only {rise:.0f} K warmer. That says too little about 71 K: take more torque")
-    # The gear's friction may hold a part of the torque back while nothing turns
-    if abs(held_torque - k["torque"]) > 0.1 * k["torque"] + k["friction"]:
-        why.append(f"the load cell felt {held_torque:.2f} N·m where {k['torque']:g} were asked for")
-    result = {"good": not why, "why": why, "position": k["position"], "torque": held_torque, "motor_C": motor,
-              "plate_C": plate, "room_C": room, "rise_K": rise, "for_good": held_torque * factor,
-              "minutes": float(t[last][-1] / 60.0), "current_A": abs(float(run["current_A"][late].mean()))}
+    if press["left_out"] > LEFT_OUT or press["own_error"] > 0.08 * press["value"]:
+        why.append("the points of the last press lie far off the line: something slips or touches. Look at the six screws "
+                   "of the arm and at the two rod ends")
+    if math.isnan(answer.torque) or answer.end_rise < 15.0:
+        why.append(answer.why)
+    if not math.isnan(answer.torque):
+        far = math.hypot((answer.high - answer.low) / (2.0 * answer.torque), press["error"] / press["value"])
+        result |= {"for_good": answer.torque, "error": answer.torque * far, "low": answer.torque * (1.0 - far),
+                   "high": answer.torque * (1.0 + far)}
     supply = [float(d.split("=")[1]) for _, d in run.marks("SUPPLY")]
     if supply and supply[-1] > 1.0:
-        result |= {"watts": supply[-1], "winding_to_plate_K_per_W": (motor - plate) / supply[-1],
-                   "mount_to_air_W_per_K": supply[-1] / (plate - room)}
-    return result
+        watts, inside, outside = supply[-1], result["motor_C"] - result["plate_C"], result["plate_C"] - result["room_C"]
+        result |= {"watts": watts, "winding_to_plate_K_per_W": inside / watts, "mount_to_air_W_per_K": watts / outside,
+                   # Two readings of the supply to 0.02 A, two sensors to 1 K, and the motor's own to 2
+                   "winding_to_plate_error": inside / watts * math.hypot(1.4 / watts, 2.2 / max(inside, 1.0)),
+                   "mount_to_air_error": watts / outside * math.hypot(1.4 / watts, 1.4 / max(outside, 1.0))}
+    return {"good": not why, "why": why} | result
+
+
+def found(runs: list[Run]) -> dict[str, dict]:
+    """{position: result} of the good runs. Where one was measured twice, the lower result counts."""
+    best: dict[str, dict] = {}
+    for run in runs:
+        r = run.result
+        if r.get("good") and "low" in r and r.get("position") in POSITIONS:
+            place = r["position"]
+            if place not in best or r["for_good"] < best[place]["for_good"]:
+                best[place] = r | {"times": best.get(place, {}).get("times", 0) + 1}
+            else:
+                best[place]["times"] += 1
+    return {p: best[p] for p in POSITIONS if p in best}
 
 
 def three_positions(result: dict, run: Run) -> dict:
-    """The rotor's angle decides how unevenly the windings get warm. The hottest of three positions counts."""
+    """The rotor's angle decides how unevenly the windings get warm. The weakest of three positions counts."""
     if not result["good"]:
         return result
-    same = [r for r in older(run.folder.parent, "hold", [run.about.get("made_on")], run.about["drive"]["serial"])
-            if r.folder != run.folder]
-    found = {r.result["position"]: r.result["for_good"] for r in same if r.result.get("good")}
-    found[result["position"]] = result["for_good"]
-    worst = min(found.values())
-    return result | {"positions": found, "missing": [p for p in POSITIONS if p not in found], "worst_for_good": worst,
-                     "verdict": verdict(run.about["drive"]["model"], worst, run.about["settings"]["rotor_inertia"])}
+    before = [r for r in older(run.folder.parent, "hold", [run.about.get("made_on")], run.about["drive"]["serial"])
+              if r.folder != run.folder]
+    all_of_them = found([*before, Run(run.folder, run.about, {}, [], result)])
+    missing = [p for p in POSITIONS if p not in all_of_them]
+    worst = min(all_of_them.values(), key=lambda r: r["for_good"])
+    low, high = min(r["low"] for r in all_of_them.values()), min(r["high"] for r in all_of_them.values())
+    # An angle that nobody tried may be a little worse still
+    low = worst["for_good"] - math.hypot(worst["for_good"] - low, UNEVEN * worst["for_good"])
+    kind, inertia = run.about["drive"]["model"], run.about["settings"]["rotor_inertia"]
+    lowest = all(high < rows[-2][0] for _, rows in tables(kind, inertia, RIG["needed"]))
+    more = {"twice": all_of_them[result["position"]]["times"] > 1}
+    return result | more | {
+        "positions": {p: {k: r[k] for k in ("for_good", "low", "high")} for p, r in all_of_them.items()},
+        "missing": missing, "worst_for_good": worst["for_good"], "worst_low": low, "worst_high": high,
+        "verdict": verdict(kind, low, high, inertia) if not missing or lowest else []}
 
 
-def verdict(kind: str, value: float, inertia: float | None) -> str:
-    """The row of the table in cad/rig/README.md, 'What the answers decide'."""
-    needed = RIG["needed"]
-    if kind == "X6":
-        knee, front = needed["X6_at_hind_knee"], needed["light_rotor"]["front_knee"]
-        return (f"An X6 needs {front['cool']} N·m at a front knee ({front['least']} at the very least) and "
-                f"{knee['cool']} at a hind knee ({knee['least']}): "
-                + ("enough for both." if value >= knee["cool"] else "enough for the front, close at the hind knee."
-                   if value >= knee["least"] else "enough for the front knees only." if value >= front["least"]
-                   else "NOT ENOUGH even for a front knee."))
-    lines = []
-    for name, rotor in (("light", needed["light_rotor"]), ("heavy", needed["heavy_rotor"])):
-        if inertia is not None and (inertia > needed["light_rotor"]["inertia"]) != (name == "heavy"):
-            continue
-        knee, hip = rotor["hind_knee"], rotor["hind_hip_pitch"]
-        row = ("X4 on all six joints, as planned" if value >= knee["cool"] else
-               "X4 on all six, but the robot has to rest in between, or weigh less" if value >= knee["least"] else
-               "X6 on the two hind knees" if value >= hip["least"] else
-               "X6 on the two hind hips as well, or a robot that only crawls")
-        lines.append(f"With a {name} rotor the table says: {row} (it asks for {knee['cool']} N·m, {knee['least']} at "
-                     "the very least).")
-    return " ".join(lines)
+def up_to_date(r: dict, drive: dict) -> dict:
+    """The verdict in the column of the rotor that `inertia` has found since then. drive: what the file knows now."""
+    if not r.get("verdict"):
+        return r
+    return r | {"verdict": verdict(drive["model"], r["worst_low"], r["worst_high"], heaviest(drive))}
 
 
 def say(r: dict) -> list[str]:
     if "for_good" not in r:
         return ["No result."]
-    lines = [f"{r['torque']:.2f} N·m held for {r['minutes']:.0f} minutes. Motor {r['motor_C']:.0f} °C, plate "
-             f"{r['plate_C']:.0f} °C, room {r['room_C']:.1f} °C: {r['rise_K']:.0f} K warmer than the room.",
-             f"With {RISE:g} K it would hold {r['for_good']:.1f} N·m for good, in this position ({r['position']})."]
+    lines = [f"After {r['minutes']:.0f} minutes it pressed with {r['torque']:.2f} N·m, without the friction of its gear. "
+             f"Motor {r['motor_C']:.0f} °C, plate {r['plate_C']:.0f} °C, room {r['room_C']:.1f} °C: {r['rise_K']:.0f} K "
+             "warmer than the room.",
+             f"With {heat.RISE:g} K it holds {r['for_good']:.2f} N·m for good in this position ({r['position']}), between "
+             f"{r['low']:.2f} and {r['high']:.2f}.",
+             f"The friction in the gear is {r['friction']:.2f} N·m. It would hide so much if one pressed from below only."]
+    if r.get("ended") == "time is over":
+        lines.append("It ended because the time was over. A limit of the table still lies inside the error.")
     if "watts" in r:
-        lines.append(f"{r['watts']:.0f} W became heat: {r['winding_to_plate_K_per_W']:.2f} K/W from the winding to the "
-                     f"plate, {r['mount_to_air_W_per_K']:.2f} W/K from the plate to the air.")
+        lines.append(f"{r['watts']:.0f} W became heat: {r['winding_to_plate_K_per_W']:.2f} ± "
+                     f"{r['winding_to_plate_error']:.2f} K/W from the winding to the plate, "
+                     f"{r['mount_to_air_W_per_K']:.2f} ± {r['mount_to_air_error']:.2f} W/K from the plate to the air.")
+    if r.get("twice"):
+        lines.append(f"`{r['position']}` was measured more than once. The lowest result counts: "
+                     f"{r['positions'][r['position']]['for_good']:.2f} N·m.")
     if r.get("missing"):
-        lines.append("Still to do: the rod end " + " and ".join(POSITIONS[p] for p in r["missing"]) + ".")
-    elif "worst_for_good" in r:
-        lines += [f"The weakest of the three positions counts: {r['worst_for_good']:.1f} N·m for good.", r["verdict"]]
+        lines.append("Still to do: " + " and ".join(f"`{p}`, the rod end {POSITIONS[p]}" for p in r["missing"]) + ".")
+    if "worst_for_good" in r and (not r["missing"] or r["verdict"]):
+        lines += [f"The weakest position counts: {r['worst_for_good']:.2f} N·m for good, between {r['worst_low']:.2f} and "
+                  f"{r['worst_high']:.2f}.", *r["verdict"]]
+        if r["missing"]:
+            lines.append("The other positions can only make it less.")
     return lines
 
 
 def keep(book: Book, run: Run, r: dict) -> None:
-    book.note(run.about["drive"]["serial"], "hold", {"for_good": r["worst_for_good"], "positions": r["positions"]},
-              run.folder)
+    book.note(run.about["drive"]["serial"], "hold", {
+        "for_good": r["worst_for_good"], "low": r["worst_low"], "high": r["worst_high"],
+        "positions": {place: x["for_good"] for place, x in r["positions"].items()}}, run.folder, adds=True)

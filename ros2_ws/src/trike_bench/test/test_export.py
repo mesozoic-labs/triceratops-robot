@@ -14,10 +14,11 @@ from trike_bench.board import Trouble
 from trike_bench.log import EVENTS, SAMPLES
 
 VOLTS, PER_AMP, LOSSES = 48.0, 1.8, (2.0, 0.12, 0.1, 0.08, 0.12)      # W: always, by torque², speed², power out, in
+FRICTION = 0.4
 
 
-def make_run(folder, name, seed, seconds=6.0, profile="leg"):
-    """A swinging joint, and in its last second one that holds."""
+def make_run(folder, name, seed, seconds=6.0, profile="leg", per_amp=PER_AMP, joint="rl_flexion", **more):
+    """A swinging joint, and in its last second one that holds. The motor tells its torque before its friction."""
     place = folder / name
     place.mkdir(parents=True)
     t = np.arange(0.0, seconds, 0.002)
@@ -27,16 +28,18 @@ def make_run(folder, name, seed, seconds=6.0, profile="leg"):
     power = torque * speed
     loss = (LOSSES[0] + LOSSES[1] * torque ** 2 + LOSSES[2] * speed ** 2
             + np.where(power > 0, LOSSES[3], -LOSSES[4]) * power)
-    values = {"t_us": (1e6 * t).astype(int), "joint": "rl_flexion", "node": 9, "bus": 1, "status": "ACTIVE",
-              "actual_speed_rad_s": speed, "torque_drive_Nm": torque, "current_A": torque / PER_AMP, "bus_V": VOLTS,
-              "bus_signed_A": (power + loss) / VOLTS + 0.1}
+    told = torque + FRICTION * np.sign(speed)
+    values = {"t_us": (1e6 * t).astype(int), "joint": joint, "node": 9, "bus": 1, "status": "ACTIVE",
+              "actual_speed_rad_s": speed, "torque_drive_Nm": told, "current_A": told / per_amp, "bus_V": VOLTS,
+              "bus_signed_A": (power + loss) / VOLTS + 0.1} | more
     with (place / "samples.csv").open("w", newline="", encoding="utf-8") as file:
         rows = csv.writer(file)
         rows.writerow(SAMPLES)
         for i in range(len(t)):
             rows.writerow([v[i] if isinstance(v := values.get(c, ""), np.ndarray) else v for c in SAMPLES])
     (place / "events.csv").write_text(",".join(EVENTS) + "\n", encoding="utf-8")
-    (place / "run.yaml").write_text(yaml.safe_dump({"synthetic": True, "profile": profile}), encoding="utf-8")
+    known = {joint: {"drive": "V9", "torque_per_amp": per_amp, "friction": FRICTION}}
+    (place / "run.yaml").write_text(yaml.safe_dump({"synthetic": True, "profile": profile, "known": known}), "utf-8")
 
 
 @pytest.fixture
@@ -81,6 +84,35 @@ def test_the_file(plan, tmp_path):
             wanted = LOSSES[0] + LOSSES[1] * torque ** 2 + LOSSES[2] * speed ** 2
             wanted += np.where(power > 0, LOSSES[3], -LOSSES[4]) * power
             assert np.abs(loss - wanted).max() < 1.5
+            assert np.abs(np.array(t["phase_a"]) - np.abs(torque) / PER_AMP).max() < 0.1 + FRICTION / PER_AMP
+            assert "less the 0.4 N·m" in t["torque_from"] and "divided by 1.8 N·m per ampere" in t["phase_from"]
+            assert t["torque_error_nm"] == (FRICTION if kind == "hold" else 0.0)     # nobody knows which way it holds
+
+
+@pytest.mark.parametrize(("per_amp", "rms"), [(1.8, 1.0), (1.65, 1.0), (1.8 / 2 ** 0.5, 2 ** -0.5), (1.4, 2 ** -0.5)])
+def test_amperes_are_rms(tmp_path, per_amp, rms):
+    """The training project works out the heat from them. A motor that counts peak amperes would seem to lose twice as
+    much."""
+    make_run(tmp_path, "one", 0, per_amp=per_amp)
+    t = export.trial(tmp_path, {"run": "one", "joint": "rl_flexion", "kind": "hold"}, 0.02, 25.0, "X4")
+    assert np.mean(t["phase_a"]) == pytest.approx(rms * 4.0 / per_amp, rel=1e-3)
+    assert ("peak" in t["phase_from"]) == (rms < 1.0)
+
+
+def test_the_load_cell_counts_where_there_is_one(tmp_path):
+    make_run(tmp_path, "one", 0, joint="dut", profile="bench", bus_signed_A="", torque_measured_Nm=3.7, case_C=30.0)
+    t = export.trial(tmp_path, {"run": "one", "kind": "hold", "supply_a": 0.4}, 0.02, 25.0, "X4")
+    assert np.mean(t["torque_nm"]) == pytest.approx(3.7) and t["torque_from"] == "load cell at the output"
+
+
+def test_friction_that_nobody_knows(tmp_path):
+    make_run(tmp_path, "one", 0)
+    about = tmp_path / "one/run.yaml"
+    about.write_text(yaml.safe_dump({"synthetic": True, "profile": "leg"}), encoding="utf-8")
+    entry = {"run": "one", "joint": "rl_flexion", "kind": "acceleration"}
+    with pytest.raises(Trouble, match="friction_nm"):
+        export.trial(tmp_path, dict(entry), 0.02, 25.0, "X4")
+    assert export.trial(tmp_path, entry | {"friction_nm": 0.4}, 0.02, 25.0, "X4")["torque_nm"]
 
 
 def test_nothing_is_made_up(plan, tmp_path):

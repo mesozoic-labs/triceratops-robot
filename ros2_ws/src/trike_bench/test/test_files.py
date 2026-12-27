@@ -1,5 +1,6 @@
 """The files that people read, copy and publish: the calibration template, the report, the export."""
 
+import gzip
 import re
 import shlex
 import shutil
@@ -10,7 +11,7 @@ import pytest
 import yaml
 from bench import Bench, Script
 
-from trike_bench import cli
+from trike_bench import cli, hold
 from trike_bench import link_messages as msg
 from trike_bench.board import REASONS, Trouble
 from trike_bench.book import SCHEMA, Book
@@ -45,6 +46,94 @@ def test_a_damaged_calibration_file_is_named(tmp_path, damage):
     path.write_bytes((f"schema: {SCHEMA}\n" + damage).encode("latin-1"))
     with pytest.raises(Trouble, match="rig.yaml"):
         Book.open(path)
+
+
+HAND = {"      value: 1.79 ": ("      value: 1,79 ", "torque_per_amp, value: `1,79` is no number. Write a point"),
+        "      value: 1.79": ("      value:", "torque_per_amp, value: there is no number behind it"),
+        "value: 1.79": ("value: 17.9", "torque_per_amp, value: 17.9 cannot be right. It lies between 0.9 and 2.34"),
+        "      kp_max: 500.0 ": ("      # ", "motion, kp_max: this line is missing"),
+        "{value: 1, date": ("{value: 0, date", "direction: it is 1 or -1"),
+        "    model: X4 ": ("    model: X5 ", "model: `X5` is neither X4 nor X6"),
+        "  zero: 0.012": ("  zero: 12", "load_cell, zero: 12 cannot be right"),
+        "    zero: 0.7312": ("    zero: 0,7312", "joint rl_pitch, zero: `0,7312` is no number")}
+
+
+@pytest.mark.parametrize("right", HAND)
+def test_a_typing_error_is_named_with_its_line(tmp_path, right):
+    """It gave `TypeError: must be real number, not str`, and "18 for 1.8" came back from the board as BAD_ARGUMENT."""
+    wrong, said = HAND[right]
+    text = TEMPLATE.read_text(encoding="utf-8")
+    assert right in text
+    path = tmp_path / "rig.yaml"
+    path.write_text(text.replace(right, wrong, 1), encoding="utf-8")
+    with pytest.raises(Trouble) as problem:
+        Book.open(path)
+    assert said in str(problem.value) and str(path) in str(problem.value) and "template.yaml" in str(problem.value)
+
+
+@pytest.mark.parametrize(("part", "name", "found", "changed"), [
+    ("torque_per_amp", "value", {"value": 1.209}, 1.902), ("direction", "value", {"value": 1}, -1),
+    ("rotor_inertia", "value", {"rotor": 0.0106}, 0.106), ("hold", "low", {"worst_low": 7.1, "low": 7.4}, 7.4)])
+def test_a_number_that_somebody_has_changed(tmp_path, part, name, found, changed):
+    """1.902 for 1.209 lies in the range, and so does a direction turned around: that one would drive a leg into its
+    stop. The run that the number names knows better."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    run = tmp_path / "runs/2027-01-02_090000_run"
+    run.mkdir(parents=True)
+    (run / "result.yaml").write_text(yaml.safe_dump(found), encoding="utf-8")
+    right, book = next(iter(found.values())), bench.book
+    entry = book.content["drives"]["V1"].setdefault(part, {"value": right, "for_good": 8.0})
+    entry |= {name: changed, "run": run.name}
+    book.save()
+    with pytest.raises(Trouble, match=rf"motor V1, {part}, {name}: {changed:g}\. .*has found {right:g}") as problem:
+        bench.run("gear", bench="arm")
+    assert str(problem.value).endswith(f"python -m trike_bench analyze {run} --keep")       # right for both causes
+    assert bench.world.now() == 0.0                                 # the board was not even asked
+    entry[name] = right
+    book.save()
+    bench.book.same_as_recorded([tmp_path / "runs"])
+
+
+def test_an_old_run_worked_out_again(tmp_path):
+    """It keeps its own day, and it does not push a newer result out of the file."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    book, old, new = bench.book, "2026-01-05_100000_torque-constant", "2026-03-01_100000_torque-constant"
+    book.note("V1", "torque_per_amp", {"value": 1.71}, tmp_path / old)
+    assert book.drive("V1")["torque_per_amp"] == {"value": 1.71, "date": "2026-01-05", "run": old}
+    book.note("V1", "torque_per_amp", {"value": 1.8}, tmp_path / new)
+    with pytest.raises(Trouble, match=f"has a newer result for this, from {new}. The one of {old} does not"):
+        book.note("V1", "torque_per_amp", {"value": 1.71}, tmp_path / old)
+    book.note("V1", "torque_per_amp", {"value": 1.79}, tmp_path / new)          # the same one, by a better program
+    assert book.drive("V1")["torque_per_amp"]["value"] == 1.79
+
+
+def test_who_asks_for_an_earlier_result_names_the_last_one(tmp_path):
+    """Somebody has done `scaling`, and `hold` says "do scaling first"."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction")
+    place = tmp_path / "runs/2026-12-20_221500_scaling"
+    place.mkdir(parents=True)
+    about = {"command": "scaling", "made_on": bench.book.marks()[0], "drive": {"serial": "V1"}, "ended": "complete"}
+    (place / "run.yaml").write_text(yaml.safe_dump(about), encoding="utf-8")
+    (place / "result.yaml").write_text(yaml.safe_dump({"good": False, "why": ["kd_max fits no reading"]}), "utf-8")
+    with pytest.raises(Trouble) as problem:
+        bench.run("hold", bench="arm")
+    said = str(problem.value)
+    assert "`scaling` was taken on 2026-12-20 at 22:15 and not accepted, because kd_max fits no reading." in said
+    assert "`torque-constant` has not been done yet" in said and "`direction`" not in said
+
+
+def test_a_computer_that_does_not_know_the_day(tmp_path):
+    """Its new runs would lie before the old ones, and the old ones would count."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    book = bench.book
+    book.content["drives"]["V1"]["direction"]["date"] = "2999-01-01"
+    book.save()
+    with pytest.raises(Trouble, match="Set the clock"):
+        bench.run("direction", answers={"did it turn": "a"})
 
 
 # --- whose numbers are these? -----------------------------------------------------------------------------------------
@@ -96,13 +185,29 @@ def test_a_leg_takes_its_motors_from_the_file_that_the_person_names(tmp_path):
     leg = Book.open(tmp_path / "leg.yaml")
     assert "my-rig.yaml" in leg.take("V8")[0] and leg.content["drives"]["V8"]["torque_per_amp"]["value"] == 1.8
     for answer, whose, value in (("", "", 1.8), ("somebody", "y", 1.27)):
-        leg, person = Book.open(tmp_path / "leg.yaml"), Script({"results of your motor rig": answer, "Did you make it": whose})
+        leg = Book.open(tmp_path / "leg.yaml")
+        person = Script({"results of your motor rig": answer, "Did you make it": whose})
         leg.ask_source(person)
         leg.take("V8")
         assert leg.content["motors_from"] == (answer or "my-rig")
         assert leg.content["drives"]["V8"]["torque_per_amp"]["value"] == value
         assert ("Its last entry is of 2026-12-20, by: Anna" in person.text) == bool(whose)
     assert "somebody: motors V8; last entry of 2026-12-20. It was not made on this computer" in person.text
+
+
+def test_a_typing_error_in_another_file(tmp_path):
+    """It stops only the program that needs that file. The others go on, and a person hears of it."""
+    rig = Book.open(tmp_path / "my-rig.yaml")
+    rig.content["drives"]["V8"] = {"model": "X4", "torque_per_amp": {"value": 1.8, "date": "2026-12-01"}}
+    rig.save()
+    (tmp_path / "old-rig.yaml").write_text("drives:\n  V7: {model: X4\n", encoding="utf-8")
+    leg, person = Book.open(tmp_path / "leg.yaml"), Script({"results of your motor rig": ""})
+    leg.ask_source(person)
+    assert "old-rig.yaml" in person.text and "nothing of that file counts here" in person.text
+    assert leg.content["motors_from"] == "my-rig" and leg.take("V8")
+    leg.content["motors_from"] = "old-rig"
+    with pytest.raises(Trouble, match="old-rig.yaml"):
+        leg.others()
 
 
 @pytest.fixture
@@ -213,12 +318,12 @@ def test_the_report_of_a_leg(tmp_path):
     book = Book.open(TEMPLATE)
     (serial,) = book.content["drives"]
 
-    def stops(folder, name, button, setup, on_rig, **more):
+    def stops(folder, name, button, setup, on_rig, settings={}, **more):
         place = tmp_path / folder / name
         place.mkdir(parents=True)
         about = {"command": "stops", "profile": "bench" if on_rig else "leg", "setup": setup, "synthetic": True,
                  "date": "2027-01-05T10:00:00", "drive": {"serial": serial} if on_rig else None,
-                 "settings": {"button": button}} | more
+                 "settings": {"button": button} | settings} | more
         trial = {"number": 1, "power_off_s": 0.05, "ok": True} | ({} if on_rig else {"rest_s": 0.0, "spare_s": 0.05})
         result = {"good": True, "button": button, "trials": [trial], "failed": 0, "passed": True}
         for file, content in (("run.yaml", about), ("result.yaml", result)):
@@ -229,15 +334,41 @@ def test_the_report_of_a_leg(tmp_path):
     stops("example-virtual", "2027-01-04_160000_stops", "button of the example", "free", True)
     stops("leg", "2027-01-05_100000_stops", "button at the computer", "A", False)
     stops("leg", "2027-01-05_110000_stops", "button behind the leg", "A", False)
+    stops("leg", "2027-01-05_115000_stops", "button behind the leg", "A", False, settings={"sit_down": True})
     stops("leg", "2027-01-05_120000_stops", "button behind the leg", "C", False)
     stops("other", "2027-01-05_130000_stops", "button of another leg", "A", False)
     text = report(book, tmp_path / "leg", cli.COMMANDS)
     motor, leg = text.split("## The leg")
     assert "`rig/2027-01-04_140000_stops`" in motor
     assert not any(words in text for words in ("real button", "of the example", "another leg"))
-    assert [w[:17] for w in leg.split("`") if w.endswith("_stops")] == ["2027-01-05_100000", "2027-01-05_110000",
-                                                                       "2027-01-05_120000"]
+    assert [w[:17] for w in leg.split("`") if w.endswith("_stops")] == [
+        "2027-01-05_100000", "2027-01-05_110000", "2027-01-05_115000", "2027-01-05_120000"]
     assert "foot-plate" in leg.split("Not done yet:")[1] and "stops" not in leg.split("Not done yet:")[1].split("\n")[0]
+
+
+def test_the_report_uses_the_newest_inertia(tmp_path):
+    """`hold` comes before the disc, so it has to show both columns. Afterwards one of them is of no use."""
+    book = Book.open(TEMPLATE)
+    (serial,) = book.content["drives"]
+    place = tmp_path / "rig/2027-01-04_140000_hold"
+    place.mkdir(parents=True)
+    low = RIG["needed"]["light_rotor"]["hind_knee"]["cool"] + 0.1
+    high = low + 0.2
+    one = {"for_good": low + 0.1, "low": low, "high": high}
+    result = one | {"good": True, "position": "in", "minutes": 90.0, "torque": 7.0, "friction": 0.2, "motor_C": 78.0,
+                    "plate_C": 40.0, "room_C": 22.0, "rise_K": 56.0, "positions": dict.fromkeys(hold.POSITIONS, one),
+                    "missing": [], "worst_for_good": low + 0.1, "worst_low": low, "worst_high": high,
+                    "verdict": hold.verdict("X4", low, high, None)}
+    about = {"command": "hold", "profile": "bench", "setup": "A", "synthetic": True, "date": "2027-01-04T14:00:00",
+             "drive": {"serial": serial, "model": "X4"}, "settings": {"position": "in"}}
+    for file, content in (("run.yaml", about), ("result.yaml", result)):
+        (place / file).write_text(yaml.safe_dump(content), encoding="utf-8")
+    del book.content["drives"][serial]["rotor_inertia"]
+    text = report(book, tmp_path / "rig", cli.COMMANDS)
+    assert len(result["verdict"]) == 2 and "light rotor" in text and "heavy rotor" in text
+    book.content["drives"][serial]["rotor_inertia"] = {"value": 0.0106, "error": 0.0005}
+    text = report(book, tmp_path / "rig", cli.COMMANDS)
+    assert "heavy rotor" not in text and "as planned" in text
 
 
 @pytest.mark.parametrize("name", ["calibration/README.md", "bench_data/README.md", "ros2_ws/README.md"])
@@ -293,8 +424,8 @@ def test_half_a_recording_is_no_result(tmp_path, ended):
     (run / "run.yaml").write_text(yaml.safe_dump(about), encoding="utf-8")
     result = cli.finish("hold", run, Person(), None)
     assert not result["good"] and "not finished" in result["why"][-1] and result["torque"] > 5.0
-    lines = (run / "samples.csv").read_text(encoding="utf-8").splitlines(keepends=True)
-    (run / "samples.csv").write_text("".join(lines[:20]), encoding="utf-8")
+    lines = gzip.decompress((run / "samples.csv.gz").read_bytes()).decode("utf-8").splitlines(keepends=True)
+    (run / "samples.csv.gz").write_bytes(gzip.compress("".join(lines[:20]).encode("utf-8")))
     with pytest.raises(Trouble, match="cannot be worked out"):
         cli.finish("hold", run, Person(), None)
 

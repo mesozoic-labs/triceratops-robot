@@ -15,6 +15,7 @@ import numpy as np
 from .board import Trouble
 from .book import load
 from .log import Run, read
+from .robot import DRIVES
 
 SCHEMA = "mesozoic.robot-bench/v1"
 TOP = ("species", "embodiment", "physics_revision", "hardware_digest", "hardware_id", "ambient_c", "soc",
@@ -48,18 +49,53 @@ def part(run: Run, kind: str) -> np.ndarray:
     return works & (power > 0.0 if kind == "acceleration" else power < 0.0 if kind == "braking" else True)
 
 
-def trial(folder: Path, entry: dict, dt: float, ambient: float) -> dict:
+def at_output(run: Run, joint: str, entry: dict) -> tuple[np.ndarray, dict]:
+    """The torque behind the gear, as the format wants it, and what it rests on."""
+    if np.isfinite(run["torque_measured_Nm"]).all():
+        return run["torque_measured_Nm"], {"torque_from": "load cell at the output"}
+    friction = entry.get("friction_nm", run.about.get("known", {}).get(joint, {}).get("friction"))
+    if friction is None:
+        raise Trouble(f"{entry['run']}: the motor tells the torque before the friction of its gear, and nobody has "
+                      f"written down how much friction the gear of {joint} has. `torque-constant` on the rig finds it. "
+                      "Write it into the plan, in N·m: friction_nm.")
+    speed = run["actual_speed_rad_s"]
+    turns = np.abs(speed) >= STILL
+    return run["torque_drive_Nm"] - turns * np.sign(speed) * friction, {
+        "torque_from": f"the motor's amperes, less the {friction:g} N·m of friction in its gear while it turns",
+        "torque_error_nm": 0.0 if turns.mean() > 0.9 else float(friction)}     # at rest it holds back or helps
+
+
+def rms(run: Run, joint: str, component: str, entry: dict) -> tuple[np.ndarray, dict]:
+    """The current of the windings in amperes rms, as the format wants it. Some of these motors count peak amperes: then
+    an ampere makes only 0.71 times the torque that the maker promises for one ampere rms."""
+    kind = component or (run.about.get("drive") or {}).get("model", "")
+    if kind[:2] not in DRIVES:
+        raise Trouble(f"{entry['run']}: is this motor an X4 or an X6? Write it into the plan: component.")
+    amps, told = np.abs(run["current_A"]), np.abs(run["torque_drive_Nm"])
+    per_amp = run.about.get("known", {}).get(joint, {}).get("torque_per_amp")
+    if per_amp is None:
+        per_amp = float(np.median((told / np.maximum(amps, 1e-3))[told > 0.5 * told.max()]))
+    peak = per_amp / DRIVES[kind[:2]]["torque_per_phase_arms"] < 0.84      # halfway between 1 and 0.71
+    source = "told by the motor" if run.about.get("profile") == "bench" else ("the torque that the motor told, divided "
+              f"by {per_amp:g} N·m per ampere: only as good as this number")
+    return amps * (math.sqrt(0.5) if peak else 1.0), {
+        "phase_from": source + (". It counts peak amperes, here they are rms" if peak else ". It counts rms amperes")}
+
+
+def trial(folder: Path, entry: dict, dt: float, ambient: float, component: str = "") -> dict:
     """One trial of the plan: {run: folder, joint: rl_pitch or dut, kind: hold, …}."""
     kind = entry["kind"]
     if kind not in KINDS:
         raise Trouble(f"`{kind}` is no kind of trial. There are: {', '.join(KINDS)}.")
-    whole = read(folder / entry["run"])
+    whole, joint = read(folder / entry["run"]), entry.get("joint", "dut")
     if whole.about["synthetic"]:
         entry["synthetic"] = True
-    run = whole.of(entry.get("joint", "dut"))
+    run = whole.of(joint)
     if not len(run["t_us"]):
-        raise Trouble(f"{entry['run']} has no samples of {entry.get('joint', 'dut')}.")
+        raise Trouble(f"{entry['run']} has no samples of {joint}.")
     inside = part(run, kind)
+    if kind == "hold" and run.marks("HOLD") and run.marks("HOLD_END"):      # without the pushes before and after it
+        inside &= (run["t_us"] > run.marks("HOLD")[-1][0]) & (run["t_us"] <= run.marks("HOLD_END")[-1][0])
     if not inside.any():
         raise Trouble(f"{entry['run']} has nothing that is `{kind}`.")
     # Heat needs every moment in between: the longest stretch without a gap. Loads alone do not.
@@ -71,7 +107,7 @@ def trial(folder: Path, entry: dict, dt: float, ambient: float) -> dict:
     run = Run(run.folder, run.about, {k: v[inside] for k, v in run.samples.items()}, run.events)
     # Tests that take an hour are recorded with ten rows a second
     dt = max(dt, round(2.0 * float(np.median(np.diff(run.seconds))), 3)) if len(run["t_us"]) > 1 else dt
-    found = {"id": f"{entry['run']}/{entry.get('joint', 'dut')}/{kind}", "kind": kind, "dt_s": dt, "ambient_c": ambient}
+    found = {"id": f"{entry['run']}/{joint}/{kind}", "kind": kind, "dt_s": dt, "ambient_c": ambient}
     case = "case_C" if whole.about["profile"] == "bench" else "plate_C"
     if kind == "cooling":
         mean = blocks(run, {"case": run[case]}, dt)
@@ -87,10 +123,12 @@ def trial(folder: Path, entry: dict, dt: float, ambient: float) -> dict:
     if kind == "braking" and not (amps < 0.0).any():
         raise Trouble(f"{entry['run']}: the motor brakes, but no current flows back. The leg's sensor sits in front of "
                       "the clamp's diode and cannot see it. This kind needs a sensor in the lead of the motor itself.")
-    speed, torque = run["actual_speed_rad_s"], run["torque_drive_Nm"]
+    speed = run["actual_speed_rad_s"]
+    (torque, torque_from), (phase, phase_from) = at_output(run, joint, entry), rms(run, joint, component, entry)
+    found |= torque_from | phase_from
     amps = amps - float(entry.get("others_a", 0.0))         # what flows into the other motors and into the board
     mean = blocks(run, {"torque_nm": torque, "speed_rad_s": np.zeros(len(speed)) if kind == "hold" else speed,
-                        "voltage_v": volts, "phase_a": np.abs(run["current_A"]), "bus_a": amps,
+                        "voltage_v": volts, "phase_a": phase, "bus_a": amps,
                         "power": torque * speed, "case": run[case]}, dt, whole_stretch)
     mean["loss_w"] = np.maximum(mean["voltage_v"] * mean["bus_a"] - mean.pop("power"), 0.0)
     warm = mean.pop("case")
@@ -113,7 +151,8 @@ def export(plan_path: Path) -> dict:
             raise Trouble(f"Group {group.get('id', '?')} in {plan_path} does not say: {', '.join(gaps)}.")
         made = {k: group[k] for k in GROUP} | {"limits_c": group.get("limits_c", {})}
         for split in ("fit", "validation"):
-            made[split] = [trial(plan_path.parent, e, float(plan.get("dt_s", 0.02)), float(plan["ambient_c"]))
+            made[split] = [trial(plan_path.parent, e, float(plan.get("dt_s", 0.02)), float(plan["ambient_c"]),
+                                 str(group["component"]))
                            for e in group[split]]
             synthetic = synthetic or any(e.get("synthetic") for e in group[split])
         groups.append(made)

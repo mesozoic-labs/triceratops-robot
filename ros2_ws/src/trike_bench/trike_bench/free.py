@@ -89,6 +89,7 @@ def measure_remember(s: Session, o) -> None:
     s.recover()
     now = rig.own_angle(s)
     s.mark("ANGLE", f"turned={now:.6f}")
+    s.mark("QUARTER", "yes" if s.person.yes("Did you turn it about as far as from 12 to 3 on a clock?") else "no")
     s.person.confirm("The motor turns the face plate slowly back to where it believes the line is.")
     way = s.board.calibration(0).direction * math.remainder(before - now, math.tau)
     target = s.board.angle(0) + way
@@ -111,25 +112,34 @@ def analyze_remember(run: Run) -> dict:
     why = []
     if moved > SAME:
         why.append(f"after the power cut it told another angle, {moved:.1f} degrees away")
-    if turned < 20.0:
-        why.append("you turned it too little for the second half to prove anything. Take it again")
+    quarter = any(details == "yes" for _, details in run.marks("QUARTER"))
+    if turned < 20.0 and quarter:
+        why.append(f"you turned it by about 90 degrees, and it tells {turned:.1f}. It lost count of its turns while it had "
+                   "no power")
+    elif turned < 20.0:
+        why.append("it was not turned far enough for the second half to prove anything. Take it again, and turn it by "
+                   "about a quarter of a turn")
     elif answers[-1] != "fits":
         why.append("it did not find the line again")
     return {"good": not why, "why": why, "after_power_cut_deg": moved, "turned_by_hand_deg": turned,
-            "line_fits": answers[-1] == "fits"}
+            "line_fits": answers[-1] == "fits", "lost_count": moved > SAME or turned < 20.0 and quarter
+            or turned >= 20.0 and answers[-1] != "fits"}
 
 
 def say_remember(r: dict) -> list[str]:
     lines = [f"After a power cut it told the same angle, to {r['after_power_cut_deg']:.2f} degrees."
              if r["after_power_cut_deg"] <= SAME else
              f"After a power cut its angle was {r['after_power_cut_deg']:.1f} degrees away."]
+    if r["lost_count"]:
+        return [*lines, f"While it had no power you turned it by hand, and then it told {r['turned_by_hand_deg']:.0f} "
+                "degrees" + (", but it did not find the line again." if r["turned_by_hand_deg"] >= 20.0 else "."),
+                "IT DOES NOT KNOW HOW FAR IT WAS TURNED WHILE IT HAD NO POWER. That is no fault of this motor, and you can "
+                "go on with it. But a leg with such a motor needs its pins and `zero` again after every time that it "
+                "moved without power. Tell us: python -m trike_bench share"]
     if r["turned_by_hand_deg"] < 20.0:
         return lines
-    lines.append(f"You turned it by {r['turned_by_hand_deg']:.0f} degrees while it had no power. "
-                 + ("It noticed, and found the line again." if r["line_fits"] else "It did not notice."))
-    lines.append("So the zero of a joint holds, also when a leg moves while everything is off." if r["good"] else
-                 "IT FORGETS WHERE IT STANDS. A leg with this motor would need its pins before every start.")
-    return lines
+    return [*lines, f"You turned it by {r['turned_by_hand_deg']:.0f} degrees while it had no power. It noticed, and found "
+            "the line again.", "So the zero of a joint holds, also when a leg moves while everything is off."]
 
 
 # --- quiet ------------------------------------------------------------------------------------------------------------

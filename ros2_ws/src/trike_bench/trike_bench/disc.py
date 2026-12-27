@@ -9,7 +9,7 @@ import numpy as np
 from . import link_messages as msg
 from . import rig
 from .board import Stopped, Trouble
-from .book import Book, today
+from .book import NEEDED, RESULTS, Book, today
 from .log import Run
 from .person import between
 from .robot import DRIVES, RIG
@@ -21,16 +21,32 @@ MOST_RISE = 3.0             # V. A clamp that works stays below that. See electr
 TOO_MUCH = MOST_RISE + 1.0  # V, the same for hard braking
 CAPACITOR = 0.0012          # F on the bus of the rig at most: 0.8 mF in the clamp (not measured) and the motor's own
 PROOF = 3.0                 # times MOST_RISE that the bus would have to rise without a clamp, before we say that it works
+AGREE = 0.05                # share by which the torque from the disc may differ from the one by `torque-constant`
+STEEL, THICK = 7850.0, (5.7, 6.6)       # kg/m³, and mm that a disc of the parts list may be thick
 CREEP = 0.8                 # rad/s. Below this the motor is stopped by its own speed loop
 DEAD = ("THE CLAMP DOES NOT BURN THE ENERGY. Do not let this motor run faster. Check the clamp: F1 to F4 in chapter 5 "
         "of docs/guide. A dead clamp can destroy the motor.")
-FULL_FIRST = ("The board still holds this motor to 20 rpm, because it is not calibrated. Do setup A first: "
-              "torque-constant, scaling, torque-constant.")
 
 
 def need_full(s: Session) -> None:
-    if not s.full:
-        raise Trouble(FULL_FIRST)
+    """The board gives a motor its full torque and speed only when it knows all its numbers. Which one is missing?"""
+    if s.full:
+        return
+    open_tests = []
+    for command in (RESULTS[what] for what in NEEDED if what not in s.motor):
+        tries = [r for r in s.older(command, s.serial) if not r.result.get("good", True)]
+        if tries:
+            day, clock = tries[-1].folder.name.split("_")[:2]
+            open_tests.append(f"`{command}` was taken on {day} at {clock[:2]}:{clock[2:4]} and not accepted, because "
+                              + "; ".join(tries[-1].result.get("why") or ["it did not come to its end"]))
+        else:
+            open_tests.append(f"`{command}` has not been done yet")
+    if not open_tests:
+        raise Trouble(f"The board holds this motor to {limits(s.motor, True)[0]:g} N·m and 20 rpm, because it does not "
+                      f"know the name that it tells: {s.motor.get('name') or 'none'}. That is no fault of the motor. The "
+                      "name has to go into firmware/core/src/rmd.cpp. Send us what `python -m trike_bench find` shows.")
+    raise Trouble("The board still holds this motor to 20 rpm, because it does not know all its numbers.\n"
+                  + ".\n".join(open_tests) + ".\nThe order in setup A is: torque-constant, scaling, torque-constant.")
 
 
 def velocity(s: Session) -> float:
@@ -230,15 +246,24 @@ def inertia_options(parser) -> None:
                         "more. Without it the program chooses two that suit the rotor")
 
 
-def disc(s: Session) -> float:
-    """kg·m² of the disc with its ring and screws, from what the person measured on it."""
+def disc(s: Session) -> dict:
+    """What the person measured on the steel disc. It is kept only when the test has shown that it is right."""
     known = s.book.content.get("disc")
-    if not known or not s.person.yes(f"Is it still the disc of {known['mass']:g} kg and {known['outside_mm']:g} mm?"):
+    if known and s.person.yes(f"Is it still the disc of {known['mass']:g} kg and {known['outside_mm']:g} mm?"):
+        return known
+    while True:
         known = {"mass": s.person.number("What does the steel disc weigh, in kg? Weigh it without the ring.", 1.0, 8.0),
                  "outside_mm": s.person.number("How many mm is it wide? Measure it twice, crosswise.", 200.0, 400.0),
                  "hole_mm": s.person.number("How wide is the hole in its middle, in mm?", 0.0, 60.0), "date": today()}
-        s.book.content["disc"] = known
-        s.book.save()
+        thick = known["mass"] / (STEEL * math.pi / 4.0 * (known["outside_mm"] ** 2 - known["hole_mm"] ** 2) * 1e-9)
+        if THICK[0] < thick < THICK[1] or s.person.yes(
+                f"A steel disc of that weight and width would be {thick:.1f} mm thick. The one of the parts list has 6 "
+                "mm, or 6.35 mm in the USA. Have you looked at all three numbers once more, and are they right?"):
+            return known
+
+
+def feels_like(known: dict) -> float:
+    """kg·m² of the disc with its ring and screws."""
     return known["mass"] * (known["outside_mm"] ** 2 + known["hole_mm"] ** 2) * 1e-6 / 8.0 + RING
 
 
@@ -262,7 +287,8 @@ def measure_inertia(s: Session, o) -> None:
     kind = rig.model(s)
     if setup == "B":
         need_clamp(s)
-    added = disc(s) if setup == "B" else 0.0
+    known = disc(s) if setup == "B" else None
+    added = feels_like(known) if known else 0.0
     before = s.older("inertia", s.serial)
     chosen = o.torque or next(([p["torque"] for p in r.result["parts"]] for r in reversed(before)
                                if setup == "B" and r.about["setup"] == "free" and r.result.get("good")), None)
@@ -272,7 +298,7 @@ def measure_inertia(s: Session, o) -> None:
                      f"{max(chosen or [5]):g} N·m).")
     # Its share of the face plate and spacers, which are not on the robot. The virtual motor has none.
     plate = 0.0 if s.board.virtual else RIG["sheet"]["metric"]["added_inertia"][f"adapter_{kind}"]
-    s.record(setup, added_inertia=added, face_plate_inertia=plate, turn_at_rpm=60.0,
+    s.record(setup, added_inertia=added, disc=known, face_plate_inertia=plate, turn_at_rpm=60.0,
              torque_per_amp=s.book.drive(s.serial)["torque_per_amp"]["value"])
     still_alive(s, TURN_AT / RPM)
     with s.armed():
@@ -340,20 +366,34 @@ def with_the_disc(result: dict, runs: list[Run]) -> dict:
     bare, loaded = (other.result, result) if this == "B" else (result, other.result)
     added = next(r for r in runs if (r.about["setup"] == "B")
                  and r.result.get("parts") == loaded["parts"]).about["settings"]
-    rows = []
+    rows, pairs = [], []
     for light in bare["parts"]:
-        heavy = min(loaded["parts"], key=lambda p: abs(p["torque"] - light["torque"]))
-        a1, a2 = light["acceleration"], heavy["acceleration"] * light["current_A"] / heavy["current_A"]
+        slow = min(loaded["parts"], key=lambda p: abs(p["torque"] - light["torque"]))
+        a1, a2 = light["acceleration"], slow["acceleration"] * light["current_A"] / slow["current_A"]
+        pairs.append((a1, a2, light["error"], slow["error"]))
         rows.append({"torque": light["torque"], "inertia": added["added_inertia"] * a2 / (a1 - a2),
                      "motor_torque": added["added_inertia"] * a1 * a2 / (a1 - a2),
                      "torque_by_ampere": light["motor_torque"],
-                     "warmer_by": abs(light["motor_C"] - heavy["motor_C"])})
+                     "warmer_by": abs(light["motor_C"] - slow["motor_C"])})
     plate = added["face_plate_inertia"]
     values = [r["inertia"] - plate for r in rows]
-    agree = max(abs(r["motor_torque"] / r["torque_by_ampere"] - 1.0) for r in rows)
-    return result | {"other_run": other.folder.name, "pairs": rows, "rotor": float(np.mean(values)),
-                     "rotor_error": 0.5 * float(np.ptp(values)) + 0.03 * float(np.mean(values)),
-                     "torques_differ_percent": 100.0 * agree}
+    agree = max((r["motor_torque"] / r["torque_by_ampere"] for r in rows), key=lambda x: abs(math.log(x)))
+    # The heavier the rotor, the less the disc changes, and the more an error of both accelerations counts
+    accelerations_off = max(a / (a - b) * math.hypot(x, y) for a, b, x, y in pairs)
+    value = float(np.mean(values))
+    result = result | {"other_run": other.folder.name, "pairs": rows, "rotor": value,
+                       "rotor_error": 0.5 * float(np.ptp(values)) + value * math.hypot(0.03, accelerations_off),
+                       "torques_differ_percent": 100.0 * (agree - 1.0)}
+    if abs(agree - 1.0) > AGREE + accelerations_off:
+        disc_now = added.get("disc") or {}
+        hole = ("The factor fits a load line that hung in the other hole during `torque-constant`: look there first. "
+                if 0.62 < agree < 0.76 or 1.31 < agree < 1.61 else "")
+        result |= {"good": False, "why": [
+            f"the torque that follows from the disc is {agree:.2f} times the one by `torque-constant`. Up to "
+            f"{100 * AGREE:.0f} % apart would be fine. {hole}Look at the disc: does it weigh {disc_now.get('mass', 0):g} "
+            f"kg and is it {disc_now.get('outside_mm', 0):g} mm wide? Then take `torque-constant` once more, and look in "
+            "which hole the load line hangs"]}
+    return result
 
 
 def say_inertia(r: dict) -> list[str]:
@@ -368,8 +408,8 @@ def say_inertia(r: dict) -> list[str]:
                 "the same with " + ("the disc" if r["setup"] == "free" else "the bare face plate") + ". Both together "
                 "are the result."]
     lines.append(f"The rotor feels like {r['rotor']:.4f} kg·m² at the output, give or take {r['rotor_error']:.4f}. The "
-                 f"torque that follows differs by {r['torques_differ_percent']:.1f} % from the one by torque-constant. "
-                 "Up to 5 % is fine.")
+                 f"torque that follows differs by {r['torques_differ_percent']:+.1f} % from the one by torque-constant. "
+                 f"Up to {100 * AGREE:.0f} % is fine.")
     lines.append("In the table of decisions this is a " + ("HEAVY" if heavy else "LIGHT") + " rotor "
                  f"(limit: {needed['light_rotor']['inertia']} kg·m²).")
     return lines
@@ -377,6 +417,9 @@ def say_inertia(r: dict) -> list[str]:
 
 def keep_inertia(book: Book, run: Run, r: dict) -> None:
     if "pairs" in r:
+        known = run.about["settings"].get("disc")
+        if known:
+            book.content["disc"] = known
         book.note(run.about["drive"]["serial"], "rotor_inertia", {"value": r["rotor"], "error": r["rotor_error"]},
                   run.folder)
 

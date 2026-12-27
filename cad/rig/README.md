@@ -28,7 +28,7 @@ knows both, it allows an X4 3 N·m, an X6 6 N·m, and both 20 rpm, too little fo
 | 1. How heavy does the rotor feel at the output (reflected inertia)? | free, then B | The same torque steps in both directions, first with the bare face plate, then with the steel disc. The drive's own encoder gives the acceleration. | 1.8 to 4.5 % | Yes. The two ways to read the maker's figure for the X4 are a factor of ten apart. |
 | 2. Which way is positive? Does the zero survive a power cycle? | free | The face plate turns freely. A pencil line across it and the drive plate shows the zero. | about 0.5° (estimated) | Yes |
 | 2. What do the gains mean, and how much torque does one ampere make? | A | The arm presses on the load cell, in both directions, up to 21 N·m (X4) and 37.8 N·m (X6). | 0.4 to 1.1 % | Yes. The two scales in the manual differ by a factor of 2 for stiffness and of 10 for damping. |
-| 3. What torque does a drive hold for good at 0 rpm? | A | Locked arm for 60 to 90 minutes. Thermistors on the drive, on its plate and in the air. | torque 1 %, heat of the mount see [below](#what-is-less-exact-than-on-a-full-bench) | Yes, but it is close: 8.0 N·m and 7.2 N·m must be told apart, and they are 10 % apart. [Below](#what-the-answers-decide) stands what follows from each result. |
+| 3. What torque does a drive hold for good at 0 rpm? | A | Locked arm for 30 to 90 minutes, in three positions. Thermistors on the drive, on its plate and in the air. | 2 to 7 % (X4), 3 to 18 % (X6), [tried with virtual motors](#how-exact-the-programs-are). The leg [cools less](#what-is-less-exact-than-on-a-full-bench) | Yes, but it is close: 8.0 N·m and 7.2 N·m must be told apart, and they are 10 % apart. Where a limit lies inside the error the program says `TOO CLOSE TO CALL`. [What follows from each result](#what-the-answers-decide) |
 | 3. And while it turns at 10 to 30 rpm? | C, an extra | The drive turns against a cork ring, and the load cell feels the torque. | each reading 1 %, but the torque wanders | Probably. How steadily cork rubs is not known. |
 | 4. How long from command to torque? | A | Torque steps, with the load cell read 1,000 times per second or faster. | the rig adds 0.4 to 1.8 ms, which you can subtract | Yes. The limit is 10 ms ([D9](../../hardware/triceratops_build/DECISION_LOG.md)). |
 | 5. How much does the gear give, and how much play has it? | A, with both holes of the arm | The angle of the drive is recorded while its torque goes up and down. | about 10 % (estimated) | Yes. It decides how hard the gear is hit when a foot stumbles. It could not be found in any paper of the maker's. |
@@ -225,6 +225,29 @@ it hit the bottom of its hole, does anything touch?
 load cell data, the stiffness of the locked arm, and how well rig and leg cool a drive (`mount_to_air`), in SI units.
 The build program writes it from the model. `sheet` has one entry for metric and one for US sheet.
 
+### How exact the programs are
+
+Every result names its own error. The truth should lie inside it in 95 of 100 cases. **Nobody has measured a real motor
+yet.** So the programs were tried on 27 December 2026 with 5 healthy virtual motors, whose true values are known.
+Friction, play, torque per ampere, rotor, heat and delay were different for each motor, at random. So were the errors of
+the load cell and of the scale, up to 0.4 and 0.3 %, and the warmth of the room. Not one of the 40 results
+lay outside the error that it names (simulated):
+
+| Result | X4: error it names (±) | X4: farthest off | X6: error it names (±) | X6: farthest off |
+| --- | --- | --- | --- | --- |
+| Torque per ampere | 0.9 to 1.0 % | −0.4 to +0.3 % | 0.9 to 1.0 % | −0.5 to +0.2 % |
+| Delay, 99 of 100 steps | 1.5 ms | +0.0 to +0.1 ms | 1.5 ms | −0.1 to −0.0 ms |
+| Torque for good, `hold` | 3.6 to 6.9 % | −3.1 to +0.6 % | 7.4 to 8.9 % | +0.1 to +1.4 % |
+| How much the gear gives | 1.5 to 3.6 % | +0.2 to +0.4 % | 0.8 to 2.0 % | +0.3 to +0.5 % |
+| Inertia of the rotor | 3.2 to 4.2 % | −0.7 to +2.1 % | 3.3 to 4.2 % | −1.5 to +1.2 % |
+
+What no error covers:
+
+- **The wrong hole,** when nobody notices it (point 6 of [Torque from the load cell](#torque-from-the-load-cell)).
+- **A scale that is wrong.** If it shows 5 % too much, the inertia comes out 5 % too large.
+- **The next motor.** You measure one, and the next one may be some percent weaker.
+- **The leg.** It [cools a drive less](#what-is-less-exact-than-on-a-full-bench) than the rig.
+
 ### Inertia of the rotor
 
 Two things come first:
@@ -259,14 +282,22 @@ as the mean of speeding up and braking with that torque: then friction drops out
 Force = change of the reading in mV/V ÷ slope. Torque = force × lever length, corrected by the weight of the arm.
 
 1. Read the zero before the load cell is fitted, lying on its side with nothing on it.
-2. Calibrate it once: hang it from a hook by one rod end, and hang about 5, 10 and 20 kg from the other one. Anything
+2. Calibrate it once: hang it by one rod end from a hook in a ceiling beam, or from a pull-up bar, made for 50 kg or
+   more, and hang about 5, 10 and 20 kg from the other one, one at a time, a hand's width above the floor. Anything
    that hangs will do. Weigh it piece by piece on the scale that weighs the disc: 10 g in 5 kg are 0.2 %. The slope
-   counts, not the 2 mV/V of the data sheet.
+   counts, not the 2 mV/V of the data sheet. Without this step every torque may be 5 % off.
 3. The arm and the upper half of the load line press on the load cell with their own weight: 0.37 N·m with the 110 mm
    hole, 0.48 N·m with the 160 mm hole. Subtract it.
-4. Take every torque twice, once coming from below and once from above. The mean is free of most of the friction in the
-   rod ends and in the drive's gear. Half the difference shows how large that friction is.
-5. Read the zero again after a long hold. The load cell creeps by up to 50 g an hour.
+4. Press slowly up and down again, both ways, and draw the torque over the motor's amperes. Loading and unloading make
+   two lines. The slope between them is the torque per ampere, and half their distance is the friction of the gear.
+   **An X6 does not follow smoothly:** its gear sticks and then slips, and the torque climbs in stairs. Only the last
+   moment before each slip lies on the line. The programs use only those moments.
+5. **No result rests on the zero,** because all of them use slopes. The zero shows something else: when it moves by more
+   than 5 N, somebody has pulled too hard at the load cell, or its cable pulls.
+6. **Look in which hole the load line hangs.** No sensor sees it before the torque per ampere is known, and the wrong
+   hole makes every torque a third too small or half too large. An X4 in the 160 mm hole looks like a motor that counts
+   peak amperes (0.69 times the maker's figure), and an X6 that does count them looks like a good one in the 110 mm hole
+   (1.03 times). Only the test with the disc finds that out.
 
 **Most torque that a program may ask for:** 21 N·m from an X4 and 37.8 N·m from an X6. Up to there nothing slips, and
 every part holds twice as much before it bends or breaks. No question needs more. At the drives' own peak of 36 and
@@ -278,32 +309,47 @@ Let the torque rise over 0.2 s or longer, or jump by 8 N·m at most with an X4 a
 
 ### Holding torque at 0 rpm
 
-**How much torque.** Hold 7 N·m with an X4 and 10 N·m with an X6. Do not start with the maker's 8.5 N·m for the X4: in a
-room of 27 °C its motor reached 98 °C, and the controller warns at 75 °C and stops the drive at 85 °C. If it stops the
-run, let everything cool and start again with 1.5 N·m less. The run is over when the motor gets less than 1 K warmer in
-ten minutes, after 60 to 90 minutes. Then work out:
+**Keep the temperature and watch the torque.** Press with 10 N·m (X4) or 15 N·m (X6) until the motor's own sensor
+shows 78 °C. That lies between two limits: the controller warns at 75 °C and stops the drive at 85 °C. From then on take
+torque away, just so much that the motor stays at 78 °C. The plate goes on getting warmer for hours, so the torque goes
+on falling, more and more slowly. Nobody has to wait for its end: 30 to 90 minutes of the curve show where it leads.
 
-torque for good = torque of the run × √(allowed rise ÷ measured rise)
+Do not hold a fixed torque and wait until the temperature looks steady. The aluminium of rig and arm needs hours for the
+last degrees. Whoever stops when the motor gets less than 1 K warmer in ten minutes reads 2 to 14 % too much, the more
+the slower the plate gets warm (simulated, for plates that need 8 to 45 minutes).
 
-A rise is the motor's own temperature minus that of the room, thermistor 3. Take 71 K as the allowed rise: the maker's
-figures and the tables [above](#what-the-answers-decide) count with it. The robot's own limits, 75 and 85 °C in a warm
-room, are already in those tables. If the allowed rise is more than 20 K above the measured one, take 3 % off the
-result, because hot copper has more resistance.
+**What the program works out:**
+
+1. The torque is measured, not taken from the command: after the hold the drive presses down and up once more. That
+   gives the torque per ampere of the warm drive and the friction of its gear. **The friction hides a part of the
+   load,** 0.1 to 0.5 N·m in an X4 and up to 2 N·m in an X6, so it must not count as torque of the motor.
+2. The heat in the winding is torque² × the resistance of copper, which grows by 0.39 % for each K. The motor follows
+   this heat and the room with a lag that nobody knows. All lags between 3 minutes and 4 hours are tried, and each
+   counts by how well it fits.
+3. torque for good = torque at the end of the run × √(71 K ÷ the rise that the run leads to), corrected for the copper.
+   A rise is the motor's own temperature minus that of the room, thermistor 3. The maker's figures and the tables
+   [above](#what-the-answers-decide) count with 71 K. The robot's own limits, 75 and 85 °C in a warm room, are already
+   in those tables.
+4. The error holds everything that may be wrong: the lag, the load cell, the friction, magnets that get weaker when they
+   are warm, and the sensors. The run ends as soon as no limit of the table lies inside it, or after 90 minutes.
 
 **Three positions.** A motor that stands still heats its three windings unevenly, and the angle of its rotor decides
-how. So run the test in three positions and keep the hottest result: as built, then with the upper rod end one turn
-farther out, then one turn farther in than as built. To turn it:
+how. So run the test in three positions and keep the lowest result: as built, then with the upper rod end one full turn
+farther out, then one full turn farther in than as built, which is two full turns in from the second position. To turn
+it:
 
-1. Take the power off as before every change and lift the sheet out.
+1. Take the power off as before every change. Wait until motor and plate both show less than 45 °C, then lift the sheet
+   out.
 2. Take the upper M8 × 40 out and swing the load line to the right.
-3. Loosen the upper thin nut, turn the rod end by one full turn, and tighten the nut again. At least 8.8 mm of thread
-   stay in the load cell.
+3. **Hold the load cell at its upper block** while you loosen the upper thin nut, turn the rod end and tighten the nut
+   again. The cell must never carry your turning force. At least 8.8 mm of thread stay in the load cell.
 4. Swing the line back and put screw, washers and locknut in as before.
 
 One turn moves the arm by 0.65° at 110 mm, which is 23° at the X4's rotor. At 160 mm it is 0.45°, or 9° at the X6's
 rotor. That is enough: a position that you did not try can heat one winding by 6 % more at most, which is 3 % of the
-torque ([calculated](#calculations)). The drives report the current of each phase (command `0x9D`), so a recording can
-show how uneven it was.
+torque ([calculated](#calculations)). The program adds these 3 % to its error. It also feels at the first gentle push
+whether the arm stands somewhere else than in the runs before. The drives report the current of each phase (command
+`0x9D`), so a recording can show how uneven it was.
 
 ### Heat
 
@@ -318,15 +364,18 @@ amperes from the supply.
   √((A + B) ÷ (A + C)). A is winding to plate in K/W, B is 1 ÷ the W/K of the rig, C is 1 ÷ the W/K of the other mount.
   The table under [Calculations](#calculations) has the W/K for two joints of the leg, and what comes out if A is as the
   maker's test suggests.
-- To see what the arm takes away: when the hold is over, press the stop button, tape thermistor 3 to the arm and read it
-  within a minute.
+- Read the amperes of the supply before the hold and while the motor still presses. When the hold is over it is limp.
 
 ### Delay
 
-Start each step from about 2 N·m, so that all play is closed. Go up by 5 to 8 N·m with an X4 and by 10 to 15 N·m with
-an X6. The arm swings on the load cell after each step. Read the frequency f of that swing from the recording: the rig's
-own delay, until 10 % of the step have arrived, is 0.072 ÷ f. Subtract it. At 116 Hz that is 0.6 ms. If the X4's rotor
-is the heavy one, use the 160 mm hole for this test: the arm then swings at 56 Hz and not at 39.
+Start each step from 2 N·m or more, so that all play is closed: half a newton meter more than two and a half times the
+friction of the gear. Go up by 6 N·m with an X4 and by about 11 N·m with an X6. **Between two steps press a little
+farther than the last one and come back.** Without that the gear first has to wind itself up through twice its friction,
+and that looks like 1 to 4 ms of delay in an X6 (simulated).
+
+The arm swings on the load cell after each step. Read the frequency f of that swing from the recording: the rig's own
+delay, until 10 % of the step have arrived, is 0.072 ÷ f. Subtract it. At 116 Hz that is 0.6 ms. If the X4's rotor is
+the heavy one, use the 160 mm hole for this test: the arm then swings at 56 Hz and not at 39.
 
 ### How much the gear gives
 
@@ -377,7 +426,9 @@ choice as well. The program is `python -m trike_bench quiet`, and
 ### Brake
 
 Torque = force × 0.110 m, corrected by 0.26 N·m for the weight of the load line. The nut sets the torque, the load cell
-tells you how large it really is. Turn the nut only with the power off.
+tells you how large it really is. Turn the nut only with the power off. The friction of the gear takes its part before
+the cork gets anything. So compare the torque at the cork **plus this friction** with what the amperes promise: 0.90 to
+1.10 times is fine (our choice).
 
 ## Parts to make
 

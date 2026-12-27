@@ -36,6 +36,13 @@ def cell_mean(status: msg.Status) -> float:
     values = [v for v in status.load_cell if v == v]
     return sum(values) / len(values) if values else math.nan
 
+
+def felt(settings: dict, cell):
+    """The torque at the output in N·m that makes the load cell show `cell` mV/V. settings: of a run in setup A or C."""
+    return ((cell - settings["cell_zero_mV_per_V"]) * settings["newton_per_mV_per_V"] * settings["lever_m"]
+            + settings["arm_weight_torque_Nm"])
+
+
 BENCH = msg.PROFILES["bench"][0]
 WATCHED = (msg.Input.STOP_REQUESTED, msg.Input.CONTACTOR_CLOSED, msg.Input.CONTACTOR_PERMITTED,
            msg.Input.LOADCELL_PRESENT)

@@ -11,7 +11,9 @@ puts a copy of yours there. [`template.yaml`](template.yaml) shows the form with
 
 ## How a file is made
 
-The tools of [`trike_bench`](../ros2_ws/src/trike_bench) write it. You never type a number into it.
+The tools of [`trike_bench`](../ros2_ws/src/trike_bench) write it. You never type a number into it. If somebody has
+changed one by hand all the same, every tool stops before it moves anything and names the line: when a number cannot be
+right, and when it differs from the recording that it names.
 
 ```bash
 export TRIKE_ROBOT=my-rig                 # a name of your own. Without it, add --robot my-rig to every command
@@ -22,7 +24,9 @@ python -m trike_bench setup-drive         # begins calibration/my-rig.yaml
 about the motors, [chapter 13](../docs/guide/13-zero-and-test-the-leg.md) the part about the joints. What a line rests
 on is always in it: the date, and as `run` the folder in [`bench_data/`](../bench_data) with the recording.
 
-A result that is not good is shown to you, but not written here.
+A result that is not good is shown to you, but not written here. Numbers with an `error` lie within it in 95 of 100
+cases. An old recording that you [work out again](../bench_data/README.md) keeps its own date, and it never replaces a
+newer result.
 
 **Whose file is it?** Each computer writes a random number of its own into its files and recordings (`made_on`). It
 keeps that number in `.this-computer`, beside the files. A file with another number is asked for once, by its name and
@@ -41,8 +45,9 @@ So keep the files of the rig and of the leg side by side.
 | After flashing the board | nothing to do | `python -m trike_bench load --profile leg`. The board may have forgotten everything |
 
 The board opens a motor's full torque and speed only when its direction, its torque per ampere, the numbers of its
-motion mode and, in a leg, its zero are confirmed. Until then it holds it to 3 N·m and 20 rpm. The tools confirm none
-of that before `first_motion` stands in the file.
+motion mode and, in a leg, its zero are confirmed. Until then every motor turns with 20 rpm at most. On the rig the
+board holds an X4 to 3 N·m and an X6 to 6 N·m, in a leg every motor to 3 N·m. A motor whose name the board does not know
+counts as an X4, whatever its label says. The tools confirm none of that before `first_motion` stands in the file.
 
 ## What stands in the file
 
