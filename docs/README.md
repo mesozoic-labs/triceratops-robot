@@ -9,6 +9,7 @@
 | order everything for the motor rig | [the order list](../parts/rig.md), and [the files for the workshop](../machine/README.md) |
 | see how the robot shows a mood, or add something of your own | [Expression](expression.md) |
 | help, send in measurements, change a part | [Contributing](../CONTRIBUTING.md) |
+| use a clean picture of the robot, or make a new one | [the picture studio](studio/README.md) |
 | build another dinosaur from this | [what a second robot can take over](for-other-robots.md) |
 
 **Why is it built like this?** Each part has a page that says what it can take, what was calculated and what is still

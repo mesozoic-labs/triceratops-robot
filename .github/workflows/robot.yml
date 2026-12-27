@@ -35,6 +35,8 @@ jobs:
         run: |
           python robot/generate.py --check
           python -m pytest -q robot/tests
+      - name: How the picture studio cuts its nets, without Blender
+        run: python -m pytest -q docs/studio
       - name: Wiring and stop circuit of the leg
         run: |
           python -m electrical.check

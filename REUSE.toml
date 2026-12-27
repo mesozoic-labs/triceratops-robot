@@ -13,7 +13,7 @@ SPDX-License-Identifier = "CERN-OHL-P-2.0"
 [[annotations]]
 path = [
     "firmware/**", "ros2_ws/**", "robot/**", "simulation/**", "calibration/**", "bench_data/**",
-    "configs/**", ".github/**",
+    "configs/**", ".github/**", "docs/studio/**",
     "hardware/**/*.py", "hardware/**/*.sh", "hardware/**/*.ipynb", "hardware/**/*.toml",
     "requirements.txt", ".gitignore", ".gitattributes",
 ]
