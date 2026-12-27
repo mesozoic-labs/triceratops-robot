@@ -63,7 +63,7 @@ measure: everything that the legs ask of you later, with one motor behind a clea
 
 **Time:** an evening for stage 0. For stage 1 [39 to 47 hours of work](01-before-you-start.md#how-much-time), some
 evenings for the orders, and weeks of waiting for the parcels. For the other stages there is only a
-[first estimate](../steps.md#when-you-pay-and-when-it-walks), in weeks.
+[first estimate](../steps.md#when-you-pay-and-when-it-walks).
 
 **The head can also be a project of its own,** on a stand on your desk, without rig and legs. Its guide is not written
 yet.

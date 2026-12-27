@@ -4,7 +4,7 @@ In this program and in steps.yaml a stage is called a step. On the pages it is a
 
     python -m parts.steps               check everything, then write the tables into docs/steps.md, and parts/steps.json
     python -m parts.steps --check       check, and say whether both are up to date; writes nothing
-    python -m parts.steps --pace 1500   show when you pay what if you put aside $1,500 a month
+    python -m parts.steps --pace 1500 --hours 20    the dates with $1,500 a month and 20 hours a week
     python -m parts.steps --json        the steps with today's costs, for other programs
     python -m parts.steps --names       every amount that steps.yaml can take from another list
 
@@ -84,8 +84,9 @@ class Payment:
 
     name: str
     shipping: float
-    months: float                               # from the order until its tests have passed
-    after: dict[str, float]                     # what has to be done before the order, and how many months later
+    parcels: float                              # months from the order until the last one is there
+    hours: float                                # one person's work after that, until its tests have passed
+    after: dict[str, float]                     # what has to be done before the order, and how much of its hours
     lines: tuple[Line, ...]
     tax: float
 
@@ -172,7 +173,7 @@ def all_steps() -> tuple[Step, ...]:
     out = []
     for raw in data()["steps"]:
         payments = tuple(Payment(
-            x["name"], x["shipping"], x["months"], x.get("after", {}),
+            x["name"], x["shipping"], x["parcels"], x["hours"], x.get("after", {}),
             tuple(Line(y["text"], cost(y), y["basis"], y.get("source", ""),
                        f"{y['date'].day} {y['date']:%b %Y}" if "date" in y else "", remark(y))
                   for y in x["lines"]), data()["tax"]) for x in raw.get("payments", []))
@@ -188,29 +189,69 @@ def legs_one_by_one() -> float:
 
 # --- how long it takes -----------------------------------------------------------------------------------------------
 
-def plan(per_month: float, slower: float = 1.0, strict: bool = False) -> dict[str, float]:
-    """In which month each payment is made and each thing is reached, counted from the first order.
+class Task(NamedTuple):
+    """A payment and the work with what it brings, or the tests until the robot has reached something."""
+
+    name: str
+    step: int
+    dollars: float
+    parcels: float
+    hours: float
+    after: dict[str, float]
+
+
+class Dates(NamedTuple):
+    """Months from the first order."""
+
+    order: float
+    begin: float
+    done: float
+
+
+def tasks() -> Iterator[Task]:
+    for step in all_steps():
+        for x in step.payments:
+            yield Task(x.name, step.number, x.amount.likely * (1 + data()["reserve"]), x.parcels, x.hours, x.after)
+        if step.reached:
+            yield Task(step.reached["name"], step.number, 0.0, 0.0, step.reached["hours"], step.reached["after"])
+
+
+def plan(per_month: float, hours: float, slower: float = 1.0, strict: bool = False) -> dict[str, Dates]:
+    """When each payment is made, when the work with it begins, and when its tests have passed. Day by day.
 
     The same amount is put aside at the start of every month, and what is not needed stays. The payments keep their
-    order, and each one waits for what its `after` names. A strict plan orders nothing for a step before everything
-    of the steps before it has passed its tests.
+    order, and each one waits for what its `after` names. One person does one thing after the other: what stands first
+    in steps.yaml comes first, as soon as its parcels are there. A strict plan orders nothing for a step before
+    everything of the steps before it has passed its tests.
     """
-    spent, clock, when, done = 0.0, 0.0, {}, {}
+    everything = {x.name: x for x in tasks()}
+    left = {name: slower * x.hours for name, x in everything.items()}
+    order, begin, done, spent, day = {}, {}, {}, 0.0, 0
 
-    def ready(after: dict[str, float]) -> float:
-        return max((done[name] + slower * months for name, months in after.items()), default=0.0)
+    def may_come(x: Task) -> bool:
+        if strict and x.dollars:
+            return all(name in done for name, y in everything.items() if y.step < x.step)
+        return all(left[name] <= (1 - share) * slower * everything[name].hours + 1e-9
+                   for name, share in x.after.items())
 
-    for step in all_steps():
-        gate = max(done.values(), default=0.0)
-        for x in step.payments:
-            spent += x.amount.likely * (1 + data()["reserve"])
-            saved = math.ceil(spent / per_month) - 1                        # the first amount is there in month 0
-            when[x.name] = clock = max(clock, saved, gate if strict else ready(x.after))
-            done[x.name] = clock + slower * x.months
-        if step.reached:
-            when[step.reached["name"]] = done[step.reached["name"]] = ready(step.reached["after"])
-    first = min(when.values())
-    return {name: month - first for name, month in when.items()}
+    while len(done) < len(everything):
+        month, today = day * 12 / 365, hours * 52 / 365                     # what one day has room for
+        for x in everything.values():
+            if x.name not in order:
+                paid = spent + x.dollars <= per_month * (math.floor(month) + 1)
+                if paid and may_come(x):
+                    order[x.name], spent = month, spent + x.dollars
+                elif x.dollars:
+                    break                                                   # nothing that comes later overtakes it
+        for x in everything.values():
+            if x.name in order and x.name not in done and month >= order[x.name] + slower * x.parcels and today > 0:
+                begin.setdefault(x.name, month)
+                left[x.name], today = max(0.0, left[x.name] - today), max(0.0, today - left[x.name])
+                if left[x.name] < 1e-9:
+                    done[x.name] = month + 12 / 365
+        day += 1
+    first = min(order.values())
+    return {name: Dates(order[name] - first, begin[name] - first, done[name] - first) for name in everything}
 
 
 # --- check -----------------------------------------------------------------------------------------------------------
@@ -379,35 +420,47 @@ def nearest(months: float) -> int:
     return math.floor(months + 0.5)
 
 
-def pace_table(rates: Iterable[float]) -> str:
+def pace_table(rates: Iterable[float], hours: float) -> str:
     """Who puts aside how much, pays what when, and sees the robot walk when."""
-    def line(name: str, title: str, pay: str = "", bold: str = "", **how: object) -> tuple:
-        return (f"{bold}{title}{bold}", pay, *(f"{bold}{nearest(plan(x, **how)[name])}{bold}" for x in rates))
-
-    rates, body = list(rates), []
+    plans, body = [plan(x, hours) for x in rates], []
     for step in all_steps():
         for x in step.payments:
             pay = whole(round(x.amount.likely * (1 + data()["reserve"]), -1))
-            body.append(line(x.name, f"{step.number}. {x.name}", f"{pay}<br>{x.months * 52 / 12:.0f} weeks"))
+            body.append((f"{step.number}. {x.name}", f"{pay}<br>{x.parcels * 52 / 12:.0f} weeks, {x.hours} hours",
+                         *(str(nearest(y[x.name].order)) for y in plans)))
         if step.reached:
-            body.append(line(step.reached["name"], step.reached["name"], bold="**"))
-    last = all_steps()[-1].reached["name"]
-    body.append(line(last, f"{last}, if everything takes a quarter longer", slower=data()["slower"]))
-    body.append(line(last, f"{last}, if no order goes out before all tests of the stage before", strict=True))
-    return rows(("Order", "Pay,<br>then wait",
-                 *(f"{whole(x)} a month" if x < 50_000 else "Money is no question" for x in rates)), body)
+            name = step.reached["name"]
+            body.append((f"**{name}**", f"{step.reached['hours']} hours",
+                         *(f"**{nearest(y[name].done)}**" for y in plans)))
+    return rows(("Order", "Pay,<br>wait, then work", *(f"With {whole(x)}<br>a month" for x in rates)), body)
+
+
+def hours_table() -> str:
+    """The same for fewer and for more hours in a week, and for what goes wrong."""
+    much, less = data()["pace"]
+    ways = {f"{whole(much)}<br>a month": (much, {}), f"{whole(less)}<br>a month": (less, {}),
+            f"{whole(much)}, and all takes a quarter longer": (much, {"slower": data()["slower"]}),
+            f"{whole(much)}, and nothing is ordered early": (much, {"strict": True})}
+    demo = all_steps()[-1].reached["name"]
+    return rows(("Hours a week", *ways), [
+        (f"**{hours}**", *(str(nearest(plan(dollars, hours, **how)[demo].done)) for dollars, how in ways.values()))
+        for hours in sorted(data()["hours_a_week"])])
 
 
 def pace_block() -> str:
-    """The same for the rates in steps.yaml, and in words."""
-    rates = data()["pace"]
-    slow, fast, none = (plan(x)[all_steps()[-1].reached["name"]] for x in rates)
-    weeks = nearest((fast - none) * 52 / 12)
-    saves = {0: "nothing", 1: "a week at most"}.get(weeks, f"{weeks} weeks at most")
-    return pace_table(rates) + "\n\n" + wrapped(
-        f"**The first public demo is possible about {nearest(fast)} months after the first order with "
-        f"{whole(rates[1])} a month,** and after about {nearest(slow)} with {whole(rates[0])}. More than "
-        f"{whole(rates[1])} a month saves {saves}, because each stage waits for the tests of the one before.")
+    """Both tables for the numbers in steps.yaml, and in words."""
+    (much, _), (usual, few, many) = data()["pace"], data()["hours_a_week"]
+    demo = all_steps()[-1].reached["name"]
+    work = f"{round(sum(x.hours for x in tasks()), -1)} hours of work for one person"
+    first, slow, fast, rich = (nearest(plan(*x)[demo].done)
+                               for x in ((much, usual), (much, few), (much, many), (1e6, usual)))
+    money = f"with all the money at once, month {rich}" if rich < first else "more money makes nothing faster"
+    return "\n\n".join((
+        f"With {usual} hours a week:", pace_table(data()["pace"], usual),
+        wrapped(f"**The first public demo is possible about {first} months after the first order,** with {whole(much)} "
+                f"a month and {usual} hours a week. Your time decides more than your money: this is {work}. "
+                f"With {many} hours a week it is month {fast}, with {few} hours month {slow}, and {money}."),
+        "Months from the first order to the first public demo:", hours_table()))
 
 
 def motors_block() -> str:
@@ -428,8 +481,8 @@ def motors_block() -> str:
          "to be made again")))
     front, hind = need["light_rotor"]["front_knee"], need["X6_at_hind_knee"]
     return table + "\n\n" + wrapped(
-        f"**The X6** has to hold {front['cool']} N·m in a front knee, and {front['least']} N·m at the very least. In a "
-        f"hind knee it is {hind['cool']} and {hind['least']} N·m. If it holds less, the robot has to get lighter "
+        f"**The X6** has to hold {front['cool']} N·m in a front knee, and {front['least']} N·m at the very least. In "
+        f"a hind knee it is {hind['cool']} and {hind['least']} N·m. If it holds less, the robot has to get lighter "
         "before anybody pays for a front leg.")
 
 
@@ -498,11 +551,12 @@ def main(words: list[str] | None = None) -> int:
     ask = argparse.ArgumentParser(prog="python -m parts.steps", description="Makes the tables of docs/steps.md.")
     ask.add_argument("--check", action="store_true", help="only say whether both files are up to date")
     ask.add_argument("--pace", type=float, metavar="DOLLARS", help="show the dates for another amount per month")
+    ask.add_argument("--hours", type=float, metavar="HOURS", help="and for other hours of work in a week")
     ask.add_argument("--json", action="store_true", help="show the steps with today's costs, for other programs")
     ask.add_argument("--names", action="store_true", help="show what steps.yaml can take from other lists")
     asked = ask.parse_args(words)
-    if asked.pace is not None and asked.pace <= 0:
-        ask.error("--pace needs an amount above zero")
+    if any(x is not None and x <= 0 for x in (asked.pace, asked.hours)):
+        ask.error("--pace and --hours need a number above zero")
     if asked.names:
         print("\n".join(f"{name:44} {', '.join(map(whole, x))}" for name, x in known().items()))
         return 0
@@ -510,8 +564,11 @@ def main(words: list[str] | None = None) -> int:
         print("\n".join(wrong))
         print("steps: nothing written, because these checks failed")
         return 1
-    if asked.pace or asked.json:
-        print(pace_table([asked.pace]) if asked.pace else for_programs())
+    if asked.json:
+        print(for_programs())
+        return 0
+    if asked.pace or asked.hours:
+        print(pace_table([asked.pace] if asked.pace else data()["pace"], asked.hours or data()["hours_a_week"][0]))
         return 0
     for name, text in {PAGE: page_text(), FOR_PROGRAMS: for_programs() + "\n"}.items():
         if (ROOT / name).is_file() and read(name) == text:

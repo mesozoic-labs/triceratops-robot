@@ -25,8 +25,9 @@ The [optional gesture trial](validation60/IDLE.md) uses the same standing contro
   two legs, body on a power cable, battery, head, tail with voice and skin, first public demo.
 - **The order list of the motor rig is approved** (D83), up to $3,000 with tax and shipping. The parts are ordered when
   the shops have answered [four messages](outreach/QUESTIONS_RIG_SHOPS_DRAFT.md).
-- **Demo dates:** the first public demo about October or November 2027, if about $3,000 a month are spent. Q3 2027 was
-  planned before D82.
+- **Demo dates:** the first public demo comes about 13 months after the first order, with $3,000 a month and 12 hours a
+  week, and later with less: [when you pay, and when it walks](../../docs/steps.md#when-you-pay-and-when-it-walks). That
+  is early 2028 if the rig is ordered in January 2027. Q3 2027 was planned before D82.
 - **The T. rex** is paused and preserved. It restarts in simulation after the Triceratops demos (D6). This folder does
   not touch its files; where a choice here affects hardware the two robots share, the file says so.
 

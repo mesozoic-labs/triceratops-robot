@@ -12,10 +12,12 @@
 # stop       what you have if you stop after this step
 # payments   what is paid at once. Two steps have two payments
 #   shipping   US dollars, for all parcels of the payment. Sales tax comes on top of every line
-#   months     from the order until everything has arrived, is built and has passed its tests (estimated)
-#   after      what has to be done before the order: a payment or something that the robot reaches, and how many months
-#              later. A minus means so many months earlier
-# reached    what the robot can do then
+#   parcels    months from the order until the last parcel is there (estimated)
+#   hours      one person's hands at work after that, until its tests have passed (estimated). Where a chapter names
+#              them they come from there
+#   after      what has to be done before the order: a payment or something that the robot reaches, and how much of its
+#              hours. 1 means that all its tests have passed
+# reached    what the robot can do then, after so many hours of tests
 # lines
 #   text                a short name, because the table has to fit on a phone
 #   take                how many of what. The names: python -m parts.steps --names
@@ -48,7 +50,8 @@ steps:
     payments:
       - name: Motor rig
         shipping: 200
-        months: 2
+        parcels: 1
+        hours: 43       # chapter 1: 39 to 47
         lines:
           - {text: "Frame, lever, disc, clear sheet, load cell", take: {"rig: mechanics": 1}, basis: read,
              source: "cad/rig/README.md#prices", note: "The plates from the laser shop are estimated."}
@@ -68,8 +71,9 @@ steps:
     payments:
       - name: Control box
         shipping: 90
-        months: 1
-        after: {Motor rig: -0.5}
+        parcels: 0.75
+        hours: 40       # chapter 12: six days
+        after: {Motor rig: 0.7}        # both motors have let go every time
         lines:
           - {text: "More parts for the box, cables along the leg", take: {leg electrics: 1, TR-E-101-102: -1},
              basis: read, source: "electrical/bill.yaml",
@@ -81,8 +85,9 @@ steps:
              note: "In the United States, on boards from China. It changes often."}
       - name: First hind leg and its stand
         shipping: 120
-        months: 2
-        after: {Motor rig: 0}
+        parcels: 1
+        hours: 40       # its stand 7, two motors 4, the leg 12, chapter 13 with its setups 16
+        after: {Motor rig: 1}
         lines:
           - {text: "Two motors X4", take: {RMD-X4-P36-36-E-L: 2}, basis: read, date: 2026-12-24,
              source: "cad/rig/README.md#prices", note: "The third one comes from the rig."}
@@ -104,8 +109,9 @@ steps:
     payments:
       - name: First front leg
         shipping: 100
-        months: 1.75
-        after: {First hind leg and its stand: 0}
+        parcels: 1
+        hours: 40       # a stronger stand 4, two motors 4, leg and cables 16, its tests 16
+        after: {First hind leg and its stand: 1}
         lines:
           - {text: "Two motors X4", take: {RMD-X4-P36-36-E-L: 2}, basis: read, date: 2026-12-24,
              source: "cad/rig/README.md#prices", note: "The X6 for the knee comes from the rig."}
@@ -129,8 +135,9 @@ steps:
     payments:
       - name: Motors for two legs
         shipping: 40
-        months: 0.75
-        after: {First front leg: 0}
+        parcels: 0.5
+        hours: 10       # name, number and first run of six motors
+        after: {First front leg: 1}
         lines:
           - {text: "Five motors X4", take: {RMD-X4-P36-36-E-L: 5}, basis: read, date: 2026-12-24,
              source: "cad/rig/README.md#prices"}
@@ -138,8 +145,9 @@ steps:
              source: "cad/rig/README.md#prices"}
       - name: Metal parts for two legs
         shipping: 120
-        months: 1.25
-        after: {First front leg: 0}
+        parcels: 1
+        hours: 45       # for each leg 10 to build, 4 for its cables, 8 for its tests
+        after: {First front leg: 1}
         lines:
           - {text: "Metal and printed parts of two legs", low: 1500, likely: 2700, high: 4800, basis: estimated,
              note: "One hind and one front leg. They cost less than two first legs, because their parts are the same or
@@ -157,8 +165,9 @@ steps:
     payments:
       - name: Body with computer
         shipping: 150
-        months: 1.5
-        after: {First front leg: 0}
+        parcels: 1
+        hours: 60       # its electrics are half as much again as the control box
+        after: {First front leg: 1}
         lines:
           - {text: "Frame of aluminium sheet, skid under the belly", low: 390, likely: 680, high: 1350,
              basis: estimated}
@@ -203,6 +212,7 @@ steps:
           - {text: "Weights in place of head, tail, skin, battery", low: 20, likely: 40, high: 80, basis: estimated}
     reached:
       name: The robot walks on a cable
+      hours: 40         # twelve zeros, both red buttons, standing, sitting down, then the learned walk
       after: {Motors for two legs: 1, Metal parts for two legs: 1, Body with computer: 1}
 
   - number: 6
@@ -214,8 +224,9 @@ steps:
     payments:
       - name: Battery and wireless stop button
         shipping: 80
-        months: 0.75
-        after: {The robot walks on a cable: 0}
+        parcels: 0.5
+        hours: 20
+        after: {The robot walks on a cable: 1}
         lines:
           - {text: "Two battery packs with six cells each", take: {BATTERY-6S-3300: 2}, high: 300, basis: read,
              date: 2026-12-24, source: "electrical/bill.yaml", note: "One pack is up to $150 in other shops."}
@@ -239,7 +250,8 @@ steps:
              note: "The diodes keep battery and cable apart."}
     reached:
       name: The robot walks without a cable
-      after: {The robot walks on a cable: 0.5, Battery and wireless stop button: 0.5}
+      hours: 10
+      after: {The robot walks on a cable: 1, Battery and wireless stop button: 1}
 
   - number: 7
     name: Head
@@ -249,8 +261,9 @@ steps:
     payments:
       - name: Head
         shipping: 60
-        months: 1
-        after: {The robot walks on a cable: 0}
+        parcels: 0.75
+        hours: 45       # 39 made parts, boards, skin
+        after: {The robot walks on a cable: 1}
         lines:
           - {text: "Head and neck", take: {"expression: neck": 1}, low: 1090, high: 2520, basis: estimated,
              source: "docs/expression.md",
@@ -271,8 +284,9 @@ steps:
     payments:
       - name: Tail, voice, lights, skin
         shipping: 120
-        months: 1.25
-        after: {The robot walks on a cable: 0}
+        parcels: 0.75
+        hours: 50
+        after: {The robot walks on a cable: 1}
         lines:
           - {text: "Tail with two servos", take: {"expression: tail": 1}, low: 350, high: 650, basis: estimated,
              source: "docs/expression.md"}
@@ -296,8 +310,9 @@ steps:
     payments:
       - name: Spares, road case, barriers
         shipping: 120
-        months: 0.5
-        after: {The robot walks on a cable: 0}
+        parcels: 0.5
+        hours: 8
+        after: {The robot walks on a cable: 1}
         lines:
           - {text: "One spare X4, one spare X6", take: {RMD-X4-P36-36-E-L: 1, RMD-X6-P20-60-E: 1}, basis: read,
              date: 2026-12-24, source: "cad/rig/README.md#prices"}
@@ -316,8 +331,9 @@ steps:
              note: "An ordinary stand pays $49 to $278 for a day. No insurer was asked about a walking robot."}
     reached:
       name: First public demo
-      after: {The robot walks without a cable: 1, Head: 0.75, "Tail, voice, lights, skin": 0.5,
-              "Spares, road case, barriers": 0}
+      hours: 25         # rehearsals, and measuring every place that can pinch
+      after: {The robot walks without a cable: 1, Head: 1, "Tail, voice, lights, skin": 1,
+              "Spares, road case, barriers": 1}
 
 # Parts that work again in a later step.
 again:
@@ -344,8 +360,10 @@ left_out:
      note: "A frill that swings forward, a camera in the snout, a purr that a hand can feel"}
   - {text: "Travel, freight to a demo, your own time", note: "Nobody has counted them"}
 
-# How much somebody puts aside in a month, for the table of dates. The last one means: money is no question.
-pace: [2000, 3000, 100000]
+# For the tables of dates: how much somebody puts aside in a month, and how many hours a week they have for the robot.
+# The page counts with the first of each, the others show what more or less of it changes.
+pace: [3000, 2000]
+hours_a_week: [12, 8, 20]
 slower: 1.25            # and if everything takes a quarter longer
 
 # Numbers that docs/steps.md repeats in its own words. --check says when their page no longer has them. Keep them short,

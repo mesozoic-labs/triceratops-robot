@@ -92,30 +92,55 @@ def test_needs_only_pyyaml():
 
 # --- the dates -------------------------------------------------------------------------------------------------------
 
+A_DAY = 12 / 365 + 1e-6
+
+
 @pytest.mark.parametrize("slower", (1, 1.25))
-@pytest.mark.parametrize("rate", (500, 1500, 2000, 3000, 100_000))
-def test_nobody_orders_too_early_or_without_money(rate, slower):
-    when, reserve = steps.plan(rate, slower), 1 + steps.data()["reserve"]
-    payments = [x for step in steps.all_steps() for x in step.payments]
-    done = when | {x.name: when[x.name] + slower * x.months for x in payments}
-    before = math.ceil(payments[0].amount.likely * reserve / rate) - 1      # months of saving before the first order
+@pytest.mark.parametrize("hours", (6, 12, 40))
+@pytest.mark.parametrize("rate", (500, 2000, 3000, 100_000))
+def test_nobody_orders_too_early_or_without_money(rate, hours, slower):
+    when, some = steps.plan(rate, hours, slower), list(steps.tasks())
+    before = math.ceil(some[0].dollars / rate) - 1                          # months of saving before the first order
     spent = 0.0
-    for x in payments:
-        spent += x.amount.likely * reserve
-        assert spent <= rate * (math.floor(when[x.name] + before + 1e-9) + 1) + 1e-6, x.name
-        assert all(when[x.name] >= done[name] + slower * months - 1e-9 for name, months in x.after.items()), x.name
+    for x in some:
+        spent += x.dollars
+        assert spent <= rate * (math.floor(when[x.name].order + before + A_DAY) + 1) + 1e-6, x.name
+        for name, share in x.after.items():
+            assert when[x.name].order >= (when[name].done if share == 1 else when[name].begin) - 1e-6, (x.name, name)
 
 
-def test_more_money_is_never_later():
-    plans = [steps.plan(rate) for rate in RATES]
-    assert all(b[name] <= a[name] for a, b in zip(plans, plans[1:]) for name in a)
+@pytest.mark.parametrize("hours", (6, 12, 40))
+def test_one_person_works_with_what_is_there(hours):
+    """Nothing begins before its parcels have come, and nobody works more hours than the week has for the robot."""
+    when, some = steps.plan(3000, hours), list(steps.tasks())
+    for x in some:
+        assert when[x.name].begin >= when[x.name].order + x.parcels - 1e-6, x.name
+        by_then = sum(y.hours for y in some if when[y.name].done <= when[x.name].done)
+        assert by_then <= hours * 52 / 12 * (when[x.name].done - when[some[0].name].begin + A_DAY), x.name
+
+
+def test_more_money_and_more_hours_are_never_later():
+    for plans in ([steps.plan(rate, 12) for rate in RATES], [steps.plan(3000, hours) for hours in (6, 8, 12, 20, 40)]):
+        assert all(b[name].done <= a[name].done + A_DAY for a, b in zip(plans, plans[1:]) for name in a)
 
 
 def test_a_strict_plan_waits_for_every_test():
-    strict, last = steps.plan(100_000, strict=True), 0.0
+    strict, last = steps.plan(100_000, 12, strict=True), 0.0
     for step in steps.all_steps():
-        assert all(strict[x.name] >= last for x in step.payments)
-        last = max([last, *(strict[x.name] + x.months for x in step.payments)])
+        assert all(strict[x.name].order >= last - 1e-6 for x in step.payments)
+        last = max([last, *(strict[x.name].done for x in steps.tasks() if x.step == step.number)])
+
+
+def test_the_hours_of_the_rig_are_those_of_chapter_1():
+    low, high = map(int, re.search(r"\*\*(\d+) to (\d+) h\*\*", lists.read(steps.TOOLS)).groups())
+    assert low <= steps.all_steps()[1].payments[0].hours <= high
+
+
+def test_shows_the_dates_for_other_money_and_hours(capsys):
+    assert steps.main(["--pace", "1500", "--hours", "20"]) == 0
+    assert "With $1,500<br>a month" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        steps.main(["--hours", "0"])
 
 
 # --- every check finds its mistake -----------------------------------------------------------------------------------
