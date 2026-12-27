@@ -263,8 +263,10 @@ def push(s: Session, cell: Cell) -> dict:
         raise Trouble(f"The motor pushed with {value:g} N·m up and down, and the reading of the load cell did not "
                       "change. Is the cable of the load cell connected (XM 5 to 8)? Is the load line hung in?")
     if felt < -0.1 and known:
-        raise Trouble("The load cell feels the push the other way round: its two signal wires are swapped, green and "
-                      "white (terminals XM 7 and 8). Swap them, with the 48 V off. The motor is fine.")
+        raise Trouble("The load cell feels the push the other way round" + (
+            ": its two signal wires are swapped, green and white (terminals XM 7 and 8). Swap them, with the 48 V off. The "
+            "motor is fine." if "direction" in s.motor else ", and nobody knows yet which way this motor turns. That comes "
+            "first: python -m trike_bench direction, with nothing but the face plate on the motor."))
     if abs(felt) > 1.6 * value:
         raise Trouble(f"The motor pushed with {value:g} N·m, and the load cell felt {abs(felt):.2f} N·m. That is more "
                       "than any reading of the manual explains. Look first whether the load line hangs in the hole "

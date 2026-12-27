@@ -283,6 +283,9 @@ class Session:
         slots = range(len(board.slots)) if needed is None else needed
         if not board.powered():
             if self.profile == "bench":
+                if board.sees(msg.Input.STOP_REQUESTED):        # on the leg it does so until somebody presses START
+                    self.person.tell("The board sees a stop. OUTPUT off. Turn the red button back. If it is: chapter 5, "
+                                     "test V14.")
                 self.person.tell("The board gives its permit. Press START and let it go. Then switch OUTPUT of the "
                                  "48 V supply on.")
             else:

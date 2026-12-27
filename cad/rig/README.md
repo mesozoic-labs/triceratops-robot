@@ -27,8 +27,8 @@ knows both, it allows an X4 3 N·m, an X6 6 N·m, and both 20 rpm, too little fo
 | --- | --- | --- | --- | --- |
 | 1. How heavy does the rotor feel at the output (reflected inertia)? | free, then B | The same torque steps in both directions, first with the bare face plate, then with the steel disc. The drive's own encoder gives the acceleration. | 1.8 to 4.5 % | Yes. The two ways to read the maker's figure for the X4 are a factor of ten apart. |
 | 2. Which way is positive? Does the zero survive a power cycle? | free | The face plate turns freely. A pencil line across it and the drive plate shows the zero. | about 0.5° (estimated) | Yes |
-| 2. What do the gains mean, and how much torque does one ampere make? | A | The arm presses on the load cell, in both directions, up to 21 N·m (X4) and 37.8 N·m (X6). | 0.4 to 1.1 % | Yes. The two scales in the manual differ by a factor of 2 for stiffness and of 10 for damping. |
-| 3. What torque does a drive hold for good at 0 rpm? | A | Locked arm for 30 to 90 minutes, in three positions. Thermistors on the drive, on its plate and in the air. | 2 to 7 % (X4), 3 to 18 % (X6), [tried with virtual motors](#how-exact-the-programs-are). The leg [cools less](#what-is-less-exact-than-on-a-full-bench) | Yes, but it is close: 8.0 N·m and 7.2 N·m must be told apart, and they are 10 % apart. Where a limit lies inside the error the program says `TOO CLOSE TO CALL`. [What follows from each result](#what-the-answers-decide) |
+| 2. What do the gains mean, and how much torque does one ampere make? | A | The arm presses on the load cell, in both directions, up to 21 N·m (X4) and 37.8 N·m (X6). | 0.4 to 1.1 %, and 1.5 % for your scale | Yes. The two scales in the manual differ by a factor of 2 for stiffness and of 10 for damping. |
+| 3. What torque does a drive hold for good at 0 rpm? | A | Locked arm for 30 to 90 minutes, in three positions. Thermistors on the drive, on its plate and in the air. | 4 to 9 % (X4), 5 to 18 % (X6), [tried with virtual motors](#how-exact-the-programs-are). The leg [cools less](#what-is-less-exact-than-on-a-full-bench) | Yes, but it is close: 8.0 N·m and 7.2 N·m must be told apart, and they are 10 % apart. Where a limit lies inside the error the program says `TOO CLOSE TO CALL`. [What follows from each result](#what-the-answers-decide) |
 | 3. And while it turns at 10 to 30 rpm? | C, an extra | The drive turns against a cork ring, and the load cell feels the torque. | each reading 1 %, but the torque wanders | Probably. How steadily cork rubs is not known. |
 | 4. How long from command to torque? | A | Torque steps, with the load cell read 1,000 times per second or faster. | the rig adds 0.4 to 1.8 ms, which you can subtract | Yes. The limit is 10 ms ([D9](../../hardware/triceratops_build/DECISION_LOG.md)). |
 | 5. How much does the gear give, and how much play has it? | A, with both holes of the arm | The angle of the drive is recorded while its torque goes up and down. | about 10 % (estimated) | Yes. It decides how hard the gear is hit when a foot stumbles. It could not be found in any paper of the maker's. |
@@ -233,23 +233,28 @@ The build program writes it from the model. `sheet` has one entry for metric and
 Every result names its own error. The truth should lie inside it in 95 of 100 cases. **Nobody has measured a real motor
 yet.** So the programs were tried on 27 December 2026 with 64 healthy virtual motors, whose true values are known.
 Friction, play, torque per ampere, rotor, heat and delay were different for each motor, at random. So were the errors of
-the load cell (up to 0.4 %), of the scale (0.3 %) and of the motor's own thermometer (1 K), and the warmth of the room.
-Not one of the 1008 results lay outside the error that it names (simulated):
+the load cell (up to 0.4 %), of the scale (0.3 %) and of the motor's own thermometer (1 K), and the warmth of the room,
+another one for each position of the arm. 4 of the 1210 results lay outside the error that they name, by 9 % of it at
+most (simulated):
 
 | Result | X4: error it names (±) | X4: farthest off | X6: error it names (±) | X6: farthest off |
 | --- | --- | --- | --- | --- |
-| Torque per ampere | 0.9 to 1.3 % | −0.5 to +0.5 % | 0.9 to 4.3 % | −0.5 to +2.4 % |
-| Friction in the gear | 0.02 to 0.07 N·m | −0.01 to +0.02 N·m | 0.05 to 0.44 N·m | −0.06 to +0.07 N·m |
-| Delay, 99 of 100 steps | 1.5 ms | −0.2 to +0.4 ms | 1.5 ms | −0.3 to +0.2 ms |
-| Torque for good, `hold` | 1.9 to 11.6 % | −2.5 to +3.0 % | 2.6 to 24.0 % | −6.3 to +5.0 % |
-| From the winding to the plate, K/W | 15 to 35 % | −5 to +7 % | 10 to 37 % | −4 to +11 % |
-| From the plate to the air, W/K | 16 to 45 % | −15 to +1 % | 11 to 50 % | −25 to +3 % |
-| How much the gear gives | 1.1 to 9.0 % | −2.4 to +2.2 % | 0.7 to 5.3 % | −0.6 to +2.8 % |
-| Inertia of the rotor | 3.0 to 3.3 % | 0 to +2.1 % | 3.0 to 3.9 % | +0.2 to +2.7 % |
+| Torque per ampere | 1.8 to 2.1 % | −0.6 to +0.4 % | 1.8 to 2.9 % | −0.7 to +0.3 % |
+| Friction in the gear | 0.01 to 0.08 N·m | 0 to +0.03 N·m | 0.06 to 0.28 N·m | −0.03 to +0.05 N·m |
+| Delay, 99 of 100 steps | 1.5 ms | −0.2 to +0.3 ms | 1.5 ms | −0.2 to +0.1 ms |
+| Torque for good, `hold` | 4.0 to 12.5 % | −4.0 to +0.5 % | 5.0 to 21.7 % | −6.6 to +0.4 % |
+| From the winding to the plate, K/W | 15 to 32 % | −8 to +8 % | 10 to 28 % | −4 to +7 % |
+| From the plate to the air, W/K | 15 to 41 % | −14 to +2 % | 11 to 38 % | −23 to +3 % |
+| How much the gear gives | 1.1 to 8.4 % | −1.3 to +2.5 % | 0.8 to 6.1 % | −1.9 to +3.3 % |
+| Inertia of the rotor | 3.0 to 3.2 % | 0 to +2.5 % | 3.0 to 3.4 % | 0 to +3.1 % |
 
-63 of these 64 motors got their full limits in one evening. The last one was refused by mistake, and that mistake is
-repaired. No motor was called better than it is. But for 33 of them `hold` ended with `TOO CLOSE TO CALL`, because the
-limits of the [table](#what-the-answers-decide) lie closer together than one evening can tell apart.
+For `hold` the table counts the middle between its two ends. It lies a little low, because the lower end
+[goes down](#holding-torque-at-0-rpm) for what nobody can see.
+
+All 64 motors got their full limits in one evening, and none was called better than it is. But for 44 of them `hold`
+ended with `TOO CLOSE TO CALL`, because the limits of the [table](#what-the-answers-decide) lie closer together than one
+evening can tell apart. Most of these motors were made to lie near a limit. Of the 15 that hold about a fifth more than
+the highest one, 13 got a clear answer.
 
 What no error covers:
 
@@ -258,13 +263,13 @@ What no error covers:
 - **The motor's own thermometer.** `hold` goes by it, and its error counts with 1 K. If it shows a tenth less than the
   warmth of its copper, the result is about 4 % too high, with a fifth less about 8 % (simulated). The program [notices
   it](#holding-torque-at-0-rpm) only when it stands still, or when the metal around the motor is warmer than it says.
-  The resistance of the copper would tell the truth, but nobody can read it here: 5 K more are 0.3 W more from the supply,
-  less than the last digit of its display. The lower end of `hold` covers about a tenth.
-- **Moving air.** A fan or an open window makes the answer 4 to 6 % too good with an X4, 7 to 8 % with an X6 (simulated).
-  No number shows it, so the program asks.
-- **A scale that is wrong by less than 2 %.** Every torque rests on the scale that weighed the weights for the load cell.
-  The steel disc finds a larger error, because its thickness says what it has to weigh: 0.629 kg for each millimeter.
-  1.5 % for the rest are in the error of the torque per ampere.
+  The resistance of the copper would tell the truth, but nobody can read it here: 5 K more are 0.3 W more from the
+  supply, less than the last digit of its display. The lower end of `hold` covers about a tenth.
+- **Moving air.** A fan or an open window makes the answer 4 to 6 % too good with an X4, 7 to 8 % with an X6
+  (simulated). No number shows it, so the program asks.
+- **A scale that is wrong by less than 2 %.** Every torque rests on the scale that weighed the weights for the load
+  cell. The steel disc finds a larger error, because its thickness says what it has to weigh: 0.629 kg for each
+  millimeter. 1.5 % for the rest are in the error of the torque per ampere.
 - **The next motor.** You measure one, and the next one may be some percent weaker.
 - **The leg.** It [cools a drive less](#what-is-less-exact-than-on-a-full-bench) than the rig.
 
@@ -315,10 +320,10 @@ Force = change of the reading in mV/V ÷ slope. Torque = force × lever length, 
 3. The arm and the upper half of the load line press on the load cell with their own weight: 0.37 N·m with the 110 mm
    hole, 0.48 N·m with the 160 mm hole. Subtract it.
 4. Press slowly up and down again, both ways, and draw the torque over the motor's amperes. Loading and unloading make
-   two lines. The slope between them is the torque per ampere, and half their distance is the friction of the gear.
-   **An X6 does not follow smoothly:** its gear sticks and then slips, and the torque climbs in stairs. Only the last
-   moment before each slip lies on the line. The programs use only those moments. What the gear holds there is more than
-   what it holds back while it turns. Half the height of a slip is the difference. This shows best at a small torque that
+   two lines. The slope between them is the torque per ampere, and half their distance is the friction of the gear. **An
+   X6 does not follow smoothly:** its gear sticks and then slips, and the torque climbs in stairs. Only the last moment
+   before each slip lies on the line. The programs use only those moments. What the gear holds there is more than what
+   it holds back while it turns. Half the height of a slip is the difference. This shows best at a small torque that
    changes slowly, so `torque-constant` begins with 3 N·m (X4) or 6 N·m (X6) in 8 seconds.
 5. **No result rests on the zero,** because all of them use slopes. The zero shows something else: when it moves by more
    than 5 N, somebody has pulled too hard at the load cell, or its cable pulls.
@@ -363,29 +368,30 @@ the slower the plate gets warm (simulated, for plates that need 8 to 45 minutes)
    A rise is the motor's own temperature minus that of the room, thermistor 3. The maker's figures and the tables
    [above](#what-the-answers-decide) count with 71 K. The robot's own limits, 75 and 85 °C in a warm room, are already
    in those tables.
-4. The error holds everything that may be wrong: the lag, the load cell, the scale, the friction, magnets that get weaker
-   when they are warm, the sensors, and a current that the motor tells while it is limp. If thermistor 3 climbs, a part of
-   that goes into the lower end, because it may be the motor's own warmth.
-5. **The lower end goes down by another 3 % (X4) or 4 % (X6)** for what nobody at the rig can see and what makes the answer
-   too good: a thermometer that follows only a part of the copper, moving air, a thermistor 3 that catches a little warmth.
-   44 virtual motors of each kind had a little of all of it at once, and small errors of scale and current. Without this
-   step the truth lay below the lower end for 15 of the X4 and 24 of the X6, with it for 4 of each, by 1.8 % at most
-   (simulated). The number is a choice, not a measurement.
-6. The run ends as soon as no limit of the tables for 18.5 and for 20 kg lies inside the error, or after 90 minutes. Less
-   than 30 minutes are practice and do not count.
+4. The error holds everything that may be wrong: the lag, the load cell, the scale, the friction, magnets that get
+   weaker when they are warm, the sensors, and a current that the motor tells while it is limp. If thermistor 3 climbs,
+   a part of that goes into the lower end, because it may be the motor's own warmth.
+5. **The lower end goes down by another 3 % (X4) or 4 % (X6)** for what nobody at the rig can see and what makes the
+   answer too good: a thermometer that follows only a part of the copper, moving air, a thermistor 3 that catches a
+   little warmth. 44 virtual motors of each kind had a little of all of it at once, and small errors of scale and
+   current. Without this step the truth lay below the lower end for 15 of the X4 and 24 of the X6, by up to 4.3 %. The
+   worst half of them was tried again with it: one X4 of 41 motors was left, by 0.1 %, and in five more runs thermistor
+   3 got too warm to count (simulated). The number is a choice, not a measurement.
+6. The run ends as soon as no limit of the tables for 18.5 and for 20 kg lies inside the error, or after 90 minutes.
+   Less than 30 minutes are practice and do not count.
 
 **Who watches the motor's own thermometer?** The controller, the board and this program all go by that one sensor. If it
 stood still, nothing would stop a motor that burns: in the simulation the winding of an X6 got to 244 °C, and the sensor
-said 25 °C. So thermistors 1 and 2 are the witnesses. A winding that makes heat is never colder than the metal around it.
-The program lets the motor go when one of the two shows more than 5 K above the motor's own sensor for a minute, or gets
-5 K warmer while that sensor stands still. And it does not begin before all three thermistors give numbers that can be
-right.
+said 25 °C. So thermistors 1 and 2 are the witnesses. A winding that makes heat is never colder than the metal around
+it. The program lets the motor go when one of the two shows more than 5 K above the motor's own sensor for a minute, or
+gets 5 K warmer while that sensor stands still. And it does not begin before all three thermistors give numbers that can
+be right.
 
-**Which thermistor is which?** They look alike, and with 2 and 3 swapped the answer is 12 to 19 % too good (simulated). So
-before the first run with a motor somebody holds the end of number 3 between two fingers, and the program says which one
-gets warm. From the tenth minute on housing, plate and air have to be warm in this order. In healthy virtual motors the
-plate was 7 K or more warmer than the air by then. And the air may not climb by more than 4 K. If one of the two fails,
-the run does not count.
+**Which thermistor is which?** They look alike, and with 2 and 3 swapped the answer is 12 to 19 % too good (simulated).
+So before the first run with a motor somebody holds the end of number 3 between two fingers, and the program says which
+one gets warm. From the tenth minute on housing, plate and air have to be warm in this order. In healthy virtual motors
+the plate was 7 K or more warmer than the air by then. And the air may not climb by more than 4 K. If one of the two
+fails, the run does not count.
 
 **Three positions.** A motor that stands still heats its three windings unevenly, and the angle of its rotor decides
 how. So run the test in three positions and keep the lowest result: as built, then with the upper rod end one full turn

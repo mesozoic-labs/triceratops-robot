@@ -600,11 +600,11 @@ python -m trike_bench analyze bench_data/rig/2027-01-15_141210_hold --keep
 | `Number 2 gets warm, and you hold number 3` or `one has come off, or two have changed places` | OUTPUT off. The leads of two thermistors sit in each other's terminals, or one does not touch what it should. [Step 13 of chapter 5](05-wire-the-rig.md#step-13-load-cell-and-thermistors) says which belongs where |
 | `Then the scale is wrong` | The steel disc weighs more or less than steel of its size can. Take another scale, then [part 2](#part-2-the-load-cell) again |
 | `The arm went down where it should go up` | An answer in `direction` was wrong. Do it again |
-| `The load cell feels the push the other way round` | Its two signal wires are swapped, green and white at XM 7 and 8. Swap them with the 48 V off. The motor is fine |
+| `The load cell feels the push the other way round` | Its two signal wires are swapped, green and white at XM 7 and 8. Swap them with the 48 V off. The motor is fine. But if the program says that nobody knows yet which way the motor turns, leave the wires alone and take `direction` first |
 | `So the load line hangs in the ... mm hole, not in the ... mm hole` | Look at the arm. When the program asks for the hole, answer what you see |
 | `The reading does not change with the weight` | The cable of the load cell, all four wires at XM 5 to 8 |
 | `With nothing pressing, the load cell reads ... N` | Something pulls at the load cell, or pulled too hard once. Look at its cable, then take the zero again: `load-cell --zero` |
-| `The clocks of the board and of the computer contradict each other` | The computer has too much else to do. Close other programs, then `delay` again |
+| `The clocks of the board and of the computer contradict each other` | The virtual board does this when the computer makes it wait, and a few short pauses are enough. Close other programs, then `delay` again. If it stays like that, go on: no other command needs `delay`, and a real board has a clock of its own |
 | `the load cell felt ... times what the amperes promise` | The load line hangs in the other hole, or the arm touches something, or part 2 is missing |
 | `The recording cannot be written` | The disk of the computer is full. Make room, then start the command again |
 | `So nobody has turned the rod end` | Exactly that. Let motor and plate cool below 45 °C, then turn it as in [How much torque does it hold for good?](#how-much-torque-does-it-hold-for-good) |

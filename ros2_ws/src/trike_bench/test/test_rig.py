@@ -946,6 +946,16 @@ def test_the_load_cell_is_wired_the_wrong_way_round(tmp_path):
     limp(bench)
 
 
+def test_nobody_blames_the_wires_before_the_direction_is_known(tmp_path):
+    """Somebody goes on although `direction` was not accepted. A motor that counts the other way presses the arm down
+    instead of up, and nothing is wrong with the load cell."""
+    seed = next(n for n in range(1, 9) if Bench(tmp_path / f"{n}", n).know()["direction"] < 0)
+    bench = Bench(tmp_path, seed)
+    bench.know("torque_per_amp")
+    with pytest.raises(Trouble, match="nobody knows yet which way this motor turns"):
+        bench.run("scaling", bench="arm", answers=ARM)
+
+
 @pytest.mark.parametrize("dut", MOTORS)
 def test_the_zero_of_the_load_cell_has_moved(tmp_path, dut):
     """By up to 5 N it changes no result, because only the difference between up and down counts. By more, something has
@@ -1121,6 +1131,18 @@ def test_first_braking_by_button(tmp_path):
     assert "the clamp also works alone" in bench.person.text and "With the disc" not in bench.person.text
     text = report.report(bench.book, tmp_path / "runs", cli.COMMANDS)
     assert "Without the supply the bus rose by" in text
+
+
+def test_the_red_button_is_still_pressed_in(tmp_path):
+    """After the last speed of the row before, or after a stop. START does nothing then. The program waited three minutes
+    for the power, and did not say that the button has to be turned back."""
+    bench = Bench(tmp_path, 1)
+    bench.know()
+    bench.run("first-motion", prepare=lambda world: world.command("stop"), deeds=BUTTON)
+    said = bench.person.text
+    assert said.index("The board sees a stop. OUTPUT off. Turn the red button back") < said.index("Press START")
+    bench.run("first-motion")
+    assert "The board sees a stop" not in bench.person.text
 
 
 FAILS = {"PRESS THE RED": "set clamp 0", "RED BUTTON": "stop", "Turn the red button back": "release"}
