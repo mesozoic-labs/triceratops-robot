@@ -1,7 +1,7 @@
 # Build your own Triceratops
 
-**In the middle of a revision.** Please do not order or build from this branch yet.
-[Where it stands](../../hardware/triceratops_build/PAUSED.md).
+**Only stage 1, the motor rig, is ready to be ordered and built.** The first leg still changes, so please order
+nothing for it yet. [Where it stands](../../hardware/triceratops_build/PAUSED.md).
 
 This guide is to take you from a first look to a robot of your own, also if you have never built one and have nobody to
 ask. You begin on your computer, for nothing. Then you build one stage at a time, and pay for the next one only when the

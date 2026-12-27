@@ -3,14 +3,19 @@
 27 December 2026. The work on this branch was paused on 24 December and has gone on since 27 December. Nothing has been
 bought, built or measured yet: everything here is calculated or simulated.
 
-**Please do not order or build anything from this branch yet.** The guide for the motor rig and its programs were
-repaired after test readers had found mistakes in them, some of which could have hurt somebody. New testers are trying
-to break the repaired version now. When their findings are repaired too, this page says so.
+**You can order and build the motor rig, stage 1.** Its guide, its order list and its programs were tried hard twice, at
+the desk. Some of what came out could have hurt somebody. All of that is repaired, and the tests run again after every
+change. **But only simulated motors have run.** Nobody has built the rig yet, so read [Safety](../../SAFETY.md) first,
+and tell us what does not fit.
+
+**Please do not order or build anything from stage 2 on.** The first leg still changes.
 
 ## Finished on the computer
 
 | Part | State |
 | --- | --- |
+| Guide, order list and programs of the motor rig | Tried hard twice at the desk, and repaired. Nobody has built it |
+| Programs that move and test the first leg | The same, with a virtual leg |
 | Program of the robot's board | All 18 groups of its tests pass. The finished file also runs in an emulator of the real chip |
 | Electronics box of the first leg | Tried with two models of its wiring, [7,412 single faults in the second one](../../electrical/stop_circuit.md#every-single-failure). No licensed electrician has seen it. Somebody who builds control cabinets has to look at the finished box before its first 48 V |
 | [Circuit board](../../electrical/pcb/README.md) for the leg and the robot | Designed and checked twice on the computer. Nobody has made one |
@@ -25,8 +30,6 @@ The archive of 24 December is still in commit `2a136c3`.
 
 | Part | What is missing | In the archive |
 | --- | --- | --- |
-| Guide, order list and programs of the motor rig | Three testers look for mistakes, then the last repair | `brief/SAFETY_FIRST.md` |
-| Programs that move the first leg | The same | `brief/SAFETY_FIRST.md` |
 | Lighter hind leg | Drawn. Its strength and the walking robot still have to be checked by others. `cad/leg` is still the heavy one | `work/main/log/lighter-leg.patch.xz`, `work/diet/`, `brief/DIET.md` |
 | Building instructions and order list of the first leg | Begin when the lighter leg has passed | `brief/LEG_GUIDE.md` |
 | Front leg | Specification only | `brief/FRONT_LEG.md` |
@@ -39,7 +42,6 @@ them, and the printed cable guide TR-L-704 has no channel for its cables.
 ## If somebody else has to go on
 
 1. Unpack the archive outside the repository. The folder names are the ones that the instructions in `brief/` use.
-2. First what could hurt somebody: `brief/SAFETY_FIRST.md`, from its last section backwards.
-3. Then the lighter leg: `git apply` the patch on top of commit `b7f1a18` and run `python -m cad.leg.build`, which
+2. First the lighter leg: `git apply` the patch on top of commit `b7f1a18` and run `python -m cad.leg.build`, which
    makes the drawings and the files for workshop and printer again.
-4. When everything has been taken over, delete this page, the archive and the two notes that lead here.
+3. When everything has been taken over, delete this page, the archive and the two notes that lead here.
