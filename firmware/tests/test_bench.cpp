@@ -1017,4 +1017,35 @@ TEST_SUITE("access") {
     h.run(1.5);
     CHECK(h.all_online());
   }
+
+  // The small capacitor of the rig once made the virtual supply shoot over to 57 V. A dead clamp left it there.
+  TEST_CASE("OUTPUT off and on: the bus comes back without shooting over") {
+    for (const char* capacitor : {"0.0002", "0.00083", "0.0016"}) {
+      for (const char* clamp : {"0", "1"}) {
+        CAPTURE(capacitor);
+        CAPTURE(clamp);
+        sim::World w(bench(sim::Bench::kFree, 3));
+        Host h(w);
+        CHECK(w.command(std::string("set capacitor ") + capacitor).empty());
+        CHECK(w.command(std::string("set clamp ") + clamp).empty());
+        REQUIRE(h.select(1) == Result::kOk);
+        REQUIRE(h.run_until([&] { return h.has_power(); }, 3.0));
+        for (const double off : {0.05, 1.0, 3.0}) {
+          CAPTURE(off);
+          CHECK(w.command("supply off").empty());
+          h.run(off);
+          CHECK(w.command("supply on").empty());
+          float most = 0.0F;
+          const double end = w.now() + 0.5;
+          while (w.now() < end) {
+            h.cycle();
+            most = std::max(most, h.status.bus_voltage);
+          }
+          CHECK(most > 47.5F);
+          CHECK(most < 48.5F);
+          CHECK(h.status.faults == 0);
+        }
+      }
+    }
+  }
 }

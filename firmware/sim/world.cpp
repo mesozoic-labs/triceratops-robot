@@ -263,15 +263,18 @@ void World::run_supply(double step) {
   const bool joined = contactor_ || bypassed_;
   const double ohms = joined ? kSupplyOhms : 20.0;
   const bool fed = supply_on_ && (joined || charging);
-  supply_current_ = fed ? std::max((kSupplyVolts - volts_) / ohms, 0.0) : 0.0;
   if (!fed) clamp_input_ *= 1.0 - step / kClampEmpty;
   else clamp_input_ = joined ? kSupplyVolts : volts_;
   if (volts_ > clamp_input_ + kClampOn && real_.clamp > 0.5) braking_ = true;
   if (volts_ < clamp_input_ + kClampOff || volts_ < kClampNeeds) braking_ = false;
   const double lost = volts_ / (braking_ ? kBrakeOhms : 1000.0);
   const double capacitor = on_rig() ? real_.capacitor : kCapacitor;
-  volts_ += (supply_current_ - power / std::max(volts_, 10.0) - lost) * step / capacitor;
-  volts_ = std::max(volts_, 0.0);
+  // The supply only gives. Its current is reckoned for the end of the step: with the small capacitor of the rig the
+  // voltage would otherwise shoot over when OUTPUT goes on.
+  const double per_ampere = step / capacitor;  // V
+  volts_ = std::max(volts_ - (power / std::max(volts_, 10.0) + lost) * per_ampere, 0.0);
+  supply_current_ = fed ? std::max((kSupplyVolts - volts_) / (ohms + per_ampere), 0.0) : 0.0;
+  volts_ += supply_current_ * per_ampere;
   if (forced_volts_ && joined) volts_ = *forced_volts_;
 }
 
