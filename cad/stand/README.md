@@ -87,9 +87,9 @@ button. Everybody leaves the zone before the program goes on. Nobody takes the l
 | Danger | How bad | What protects |
 | --- | --- | --- |
 | The leg hits or crushes somebody | breaks bones | the tape, two red buttons, the clear sheet |
-| The leg drops when the power goes | 4 kg with the carriage, 8 kg with the extra weight | the stop under the carriage |
+| The leg drops when the power goes | 4 kg with the carriage, 7 kg with the extra weight | the stop under the carriage |
 | A part breaks in the stumble test and flies | small pieces of plastic or metal | the clear sheet: in setup D it covers the leg up to the hip. During a hit everybody stands behind it, on the guard side, and wears safety glasses |
-| The stand tips over | 49 N at the top of the posts are enough without clamps | two clamps, at two corners across from each other |
+| The stand tips over | 48 N at the top of the posts are enough without clamps | two clamps, at two corners across from each other |
 | Hot drives | up to about 85 °C after `warm` | wait an hour, then look with `watch`: motors and plates below 45 °C |
 
 This is not a guard in the sense of a machine standard, and nobody has checked it against one. Do not use the stand
@@ -145,17 +145,17 @@ plate with a weight on the cross.
 
 ![Setup C: the leg stands up and sits down](../../docs/guide/images/stand/setup-c.png)
 
-The leg carries itself and the carriage, 4.1 kg together. That is what a hind foot of the finished robot of 18.5 kg
-carries while it stands, about 41 N (calculated). With the rig's steel disc on the carriage it is 8.0 kg, nearly the
-91 N of a hind foot in a trot.
+The leg carries itself and the carriage, 3.5 kg together. That is a little less than the 41 N that a hind foot of the
+finished robot of 18.5 kg carries while it stands (calculated). With the rig's steel disc on the carriage it is 7.4 kg.
+With wax in the slots the foot then presses with 85 N while the leg stands up, nearly the 91 N of a hind foot in a trot.
 
 - **Rub candle wax into the inner slots of the posts,** and only there: on the outside the brackets hold by friction.
-  With dry slots and the disc the knee needs 17.6 of its 18.9 N·m to stand up, with wax 14.6 N·m (calculated).
+  With dry slots and the disc the knee needs 16.6 of its 18.9 N·m to stand up, with wax 13.7 N·m (calculated).
 - When the power goes, the leg folds until the rubber stop of its knee holds it. The hip then rests about 230 mm over
   the plate (calculated). The wooden stop is 16 mm lower and catches the carriage if the foot slips away.
-- **Take the disc off before you cut the power on purpose.** Without it about as much energy goes into the stop of the
-  knee as in the robot. With it, twice as much (calculated).
-- **Do not let the hip pitch go back by more than 14° while the leg sits.** The knee would press on the plate. In the
+- **Take the disc off before you cut the power on purpose.** Without it a little less energy goes into the stop of the
+  knee than in the robot. With it, almost twice as much (calculated).
+- **Do not let the hip pitch go back by more than 12° while the leg sits.** The knee would press on the plate. In the
   robot it would press on the floor.
 
 ### D. Stumble
@@ -180,13 +180,13 @@ The leg alone hits less hard than the robot, because no body pushes behind it:
 | Knee's gear | N·m |
 | --- | --- |
 | What the maker allows for a moment | 30 |
-| This leg on the stand, the foot hits with 0.5 m/s | 17 to 22 |
-| This leg on the stand, the foot hits with 0.75 m/s | 25 to 33 |
-| This leg on the stand, the foot hits with 1 m/s | 33 to 44 |
-| This leg on the stand, the foot hits with 1.5 m/s | 50 to 67 |
-| This leg on the stand, the foot hits with 2 m/s | 67 to 89 |
-| The whole robot stumbles, new sole of about 55 Shore A | 58 on average, 69 at the most |
-| The whole robot stumbles, sole of about 88 Shore A | 80 on average, 89 at the most |
+| This leg on the stand, the foot hits with 0.5 m/s | 14 to 21 |
+| This leg on the stand, the foot hits with 0.75 m/s | 21 to 32 |
+| This leg on the stand, the foot hits with 1 m/s | 28 to 43 |
+| This leg on the stand, the foot hits with 1.5 m/s | 43 to 64 |
+| This leg on the stand, the foot hits with 2 m/s | 57 to 85 |
+| The whole robot stumbles, with a sole as soft as the leg's | 58 on average, 69 at the most |
+| The whole robot stumbles, with a hard sole of about 88 Shore A | 80 on average, 89 at the most |
 
 <!-- end: knee -->
 
@@ -217,26 +217,25 @@ It moves the leg only after your `yes`, and it warns you before it lets go.
 
 ![Where the gauge stands](../../docs/guide/images/stand/step-08b.png)
 
-1. Lay the rig's steel disc on the board, on the heel side against the base of the bar. Set the magnetic foot of the
-   gauge on it. The clear sheet stays in: everything is done from the heel side.
-2. **Place 1, for the hip pitch:** the tip of the gauge on the rear edge of the outer thigh plate, as high as the bolt
-   of the knee.
-3. Push the leg there with one finger toward the toe side, as hard as you lift a bag of 1 kg. The leg gives way a little
-   and comes back. When it stands still, read the gauge, and press Enter while you still push. Push toward the heel
-   side and read again.
-4. **Place 2, for the knee:** the tip on the round rear edge of the lower leg just above the ankle, where that edge
-   reaches farthest back, about 17 mm above the bolt. Slide the gauge up and down to find it. 3 mm higher it would show
-   twice the play, because the knee moves this place more up and down than to and fro (calculated). Not on the foot,
-   which has a spring.
+1. Take the boot off the knee. Lay the rig's steel disc on the board, on the heel side against the base of the bar. Set
+   the magnetic foot of the gauge on it. The clear sheet stays in: everything is done from the heel side.
+2. **Place 1, for the hip pitch:** the gauge lies level, its tip on the rear edge of the outer thigh plate, 17 mm above
+   the pin of the knee. There this edge stands nearly upright. 5 mm lower it slopes, and the gauge would show half as
+   much again (calculated).
+3. Push the thigh beside the pin of the knee with one finger toward the toe side, as hard as you lift a bag of 1 kg. The
+   leg gives way a little and comes back. When it stands still, read the gauge, and press Enter while you still push.
+   Push toward the heel side and read again.
+4. **Place 2, for the knee:** the gauge comes from above, its tip on the straight edge of the lower leg, 40 mm from the
+   pin of the ankle, its stem square to that edge. Not on the foot, which has a spring.
 5. Now the finger goes to the front of the **foot**. Lift it straight up, then press it straight down, as hard as
    before, and read each time. Only the knee feels that. A push at the lower leg would turn the hip pitch as well, and
    with gears that rub with 0.3 N·m or more no finger could do it right (calculated).
 6. Take the gauge away before the next hit. The disc may stay.
 
-The test ends when a joint has 0.10° more play than before the first hit. One millimeter at place 1 is 0.36° of the hip
-pitch, at place 2 it is 0.84° of the knee. So the dial gauge, which shows 0.02 mm, is fine. Calipers held between the
-leg and a fixed edge show 0.1 mm: enough for the hip pitch, rough for the knee. A pointer on millimeter paper or an app
-on a phone is too coarse.
+The test ends when a joint has 0.10° more play than before the first hit. One millimeter at place 1 is 0.40° of the hip
+pitch, at place 2 it is 0.40° of the knee. So the dial gauge, which shows 0.02 mm, is fine. Calipers held between the
+leg and a fixed edge show 0.1 mm, or 0.04°: rough, but they notice when the play has doubled. A pointer on millimeter
+paper or an app on a phone is too coarse.
 
 ## Room for gestures
 
@@ -401,21 +400,21 @@ it.
 
 | Setup | Hip over the board (mm) | Smallest gaps between stand and leg |
 | --- | --- | --- |
-| A | 590 | 11 mm from the carriage on the heel side to the stop pad; 19 mm from a slot nut that holds the leg to the stop pad; 23 mm from the post on the toe side to the sole |
-| B | 469 | 11 mm from the carriage on the heel side to the stop pad; 19 mm from a slot nut that holds the leg to the stop pad |
-| C | 371 | 11 mm from the carriage on the heel side to the stop pad; 19 mm from a slot nut that holds the leg to the stop pad; 26 mm from the carriage on the toe side to the pitch drive |
-| C | 469 | 11 mm from the carriage on the heel side to the stop pad; 19 mm from a slot nut that holds the leg to the stop pad |
-| C | 536 | 11 mm from the carriage on the heel side to the stop pad; 19 mm from a slot nut that holds the leg to the stop pad; 29 mm from the carriage on the toe side to the pitch drive |
-| D | 398 | 11 mm from the carriage on the heel side to the stop pad; 15 mm from the bar to the inner link plate; 19 mm from a slot nut that holds the leg to the stop pad |
-| D | 383 | 9 mm from the base of the bar to the sole; 11 mm from the carriage on the heel side to the stop pad; 12 mm from the bar to the inner link plate |
+| A | 590 | 11 mm from the carriage on the heel side to the rear wall; 13 mm from a slot nut that holds the leg to the stop pad; 23 mm from the post on the toe side to the sole |
+| B | 469 | 11 mm from the carriage on the heel side to the rear wall; 13 mm from a slot nut that holds the leg to the stop pad |
+| C | 371 | 11 mm from the carriage on the heel side to the rear wall; 13 mm from a slot nut that holds the leg to the stop pad; 26 mm from the carriage on the toe side to the pitch drive |
+| C | 469 | 11 mm from the carriage on the heel side to the rear wall; 13 mm from a slot nut that holds the leg to the stop pad |
+| C | 536 | 11 mm from the carriage on the heel side to the rear wall; 13 mm from a slot nut that holds the leg to the stop pad; 28 mm from the carriage on the toe side to the stop pad |
+| D | 398 | 11 mm from the carriage on the heel side to the rear wall; 12 mm from the bar to the link cover; 13 mm from a slot nut that holds the leg to the stop pad |
+| D | 383 | 9 mm from the base of the bar to the sole; 11 mm from the carriage on the heel side to the rear wall; 12 mm from the bar to the link box |
 
 <!-- end: room -->
 
-The 11 mm between the carriage and the stop pad of the roll joint are the same in every setup. They belong to the design
-of the leg.
+The gaps between the carriage with its slot nuts and the yoke of the leg, 11 to 15 mm, are the same in every setup. They
+belong to the design of the leg. The knee has room as well: around it the leg stays at least 66 mm away from the clear
+sheet, in every pose.
 
-**The leg is getting lighter in these weeks, and its shapes change.** This one command repeats the whole check with the
-leg of today:
+**When the leg changes,** this one command repeats the whole check with the leg of today:
 
 ```bash
 python -m cad.stand.reach
@@ -501,36 +500,36 @@ For each part the load that leaves the least.
 | Foot plate, bent | 580 N up, three times the weight of the robot | 3.3 MPa | 20 MPa | 6.1 | 2 | a piece 200 mm wide carries it |
 | Strip, bent | 580 N up, three times the weight of the robot | 1.81 MPa | 20 MPa | 11.0 | 2 |  |
 | Strip, friction of a screw | 580 N up, three times the weight of the robot | 92.2 N | 781 N | 8.5 | 1.5 | wood on aluminium |
-| Stop, resting load | leg, carriage and steel disc | 78.4 N | 1,562 N | 19.9 | 2 | two M8 at 5 N·m |
+| Stop, resting load | leg, carriage and steel disc | 72.8 N | 1,562 N | 21.5 | 2 | two M8 at 5 N·m |
 
 ### The foot hits the bar
 
-Simulated, with a sole of about 55 Shore A, the first number for a light rotor in the X4 and the second for a heavy one.
-2.7 kg hang at the hip beside the swinging leg, and the stand gives way there by 1 mm for 56 N fore-aft and 443 N
-upward.
+Simulated, with a sole that gives way by 1 mm for 140 N like the leg's own, the first number for a light rotor in the X4
+and the second for a heavy one. 2.5 kg hang at the hip beside the swinging leg, and the stand gives way there by 1 mm
+for 56 N fore-aft and 443 N upward.
 
 | Foot (m/s) | Knee's gear (N·m) | Hip pitch's gear (N·m) | Bar on the foot, backward (N) | upward (N) | Hip on the stand, fore-aft (N) |
 | --- | --- | --- | --- | --- | --- |
-| 0.25 | 8 to 11 | 10 to 15 | 39 to 54 | 22 to 31 | 14 to 39 |
-| 0.5 | 17 to 22 | 21 to 29 | 77 to 106 | 45 to 64 | 29 to 78 |
-| 0.75 | 25 to 33 | 31 to 44 | 115 to 155 | 69 to 99 | 42 to 115 |
-| 1 | 33 to 44 | 41 to 58 | 152 to 203 | 93 to 136 | 56 to 151 |
-| 1.5 | 50 to 67 | 60 to 86 | 226 to 290 | 142 to 212 | 82 to 220 |
-| 2 | 67 to 89 | 79 to 112 | 299 to 368 | 193 to 295 | 106 to 282 |
+| 0.25 | 7 to 10 | 10 to 13 | 35 to 54 | 19 to 31 | 16 to 41 |
+| 0.5 | 14 to 21 | 20 to 26 | 69 to 107 | 38 to 63 | 31 to 82 |
+| 0.75 | 21 to 32 | 29 to 39 | 103 to 159 | 58 to 97 | 47 to 121 |
+| 1 | 28 to 43 | 39 to 52 | 137 to 208 | 78 to 132 | 62 to 159 |
+| 1.5 | 43 to 64 | 58 to 77 | 203 to 301 | 119 to 207 | 91 to 232 |
+| 2 | 57 to 85 | 76 to 101 | 266 to 385 | 162 to 287 | 118 to 299 |
 
 ### Tipping
 
 The stand weighs 18 kg with the leg. So hard must somebody push at the top of the posts, 1.08 m over the table. Each
 clamp counts as 1,000 N (assumed). What the foot presses with, 250 N or 580 N, stays inside the frame and cannot tip it.
-A drive that swings the leg through the air turns the stand with 36 N·m at most. Without clamps 53 N·m tip it, with both
-clamps 647 N·m.
+A drive that swings the leg through the air turns the stand with 36 N·m at most. Without clamps 52 N·m tip it, with both
+clamps 646 N·m.
 
 | Over the | without clamps | with both clamps |
 | --- | --- | --- |
-| toe side | 49 N | 601 N |
-| heel side | 52 N | 615 N |
-| guard side | 50 N | 608 N |
-| post side | 51 N | 609 N |
+| toe side | 48 N | 600 N |
+| heel side | 50 N | 613 N |
+| guard side | 48 N | 606 N |
+| post side | 49 N | 607 N |
 
 ### The electronics box
 
@@ -549,10 +548,10 @@ is assumed.
 
 | What slides | Slots of the posts | Weight (N) | Foot, while it sits down (N) | Foot, while it stands up (N) | Knee, out of the sit (N·m) |
 | --- | --- | --- | --- | --- | --- |
-| leg and carriage, 4.1 kg | waxed (friction 0.1) | 40 | 38 | 43 | 6.9 |
-| leg and carriage, 4.1 kg | dry (friction 0.2) | 40 | 37 | 47 | 7.6 |
-| with the rig's steel disc, 8.0 kg | waxed (friction 0.1) | 78 | 70 | 91 | 14.6 |
-| with the rig's steel disc, 8.0 kg | dry (friction 0.2) | 78 | 63 | 109 | 17.6 |
+| leg and carriage, 3.5 kg | waxed (friction 0.1) | 35 | 33 | 37 | 6.0 |
+| leg and carriage, 3.5 kg | dry (friction 0.2) | 35 | 31 | 41 | 6.7 |
+| with the rig's steel disc, 7.4 kg | waxed (friction 0.1) | 73 | 64 | 85 | 13.7 |
+| with the rig's steel disc, 7.4 kg | dry (friction 0.2) | 73 | 58 | 103 | 16.6 |
 
 ### The stop
 
@@ -560,18 +559,18 @@ It starts to slide at 1,562 N (friction 0.25, assumed). Nothing feels more than 
 
 | Fall | Leg and carriage | with the rig's steel disc |
 | --- | --- | --- |
-| let go 30 mm over the stop | 1.2 J, the stop slides 1 mm | 2.4 J, the stop slides 2 mm |
-| 60 mm | 2.4 J, the stop slides 2 mm | 4.7 J, the stop slides 3 mm |
-| from standing stretched, with the foot plate gone | 7.1 J, the stop slides 5 mm | 13.8 J, the stop slides 9 mm |
+| let go 30 mm over the stop | 1.0 J, the stop slides 1 mm | 2.2 J, the stop slides 1 mm |
+| 60 mm | 2.1 J, the stop slides 1 mm | 4.4 J, the stop slides 3 mm |
+| from standing stretched, with the foot plate gone | 6.1 J, the stop slides 4 mm | 12.8 J, the stop slides 9 mm |
 
 ### Play of a joint
 
 The smallest angle that somebody can tell apart with each tool.
 
-| Joint | Push and read at the | Lever | 1 mm there is | dial gauge (0.02 mm) | caliper (0.1 mm) | pointer on millimeter paper (0.3 mm) |
+| Joint | Read at the | Lever | 1 mm there is | dial gauge (0.02 mm) | caliper (0.1 mm) | pointer on millimeter paper (0.3 mm) |
 | --- | --- | --- | --- | --- | --- | --- |
-| hip pitch | thigh, as high as the bolt of the knee | 159 mm | 0.36° | 0.007° | 0.036° | 0.108° |
-| knee | lower leg, 20 mm above the bolt of the ankle | 68 mm | 0.84° | 0.017° | 0.084° | 0.252° |
+| hip pitch | thigh, 17 mm above the pin of the knee | 142 mm | 0.40° | 0.008° | 0.040° | 0.121° |
+| knee | lower leg, 40 mm from the pin of the ankle | 144 mm | 0.40° | 0.008° | 0.040° | 0.119° |
 
 ### Cables
 
@@ -613,12 +612,9 @@ Each way in straight pieces, and 0.3 m on top.
    while it goes down.
 3. **How far the slot nuts and the four M6 screws of the leg give** in a hard test is not known. Tighten them again
    after the first hour, and look at them after every hit in setup D.
-4. **The electronics box is estimated:** 10 kg, and the holes in its lower wall for the two wooden feet are not in the
-   drawings of chapter 12 yet.
+4. **The electronics box is estimated:** 10 kg.
 5. **How much the gear of an X4 gives** (8,600 N·m/rad) is estimated. [The rig measures
    it](../rig/README.md#how-much-the-gear-gives). A gear that gives more feels a softer blow.
-6. **The sole of about 55 Shore A** is the plan. With a hard sole of 88 Shore A the knee feels 16 to 36 % more at 1 m/s
+6. **The sole of the leg** gives way by 1 mm for 140 N in this simulation. Finite elements say that of the drawn sole
+   under 200 N, and nobody has cast one yet. With a hard sole of 88 Shore A the knee feels 15 to 33 % more at 1 m/s
    (simulated).
-7. **A bumper on the outside of the knee** is planned for the lighter leg, 15 to 20 mm thick. There is room for it:
-   around the knee the leg stays at least 67 mm away from the clear sheet today, in every pose. Run `cad.stand.reach`
-   when the bumper is drawn.

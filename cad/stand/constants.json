@@ -33,7 +33,11 @@
  "sit": {
   "hip_over_plate": 0.23,
   "stop_over_plate": 0.214,
-  "pitch_back_deg": 14
+  "pitch_back_deg": 12
+ },
+ "gauge": {
+  "over_knee": 0.017,
+  "from_ankle": 0.04
  },
  "zone": 1.0
 }

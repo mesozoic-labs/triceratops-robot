@@ -19,13 +19,7 @@ from cad.common.part import Part
 from . import layout as L
 from .assembly import leg
 
-GRAMS = {                                   # bought parts whose solid here is simpler than the real thing
-    "6804-2RS": 18.0,                       # NSK gives 17 g for the open bearing, NTN 19 g for the shielded one
-    "6804-2RS-MAX": 18.5,                   # several bicycle shops, for the Enduro bearing
-    "ROD-END-M6-FEMALE-RIGHT": 26.0,        # shops say 20 to 27 g for the SKF one
-    "ROD-END-M6-FEMALE-LEFT": 26.0,
-}
-STEEL, URETHANE = 7.85e-3, 1.2e-3           # g/mm³
+STEEL, URETHANE, PLASTIC = 7.85e-3, 1.2e-3, 1.46e-3                         # g/mm³
 
 # Which groups of the assembly make one body of the training model. That model counts crank and rod with the upper link.
 BODIES = {"hip module": ("hip",), "yoke": ("yoke",), "upper link": ("thigh", "crank", "rod"),
@@ -93,7 +87,8 @@ def grams(item: Item) -> tuple[str, float]:
         return "made", 1000.0 * thing.mass_kg
     if isinstance(thing, Drive):
         return "drives", 1000.0 * thing.mass
-    return "bought", GRAMS.get(thing.id, item.shape.Volume() * (URETHANE if thing.id.startswith("PU-") else STEEL))
+    density = URETHANE if thing.id.startswith("PU-") else PLASTIC if thing.id.endswith("-PLASTIC") else STEEL
+    return "bought", item.shape.Volume() * density
 
 
 def bodies(a: Assembly | None = None) -> dict[str, Body]:

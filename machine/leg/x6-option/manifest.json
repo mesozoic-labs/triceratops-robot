@@ -2,91 +2,6 @@
   "design_revision": "0.1.0",
   "files_version": 2,
   "parts": {
-    "TR-L-204": {
-      "name": "Pitch drive plate X6",
-      "material": "7075-T6 aluminium",
-      "process": "mill",
-      "quantity": 1,
-      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
-      "stock": "6 mm plate",
-      "notes": [
-        "Only for a pitch joint with an X6.",
-        "The face without counterbores carries the drive: flat within 0.05 mm.",
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
-        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
-        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
-      ],
-      "size_mm": [
-        88.0,
-        99.6,
-        6.0
-      ],
-      "volume_cm3": 28.56,
-      "mass_g": 80.2,
-      "files": [
-        "TR-L-204_pitch_drive_plate_x6.step",
-        "TR-L-204_pitch_drive_plate_x6.pdf",
-        "TR-L-204_pitch_drive_plate_x6.dxf"
-      ],
-      "signature": "3fb1c452250db1d6",
-      "shape": [
-        28558.694,
-        16702.884,
-        -44.0,
-        44.0,
-        -53.626,
-        46.0,
-        0.0,
-        6.0,
-        -0.783,
-        1.613,
-        3.124,
-        -233.832,
-        2379.753,
-        1806.0
-      ]
-    },
-    "TR-L-207": {
-      "name": "Hub disc X6",
-      "material": "7075-T6 aluminium",
-      "process": "mill",
-      "quantity": 1,
-      "finish": "as machined, edges broken 0.2 to 0.5 mm",
-      "stock": "60 mm round bar",
-      "notes": [
-        "Only for a joint with an X6.",
-        "Both faces parallel within 0.03 mm.",
-        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
-      ],
-      "size_mm": [
-        52.0,
-        52.0,
-        7.5
-      ],
-      "volume_cm3": 8.24,
-      "mass_g": 23.1,
-      "files": [
-        "TR-L-207_hub_disc_x6.step",
-        "TR-L-207_hub_disc_x6.pdf"
-      ],
-      "signature": "6cff04e60621943c",
-      "shape": [
-        8238.3,
-        5909.961,
-        -26.0,
-        26.0,
-        -26.0,
-        26.0,
-        -3.0,
-        4.5,
-        -0.0,
-        0.0,
-        1.393,
-        104.413,
-        -591.026,
-        853.5
-      ]
-    },
     "TR-L-305": {
       "name": "Upper link outer plate X6",
       "material": "7075-T6 aluminium",
@@ -96,40 +11,86 @@
       "stock": "6 mm plate",
       "notes": [
         "Only for a knee with an X6.",
-        "The outside carries the drive: flat within 0.05 mm.",
+        "The outside carries the drive: flat within 0.05 mm over 80 mm round the drive, within 0.2 mm over the whole face.",
         "Knee bore 98 ±0.02 from the middle of the drive's dowels.",
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Recesses for the stop blocks: 1 ±0.05 deep, flat, corner at the floor no rounder than 0.2 mm.",
+        "Pockets: floor 1.5 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        257.4,
-        99.6,
+        252.0,
+        96.8,
         6.0
       ],
-      "volume_cm3": 52.46,
-      "mass_g": 147.4,
+      "volume_cm3": 48.3,
+      "mass_g": 135.7,
       "files": [
         "TR-L-305_upper_link_outer_plate_x6.step",
         "TR-L-305_upper_link_outer_plate_x6.pdf",
         "TR-L-305_upper_link_outer_plate_x6.dxf"
       ],
-      "signature": "a469dbd78c10f6fd",
+      "signature": "ccc2404d8caf5b28",
       "shape": [
-        52456.535,
-        34819.245,
-        -25.0,
-        232.441,
-        -56.31,
-        43.316,
+        48296.841,
+        39202.864,
+        -18.0,
+        234.022,
+        -54.71,
+        42.05,
         0.0,
         6.0,
-        97.874,
-        -2.938,
-        2.56,
-        59318.065,
-        -4398.801,
-        960.0
+        99.538,
+        -0.246,
+        2.438,
+        46690.082,
+        -3262.839,
+        1058.0
+      ]
+    },
+    "TR-L-402": {
+      "name": "Crank X6",
+      "material": "7075-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "as machined, edges broken 0.2 to 0.5 mm",
+      "stock": "30 mm plate",
+      "notes": [
+        "Only for a knee with an X6.",
+        "The collar fits over the hub of the drive: bore 53 +0.03/0 mm.",
+        "Pin hole 32 ±0.02 from the middle of the collar and from the journal's bore.",
+        "The slot is 12 +0.1/0 mm wide, cut from the side, inner corners R2 to R3.",
+        "Stress-relieved plate, temper T651.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
+      ],
+      "size_mm": [
+        66.8,
+        56.0,
+        27.5
+      ],
+      "volume_cm3": 16.15,
+      "mass_g": 45.4,
+      "files": [
+        "TR-L-402_crank_x6.step",
+        "TR-L-402_crank_x6.pdf"
+      ],
+      "signature": "cf0ee63d88c3a507",
+      "shape": [
+        16148.454,
+        9888.544,
+        -28.0,
+        38.8,
+        -28.0,
+        28.0,
+        -2.5,
+        25.0,
+        5.561,
+        -0.0,
+        7.805,
+        918.246,
+        -447.375,
+        1042.5
       ]
     }
   }

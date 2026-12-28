@@ -26,7 +26,7 @@ FAR = 5.0           # degrees that a joint has to be moved by hand
 SHAKE = 0.7         # degrees that a joint may move with its pin in. The pin and its holes allow about 0.1
 QUIET = 0.03        # degrees that an angle may change although nobody shakes: the motors tell steps of 0.01 to 0.02
 OFF = 2.0           # degrees that the middle between the two rubber stops may be off, before the zero counts as wrong.
-                    # A hand presses about one degree into the rubber (calculated: 34 N·m press it 4 degrees)
+                    # A hand presses about one degree into the rubber: 3 to 6 N·m do that (calculated)
 SHORT, LONG = 1.5, 3.0      # degrees that the way from stop to stop may be shorter or longer than drawn
 PATIENCE = 45       # times 20 s to move every joint from stop to stop
 SELDOM = 25         # statuses in one row of the recording. Nothing is fast here, and somebody may take his time

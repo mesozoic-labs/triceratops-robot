@@ -5,95 +5,82 @@ Where a size is not confirmed by the maker's own table, the comment says so. The
 
 from __future__ import annotations
 
-import math
+from dataclasses import replace
 from functools import lru_cache
 
 import cadquery as cq
 
-from cad.common.fasteners import Bought, bearing
+from cad.common.fasteners import Bought
+from cad.common.part import Feature
 
 from . import model as M
 from .shapes import box, join, ring
 
 
 @lru_cache
-def rod_end(hand: str) -> Bought:
-    """Female rod end M6. The ball's middle is the origin, its bore runs along z and the thread comes in along -x from
-    x = 30."""
-    e = M.END
-
-    def shaft(d: float, start: float, long: float) -> cq.Workplane:
-        return cq.Workplane("YZ").workplane(offset=start).circle(d / 2).extrude(long)
-    solid = ring(e["head_d"], 0, (-e["head_t"] / 2, e["head_t"] / 2))
-    solid = solid.union(ring(e["bore"] + 2.9, 0, (-e["ball"] / 2, e["ball"] / 2)))
-    solid = solid.union(shaft(e["shank_d"], 8.5, e["h"] - 8.5))
-    solid = solid.union(shaft(e["collar_d"], e["h"] - e["collar"], e["collar"]))
-    solid = solid.cut(shaft(6.0, e["h"] - e["thread"], e["thread"] + 1)).cut(ring(e["bore"], 0, (-10, 10)))
-    left = hand == "left"
-    return Bought(
-        "ROD-END-M6-FEMALE-LEFT" if left else "ROD-END-M6-FEMALE-RIGHT",
-        f"Rod end, female M6 {hand}-hand thread, bore 6 mm, 30 mm from ball to end, static rating 8 kN or more "
-        f"(DIN ISO 12240-4 series E: SKF {'SIL' if left else 'SI'} 6 E)", solid)
-
-
-@lru_cache
-def jam_nut(hand: str) -> Bought:
-    """Thin nut ISO 4035 on z = 0, upward."""
-    solid = cq.Workplane("XY").polygon(6, 10.0 / math.cos(math.pi / 6)).circle(3.0).extrude(M.JAM_T)
-    left = hand == "left"
-    return Bought("ISO4035-M6-LH-04" if left else "ISO4035-M6-04",
-                  f"Thin nut M6{' left-hand' if left else ''}, used as a lock nut", solid)
-
-
-@lru_cache
-def plug(length: float) -> Bought:
+def stop_rod(length: float) -> Bought:
     """A piece of urethane rod for a stop, along z from z = 0."""
     return Bought(
-        f"PU-ROD-D{M.PLUG_D:g}-95A",
-        f"Polyurethane rod, {M.PLUG_D:g} mm, 90 to 95 Shore A, a piece {length:g} mm long, cut with a sharp knife",
-        ring(M.PLUG_D, 0, (0, length)))
+        f"PU-ROD-D{M.STOP_D:g}-95A",
+        f"Polyurethane rod, {M.STOP_D:g} mm, 90 to 95 Shore A, a piece {length:g} mm long, cut with a sharp knife",
+        ring(M.STOP_D, 0, (0, length)))
 
 
 WHOLE_ROD = (
-    plug(1.0).id,
-    f"Polyurethane rod, {M.PLUG_D:g} mm, 90 to 95 Shore A, 100 mm or longer: enough for all six stops of a leg")
+    stop_rod(1.0).id,
+    f"Polyurethane rod, {M.STOP_D:g} mm, 90 to 95 Shore A, 150 mm or longer: enough for all six stops of a leg")
 
 
 @lru_cache
-def shim() -> Bought:
-    """Support ring DIN 988, centered on the origin."""
-    t = M.SHIM_T
-    return Bought(f"DIN988-20x28x{t:g}", f"Shim ring 20 × 28 × {t:g} mm (DIN 988)", ring(28.0, 20.0, (-t / 2, t / 2)))
+def thrust_washer() -> Bought:
+    """Plastic washer beside the lower link, on the knee's pin, centered on the origin. Two of them on each side."""
+    inside, outside, t = M.WASHER
+    return Bought(f"THRUST-{inside:g}x{outside:g}x{t:g}-PLASTIC",
+                  f"Thrust washer {inside:g} × {outside:g} × {t:g} mm of bearing plastic (igus GTM-0818-015 or alike)",
+                  ring(outside, inside, (-t / 2, t / 2)))
 
 
 @lru_cache
-def big_washer() -> Bought:
-    """Large washer M8, ISO 7093-1, on z = 0. It holds the bearing's inner ring."""
-    return Bought("ISO7093-M8-200HV", "Large washer M8, 24 × 8.4 × 2 mm (ISO 7093-1)", ring(24.0, 8.4, (0, 2.0)))
-
-
-@lru_cache
-def bushing() -> Bought:
-    """Plain bushing of the ankle, centered on the origin."""
-    inside, outside, long = M.BUSH
+def bushing(size: tuple[float, float, float] = M.BUSH) -> Bought:
+    """Lined plain bushing, centered on the origin."""
+    inside, outside, long = size
     return Bought(
-        "BUSH-PTFE-8x10x10",
+        f"BUSH-PTFE-{inside:g}x{outside:g}x{long:g}",
         f"PTFE composite plain bushing {inside:g} × {outside:g} × {long:g} mm, steel or bronze back, static limit "
-        "250 N/mm² (ISO 3547: SKF PCM 081010 E or the same size of another maker)",
+        f"250 N/mm² (ISO 3547: SKF PCM {inside:02.0f}{outside:02.0f}{long:02.0f} E or the same size of another maker)",
         ring(outside, inside, (-long / 2, long / 2)))
 
 
-KNEE_C0 = 2700.0                            # N, static rating of the bearing below, from two shops' data sheets
+def spare(size: tuple[float, float, float] = M.BUSH) -> Bought:
+    """One bushing more than the leg holds, to choose from: pin and bushing can come out too tight or too loose."""
+    needed = bushing(size)
+    return replace(needed, text=f"The spare one: {needed.text}")
 
 
 @lru_cache
-def knee_bearing() -> Bought:
-    """6804 filled with as many balls as fit. The knee's two bearings carry more than an ordinary 6804 likes."""
-    return Bought(
-        "6804-2RS-MAX",
-        "Deep-groove ball bearing 20 × 32 × 7 mm without cage, largest number of balls, static rating 2.7 kN or more "
-        "(Enduro 6804 LLU MAX, a bicycle part)",
-        bearing("6804").shape)
+def axle_ring() -> Bought:
+    """The stub axle opposite a drive, along z from z = 0. A screw goes through it."""
+    inside, outside, long = M.AXLE
+    return Bought(f"IR-{inside:g}x{outside:g}x{long:g}",
+                  f"Inner ring for needle roller bearings {inside:g} × {outside:g} × {long:g} mm, hardened and ground "
+                  f"(INA or SKF IR {inside:g}X{outside:g}X{long:g}, NTN 1R{inside:g}X{outside:g}X{long:g})",
+                  ring(outside, inside, (0, long)).edges().chamfer(0.3),
+                  (Feature("hole", (0.0, 0.0, long), (0.0, 0.0, -1.0), inside, long, True, tag="clamp"),))
+
+
+@lru_cache
+def shaft_pin(d: float, length: float) -> Bought:
+    """A piece of hardened and ground shaft, centered on the origin, along z."""
+    return Bought(f"SHAFT-HARD-{d:g}H6x{length:g}",
+                  f"Hardened and ground steel shaft {d:g} mm h6, cut to {length:g} ±0.2 mm, both ends chamfered",
+                  ring(d, 0, (-length / 2, length / 2)).edges().chamfer(0.5))
+
+
+@lru_cache
+def set_screw(size: str, length: float) -> Bought:
+    """Screw without a head, centered on the origin, along z: it presses on a pin."""
+    return Bought(f"ISO4029-{size}x{length:g}-45H", f"Set screw {size} × {length:g} with cup point, hex socket",
+                  ring(float(size[1:]) - 0.6, 0, (-length / 2, length / 2)))    # thinner: its thread cuts into metal
 
 
 @lru_cache
@@ -112,24 +99,6 @@ def ankle_spring(length: float = M.SPRING_LONG) -> Bought:
 
 
 @lru_cache
-def disc_spring() -> Bought:
-    """Disc spring on z = 0, drawn as a flat ring of its free height."""
-    d = M.DISC_SPRING
-    return Bought("DIN2093-8x4.2x0.4", "Disc spring 8 × 4.2 × 0.4 mm (DIN EN 16983, before: DIN 2093 A 8)",
-                  ring(d["outside"], d["inside"], (0, d["free"])))
-
-
-@lru_cache
-def load_cell() -> Bought:
-    """TE FX29, button down: base on z = 0, button toward -z. The place of the button and of the cable is not
-    confirmed."""
-    solid = join(ring(19.7, 0, (-3.9, 0)), ring(6.0, 0, (-M.CELL_H, -3.8)))
-    return Bought(
-        "FX29-0200", "TE Connectivity FX29 button load cell, 200 lbf (890 N). Choose the output your electronics "
-        "read. Order code not verified", solid)
-
-
-@lru_cache
 def zero_pin() -> Bought:
     """6 mm h6 ground rod, along z from z = 0."""
     return Bought("ROD-GROUND-6H6x100",
@@ -144,14 +113,19 @@ def small(id_: str, text: str) -> Bought:
 
 # What the steps need besides parts and screws: step, quantity, what
 EXTRA = (
-    ("rod", 1, small("GREASE-BEARING", "Bearing grease, smallest tube")),
-    ("ankle", 1, small("THREADLOCK-MEDIUM",
-                       "Threadlocker, medium strength (undone with hand tools), smallest bottle")),
-    ("roll stops", 1, small("GLUE-CYANOACRYLATE", "Superglue, smallest tube")),
-    ("bulkhead", 1, small("RETAINER-BEARING",
-                          "Retaining compound for bearings, a kind that comes off again with hand tools, smallest "
-                          "bottle")),
+    ("link", 1, small("RETAINER-STRONG", "Retaining compound for shafts, strong kind, smallest bottle")),
+    ("link", 1, small("THREADLOCK-MEDIUM",
+                      "Threadlocker, medium strength (undone with hand tools), smallest bottle")),
+    ("link", 1, spare(M.ROD_BUSH)),
+    ("foot", 1, spare(M.ANKLE_BUSH)),
+    ("foot", 2, small("CABLE-TIE-2.5x150", "Cable tie, 2.5 mm wide, 150 mm or longer")),
+    ("foot", 1, small("GLUE-CYANOACRYLATE", "Superglue, smallest tube")),
+    ("knee drive", 1, spare()),
+    ("stops", 1, small("THERMAL-PASTE", "Thermal paste without metal, smallest tube")),
+    ("close thigh", 2, small("DIN988-8x14x0.1", "Shim ring 8 × 14 × 0.1 mm, DIN 988")),
+    ("close thigh", 1, small("DIN988-8x14x0.2", "Shim ring 8 × 14 × 0.2 mm, DIN 988")),
     ("guards", 1, small("CABLE-TIE-4.8x300", "Cable tie, 4.8 mm wide, 300 mm long")),
+    ("bulkhead", 1, spare(M.AXLE_BUSH)),
     ("cables", 15, small("CABLE-TIE-2.5x150", "Cable tie, 2.5 mm wide, 150 mm or longer")),
     ("covers", 1, small("HOOK-LOOP-20x300", "Hook-and-loop tape, 20 mm wide, self-adhesive, 300 mm of both sides")),
     ("zero", 3, zero_pin()))

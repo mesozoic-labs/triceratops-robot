@@ -185,7 +185,7 @@ def test_an_unknown_material_or_process_is_refused():
     with pytest.raises(ValueError, match="unknown material"):
         plate(material="unobtainium")
     with pytest.raises(ValueError, match="process must be"):
-        Part("TR-X-001", "Plate", cq.Workplane("XY").box(1, 1, 1), material=ALU, process="cast")
+        Part("TR-X-001", "Plate", cq.Workplane("XY").box(1, 1, 1), material=ALU, process="forge")
 
 
 # --- engraved text ----------------------------------------------------------------------------------------------------
@@ -348,6 +348,22 @@ def test_every_kind_of_file_carries_the_credit(tmp_path):
         assert CREDIT.encode() in (tmp_path / name).read_bytes(), name
     with zipfile.ZipFile(tmp_path / "p.3mf") as archive:
         assert CREDIT.encode() in archive.read("3D/3dmodel.model")
+
+
+@pytest.mark.parametrize("small", [False, True])
+def test_a_printed_part_is_closed_and_near_the_drawn_one(small, monkeypatch):
+    """CadQuery's own mesh lay 0.7 mm beside a ball of this size, the round end of a mold."""
+    center = np.array([0.0, 0.0, 15.0])
+    bowl = cq.Workplane("XY").box(60, 60, 30).cut(cq.Workplane("XY").sphere(25).translate(tuple(center)))
+    part = Part("TR-X-004", "Bowl", bowl, material=NYLON, process="print")
+    corners, faces = export.skin(part, small)
+    far = np.linalg.norm(corners[faces] - center, axis=2)
+    middles = corners[faces[(np.abs(far - 25) < 1e-3).all(axis=1)]].mean(axis=1)
+    assert len(middles) > 50 and np.linalg.norm(middles - center, axis=1).min() > 25 - (0.1 if small else 0.07)
+    points, triangles = export._triangles(bowl.val(), 0.04, 0.8)
+    monkeypatch.setattr(export, "_triangles", lambda *_: (points, triangles[1:]))
+    with pytest.raises(RuntimeError, match="not closed"):
+        export.skin(part)
 
 
 # --- labels beside pictures -------------------------------------------------------------------------------------------

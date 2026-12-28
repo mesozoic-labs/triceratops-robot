@@ -26,7 +26,10 @@ JOINTS = {j["kind"]: j for j in ROBOT["joints"] if j["leg"] == "rl"}
 KNEE = (_hind["knee"][0] * MM, _hind["knee"][1] * MM)
 ANKLE = (KNEE[0] + _hind["ankle"][0] * MM, KNEE[1] + _hind["ankle"][1] * MM)
 AXIS_K = (_hind["drive_axis"][0] * MM, _hind["drive_axis"][1] * MM)         # the knee drive's axis
-CRANK_R, ROD_L = _hind["crank_radius"] * MM, _hind["rod_length"] * MM
+ROD_L = _hind["rod_length"] * MM
+# Length of the drive's crank and of the lever on the lower link. The longer they are, the less the rod pulls on the
+# bearing inside the knee drive, the weakest place of the leg in a stumble.
+CRANK_R = _hind["crank_radius"] * MM
 ROLL_Y = -ROBOT["geometry"]["leg_plane_offset"] * MM
 FLOOR_Z = -ROBOT["chassis"]["origin_height"] * MM + ROBOT["legs"]["rl"]["hip"][2] * MM
 CENTRE_Y = ROLL_Y - ROBOT["legs"]["rl"]["hip"][1] * MM                      # the robot's middle plane
@@ -50,36 +53,34 @@ def limits(kind: str) -> tuple[tuple[float, float], tuple[float, float]]:
 # --- layers across y (outer face, inner face) -------------------------------------------------------------------------
 PLATE = 6.0                                 # every plate that carries a drive or a bearing
 HUB_H, DISC_T, GAP = 3.0, 4.5, 1.5  # drive hub, disc on it, air between a drive plate and what turns in front of it
-THIGH_OUT = (18.5, 12.5)
-THIGH_IN = (-12.5, -18.5)
-ROD_HALF = 6.0                              # rod ends live in |y| < 6
-LINK_OUT, LINK_IN = (9.0, 6.0), (-6.0, -9.0)
-CRANK_HUB = (THIGH_OUT[0] - HUB_H - DISC_T, ROD_HALF)                       # crank half on the knee drive
-CRANK_BEARING = (-ROD_HALF, -11.0)                                          # crank half with the journal
-BEARING_IN = 10.5                           # inner face of the bearings in the thigh plates
+THIGH_OUT = (18.0, 12.0)                    # 24 mm of air between the plates: the lower link and four stock washers
+THIGH_IN = (-12.0, -18.0)
+ROD_HALF = 6.0                              # the rod lives in |y| < 6
+# 0.2 mm less than the washers leave: without that air the knee binds as soon as the long screws of the thigh are tight.
+LINK_OUT, LINK_IN = (8.8, 6.0), (-6.0, -9.0)
+CRANK_HUB = (THIGH_OUT[0] - HUB_H, ROD_HALF)                                # the crank's half on the knee drive's hub
+CRANK_ARM = THIGH_OUT[1] - GAP              # from here on it may be wider than the hole in the outer plate
+CRANK_BEARING = (-ROD_HALF, -10.0)                                          # the crank's second cheek
 PITCH_FACE = THIGH_IN[1] - DISC_T - HUB_H   # mounting face of the pitch drive
 DRIVE_PLATE = (PITCH_FACE + PLATE, PITCH_FACE)
 KNEE_FACE = THIGH_OUT[0]                    # mounting face of the knee drive
-FLANGE_T, JOURNAL_L = 3.5, 10.0             # the trunnion's flange and journal
-ARM_GAP = 2.0                               # the heads of the stop blocks' screws pass behind the arm
-ARM = (THIGH_OUT[0] + FLANGE_T + ARM_GAP + PLATE, THIGH_OUT[0] + FLANGE_T + ARM_GAP)
+AXLE_L, AXLE_SUNK = 16.0, 1.0               # length of the stub axle opposite a drive, how deep it sits in its plate
+ARM_T = 5.0                                 # outer arm and front bulkhead: they carry nothing but one bushing
+ARM = (THIGH_OUT[0] + 7.0 + ARM_T, THIGH_OUT[0] + 7.0)                      # far out: there the bushing carries less
 
 # --- layers along x: rear to front ------------------------------------------------------------------------------------
-WALL_X = 44.0                               # inner faces of the yoke's walls: an X6 (80 mm) fits between them
+WALL_X = 31.5                               # inner faces of the yoke's walls: an X4 (55 mm) fits between them
 REAR_WALL = (-WALL_X - PLATE, -WALL_X)
 ROLL_FACE = REAR_WALL[0] - DISC_T - HUB_H   # mounting face of the roll drive
 ROLL_PLATE = (ROLL_FACE, ROLL_FACE + PLATE)
-FRONT_WALL = (WALL_X, WALL_X + PLATE)
-BULKHEAD = (FRONT_WALL[1] + FLANGE_T + GAP, FRONT_WALL[1] + FLANGE_T + GAP + PLATE)
-TOP = (38.0, 44.0)                          # top plate, lower and upper face
+FRONT_WALL = (WALL_X, WALL_X + 5.0)         # it only carries the stub axle at the front
+BULKHEAD = (FRONT_WALL[1] + 5.5, FRONT_WALL[1] + 5.5 + ARM_T)
+TOP = (31.5, 31.5 + PLATE)                  # top plate, lower and upper face
 SPINE = (-120.0, -110.0)                    # inboard and outboard face; the inboard face is the interface
 
-# --- free pieces of cable, mm between the ties, by the joint they cross. The drive that has the plug decides (see
-# cables.py) -----
-
-FREE_CABLE = {
-    "pitch": {"X4": 125.0, "X6": 115.0}, "roll, knee cable": 110.0, "roll, pitch cable": {"X4": 115.0, "X6": 120.0}
-}
+# --- free pieces of cable, mm between the ties, by the joint they cross (see cables.py) -------------------------------
+# At the pitch joint the drive at the knee decides: its plug is where the piece begins.
+FREE_CABLE = {"pitch": {"X4": 115.0, "X6": 105.0}, "roll, knee cable": 105.0, "roll, pitch cable": 130.0}
 
 # --- the hip interface ------------------------------------------------------------------------------------------------
 INTERFACE = [(x, z) for x in (-20.0, 20.0) for z in (-15.0, 25.0)]

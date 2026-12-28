@@ -47,7 +47,7 @@ TURNED = 0.1        # N·m the other way. Play shows only when the load goes fro
 BACK = 600.0        # N·m/(rad·s) with which a joint goes back to where it stood when a finger pushes it: in 0.5 s
 NEAR = math.radians(0.02)       # as close as that. Less, and a gear that sticks would creep to and fro
 THERE = math.radians(0.10)      # farther away the gauge is not to be believed
-ABOVE = 0.017       # m over the bolt of the ankle: there the rear edge of the lower leg reaches farthest back
+GAUGE = STAND["gauge"]          # m, where the gauge touches the leg. The stand's CAD program finds these places
 REFUSED = 8         # pairs of pushes in a row that do not count. Then the leg lets go
 WAITING = 600.0     # s without an answer while the leg stands and somebody may touch it. Then it lets go, too
 SELDOM = 25         # statuses in one row of the recording, but not in a hit: two hours of readings would take 1.7 GB
@@ -127,8 +127,8 @@ def standing(s: Session, run: Runner) -> Iterator[None]:
 
 class Upright:
     """Torque on top, with which each joint goes slowly back to where it was sent, against whatever pushes it. A joint
-    that only gives way like a spring would spoil the reading: the gauge stands still and touches a round edge, and a
-    leg that sinks by 1 mm there looks like 0.4° of play in the knee (calculated)."""
+    that only gives way like a spring would spoil the reading: the gauge would stand at another place of the edge, and
+    the program would have to take away much more than the play itself."""
 
     def __init__(self, move: Mover) -> None:
         self.move, self.torque, self.last = move, [0.0, 0.0, 0.0], move.board.port.now()
@@ -142,17 +142,29 @@ class Upright:
         return Angles(*self.torque)
 
 
-def thigh(move: Mover, at: Angles) -> tuple[float, float]:
-    """x and z of the knee, from the hip pitch axis."""
+# Points of the leg, from the hip pitch axis: first the way that the gauge shows or the finger pushes. m.
+
+def knee(move: Mover, at: Angles) -> tuple[float, float]:
+    """x and z of the knee."""
     return move.leg.in_plane(at.pitch, at.flexion)[0]
 
 
+def thigh(move: Mover, at: Angles) -> tuple[float, float]:
+    """x and z of the place on the thigh that the gauge touches."""
+    x, z = knee(move, at)
+    share = 1.0 + GAUGE["over_knee"] / knee(move, move.target)[1]       # the same spot, also when the leg gives way
+    return share * x, share * z
+
+
 def shank(move: Mover, at: Angles) -> tuple[float, float]:
-    """x and z of the place on the lower leg that the gauge touches."""
-    knee, ankle = move.leg.in_plane(at.pitch, at.flexion)
-    rest = move.leg.in_plane(*move.target[1:])          # the same spot of the leg, also when it gives way
-    share = ABOVE / (rest[0][1] - rest[1][1])
-    return ankle[0] + share * (knee[0] - ankle[0]), ankle[1] + share * (knee[1] - ankle[1])
+    """The place on the lower leg that the gauge touches: along its stem, which stands square to the leg, and along the
+    leg."""
+    (knee_x, knee_z), (ankle_x, ankle_z) = move.leg.in_plane(*move.target[1:])
+    long = math.hypot(knee_x - ankle_x, knee_z - ankle_z)
+    x, z = (knee_x - ankle_x) / long, (knee_z - ankle_z) / long         # up the leg where it was sent
+    share = GAUGE["from_ankle"] / long
+    at_x, at_z = ((1.0 - share) * a + share * k for k, a in zip(*move.leg.in_plane(at.pitch, at.flexion)))
+    return z * at_x - x * at_z, x * at_x + z * at_z
 
 
 def toe(move: Mover, at: Angles) -> tuple[float, float]:
@@ -166,14 +178,15 @@ def toe(move: Mover, at: Angles) -> tuple[float, float]:
 # To and fro at the lower leg would load both, and with gears that rub no finger would push right: too softly for the
 # knee, too hard for the hip pitch. Up and down at the front of the foot the hip pitch feels nearly nothing. So 9 to
 # 11 N are right at both places for all gears that rub with 0.1 to 0.6 N·m (calculated): the weight of 1 kg.
-# On the lower leg the edge stands upright where it reaches farthest back. The knee's play moves this place mostly up
-# and down, and on a sloping edge the gauge would show that as well: 3 mm higher, 0.15° read 0.36° (calculated)
+# The gauge stands square to the edge that it touches. Askew it would also show that the edge slides along: level with
+# the knee's pin the edge of the thigh slopes, and a play of 0.15° would read 0.27° (calculated)
 PLACES = {
-    "pitch": (thigh, "on the rear edge of the THIGH, as high as the bolt of the knee",
-              thigh, 0, "Push the THIGH there toward the bar", "Push the THIGH there away from the bar"),
-    "flexion": (shank, f"on the round rear edge of the LOWER LEG, about {1000 * ABOVE:.0f} mm above the bolt of the "
-                "ankle. Slide it up and down, and leave it where the edge reaches farthest back. Not on the foot, "
-                "which has a spring",
+    "pitch": (thigh, f"level on the rear edge of the THIGH, on the outer plate, {1000 * GAUGE['over_knee']:.0f} mm "
+              "above the pin of the knee",
+              knee, 0, "Push the THIGH toward the bar, beside the pin of the knee,",
+              "Push the THIGH away from the bar, beside the pin of the knee,"),
+    "flexion": (shank, f"from above on the straight edge of the LOWER LEG, {1000 * GAUGE['from_ankle']:.0f} mm from "
+                "the pin of the ankle, with its stem square to that edge. Not on the foot, which has a spring",
                 toe, 1, "Lift the front of the FOOT straight up", "Press the front of the FOOT straight down")}
 
 

@@ -6,7 +6,7 @@ The foreleg is not drawn yet. It gets the hind leg's pieces in the places that r
   - hip module and yoke: mirrored front to back, nothing else changes. The two hips are meant to be the same parts.
   - foot: as it is.
   - lower link: mirrored and turned. Its length is the same.
-  - crank and rod: turned to the front's drive axis. The rod's stud is shorter by the difference of the two rods.
+  - crank and rod: turned to the front's drive axis. The rod is shorter by the difference of the two.
   - upper link: the front's drives and what a leg with these drives has beside them (cad/leg can draw that). Plates get
     the mass of the outline that the front's three axes need. Bearings, stops and screws move with their axis.
 """
@@ -31,13 +31,13 @@ NEEDED = {
     "carrier": ("spine", "front bulkhead", "roll plate"),       # hold the roll drive on the trunk. The last one: its x
     "yoke": ("drive plate", "top plate", "outer arm"),          # the box around the hip's pitch axis
     "upper": ("outer plate", "inner plate"),                    # flat, and reach from the hip to the knee
-    "lower": ("outer link plate", "inner link plate"),          # the sides of the lower link
-    "lower middle": ("link core",),
+    "lower": ("link box", "link cover"),                        # the lower link, from side to side
     "drives": ("roll drive", "pitch drive", "knee drive"),
     "sole": ("sole",),
 }
-# They run along the edge of the upper link, so they get shorter with it. Anything else as long as that is a plate.
-EDGES = ("guard", "strip")
+# They run along the edge of the upper link or between its plates, so they get shorter with it. Anything else as long as
+# that is a plate.
+EDGES = ("guard", "link frame")
 BUMPER = "knee bumper"                      # keeps fingers off the knee drive. A leg may do without it
 
 
@@ -194,13 +194,13 @@ def foreleg(hind: list[Piece]) -> list[Piece]:
         if p.group == "crank":
             return p.moved(crank, HIND["drive"], FORE["drive"])
         if p.group == "rod":
-            if p.kind == "made":                                            # the stud between the two rod ends
+            if p.kind == "made":                                            # the bar with its two eyes
                 middle = lambda x: (x["upper pin"] + x["lower pin"]) / 2    # noqa: E731
                 length = np.ptp(p.corners @ (HIND["knee"] - HIND["drive"])) / GEOMETRY["hind"]["rod_length"]
                 part = 1 - shorter / length
-                stud = replace(p, kg=p.kg * part, inertia=p.inertia * part ** 3,
-                               corners=p.at + (p.corners - p.at) * part)
-                return stud.moved(link, middle(HIND), middle(FORE))
+                bar = replace(p, kg=p.kg * part, inertia=p.inertia * part ** 3,
+                              corners=p.at + (p.corners - p.at) * part)
+                return bar.moved(link, middle(HIND), middle(FORE))
             pin = nearest(p.at, ("upper pin", "lower pin"))
             return p.moved(link, HIND[pin], FORE[pin])
         if p.kind == "drive" or p.name == BUMPER:

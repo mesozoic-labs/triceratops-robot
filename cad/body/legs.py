@@ -213,12 +213,9 @@ def _cables() -> dict[str, list[tuple[str, np.ndarray]]]:
 
 def record() -> dict:
     """Reads the leg's CAD. Screws and pins are left out: they are inside other parts or stand out by less than 3 mm."""
-    import cadquery as cq
-
     from cad.common.clearance import mesh
     from cad.common.drives import DRIVES, Drive
     from cad.common.fasteners import Screw
-    from cad.common.part import Part
     from cad.leg import layout as L
     from cad.leg.assembly import leg as hind_leg
 
@@ -259,7 +256,7 @@ def record() -> dict:
     fore["thigh"] = [
         shape("upper link", _disc((0, 0), 25, plates), _disc(motor, 40, plates), _disc(knee, 24, plates)),
         shape("elbow drive X6", _disc(motor, drive.body_d / 2, (outer, outer + drive.back))),
-        shape("outer trunnion", _disc((0, 0), 12, (outer, L.ARM[0] + 2)))]
+        shape("outer stub axle", _disc((0, 0), 12, (outer, L.ARM[0] + 2)))]
     fore["crank"] = [shape("elbow crank", _disc(motor, r, (L.CRANK_BEARING[1], L.CRANK_HUB[0])))]
     top, bottom, rod = (motor[0] + x, motor[1] + z), (knee[0] + x, knee[1] + z), (-L.ROD_HALF, L.ROD_HALF)
     fore["rod"] = [shape("elbow rod", _disc(top, 9, rod), _disc(bottom, 9, rod))]

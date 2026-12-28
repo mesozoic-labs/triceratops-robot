@@ -24,29 +24,29 @@
   <material name="wood"><color rgba="0.85 0.74 0.55 1"/></material>
   <link name="base_link"/>
   <link name="rl_roll_yoke">
-    <inertial><origin xyz="-0.00383077 0.02855216 0.00434196"/><mass value="0.76527"/><inertia ixx="0.001188725" iyy="0.000993279" izz="0.001477577" ixy="0.000107356" ixz="-3.0404e-05" iyz="-0.000125011"/></inertial>
+    <inertial><origin xyz="-0.00210782 0.02360714 0.00294598"/><mass value="0.645631"/><inertia ixx="0.0007960559" iyy="0.0005549165" izz="0.0008885758" ixy="4.3178e-05" ixz="-2.46815e-05" iyz="-8.03461e-05"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_roll_yoke.stl"/></geometry><material name="rail"/></visual>
-    <visual><origin xyz="1.7e-05 0.0105055 -3.8e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry><material name="rotor"/></visual>
-    <collision><origin xyz="1.7e-05 0.0105055 -3.8e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061343"/></geometry></collision>
-    <collision><origin xyz="0.001537 0.066011 -0.00386" rpy="0 0 0"/><geometry><box size="0.102926 0.056296 0.09951"/></geometry></collision>
+    <visual><origin xyz="1.7e-05 0.010996 -3.2e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061324"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="1.7e-05 0.010996 -3.2e-05" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061324"/></geometry></collision>
+    <collision><origin xyz="0.00429 0.066229 -0.002111" rpy="0 0 0"/><geometry><box size="0.08342 0.055852 0.083122"/></geometry></collision>
   </link>
   <joint name="rl_roll" type="revolute"><parent link="base_link"/><child link="rl_roll_yoke"/><origin xyz="-0.26 0.076 0"/><axis xyz="1 0 0"/><limit lower="-0.200712864" upper="0.3839724354" effort="21" velocity="8.691739675"/></joint>
   <link name="rl_upper_link">
-    <inertial><origin xyz="0.06329029 0.01711338 -0.07343751"/><mass value="1.075082"/><inertia ixx="0.002842928" iyy="0.003737484" izz="0.002474027" ixy="0.000103469" ixz="0.001478099" iyz="-6.5574e-05"/></inertial>
+    <inertial><origin xyz="0.06002692 0.02205895 -0.07086946"/><mass value="0.878207"/><inertia ixx="0.002181865" iyy="0.002646431" izz="0.00183426" ixy="6.4652e-05" ixz="0.001018704" iyz="-2.6215e-05"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_upper_link.stl"/></geometry><material name="rail"/></visual>
-    <collision><origin xyz="0.060061 0 -0.07231" rpy="0 0.87767503 0"/><geometry><box size="0.237924 0.037316 0.049924"/></geometry></collision>
-    <visual><origin xyz="0.057517 0.046019 -0.069266" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061378"/></geometry><material name="rotor"/></visual>
-    <collision><origin xyz="0.057517 0.031528 -0.069266" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.030947" length="0.10031"/></geometry></collision>
+    <collision><origin xyz="0.060061 0 -0.07231" rpy="0 0.87767503 0"/><geometry><box size="0.23087 0.03639 0.04287"/></geometry></collision>
+    <visual><origin xyz="0.057517 0.045519 -0.069266" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.0275" length="0.061378"/></geometry><material name="rotor"/></visual>
+    <collision><origin xyz="0.057517 0.037505 -0.069266" rpy="0 1.570796327 1.570796327"/><geometry><cylinder radius="0.042195" length="0.111318"/></geometry></collision>
   </link>
   <joint name="rl_pitch" type="revolute"><parent link="rl_roll_yoke"/><child link="rl_upper_link"/><origin xyz="0 0.064 0"/><axis xyz="0 1 0"/><limit lower="-0.6283185307" upper="0.6283185307" effort="21" velocity="8.691739675"/></joint>
   <link name="rl_lower_link">
-    <inertial><origin xyz="-0.04899366 0.00121784 -0.05481448"/><mass value="0.272774"/><inertia ixx="0.000774211" iyy="0.001391884" izz="0.000657227" ixy="-1.6276e-05" ixz="-0.000674406" iyz="-1.8209e-05"/></inertial>
+    <inertial><origin xyz="-0.04754249 -0.00023611 -0.05621985"/><mass value="0.168764"/><inertia ixx="0.0005299031" iyy="0.0009075086" izz="0.0003966541" ixy="3.22e-07" ixz="-0.0004391502" iyz="3.848e-07"/></inertial>
     <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><mesh filename="package://trike_description/meshes/hind_lower_link.stl"/></geometry><material name="rail"/></visual>
-    <collision><origin xyz="-0.06006 0 -0.06969" rpy="3.141592654 0.8594780532 3.141592654"/><geometry><box size="0.20983 0.018442 0.02583"/></geometry></collision>
+    <collision><origin xyz="-0.06006 0 -0.06969" rpy="3.141592654 0.8594780532 3.141592654"/><geometry><box size="0.208 0.018438 0.024"/></geometry></collision>
   </link>
   <joint name="rl_flexion" type="revolute"><parent link="rl_upper_link"/><child link="rl_lower_link"/><origin xyz="0.120121 0 -0.14462"/><axis xyz="0 1 0"/><limit lower="-0.7853981634" upper="0.5934119457" effort="18.9" velocity="8.691739675"/></joint>
   <link name="rl_foot">
-    <inertial><origin xyz="2.911e-05 -3.486e-05 -0.01856373"/><mass value="0.107074"/><inertia ixx="1.632717e-05" iyy="5.078846e-05" izz="5.265985e-05" ixy="-3.7766e-07" ixz="-2.068e-08" iyz="7.72e-09"/></inertial>
+    <inertial><origin xyz="-0.00010381 0 -0.01800159"/><mass value="0.066244"/><inertia ixx="1.687667e-05" iyy="3.43841e-05" izz="3.720682e-05" ixy="0" ixz="1.2315e-07" iyz="0"/></inertial>
     <visual><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry><material name="pad"/></visual>
     <collision><origin xyz="0 0 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.024" length="0.04"/></geometry></collision>
     <visual><origin xyz="-0.02 0 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.024"/></geometry><material name="pad"/></visual>

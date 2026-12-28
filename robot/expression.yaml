@@ -196,7 +196,7 @@ room:
   plugs_rear: {with: trunk, box: [[-325, -290], [-13, 13], [-18, 56]], for: "plugs in front of the tail port"}
   slack_front: {with: trunk, box: [[90, 180], [-45, 45], [-5, 15]],
                 for: "slack of the cables to the neck, one flat turn: it follows when the foot lets go"}
-  slack_rear: {with: trunk, box: [[-320, -230], [-43, 43], [56, 76]],
+  slack_rear: {with: trunk, box: [[-320, -230], [-42.5, 42.5], [56, 76]],
                for: "slack of the cables to the tail, one flat turn above the hind hips"}
 
 # Cables that pass a moving joint. The bundle of one port is about 10 mm thick: twelve wires and a USB cable.

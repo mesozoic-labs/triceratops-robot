@@ -180,7 +180,8 @@ def test_a_joint_moved_the_wrong_way_is_noticed(new_leg):
 @pytest.mark.parametrize("pins", [(), ("rl_roll", "rl_pitch")])
 def test_zero_without_a_pin(new_leg, pins):
     """Three times yes, although a pin lies on the table, and nobody shakes the leg. A gear that rubs can hold its joint
-    near zero without a pin: then the zero is right, or so little off that only the shaking shows it."""
+    near zero without a pin: then the zero is right, or so little off that only the shaking shows it. The program lets
+    2° pass, and a hand presses a degree into the rubber. So between 1° and 3° it may say the one or the other."""
     book = new_leg.book
     for t in new_leg.truth.values():
         book.drive(f"V{t['node']}")["direction"] = {"value": t["direction"], "date": "2026-01-01"}
@@ -197,12 +198,13 @@ def test_zero_without_a_pin(new_leg, pins):
                     prepare=lambda world: [world.command(f"pin {name} in") for name in pins])
     except Trouble as problem:
         failed = str(problem)
-    wrong = {name: abs(degrees) for name, degrees in off.items() if abs(degrees) > 1.2}
-    assert min(wrong.values(), default=9.0) > 3.0, wrong        # nothing between right and wrong in this test
     found = dict(re.findall(r"(rl_\w+) goes .*: its zero is wrong by (\d+)°", failed))
-    assert {name: float(degrees) for name, degrees in found.items()} == pytest.approx(wrong, abs=1.5)
-    assert bool(new_leg.book.content["joints"]) == (not wrong)
-    assert ("The board has saved" in new_leg.person.text) == (not wrong)
+    surely, perhaps = ({name for name, degrees in off.items() if abs(degrees) > limit} for limit in (3.0, 1.0))
+    assert off and surely <= set(found) <= perhaps, (found, off)
+    assert {name: float(degrees) for name, degrees in found.items()} == pytest.approx(
+        {name: abs(off[name]) for name in found}, abs=1.5)
+    assert bool(new_leg.book.content["joints"]) == (not found)
+    assert ("The board has saved" in new_leg.person.text) == (not found)
 
 
 def test_a_leg_that_nobody_shakes(leg):
@@ -240,7 +242,7 @@ def test_press(leg):
     # The virtual foot has no tilting sole. Off the middle the program reckons with it, and finds 3 mm more
     assert [p["plate_mm"] for p in result["places"]] == pytest.approx([323.4, 320.0, 323.4], abs=0.5)
     said = " ".join(foot.say_press(result))
-    assert "less than 5°" in said and "torque per ampere" in said       # what it cannot see
+    assert all(words in said for words in ("less than 5°", "torque per ampere", "a third less"))    # what it cannot see
 
 
 def test_press_with_the_hip_higher(leg):
@@ -323,9 +325,9 @@ def test_press_finds_a_wrong_zero(misled, joint, degrees, word):
 
 @pytest.mark.parametrize("what, says, word", [
     ("rl_flexion", 1.25, "MOTOR OF rl_flexion"), ("rl_flexion", 0.8, "MOTOR OF rl_flexion"),
-    ("rl_roll", 1.4, "MOTOR OF rl_roll"), ("foot_plate", 1.25, "in the same way")])
+    ("rl_roll", 0.6, "MOTOR OF rl_roll"), ("foot_plate", 1.25, "in the same way")])
 def test_press_finds_who_tells_a_wrong_force(misled, what, says, word):
-    """The roll motor has a lever of 6 cm only, so its gear hides about 4 N of the force by rubbing."""
+    """The roll motor has a lever of 6 cm only. If it gives a third less than it says, its gear can hide that."""
     result = misled(what, says=says)
     assert result["good"] and not result["passed"] and word in " ".join(result["wrong"]), result["wrong"]
 
@@ -372,8 +374,8 @@ def test_warm_finds_what_the_knee_holds_for_good(leg, knee):
     assert result["force"] == 83.0 and result["minutes"] < 90.0         # as chapter 13 says
 
 
-@pytest.mark.parametrize(("held", "said"), [(6.6, "RIGHT: at least 90 %"), (7.4, "TOO CLOSE TO CALL: 90 %"),
-                                            (8.6, "TOO LITTLE: less than 90 %")])
+@pytest.mark.parametrize(("held", "said"), [(6.6, "RIGHT: at least 91 %"), (7.4, "TOO CLOSE TO CALL: 91 %"),
+                                            (8.6, "TOO LITTLE: less than 91 %")])
 def test_warm_compares_with_what_the_motor_held_on_the_rig(leg, held, said):
     """held: N·m on the rig, in the weakest of three positions. The knee holds about 6.7 N·m in this leg."""
     book = leg.book
@@ -465,7 +467,8 @@ def test_warm_does_not_trust_a_motor_whose_thermometer_stands_still(leg):
 def test_warm_counts_with_the_knee_of_the_table():
     page = (Path(__file__).resolve().parents[4] / "cad/leg/README.md").read_text("utf-8")
     knees = re.findall(r"\| Hind knee \| X[46] \|.*\| (\d+) % \| (\d+) % \|", page)
-    assert len(knees) == 2 and {int(usual) for usual, _ in knees} == {round(100 * foot.KEEPS)}
+    # An X6 and an X4 are not cooled alike. The larger share asks more of the motor, the smaller one more of the leg
+    assert len(knees) == 2 and max(int(usual) for usual, _ in knees) == round(100 * foot.KEEPS)
     assert min(int(worst) for _, worst in knees) == round(100 * foot.ENOUGH)
 
 
@@ -679,18 +682,19 @@ def test_stops_while_it_stands(leg, carries):
 class Finger:
     """Somebody with a dial gauge, who pushes at the leg behind the bar with one finger.
 
-    The gauge is as on a real leg: its pin lies level and stands still in space, and it touches a round edge. So it also
-    shows when the leg sinks or rises. The virtual motors have no play: it is added to what the gauge shows, half to
+    The gauge is as on a real leg: its stem stands still in space and touches an edge of the leg. So it also shows when
+    the leg sinks or rises. The virtual motors have no play: it is added to what the gauge shows, half to
     each side, and may grow with every hit. behind: the motors measure behind their gears. newton: how hard the n-th
     push is. If it is not given, somebody who listens: 10 N, and less or more when the program says so. slants: degrees
     by which a push at the foot leans toward the bar on its way up, and away from it on its way down. lets_go: whether
     the n-th push is over before the person presses Enter."""
 
     SHAPE, FRONT, ARM = Leg("rl"), 0.036, 40.0          # the bar's near side in m; N·m/rad of an arm (plant.cpp)
-    # Middle of the round edge at the zero pose, seen from the bolt, and its radius with the ball of the pin, m
-    EDGE = {"thigh": (0.0, 0.0, 0.0215), "shank": (-0.019, 0.012, 0.0075)}
-    AIM = 0.0003        # m by which the person misses the place where the edge reaches farthest back, now up, now down
-    WEIGHT = {"pitch": 0.65, "flexion": -0.35}  # N·m of gravity where the leg stands behind the bar (plant.cpp)
+    # m from the pin of the knee back to the edge, and from the line between the pins of the lower leg up to its edge,
+    # where the gauge touches them (cad/stand/reach.json)
+    BEHIND = {"thigh": 0.048, "shank": 0.0086}
+    ASKEW = 5.0         # degrees by which the stem is not square to the edge, now to one side, now to the other
+    WEIGHT = {"pitch": 0.45, "flexion": -0.21}  # N·m of gravity where the leg stands behind the bar (plant.cpp)
     TOE = 0.5 * FOOT["sole_straight"] + FOOT["sole_radius"]
 
     def __init__(self, leg, grows=0.0, newton=None, sound=lambda hit: "same", behind=False,
@@ -707,21 +711,18 @@ class Finger:
     def told(self, word):
         return self.leg.person.text.count(f"That was {word}")
 
-    def bolt(self, pitch, flexion):
-        return self.SHAPE.in_plane(pitch, flexion)[self.place == "shank"]
-
-    def middle(self, pitch, flexion):
-        """x and z of the middle of the round edge."""
-        behind, over, _ = self.EDGE[self.place]
-        turned = pitch + (flexion if self.place == "shank" else 0.0)        # both swing backward with a plus
-        x, z = self.bolt(pitch, flexion)
-        return (x + math.cos(turned) * behind + math.sin(turned) * over,
-                z + math.cos(turned) * over - math.sin(turned) * behind)
+    def link(self, pitch, flexion):
+        """The two pins of the link that the gauge touches, the lower one first: x and z from the hip pitch axis, m."""
+        knee, ankle = map(np.array, self.SHAPE.in_plane(pitch, flexion))
+        return (knee, np.zeros(2)) if self.place == "thigh" else (ankle, knee)
 
     def edge(self, pitch, flexion):
-        """x at which the pin of the gauge touches the leg."""
-        x, z = self.middle(pitch, flexion)
-        return x - math.sqrt(self.EDGE[self.place][2] ** 2 - (self.height - z) ** 2)
+        """m along the stem of the gauge, from where it stands to the edge of the leg."""
+        low, high = self.link(pitch, flexion)
+        up = (high - low) / np.linalg.norm(high - low)
+        back = np.array([-up[1], up[0]])
+        spot, edge = low + self.spot @ (up, back), self.way @ (up, back)
+        return np.linalg.solve(np.column_stack([self.stem, -edge]), spot - self.stands)[0]
 
     def push(self, question, pitch, flexion):
         """N·m of the finger on hip pitch and knee: its force times the way of its point for each radian."""
@@ -733,7 +734,7 @@ class Finger:
             way = up * math.sin(lean), up * math.cos(lean)
 
         def point(pitch, flexion):
-            x, z = self.bolt(pitch, flexion)
+            x, z = self.link(pitch, flexion)[0]
             if self.place == "thigh":
                 return x, z
             turned = pitch + flexion                    # the spring holds the foot level in the zero pose of the leg
@@ -753,7 +754,18 @@ class Finger:
         board = self.leg.person.board
         board.run(2.0)
         self.place = "thigh" if "THIGH" in question else "shank"
-        self.height = self.middle(board.angle(1), board.angle(2))[1] + self.AIM * (-1) ** (self.sets // 2)
+        askew = math.radians(self.ASKEW) * (-1) ** (self.sets // 2)
+        low, high = self.link(board.angle(1), board.angle(2))
+        up = (high - low) / np.linalg.norm(high - low)
+        back = np.array([-up[1], up[0]])
+        if self.place == "thigh":       # the stem lies level, and the edge stands nearly upright
+            spot = low + np.array([-self.BEHIND["thigh"], STAND["gauge"]["over_knee"]])
+            edge, self.stem = np.array([math.sin(askew), math.cos(askew)]), np.array([1.0, 0.0])
+        else:                           # the stem comes from above, nearly square to the edge
+            spot = low + STAND["gauge"]["from_ankle"] * up + self.BEHIND["shank"] * back
+            edge, self.stem = up, math.sin(askew) * up - math.cos(askew) * back
+        self.spot, self.way = (np.array([v @ up, v @ back]) for v in (spot - low, edge))
+        self.stands = spot - 0.05 * self.stem
         self.sets += 1
         return ""
 
@@ -936,7 +948,7 @@ def test_something_slips_in_a_hit(leg, told, monkeypatch, slips, zeros, says):
 def test_stumble_goes_on_from_the_first_play(leg):
     """The faster speeds come in a run of their own. The play before the very first hit counts, not that of today."""
     finger = Finger(leg, grows=0.04)
-    finger.AIM = 0.0
+    finger.ASKEW = 0.0
     assert finger.run("--speeds", "0.25", "--hits", "2")["survived"] == 0.25
     shutil.rmtree(leg.folder / "runs")                                          # the calibration file remembers it
     result = finger.run("--speeds", "0.5", "--hits", "2")
@@ -947,7 +959,7 @@ def test_stumble_goes_on_from_the_first_play(leg):
 def test_a_new_motor_begins_anew(leg):
     """Its first play counts from today, and the other motor keeps its own."""
     finger = Finger(leg)
-    finger.AIM = 0.0
+    finger.ASKEW = 0.0
     finger.run("--speeds", "0.25", "--hits", "1")
     book = leg.book
     drives = book.content["drives"]

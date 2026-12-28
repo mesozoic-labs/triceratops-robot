@@ -84,18 +84,18 @@ def bracket(p: tuple[float, float], z: float = M.BRACKET_H) -> Vec:
     return (L.BULKHEAD[1] + z, L.ROLL_Y + p[0], p[1])
 
 
-def loops(pitch: str = "X4", knee: str = "X4") -> tuple[Loop, ...]:
-    """The three pieces that cross a joint."""
+def loops(knee: str = "X4") -> tuple[Loop, ...]:
+    """The three pieces that cross a joint. knee: the drive there."""
     z = L.TOP[1] + M.SADDLE_H
     c, s = L.polar(1.0, M.GUIDE_TURN)
-    from_knee, from_pitch = plug_end(M.knee_drive_loc(knee), knee), plug_end(M.pitch_drive_loc(pitch), pitch)
+    from_knee, from_pitch = plug_end(M.knee_drive_loc(knee), knee), plug_end(M.pitch_drive_loc(), "X4")
     return (Loop("knee drive to guide", "pitch", ("thigh", "yoke"), *from_knee, (*M.GUIDE_START, z), (0, -1, 0),
                  L.FREE_CABLE["pitch"][knee], ("knee drive", "cable guide", "cable guide/guide/1")),
             Loop("guide to bracket", "roll", ("yoke", "hip"), (*M.GUIDE_END, z), (c, s, 0),
                  bracket(M.BRACKET_KNEE), (0, 0, -1), L.FREE_CABLE["roll, knee cable"],
                  ("cable guide", "cable bracket")),
             Loop("pitch drive to bracket", "roll", ("yoke", "hip"), *from_pitch, bracket(M.BRACKET_PITCH), (0, 0, 1),
-                 L.FREE_CABLE["roll, pitch cable"][pitch], ("pitch drive", "cable bracket")))
+                 L.FREE_CABLE["roll, pitch cable"], ("pitch drive", "cable bracket")))
 
 
 def roll_loc() -> cq.Location:
@@ -134,7 +134,7 @@ def still() -> dict[str, Loop]:
     # drive, where its bundle ends and in which direction, its places in JP and JN, the lengths of the two wires
     for what, start, leaves, places, lengths in (("roll", edge, (1, 0, 0), (3, 3), (90.0, 70.0)),
                                                  ("pitch", high, (0, 0, 1), (2, 0), (60.0, 60.0)),
-                                                 ("knee", low, (0, 0, -1), (1, 2), (90.0, 80.0))):
+                                                 ("knee", low, (0, 0, -1), (1, 2), (105.0, 90.0))):
         for joint, place, length in zip(JOINTS, places, lengths):
             loop(f"{what} to {joint}", start, leaves, entry(joint, place), (0, -1, 0), length)
     return out
@@ -188,9 +188,9 @@ def cut_today() -> dict[int, int]:
 RED, BLACK, WHITE = "#b3261e", "#1f1f1f", "#7fa6c9"
 
 
-def lines(pitch: str = "X4", knee: str = "X4") -> list[tuple[str, np.ndarray, float, str]]:
+def lines(knee: str = "X4") -> list[tuple[str, np.ndarray, float, str]]:
     """The whole harness at the zero pose: name, points, thickness and color of each piece."""
-    out = [(p.name, shape(p), BUNDLE_D, BLACK) for p in loops(pitch, knee)]
+    out = [(p.name, shape(p), BUNDLE_D, BLACK) for p in loops(knee)]
     for name, p in still().items():
         single = name.endswith(("JP", "JN"))
         thick = 3.0 if single else 2.6 if "cable to" in name else BUNDLE_D
@@ -276,11 +276,11 @@ def poses(joint: str, n: int) -> list[L.Q]:
     return [(x, 0, 0, 0) if joint == "roll" else (0, x, 0, 0) for x in along]
 
 
-def bends(pitch: str = "X4", knee: str = "X4", n: int = 9) -> dict[str, dict[str, float]]:
+def bends(knee: str = "X4", n: int = 9) -> dict[str, dict[str, float]]:
     """For each free piece: its length, the tightest bend over the whole range, and the same if it is OFF mm too long or
     too short."""
     out = {}
-    for loop in loops(pitch, knee):
+    for loop in loops(knee):
         worst = {}
         for change in (-OFF, 0.0, OFF):
             one = replace(loop, length=loop.length + change)
@@ -305,7 +305,7 @@ def clearances(a: Assembly, n: int = 5) -> dict[tuple[str, str], tuple[float, L.
     all poses of roll and pitch, in mm. Only what is nearer than 12 mm is listed. A piece touches the parts that hold
     it: against those its first and last 12 mm do not count."""
     reach = 12.0
-    pieces = loops(a.drives["pitch"], a.drives["knee"])
+    pieces = loops(a.drives["knee"])
     solids = [(i.name, i.group, mesh(i.shape, 0.1, 0.4)) for i in a.items if i.group in L.GROUPS]
     best: dict[tuple[str, str], tuple[float, L.Q]] = {}
 
@@ -343,9 +343,8 @@ def clearances(a: Assembly, n: int = 5) -> dict[tuple[str, str], tuple[float, L.
 
 
 def problems(a: Assembly, n: int = 5) -> list[str]:
-    pitch, knee = a.drives["pitch"], a.drives["knee"]
     out = []
-    for name, found in bends(pitch, knee, 2 * n - 1).items():
+    for name, found in bends(a.drives["knee"], 2 * n - 1).items():
         for key, least in (("tightest_bend_mm", BEND), ("if_too_short_mm", 0.9 * BEND), ("if_too_long_mm", 0.9 * BEND)):
             if found[key] < least:
                 what = key.replace("_mm", "").replace("_", " ")
@@ -358,9 +357,9 @@ def problems(a: Assembly, n: int = 5) -> list[str]:
 
 
 def main() -> None:
-    for pitch, knee in (("X4", "X4"), ("X6", "X6")):
-        print(f"free pieces with {pitch} at the pitch and {knee} at the knee")
-        for name, found in bends(pitch, knee).items():
+    for knee in ("X4", "X6"):
+        print(f"free pieces with an {knee} at the knee")
+        for name, found in bends(knee).items():
             print(f"  {name}: {found['length_mm']:g} mm, tightest bend {found['tightest_bend_mm']:g} mm, "
                   f"{found['if_too_short_mm']:g} and {found['if_too_long_mm']:g} mm if it is {OFF:g} mm shorter or "
                   f"longer")

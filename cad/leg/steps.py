@@ -12,10 +12,7 @@ from dataclasses import dataclass
 from cad.common.fasteners import Screw
 
 from . import model as M
-from .layout import FREE_CABLE, ROD_L
-
-OVER_PINS = ROD_L + M.PIN_D                 # what a caliper reads over the outsides of the rod's two dowels
-BETWEEN_ENDS = ROD_L - 2 * M.END["h"]
+from .layout import FREE_CABLE
 
 
 @dataclass(frozen=True)
@@ -26,6 +23,7 @@ class Step:
     do: tuple[str, ...]
     check: tuple[str, ...]
     joins: str = ""                         # a sub-assembly that is finished and becomes part of this one
+    careful: str = ""                       # stands above the instructions in a box of its own
 
 
 @dataclass(frozen=True)
@@ -36,21 +34,21 @@ class Joint:
     step: str
     torque: float                           # N·m
     locker: bool = True                     # medium threadlocker, the blue kind that a hand tool can undo
-    drive: str = ""                         # roll, pitch or knee: the drive that decides about `x6`
-    x6: Screw | None = None                 # the screw to use there with an X6
+    x6: Screw | None = None                 # the screw to use there if the knee has an X6
     group: str = ""                         # moves with this group instead of the holder's
     note: str = ""
 
     def screw_for(self, assembly) -> Screw:
-        return self.x6 if self.x6 and assembly.drives[self.drive] == "X6" else self.screw
+        return self.x6 if self.x6 and assembly.drives["knee"] == "X6" else self.screw
 
 
 # Holds for every step; chapter 11 prints it before step 1.
 ALWAYS = (
-    "Put one small drop of medium (blue) threadlocker on every screw that goes into metal, unless the step says "
-    "that it stays dry. Keep it away from bearings, from the balls of the rod ends and from plastic.",
+    "Put one small drop of medium (blue) threadlocker on every screw, unless the list says no. Keep it away from "
+    "bushings and from plastic.",
     "Tighten screws that lie in a circle crosswise and in two rounds: first to half the torque, then to the full "
-    "torque.",
+    "torque. Then go round once more with the full torque: short screws lose part of their pull while the faces "
+    "settle.",
     "Where two metal faces are screwed together, keep them clean and dry: no grease. Their friction carries most of "
     "the load.",
     "A dowel sits tight in one part only. Press it in with a vise, or tap it in lightly, while that part lies alone "
@@ -59,127 +57,117 @@ ALWAYS = (
     "In the other parts the dowels slide in by hand. Put a small drop of the same threadlocker into each of these "
     "holes first, unless the step says that they stay dry. It takes the last bit of play and keeps the dowel from "
     "walking out.",
-    "If one dowel of three does not go in by hand, leave it out: by calculation two carry the load. Do not force it "
-    "and do not drill.",
-    "Press on the outer ring of a bearing when it goes into a plate, and on its inner ring when it goes onto a shaft.",
+    "If one of three dowels does not go into the hub of a drive by hand, do not force it and do not drill. Turn the "
+    "hub by a third of a turn and try again: its holes repeat. If nothing helps, the third dowel may stay out at the "
+    "two hub discs TR-L-206: by calculation two carry the load there, together with the friction of the screws. The "
+    "crank TR-L-401 needs all three.",
+    "Press a lined bushing in with a vise and smooth jaws, straight and in one go, with a flat piece of metal on it. "
+    "Its lining runs dry: no grease, no oil, no glue inside. Try its pin at once: it should go in by hand, turn easily "
+    "and not rattle. If it sticks or rattles, press the bushing out again with a bolt that just fits through the bore. "
+    "Take the spare one of that size: they differ by a few hundredths of a millimeter.",
 )
 
+CLASS = ("**The M6 × 20 screw of this step must have 12.9 on its head.** The box of the motor rig holds M6 × 20 screws "
+         "marked 8.8. They look the same and hold two fifths less. This one holds an axle on which the leg hangs.")
+LONGER = ("**This is the longer of the two M6 screws, 25 mm, with 12.9 on its head.** The axle at the front has one of "
+          "20 mm. Here that one would hold on only half of its thread.")
+
 STEPS = (
-    Step("foot", "Foot: core, load cell place and carrier plate", "foot",
-         do=("Press the plain bushing into the core until it is flush on both sides. A vise with smooth jaws does "
-             "it.",
-             "Press the two 4 × 8 mm dowels into the lower face of the core until they meet the bottom: 3 mm stand "
-             "out.",
-             "Lay the dummy disc (or the load cell, button down) into the round pocket.",
-             "Put the carrier plate on. The two dowels stay dry here, because the plate has to slide freely on "
-             "them.",
-             "Push the two flat-head screws through from below. Put two disc springs on each, the hollow sides "
-             "facing each other, then the locknut.",
-             "Tighten both locknuts until the springs just stop turning by hand, then one eighth of a turn more."),
-         check=("The carrier plate does not touch the core: a strip of paper passes between them all the way round.",
-                "Pressing on one end of the plate makes it tilt by a hair and come back.")),
-    Step("sole", "Pull the sole over the carrier plate", "foot",
-         do=("Hook the rim of the sole over one end of the plate, then stretch it over the other end like a phone "
-             "case.",),
-         check=("The rim lies on the plate all the way round.",
-                "The two hollows inside the sole sit over the screw heads.")),
-    Step("rod", f"Rod: set the length to {ROD_L:.1f} mm", "link",
-         do=("Press the 6 × 20 mm dowel into the ball of the right-hand rod end and the 6 × 16 mm dowel into the "
-             "ball of the left-hand one. Use a vise and stop when the dowel stands out equally on both sides.",
-             "Screw the right-hand jam nut and rod end onto the end of the stud with the groove, and the left-hand "
-             "ones onto the other end.",
-             "Both rod ends go on equally far: 10 mm of thread each.",
-             f"Turn the stud until a caliper measures {OVER_PINS:.1f} mm over the outsides of the two dowels.",
-             "Hold the stud with a wrench and tighten both jam nuts to 5 N·m. Keep both eyes in the same plane."),
-         check=(f"{OVER_PINS:.1f} ±0.1 mm over the dowels, which means {ROD_L:.1f} mm between their middles.",
-                "The stud reaches at least 9 mm into each rod end: measure the gap between the two ends, it is "
-                f"{BETWEEN_ENDS:.0f} ±1 mm.",
-                "Both balls turn freely. Put a drop of grease on each.")),
-    Step("ankle", "Foot and core on the outer plate of the lower link", "link", joins="foot",
-         do=("Lay TR-L-501 on a flat piece of steel, blind pin holes up. Tap the 8 × 16 mm dowel into the ankle "
-             "hole until it meets the bottom.",
-             "Move the plate onto two strips of wood, so that you reach the screws from below.",
-             "Put the foot on the dowel. The cable slot of the core plate points to the back and outboard.",
-             "Stand both ankle springs in the seats of the foot. Lay the core TR-L-503 on the plate, its two "
-             "notches on the springs.",
-             "Push the core toward the ankle against the springs (about 90 N, as if you lift 9 kg) until its "
-             "holes line up with those of the plate.",
-             "Hold it there and put in all ten flat-head screws from below. Tighten them only when all are in."),
-         check=("The core stands out 0.3 mm beyond both long edges of the plate, the same all along. A fingernail "
-                "feels it.",
-                "The foot swings about 20 degrees each way by hand and comes back to the middle.")),
-    Step("close link", "Rod and inner plate of the lower link", "link",
-         do=("Take the rod by its left-hand end: that is the one without the groove. Its ball already holds the 6 "
-             "× 16 mm dowel.",
-             "Put a ball spacer on each side of the ball. Lay the short end of the plate on the piece of steel and "
-             "tap the dowel into its blind hole until it meets the bottom.",
-             "Lay TR-L-502 on top. Its two blind holes are a little larger than the dowels. Use the knee axle to "
-             "line up the two large bores.",
-             "Put in all ten flat-head screws, then tighten them."),
-         check=("The knee axle slides through both plates by hand.",
-                "The rod swings freely and the foot still moves.")),
+    Step("link", "Lower link with its knee pin and the rod", "link",
+         do=("Clean the knee pin, a piece of hardened shaft 8 × 40 mm, and its bore in the lower link TR-L-501 with "
+             "alcohol. Put strong retaining compound on the middle of the pin and push it in until 11.2 mm stand out "
+             "on the closed side of the link: measure it. Let it set for the time on the bottle.",
+             "Press a lined bushing 6 × 8 × 10 mm into each eye of the rod TR-L-403. It is shorter than the eye: both "
+             "of its ends lie 0.8 mm deep. The piece of hardened shaft 8 × 20 mm, which later sits in the crank, just "
+             "fits into the eye. Push the last bit with it and measure.",
+             "Push the 6 × 16 mm pin into the end of the link's arm until it meets the bottom, with a drop of "
+             "threadlocker. Lay one eye of the rod on it.",
+             "Lay the cover TR-L-502 on top: it goes over the knee pin first. Its blind hole is a little larger than "
+             "the rod's pin and gets a drop of threadlocker too.",
+             "Put in all nine flat-head screws, then tighten them."),
+         check=("The cover lies flat on the box all the way round.",
+                "The knee pin stands out 11 mm on both sides, ±0.3 mm.",
+                "The rod falls by its own weight.")),
+    Step("foot", "Foot, ankle springs and sole", "link",
+         do=("Press or glue the two lined bushings 6 × 8 × 8 mm into the ears of the foot TR-L-601, flush on both "
+             "sides. If they slide in, use a drop of superglue on the outside only. Try the 6 × 32 mm pin in both now: "
+             "later two springs are in the way.",
+             "Wear eye protection. Lead a thin cable tie through each ankle spring and back along its outside. Pull it "
+             "tight with pliers until the spring is 16 mm long (about 60 N, as if you lift 6 kg).",
+             "Lay both springs into the trough of the foot, one at each end, the lock of the tie on top.",
+             "Put the tongue of the lower link between the two springs. Push the 6 × 32 mm pin through one ear, the "
+             "link and the other ear until it is flush with both. Turn the small set screw at the rear edge of the "
+             "link against the pin: 0.9 N·m, with a drop of threadlocker.",
+             "Cut both cable ties and pull them out.",
+             "Pull the sole TR-L-603 over the foot, first over one end and then over the other, like a shoe without "
+             "laces."),
+         check=("The springs bring the foot back: tilt it 5 degrees and let go. If it stays where it is, the pin sits "
+                "too tight in its bushings. Take the foot off again, with eye protection on and a cloth over the "
+                "springs, and put in the spare bushing.",
+                "The foot swings about 20 degrees each way.",
+                "The rim of the sole lies on the foot all the way round.")),
     Step("knee drive", "Knee drive on the outer plate of the upper link", "thigh",
-         do=("Lay the plate on a flat piece of steel with the counterbores up. Press the four 4 × 35 mm dowels "
-             "into its four small holes until they touch the steel. They will carry the stop blocks.",
-             "Push a 6804 bearing into the knee bore from the same side until it meets the lip.",
+         do=("Press a lined bushing 8 × 10 × 8 mm into the knee bore of the outer plate TR-L-301. On the inner side, "
+             "where the pocketed face is, it ends flush with the plate. On the outside it stands out 2 mm.",
              "Lay the drive on the table with its output up. Put the plate over it: one plug of the drive points "
              "to the hip end.",
              "Push in the two 3 × 10 mm dowels by hand, then tighten the six screws."),
          check=("The output hub turns without touching the plate.",
-                "No dowel stands out of the side that carries the drive.")),
-    Step("crank", "Crank, hub half, on the knee drive", "thigh",
-         do=("Press three 4 × 10 mm dowels into the core of the crank half until they meet the bottom.",
-             "Press three 3 × 12 mm dowels into its back until 7.4 ±0.1 mm stand out. Measure it: the floor of "
-             "these holes is thin and breaks out if you press on.",
+                "The knee pin turns in the bushing by hand.")),
+    Step("crank", "Crank on the knee drive", "thigh",
+         do=("Clean the journal, a piece of hardened shaft 8 × 20 mm, and its bore in the crank TR-L-401. Glue it in "
+             "with strong retaining compound until it meets the bottom: 10 mm stand out.",
+             "Press three 3 × 10 mm dowels into the back of the crank until 2.8 mm stand out. Not more: the holes in "
+             "the drive are 3 mm deep.",
              "Turn the output by hand until the hub's hole pattern matches the crank: at zero the crank points to "
              "the front side of the link, square to it.",
-             "Slip the hub disc over the three 3 mm dowels. Set the crank half on the hub by hand.",
-             "Tighten the four screws. The two holes in the hub that stay empty are where the rod passes."),
-         check=("The crank sits flat: no light between crank, disc and hub.",)),
-    Step("hang rod", "Lower link, rod and bearing half of the crank", "thigh", joins="link",
-         do=("Lay three shims on the outer knee bearing with a little grease between them.",
-             "Put a ball spacer on each side of the ball at the right-hand end of the rod. That ball holds the 6 × "
-             "20 mm dowel.",
-             "Lay the lower link down with its large bore over the shims. Push the rod's dowel into the blind hole "
-             "of the crank by hand.",
-             "Put the bearing half on the three dowels of the core and on the rod's, by hand. Tighten the M5 screw "
-             "in the middle."),
-         check=("The rod turns freely on its pin and tilts a little to both sides.",
-                "Swung by hand over its whole range, the crank passes the rod without touching it.")),
-    Step("stops", "Stop blocks with their urethane plugs", "thigh",
-         do=(f"Push a urethane plug, {M.PLUG_L:g} mm long, into each of the three blocks TR-L-303, and the "
-             f"{M.PLUG_L_SHORT:g} mm long one into TR-L-304.",
-             "Slide the blocks over the four long dowels, dry, open side as in the picture. TR-L-304 goes to the "
-             "front of the knee."),
-         check=(f"The plug stands out {M.PLUG_PROUD:g} mm in TR-L-303 and {M.PLUG_PROUD_SHORT:g} mm in TR-L-304, "
-                "±0.2 mm.",)),
+             "Set the crank on the hub by hand and tighten the four screws. Two holes in the hub stay empty: they lie "
+             "under the crank's arm."),
+         check=("The crank sits flat: no light between crank and hub.",
+                "Seen from the side, the arm of the crank passes 1.5 mm above the plate.")),
+    Step("hang rod", "Lower link and rod on the crank", "thigh", joins="link",
+         do=("Lay two plastic washers on the outer knee bushing.",
+             "Lay the lower link down with its pin in the bushing, and guide the free eye of the rod into the "
+             "slot of the crank.",
+             "Push the 6 × 20 mm pin through crank and rod by hand until it meets the bottom, with a drop of "
+             "threadlocker at its two ends. Keep the bushing in the rod clean."),
+         check=("Swung by hand over its whole range, the crank passes the rod without touching it.",)),
+    Step("stops", "Stop blocks with their urethane rods", "thigh",
+         do=("Put a thin film of thermal paste on both ends of the link frame TR-L-306 and of the block TR-L-304 and "
+             "set them into their recesses in the outer plate, as in the picture. TR-L-304 goes to the front of the "
+             "knee.",
+             f"Cut four pieces of the urethane rod, {M.STOP_L:g} mm long, with a sharp knife. Lay one into each of the "
+             "four grooves, its lower end in the round seat of the plate."),
+         check=("Frame and block stand on the bottom of their recesses.",
+                "The rods stand out of the grooves: " + ", ".join(
+                    f"{M.STOP_PROUD[k]:g} mm {where}" for k, where in (
+                        ("back", "at the hip, rear side"), ("front", "at the hip, front side"),
+                        ("bent", "behind the knee"), ("straight", "in TR-L-304"))) + ", all ±0.2 mm.")),
     Step("close thigh", "Inner plate of the upper link", "thigh",
-         do=("Push the two other 6804 bearings into the inner plate until they meet their lips.",
-             "Lay the other three shims on the lower link with a little grease between them.",
-             "Put the inner plate on: the crank's journal goes into the middle bearing. The four long dowels have "
-             "room in their holes and stay dry.",
-             "Push the four long screws through from the outside. Swing the knee a few times, then tighten them."),
-         check=("The crank turns freely in its bearing.",
-                "All shims are still centered: look through the bore.")),
-    Step("knee axle", "Knee axle", "thigh",
-         do=("Push the axle in from the inside, through bearings, shims and lower link, until its collar rests on "
-             "the bearing.",
-             "Put the large washer and the M8 screw on the other end. Hold the collar with a strap wrench or with "
-             "pliers that have soft jaws while you tighten."),
-         check=("The knee swings freely and has no play along the axle.",
-                "The lower link swings from stop to stop without touching a plate.")),
-    Step("guards", "Front guard, rear strip and knee bumper", "thigh",
-         do=("Slide the front guard over crank and rod from the front: its ears pass left and right of the rod.",
-             "Slide the rear strip in from the back. Its two tubes go between the ears.",
-             "Push two long M4 screws through from the outside. Tighten them only until the plates touch the "
+         do=("Press a lined bushing 8 × 10 × 8 mm into the knee bore of the inner plate TR-L-302, flush with its "
+             "pocketed face. Press another one into the bore behind the crank until it stands out 1.2 mm on that face.",
+             "Lay the other two plastic washers on the lower link.",
+             "Put the inner plate on: journal and knee pin go into their bushings, frame, block and rods into their "
+             "recesses.",
+             "Push the four long screws through from the outside. **Leave them loose.** Swing the knee over its whole "
+             "range a few times: that puts the two plates in line. Then tighten the screws and swing it again.",
+             "Push the lower link outboard and inboard and measure the play along the knee pin with a feeler gauge. "
+             "0.1 to 0.3 mm is right. If it has more, open the plate again and lay a shim ring 8 × 14 mm of 0.1 or "
+             "0.2 mm between the two washers of one side."),
+         check=("The knee swings freely from stop to stop without touching a plate.",
+                "The knee has 0.1 to 0.3 mm of play along its pin.")),
+    Step("guards", "Front guard and knee bumper", "thigh",
+         do=("Slide the front guard TR-L-701 in between the two plates from the front: its ears pass left and right of "
+             "the rod.",
+             "Push two long M3 screws through from the outside. Tighten them only until the plates touch the "
              "plastic.",
-             "Pull the bumper over the free end of the knee drive: its two large windows leave the connectors "
-             "free. Put a cable tie into its groove."),
+             "Pull the bumper TR-L-705 over the free end of the knee drive, its two openings over the connectors. Tie "
+             "it down with a cable tie in its groove."),
          check=("The knee swings from stop to stop without touching a guard.",
                 "Nothing that turns can be reached with a finger from the front.")),
     Step("roll drive", "Roll drive on the roll plate", "hip",
-         do=("Lay the roll plate on a flat piece of steel with the counterbores up. Press the two 4 × 20 mm dowels "
-             "in until they touch the steel. They will carry the stop blocks.",
+         do=("Lay the roll plate TR-L-102 on a flat piece of steel with the counterbores up. Press the two 3 × 20 mm "
+             "dowels in until they touch the steel. They will carry the stop blocks.",
              "Lay the drive on the table with its output up. Put the plate over it, counterbores up, so that one "
              "connector points to the top.",
              "Push in the two 3 × 10 mm dowels by hand, then tighten the six screws."),
@@ -188,75 +176,90 @@ STEPS = (
          do=("Slide each block over its dowel, dry, on the front of the plate, open sides facing each other. "
              "TR-L-104 goes to the bottom, TR-L-105 to the top.",
              "Put in its two flat-head screws from the front.",
-             f"Glue a {M.ROLL_ROD_L:g} mm long piece of the urethane rod into each recess with a drop of superglue, "
+             f"Glue a {M.ROLL_ROD_L:g} mm long piece of the urethane rod into each groove with a drop of superglue, "
              "0.5 mm away from the plate."),
          check=(f"The rods stand out: {M.roll_proud('out'):.1f} mm in TR-L-104 and {M.roll_proud('in'):.1f} mm in "
                 "TR-L-105, ±0.2 mm.",)),
     Step("spine", "Roll plate on the spine, spine on the stand", "hip",
-         do=("Press the four 4 × 14 mm dowels into the two ends of the spine until they meet the bottom: 6 mm "
-             "stand out.",
-             "Put the roll plate on the two dowels at the rear end. Tighten the three screws from behind.",
+         do=(f"Press the four 4 × {M.SPINE_PIN_L:g} mm dowels into the two ends of the spine TR-L-101 until they meet "
+             "the bottom: 6 mm stand out at the rear end, 5 mm at the front end.",
+             "Put the roll plate on the two dowels at the rear end. Tighten the two screws from behind.",
              "Bolt the spine to the stand or the robot with the four M6 screws. Do this now: later the pitch drive "
              "hides their heads."),
          check=("The spine lies flat on the stand.",
                 "The roll plate stands square to it.")),
     Step("yoke frame", "Yoke frame", "yoke",
-         do=("Screw the stop pad to the nose of the rear wall with its two flat-head screws, on the side that "
-             "looks into the yoke. Its thick end lies at the tip of the nose and its edges are flush with the nose.",
-             "Press the four 3 × 12 mm dowels into the edges of the drive plate until they meet the bottom. Set "
-             "the rear wall and the front wall against it and put in their screws, loose.",
-             "Lay the top plate against the drive plate and the rear wall and put in its screws, loose.",
-             "Stand the frame on its flat inner side on a glass plate or a machine table. Tighten the walls first, "
-             "then the top plate."),
+         do=("Screw the stop pad TR-L-209 to the nose of the rear wall TR-L-201 with its two flat-head screws, on the "
+             "side that looks into the yoke. Its thick end lies at the tip of the nose and its edges are flush with "
+             "the nose.",
+             "Put a screw M3 × 6 into the small thread of the drive plate TR-L-203, on the side without counterbores, "
+             "finger-tight. It will hold thermistor 2. If you have that one already, put it under the screw now: "
+             "later only an L-shaped key gets there.",
+             "Press the four 3 × 12 mm dowels into the edges of the drive plate until they meet the bottom. Spread "
+             "a thin film of thermal paste on these two edges: the walls cool the drive, and the dowels, not the "
+             "friction, carry the load here. Set the rear wall and the front wall TR-L-202 against it and put in "
+             "their screws, loose.",
+             "Lay the top plate TR-L-205 against the drive plate and the rear wall and put in its screws, loose.",
+             "Stand the frame on its flat outer side, where the arm will sit, on a glass plate or a machine table. "
+             "Tighten the walls first, then the top plate."),
          check=("The outer edges of rear wall and top plate form one flat face: a straight edge shows no gap over "
                 "0.05 mm.",)),
     Step("hang yoke", "Yoke frame on the roll drive", "hip", joins="yoke",
          do=("Turn the output of the roll drive by hand until its hole pattern stands as in the picture.",
-             "Push the three 3 × 12 mm dowels through the hub disc into the hub by hand: they hold the disc.",
-             "Move the frame in from the front onto the three dowels: the nose goes between the two plugs.",
-             "Tighten the six screws through the large hole in the front wall, with a long 2.5 mm key (blade 120 "
+             "Push the three 3 × 12 mm dowels through the hub disc TR-L-206 into the hub by hand: they hold the disc.",
+             "Move the frame in from the front onto the three dowels: the nose goes between the two rubber rods.",
+             "Tighten the six screws through the six holes in the front wall, with a long 2.5 mm key (blade 120 "
              "mm or more)."),
-         check=("The yoke swings by hand until the nose meets each plug.",)),
-    Step("bulkhead", "Front trunnion and front bulkhead", "hip",
-         do=("Push the trunnion into the front wall and tighten its four flat-head screws.",
-             "Push a 6804 bearing into the bulkhead from the front, with a drop of bearing adhesive on its outer "
-             "ring only.",
-             "Slide the bulkhead over the trunnion and over the two dowels of the spine. They stay dry and have a "
-             "little room, so that the bearing decides where the bulkhead sits. Swing the yoke a few times, then "
-             "tighten the three screws."),
-         check=("The yoke swings freely from stop to stop. If it binds, loosen the three screws, swing it, and "
-                "tighten again.",)),
+         check=("The yoke swings by hand until the nose meets each rubber rod.",)),
+    Step("bulkhead", "Front bulkhead and front stub axle", "hip",
+         do=("Press a lined bushing 10 × 12 × 8 mm into the front bulkhead TR-L-103: it stands out 0.5 mm on the "
+             "flat side, which looks at the yoke, and 2.5 mm on the other.",
+             "Slide the bulkhead over the two dowels of the spine. They stay dry and have a little room. Put in its "
+             "two screws, loose.",
+             "Push the stub axle, a bearing ring 7 × 10 × 16 mm, from the front through the bushing until it stands in "
+             "its seat in the front wall. Put the M6 screw through it and tighten it.",
+             "Swing the yoke a few times: the bushing finds its place. Then tighten the two screws."),
+         check=("The yoke swings freely from stop to stop. If it binds, loosen the two screws, swing it, and "
+                "tighten again.",), careful=CLASS),
     Step("pitch drive", "Pitch drive", "hip",
          do=("Bring the drive in from below, between the yoke and the spine, one connector forward and down, the "
              "other one back and up. Lift it until the hub passes the plate.",
-             "Push in the two 3 × 10 mm dowels by hand from outboard, then tighten the six screws."),
-         check=("The output hub turns without touching the plate.",)),
+             "Push in the two 3 × 10 mm dowels by hand from outboard, then tighten the six screws.",
+             "Press a lined bushing 10 × 12 × 8 mm into the outer arm TR-L-210: it stands out 1 mm on the pocketed "
+             "side, which looks inward, and 2 mm outside.",
+             "Screw the arm to the outer edges of rear wall and top plate. **Leave its six screws loose** until the "
+             "leg hangs."),
+         check=("The output hub turns without touching the plate.",
+                "The arm can still be pushed to and fro by a few tenths of a millimeter.")),
     Step("hang leg", "Leg on the pitch drive", "hip", joins="thigh",
          do=("Turn the output of the pitch drive until its hole pattern stands as in the picture.",
-             "Push the three 3 × 12 mm dowels through the hub disc into the hub by hand: they hold the disc.",
-             "Lift the leg onto the three dowels, its upper end between the yoke's walls. Tighten the six screws "
-             "through the large hole in the outer plate."),
-         check=("The leg swings by hand from stop to stop.",)),
-    Step("outer arm", "Outer trunnion and outer arm", "hip",
-         do=("Push the trunnion into the outer plate and tighten its four flat-head screws.",
-             "Push a 6804 bearing into the arm from the outside, with a drop of bearing adhesive on its outer ring "
-             "only.",
-             "Slide the arm over the trunnion and put in its eight screws, loose. Swing the leg to and fro a few "
-             "times: the arm finds its place.",
-             "Tighten the screws, starting next to the corner."),
-         check=("The leg still swings as freely as before.",
-                "Pushing the foot sideways gives no knock at the hip.")),
-    Step("cable guides", "Cable guide, cable bracket and three small screws", "hip",
+             "Push the three 3 × 12 mm dowels through the hub disc TR-L-206 into the hub by hand: they hold the disc.",
+             "Lift the leg from below between the drive plate and the outer arm, then push it inboard onto the three "
+             "dowels.",
+             "Push the second stub axle from outside through the bushing of the arm until it stands in its seat in the "
+             "outer plate. Turn its M6 screw in by hand. Now the leg hangs on its own.",
+             "Put in the six hub screws from outside, through the six holes in the outer plate. The arm hides some of "
+             "them: swing the leg 30 degrees forward or backward, and each comes into view below the arm or behind one "
+             "of its two holes. Tighten them in two rounds.",
+             "Tighten the M6 screw. Its tip now stands out 4 mm between the two plates of the leg: feel for it. Swing "
+             "the leg to and fro a few times: the arm finds its place. Then tighten the six screws of the arm, "
+             "starting next to the corner."),
+         check=("The leg swings by hand from stop to stop, as freely as before the arm was tight.",
+                "Pushing the foot sideways gives no knock at the hip.",
+                "To take the leg off later, only this M6 screw and the six hub screws come out. If the stub axle does "
+                "not follow by hand, a magnet pulls it."), careful=LONGER),
+    Step("cable guides", "Cable guide, cable bracket and two small screws", "hip",
          do=("Screw the cable guide TR-L-704 to the top plate of the yoke. Its short end hangs over the inner edge "
              "and points forward.",
-             "Screw the cable bracket TR-L-708 to the front bulkhead with its two flat-head screws.",
-             "Put a screw M3 × 6 into the small thread beside each drive, finger-tight: on the back of TR-L-102, "
-             "on the inner side of TR-L-203 and on the outside of TR-L-301. Each will hold one thermistor. No "
-             "other screw has to be opened for that."),
+             "Screw the cable bracket TR-L-708 to the front bulkhead with its two flat-head screws. Its lid covers the "
+             "stub axle.",
+             "Put a screw M3 × 6 into the small thread beside the roll drive, on the back of TR-L-102, and beside the "
+             "knee drive, on the outside of TR-L-301, finger-tight. Each will hold one thermistor. No other screw has "
+             "to be opened for that."),
          check=("The yoke swings from stop to stop and touches neither guide nor bracket.",)),
     Step("covers", "Knee boot", "hip",
-         do=("Stick hook-and-loop tape to the two long edges of the boot. Wrap it round the knee, wide end up, and "
-             "close it at the back.",
+         do=("Stick hook-and-loop tape to the two long edges of the boot TR-L-703. Wrap it round the knee, wide end "
+             "up, and close it at the back.",
              "Leave a loose fold behind the knee."),
          check=("The knee bends to both stops. The fold moves outward, not between the plates.",)),
     Step("zero", "Try the three zero pins", "hip",
@@ -285,7 +288,7 @@ STEPS = (
              "to the outer end of the guide TR-L-704. Then through the guide. Then "
              f"{FREE_CABLE['roll, knee cable']:g} mm of free cable down to the outboard saddle of the bracket. Two "
              "ties at each end of the guide and two at the saddle.",
-             f"Cable of the pitch drive: {FREE_CABLE['roll, pitch cable']['X4']:g} mm of free cable from the tie "
+             f"Cable of the pitch drive: {FREE_CABLE['roll, pitch cable']:g} mm of free cable from the tie "
              "behind its plug, in a bow below the drive, up into the lower saddle of the bracket. Two ties.",
              "Cable of the roll drive: from the lower edge of the bracket along the lower edge of the spine to the "
              "hole in the lower corner of the roll plate, one tie at each end, then to the lower connector of the "
@@ -294,7 +297,7 @@ STEPS = (
              "Fold what is left of the wires into one flat loop on the front of the bracket and tie it down. Tie "
              "the supply cable to the upper edge of the bracket.",
              "Thermistors: number 1 under the small screw on TR-L-102, number 2 on TR-L-203, number 3 on TR-L-301, "
-             "0.8 N·m. Lead their wires along the cable of the same drive."),
+             "0.8 N·m. An L-shaped key reaches all three. Lead their wires along the cable of the same drive."),
          check=("The free pieces are as long as stated, ±5 mm.",
                 "Swing each joint by hand from stop to stop. The three free pieces stay in wide bows, nowhere "
                 "tighter than a radius of 25 mm. Nothing gets tight, rubs on an edge or hangs into a gap that "
@@ -302,11 +305,11 @@ STEPS = (
                 "Three plugs hang free, three connectors have a cover.")),
 )
 
-TOOLS = ("hex keys 2, 2.5, 3, 4, 5 and 6 mm, the 2.5 mm one also with a blade of 120 mm or more",
-         "torque screwdriver 0.8 to 3 N·m", "torque wrench 5 to 12 N·m", "wrenches 7, 8 and 10 mm",
+TOOLS = ("hex keys 1.5, 2, 2.5, 3 and 5 mm, the 2.5 mm one also with a blade of 120 mm or more",
+         "torque screwdriver 0.8 to 3 N·m", "torque wrench 8 to 10 N·m",
          "vise with smooth jaws, or an arbor press", "light hammer, flat piece of steel to press dowels against",
-         "caliper, straight edge, sharp knife", "strap wrench or pliers with soft jaws",
-         "punch 2.5 mm to push dowels out again")
+         "caliper, feeler gauge, straight edge, sharp knife", "flat pliers and side cutters", "eye protection",
+         "punch 2.5 mm to push pins out again")
 
 _NUMBER = {s.key: n for n, s in enumerate(STEPS, 1)}
 
@@ -315,48 +318,56 @@ def number(key: str) -> int:
     return _NUMBER[key]
 
 
-M3x6, M3x8, M3x12, M3x16 = (Screw("M3", long) for long in (6, 8, 12, 16))
-F3x8, F4x8, F4x20 = Screw("M3", 8, "flat"), Screw("M4", 8, "flat"), Screw("M4", 20, "flat")
+def present(step: int) -> set[int]:
+    """The steps whose parts lie on the same table as this one, at this moment: its own sub-assembly and those joined to
+    it."""
+    table = {STEPS[step - 1].table}
+    for s in reversed(STEPS[:step]):
+        if s.table in table and s.joins:
+            table.add(s.joins)
+    return {n for n, s in enumerate(STEPS[:step], 1) if s.table in table}
+
+
+M3x6, M3x8, M3x12, M3x35, M4x12 = *(Screw("M3", long) for long in (6, 8, 12, 35)), Screw("M4", 12)
+F3x8, F3x20 = (Screw("M3", long, "flat") for long in (8, 20))
+F4x8, F4x10 = (Screw("M4", long, "flat") for long in (8, 10))
+AXLES = {end: Screw(M.AXLE_SCREW, long) for end, long in M.AXLE_SCREW_L.items()}        # through the two stub axles
 T3, T4, F3, F4 = 1.4, 3.0, 1.0, 2.0         # N·m in aluminium: socket heads 12.9, flat heads 10.9
+T6 = {"outer": 8.0, "front": 6.0}           # their threads are only 5 and 4 mm deep
+T_LOCK = 0.9                                # the set screw of the ankle pin
 LATER = "finger-tight until the thermistor is under it"
 
 # (part that holds the heads, kind of hole) -> the joint
 JOINTS: dict[tuple[str, str], Joint] = {
-    ("sole carrier", "screw"): Joint(F4x20, "foot", 0.0, False, note="locknut: springs just tight, then 1/8 turn"),
-    ("outer link plate", "core"): Joint(F4x8, "ankle", F4),
-    ("inner link plate", "core"): Joint(F4x8, "close link", F4),
-    ("outer plate", "housing"): Joint(M3x8, "knee drive", T3, drive="knee", x6=Screw("M3", 10)),
-    ("knee disc", "X6"): Joint(F4x8, "crank", F4),
-    ("crank hub half", "hub"): Joint(M3x12, "crank", T3, drive="knee", x6=M3x8),
-    ("crank bearing half", "core"): Joint(Screw("M5", 16), "hang rod", 6.0),
-    ("outer plate", "block back"): Joint(Screw("M4", 35), "close thigh", T4),
-    ("outer plate", "block front"): Joint(Screw("M4", 35), "close thigh", T4),
-    ("outer plate", "block bent"): Joint(Screw("M4", 35), "close thigh", T4),
-    ("outer plate", "block straight"): Joint(Screw("M4", 35), "close thigh", T4),
-    ("knee axle", "clamp"): Joint(Screw("M8", 16), "knee axle", 12.0),
-    ("outer plate", "guards"): Joint(Screw("M4", 35), "guards", 1.0),
+    ("link cover", "cover"): Joint(F3x8, "link", F3),
+    ("outer plate", "housing"): Joint(M3x8, "knee drive", T3, x6=Screw("M3", 10)),
+    ("crank", "hub"): Joint(M3x8, "crank", T3, x6=F4x8, note="with an X6 M4 × 8 flat heads, 2 N·m"),
+    ("outer plate", "block back"): Joint(M3x35, "close thigh", T3),
+    ("outer plate", "block front"): Joint(M3x35, "close thigh", T3),
+    ("outer plate", "block bent"): Joint(M3x35, "close thigh", T3),
+    ("outer plate", "block straight"): Joint(M3x35, "close thigh", T3),
+    ("outer plate", "guards"): Joint(M3x35, "guards", 0.8),
     ("roll plate", "housing"): Joint(M3x8, "roll drive", T3),
-    ("roll out stop", "bolt"): Joint(F4x20, "roll stops", F4),
-    ("roll in stop", "bolt"): Joint(F4x20, "roll stops", F4),
-    ("roll plate", "spine"): Joint(Screw("M4", 12), "spine", T4),
+    ("roll out stop", "bolt"): Joint(F3x20, "roll stops", F3),
+    ("roll in stop", "bolt"): Joint(F3x20, "roll stops", F3),
+    ("roll plate", "spine"): Joint(M4x12, "spine", T4),
     ("spine", "interface"): Joint(Screw("M6", 12), "spine", 10.0, False, note="into slot nuts of the stand"),
-    ("stop pad", "pad"): Joint(Screw("M4", 10, "flat"), "yoke frame", F4),
+    ("stop pad", "pad"): Joint(F4x10, "yoke frame", F4),
+    ("drive plate", "sensor"): Joint(M3x6, "yoke frame", 0.8, False, note=LATER),
     ("rear wall", "drive plate"): Joint(M3x8, "yoke frame", T3),
     ("rear wall", "top plate"): Joint(M3x8, "yoke frame", T3),
     ("front wall", "drive plate"): Joint(M3x12, "yoke frame", T3),
     ("drive plate", "top plate"): Joint(M3x12, "yoke frame", T3),
-    ("rear wall", "hub"): Joint(M3x16, "hang yoke", T3),
-    ("front trunnion", "flange"): Joint(F3x8, "bulkhead", F3),
-    ("front bulkhead", "spine"): Joint(Screw("M4", 12), "bulkhead", T4),
-    ("drive plate", "housing"): Joint(M3x8, "pitch drive", T3, drive="pitch", x6=Screw("M3", 10)),
-    ("pitch disc", "X6"): Joint(F4x8, "pitch drive", F4),
-    ("inner plate", "hub"): Joint(M3x16, "hang leg", T3, drive="pitch", x6=M3x12),
-    ("outer trunnion", "flange"): Joint(F3x8, "outer arm", F3),
-    ("outer arm", "top plate"): Joint(M3x12, "outer arm", T3),
-    ("outer arm", "rear wall"): Joint(M3x12, "outer arm", T3),
+    ("outer arm", "top plate"): Joint(M3x12, "pitch drive", T3),
+    ("outer arm", "rear wall"): Joint(M3x12, "pitch drive", T3),
+    ("rear wall", "hub"): Joint(M3x12, "hang yoke", T3),
+    ("front bulkhead", "spine"): Joint(M4x12, "bulkhead", T4),
+    ("front axle", "clamp"): Joint(AXLES["front"], "bulkhead", T6["front"]),
+    ("drive plate", "housing"): Joint(M3x8, "pitch drive", T3),
+    ("outer axle", "clamp"): Joint(AXLES["outer"], "hang leg", T6["outer"]),
+    ("inner plate", "hub"): Joint(M3x12, "hang leg", T3),
     ("cable guide", "guide"): Joint(M3x8, "cable guides", 0.8),
     ("cable bracket", "bracket"): Joint(F3x8, "cable guides", 0.8),
     ("roll plate", "sensor"): Joint(M3x6, "cable guides", 0.8, False, note=LATER),
-    ("drive plate", "sensor"): Joint(M3x6, "cable guides", 0.8, False, note=LATER),
     ("outer plate", "sensor"): Joint(M3x6, "cable guides", 0.8, False, note=LATER),
 }

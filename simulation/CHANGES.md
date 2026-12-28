@@ -10,29 +10,29 @@ Nothing here has been built, weighed or measured.
 | | kg | Center of mass, x and z in mm | Against December |
 | --- | --- | --- | --- |
 | Training model of December | **15.50** | 18.2, -29.2 |  |
-| Today, empty | **20.00** | 15.4, -39 | +4.50 kg, +29 %, 2.8 mm further back |
-| With the planned parts for expression | **20.78** | 22.4, -36.6 | +5.28 kg, +34 %, 4.2 mm further forward |
-| With the whole reserve, planned parts included | **21.20** | 18.6, -34.9 | +5.70 kg, +37 %, 0.4 mm further forward |
+| Today, empty | **17.74** | 16.8, -32.1 | +2.24 kg, +14 %, 1.4 mm further back |
+| With the planned parts for expression | **18.52** | 24.6, -29.7 | +3.02 kg, +19 %, 6.4 mm further forward |
+| With the whole reserve, planned parts included | **18.94** | 20.3, -27.9 | +3.44 kg, +22 %, 2.1 mm further forward |
 
 The center of mass should lie 0 to 10 mm further back than December's (`mass.center_behind` in
-[expression.yaml](../robot/expression.yaml)). **It does not:** with the planned parts it lies 4.2 mm further
-forward, with the whole reserve it lies 0.4 mm further forward.
+[expression.yaml](../robot/expression.yaml)). **It does not:** with the planned parts it lies 6.4 mm further
+forward, with the whole reserve it lies 2.1 mm further forward.
 
 What "empty" is made of:
 
 | | kg | |
 | --- | --- | --- |
-| Known | 12.11 | drawn parts (volume times density) and data of makers and shops. Not weighed |
-| Estimated | 6.31 | front legs 1.80, hind legs 0.15, trunk 3.39, head 0.76, tail 0.20. The front legs follow from the hind legs, the rest is December's, most of it with 21 % added for growth |
+| Known | 10.40 | drawn parts (volume times density) and data of makers and shops. Not weighed |
+| Estimated | 5.76 | front legs 1.25, hind legs 0.15, trunk 3.39, head 0.76, tail 0.20. The front legs follow from the hind legs, the rest is December's, most of it with 21 % added for growth |
 | Allowance | 1.58 | room for what nobody has drawn: frame 0.35, shells 0.86, wiring 0.23, small parts 0.14 |
 
 Frame and shells are the middle of what the review of December 2026 expects. At the ends of its ranges
-"empty" weighs 19.5 or 20.5 kg. December's allowance was 2.19 kg. The drawn legs used up 0.61 kg of it,
+"empty" weighs 17.2 or 18.3 kg. December's allowance was 2.19 kg. The drawn legs used up 0.61 kg of it,
 and the rest of their extra mass is new.
 
 How sure are the front legs? Hip, yoke, lower link and foot are meant to be the same parts as behind. Only
 the upper link with its pushrod will be different: shorter, and for a larger drive. Without that drive it
-weighs 0.69 kg here. If it comes out a quarter heavier or lighter, the robot weighs 0.35 kg more or less.
+weighs 0.50 kg here. If it comes out a quarter heavier or lighter, the robot weighs 0.25 kg more or less.
 
 On top of "empty", not in the model until you ask for it:
 
@@ -49,9 +49,9 @@ numbers creep up, because the simulated feet slide apart by a few millimeters in
 
 |  | December | Today, empty | With the planned parts | With the whole reserve |
 | --- | --- | --- | --- | --- |
-| Load on a front and on a hind foot, N | 41 and 36 | 52 and 46 | 55 and 47 | 55 and 49 |
-| Hottest drive, standing | 0.44, hind knee | 0.56, hind knee | 0.56, hind knee | 0.59, hind knee |
-| Hottest drive, pose `paw`, the hardest of them | 0.58, hind knee | 0.74, hind knee | 0.77, hind knee | 0.79, hind knee |
+| Load on a front and on a hind foot, N | 41 and 36 | 46 and 41 | 50 and 41 | 50 and 43 |
+| Hottest drive, standing | 0.44, hind knee | 0.51, hind knee | 0.51, hind knee | 0.54, hind knee |
+| Hottest drive, pose `paw`, the hardest of them | 0.58, hind knee | 0.67, hind knee | 0.69, hind knee | 0.71, hind knee |
 
 ## Bodies
 
@@ -59,19 +59,19 @@ Centers in millimeters from the start of the body: x, y, z. For the right side y
 
 | Body | December, kg | center | Today, kg | center | Why |
 | --- | --- | --- | --- | --- | --- |
-| `torso` | 8.698 | -3.3, 0, -12.1 | 9.115 | -2, 0, -14.9 | The four hip modules of [cad/leg](../cad/leg/README.md) instead of the December roll drives with their booms and plates, the camera in the chest, and another allowance or aim for what is not drawn (see above) |
+| `torso` | 8.698 | -3.3, 0, -12.1 | 8.688 | -2.1, 0, -14.5 | The four hip modules of [cad/leg](../cad/leg/README.md) instead of the December roll drives with their booms and plates, the camera in the chest, and another allowance or aim for what is not drawn (see above) |
 | `head` | 0.318 | 16.9, 0, 5.5 | 0.256 | 16.1, 0, 5.3 | Half of the neck's hub moved on to `head_yaw` |
 | `head_yaw` | 0.504 | 47.5, 0, 33.9 | 0.063 | 20, 0, 6.4 | Only the middle stage of the neck. The skull hangs on the new `head_roll` |
 | `head_roll` |  |  | 0.504 | 47.5, 0, 13.9 | New: the skull with horns and frill, which hung on `head_yaw` before |
 | `left_brow`, `right_brow` |  |  | 0.005 | 28.9, -10.9, 5.6 | New: moving brows (D78). The ridge only |
 | `reserve_head`, `reserve_tail`, `reserve_front`, `reserve_back` |  |  | 0.000 | 0, 0, 0 | New: 0 until somebody sets it. The most it may carry stands above |
-| `fl_roll_yoke`, `fr_roll_yoke` | 0.384 | 1, 15.4, 0 | 0.765 | 3.8, 28.6, 4.3 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
-| `fl_upper_link`, `fr_upper_link` | 1.020 | -87.9, 5.9, -10.2 | 1.514 | -80.2, 29.4, -19.6 | Derived from the drawn hind leg: its parts with the front's lengths and the X6. The front leg itself is not drawn |
-| `fl_lower_link`, `fr_lower_link` | 0.145 | 35, 11, -58.3 | 0.273 | 39.6, 1.2, -62.7 | Derived from the drawn hind leg: its parts with the front's lengths and the X6. The front leg itself is not drawn |
-| `fl_foot`, `fr_foot`, `rl_foot`, `rr_foot` | 0.090 | 0, 0, -11.6 | 0.107 | 0, 0, -18.6 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
-| `rl_roll_yoke`, `rr_roll_yoke` | 0.384 | -1, 15.4, 0 | 0.765 | -3.8, 28.6, 4.3 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
-| `rl_upper_link`, `rr_upper_link` | 0.588 | 58.3, 2.5, -68 | 1.075 | 63.3, 17.1, -73.4 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
-| `rl_lower_link`, `rr_lower_link` | 0.144 | -44.7, -8.7, -51.8 | 0.273 | -49, 1.2, -54.8 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
+| `fl_roll_yoke`, `fr_roll_yoke` | 0.384 | 1, 15.4, 0 | 0.646 | 2.1, 23.6, 2.9 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
+| `fl_upper_link`, `fr_upper_link` | 1.020 | -87.9, 5.9, -10.2 | 1.324 | -83.9, 33.5, -15.3 | Derived from the drawn hind leg: its parts with the front's lengths and the X6. The front leg itself is not drawn |
+| `fl_lower_link`, `fr_lower_link` | 0.145 | 35, 11, -58.3 | 0.169 | 38.4, -0.2, -64 | Derived from the drawn hind leg: its parts with the front's lengths and the X6. The front leg itself is not drawn |
+| `fl_foot`, `fr_foot`, `rl_foot`, `rr_foot` | 0.090 | 0, 0, -11.6 | 0.066 | -0.1, 0, -18 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
+| `rl_roll_yoke`, `rr_roll_yoke` | 0.384 | -1, 15.4, 0 | 0.646 | -2.1, 23.6, 2.9 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
+| `rl_upper_link`, `rr_upper_link` | 0.588 | 58.3, 2.5, -68 | 0.878 | 60, 22.1, -70.9 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
+| `rl_lower_link`, `rr_lower_link` | 0.144 | -44.7, -8.7, -51.8 | 0.169 | -47.5, -0.2, -56.2 | The drawn leg in the place of December's tubes: plates, walls, screws, bearings, stops, guards |
 
 ## Joints
 
@@ -109,10 +109,11 @@ Angles in degrees.
 | `tail_pitch` | spring | none | +0.14 N·m at zero, -0.001 N·m per rad | What keeps head and tail in place without power (`balance` in expression.yaml) |
 | `tail_pitch` | commands | -15, 15 | -15, 30 | The most that a program may ask for (`range_deg` in expression.yaml) |
 | `fl_roll`, `fr_roll` | stops | -18, 24 | -16, 24 | At -18° left and right feet could meet (A9 in the decision log) |
-| `fl_roll`, `fl_pitch`, `fr_roll`, `fr_pitch`, `rl_roll`, `rl_pitch`, `rr_roll`, `rr_pitch` | torque at 3.5 to 4° beyond the stop | none | 34 N·m | The rubber of the stops, as calculated in cad/leg/strength.py |
+| `fl_roll`, `fr_roll`, `rl_roll`, `rr_roll` | torque at 3.5 to 4° beyond the stop | none | 34 N·m | The rubber of the stops, as calculated in cad/leg/strength.py |
 | `fl_roll`, `fr_roll` | commands | -18, 24 | -14, 22 | The software limit: the firmware refuses more |
+| `fl_pitch`, `fr_pitch`, `rl_pitch`, `rr_pitch` | torque at 3.5 to 4° beyond the stop | none | 48 N·m | The rubber of the stops, as calculated in cad/leg/strength.py |
 | `fl_pitch`, `fr_pitch`, `rl_pitch`, `rr_pitch` | commands | -38, 38 | -36, 36 | The software limit: the firmware refuses more |
-| `fl_flexion`, `fr_flexion`, `rl_flexion`, `rr_flexion` | torque at 3.5 to 4° beyond the stop | none | 33 N·m | The rubber of the stops, as calculated in cad/leg/strength.py |
+| `fl_flexion`, `fr_flexion`, `rl_flexion`, `rr_flexion` | torque at 3.5 to 4° beyond the stop | none | 32 N·m | The rubber of the stops, as calculated in cad/leg/strength.py |
 | `fl_flexion`, `fr_flexion`, `rl_flexion`, `rr_flexion` | commands | -47, 36 | -45, 34 | The software limit: the firmware refuses more |
 | `fl_ankle`, `fr_ankle`, `rl_ankle`, `rr_ankle` | damping | 0.0909 N·m·s/rad | 0.02 N·m·s/rad | The December review's advice. Nobody has measured it |
 | `rl_roll`, `rr_roll` | stops | -18, 24 | -13.5, 24 | At -18° left and right feet could meet (A9 in the decision log) |
@@ -124,19 +125,19 @@ Sizes and places in millimeters. For the right side y is mirrored.
 
 | Shape | December | Today | Why |
 | --- | --- | --- | --- |
-| `fl_x4_roll_stator_collision`, `fr_x4_roll_stator_collision` | cylinder 55 thick, 61 long, at 332, 76, -40 | cylinder 55 thick, 61 long, at 345, 76, -40 | As drawn: the drive sits further out on the hip module |
-| `fl_hip_carrier_collision`, `fr_hip_carrier_collision` | none | 119 × 78 × 68, at 258, 59, -40 | New: spine, bulkhead and plate of the hip module |
-| `rl_x4_roll_stator_collision`, `rr_x4_roll_stator_collision` | cylinder 55 thick, 61 long, at -332, 76, 0 | cylinder 55 thick, 61 long, at -345, 76, 0 | As drawn: the drive sits further out on the hip module |
-| `rl_hip_carrier_collision`, `rr_hip_carrier_collision` | none | 119 × 78 × 68, at -258, 59, 0 | New: spine, bulkhead and plate of the hip module |
+| `fl_x4_roll_stator_collision`, `fr_x4_roll_stator_collision` | cylinder 55 thick, 61 long, at 332, 76, -40 | cylinder 55 thick, 61 long, at 333, 76, -40 | As drawn: the drive sits further out on the hip module |
+| `fl_hip_carrier_collision`, `fr_hip_carrier_collision` | none | 92 × 65 × 70, at 259, 53, -39 | New: spine, bulkhead and plate of the hip module |
+| `rl_x4_roll_stator_collision`, `rr_x4_roll_stator_collision` | cylinder 55 thick, 61 long, at -332, 76, 0 | cylinder 55 thick, 61 long, at -333, 76, 0 | As drawn: the drive sits further out on the hip module |
+| `rl_hip_carrier_collision`, `rr_hip_carrier_collision` | none | 92 × 65 × 70, at -259, 53, 1 | New: spine, bulkhead and plate of the hip module |
 | `fl_x4_pitch_stator_collision`, `fr_x4_pitch_stator_collision`, `rl_x4_pitch_stator_collision`, `rr_x4_pitch_stator_collision` | cylinder 55 thick, 61 long, at 0, 18, 0 | cylinder 55 thick, 61 long, at 0, 11, 0 | As drawn: closer to the roll axis |
-| `fl_shoulder_yoke_collision`, `fr_shoulder_yoke_collision` | none | 103 × 56 × 100, at -2, 66, -4 | New: the yoke can be touched |
-| `fl_upper_strut`, `fr_upper_strut` | round 22 thick, 128 long, at -47, 0, -43 | 178 × 37 × 50, at -47, 0, -43 | The real width of the drawn link instead of a thin tube |
-| `fl_x6_flexion_stator_collision`, `fr_x6_flexion_stator_collision` | cylinder 80 thick, 68 long, at -94, 5, -5 | cylinder 87 thick, 107 long, at -94, 35, -5 | Outside the thigh (D76), with its bumper |
-| `fl_lower_strut`, `fr_lower_strut` | round 19 thick, 184 long, at 47, 0, -79 | 210 × 18 × 26, at 47, 0, -79 | The real width of the drawn link instead of a thin tube |
-| `rl_shoulder_yoke_collision`, `rr_shoulder_yoke_collision` | none | 103 × 56 × 100, at 2, 66, -4 | New: the yoke can be touched |
-| `rl_upper_strut`, `rr_upper_strut` | round 22 thick, 188 long, at 60, 46, -72 | 238 × 37 × 50, at 60, 0, -72 | The real width of the drawn link instead of a thin tube |
-| `rl_x4_flexion_stator_collision`, `rr_x4_flexion_stator_collision` | cylinder 55 thick, 61 long, at 58, 0, -69 | cylinder 62 thick, 100 long, at 58, 32, -69 | Outside the thigh (D76), with its bumper |
-| `rl_lower_strut`, `rr_lower_strut` | round 19 thick, 184 long, at -60, 0, -70 | 210 × 18 × 26, at -60, 0, -70 | The real width of the drawn link instead of a thin tube |
+| `fl_shoulder_yoke_collision`, `fr_shoulder_yoke_collision` | none | 83 × 56 × 83, at -4, 66, -2 | New: the yoke can be touched |
+| `fl_upper_strut`, `fr_upper_strut` | round 22 thick, 128 long, at -47, 0, -43 | 171 × 36 × 43, at -47, 0, -43 | The real width of the drawn link instead of a thin tube |
+| `fl_x6_flexion_stator_collision`, `fr_x6_flexion_stator_collision` | cylinder 80 thick, 68 long, at -94, 5, -5 | cylinder 109 thick, 118 long, at -94, 41, -5 | Outside the thigh (D76), with its bumper |
+| `fl_lower_strut`, `fr_lower_strut` | round 19 thick, 184 long, at 47, 0, -79 | 208 × 18 × 24, at 47, 0, -79 | The real width of the drawn link instead of a thin tube |
+| `rl_shoulder_yoke_collision`, `rr_shoulder_yoke_collision` | none | 83 × 56 × 83, at 4, 66, -2 | New: the yoke can be touched |
+| `rl_upper_strut`, `rr_upper_strut` | round 22 thick, 188 long, at 60, 46, -72 | 231 × 36 × 43, at 60, 0, -72 | The real width of the drawn link instead of a thin tube |
+| `rl_x4_flexion_stator_collision`, `rr_x4_flexion_stator_collision` | cylinder 55 thick, 61 long, at 58, 0, -69 | cylinder 84 thick, 111 long, at 58, 38, -69 | Outside the thigh (D76), with its bumper |
+| `rl_lower_strut`, `rr_lower_strut` | round 19 thick, 184 long, at -60, 0, -70 | 208 × 18 × 24, at -60, 0, -70 | The real width of the drawn link instead of a thin tube |
 
 ## Sensors and marks that moved
 

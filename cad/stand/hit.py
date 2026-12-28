@@ -29,7 +29,7 @@ from . import model as m
 
 MASSES = Path(L.__file__).with_name("masses.json")
 GEAR = 8600.0                           # N·m/rad between rotor and output of an X4: estimated
-SOLES = {"soft": 140e3, "hard": 550e3}  # N/m: about 55 Shore A, and 88 Shore A
+SOLES = {"soft": 140e3, "hard": 550e3}  # N/m: the leg's own sole under 200 N, and one of 88 Shore A
 FRICTION = 0.85                         # sole on wood, as in the simulated walks
 OUTPUT = 0.0004                         # kg·m2 that turns with a drive's output: estimated
 LIFT, ANKLE_X = 0.033, -0.015           # m, the foot at its fastest in the simulated walk: over the floor, from the hip
@@ -84,6 +84,9 @@ def stance() -> tuple[float, float]:
     """Angles of thigh and lower leg (rad, 0 in the zero pose) when the foot is at its fastest."""
     pitch, flexion = bend(ANKLE_X, -(FLOOR - LIFT - (L.SOLE_DROP + L.SOLE_R) / 1000))
     return pitch, pitch + flexion
+
+
+BACK = 50.0                             # mm that the foot waits behind the bar while somebody measures the play
 
 
 def at_the_bar(back: float = 0.0, bar: float = m.BARS[1]) -> tuple[float, float]:

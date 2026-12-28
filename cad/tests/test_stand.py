@@ -336,13 +336,16 @@ def test_the_page_names_the_numbers_of_the_model():
         f"spoiled at about {round(rig.CELL_N * rig.CELL_SAFE / share, -1):,.0f} N": "load cell",
         f"carries itself and the carriage, {kg:.1f} kg together": "setup C",
         f"steel disc on the carriage it is {heavy:.1f} kg": "setup C",
+        f"presses with {heavy * calc.G * calc.rubbing(calc.SLIDE_MU['waxed'], True)[1]:.0f} N while the leg stands up":
+            "setup C",
         f"needs {dry:.1f} of its {limit:g} N·m to stand up, with wax {waxed:.1f} N·m": "setup C",
         f"rests about {calc.rests():.0f} mm over the plate": "setup C",
         f"wooden stop is {calc.rests() - m.SIT + m.CATCH:.0f} mm lower": "setup C",
         f"by more than {reach.stored()['free_pitch']}° while the leg sits": "setup C",
         f"the hip is {m.WALK_HIP:.0f} mm over the floor": "setup D",
-        f"holds the leg {calc.BACK:.0f} mm behind the bar": "play",
-        f"{calc.ABOVE:.0f} mm above the bolt of the ankle": "play",
+        f"holds the leg {hit.BACK:.0f} mm behind the bar": "play",
+        f"{reach.OVER_KNEE:.0f} mm above the pin of the knee": "play",
+        f"{reach.FROM_ANKLE:.0f} mm from the pin of the ankle": "play",
         f"place 1 is {lever['hip pitch']:.2f}° of the hip pitch, at place 2 it is {lever['knee']:.2f}° of the knee":
             "play",
         f"posts and the leg's spine {m.FACE - m.POST_Y - m.H:.0f} mm are free": "place for a slide",
@@ -352,7 +355,8 @@ def test_the_page_names_the_numbers_of_the_model():
         f"up to about {load()['temperature_c']['limit']} °C after `warm`": "hot drives",
         f"leave a factor of {math.floor(10 * min(up)) / 10:g} or more in every part": "limits",
         f"carriage should move {-hip[1]:.1f} mm toward the post side": "stiffness to look for",
-        f"around the knee the leg stays at least {math.floor(knee)} mm away from the clear sheet": "room for a bumper",
+        f"The knee has room as well: around it the leg stays at least {math.floor(knee)} mm away from the clear sheet":
+            "clear sheet",
     }
     assert fast > 3.0 and "swings with 3 m/s and more" in plain(README)
     assert not missing(numbers, README)

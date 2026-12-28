@@ -670,39 +670,46 @@ def step_08() -> None:
     ], new=lambda i: i.group == "bar", eye=(-1.2, 0.42, 0.62), size=(1080, 900))
 
 
-def gauge(tip: Point, base: Point) -> list[Item]:
-    """A dial gauge on a magnetic foot, drawn roughly. Its tip touches something on the toe side."""
-    x, y, z = tip
-    dial = cq.Workplane("XZ").circle(28).extrude(20).translate((x - 72, y + 10, z))
-    stem = cq.Workplane("YZ").circle(4).extrude(30).translate((x - 46, y, z)).union(
-        cq.Workplane("YZ").circle(2).extrude(18).translate((x - 18, y, z)))
+def gauge(name: str, tip: Point, down: float) -> list[Item]:
+    """The dial of a gauge and its stem, drawn roughly. Its tip touches something on the toe side. down: degrees by
+    which the stem points down."""
+    dial = cq.Workplane("XZ").circle(28).extrude(20).translate((-72, 10, 0))
+    stem = cq.Workplane("YZ").circle(4).extrude(30).translate((-46, 0, 0)).union(
+        cq.Workplane("YZ").circle(2).extrude(18).translate((-18, 0, 0)))
+    dial, stem = (shape.rotate((0, 0, 0), (0, 1, 0), down).translate(tip) for shape in (dial, stem))
+    return [extra(name, "#f0f2f4", dial, STEP["bar"]), extra(f"{name} stem", "#8a939c", stem, STEP["bar"])]
+
+
+def holder(dial: Point, base: Point) -> list[Item]:
+    """The magnetic foot, its post, and the arm to the middle of the dial."""
     foot = cq.Workplane("XY").box(60, 50, 55, centered=(True, True, False)).translate(base)
-    post = cq.Workplane("XY").circle(6).extrude(z + 25 - base[2]).translate(base)
-    arm = Tube([(base[0], base[1], z + 14), ((base[0] + x - 72) / 2, (base[1] + y + 16) / 2, z + 14),
-                (x - 72, y + 16, z + 14)], 10.0)
-    items = [extra("gauge", "#f0f2f4", dial, STEP["bar"]), extra("gauge stem", "#8a939c", stem, STEP["bar"]),
-             extra("gauge foot", "#b23a2c", foot, STEP["bar"]), extra("gauge post", "#8a939c", post, STEP["bar"])]
+    post = cq.Workplane("XY").circle(6).extrude(dial[2] + 25 - base[2]).translate(base)
+    x, y, z = dial[0], dial[1] + 16, dial[2] + 14
+    arm = Tube([(base[0], base[1], z), ((base[0] + x) / 2, (base[1] + y) / 2, z), (x, y, z)], 10.0)
     COLORS["gauge arm"] = "#8a939c"
-    return items + [Item("gauge arm", Bought("gauge arm", "", cq.Workplane("XY")), cq.Location(), "extra", STEP["bar"],
-                         arm)]
+    return [extra("gauge foot", "#b23a2c", foot, STEP["bar"]), extra("gauge post", "#8a939c", post, STEP["bar"]),
+            Item("gauge arm", Bought("gauge arm", "", cq.Workplane("XY")), cq.Location(), "extra", STEP["bar"], arm)]
 
 
 @picture
 def step_08b() -> None:
     """Measuring the play: the leg behind the bar, a gauge on the rig's steel disc."""
-    hip, pose = at_the_bar(calc.BACK)
+    hip, pose = at_the_bar(hit.BACK)
     disc = Item("disc", rig.disc(S), cq.Location(cq.Vector(-265, 0, 0)), "extra", STEP["bar"])
-    knee = on_leg(hip, pose, "thigh", (leg.KNEE[0], 15.5, leg.KNEE[1]))
-    tip = (knee[0] - 32.5, knee[1], knee[2])
-    ankle = on_leg(hip, pose, "shank", (leg.ANKLE[0], 0.0, leg.ANKLE[1]))
+    places = [reach.stored()["gauge"][joint] for joint in ("hip pitch", "knee")]
+    one, two = ((x, y, z + hip) for x, y, z in (place["tip"] for place in places))
+    knee = on_leg(hip, pose, "thigh", (leg.KNEE[0], leg.THIGH_OUT[0], leg.KNEE[1]))
+    toe = on_leg(hip, pose, "foot", (leg.SOLE_STRAIGHT / 2 + leg.SOLE_R, 0.0, leg.ANKLE[1] - leg.SOLE_DROP))
     items = shorter(m.setup("D").items, 0, hip + 60, *POSTS, "bar heel", "bar toe")
     items = [i for i in items if "hanger upper" not in i.name and not i.name.startswith("earth screw carriage")]
-    shot("step-08b", items + the_leg(hip, pose) + [disc] + gauge(tip, (-180, 72, 6)), [
-        ("place 1, for the hip pitch: the rear edge of the outer thigh plate, as high as the bolt of the knee", tip,
-         "left"),
-        (f"place 2, for the knee: the rear edge of the lower leg, {calc.ABOVE:.0f} mm above the bolt of the ankle",
-         (ankle[0] - 19, 0, ankle[2] + calc.ABOVE), "right"),
-        ("push the leg at the same place with one finger", (knee[0] - 10, 20, knee[2] - 20), "left"),
+    shot("step-08b", [*items, *the_leg(hip, pose), disc, *gauge("gauge 1", one, places[0]["down"]),
+                      *holder((one[0] - 72, *one[1:]), (-180, 72, 6)), *gauge("gauge 2", two, places[1]["down"])], [
+        (f"place 1, for the hip pitch: the rear edge of the outer thigh plate, {reach.OVER_KNEE:.0f} mm above the pin "
+         "of the knee", one, "left"),
+        ("place 1: push here with one finger. Place 2: push the front of the foot up, then down", knee, "left"),
+        (f"place 2, for the knee: the straight edge of the lower leg, {reach.FROM_ANKLE:.0f} mm from the pin of the "
+         "ankle. The same gauge, now square to that edge", two, "right"),
+        ("the front of the foot", toe, "left"),
         ("dial gauge on its magnetic foot", "gauge foot"),
         ("steel disc of the rig, for the magnet", (-330, 60, 6)),
     ], eye=(-1.3, 0.55, 0.45), size=(1080, 1000), title="Measuring the play of hip pitch and knee")

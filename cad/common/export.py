@@ -19,6 +19,11 @@ from xml.sax.saxutils import escape
 
 import cadquery as cq
 import ezdxf
+import numpy as np
+from OCP.BRep import BRep_Tool
+from OCP.BRepMesh import BRepMesh_IncrementalMesh
+from OCP.TopAbs import TopAbs_Orientation
+from OCP.TopLoc import TopLoc_Location
 
 from robot.definition import ROOT, load
 
@@ -56,9 +61,23 @@ def slug(part: Part) -> str:
     return f"{part.number}_{re.sub(r'[^a-z0-9]+', '_', part.name.lower()).strip('_')}"
 
 
+def _shared(text: str) -> str:
+    """The same STEP file with every direction, point and vector written once. Engraved letters repeat most of them."""
+    for kind in ("DIRECTION", "CARTESIAN_POINT", "VECTOR"):
+        first: dict[str, str] = {}
+        same: dict[str, str] = {}
+
+        def once(found: re.Match, first=first, same=same) -> str:
+            same[found[1]] = first.setdefault(found[2], found[1])
+            return found[0] if same[found[1]] == found[1] else ""
+        text = re.sub(rf"#(\d+) = ({kind}\([^;]*\));\n", once, text)
+        text = re.sub(r"#(\d+)", lambda found, same=same: "#" + same.get(found[1], found[1]), text)
+    return text
+
+
 def _step(part: Part, path: Path, small: bool = False) -> None:
     cq.exporters.export(part.solid, str(path), opt={"write_pcurves": False} if small else None)
-    text = path.read_text()
+    text = _shared(path.read_text()) if small else path.read_text()
 
     def quoted(words: str) -> str:
         return "'" + words.encode("ascii", "replace").decode().replace("'", "''") + "'"
@@ -100,11 +119,58 @@ def _dxf(part: Part, path: Path) -> None:
     drawing.saveas(path)
 
 
+def _triangles(shape: cq.Shape, near: float, turn: float) -> tuple[list[tuple], list[tuple[int, int, int]]]:
+    """OpenCASCADE's mesh of each face. CadQuery's own `tessellate` measures its tolerance in shares of an edge: at the
+    round end of a mold that was 0.7 mm."""
+    shape = shape.copy()                                        # the model keeps no mesh of ours
+    BRepMesh_IncrementalMesh(shape.wrapped, near, False, turn)
+    points: list[tuple] = []
+    triangles: list[tuple[int, int, int]] = []
+    for face in shape.Faces():
+        place = TopLoc_Location()
+        net = BRep_Tool.Triangulation_s(face.wrapped, place)
+        first, back = len(points) - 1, face.wrapped.Orientation() == TopAbs_Orientation.TopAbs_REVERSED
+        points += [net.Node(i + 1).Transformed(place.Transformation()).Coord() for i in range(net.NbNodes())]
+        for i in range(net.NbTriangles()):
+            a, b, c = net.Triangle(i + 1).Get()
+            triangles.append((first + a, first + c, first + b) if back else (first + a, first + b, first + c))
+    return points, triangles
+
+
+def skin(part: Part, small: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """Corners (mm) and triangles of the printed part, within 0.07 mm, or 0.1 mm if small. Each edge belongs to exactly
+    two triangles.
+
+    Where a rounding ends in a tip, two faces lay the same thin triangles back to back. Those go: a print service that
+    checks its files would call them an error."""
+    points, triangles = _triangles(part.solid.val(), *((0.06, 0.8) if small else (0.03, 0.2)))
+    corners, number = np.unique(np.round(points, 4) + 0.0, axis=0, return_inverse=True)
+    left: dict[tuple[int, ...], list[int]] = {}
+    for triangle in number.reshape(-1)[np.array(triangles)].tolist():
+        key = tuple(sorted(triangle))
+        if len(set(key)) == 3 and left.pop(key, None) is None:
+            left[key] = triangle
+    faces = np.array(list(left.values()))
+    ways = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
+    there, back = ({tuple(way) for way in side.tolist()} for side in (ways, ways[:, ::-1]))
+    if len(there) != len(ways) or there != back:
+        raise RuntimeError(f"{part.number}: the mesh for the printer is not closed")
+    used, faces = np.unique(faces, return_inverse=True)
+    return corners[used], faces.reshape(-1, 3)
+
+
 def _3mf(part: Part, path: Path, small: bool = False) -> None:
-    cq.exporters.export(part.solid, str(path), tolerance=0.03, angularTolerance=0.4 if small else 0.1)
+    cq.exporters.export(part.solid, str(path), tolerance=1.0, angularTolerance=1.0)     # its mesh is replaced below
     with zipfile.ZipFile(path) as archive:
         files = {name: archive.read(name) for name in archive.namelist()}
     model = files["3D/3dmodel.model"].decode()
+    corners, faces = skin(part, small)
+    rows = {"vertices": [f'<vertex x="{x}" y="{y}" z="{z}"/>' for x, y, z in corners.tolist()],
+            "triangles": [f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in faces.tolist()]}
+    for tag, lines in rows.items():
+        model, found = re.subn(rf"<{tag}>.*?</{tag}>", f"<{tag}>{''.join(lines)}</{tag}>", model, flags=re.S)
+        if found != 1:
+            raise RuntimeError(f"{part.number}: the 3MF writer has changed, the mesh could not be put in")
     facts = {"Title": f"{part.number} {part.name}", "Designer": f"{AUTHOR}, {ORGANIZATION}", "Copyright": f"{CREDIT}. {SOURCE}",
              "LicenseTerms": LICENSE}
     model = re.sub(r'<metadata name="CreationDate">[^<]*</metadata>', "".join(
@@ -120,9 +186,14 @@ def _3mf(part: Part, path: Path, small: bool = False) -> None:
 
 
 def _stl(part: Part, path: Path, small: bool = False) -> None:
-    cq.exporters.export(part.solid, str(path), tolerance=0.03, angularTolerance=0.4 if small else 0.1)
-    data = path.read_bytes()
-    path.write_bytes(f"{part.number} {CREDIT} {LICENSE}".encode()[:80].ljust(80, b" ") + data[80:])
+    corners, faces = skin(part, small)
+    rows = np.zeros(len(faces), dtype=[("normal", "<f4", 3), ("corners", "<f4", (3, 3)), ("nothing", "<u2")])
+    a, b, c = (corners[faces[:, i]] for i in range(3))
+    square = np.cross(b - a, c - a)
+    rows["normal"] = square / np.maximum(np.linalg.norm(square, axis=1, keepdims=True), 1e-30)
+    rows["corners"] = np.stack([a, b, c], 1)
+    head = f"{part.number} {CREDIT} {LICENSE}".encode()[:80].ljust(80, b" ")
+    path.write_bytes(head + np.uint32(len(faces)).tobytes() + rows.tobytes())
 
 
 def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset[str] = frozenset(),
@@ -131,8 +202,8 @@ def write(parts: list[Part], group: str, *, check: bool = False, flat: frozenset
     """Writes the files of every part. With check=True it only reports what is out of date.
 
     flat: numbers of the parts that also get a DXF. views: extra drawing views by part number. packed: see drawing.draw.
-    small: parts with a lot of engraved text. Their files take a third of the room: small arcs get fewer corners, still
-    within 0.03 mm, and the STEP file leaves out the curves that every program can work out again.
+    small: parts with a lot of engraved text. Their files take a third of the room: small arcs get fewer corners, and
+    the STEP file writes each point once and leaves out the curves that every program can work out again.
     """
     revision = load()["design_revision"]
     stale = []

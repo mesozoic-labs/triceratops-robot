@@ -79,13 +79,15 @@ COVERS = ("_upper_limb_cover", "_lower_limb_cover")
 YAW_SHARE = 0.5
 BROW_RIDGE = 0.005                          # kg: 45 x 11 x 8 mm of nylon with its axle
 # The sole as MuJoCo wants it (solref, solimp), and how hard that makes a foot that stands flat: so many N more for each
-# millimeter, between 100 and 200 N. These are the numbers of the training model. Nobody has derived them from a sole.
+# millimeter, between 100 and 200 N. These are the numbers of the training model. Nobody has derived them from a sole:
+# the one that is drawn in cad/leg gives way about three times as much. How hard they make a foot depends on the robot's
+# mass too.
 # For another sole look for numbers with which test_a_foot_is_as_hard_as_it_says passes. The floor counts half: MuJoCo
 # takes the mean of both. [0.012, 1] with [0.85, 0.93, 0.006], for example, make 165 N/mm.
 # impratio: how much harder friction is than the sole. MuJoCo lets every foot creep while something pushes it sideways,
 # and the softer the sole, the faster. A real sole does not. So a softer sole needs a larger number, 23 in the example.
 # Without it the robot fails the main repository's test of standing still. test_the_feet_hardly_creep notices it.
-SOLE = {"newton_per_mm": 460, "solref": [0.006, 1], "solimp": [0.93, 0.99, 0.002], "impratio": 10}
+SOLE = {"newton_per_mm": 415, "solref": [0.006, 1], "solimp": [0.93, 0.99, 0.002], "impratio": 10}
 
 DERIVED = "from the hind leg's parts with the front's lengths, not drawn yet"
 
@@ -136,8 +138,7 @@ def leg_bodies(leg: str, pieces: list, start: dict[str, np.ndarray], side: int) 
             elif p.kind == "made":
                 parts.append(part(f"{leg}_{snake(p.name)}", p.kg, at, inertia, *about, id=p.number))
             else:
-                kind = "bearings" if "RS" in p.number or p.number.startswith("BUSH") else \
-                    "rod_ends" if p.number.startswith("ROD-END") else "screws_pins_and_springs"
+                kind = "bearings" if p.number.startswith(("BUSH-", "IR-", "THRUST-")) else "screws_pins_and_springs"
                 gathered.setdefault(f"{leg}_{body}_{kind}", []).append(part("", p.kg, at, inertia, *about))
         for name, few in gathered.items():
             kg, at, inertia = summed(few)
@@ -228,19 +229,18 @@ def leg_shapes(leg: str, pieces: list, start: dict[str, np.ndarray], meshes: dic
     out["roll_yoke"].append(box(f"{leg}_shoulder_yoke_collision", low - start["roll_yoke"], high - start["roll_yoke"],
                                 contact="upper"))
 
-    # A box along each link. Its half width in the leg plane is that of the plate behind the hip axis, and of the ring
-    # around the knee: there nothing else is in the way.
-    for name, body, of, sides, one, two in (
-            ("upper_strut", "upper_link", P.NEEDED["upper"], P.NEEDED["upper"], "hip", "knee"),
-            ("lower_strut", "lower_link", P.NEEDED["lower middle"], P.NEEDED["lower"], "knee", "ankle")):
+    # A box along each link. Its half width in the leg plane is how far the upper link reaches behind the hip axis:
+    # there its drive is not in the way. The lower link is a straight bar, so its own width between the axes counts.
+    for name, body, of, one, two in (("upper_strut", "upper_link", P.NEEDED["upper"], "hip", "knee"),
+                                     ("lower_strut", "lower_link", P.NEEDED["lower"], "knee", "ankle")):
         along = axes[two] - axes[one]
         length = float(np.linalg.norm(along))
         along = along / length
         corners = np.vstack([named[n].corners for n in of]) - axes[one]
-        half = float(-(corners @ along).min())
-        across = np.vstack([named[n].corners for n in sides])[:, 1]
+        far, beside = corners @ along, np.abs(corners @ np.cross(along, (0.0, 1.0, 0.0)))
+        half = float(-far.min() if body == "upper_link" else beside[(far > 0) & (far < length)].max())
         out[body].append({"name": f"{leg}_{name}", "type": "box", "at": along * length / 2,
-                          "size": [length / 2 + half, float(np.abs(across).max()), half],
+                          "size": [length / 2 + half, float(np.abs(corners[:, 1]).max()), half],
                           "axes": [*along, 0, 1, 0], "contact": "upper" if body == "upper_link" else "distal"})
     around = named.get(P.BUMPER, named["knee drive"]).corners
     middle = (named["knee drive"].corners.min(0) + named["knee drive"].corners.max(0)) / 2

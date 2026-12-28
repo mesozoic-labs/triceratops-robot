@@ -13,7 +13,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from OCP.BRepAdaptor import BRepAdaptor_Curve  # noqa: E402
 from OCP.BRepLib import BRepLib  # noqa: E402
+from OCP.GCPnts import GCPnts_TangentialDeflection  # noqa: E402
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt  # noqa: E402
 from OCP.HLRAlgo import HLRAlgo_Projector  # noqa: E402
 from OCP.HLRBRep import HLRBRep_Algo, HLRBRep_HLRToShape  # noqa: E402
@@ -53,8 +55,9 @@ def outline(shape: cq.Shape, eye: Vec, up: Vec) -> tuple[list, list]:
                 continue
             BRepLib.BuildCurves3d_s(compound)
             for edge in cq.Shape.cast(compound).Edges():
-                count = 2 if edge.geomType() == "LINE" else 40 if edge.Length() < 12 else 120
-                out.append([(p.x, p.y) for p in edge.positions([i / (count - 1) for i in range(count)])])
+                corners = GCPnts_TangentialDeflection(BRepAdaptor_Curve(edge.wrapped), 0.2, 0.01)      # rad, mm
+                points = [corners.Value(i + 1) for i in range(corners.NbPoints())]
+                out.append([(p.X(), p.Y()) for p in points])
         return out
 
     return (lines(edges.VCompound(), edges.Rg1LineVCompound(), edges.OutLineVCompound()), lines(edges.HCompound(), edges.OutLineHCompound()))
@@ -181,6 +184,36 @@ def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] =
                          name.split()[0]))
             label += 1
 
+    # Title block, bottom right. It grows upward with the number of notes.
+    made = {"mill": "CNC milled", "turn": "Turned", "print": "3D printed", "cut": "Laser or waterjet cut",
+            "rout": "Routed, not laser cut", "cast": "Cast in a printed mold", "hand": "Sawn and drilled by hand",
+            "scissors": "Cut out with scissors"}[part.process]
+    fits = any(f.fit for f in part.features)
+    material = part.material[0].upper() + part.material[1:]
+    lines = [
+        (f"{part.number}  {part.name}", 11, "bold"),
+        (f"{material}. {made}." + (f" Stock: {part.stock}." if part.stock else ""), 7.5, "normal"),
+        (f"Finish: {part.finish or 'as machined, all edges broken 0.2 to 0.5 mm'}", 7, "normal"),
+        ("Tolerance ISO 2768-mK unless the table gives a fit." + (" Fits: H7, H8 as in ISO 286." if fits else ""),
+         7, "normal"),
+        *((note, 7, "normal") for note in part.notes),
+        ("The STEP file is the master for the shape. This sheet adds threads and fits."
+         + (" The DXF shows only what goes right through." if flat else ""), 7, "normal"),
+        (f"Quantity per assembly: {part.quantity}    Mass {part.mass_kg * 1000:.0f} g    Units mm    Design {revision}",
+         7, "normal"),
+        (f"{CREDIT}. License {LICENSE}.", 6, "normal"),
+        (SOURCE, 6, "normal"),
+    ]
+    written = [(row, points, weight) for text, points, weight in lines
+               for row in _wrap(text, 62 if points > 10 else 84)]
+    ceiling = max(72.0, 14.0 + 0.52 * sum(points for _, points, _ in written))
+    paper.plot([284, 412], [ceiling, ceiling], "k", lw=0.8)
+    paper.plot([284, 284], [8, 289], "k", lw=0.8)
+    y = ceiling - 4.0
+    for row, points, weight in written:
+        paper.text(288, y, row, fontsize=points, weight=weight, va="top")
+        y -= points * 0.52
+
     # Hole table on the right.
     x, y = 288.0, 282.0
     paper.text(x, y, "Holes, from the red corner of each view (mm)", fontsize=7.5, weight="bold", va="top")
@@ -191,7 +224,7 @@ def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] =
         for offset, value in zip((0, 9, 22, 35), row[:4]):
             paper.text(x + offset, y, value, fontsize=size, va="top", weight="bold" if row[0] == "Hole" else "normal")
         y -= step
-        if y < 74:
+        if y < ceiling + 2:
             paper.text(x, y, "Table continues in the STEP file", fontsize=5, va="top", color="tab:red")
             break
     if packed and not rows:
@@ -199,29 +232,6 @@ def draw(part: Part, path: str, *, revision: str, extra_views: tuple[str, ...] =
     if slanted:
         paper.text(x, y - 1, f"{len(slanted)} hole(s) at an angle: see the STEP file", fontsize=5.5, va="top")
 
-    # Title block.
-    paper.plot([284, 412], [72, 72], "k", lw=0.8)
-    paper.plot([284, 284], [8, 289], "k", lw=0.8)
-    made = {"mill": "CNC milled", "turn": "Turned", "print": "3D printed", "cut": "Laser or waterjet cut",
-            "rout": "Routed, not laser cut", "hand": "Sawn and drilled by hand", "scissors": "Cut out with scissors"}[part.process]
-    fits = any(f.fit for f in part.features)
-    lines = [
-        (f"{part.number}  {part.name}", 11, "bold"),
-        (f"{part.material}. {made}." + (f" Stock: {part.stock}." if part.stock else ""), 7.5, "normal"),
-        (f"Finish: {part.finish or 'as machined, all edges broken 0.2 to 0.5 mm'}", 7, "normal"),
-        ("Tolerance ISO 2768-mK unless the table gives a fit." + (" Fits: H7, H8 as in ISO 286." if fits else ""), 7, "normal"),
-        *((note, 7, "normal") for note in part.notes),
-        ("The STEP file is the master for the shape. This sheet adds threads and fits."
-         + (" The DXF shows only what goes right through." if flat else ""), 7, "normal"),
-        (f"Quantity per assembly: {part.quantity}    Mass {part.mass_kg * 1000:.0f} g    Units mm    Design {revision}", 7, "normal"),
-        (f"{CREDIT}. License {LICENSE}.", 6, "normal"),
-        (SOURCE, 6, "normal"),
-    ]
-    y = 68.0
-    for text, points, weight in lines:
-        for row in _wrap(text, 62 if points > 10 else 84):
-            paper.text(288, y, row, fontsize=points, weight=weight, va="top")
-            y -= points * 0.52
     fig.savefig(path, metadata={
         "Title": f"{part.number} {part.name}", "Author": f"{AUTHOR}, {ORGANIZATION}", "Subject": f"{CREDIT}. {SOURCE}. License {LICENSE}.",
         "CreationDate": None, "ModDate": None, "Producer": None, "Creator": "cad/common/drawing.py"})

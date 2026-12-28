@@ -13,7 +13,19 @@ Pose = tuple[float, ...]
 
 
 def mesh(shape: cq.Shape, tolerance: float = 0.05, angle: float = 0.25) -> manifold3d.Manifold:
-    """A watertight mesh of a solid. Round faces are at most `tolerance` mm inside the true surface."""
+    """A watertight mesh of a solid. A cylinder lies up to angle² / 32 of its radius inside the true surface, 0.06 mm at
+    a radius of 30 mm. A ball or a rounded edge lies up to angle² / 4 of it inside, 0.2 mm at a radius of 12 mm.
+    `tolerance` counts for other curves, as a part of the length of each edge."""
+    try:
+        return _mesh(shape, tolerance, angle)
+    except manifold3d.ManifoldError:                            # now and then a face gets no triangles: try finer
+        try:
+            return _mesh(shape.copy(), 0.6 * tolerance, 0.8 * angle)
+        except manifold3d.ManifoldError as error:
+            raise ValueError("no watertight mesh") from error
+
+
+def _mesh(shape: cq.Shape, tolerance: float, angle: float) -> manifold3d.Manifold:
     solids = shape.Solids()
     if not solids:
         raise ValueError("not a solid")
@@ -40,7 +52,8 @@ class Gap:
 
     def __str__(self) -> str:
         where = ", ".join(f"{q:g}" for q in self.pose)
-        return f"{self.distance:.2f} mm" + (f", OVERLAP {self.overlap:.1f} mm3" if self.overlap else "") + f" at ({where})"
+        overlap = f", OVERLAP {self.overlap:.1f} mm3" if self.overlap else ""
+        return f"{self.distance:.2f} mm{overlap} at ({where})"
 
 
 def smallest_gaps(bodies: dict[str, dict[str, manifold3d.Manifold]], place: Callable[[str, Pose], np.ndarray],

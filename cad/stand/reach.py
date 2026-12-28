@@ -12,10 +12,12 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import math
 import sys
 from functools import lru_cache
 from pathlib import Path
 
+import cadquery as cq
 import manifold3d
 import numpy as np
 
@@ -26,6 +28,7 @@ from cad.leg import layout as L
 from cad.leg import sweep
 from cad.leg.assembly import as_json
 
+from . import hit
 from . import model as m
 
 RESULT = Path(__file__).with_name("reach.json")
@@ -38,6 +41,12 @@ MOVING = ("yoke", "thigh", "crank", "rod", "shank", "foot")
 AIR = {"A": 10.0, "B": 5.0, "C": 5.0, "D": 5.0}         # the leg keeps this much from the stand in each setup
 ROLL_D = 6.0                            # degrees of roll, both ways, that the program for the bar may use
 STANDS = 15.0                           # mm: a foot this close to the plate counts as standing, the poses are 6° apart
+# Where a gauge reads the play of hip pitch and knee while the leg waits behind the bar. There its stem stands square to
+# the edge of the leg, so it does not show that the edge slides along. trike_bench/stumble.py gets both numbers
+OVER_KNEE = 17.0                       # mm over the knee's pin: there the rear edge of the outer thigh plate is upright
+FROM_ANKLE = 40.0                      # mm from the ankle's pin along the straight upper edge of the lower leg. Not on
+#                                         the foot: the spring of the ankle gives
+PLAY = 0.15                             # degrees that the joint turns to try it out
 Poses = list[tuple[float, float, float, float]]
 
 
@@ -249,23 +258,62 @@ def free_pitch(bodies: list[sweep.Body], roll: float = 0.0) -> int:
 
 def ways_in(leg: Assembly, bodies: list[sweep.Body]) -> list[list]:
     """The leg is put together on the stand in setup A, without the guard's sheet. How close do its three assemblies
-    come to the stand on their way in? [gap, what moves, what it passes]. The ways are those of cad.leg.check."""
+    come to the stand on their way in? [gap, what moves, what it passes]."""
+    from cad.leg.check import WAYS_OUT
+
     stand = [Fixed(i, m.hip_free()) for i in m.setup("A").items
              if i.group not in ("reference", "carriage", "box") and i.name != "guard sheet"]
     drive = [sweep.body("yoke", "pitch drive", mesh(leg["pitch drive"].shape, 0.2, 0.5))]
-    ways = {"yoke frame": ([b for b in bodies if b.group == "yoke"], (70.0, 0.0, 0.0)),
-            "pitch drive": (drive, (0.0, 0.0, -150.0)),
-            "leg": ([b for b in bodies if b.group in ("thigh", "crank", "rod", "shank", "foot")], (0.0, 80.0, 0.0))}
+    moves = {"yoke frame": [b for b in bodies if b.group == "yoke"], "pitch drive": drive,
+             "leg": [b for b in bodies if b.group in ("thigh", "crank", "rod", "shank", "foot")]}
     out = []
-    for name, (own, way) in ways.items():
+    for name, own in moves.items():
+        corners = np.cumsum([np.zeros(3)] + [np.array(way) * long for way, long in WAYS_OUT[name]], axis=0)
+        spots = [one + (two - one) * k / 10 for one, two in zip(corners, corners[1:]) for k in range(11)]
         best = [NEAR, name, "nothing"]
         for part in stand:
-            for k in range(11):
+            for at in spots:
                 place = np.eye(4)
-                place[:3, 3] = np.array(way) * k / 10
+                place[:3, 3] = at
                 if (gap := exact(part, own, place, best[0])[0]) < best[0]:
                     best = [round(gap, 1), name, part.name]
         out.append(best)
+    return out
+
+
+def gauge(whole: Assembly, joint: str, bar: float, more: float = 0.0) -> tuple[cq.Vector, cq.Vector, float]:
+    """Where the tip of the gauge touches the leg behind this bar, mm from the hip pitch axis, the way its stem points,
+    and how far it is from the joint. more: degrees that the joint has turned since the gauge was set."""
+    bent = hit.at_the_bar(hit.BACK, bar)
+    knee = 1000 * hit.turned(np.array(bent[0]), hit.KNEE)
+    shank = 1000 * hit.turned(np.array(sum(bent)), hit.SHANK)
+    pose = [0.0, math.degrees(bent[0]), math.degrees(bent[1]), 0.0]
+    if joint == "hip pitch":
+        parts, spot, way, y = ("outer plate",), (knee[0], knee[1] + OVER_KNEE), (1.0, 0.0), sum(L.THIGH_OUT) / 2
+        arm, pose[1] = -spot[1], pose[1] + more
+    else:
+        up = -shank / np.linalg.norm(shank)
+        parts, spot, way, y = ("link box", "link cover"), knee + shank + FROM_ANKLE * up, (up[1], -up[0]), 0.0
+        arm, pose[2] = float(np.linalg.norm(shank)) - FROM_ANKLE, pose[2] + more
+    way = cq.Vector(way[0], 0.0, way[1])
+    stands = cq.Vector(spot[0], y, spot[1]) - way * 100.0
+    line = cq.Edge.makeLine(stands, stands + way * 200.0)
+    meets = [line.intersect(item.shape.moved(L.location(L.place(item.group, tuple(pose)))))
+             for item in whole.items if item.name in parts]
+    return min((v.Center() for shape in meets for v in shape.Vertices()), key=lambda at: (at - stands).Length), way, arm
+
+
+def gauges(whole: Assembly) -> dict:
+    """For both joints: tip and stem of the gauge behind the usual bar, and what it shows of a known play with each."""
+    out = {}
+    for joint in ("hip pitch", "knee"):
+        shows = []
+        for bar in m.BARS:
+            (tip, way, arm), (turned, *_) = (gauge(whole, joint, bar, more) for more in (0.0, PLAY))
+            shows.append(round(math.degrees(abs((turned - tip).dot(way)) / arm), 3))
+        tip, way, _ = gauge(whole, joint, m.BARS[1])
+        out[joint] = {"tip": [round(v, 1) for v in tip.toTuple()],
+                      "down": round(math.degrees(math.atan2(-way.z, way.x)), 1) + 0.0, f"shows_{PLAY}_as": shows}
     return out
 
 
@@ -282,7 +330,8 @@ def measure() -> dict:
     points = hulls(whole)
     parts = [b for b in sweep.bodies(whole, 0.2) if b.group in MOVING]
     found = {"made_for": {"leg": leg_number(), "stand": stand_number()}, "problems": [], "closest": {},
-             "free_pitch": free_pitch(parts), "ways_in": ways_in(whole, parts), "room": sweep_room(points)}
+             "free_pitch": free_pitch(parts), "ways_in": ways_in(whole, parts), "gauge": gauges(whole),
+             "room": sweep_room(points)}
     print("ways in", found["ways_in"], "free pitch", found["free_pitch"], flush=True)
     for letter in m.SETUPS:
         found["closest"][letter] = {}
@@ -294,6 +343,9 @@ def measure() -> dict:
             print(letter, round(hip), near[:3], flush=True)
     found["problems"] += [f"{what} comes to {gap} mm from {other} on its way in"
                           for gap, what, other in found["ways_in"] if gap < 10.0]
+    found["problems"] += [f"at the {joint} a gauge shows {shows}° instead of {PLAY}°: the leg's edge slopes there"
+                          for joint, place in found["gauge"].items() for shows in place[f"shows_{PLAY}_as"]
+                          if abs(shows - PLAY) > 0.1 * PLAY]
     return found
 
 

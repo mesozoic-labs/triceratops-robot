@@ -1,7 +1,7 @@
 """The left hind leg put together: every part, screw and pin in its place, the order they go in, and how the leg moves.
 
 `leg()` returns the assembly at the zero pose. Each item has a group (what moves together, see `layout.place`) and a
-step (the order of assembly, see `STEPS`). The variants differ only in what an X6 at the pitch or the knee joint needs.
+step (the order of assembly, see `STEPS`). There are two variants: an X4 at the knee, or an X6.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import cadquery as cq
 from cad.common.assembly import Assembly, pointing
 from cad.common.drives import Drive, _place
 from cad.common.export import shape_figures
-from cad.common.fasteners import Bought, Screw, bearing, nut, pin
+from cad.common.fasteners import Bought, Screw, pin
 from cad.common.part import Part
 
 from . import bought as B
@@ -34,7 +34,7 @@ def turned(degrees: float, z: float = 0.0) -> cq.Location:
 
 
 def outboard(x: float, y: float, z: float, angle: float = 0.0) -> cq.Location:
-    """A frame whose z points outboard, for what is seen from the outside: trunnion, axle, washer."""
+    """A frame whose z points outboard, for what is seen from the outside."""
     c, s = L.polar(1.0, angle)
     return cq.Plane(origin=(x, y, z), xDir=(c, 0, s), normal=(0, 1, 0)).location
 
@@ -66,119 +66,86 @@ def fasten(a: Assembly, holder: str, *tags: str) -> None:
                   step=number(joint.step))
 
 
-def leg(pitch: str = "X4", knee: str = "X4", cell: bool = False, words: bool = False) -> Assembly:
-    """pitch, knee: the drive at that joint. cell: with the load cell in the foot instead of the dummy. words: with the
-    text that is engraved on the front guard, for pictures; it changes nothing else and takes a few seconds more."""
-    return _leg(pitch, knee, cell, words)
+def leg(pitch: str = "X4", knee: str = "X4", words: bool = False) -> Assembly:
+    """pitch, knee: the drive at that joint. The yoke takes an X4 only: the hip needs a fifth less torque than the knee.
+    words: with the text that is engraved on the front guard, for pictures; it changes nothing else and takes a few
+    seconds more."""
+    if pitch != "X4":
+        raise ValueError(f"the yoke carries an X4 at the hip pitch, not an {pitch}")
+    return _leg(knee, words)
 
 
 @lru_cache
-def _leg(pitch: str, knee: str, cell: bool, words: bool) -> Assembly:
-    a = Assembly(f"hind leg, pitch {pitch}, knee {knee}")
-    a.drives = {"roll": "X4", "pitch": pitch, "knee": knee}
+def _leg(knee: str, words: bool) -> Assembly:
+    a = Assembly(f"hind leg, knee {knee}")
+    a.drives = {"roll": "X4", "pitch": "X4", "knee": knee}
 
     def put(name, thing, loc, group, step):
         return a.add(name, thing, loc, group=group, step=number(step))
 
+    # --- lower link and rod -------------------------------------------------------------------------------------------
+    crank_pin = tuple(p + d for p, d in zip(L.AXIS_K, L.polar(L.CRANK_R, L.CRANK_A)))
+    link_pin = tuple(p + d for p, d in zip(L.KNEE, L.polar(L.CRANK_R, L.CRANK_A)))
+    put("link box", M.link_box(), L.shank(L.LINK_OUT[0]), "shank", "link")
+    put("knee pin", B.shaft_pin(M.BUSH[0], M.KNEE_PIN_L), L.side(L.KNEE, 0.0, 0.0), "shank", "link")
+    put("link rod pin", B.shaft_pin(M.PIN_D, M.LINK_PIN_L), L.side(link_pin, 0.0, 0.0), "shank", "link")
+    rod = L.side(crank_pin, L.THIGH_A, 0.0)
+    put("rod", M.rod(), rod, "rod", "link")
+    for name, at in (("upper", crank_pin), ("lower", link_pin)):
+        put(f"{name} rod bushing", B.bushing(M.ROD_BUSH), L.side(at, 0.0, 0.0), "rod", "link")
+    put("link cover", M.link_cover(), L.shank(L.LINK_IN[0]), "shank", "link")
+    fasten(a, "link cover", "cover")
+
     # --- foot ---------------------------------------------------------------------------------------------------------
     ankle = cq.Location(cq.Vector(L.ANKLE[0], 0, L.ANKLE[1]))
     put("foot core", M.foot_core(), ankle, "foot", "foot")
-    put("ankle bushing", B.bushing(), ankle * cq.Location(cq.Vector(), cq.Vector(1, 0, 0), 90), "foot", "foot")
-    if cell:
-        put("load cell", B.load_cell(), ankle * cq.Location(cq.Vector(0, 0, M.CORE[1] + M.CELL_POCKET)), "foot", "foot")
-    else:
-        put("load cell dummy", M.cell_dummy(), ankle * cq.Location(cq.Vector(0, 0, M.CARRIER[0])), "foot", "foot")
-    at_hole(a, "foot core", "pin", pin(4, 8), "foot dowel", low=-3.0, step="foot")
-    put("sole carrier", M.carrier(), ankle, "foot", "foot")
-    fasten(a, "sole carrier", "screw")
-    high = M.DISC_SPRING["free"]
-    over = cq.Location(cq.Vector(0, 0, high), cq.Vector(1, 0, 0), 180)      # the second disc spring lies upside down
-    for n, s in enumerate((-1, 1)):
-        for k in range(2):
-            at = ankle * cq.Location(cq.Vector(s * M.FOOT_SCREW_X, 0, M.CORE[0] + k * high))
-            put(f"disc spring {2 * n + k + 1}", B.disc_spring(), at * over if k else at, "foot", "foot")
-        at = ankle * cq.Location(cq.Vector(s * M.FOOT_SCREW_X, 0, M.CORE[0] + 2 * high))
-        put(f"carrier nut {n + 1}", nut("M4"), at, "foot", "foot")
-    put("sole", M.sole(), ankle, "foot", "sole")
-
-    # --- rod: the right-hand end belongs to the crank -----------------------------------------------------------------
-    crank_pin = tuple(p + d for p, d in zip(L.AXIS_K, L.polar(L.CRANK_R, L.CRANK_A)))
-    link_pin = tuple(p + d for p, d in zip(L.KNEE, L.polar(L.CRANK_R, L.CRANK_A)))
-    upper, lower = L.side(crank_pin, L.THIGH_A, 0.0), L.side(link_pin, L.THIGH_A + 180.0, 0.0)
-    along = cq.Location(cq.Vector(), cq.Vector(0, 1, 0), 90)  # a part drawn along z now runs along the rod
-    put("upper rod end", B.rod_end("right"), upper, "rod", "rod")
-    put("lower rod end", B.rod_end("left"), lower, "rod", "rod")
-    put("crank rod pin", pin(M.PIN_D, M.PIN_L), L.side(crank_pin, 0.0, 0.0), "crank", "rod")
-    put("link rod pin", pin(M.PIN_D, M.LINK_PIN_L), L.side(link_pin, 0.0, 0.0), "shank", "rod")
-    put("rod stud", M.rod_stud(), upper * cq.Location(cq.Vector(M.END["h"] - M.STUD_IN, 0, 0)) * along, "rod", "rod")
-    put("upper jam nut", B.jam_nut("right"), upper * cq.Location(cq.Vector(M.END["h"], 0, 0)) * along, "rod", "rod")
-    put("lower jam nut", B.jam_nut("left"), lower * cq.Location(cq.Vector(M.END["h"], 0, 0)) * along, "rod", "rod")
-
-    # --- lower link ---------------------------------------------------------------------------------------------------
-    put("outer link plate", M.link_plate("outer"), L.shank(L.LINK_OUT[0]), "shank", "ankle")
-    put("ankle pin", pin(M.ANKLE_PIN_D, M.ANKLE_PIN_L), L.side(L.ANKLE, 0.0, 0.0), "shank", "ankle")
-    put("link core", M.link_core(), L.shank(L.ROD_HALF), "shank", "ankle")
-    for n, s in enumerate((-1, 1)):
-        put(f"ankle spring {n + 1}", B.ankle_spring(), ankle * cq.Location(cq.Vector(s * M.SPRING_X, 0, M.SPRING_FOOT)),
-            "springs", "ankle")
-    fasten(a, "outer link plate", "core")
-    for n, y in enumerate((L.ROD_HALF - 0.07, -M.END["ball"] / 2 - 0.07)):
-        put(f"link ball spacer {n + 1}", M.ball_spacer(), L.side(link_pin, 0.0, y), "shank", "close link")
-    put("inner link plate", M.link_plate("inner"), L.shank(L.LINK_IN[0]), "shank", "close link")
-    fasten(a, "inner link plate", "core")
+    for n, s in enumerate((1, -1), 1):
+        put(f"ankle bushing {n}", B.bushing(M.ANKLE_BUSH), L.side(L.ANKLE, 0.0, s * (M.EAR_IN + M.ANKLE_BUSH[2] / 2)),
+            "foot", "foot")
+    for n, s in enumerate((-1, 1), 1):
+        start = cq.Plane(origin=(s * M.TONGUE_R, 0, M.SPRING_Z), xDir=(0, 1, 0), normal=(s, 0, 0)).location
+        put(f"ankle spring {n}", B.ankle_spring(), ankle * start, "springs", "foot")
+    put("ankle pin", B.shaft_pin(M.PIN_D, M.ANKLE_PIN_L), L.side(L.ANKLE, 0.0, 0.0), "shank", "foot")
+    at_hole(a, "link box", "lock", B.set_screw("M3", 4.0), "ankle set screw", low=0.05, step="foot")
+    put("sole", M.sole(), ankle, "foot", "foot")
 
     # --- upper link: outer plate, knee drive, crank -------------------------------------------------------------------
     put("outer plate", M.thigh_outer(knee), L.thigh(L.THIGH_OUT[0]), "thigh", "knee drive")
-    put("outer knee bearing", B.knee_bearing(), L.side(L.KNEE, 0.0, L.BEARING_IN + M.BRG_W / 2), "thigh", "knee drive")
+    put("outer knee bearing", B.bushing(), L.side(L.KNEE, 0.0, M.KNEE_BUSH_Y), "thigh", "knee drive")
     twist = M.plug_twist(knee)
-    turn = L.CRANK_A + M.CRANK_HUB_TURN - (L.THIGH_A + 180.0) - twist
+    turn = L.CRANK_A + M.crank_turn(knee) - (L.THIGH_A + 180.0) - twist
     knee_loc = M.knee_drive_loc(knee)
     put("knee drive", M.drive(knee, turn), knee_loc, "thigh", "knee drive")
-    if M.DRIVES[knee].housing_pins.post is False:
+    if not M.DRIVES[knee].housing_pins.post:
         at_hole(a, "outer plate", f"{knee}:pin", pin(3, 10), "knee drive dowel", low=0.0, step="knee drive")
     fasten(a, "outer plate", "housing")
-    hub_disc(a, "knee", knee_loc * turned(turn), "crank", "crank")
-    hub_half = L.side(L.AXIS_K, L.CRANK_A, L.CRANK_HUB[0])
-    put("crank hub half", M.crank_hub(), hub_half, "crank", "crank")
-    at_hole(a, "crank hub half", "hub pin", pin(3, 12), "crank hub dowel", low=-7.4, step="crank")
-    at_hole(a, "crank hub half", "core pin", pin(4, 10), "crank core dowel", low=-4.5, step="crank")
-    fasten(a, "crank hub half", "hub")
-    for n, y in enumerate((L.ROD_HALF - 0.07, -M.END["ball"] / 2 - 0.07)):
-        put(f"crank ball spacer {n + 1}", M.ball_spacer(), L.side(crank_pin, 0.0, y), "crank", "hang rod")
-    put("crank bearing half", M.crank_bearing(), L.side(L.AXIS_K, L.CRANK_A, L.CRANK_BEARING[0]), "crank", "hang rod")
-    fasten(a, "crank bearing half", "core")
+    put("crank", M.crank(knee), L.side(L.AXIS_K, L.CRANK_A, L.CRANK_HUB[0]), "crank", "crank")
+    put("crank journal", B.shaft_pin(M.BUSH[0], M.JOURNAL_LONG),
+        L.side(L.AXIS_K, 0.0, L.CRANK_BEARING[1] + M.JOURNAL_IN - M.JOURNAL_LONG / 2), "crank", "crank")
+    if M.DRIVES[knee].hub_pins:
+        at_hole(a, "crank", "hub pin", pin(3, 10), "crank hub dowel", low=M.CRANK_DOWEL_IN - 10.0, step="crank")
+    fasten(a, "crank", "hub")
+    for n in range(2):
+        put(f"knee washer out {n + 1}", B.thrust_washer(),
+            L.side(L.KNEE, 0.0, L.LINK_OUT[0] + (n + 0.5) * M.WASHER[2]), "shank", "hang rod")
+    put("crank rod pin", B.shaft_pin(M.PIN_D, M.PIN_L), L.side(crank_pin, 0.0, 0.0), "crank", "hang rod")
 
-    for n in range(M.SHIMS):
-        put(f"knee shim out {n + 1}", B.shim(), L.side(L.KNEE, 0.0, L.LINK_OUT[0] + (n + 0.5) * M.SHIM_T), "shank",
-            "hang rod")
-
-    # --- upper link: stop blocks and inner plate ----------------------------------------------------------------------
+    # --- upper link: stop blocks, their rubber rods and the inner plate -----------------------------------------------
+    between = L.thigh(L.THIGH_OUT[1] + M.SEAT)
+    put("link frame", M.link_frame(), between, "thigh", "stops")
+    put("straight stop", M.stop_block(), between * M.block_loc("straight"), "thigh", "stops")
     for which in M.BLOCKS:
-        (u, n), look, _ = M.thigh_block(which)
-        loc = L.thigh(L.THIGH_OUT[1]) * cq.Location(cq.Vector(u, n, 0), Z, look - 90.0)
-        block = M.stop_block(M.PLUG_PROUD_SHORT if which == "straight" else M.PLUG_PROUD)
-        put(f"{which} stop", block, loc, "thigh", "stops")
-        pocket = block.tagged("plug")[0]
-        at = cq.Vector(*(p + pocket.depth * i for p, i in zip(pocket.at, pocket.into)))
-        put(f"{which} stop plug", B.plug(M.PLUG_L_SHORT if which == "straight" else M.PLUG_L),
-            loc * cq.Location(at, cq.Vector(1, 0, 0), -90), "thigh", "stops")
-        at_hole(a, "outer plate", f"block {which} pin", pin(4, 35), f"{which} stop dowel", low=0.0, step="knee drive")
-    for n in range(M.SHIMS):
-        put(f"knee shim in {n + 1}", B.shim(), L.side(L.KNEE, 0.0, L.LINK_IN[1] - (n + 0.5) * M.SHIM_T), "shank",
-            "close thigh")
+        at = cq.Vector(0, M.BLOCK[1] + M.STOP_PROUD[which] - M.STOP_D / 2, (M.BLOCK[2] - M.STOP_L) / 2)
+        put(f"{which} stop rod", B.stop_rod(M.STOP_L), between * M.block_loc(which) * cq.Location(at), "thigh", "stops")
+    for n in range(2):
+        put(f"knee washer in {n + 1}", B.thrust_washer(),
+            L.side(L.KNEE, 0.0, L.LINK_IN[1] - (n + 0.5) * M.WASHER[2]), "shank", "close thigh")
     put("inner plate", M.thigh_inner(), L.thigh(L.THIGH_IN[0]), "thigh", "close thigh")
-    put("inner knee bearing", B.knee_bearing(), L.side(L.KNEE, 0.0, -L.BEARING_IN - M.BRG_W / 2), "thigh",
-        "close thigh")
-    put("crank bearing", bearing(M.BRG), L.side(L.AXIS_K, 0.0, -L.BEARING_IN - M.BRG_W / 2), "thigh", "close thigh")
+    put("inner knee bearing", B.bushing(), L.side(L.KNEE, 0.0, -M.KNEE_BUSH_Y), "thigh", "close thigh")
+    put("crank bearing", B.bushing(), L.side(L.AXIS_K, 0.0, -M.CRANK_BUSH_Y), "thigh", "close thigh")
     fasten(a, "outer plate", *[f"block {w}" for w in M.BLOCKS])
-    put("knee axle", M.knee_axle(), outboard(L.KNEE[0], -L.BEARING_IN - M.BRG_W, L.KNEE[1]), "shank", "knee axle")
-    put("knee washer", B.big_washer(), outboard(L.KNEE[0], L.BEARING_IN + M.BRG_W, L.KNEE[1]), "shank", "knee axle")
-    a.add("knee axle/clamp/1", JOINTS[("knee axle", "clamp")].screw,
-          pointing((L.KNEE[0], L.BEARING_IN + M.BRG_W + 2.0, L.KNEE[1]), (0, -1, 0)), group="shank",
-          step=number("knee axle"))
 
-    put("front guard", M.front_guard(knee, words), L.thigh(0.0), "thigh", "guards")
-    put("rear strip", M.rear_strip(), L.thigh(0.0), "thigh", "guards")
+    put("front guard", M.front_guard(words), L.thigh(0.0), "thigh", "guards")
     fasten(a, "outer plate", "guards")
     put("knee bumper", M.knee_bumper(knee), knee_loc, "thigh", "guards")
 
@@ -192,12 +159,12 @@ def _leg(pitch: str, knee: str, cell: bool, words: bool) -> Assembly:
     for end in ("out", "in"):
         loc = L.across(L.ROLL_PLATE[1]) * M.roll_block_loc(end)
         put(f"roll {end} stop", M.roll_block(end), loc, "hip", "roll stops")
-        at = cq.Vector(0, M.ROLL_BLOCK[2] + M.roll_proud(end) - M.PLUG_D / 2, 0.5)
-        put(f"roll {end} stop rod", B.plug(M.ROLL_ROD_L), loc * cq.Location(at), "hip", "roll stops")
-        at_hole(a, f"roll {end} stop", "dowel", pin(4, 20), f"roll {end} stop dowel", low=0.0, step="roll drive")
+        at = cq.Vector(0, M.ROLL_BLOCK[2] + M.roll_proud(end) - M.STOP_D / 2, 0.5)
+        put(f"roll {end} stop rod", B.stop_rod(M.ROLL_ROD_L), loc * cq.Location(at), "hip", "roll stops")
+        at_hole(a, f"roll {end} stop", "dowel", pin(3, 20), f"roll {end} stop dowel", low=0.0, step="roll drive")
         fasten(a, f"roll {end} stop", "bolt")
     put("spine", M.spine(), L.leg(L.SPINE[1]), "hip", "spine")
-    at_hole(a, "roll plate", "spine pin", pin(4, 14), "rear spine dowel", low=0.0, step="spine")
+    at_hole(a, "roll plate", "spine pin", pin(4, M.SPINE_PIN_L), "rear spine dowel", low=0.0, step="spine")
     fasten(a, "roll plate", "spine")
     fasten(a, "spine", "interface")
 
@@ -205,7 +172,8 @@ def _leg(pitch: str, knee: str, cell: bool, words: bool) -> Assembly:
     put("rear wall", M.rear_wall(), L.across(L.REAR_WALL[0]), "yoke", "yoke frame")
     put("stop pad", M.stop_pad(), L.across(L.REAR_WALL[1]) * turned(M.NOSE_A), "yoke", "yoke frame")
     fasten(a, "stop pad", "pad")
-    put("drive plate", M.drive_plate(pitch), L.leg(L.DRIVE_PLATE[0]), "yoke", "yoke frame")
+    put("drive plate", M.drive_plate(), L.leg(L.DRIVE_PLATE[0]), "yoke", "yoke frame")
+    fasten(a, "drive plate", "sensor")
     put("front wall", M.front_wall(), L.across(L.FRONT_WALL[0]), "yoke", "yoke frame")
     put("top plate", M.top_plate(), cq.Location(cq.Vector(0, 0, L.TOP[0])), "yoke", "yoke frame")
     at_hole(a, "rear wall", "drive plate pin", pin(3, 12), "rear wall dowel", low=0.0, step="yoke frame")
@@ -214,39 +182,34 @@ def _leg(pitch: str, knee: str, cell: bool, words: bool) -> Assembly:
     fasten(a, "front wall", "drive plate")
     fasten(a, "drive plate", "top plate")
     hub_disc(a, "roll", roll_loc * turned(turn), "yoke", "hang yoke")
-    at_hole(a, "rear wall", "hub pin", pin(3, 12), "roll hub dowel", low=1.5, step="hang yoke")
+    at_hole(a, "rear wall", "hub pin", pin(3, 12), "roll hub dowel", low=1.4, step="hang yoke")
     fasten(a, "rear wall", "hub")
-    put("front trunnion", M.trunnion(), L.across(L.FRONT_WALL[1]), "yoke", "bulkhead")
-    fasten(a, "front trunnion", "flange")
     put("front bulkhead", M.bulkhead(), L.across(L.BULKHEAD[0]), "hip", "bulkhead")
-    put("front bearing", bearing(M.BRG), L.across(L.BULKHEAD[0] + M.LIP + M.BRG_W / 2), "hip", "bulkhead")
-    at_hole(a, "front bulkhead", "spine pin", pin(4, 14), "front spine dowel", low=0.0, step="spine")
+    put("front bearing", B.bushing(M.AXLE_BUSH), L.across(M.FRONT_BUSH_X), "hip", "bulkhead")
+    at_hole(a, "front bulkhead", "spine pin", pin(4, M.SPINE_PIN_L), "front spine dowel", low=0.0, step="spine")
     fasten(a, "front bulkhead", "spine")
-    twist = M.plug_twist(pitch)
+    stub_axle(a, "front axle", L.across(L.FRONT_WALL[1] - L.AXLE_SUNK), "yoke", "bulkhead")
     # 92 degrees turn the hub's pattern into its own mirror image
-    turn = M.PLUG_A - twist - L.THIGH_A - M.THIGH_HUB_TURN - 92.0
-    pitch_loc = M.pitch_drive_loc(pitch)
-    put("pitch drive", M.drive(pitch, turn), pitch_loc, "yoke", "pitch drive")
-    if M.DRIVES[pitch].housing_pins.post is False:
-        at_hole(a, "drive plate", f"{pitch}:pin", pin(3, 10), "pitch drive dowel", low=0.0, step="pitch drive")
+    turn = M.PLUG_A - M.plug_twist("X4") - L.THIGH_A - 92.0
+    pitch_loc = M.pitch_drive_loc()
+    put("pitch drive", M.drive("X4", turn), pitch_loc, "yoke", "pitch drive")
+    at_hole(a, "drive plate", "X4:pin", pin(3, 10), "pitch drive dowel", low=0.0, step="pitch drive")
     fasten(a, "drive plate", "housing")
+    put("outer arm", M.outer_arm(), L.leg(L.ARM[0]), "yoke", "pitch drive")
+    put("arm bearing", B.bushing(M.AXLE_BUSH), L.side((0.0, 0.0), 0.0, M.ARM_BUSH_Y), "yoke", "pitch drive")
+    fasten(a, "outer arm", "top plate", "rear wall")
 
     # --- the leg on the hip -------------------------------------------------------------------------------------------
-    # an X6's disc is screwed to the drive before the leg comes, an X4's lies loose between the two
-    hub_disc(a, "pitch", pitch_loc * turned(turn), "thigh", "hang leg" if pitch == "X4" else "pitch drive")
-    at_hole(a, "inner plate", "hub pin", pin(3, 12), "pitch hub dowel", low=1.5, step="hang leg")
+    hub_disc(a, "pitch", pitch_loc * turned(turn), "thigh", "hang leg")
+    at_hole(a, "inner plate", "hub pin", pin(3, 12), "pitch hub dowel", low=1.4, step="hang leg")
+    stub_axle(a, "outer axle", outboard(0.0, L.THIGH_OUT[0] - L.AXLE_SUNK, 0.0, L.THIGH_A), "thigh", "hang leg")
     fasten(a, "inner plate", "hub")
-    put("outer trunnion", M.trunnion(), outboard(0.0, L.THIGH_OUT[0], 0.0, L.THIGH_A), "thigh", "outer arm")
-    fasten(a, "outer trunnion", "flange")
-    put("outer arm", M.outer_arm(), L.leg(L.ARM[0]), "yoke", "outer arm")
-    put("arm bearing", bearing(M.BRG), L.side((0.0, 0.0), 0.0, L.ARM[1] + M.LIP + M.BRG_W / 2), "yoke", "outer arm")
-    fasten(a, "outer arm", "top plate", "rear wall")
 
     put("cable guide", M.cable_guide(), cq.Location(cq.Vector(0, 0, L.TOP[1])), "yoke", "cable guides")
     fasten(a, "cable guide", "guide")
     put("cable bracket", M.cable_bracket(), L.across(L.BULKHEAD[1]), "hip", "cable guides")
     fasten(a, "cable bracket", "bracket")
-    for plate in ("roll plate", "drive plate", "outer plate"):
+    for plate in ("roll plate", "outer plate"):
         fasten(a, plate, "sensor")
     return a
 
@@ -257,7 +220,7 @@ def harness(a: Assembly) -> Assembly:
     whole = Assembly(a.name + " with its cables")
     whole.items, whole.drives, whole.colors = list(a.items), a.drives, {}
     last = number("cables")
-    for joint, loc in (("roll", C.roll_loc()), ("pitch", M.pitch_drive_loc(a.drives["pitch"])),
+    for joint, loc in (("roll", C.roll_loc()), ("pitch", M.pitch_drive_loc()),
                        ("knee", M.knee_drive_loc(a.drives["knee"]))):
         drive, item = M.DRIVES[a.drives[joint]], a[f"{joint} drive"]
         used = C.used_plug(joint, a.drives[joint])
@@ -277,7 +240,7 @@ def harness(a: Assembly) -> Assembly:
         whole.add(f"joint {joint}", B.lever_connector(),
                   L.across(L.BULKHEAD[1]) * cq.Location(cq.Vector(M.BRACKET_FIELD, height, 4.0)), group="hip",
                   step=last)
-    for name, points, thick, color in C.lines(a.drives["pitch"], a.drives["knee"]):
+    for name, points, thick, color in C.lines(a.drives["knee"]):
         whole.add(f"cable {name}", B.cable(points, thick), group="cable", step=last)
         whole.colors[f"cable {name}"] = color
     return whole
@@ -322,7 +285,7 @@ def needed(step: str, a: Assembly | None = None) -> list[Line]:
             if isinstance(item.thing, Screw):
                 holder, tag, _ = item.name.rsplit("/", 2)
                 joint = JOINTS[(holder, tag)]
-            how = (joint.torque, joint.locker, a[holder].thing.number) if joint else (None, False, "")
+            how = (joint.torque, joint.locker, describe(a[holder].thing)[0]) if joint else (None, False, "")
             key = (*describe(item.thing), *how)
             found[key] = found.get(key, 0) + 1
     lines = [Line(n, *key) for key, n in found.items()]
@@ -341,14 +304,20 @@ def bill(a: Assembly | None = None) -> dict:
             if line.id.startswith("TR-L-"):
                 made[line.id] += line.quantity
             else:
-                text[line.id] = line.text
+                text.setdefault(line.id, line.text)                     # a spare says so only in its step
                 count.setdefault(line.id, Counter())[step.key] += line.quantity
-    rod, words = B.WHOLE_ROD                # the six plugs come from one rod
+    rod, words = B.WHOLE_ROD                # the six pieces come from one rod
     text[rod], count[rod] = words, Counter({"stops": 1})
     bought = {key: {"quantity": sum(places.values()), "text": text[key],
                     "where": ", ".join(f"{where} {n}" for where, n in places.items())}
               for key, places in sorted(count.items())}
     return {"made": dict(sorted(made.items())), "bought": bought}
+
+
+@lru_cache(maxsize=None)
+def _figures(part: Part) -> list[float]:
+    """The parts of a leg are finished. To measure all of them takes seconds, and several programs ask for it."""
+    return shape_figures(part)
 
 
 def fingerprint(a: Assembly) -> dict[str, list[float]]:
@@ -361,7 +330,7 @@ def fingerprint(a: Assembly) -> dict[str, list[float]]:
     for item in a.items:
         place = [v for p in ((0.0, 0.0, 0.0), (10.0, 20.0, 30.0)) for v in _place(item.loc, p)]
         if isinstance(item.thing, Part):
-            out[f"{item.name}, {item.thing.number}"] = [round(v, 3) for v in (*shape_figures(item.thing), *place)]
+            out[f"{item.name}, {item.thing.number}"] = [round(v, 3) for v in (*_figures(item.thing), *place)]
         else:
             key = describe(item.thing)[0]
             count, *sums = out.get(key, [0.0] * 7)
@@ -391,13 +360,15 @@ def zero_pins() -> list[tuple[str, cq.Shape]]:
     (pitch_x, pitch_z), (knee_x, knee_z) = M.ZERO_PITCH, L.from_thigh(M.zero_knee())
     places = {"roll": ((L.ROLL_FACE - 85.0, L.ROLL_Y + y, z), (-1, 0, 0)),
               "pitch": ((pitch_x, L.THIGH_OUT[0] + 45.0, pitch_z), (0, 1, 0)),
-              "knee": ((knee_x, L.THIGH_OUT[0] + 65.0, knee_z), (0, 1, 0))}
+              "knee": ((knee_x, L.LINK_IN[0] + 101.0, knee_z), (0, 1, 0))}
     return [(f"{joint} pin", pin_.moved(pointing(*place))) for joint, place in places.items()]
 
 
+def stub_axle(a: Assembly, name: str, loc: cq.Location, group: str, step: str) -> None:
+    """A stub axle that stands on z = 0 of `loc`, and the screw through it."""
+    a.add(name, B.axle_ring(), loc, group=group, step=number(step))
+    fasten(a, name, "clamp")
+
+
 def hub_disc(a: Assembly, joint: str, loc: cq.Location, group: str, step: str) -> None:
-    name = a.drives[joint]
-    disc = M.hub_disc() if name == "X4" else M.hub_disc_x6()
-    a.add(f"{joint} disc", disc, loc * turned(0.0, L.HUB_H), group=group, step=number(step))
-    if name == "X6":
-        fasten(a, f"{joint} disc", "X6")
+    a.add(f"{joint} disc", M.hub_disc(), loc * turned(0.0, L.HUB_H), group=group, step=number(step))

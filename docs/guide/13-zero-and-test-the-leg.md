@@ -136,8 +136,12 @@ Does another joint answer? Then two CAN numbers are swapped, or two plugs.
 
 ### Zero
 
-Zero is the pose of the pale leg in the picture. Three steel pins of 6 mm hold it: each goes through both plates of its
-joint.
+Zero is the pose of the pale leg in the picture. Three steel pins of 6 mm hold it. Each goes through the plates on both
+sides of its joint:
+
+- Roll: from behind, through the hole beside the roll drive into the yoke.
+- Pitch: from outside, through both plates of the upper link into the plate that carries the pitch drive.
+- Knee: from outside, through the outer plate below the knee into the lower leg.
 
 1. Start:
 
@@ -172,7 +176,7 @@ joint.
    This program moves nothing and shows the angle of each joint once a second. Swing the limp leg by its foot, the
    second person at the button. Right when the numbers grow in the way of the red arrows. End it with Ctrl-C.
 
-The pins are off by 0.05° as a rule and 0.14° at worst (calculated). At the foot that is less than 1 mm.
+The pins are off by 0.05° as a rule and 0.15° at worst (calculated). At the foot that is about 1 mm at most.
 
 **Do both again** after a motor, a link or a mount has been changed. **After the board has been flashed** it may have
 forgotten everything. Then this sends it the leg's file:
@@ -412,9 +416,9 @@ that costs, and which motor the hind knees need.
 
    | It says | What that means |
    | --- | --- |
-   | `RIGHT: at least 90 %` | The leg cools it as well as calculated: 94 % of what it held on the rig, 91 % at worst ([table](../../cad/leg/README.md#heat)) |
-   | `TOO CLOSE TO CALL: 90 %` | The usual answer. Both tests together can be 5 to 9 % off (simulated), and that is more than lies between 94 and 90 % |
-   | `TOO LITTLE: less than 90 %` | The leg cools it worse. Is a screw between motor and plate loose? Does something cover the plates? Then once more |
+   | `RIGHT: at least 91 %` | The leg cools it as well as calculated: 93 or 94 % of what it held on the rig, 91 % at worst ([table](../../cad/leg/README.md#heat)) |
+   | `TOO CLOSE TO CALL: 91 %` | The usual answer. Both tests together can be 5 to 9 % off (simulated), and that is more than lies between 94 and 91 % |
+   | `TOO LITTLE: less than 91 %` | The leg cools it worse. Is a screw between motor and plate loose? Does something cover the plates? Then once more |
 
 4. **The last lines decide which motor the hind knees get.** They read [the table that chooses the
    motors](../../cad/rig/README.md#what-the-answers-decide) with what the knee held in this leg. Where `hold` on the rig
@@ -438,8 +442,8 @@ the motor looks stronger than it is.
 
 ![Setup C: the leg stands up and sits down](images/stand/setup-c.png)
 
-Now the hip is free to slide up and down, and the leg carries itself and the carriage: 4.1 kg, about as much as a hind
-foot of the standing robot.
+Now the hip is free to slide up and down, and the leg carries itself and the carriage: 3.5 kg, a little less than a hind
+foot of the standing robot carries.
 
 1. Change the stand [to setup C](../../cad/stand/BUILD.md#changing-the-setup). Rub candle wax into the inner slots of
    the posts. The four screws of the carriage are loose by a quarter turn, so that it slides by hand without a jerk.
@@ -466,9 +470,10 @@ foot of the standing robot.
 
    Right when nothing has come loose, no plate is bent, and the knee's rubber stop has no crack.
 5. **With more weight, if everything held.** Red button, OUTPUT off, BUS LIVE dark. Screw the steel disc on the carriage
-   ([step 9](../../cad/stand/BUILD.md#step-9-the-extra-weight)). Now it is 8 kg, nearly the 91 N of a trot. Repeat step
-   3 with `--times 5`. **Then take the disc off again,** in the same order. Nobody cuts the power on purpose while it is
-   on: twice as much energy would go into the stop of the knee as in the robot (calculated).
+   ([step 9](../../cad/stand/BUILD.md#step-9-the-extra-weight)). Now it is 7.4 kg, and while the leg stands up, the foot
+   presses with nearly the 91 N of a trot. Repeat step 3 with `--times 5`. **Then take the disc off again,** in the same
+   order. Nobody cuts the power on purpose while it is on: almost twice as much energy would go into the stop of the
+   knee as in the robot (calculated).
 6. **The stop of the whole robot, ten times.** A limp robot falls. So in the robot the stop relay will wait until the
    board has let it sit down. This leg shows once that relay and board can do that, **without the steel disc:**
 
@@ -530,8 +535,8 @@ gears or another motor begin anew, and only for the motor that got them. Both ne
 
 1. Change the stand [to setup D](../../cad/stand/BUILD.md#step-8-the-bar): foot plate, strip and load cell off, bar on,
    hip lower. Every screw of the carriage and of the bar is tight.
-2. Lay the steel disc on the board, on the heel side, and set the magnetic foot of the dial gauge on it. The clear
-   sheet stays in.
+2. Take the boot off the knee: the gauge has to reach what is under it. Lay the steel disc on the board, on the heel
+   side, and set the magnetic foot of the dial gauge on it. The clear sheet stays in.
 3. Start. For the lower bar add `--bar 30`.
 
    ```bash
@@ -547,12 +552,13 @@ gears or another motor begin anew, and only for the motor that got them. Both ne
 
    ![Where the dial gauge stands](images/stand/step-08b.png)
 
-   - Place 1, for the hip pitch: the tip of the gauge on the rear edge of the **thigh**, as high as the bolt of the
-     knee. Push the thigh there with one finger, first toward the bar, then away from it.
-   - Place 2, for the knee: the tip on the round rear edge of the **lower leg**, just above the ankle. Slide the gauge
-     up and down and leave it where the edge reaches farthest back: 3 mm higher it would show twice the play
-     (calculated). Now the finger goes to the front of the **foot**: first lift it straight up, then press it straight
-     down.
+   - Place 1, for the hip pitch: the gauge lies level, its tip on the rear edge of the **thigh's** outer plate, 17 mm
+     above the pin of the knee. There this edge stands upright. Push the thigh beside that pin with one finger, first
+     toward the bar, then away from it.
+   - Place 2, for the knee: the gauge comes from above, its tip on the straight edge of the **lower leg**, 40 mm from
+     the pin of the ankle, its stem square to that edge. Now the finger goes to the front of the **foot**: first lift
+     it straight up, then press it straight down.
+   - Mark both places with a pencil, so that the gauge comes back to them after each hit.
    - **Push as hard as you lift a bag of 1 kg.** To get the feeling, press on the kitchen scale until it shows 1 kg.
      The leg gives way a little and comes back within a second or two. When the gauge stands still, read it, **and press
      Enter while you still push,** or let the person at the computer do it. Then let go and type the number. The motors
@@ -659,7 +665,7 @@ terminal said.
 - [ ] Every joint has gone to both of its ends, and no cable has pulled.
 - [ ] `press`: within 15 %.
 - [ ] `warm`: not `TOO LITTLE`, and you have written down which motor its last lines name for the hind knees.
-- [ ] Stand, squat and sit, with 4 and with 8 kg. Three power cuts with 4 kg, nothing loose.
+- [ ] Stand, squat and sit, without and with the steel disc. Three power cuts without it, nothing loose.
 - [ ] The zero has not moved by more than 0.2°.
 - [ ] `stumble`: the speed at which it ended is written down, or 1.0 m/s and no damage.
 - [ ] `python -m trike_bench report`: nothing that you wanted is missing.

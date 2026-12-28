@@ -100,7 +100,7 @@ def test_the_upper_sockets_of_the_front_hips_stay_empty():
              for name, body in legs.shapes("fore")["hip"] if name == "roll drive plug 1"]
     assert len(plugs) == 2
     head = room.moved(room.head_shell(), room.head_move(15, 35, 0))
-    assert min(p.min_gap(head, 5) for p in plugs) == 0
+    assert min(p.min_gap(head, 5) for p in plugs) < 3.5        # what the head keeps from everything else, see above
 
 
 def test_nothing_enters_the_view_of_the_camera():

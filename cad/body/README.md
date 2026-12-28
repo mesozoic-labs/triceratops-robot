@@ -43,7 +43,7 @@ These are proposals until the body is designed. Change one only with a reason, a
 - **The front rib of the body.** In the training model it goes through the place of the neck's servo. So here it stands
   10 mm further back (`RIB_BACK` in [`room.py`](room.py)). It ends 2 mm behind the neck and cannot come any further
   forward. The frill hides the place.
-- **The chest.** The front roll drives reach to x = 376 mm and the camera to 398 mm. In the model of the living animal
+- **The chest.** The front roll drives reach to x = 363 mm and the camera to 398 mm. In the model of the living animal
   the chest ends near x = 250 mm at this height. So the robot's chest has to come forward, or the drives stay in view.
 - **The skin.** Its thickness of 3 mm is assumed. Nobody has decided how it is split, held and taken off.
 - **The forelegs.** They are not drawn yet. Their shape in the checks is estimated from the hind leg.

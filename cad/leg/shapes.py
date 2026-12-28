@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import math
 from copy import copy
 from functools import lru_cache
@@ -192,8 +193,21 @@ def open_areas(face: cq.Face, keep: list[Workplane], rim: float, corner: float, 
     stay, out = _flat(keep), []
     for area in _shifted(face, -rim):
         for piece in area.cut(*stay).Faces():
-            for core in _shifted(piece, -corner):
-                out += [f for f in _shifted(core, corner) if f.Area() >= smallest]
+            if piece.Area() < smallest:
+                continue
+            # the offset sometimes fails on an outline with short edges: then smaller steps or another radius do it
+            for r, steps in itertools.product((corner, 0.95 * corner, 1.05 * corner, 0.88 * corner), (1, 2, 3, 5)):
+                cores = [piece]
+                for _ in range(steps):
+                    cores = [c for core in cores for c in _shifted(core, -r / steps)]
+                found = [f for core in cores for f in _shifted(core, r) if f.Area() >= smallest]
+                # an island whose offset failed is lost: the pocket would run right through what has to stay
+                lost = sum(f.cut(piece).Area() for f in found)
+                if lost < 0.1 and sum(f.Area() for f in found) > 0.6 * piece.Area():
+                    break
+            if lost > 0.1:
+                raise ValueError("a pocket lost an island: change the radius or join the island to the rim")
+            out += found
     return out
 
 

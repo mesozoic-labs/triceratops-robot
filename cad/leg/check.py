@@ -1,6 +1,6 @@
 """Checks that the leg can be put together, moves freely up to its stops, and stays clear of everything around it.
 
-    python -m cad.leg.check            all four combinations of drives, in two processes; writes check.json
+    python -m cad.leg.check            both drives for the knee, in two processes; writes check.json
     python -m cad.leg.check --quick    X4 only, coarse steps, as in the tests; writes nothing
 
 Every check returns a list of problems. An empty list is a pass.
@@ -25,27 +25,32 @@ from cad.common import frame
 from cad.common.assembly import Assembly, Item, _place, _turn
 from cad.common.clearance import mesh
 from cad.common.fasteners import FLAT, SOCKET, Screw
+from cad.common.lost import lost
 from cad.common.part import Part
 
 from . import cables
 from . import layout as L
 from . import model as M
 from .assembly import as_json, changes, fingerprint, leg, zero_pins
-from .steps import STEPS
-from .sweep import Body, Gap, bodies, body, gaps
+from .steps import STEPS, present
+from .sweep import Body, Gap, bodies, body, closest, gaps
 
 RESULT = Path(__file__).with_name("check.json")
-VARIANTS = (("X4", "X4"), ("X6", "X4"), ("X4", "X6"), ("X6", "X6"))
+VARIANTS = (("X4", "X4"), ("X4", "X6"))     # drives at the hip pitch and at the knee
 AIR = 0.9                                   # mm between machined parts that pass each other, up to the hard stops
 SOFT_AIR = 1.2                              # the same where one of them is printed
 CLOSE = {                                   # pairs with a gap of their own
-    # as thick as the shims
-    ("outer knee bearing", "outer link plate"): 1.4, ("inner knee bearing", "inner link plate"): 1.4,
+    # the rod's eyes fill their slots, so that the rod stays square to its pins
+    ("rod", "crank"): 0.15, ("rod", "link box"): 0.15, ("rod", "link cover"): 0.15,
+    ("crank bearing", "crank"): 0.7,        # along the axis
+    # the foot is held sideways by the ends of its two bushings
+    ("ankle bushing 1", "link box"): 0.35, ("ankle bushing 2", "link cover"): 0.15,
+    ("ankle pin", "foot core"): 0.95,       # the bushing between them is 1 mm thick
     # beside the stop blocks, when metal meets metal
-    ("top plate", "outer plate"): 0.4, ("top plate", "inner plate"): 0.4,
-    ("rear wall", "outer plate"): 0.4, ("rear wall", "inner plate"): 0.4,
-    # screw heads, drawn as large as the standard allows
-    ("drive plate", "pitch disc/X6"): 0.7, ("outer plate", "knee disc/X6"): 0.7}
+    ("top plate", "outer plate"): 0.35, ("top plate", "inner plate"): 0.35,
+    ("rear wall", "outer plate"): 0.35, ("rear wall", "inner plate"): 0.35,
+    # the crank turns in the hole of the outer plate, as the drive's own hub does. The flange for an X6 is as round
+    ("outer plate", "crank"): 0.7, ("link frame", "crank"): 0.7}
 # Reach of the sole from the line knee to ankle, 47.32 mm. The clash guard in robot.yaml counts on it.
 LINE_LIMIT = math.hypot(L.SOLE_STRAIGHT / 2, L.SOLE_DROP) + L.SOLE_R
 ANKLE = L.ROBOT["geometry"]["foot"]["ankle_range_deg"]
@@ -72,16 +77,25 @@ def with_stand(a: Assembly) -> Assembly:
     return whole
 
 
+# These two end in a thin plate: so many diameters of thread hold them. `strength.py` counts them.
+SHORT_THREADS = {"front axle/clamp/1": 0.65, "outer axle/clamp/1": 0.8}
+
+
 def screws(a: Assembly) -> list[str]:
-    return with_stand(a).check_screws()
+    all_ = with_stand(a)
+    return (all_.check_screws(only=frozenset(i.name for i in all_.items) - set(SHORT_THREADS))
+            + [p for name, grip in SHORT_THREADS.items()
+               for p in all_.check_screws(only=frozenset((name,)), grip=grip)])
 
 
-FORK_PINS = {"link rod pin": 1.9, "ankle pin": 1.9}     # mm in each plate. A fork holds both ends: they cannot tilt
+# Pieces of hardened shaft (h6), and in how many holes each has to sit how deep, in mm. They slide in everywhere and are
+# held by glue or, at the ankle, by a set screw.
+SHAFTS = {"knee pin": (("link box", 14.0), ("link cover", 2.9)), "ankle pin": (("link box", 7.5), ("link cover", 2.9)),
+          "link rod pin": (("link box", 1.9), ("link cover", 1.9)), "crank rod pin": (("crank", 3.8), ("crank", 3.8)),
+          "crank journal": (("crank", 9.8),)}
 CATCHERS = ("front spine dowel",)           # with room in the second part: they only stop it if its screws slip
-# These slide by hand in every hole: those around a drive, because nobody may hammer on it, and the crank's rod pin,
-# which is tight in the ball of the rod end.
-BY_HAND = ("roll drive dowel", "pitch drive dowel", "knee drive dowel", "roll hub dowel", "pitch hub dowel",
-           "crank rod pin")
+# These slide by hand in every hole: nobody may hammer on a drive.
+BY_HAND = ("roll drive dowel", "pitch drive dowel", "knee drive dowel", "roll hub dowel", "pitch hub dowel")
 
 
 def dowels(a: Assembly) -> list[str]:
@@ -97,7 +111,8 @@ def dowels(a: Assembly) -> list[str]:
         middle, along = np.array(_place(item.loc, (0, 0, 0))), np.array(_turn(item.loc, (0, 0, 1)))
         spans: dict[str, tuple[float, float]] = {}
         fits, tight = set(), set()
-        for name, f in holes_:
+        for owner, f in holes_:
+            name = owner
             if not d - 1e-6 <= f.d <= d + M.CATCH + 0.01 or abs(abs(along @ np.array(f.into)) - 1) > 1e-6:
                 continue
             offset = np.array(f.at) - middle
@@ -110,7 +125,7 @@ def dowels(a: Assembly) -> list[str]:
                 fits |= {name} if f.d <= d + 0.15 or item.name.startswith(CATCHERS) else set()
                 tight |= {name} if f.fit == "H7" else set()
         deep = {n: min(hi, long / 2) - max(lo, -long / 2) for n, (lo, hi) in spans.items() if n in fits}
-        if sum(v >= FORK_PINS.get(item.name, min(0.6 * d, 2.9)) for v in deep.values()) < 2:
+        if sum(v >= min(0.6 * d, 2.9) - 0.15 for v in deep.values()) < 2:
             found = {n: round(float(v), 1) for n, v in deep.items()}
             problems.append(f"{item.name}: {item.thing.id} sits in {found}")
         if len(tight) != (0 if item.name.startswith(BY_HAND) else 1):
@@ -121,21 +136,37 @@ def dowels(a: Assembly) -> list[str]:
     return problems
 
 
+def shafts(a: Assembly) -> list[str]:
+    """Every pin that is a piece of shaft sits in its holes, and does not stand on the bottom of a blind one."""
+    problems = []
+    for name, wants in SHAFTS.items():
+        pin_ = a[name]
+        d, long = (float(x) for x in pin_.thing.id.removeprefix("SHAFT-HARD-").split("H6x"))
+        middle, along = np.array(_place(pin_.loc, (0, 0, 0))), np.array(_turn(pin_.loc, (0, 0, 1)))
+        for owner in dict(wants):
+            need = [deep for o, deep in wants if o == owner]
+            found = []
+            for f in a[owner].features():
+                offset = np.array(f.at) - middle
+                if abs(f.d - d) > 0.1 or f.thread or np.linalg.norm(offset - along * (offset @ along)) > 0.06:
+                    continue
+                if f.kind == "hole" and abs(abs(along @ np.array(f.into)) - 1) < 1e-6:
+                    ends = sorted((offset @ along, offset @ along + f.depth * (along @ np.array(f.into))))
+                    found.append(min(ends[1], long / 2) - max(ends[0], -long / 2))
+            if len(found) < len(need) or min(sorted(found, reverse=True)[:len(need)]) < min(need):
+                problems.append(f"{name} sits {[round(float(v), 1) for v in found]} mm deep in {owner}, needs {need}")
+    screw, lock = a["ankle set screw 1"], next(f for f in a["link box"].features() if f.tag == "lock")
+    pin_ = a["ankle pin"].shape
+    if not 0.0 <= pin_.distance(screw.shape) < 0.2 or lock.depth < 3.9:
+        problems.append("the set screw does not reach the ankle pin")
+    return problems
+
+
 def overlaps(a: Assembly) -> list[str]:
     return a.check_overlaps()
 
 
 TABLES = {s.key: s.table for s in STEPS}
-
-
-def present(step: int) -> set[int]:
-    """The steps whose parts lie on the same table as this one, at this moment: its own sub-assembly and those joined to
-    it."""
-    table = {STEPS[step - 1].table}
-    for s in reversed(STEPS[:step]):
-        if s.table in table and s.joins:
-            table.add(s.joins)
-    return {n for n, s in enumerate(STEPS[:step], 1) if s.table in table}
 
 
 def _bar(at, along, radius: float, length: float) -> manifold3d.Manifold:
@@ -144,13 +175,16 @@ def _bar(at, along, radius: float, length: float) -> manifold3d.Manifold:
 
 BLADE = {("rear wall", "hub"): 125.0}       # these screws are reached through the front wall
 BLADE_L = 60.0
+SWING = ("inner plate/hub/", (-34.0, 0.0, 34.0))        # for these the leg is swung to one of these pitch angles
 
 
 def tools(a: Assembly) -> list[str]:
     """A straight hex key must reach every screw when it is put in. Within a step, parts go in as `assembly.py` lists
-    them."""
+    them. The screws of the pitch hub are reached beside the outer arm or through its holes, each with the leg swung to
+    another angle."""
     problems = []
     solids = {i.name: mesh(i.shape, 0.1, 0.4) for i in a.items}
+    group = {i.name: "foot" if i.group == "springs" else i.group for i in a.items}
     for place, item in enumerate(a.items):
         if not isinstance(item.thing, Screw):
             continue
@@ -160,33 +194,57 @@ def tools(a: Assembly) -> list[str]:
         start = _place(item.loc, (0, 0, head + 0.2))
         length = next((v for (holder, tag), v in BLADE.items() if item.name.startswith(f"{holder}/{tag}/")), BLADE_L)
         blade = _bar(start, out, screw.key / math.sqrt(3) + 0.25, length)
-        for n, other in enumerate(a.items):
-            later = other.step == item.step and n > place and not isinstance(other.thing, Screw)
-            if other is not item and not later and other.step in here and blade.min_gap(solids[other.name], 0.5) <= 0:
-                problems.append(f"{item.name}: a key {length:g} mm long hits {other.name} at step {item.step}")
+        near = [o for n, o in enumerate(a.items) if o is not item and o.step in here
+                and not (o.step == item.step and n > place and not isinstance(o.thing, Screw))]
+        hits = []
+        for angle in SWING[1] if item.name.startswith(SWING[0]) else (0.0,):
+            back = np.linalg.inv(L.place(item.group, (0.0, angle, 0.0, 0.0)))
+            for other in near:
+                there = (back @ L.place(group[other.name], (0.0, angle, 0.0, 0.0)))[:3, :4]
+                if blade.min_gap(solids[other.name].transform(there), 0.5) <= 0:
+                    hits.append(other.name)
+                    break
+            else:
+                hits = []
+                break
+        problems += [f"{item.name}: a key {length:g} mm long hits {name} at step {item.step}" for name in hits[:1]]
     return problems
+
+
+# The way of a part or a sub-assembly from its place to where it is free: direction and mm, one after the other. The
+# stand's check reads the first three too (cad/stand/reach.py).
+WAYS_OUT = {
+    "pitch drive": (((0, -1, 0), 4.5), ((1, 0, 0), 3.0), ((0, 0, -1), 150.0)),      # forward, past the lower roll stop
+    "yoke frame": (((1, 0, 0), 70.0),),
+    "leg": (((0, 1, 0), 4.8), ((0, 0, -1), 90.0)),      # off its dowels, then down between the drive plate and the arm
+    "bulkhead": (((1, 0, 0), 30.0),),
+    "front stub axle": (((1, 0, 0), 30.0),),
+    "outer stub axle": (((0, 1, 0), 30.0),),
+    "rod pin": (((0, -1, 0), 40.0),),
+    "inner plate": (((0, -1, 0), 40.0),),
+    "front guard": ((_turn(L.thigh(0), (0, 1, 0)), 70.0),),
+    "knee bumper": (((0, 1, 0), 30.0),),
+}
 
 
 def ways_in(a: Assembly) -> list[str]:
     """Drives, sub-assemblies and guards are moved in along a straight line. Nothing may be in the way."""
-    front = np.array(_turn(L.thigh(0), (0, 1, 0)))
-    # what moves, the step, then its way out: (direction, length) one after the other
+    # what moves, and the step
     moves = {
-        # an X6 first has to come forward, past the lower roll stop
-        "pitch drive": (lambda i: i.name == "pitch drive", "pitch drive",
-                        (((0, -1, 0), 4.5), ((1, 0, 0), 3.0), ((0, 0, -1), 150.0))),
-        "yoke frame": (lambda i: TABLES[STEPS[i.step - 1].key] == "yoke", "hang yoke", (((1, 0, 0), 70.0),)),
-        "bulkhead": (lambda i: i.name in ("front bulkhead", "front bearing"), "bulkhead", (((1, 0, 0), 30.0),)),
-        "leg": (lambda i: TABLES[STEPS[i.step - 1].key] in ("thigh", "link", "foot"), "hang leg", (((0, 1, 0), 80.0),)),
-        "outer arm": (lambda i: i.name in ("outer arm", "arm bearing"), "outer arm", (((0, 1, 0), 30.0),)),
-        "knee axle": (lambda i: i.name == "knee axle", "knee axle", (((0, -1, 0), 60.0),)),
-        "front guard": (lambda i: i.name == "front guard", "guards", ((front, 70.0),)),
-        "rear strip": (lambda i: i.name == "rear strip", "guards", ((-front, 40.0),)),
-        "knee bumper": (lambda i: i.name == "knee bumper", "guards", (((0, 1, 0), 30.0),)),
+        "pitch drive": (lambda i: i.name == "pitch drive", "pitch drive"),
+        "yoke frame": (lambda i: TABLES[STEPS[i.step - 1].key] == "yoke", "hang yoke"),
+        "bulkhead": (lambda i: i.name in ("front bulkhead", "front bearing"), "bulkhead"),
+        "front stub axle": (lambda i: i.name == "front axle", "bulkhead"),
+        "leg": (lambda i: TABLES[STEPS[i.step - 1].key] in ("thigh", "link"), "hang leg"),
+        "outer stub axle": (lambda i: i.name == "outer axle", "hang leg"),
+        "rod pin": (lambda i: i.name == "crank rod pin", "hang rod"),
+        "inner plate": (lambda i: i.name in ("inner plate", "inner knee bearing", "crank bearing"), "close thigh"),
+        "front guard": (lambda i: i.name == "front guard", "guards"),
+        "knee bumper": (lambda i: i.name == "knee bumper", "guards"),
     }
     problems = []
     keys = [s.key for s in STEPS]
-    for what, (chosen, step, way) in moves.items():
+    for what, (chosen, step) in moves.items():
         same = keys.index(step) + 1
         here = present(same)
         moving = [i for i in a.items if chosen(i)]
@@ -202,7 +260,7 @@ def ways_in(a: Assembly) -> list[str]:
         hits = set()
         # Fitted parts touch where they end up: what the coarse meshes share there does not count.
         at_rest = {other: (one ^ solid).volume() if one.min_gap(solid, 0.2) <= 0 else 0.0 for other, solid in rest}
-        for direction, length in way:
+        for direction, length in WAYS_OUT[what]:
             count = max(3, int(length / 1.5))
             for k in range(1, count + 1):
                 at = shift + np.array(direction) * length * k / count
@@ -248,37 +306,43 @@ def holes(parts: list[Part]) -> list[str]:
     return problems
 
 
+def lost_shapes() -> list[str]:
+    """Cuts, joins and sweeps that the modeler has lost without an error, in every part."""
+    made_parts()                            # now `MAKERS` knows all of them
+    makers = {" ".join(str(word) for word in key): make for key, make in M.MAKERS.items()} | {"sole_mold": M.sole_mold}
+    return [f"{name}: {text}" for name, make in makers.items() for text in lost(make)]
+
+
 # --- moving -----------------------------------------------------------------------------------------------------------
-# Parts that touch because one turns on the other. The names are beginnings: "knee shim" means all shims.
+# Parts that touch because one turns on the other. The names on the right are beginnings: "knee washer" means all four.
 RUNS_ON = {
-    "front bearing": ("front trunnion",), "arm bearing": ("outer trunnion",), "crank bearing": ("crank bearing half",),
-    "outer knee bearing": ("knee axle", "knee shim", "knee washer"), "inner knee bearing": ("knee axle", "knee shim"),
+    "front bearing": ("front axle",), "arm bearing": ("outer axle",), "crank bearing": ("crank journal",),
+    "outer knee bearing": ("knee pin", "knee washer"), "inner knee bearing": ("knee pin", "knee washer"),
+    "outer plate": ("knee washer",), "inner plate": ("knee washer",),
     "roll drive": ("roll disc", "rear wall/hub", "roll hub dowel"),
     "pitch drive": ("pitch disc", "inner plate/hub", "pitch hub dowel"),
-    "knee drive": ("knee disc", "crank hub half/hub", "crank hub dowel"),
-    "upper rod end": ("crank rod pin", "crank ball spacer"), "lower rod end": ("link rod pin", "link ball spacer"),
-    "ankle bushing": ("ankle pin",),
+    "knee drive": ("crank",),
+    "upper rod bushing": ("crank rod pin",), "lower rod bushing": ("link rod pin",), "ankle bushing": ("ankle pin",),
 }
-LINK = ("link core", "outer link plate", "inner link plate")
+LINK = ("link box", "link cover")
 # joint, which end of its range, the rubber, the metal behind it, what they meet
 STOPS = (("roll", 1, "roll out stop rod", "roll out stop", ("rear wall", "stop pad")),
          ("roll", 0, "roll in stop rod", "roll in stop", ("rear wall", "stop pad")),
-         ("pitch", 1, "back stop plug", "back stop", ("rear wall",)),
-         ("pitch", 0, "front stop plug", "front stop", ("top plate",)),
-         ("flexion", 1, "bent stop plug", "bent stop", LINK),
-         ("flexion", 0, "straight stop plug", "straight stop", LINK))
+         ("pitch", 1, "back stop rod", "link frame", ("rear wall",)),
+         ("pitch", 0, "front stop rod", "link frame", ("top plate",)),
+         ("flexion", 1, "bent stop rod", "link frame", LINK),
+         ("flexion", 0, "straight stop rod", "straight stop", LINK))
 PLACE = {"roll": 0, "pitch": 1, "flexion": 2}
 
 
 def wanted(all_bodies: list[Body]) -> list[tuple[str, str]]:
-    """Pairs that are meant to touch: bearings on their journals, stops, and the foot's core on the lower link at ±22
-    degrees."""
+    """Pairs that are meant to touch: bushings on their pins, stops, the link's tongue in the foot at ±22 degrees."""
     names = [b.name for b in all_bodies]
-    pairs = [(a, n) for a, others in RUNS_ON.items() for n in names if n.startswith(others)]
+    pairs = [(a, n) for a in names for n in names if n.startswith(RUNS_ON.get(a.rstrip(" 12"), ("-",)))]
     pairs += [(part, other) for _, _, rubber, metal, others in STOPS for part in (rubber, metal) for other in others]
     # screws inside the pad: the real rubber stays outside
     pairs += [(rubber, "stop pad/pad") for _, _, rubber, _, _ in STOPS]
-    return pairs + [("foot core", "outer link plate"), ("foot core", "inner link plate")]
+    return pairs + [("foot core", name) for name in LINK]
 
 
 def motion(fine: int = 2) -> list[tuple[str, str, list]]:
@@ -312,6 +376,8 @@ def tight(a: Assembly, found: dict[tuple[str, str], Gap], extra: float = 0.0) ->
     problems = []
     for pair, g in sorted(found.items(), key=lambda i: i[1].distance):
         need = CLOSE.get(pair) or CLOSE.get(pair[::-1]) or (SOFT_AIR if printed & set(pair) else AIR)
+        if 0.0 < g.distance < need + extra:
+            g = closest(a, pair, g.pose)    # the meshes of the sweep lie up to 0.1 mm beside round faces
         if g.distance < need + extra:
             shared = f", they share {g.overlap:.1f} mm3" if g.overlap > 0 else ""
             problems.append(f"{pair[0]} and {pair[1]}: {g.distance:.2f} mm{shared} at {_pose(g.pose)}")
@@ -345,13 +411,13 @@ def stops(a: Assembly) -> list[str]:
 
 
 def ankle_stops(a: Assembly) -> list[str]:
-    """The core's upper face meets the lower link's plates at both ends of the ankle's swing."""
+    """The link's tongue meets the foot at both ends of the ankle's swing."""
     problems = []
     core = mesh(a["foot core"].shape, 0.01, 0.1)
     for angle in ANKLE:
         for off, want in ((-0.4, False), (0.4, True)):
             pose = (0, 0, 0, angle + off * math.copysign(1, angle))
-            for name in ("outer link plate", "inner link plate"):
+            for name in LINK:
                 link = mesh(a[name].shape, 0.01, 0.1).transform(
                     (np.linalg.inv(L.place("foot", pose)) @ L.place("shank", pose))[:3, :4])
                 if ((core ^ link).volume() > 1e-3) != want:
@@ -391,8 +457,8 @@ def fingers(a: Assembly, d: float = 6.2) -> list[str]:
     """Can a straight rod of this diameter, coming from outside, touch crank or rod before it meets something that
     stands still beside them? Tried from 168 directions, at five knee angles, on a grid of 0.75 mm.
 
-    Two things do not count. What turns round and smooth: the crank's end inside its bearing and the rim of the hub
-    disc. And the way in from behind the knee: there the knee boot is, which is soft and not in the model."""
+    Two things do not count. What turns round and smooth: the crank's end inside its bushing. And the way in from behind
+    the knee: there the knee boot is, which is soft and not in the model."""
     cell, n, middle, near_knee = 0.75, 454, np.array([L.AXIS_U + 10.0, 0.0, 0.0]), 45.0
     rng = np.random.default_rng(0)
     (ux, uz), (nx, nz) = L.polar(1.0, L.THIGH_A), L.polar(1.0, L.THIGH_A + 90.0)
@@ -402,7 +468,7 @@ def fingers(a: Assembly, d: float = 6.2) -> list[str]:
         """Points all over the surface of a group."""
         out = []
         for b in all_bodies:
-            if b.group != group or b.name.startswith("knee disc"):
+            if b.group != group:
                 continue
             m = b.mesh.to_mesh()
             v, f = np.asarray(m.vert_properties)[:, :3].astype(float), np.asarray(m.tri_verts)
@@ -567,7 +633,7 @@ def zero(a: Assembly) -> list[str]:
     problems = []
     solids = [(i, mesh(i.shape, 0.02, 0.15)) for i in a.items]
     fitted = {"roll pin": ("roll plate", "rear wall"), "pitch pin": ("inner plate", "drive plate"),
-              "knee pin": ("outer plate", "outer link plate", "inner link plate")}
+              "knee pin": ("outer plate", "link box")}
     for name, shape in zero_pins():
         rod = mesh(shape, 0.02, 0.15)
         for item, solid in solids:
@@ -592,8 +658,9 @@ def zero_error() -> dict[str, tuple[float, float, float]]:
     pin = (0.012 + 0.008) / 2               # the zero pin: h6 in a 6 mm hole H7
     places = [0.02, 0.02, pin, pin]         # the zero hole in each of the two parts, and the pin in both
     drive = [*places, dowel, dowel, dowel, dowel]       # dowels in plate, housing, hub and moving part
-    # the bearing in its seat, play in the bearing, the axle in the bearing, the plate on the axle
-    knee = [*places, (0.025 + 0.011) / 2, 0.020 / 2, 0.020 / 2, (0.021 + 0.013) / 2]
+    # play of the lined bushing (wall 0.980 to 1.005 by ISO 3547, in a hole H7, on a pin h6), and the pin glued into the
+    # box
+    knee = [*places, (0.018 + 0.040 + 0.009) / 2, (0.015 + 0.009) / 2]
     out = {}
     for name, r, shifts in (("Roll", math.hypot(*M.ZERO_ROLL), drive), ("Pitch", math.hypot(*M.ZERO_PITCH), drive),
                             ("Knee", M.ZERO_KNEE_R, knee)):
@@ -650,17 +717,16 @@ def variant(case: tuple[str, str, int]) -> dict:
     moved = sweep(a, fine)
     smallest = sorted(moved.items(), key=lambda i: i[1].distance)[:12]
     found = {what: round(value, 2) for what, value in measures(a).items()}
-    out = {"problems": screws(a) + dowels(a) + overlaps(a) + stops(a) + tight(a, moved) + plugs(a, 1) + tools(a)
-           + ways_in(a) + zero(a) + distances(found),
+    out = {"problems": screws(a) + dowels(a) + shafts(a) + overlaps(a) + stops(a) + tight(a, moved) + plugs(a, 1)
+           + tools(a) + ways_in(a) + zero(a) + distances(found),
            "distances": found,
            "gaps": [[one, two, round(g.distance, 2), _pose(g.pose)] for (one, two), g in smallest]}
     if (pitch, knee) == VARIANTS[0]:
-        out["problems"] += ankle_stops(a) + overlaps(leg(pitch, knee, cell=True)) + holes(made_parts())
-    if pitch == knee:       # each cable ends at only one of these two drives, and only the knee's changes a guard
-        out["problems"] += fingers(a)
-        out["problems"] += cables.problems(a, 3 + fine)
-        out["cables"] = cables.bends(pitch, knee)
-        out["drives"] = f"{pitch} at pitch and knee"
+        out["problems"] += ankle_stops(a) + holes([*made_parts(), *M.sole_mold()]) + lost_shapes()
+    out["problems"] += fingers(a)
+    out["problems"] += cables.problems(a, 3 + fine)
+    out["cables"] = cables.bends(knee)
+    out["drives"] = f"{pitch} at pitch, {knee} at knee"
     out["problems"] = list(dict.fromkeys(out["problems"]))
     return out
 

@@ -317,18 +317,13 @@ def rubbing(mu: float, weight: bool = False) -> tuple[float, float]:
 GAUGES = {"dial gauge": 0.02, "caliper": 0.1, "pointer on millimeter paper": 0.3}       # mm that one can tell apart
 
 
-BACK = 50.0                             # mm that the foot waits behind the bar
-ABOVE = 20.0                            # mm over the bolt of the ankle, where the gauge touches the lower leg. Not the
-#                                         foot: the spring of the ankle gives
-
-
-def levers() -> dict[str, tuple[str, float]]:
-    """Where to push and to read, and how far (mm) that is under the joint, while the leg waits behind the bar."""
-    pitch, flexion = hit.at_the_bar(BACK)
+def levers(bar: float = m.BARS[1]) -> dict[str, tuple[str, float]]:
+    """Where to read, and how far (mm) that is from the joint, while the leg waits behind the bar."""
+    pitch, _ = hit.at_the_bar(hit.BACK, bar)
     knee = -1000 * float(hit.turned(np.array(pitch), hit.KNEE)[1])
-    ankle = knee - 1000 * float(hit.turned(np.array(pitch + flexion), hit.SHANK)[1])
-    return {"hip pitch": ("thigh, as high as the bolt of the knee", knee),
-            "knee": (f"lower leg, {ABOVE:.0f} mm above the bolt of the ankle", ankle - ABOVE - knee)}
+    return {"hip pitch": (f"thigh, {reach.OVER_KNEE:.0f} mm above the pin of the knee", knee - reach.OVER_KNEE),
+            "knee": (f"lower leg, {reach.FROM_ANKLE:.0f} mm from the pin of the ankle",
+                     1000 * float(np.linalg.norm(hit.SHANK)) - reach.FROM_ANKLE)}
 
 
 # --- where the cables go ----------------------------------------------------------------------------------------------
@@ -430,7 +425,7 @@ def hit_table() -> str:
 def knee_table() -> str:
     """The hit on the stand beside the stumble of the whole robot."""
     light, heavy = hits().values()
-    soles = {"soft": "new sole of about 55 Shore A", "hard": "sole of about 88 Shore A"}
+    soles = {"soft": "with a sole as soft as the leg's", "hard": "with a hard sole of about 88 Shore A"}
     return table(("Knee's gear", "N·m"), [
         ("What the maker allows for a moment", f"{X4['peak_torque']:g}"),
         *((f"This leg on the stand, the foot hits with {v:g} m/s", f"{light['knee'][n]:.0f} to {heavy['knee'][n]:.0f}")
@@ -466,7 +461,7 @@ def fall_table() -> str:
 
 def play_table() -> str:
     arms = levers()
-    return table(("Joint", "Push and read at the", "Lever", "1 mm there is",
+    return table(("Joint", "Read at the", "Lever", "1 mm there is",
                   *(f"{name} ({mm:g} mm)" for name, mm in GAUGES.items())),
                  [(joint, where, f"{arm:.0f} mm", f"{math.degrees(1 / arm):.2f}°",
                    *(f"{math.degrees(mm / arm):.3f}°" for mm in GAUGES.values()))
@@ -502,9 +497,10 @@ def report() -> str:
          f"lasted. A slot nut may be pulled with {SLOT_NUT_N:,.0f} N. The last line is a front leg's and shows where "
          "the stand ends.", frame_table()),
         ("Strength of the other parts", "For each part the load that leaves the least.", strength_table()),
-        ("The foot hits the bar", f"Simulated, with a sole of about 55 Shore A, the first number for a light rotor in "
-         f"the X4 and the second for a heavy one. {mass:.1f} kg hang at the hip beside the swinging leg, and the stand "
-         f"gives way there by 1 mm for {spring[0] / 1000:.0f} N fore-aft and {spring[1] / 1000:.0f} N upward.",
+        ("The foot hits the bar", f"Simulated, with a sole that gives way by 1 mm for {hit.SOLES['soft'] / 1000:.0f} "
+         "N like the leg's own, the first number for a light rotor in the X4 and the second for a heavy one. "
+         f"{mass:.1f} kg hang at the hip beside the swinging leg, and the stand gives way there by 1 mm for "
+         f"{spring[0] / 1000:.0f} N fore-aft and {spring[1] / 1000:.0f} N upward.",
          hit_table()),
         ("Tipping", f"The stand weighs {kg:.0f} kg with the leg. So hard must somebody push at the top of the posts, "
          f"{high:.2f} m over the table. Each clamp counts as {CLAMP_N:,.0f} N (assumed). What the foot presses with, "
@@ -544,6 +540,7 @@ def constants() -> dict:
         # Without power the leg comes to rest on the rubber stop of its knee, higher than the stop of the stand
         "sit": {"hip_over_plate": round(rests() / 1000, 2), "stop_over_plate": meters(m.SIT - m.CATCH)[0],
                 "pitch_back_deg": reach.stored()["free_pitch"]},
+        "gauge": {"over_knee": meters(reach.OVER_KNEE)[0], "from_ankle": meters(reach.FROM_ANKLE)[0]},
         "zone": ZONE / 1000,
     }
 

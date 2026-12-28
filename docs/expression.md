@@ -379,37 +379,36 @@ hips.
 <!-- table: room -->
 | Name | Kept for | Size, mm | From and to along x, y, z, mm | Nearest leg |
 | --- | --- | --- | --- | --- |
-| `neck_port` | Plate of the chassis that carries the neck | 80 × 80 × 8 | 222 to 302, −40 to 40, 18 to 26 | 7.7 mm |
-| `neck_base` | Foot of the neck with its breakaway | 80 × 80 × 16 | 222 to 302, −40 to 40, 26 to 42 | 14.5 mm |
-| `neck_column` | Servo of the nod with its clutch and links, balance spring, lanyard, cables | 80 × 82 × 62 | 222 to 302, −41 to 41, 42 to 104 | 28.4 mm |
-| `neck_pivot` | Bearings, stops and brakes of the nod, and the cradle that nods in them | 48 × 82 × 78 | 302 to 350, −41 to 41, 28 to 106 | 19.6 mm |
+| `neck_port` | Plate of the chassis that carries the neck | 80 × 80 × 8 | 222 to 302, −40 to 40, 18 to 26 | 7.4 mm |
+| `neck_base` | Foot of the neck with its breakaway | 80 × 80 × 16 | 222 to 302, −40 to 40, 26 to 42 | 14.0 mm |
+| `neck_column` | Servo of the nod with its clutch and links, balance spring, lanyard, cables | 80 × 82 × 62 | 222 to 302, −41 to 41, 42 to 104 | 28.1 mm |
+| `neck_pivot` | Bearings, stops and brakes of the nod, and the cradle that nods in them | 48 × 82 × 78 | 302 to 350, −41 to 41, 28 to 106 | 25.3 mm |
 | `neck_opening` | Hole in the placeholder of the head: there the neck of cad/head turns and tilts | 101 × 172 × 117 | 296 to 397, −86 to 86, 18 to 135 | moves with the head |
-| `tail_port` | Plate of the chassis that carries the tail | 8 × 88 × 68 | −333 to −325, −44 to 44, −32 to 36 | 4.2 mm |
+| `tail_port` | Plate of the chassis that carries the tail | 8 × 88 × 68 | −333 to −325, −44 to 44, −32 to 36 | 4.5 mm |
 | `tail_base` | Foot of the tail with its breakaway and the yaw servo | 30 × 88 × 74 | −363 to −333, −44 to 44, −34 to 40 | 4.5 mm |
-| `tail_servo` | Lower end of the yaw servo. The cables of the hind roll drives pass beside it | 30 × 35 × 6 | −363 to −333, −25 to 10, −40 to −34 | 5.0 mm |
+| `tail_servo` | Lower end of the yaw servo. The cables of the hind roll drives pass beside it | 30 × 35 × 6 | −363 to −333, −25 to 10, −40 to −34 | 10.7 mm |
 | `tail_pivot` | Bearings of tail yaw and tail pitch | 47 × 40 × 40 | −410 to −363, −20 to 20, −20 to 20 | 28.5 mm |
 | `tail_opening` | Hole in the root of the tail for its bearings | 33 × 68 × 62 | −428 to −395, −34 to 34, −33 to 29 | moves with the tail |
-| `voice` | Loudspeaker in a closed box of about 0.3 liters, amplifier, microphones | 104 × 78 × 56 | 214 to 318, −39 to 39, −152 to −96 | 4.7 mm |
-| `camera` | Camera in the chest, where neither head nor legs block its view, ahead of the roll drives' cables | 30 × 102 × 32 | 368 to 398, −51 to 51, −111 to −79 | 6.5 mm |
-| `plugs_camera` | Plug of the camera, between the cables of the roll drives | 36 × 48 × 32 | 332 to 368, −24 to 24, −111 to −79 | 4.4 mm |
+| `voice` | Loudspeaker in a closed box of about 0.3 liters, amplifier, microphones | 104 × 78 × 56 | 214 to 318, −39 to 39, −152 to −96 | 4.3 mm |
+| `camera` | Camera in the chest, where neither head nor legs block its view, ahead of the roll drives' cables | 30 × 102 × 32 | 368 to 398, −51 to 51, −111 to −79 | 14.8 mm |
+| `plugs_camera` | Plug of the camera, between the cables of the roll drives | 36 × 48 × 32 | 332 to 368, −24 to 24, −111 to −79 | 6.2 mm |
 | `back_port` | Plate of the chassis with the back port | 70 × 80 × 5 | −163 to −93, −40 to 40, 53 to 58 | over 30 mm |
-| `back_bay` | Whatever somebody adds. Keep it empty | 124 × 100 × 50 | −190 to −66, −50 to 50, 58 to 108 | 21.6 mm |
+| `back_bay` | Whatever somebody adds. Keep it empty | 124 × 100 × 50 | −190 to −66, −50 to 50, 58 to 108 | 29.4 mm |
 | `supply` | Both converters, the fuses and the USB hub of the expression | 66 × 90 × 26 | −122 to −56, −45 to 45, 24 to 50 | over 30 mm |
 | `stop_button` | Emergency stop on the robot's back | 80 × 70 × 70 | −40 to 40, −35 to 35, 58 to 128 | over 30 mm |
-| `cable_front` | Cables over the front hips to the neck port and on to the chest | 138 × 24 × 20 | 180 to 318, −12 to 12, −4 to 16 | 8.2 mm |
-| `cable_chest` | Cables down to camera and voice, in front of the place where the hips are screwed on | 14 × 24 × 121 | 318 to 332, −12 to 12, −111 to 10 | 8.1 mm |
+| `cable_front` | Cables over the front hips to the neck port and on to the chest | 138 × 24 × 20 | 180 to 318, −12 to 12, −4 to 16 | 8.0 mm |
+| `cable_chest` | Cables down to camera and voice, in front of the place where the hips are screwed on | 14 × 24 × 121 | 318 to 332, −12 to 12, −111 to 10 | 15.3 mm |
 | `plugs_front` | Plugs under the neck port | 36 × 26 × 28 | 244 to 280, −13 to 13, −10 to 18 | 7.0 mm |
-| `cable_rear` | Cables over the hind hips to the tail port | 145 × 24 × 20 | −325 to −180, −12 to 12, 36 to 56 | 8.2 mm |
+| `cable_rear` | Cables over the hind hips to the tail port | 145 × 24 × 20 | −325 to −180, −12 to 12, 36 to 56 | 8.0 mm |
 | `plugs_rear` | Plugs in front of the tail port | 35 × 26 × 74 | −325 to −290, −13 to 13, −18 to 56 | 7.0 mm |
-| `slack_front` | Slack of the cables to the neck, one flat turn: it follows when the foot lets go | 90 × 90 × 20 | 90 to 180, −45 to 45, −5 to 15 | 10.6 mm |
-| `slack_rear` | Slack of the cables to the tail, one flat turn above the hind hips | 90 × 86 × 20 | −320 to −230, −43 to 43, 56 to 76 | 4.2 mm |
+| `slack_front` | Slack of the cables to the neck, one flat turn: it follows when the foot lets go | 90 × 90 × 20 | 90 to 180, −45 to 45, −5 to 15 | 23.0 mm |
+| `slack_rear` | Slack of the cables to the tail, one flat turn above the hind hips | 90 × 85 × 20 | −320 to −230, −42.5 to 42.5, 56 to 76 | 4.1 mm |
 <!-- end -->
 
 - **Nobody else may use these boxes,** not for a drive, a cable or a bracket.
 - **"Nearest leg"** is the smallest gap while all legs move through everything the software allows. The cables on the
   hips count as leg. The foreleg is not drawn yet, so its shape is estimated. Single screws are left out. With them
-  some gaps are smaller, the tightest being 2.0 mm at `plugs_front` and 3.5 mm at `tail_port` (checked against the CAD
-  of the leg).
+  the plugs come nearer to the front hips: 1.9 mm at `plugs_front` (calculated with every screw of the hind leg).
 - **The boxes of the neck hold the drawn neck** of [`cad/head`](../cad/head/README.md), up to its hard stops. What
   moves inside the head has no box here. [Its interface](../cad/head/INTERFACE.md) says what a face has to leave free.
 - **The body's skin ends 10 mm further back than in the training model.** Its front rib stands where the servo of the
@@ -417,20 +416,20 @@ hips.
 - **`neck_opening` takes the rear half of the training model's skull.** That skull is 144 mm wide, and the turning neck
   needs up to 172 mm. The animal's own head is wide enough there, so the skin follows the animal and not the training
   model.
-- **The head itself needs room to move.** Over all allowed angles the head of the training model stays 20 mm away from
-  the front legs, and the tail 4.9 mm from the hind legs (calculated with simple shapes). A skin that follows the animal
-  has a deeper chin and a wider frill. It keeps 2.8 mm from the front legs (calculated with the project's meshes of the
-  animal), and [the same interface](../cad/head/INTERFACE.md) says more. To keep this, the cable of each front roll
-  drive uses its lower socket.
-- **At the hard stops less is left:** 1.9 mm for the head of the training model, nose down and turned to one side, and
-  2.5 mm for the tail. The nose-down stop holds at 30°, a degree earlier than first planned, because the neck has play.
+- **The head itself needs room to move.** Over all allowed angles the head of the training model stays 22 mm away from
+  the front legs, and the tail 16 mm from the hind legs (calculated with simple shapes). A skin that follows the animal
+  has a deeper chin and a wider frill. It keeps at least 2.8 mm from the front legs (calculated with the project's
+  meshes of the animal), and [the same interface](../cad/head/INTERFACE.md) says more. To keep this, the cable of each
+  front roll drive uses its lower socket.
+- **At the hard stops less is left:** 7.8 mm for the head of the training model, nose down and turned to one side, and
+  14 mm for the tail. The nose-down stop holds at 30°, a degree earlier than first planned, because the neck has play.
   A skin like the animal touches hips and shoulders before the stops, if somebody turns the head that far by hand.
   There a clutch slips, at 5 to 20 N (calculated).
 - **The camera sits in the chest,** ahead of the cables of the front roll drives. There neither head nor legs enter a
   view of 80 × 60°, at any angle that the software allows (calculated). In a wide view of 96 × 80° the head shows up
   when it nods down far. For its plug 36 mm are free behind it, but only in the middle, 48 mm across. If the camera's
   socket sits further out, take an angled plug.
-- **The robot needs more chest than the animal.** The front roll drives reach to x = 376 mm and the camera to 398 mm.
+- **The robot needs more chest than the animal.** The front roll drives reach to x = 363 mm and the camera to 398 mm.
   In the model of the living animal the chest ends near x = 250 mm at this height.
 
 **On a desk stand** head and tail need this much air around them, from the middle of their port. The chin and the tail
@@ -489,9 +488,9 @@ Among them are the zero points that heat the brisk walk and the trot most, of al
 Standing still carries far more than the reserve. **Walking decides.**
 
 **The robot has become heavier since.** This table and the next one were calculated for the training model of
-December 2026. The robot as drawn today weighs [about 20 kg](../simulation/CHANGES.md), and with everything on board
-it is meant to weigh 18.5 kg at most. The reserve stays at 1.20 kg. The percentages have to be calculated again when
-the lighter legs are drawn.
+December 2026. The robot as drawn today weighs [17.7 kg](../simulation/CHANGES.md), 18.5 kg with the planned parts, and
+18.9 kg if somebody uses up the whole reserve (calculated). It is meant to weigh 18.5 kg at most with everything on
+board. The reserve stays at 1.20 kg. The percentages have not been calculated again for the lighter legs yet.
 
 **The head has nearly used up its share.** Its 0.31 kg count a skin of 365 g, which is not drawn yet. A heavier skin
 takes the place that the moving frill needs later. So every gram counts there.

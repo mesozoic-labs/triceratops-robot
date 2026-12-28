@@ -2,257 +2,173 @@
   "design_revision": "0.1.0",
   "files_version": 2,
   "parts": {
-    "TR-L-601": {
-      "name": "Foot core",
-      "material": "6061-T6 aluminium",
-      "process": "mill",
-      "quantity": 1,
-      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
-      "stock": "30 mm × 25 mm bar",
-      "notes": [
-        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
-        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
-      ],
-      "size_mm": [
-        66.0,
-        24.0,
-        26.5
-      ],
-      "volume_cm3": 11.52,
-      "mass_g": 31.1,
-      "files": [
-        "TR-L-601_foot_core.step",
-        "TR-L-601_foot_core.pdf"
-      ],
-      "signature": "90d520b7a418095e",
-      "shape": [
-        11519.563,
-        6085.229,
-        -33.0,
-        33.0,
-        -12.0,
-        12.0,
-        -18.0,
-        8.5,
-        0.212,
-        -0.12,
-        -11.379,
-        174.0,
-        28.3,
-        -470.0
-      ]
-    },
-    "TR-L-602": {
-      "name": "Sole carrier",
-      "material": "6061-T6 aluminium",
-      "process": "mill",
-      "quantity": 1,
-      "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
-      "stock": "4 mm plate",
-      "notes": [
-        "Hole positions ±0.05."
-      ],
-      "size_mm": [
-        79.0,
-        39.0,
-        4.0
-      ],
-      "volume_cm3": 9.48,
-      "mass_g": 25.6,
-      "files": [
-        "TR-L-602_sole_carrier.step",
-        "TR-L-602_sole_carrier.pdf",
-        "TR-L-602_sole_carrier.dxf"
-      ],
-      "signature": "5aac722f3327e746",
-      "shape": [
-        9484.448,
-        6344.751,
-        -39.5,
-        39.5,
-        -19.5,
-        19.5,
-        -22.5,
-        -18.5,
-        -0.134,
-        -0.0,
-        -20.487,
-        86.0,
-        15.0,
-        -201.0
-      ]
-    },
-    "TR-L-403": {
-      "name": "Rod stud",
-      "material": "4140 steel",
-      "process": "turn",
-      "quantity": 1,
-      "finish": "black oxide or zinc plated",
-      "stock": "8 mm hexagon bar",
-      "notes": [
-        "Quenched and tempered to 28 to 34 HRC (as 42CrMo4 +QT, like class 8.8 or better).",
-        "M6 × 1 right-hand, 14.2 mm long, at the end marked with a groove; M6 × 1 LEFT-HAND at the other end. 6g both."
-      ],
-      "size_mm": [
-        9.2,
-        8.0,
-        58.0
-      ],
-      "volume_cm3": 2.42,
-      "mass_g": 19.0,
-      "files": [
-        "TR-L-403_rod_stud.step",
-        "TR-L-403_rod_stud.pdf"
-      ],
-      "signature": "37481398784a975c",
-      "shape": [
-        2420.315,
-        1480.451,
-        -4.619,
-        4.619,
-        -4.0,
-        4.0,
-        0.0,
-        58.0,
-        0.0,
-        -0.0,
-        29.093,
-        0,
-        0,
-        0
-      ]
-    },
     "TR-L-501": {
-      "name": "Lower link outer plate",
+      "name": "Lower link, box",
       "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
-      "stock": "3 mm plate",
+      "stock": "16 mm plate",
       "notes": [
-        "Mirror image of TR-L-502.",
-        "Rod pin hole 28 ±0.02 from the knee bore.",
-        "Ankle hole 184.00 ±0.03 from the knee bore.",
-        "Windows: corner radius 4, outline from the STEP file ±0.2 mm.",
+        "Rod pin hole 32 ±0.02 and ankle hole 184.00 ±0.03 from the knee bore.",
+        "Pocket: floor 1.2 ±0.1, radius between floor and wall 1, walls 1.4, corner radius 3.2 mm, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        237.1,
-        47.8,
-        3.0
+        238.8,
+        26.7,
+        14.8
       ],
-      "volume_cm3": 13.05,
-      "mass_g": 36.7,
+      "volume_cm3": 26.25,
+      "mass_g": 73.8,
       "files": [
-        "TR-L-501_lower_link_outer_plate.step",
-        "TR-L-501_lower_link_outer_plate.pdf",
-        "TR-L-501_lower_link_outer_plate.dxf"
+        "TR-L-501_lower_link_box.step",
+        "TR-L-501_lower_link_box.pdf"
       ],
-      "signature": "ebe91e68fa2333f6",
+      "signature": "e6e398285a1f72fc",
       "shape": [
-        13049.492,
-        11990.325,
-        -36.113,
-        200.943,
-        -28.227,
-        19.586,
-        0.0,
-        3.0,
-        89.692,
-        -1.52,
-        1.525,
-        13216.986,
-        -403.568,
-        42.0
+        26251.034,
+        23737.962,
+        -38.358,
+        200.42,
+        -12.0,
+        14.745,
+        -0.0,
+        14.8,
+        71.367,
+        0.514,
+        6.235,
+        10285.705,
+        2.579,
+        1372.0
       ]
     },
-    "TR-L-503": {
-      "name": "Lower link core",
+    "TR-L-403": {
+      "name": "Rod",
       "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
       "stock": "12 mm plate",
       "notes": [
-        "Thickness 12 +0/-0.05 mm, both faces parallel within 0.02 mm.",
-        "M4 threads: right through, or 6 mm deep from each side.",
-        "Inner corners: radius 3.2 mm. Four small round corners above the ankle: drilled Ø3.2.",
-        "Hole positions ±0.05."
+        "The two bores 98 ±0.02 from each other and parallel within 0.02 mm.",
+        "Stress-relieved plate, temper T651.",
+        "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        206.8,
-        41.1,
-        12.0
+        110.8,
+        12.8,
+        11.6
       ],
-      "volume_cm3": 27.22,
-      "mass_g": 76.5,
+      "volume_cm3": 5.96,
+      "mass_g": 16.7,
       "files": [
-        "TR-L-503_lower_link_core.step",
-        "TR-L-503_lower_link_core.pdf",
-        "TR-L-503_lower_link_core.dxf"
+        "TR-L-403_rod.step",
+        "TR-L-403_rod.pdf"
       ],
-      "signature": "6735907c68994179",
+      "signature": "755272ffe2516ebd",
       "shape": [
-        27221.956,
-        16811.523,
-        -13.0,
-        193.823,
-        -28.053,
-        13.0,
+        5955.047,
+        4158.007,
+        -6.4,
+        104.4,
+        -6.4,
+        6.4,
+        -5.8,
+        5.8,
+        49.0,
+        -0.0,
         0.0,
-        12.0,
-        86.332,
-        -2.637,
-        6.0,
-        7943.598,
-        -306.946,
-        936.0
+        196.0,
+        0.0,
+        17.4
       ]
     },
     "TR-L-502": {
-      "name": "Lower link inner plate",
+      "name": "Lower link, cover",
       "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
       "stock": "3 mm plate",
       "notes": [
-        "Mirror image of TR-L-501, but with other fits for the two pins.",
-        "Rod pin hole 28 ±0.02 from the knee bore.",
-        "Ankle hole 184.00 ±0.03 from the knee bore.",
-        "Windows: corner radius 4, outline from the STEP file ±0.2 mm.",
+        "Rod pin hole 32 ±0.02 and ankle hole 184.00 ±0.03 from the knee bore.",
+        "Pockets on the inner side: floor 1.2 ±0.1, corner radius 3.2 mm, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        237.1,
-        47.8,
+        238.8,
+        26.7,
         3.0
       ],
-      "volume_cm3": 13.05,
-      "mass_g": 36.7,
+      "volume_cm3": 9.1,
+      "mass_g": 25.6,
       "files": [
-        "TR-L-502_lower_link_inner_plate.step",
-        "TR-L-502_lower_link_inner_plate.pdf",
-        "TR-L-502_lower_link_inner_plate.dxf"
+        "TR-L-502_lower_link_cover.step",
+        "TR-L-502_lower_link_cover.pdf",
+        "TR-L-502_lower_link_cover.dxf"
       ],
-      "signature": "f30b6f6d9c8bed91",
+      "signature": "f7ca64108c193db7",
       "shape": [
-        13049.492,
-        11990.325,
-        -36.113,
-        200.943,
-        -28.227,
-        19.586,
+        9097.733,
+        11346.027,
+        -38.358,
+        200.42,
+        -12.0,
+        14.745,
         0.0,
         3.0,
-        89.692,
-        -1.52,
-        1.475,
-        13216.986,
-        -403.568,
-        366.0
+        67.821,
+        0.575,
+        1.731,
+        7916.707,
+        39.957,
+        243.0
+      ]
+    },
+    "TR-L-603": {
+      "name": "Sole",
+      "material": "Polyurethane, 40 Shore A",
+      "process": "cast",
+      "quantity": 1,
+      "finish": "as cast, black",
+      "stock": "",
+      "notes": [
+        "Wear part: order spares.",
+        "40 Shore A. No bubbles larger than 1 mm in the tread."
+      ],
+      "size_mm": [
+        86.7,
+        48.0,
+        24.0
+      ],
+      "volume_cm3": 30.14,
+      "mass_g": 31.3,
+      "files": [
+        "TR-L-603_sole.step",
+        "TR-L-603_sole.pdf"
+      ],
+      "signature": "4ad7a2bb5be3cb1e",
+      "shape": [
+        30140.122,
+        15946.708,
+        -43.336,
+        43.336,
+        -24.0,
+        24.0,
+        -36.0,
+        -12.0,
+        -0.0,
+        -0.0,
+        -25.797,
+        0,
+        0,
+        0
       ]
     },
     "TR-L-301": {
@@ -263,241 +179,166 @@
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
       "stock": "6 mm plate",
       "notes": [
-        "The outside carries the drive: flat within 0.05 mm.",
+        "The outside carries the drive: flat within 0.05 mm over 55 mm round the drive, within 0.2 mm over the whole face.",
         "Knee bore 98 ±0.02 from the middle of the drive's dowels.",
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Recesses for the stop blocks: 1 ±0.05 deep, flat, corner at the floor no rounder than 0.2 mm.",
+        "Pockets: floor 1.2 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        257.4,
-        99.6,
+        252.0,
+        96.7,
         6.0
       ],
-      "volume_cm3": 47.9,
-      "mass_g": 134.6,
+      "volume_cm3": 45.6,
+      "mass_g": 128.1,
       "files": [
         "TR-L-301_upper_link_outer_plate_x4.step",
         "TR-L-301_upper_link_outer_plate_x4.pdf",
         "TR-L-301_upper_link_outer_plate_x4.dxf"
       ],
-      "signature": "636a823cca76ffcb",
+      "signature": "e8adddb4e7424452",
       "shape": [
-        47898.302,
-        32824.436,
-        -25.0,
-        232.441,
-        -56.31,
-        43.316,
+        45596.618,
+        42206.113,
+        -18.0,
+        234.022,
+        -54.71,
+        42.0,
         0.0,
         6.0,
-        97.523,
-        -3.599,
-        2.489,
-        46218.445,
-        -3297.912,
-        726.0
-      ]
-    },
-    "TR-L-206": {
-      "name": "Hub disc",
-      "material": "6061-T6 aluminium",
-      "process": "turn",
-      "quantity": 3,
-      "finish": "as machined, edges broken 0.2 to 0.5 mm",
-      "stock": "40 mm round bar",
-      "notes": [
-        "Both faces parallel within 0.03 mm.",
-        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
-      ],
-      "size_mm": [
-        34.5,
-        34.5,
-        4.5
-      ],
-      "volume_cm3": 3.06,
-      "mass_g": 8.3,
-      "files": [
-        "TR-L-206_hub_disc.step",
-        "TR-L-206_hub_disc.pdf"
-      ],
-      "signature": "5bd16cf77d77bb39",
-      "shape": [
-        3061.213,
-        2441.943,
-        -17.25,
-        17.25,
-        -17.25,
-        17.25,
-        0.0,
-        4.5,
-        -0.0,
-        -0.0,
-        2.25,
-        -24.317,
-        -97.531,
-        247.5
+        97.897,
+        -0.186,
+        2.35,
+        35053.794,
+        -2322.557,
+        812.0
       ]
     },
     "TR-L-401": {
-      "name": "Crank, hub half",
+      "name": "Crank X4",
       "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "as machined, edges broken 0.2 to 0.5 mm",
-      "stock": "20 mm plate",
+      "stock": "30 mm plate",
       "notes": [
-        "Pin hole 28 ±0.02 from the dowels' center.",
+        "Pin hole 32 ±0.02 from the middle of the dowels and from the journal's bore.",
+        "The slot is 12 +0.1/0 mm wide, cut from the side, inner corners R2 to R3.",
+        "Stress-relieved plate, temper T651.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        54.2,
-        34.5,
-        17.0
+        55.0,
+        32.5,
+        25.0
       ],
-      "volume_cm3": 8.65,
-      "mass_g": 24.3,
+      "volume_cm3": 10.77,
+      "mass_g": 30.3,
       "files": [
-        "TR-L-401_crank_hub_half.step",
-        "TR-L-401_crank_hub_half.pdf"
+        "TR-L-401_crank_x4.step",
+        "TR-L-401_crank_x4.pdf"
       ],
-      "signature": "98e9c80998635511",
+      "signature": "e5169d365788ce13",
       "shape": [
-        8645.157,
-        4812.319,
-        -17.25,
-        37.0,
-        -17.25,
-        17.25,
+        10770.604,
+        6326.261,
+        -16.25,
+        38.8,
+        -16.25,
+        16.25,
         0.0,
-        17.0,
-        4.838,
-        -0.031,
-        5.334,
-        500.663,
-        -42.558,
-        1151.0
+        25.0,
+        7.391,
+        -0.016,
+        11.125,
+        793.444,
+        -63.148,
+        674.0
       ]
     },
-    "TR-L-402": {
-      "name": "Crank, bearing half",
+    "TR-L-306": {
+      "name": "Upper link frame",
       "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
-      "finish": "as machined, edges broken 0.2 to 0.5 mm",
-      "stock": "12 mm plate",
-      "notes": [
-        "Journal Ø20 g6, square to the flat face within 0.02 mm.",
-        "Pin hole 28 ±0.02 from the journal.",
-        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
-      ],
-      "size_mm": [
-        50.0,
-        26.0,
-        11.5
-      ],
-      "volume_cm3": 5.9,
-      "mass_g": 16.6,
-      "files": [
-        "TR-L-402_crank_bearing_half.step",
-        "TR-L-402_crank_bearing_half.pdf"
-      ],
-      "signature": "0f0482b19c015a04",
-      "shape": [
-        5897.879,
-        3565.007,
-        -13.0,
-        37.0,
-        -13.0,
-        13.0,
-        0.0,
-        11.5,
-        8.184,
-        0.079,
-        3.934,
-        308.0,
-        -10.912,
-        11.5
-      ]
-    },
-    "TR-L-303": {
-      "name": "Stop block",
-      "material": "6061-T6 aluminium",
-      "process": "mill",
-      "quantity": 3,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
-      "stock": "20 mm × 16 mm bar",
+      "stock": "30 mm plate",
       "notes": [
-        "A urethane plug, 10 mm × 8 mm, stands out 2.25 mm: pocket depth ±0.1.",
+        "The 10 mm urethane rods stand out of their grooves: 2.4 mm in the front one, 2.4 mm in the back one, 2.5 mm in the bent one. Depth of the grooves ±0.1.",
+        "Height of the three blocks 26 ±0.03 mm, walls 1.6 mm.",
+        "Stress-relieved plate, temper T651.",
         "Hole positions ±0.05."
       ],
       "size_mm": [
-        20.0,
-        14.2,
-        25.0
+        144.4,
+        70.3,
+        26.0
       ],
-      "volume_cm3": 5.59,
-      "mass_g": 15.1,
+      "volume_cm3": 19.38,
+      "mass_g": 54.5,
       "files": [
-        "TR-L-303_stop_block.step",
-        "TR-L-303_stop_block.pdf"
+        "TR-L-306_upper_link_frame.step",
+        "TR-L-306_upper_link_frame.pdf"
       ],
-      "signature": "1ff0486da7de7555",
+      "signature": "6d199c6724c47243",
       "shape": [
-        5586.108,
-        3085.768,
-        -10.0,
-        10.0,
-        -0.0,
-        14.25,
+        19384.979,
+        14375.071,
+        19.371,
+        163.759,
+        -33.073,
+        37.258,
         0.0,
-        25.0,
-        0.067,
-        6.847,
-        12.5,
-        5.5,
-        73.55,
-        37.5
+        26.0,
+        75.485,
+        -9.689,
+        13.0,
+        544.43,
+        -68.905,
+        0.0
       ]
     },
     "TR-L-304": {
-      "name": "Stop block, short plug",
-      "material": "6061-T6 aluminium",
+      "name": "Stop block, straight knee",
+      "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
-      "stock": "20 mm × 16 mm bar",
+      "stock": "20 mm × 30 mm bar",
       "notes": [
-        "A urethane plug, 10 mm × 5.5 mm, stands out 1.6 mm: pocket depth ±0.1.",
-        "Hole positions ±0.05."
+        "The 10 mm urethane rod stands out 2.1 mm: depth of the groove ±0.1.",
+        "Length 26 ±0.03 mm."
       ],
       "size_mm": [
-        20.0,
-        14.2,
-        25.0
+        18.6,
+        16.0,
+        26.0
       ],
-      "volume_cm3": 5.87,
-      "mass_g": 15.9,
+      "volume_cm3": 4.11,
+      "mass_g": 11.5,
       "files": [
-        "TR-L-304_stop_block_short_plug.step",
-        "TR-L-304_stop_block_short_plug.pdf"
+        "TR-L-304_stop_block_straight_knee.step",
+        "TR-L-304_stop_block_straight_knee.pdf"
       ],
-      "signature": "757fa50cb7d6ce17",
+      "signature": "afcd10fd0c1dc98d",
       "shape": [
-        5870.893,
-        3004.401,
-        -10.0,
-        10.0,
+        4106.832,
+        2436.465,
+        -9.3,
+        9.3,
         -0.0,
-        14.25,
+        16.0,
         0.0,
-        25.0,
-        0.063,
-        7.005,
-        12.5,
-        5.5,
-        73.55,
-        37.5
+        26.0,
+        -0.0,
+        6.945,
+        13.0,
+        0.0,
+        3.7,
+        0.0
       ]
     },
     "TR-L-302": {
@@ -509,242 +350,209 @@
       "stock": "6 mm plate",
       "notes": [
         "The two bearing bores 98 ±0.02 from each other.",
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Recesses for the stop blocks: 1 ±0.05 deep, flat, corner at the floor no rounder than 0.2 mm.",
+        "Pockets: floor 1.2 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        257.4,
-        85.6,
+        255.5,
+        75.2,
         6.0
       ],
-      "volume_cm3": 45.21,
-      "mass_g": 127.0,
+      "volume_cm3": 36.09,
+      "mass_g": 101.4,
       "files": [
         "TR-L-302_upper_link_inner_plate.step",
         "TR-L-302_upper_link_inner_plate.pdf",
         "TR-L-302_upper_link_inner_plate.dxf"
       ],
-      "signature": "e58d04fe8299ae5e",
+      "signature": "5076ec3255365abe",
       "shape": [
-        45205.972,
-        30676.492,
-        -25.0,
-        232.441,
-        -42.325,
-        43.316,
-        0.0,
-        6.0,
-        85.907,
-        -2.198,
-        3.561,
-        30365.388,
-        -1940.859,
-        0.0
-      ]
-    },
-    "TR-L-504": {
-      "name": "Knee axle",
-      "material": "7075-T6 aluminium",
-      "process": "turn",
-      "quantity": 1,
-      "finish": "as machined, edges broken 0.2 to 0.5 mm",
-      "stock": "25 mm round bar",
-      "notes": [
-        "Collar Ø24 × 3, body Ø20 h6 × 34.6 long.",
-        "Hole positions ±0.05."
-      ],
-      "size_mm": [
-        24.0,
-        24.0,
-        37.6
-      ],
-      "volume_cm3": 9.51,
-      "mass_g": 26.7,
-      "files": [
-        "TR-L-504_knee_axle.step",
-        "TR-L-504_knee_axle.pdf"
-      ],
-      "signature": "10fca9872d17d760",
-      "shape": [
-        9505.15,
-        4304.314,
-        -12.0,
-        12.0,
-        -12.0,
-        12.0,
-        -3.0,
-        34.6,
-        0.0,
+        36087.187,
+        38385.78,
+        -21.5,
+        234.022,
+        -33.178,
+        42.0,
         -0.0,
-        16.503,
-        0.0,
-        0.0,
-        28.6
+        6.0,
+        100.281,
+        3.596,
+        3.923,
+        14033.282,
+        -921.504,
+        152.5
       ]
     },
     "TR-L-102": {
       "name": "Roll plate",
-      "material": "6061-T6 aluminium",
+      "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
       "stock": "6 mm plate",
       "notes": [
-        "The face without counterbores carries the drive: flat within 0.05 mm.",
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "The face without counterbores carries the drive: flat within 0.05 mm over 55 mm round the drive, within 0.2 mm over the whole face.",
+        "Pockets: floor 1.5 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        111.0,
-        96.4,
+        97.7,
+        83.5,
         6.0
       ],
-      "volume_cm3": 24.91,
-      "mass_g": 67.3,
+      "volume_cm3": 19.94,
+      "mass_g": 56.0,
       "files": [
         "TR-L-102_roll_plate.step",
         "TR-L-102_roll_plate.pdf",
         "TR-L-102_roll_plate.dxf"
       ],
-      "signature": "84af341cc626bc6a",
+      "signature": "46bc6040236ff551",
       "shape": [
-        24912.235,
-        16272.599,
+        19941.574,
+        14615.161,
         -56.0,
-        55.0,
-        -48.203,
-        48.203,
+        41.7,
+        -41.735,
+        41.735,
         0.0,
         6.0,
-        -14.16,
-        -2.719,
-        2.673,
-        -8019.072,
-        -93.897,
-        1026.0
+        -18.815,
+        -1.51,
+        2.71,
+        -6418.001,
+        -548.216,
+        984.0
       ]
     },
     "TR-L-104": {
       "name": "Roll stop block, outward",
-      "material": "6061-T6 aluminium",
+      "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
       "stock": "14 or 15 mm plate",
       "notes": [
-        "The 10 mm urethane rod stands out 2.77 mm: recess depth ±0.1.",
+        "The 10 mm urethane rod stands out 2.77 mm: depth of the groove ±0.1.",
+        "Stress-relieved plate, temper T651.",
         "Hole positions ±0.05."
       ],
       "size_mm": [
         18.0,
-        26.0,
+        19.0,
         14.0
       ],
-      "volume_cm3": 4.71,
-      "mass_g": 12.7,
+      "volume_cm3": 3.28,
+      "mass_g": 9.2,
       "files": [
         "TR-L-104_roll_stop_block_outward.step",
         "TR-L-104_roll_stop_block_outward.pdf"
       ],
-      "signature": "2369c7ee2c1a5ad1",
+      "signature": "5d3c6fd83814ded8",
       "shape": [
-        4714.354,
-        2585.401,
+        3277.563,
+        2045.796,
         -9.5,
         8.5,
         -0.0,
-        26.0,
+        19.0,
         0.0,
         14.0,
-        -0.536,
-        11.459,
-        6.873,
-        -15.5,
-        48.0,
+        -0.728,
+        7.705,
+        6.924,
+        -4.5,
+        36.3,
         84.0
       ]
     },
     "TR-L-105": {
       "name": "Roll stop block, inward",
-      "material": "6061-T6 aluminium",
+      "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
       "stock": "14 or 15 mm plate",
       "notes": [
-        "The 10 mm urethane rod stands out 2.43 mm: recess depth ±0.1.",
+        "The 10 mm urethane rod stands out 2.43 mm: depth of the groove ±0.1.",
+        "Stress-relieved plate, temper T651.",
         "Hole positions ±0.05."
       ],
       "size_mm": [
         18.0,
-        26.0,
+        19.0,
         14.0
       ],
-      "volume_cm3": 4.65,
-      "mass_g": 12.6,
+      "volume_cm3": 3.22,
+      "mass_g": 9.0,
       "files": [
         "TR-L-105_roll_stop_block_inward.step",
         "TR-L-105_roll_stop_block_inward.pdf"
       ],
-      "signature": "447a69ea9c77a9e3",
+      "signature": "1b7411b32ff5fc26",
       "shape": [
-        4653.677,
-        2586.364,
+        3216.886,
+        2046.759,
         -8.5,
         9.5,
         -0.0,
-        26.0,
+        19.0,
         0.0,
         14.0,
-        0.543,
-        11.353,
-        6.871,
-        15.5,
-        48.0,
+        0.741,
+        7.612,
+        6.922,
+        4.5,
+        36.3,
         84.0
       ]
     },
     "TR-L-101": {
       "name": "Hip spine",
-      "material": "6061-T6 aluminium",
+      "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
       "stock": "10 mm plate",
       "notes": [
         "The face without counterbores bolts to the robot: flat within 0.1 mm.",
+        "Pockets: floor 1.5 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        106.5,
-        68.0,
+        81.0,
+        70.0,
         10.0
       ],
-      "volume_cm3": 40.62,
-      "mass_g": 109.7,
+      "volume_cm3": 26.08,
+      "mass_g": 73.3,
       "files": [
         "TR-L-101_hip_spine.step",
         "TR-L-101_hip_spine.pdf"
       ],
-      "signature": "9c5baf4ea3fd467f",
+      "signature": "12d1d94841a9f7bb",
       "shape": [
-        40621.231,
-        18376.671,
-        -51.5,
-        55.0,
+        26080.067,
+        15734.103,
+        -39.0,
+        42.0,
         -34.0,
-        34.0,
+        36.0,
         0.0,
         10.0,
-        1.12,
-        -0.36,
-        5.069,
-        1577.5,
-        225.0,
-        475.0
+        1.479,
+        2.563,
+        5.325,
+        830.0,
+        180.0,
+        340.0
       ]
     },
     "TR-L-201": {
@@ -756,38 +564,39 @@
       "stock": "6 mm plate",
       "notes": [
         "The outboard edge carries the outer arm: straight and square within 0.05 mm.",
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Pockets: floor 1.2 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        132.8,
-        89.9,
+        133.8,
+        81.2,
         6.0
       ],
-      "volume_cm3": 28.93,
-      "mass_g": 81.3,
+      "volume_cm3": 23.26,
+      "mass_g": 65.4,
       "files": [
         "TR-L-201_yoke_rear_wall.step",
         "TR-L-201_yoke_rear_wall.pdf",
         "TR-L-201_yoke_rear_wall.dxf"
       ],
-      "signature": "3a299fc6eefaf71b",
+      "signature": "713ac89c03bc180d",
       "shape": [
-        28933.752,
-        17096.86,
+        23262.248,
+        20242.243,
         -44.827,
-        88.0,
-        -45.94,
-        44.0,
+        89.0,
+        -43.696,
+        37.5,
         0.0,
         6.0,
-        36.157,
-        -2.034,
-        2.944,
-        13599.712,
-        737.624,
-        882.0
+        35.509,
+        -3.188,
+        2.638,
+        11377.885,
+        190.319,
+        706.5
       ]
     },
     "TR-L-209": {
@@ -830,46 +639,47 @@
       ]
     },
     "TR-L-203": {
-      "name": "Pitch drive plate X4",
+      "name": "Pitch drive plate",
       "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
       "stock": "6 mm plate",
       "notes": [
-        "The face without counterbores carries the drive: flat within 0.05 mm.",
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "The face without counterbores carries the drive: flat within 0.05 mm over 55 mm round the drive, within 0.2 mm over the whole face.",
+        "Pockets: floor 1.5 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        88.0,
-        99.6,
+        63.0,
+        83.2,
         6.0
       ],
-      "volume_cm3": 27.46,
-      "mass_g": 77.2,
+      "volume_cm3": 18.51,
+      "mass_g": 52.0,
       "files": [
-        "TR-L-203_pitch_drive_plate_x4.step",
-        "TR-L-203_pitch_drive_plate_x4.pdf",
-        "TR-L-203_pitch_drive_plate_x4.dxf"
+        "TR-L-203_pitch_drive_plate.step",
+        "TR-L-203_pitch_drive_plate.pdf",
+        "TR-L-203_pitch_drive_plate.dxf"
       ],
-      "signature": "62c376d9b910a099",
+      "signature": "5de1ced248e581ac",
       "shape": [
-        27464.57,
-        18603.682,
-        -44.0,
-        44.0,
-        -53.626,
-        46.0,
-        0.0,
+        18514.641,
+        12492.293,
+        -31.5,
+        31.5,
+        -43.681,
+        39.5,
+        -0.0,
         6.0,
-        -1.115,
-        2.926,
-        3.251,
-        642.557,
-        2064.563,
-        1380.0
+        -0.142,
+        2.306,
+        3.151,
+        1773.702,
+        2090.407,
+        1479.0
       ]
     },
     "TR-L-202": {
@@ -878,40 +688,41 @@
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
-      "stock": "6 mm plate",
+      "stock": "5 mm plate",
       "notes": [
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Pockets: floor 1.2 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        69.0,
-        72.0,
-        6.0
+        63.0,
+        77.0,
+        5.0
       ],
-      "volume_cm3": 13.3,
-      "mass_g": 37.4,
+      "volume_cm3": 13.15,
+      "mass_g": 37.0,
       "files": [
         "TR-L-202_yoke_front_wall.step",
         "TR-L-202_yoke_front_wall.pdf",
         "TR-L-202_yoke_front_wall.dxf"
       ],
-      "signature": "95a420306c1e5f75",
+      "signature": "53645423dfce8671",
       "shape": [
-        13304.738,
-        8406.049,
-        -25.0,
-        44.0,
-        -34.0,
-        38.0,
+        13152.073,
+        11509.365,
+        -18.45,
+        44.5,
+        -39.5,
+        37.5,
         0.0,
-        6.0,
-        16.395,
-        0.829,
-        2.885,
-        2091.0,
-        -3.683,
-        396.0
+        5.0,
+        16.251,
+        1.969,
+        2.166,
+        3467.13,
+        240.317,
+        598.0
       ]
     },
     "TR-L-205": {
@@ -923,120 +734,121 @@
       "stock": "6 mm plate",
       "notes": [
         "The outboard edge carries the outer arm: straight and square within 0.05 mm.",
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Pockets: floor 1.2 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Hole positions ±0.05."
       ],
       "size_mm": [
-        97.0,
-        44.0,
+        76.5,
+        44.5,
         6.0
       ],
-      "volume_cm3": 16.17,
-      "mass_g": 45.4,
+      "volume_cm3": 11.14,
+      "mass_g": 31.3,
       "files": [
         "TR-L-205_yoke_top_plate.step",
         "TR-L-205_yoke_top_plate.pdf",
         "TR-L-205_yoke_top_plate.dxf"
       ],
-      "signature": "6e963513e9256761",
+      "signature": "dfbed595f32630b8",
       "shape": [
-        16169.515,
-        10196.627,
-        -44.0,
-        53.0,
-        -20.0,
-        24.0,
+        11141.413,
+        9877.679,
+        -31.5,
+        45.0,
+        -19.5,
+        25.0,
         0.0,
         6.0,
-        3.528,
-        1.045,
-        2.774,
-        -321.6,
-        698.3,
-        303.0
+        6.956,
+        2.783,
+        2.46,
+        -123.8,
+        448.4,
+        261.0
       ]
     },
-    "TR-L-208": {
-      "name": "Trunnion",
-      "material": "7075-T6 aluminium",
+    "TR-L-206": {
+      "name": "Hub disc",
+      "material": "6061-T6 aluminium",
       "process": "turn",
       "quantity": 2,
       "finish": "as machined, edges broken 0.2 to 0.5 mm",
-      "stock": "50 mm round bar",
+      "stock": "40 mm round bar",
       "notes": [
-        "Register Ø34 h6 × 5.5 long, flange 3.5 thick, journal Ø20 g6 × 10 long.",
-        "Register and journal turned in one setting: runout 0.02 mm.",
-        "Hole positions ±0.05."
+        "Both faces parallel within 0.03 mm.",
+        "Hole positions ±0.05. Fitted holes less than 60 mm apart: ±0.02 to each other."
       ],
       "size_mm": [
-        48.0,
-        48.0,
-        19.0
+        32.5,
+        32.5,
+        4.5
       ],
-      "volume_cm3": 8.31,
-      "mass_g": 23.4,
+      "volume_cm3": 2.11,
+      "mass_g": 5.7,
       "files": [
-        "TR-L-208_trunnion.step",
-        "TR-L-208_trunnion.pdf"
+        "TR-L-206_hub_disc.step",
+        "TR-L-206_hub_disc.pdf"
       ],
-      "signature": "cba4731326e43f5f",
+      "signature": "f49bb0d1799d321c",
       "shape": [
-        8313.034,
-        6149.11,
-        -24.0,
-        24.0,
-        -24.0,
-        24.0,
-        -5.5,
-        13.5,
+        2107.519,
+        2048.311,
+        -16.25,
+        16.25,
+        -16.25,
+        16.25,
+        0.0,
+        4.5,
         -0.0,
         -0.0,
-        1.916,
-        -0.0,
-        -57.983,
-        65.5
+        2.25,
+        -24.317,
+        -97.531,
+        247.5
       ]
     },
     "TR-L-103": {
       "name": "Front bulkhead",
-      "material": "6061-T6 aluminium",
+      "material": "7075-T6 aluminium",
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
-      "stock": "6 mm plate",
+      "stock": "5 mm plate",
       "notes": [
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Pockets: floor 1.5 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05."
       ],
       "size_mm": [
-        78.0,
+        65.5,
         68.0,
-        6.0
+        5.0
       ],
-      "volume_cm3": 13.66,
-      "mass_g": 36.9,
+      "volume_cm3": 7.15,
+      "mass_g": 20.1,
       "files": [
         "TR-L-103_front_bulkhead.step",
         "TR-L-103_front_bulkhead.pdf",
         "TR-L-103_front_bulkhead.dxf"
       ],
-      "signature": "f68bd99b731c6245",
+      "signature": "66f609ad3a7942b9",
       "shape": [
-        13657.097,
-        8954.562,
+        7148.381,
+        5621.608,
         -56.0,
-        22.0,
+        9.5,
         -34.0,
         34.0,
         0.0,
-        6.0,
-        -25.785,
+        5.0,
+        -30.88,
         0.0,
-        2.834,
-        -1802.0,
-        45.0,
-        270.0
+        2.423,
+        -1117.0,
+        22.5,
+        140.0
       ]
     },
     "TR-L-210": {
@@ -1045,39 +857,40 @@
       "process": "mill",
       "quantity": 1,
       "finish": "clear anodized 8 to 12 µm, edges broken 0.2 to 0.5 mm",
-      "stock": "6 mm plate",
+      "stock": "5 mm plate",
       "notes": [
-        "Pockets: floor 2.5 ±0.1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Pockets: floor 1.2 ±0.1, radius between floor and wall 1, corner radius 3.2, outline from the STEP file ±0.2 mm.",
+        "Stress-relieved plate, temper T651: the pockets lie on one side only and would bend any other plate.",
         "Mask holes with a fit or ream them after anodizing: fits hold for the finished part.",
         "Hole positions ±0.05."
       ],
       "size_mm": [
-        100.0,
-        88.0,
-        6.0
+        83.5,
+        78.0,
+        5.0
       ],
-      "volume_cm3": 18.68,
-      "mass_g": 52.5,
+      "volume_cm3": 8.5,
+      "mass_g": 23.9,
       "files": [
         "TR-L-210_yoke_outer_arm.step",
         "TR-L-210_yoke_outer_arm.pdf",
         "TR-L-210_yoke_outer_arm.dxf"
       ],
-      "signature": "49a78649d5cef240",
+      "signature": "b8770017155476f4",
       "shape": [
-        18677.029,
-        12546.346,
-        -50.0,
-        50.0,
-        -44.0,
-        44.0,
+        8500.098,
+        9324.868,
+        -37.5,
+        46.0,
+        -40.5,
+        37.5,
         0.0,
-        6.0,
-        -13.458,
-        10.18,
-        3.19,
-        -1406.0,
-        772.0,
+        5.0,
+        -8.022,
+        9.738,
+        3.032,
+        -529.085,
+        381.174,
         0.0
       ]
     },

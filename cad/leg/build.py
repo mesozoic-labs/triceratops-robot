@@ -3,12 +3,13 @@
     python -m cad.leg.build             run the checks, then write what has changed
     python -m cad.leg.build --check     only say which files are out of date; writes nothing
 
-It writes machine/leg/ and print/leg/ (what a workshop and a print service get), the folder x6-option in both (the parts
-that differ when an X6 drives hip pitch or knee), cad/leg/bill.json (what to make and to buy for one leg),
-cad/leg/masses.json (for whoever updates the simulation) and the tables in cad/leg/README.md and in
-docs/guide/11-build-the-leg.md. Text between two marker comments is written by this program: change the model, not the
-text. The checks and the stress calculation keep their results in check.json and stress.json. The pictures have their
-own command, cad.leg.pictures.
+It writes machine/leg/ and print/leg/ (what workshops and a print service get), in both of them the folders `right` (the
+mirror images that a right leg needs) and `x6-option` (the parts that differ when an X6 drives the knee), the folder
+print/leg/sole-mold (two halves in which anybody can cast the sole), cad/leg/bill.json (what to make and to buy for one
+leg), cad/leg/masses.json (for whoever updates the simulation), cad/leg/ASSEMBLY.md (the steps with their pictures) and
+the tables in cad/leg/README.md and in docs/guide/11-build-the-leg.md. Text between two marker comments is written by
+this program: change the model, not the text. The checks, the stress calculation and the cooling keep their results in
+check.json, stress.json and heat.json. The pictures have their own command, cad.leg.pictures.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
 
@@ -28,50 +30,53 @@ from cad.common.export import slug, write
 from cad.common.part import Part
 from robot.definition import ROOT
 
-from . import cables, check, masses, strength, stress
+from . import cables, check, masses, prices, strength, stress
 from . import layout as L
 from . import model as M
 from .assembly import bill, leg, needed
-from .steps import STEPS, number
-from .strength import markdown
+from .steps import ALWAYS, STEPS, TOOLS, number
+from .strength import markdown, wrapped
 
 HERE = Path(__file__).parent
 GUIDE = ROOT / "docs/guide/11-build-the-leg.md"
-HOW = {"mill": "milled", "turn": "turned", "print": "printed", "scissors": "cut with scissors"}
-X6_ONLY = frozenset({"TR-L-204", "TR-L-207", "TR-L-305", "TR-L-706", "TR-L-707"})
+STEP_PICTURES = "../../docs/guide/images/leg/"
+HOW = {"mill": "milled", "turn": "turned", "print": "printed", "cast": "cast", "scissors": "cut with scissors"}
+
+
+def numbers(*which: int) -> frozenset[str]:
+    """Part numbers, each also as the mirror image for the right leg."""
+    return frozenset(f"TR-L-{n}{side}" for n in which for side in ("", "R"))
+
+
+X6_ONLY = numbers(305, 402, 706)
 # parts that are one outline all the way through, or nearly: the DXF gives a workshop the outline to price
-FLAT = frozenset(f"TR-L-{n}" for n in (102, 103, 201, 202, 203, 204, 205, 210, 301, 302, 305, 501, 502, 503, 602, 703))
-SMALL = frozenset({"TR-L-701", "TR-L-707"})             # the engraved credit makes their files the largest of all
+FLAT = numbers(102, 103, 201, 202, 203, 205, 210, 301, 302, 305, 502, 703)
+SMALL = numbers(*range(100, 800))           # all parts: pockets and engraved words come with thousands of small faces
 
 
 @lru_cache
 def parts() -> tuple[Part, ...]:
-    """Every part to make, as the workshop gets it: guards with their engraved words."""
-    words = {p.number: p for p in (M.front_guard("X4"), M.front_guard("X6"))}
-    return tuple(words.get(p.number, p) for p in check.made_parts())
+    """Every part to make, as the workshop gets it: the front guard with its engraved words."""
+    guard = M.front_guard()
+    return tuple(guard if p.number == guard.number else p for p in check.made_parts())
 
 
+@lru_cache
 def groups() -> dict[str, list[Part]]:
-    return {"leg": [p for p in parts() if p.number not in X6_ONLY],
-            "leg/x6-option": [p for p in parts() if p.number in X6_ONLY]}
+    """The folders below machine/ and print/, and what belongs into them."""
+    out = {"leg": [p for p in parts() if p.number not in X6_ONLY],
+           "leg/x6-option": [p for p in parts() if p.number in X6_ONLY]}
+    return out | {f"{folder}/right": [M.for_right_leg(p) for p in chosen if not both_legs(p)]
+                  for folder, chosen in out.items()} | {"leg/sole-mold": list(M.sole_mold())}
 
 
 # --- the other leg ----------------------------------------------------------------------------------------------------
 
-# These go into the right leg without being turned over: the lower link with its foot is built the same for both legs.
-# Its two sides mirror each other. The cable slot of the foot then looks inward.
-MOVES = {"TR-L-501": "same, as inner plate", "TR-L-502": "same, as outer plate", "TR-L-601": "same",
-         "TR-L-602": "same", "TR-L-604": "same"}
-
-
-def right_leg(part: Part) -> str:
-    return MOVES.get(part.number) or ("same" if both_legs(part) else "mirror image")
-
-
+@lru_cache
 def both_legs(part: Part) -> bool:
     """True if the mirror image of this part is the same part, turned over or round: then it also fits the right leg.
     An engraved number does not count."""
-    solid = cq.Compound.makeCompound(part.solid.vals())
+    solid = cq.Compound.makeCompound((getattr(part, "plain", None) or part.solid).vals())
     body = mesh(solid, 0.05, 0.3).translate([-v for v in solid.Center().toTuple()])
     mirrored = body.mirror((0.0, 1.0, 0.0))
     # Its long axis has to come to lie where it was. Round parts have none: there every angle is tried.
@@ -84,21 +89,23 @@ def both_legs(part: Part) -> bool:
                key=lambda turn: (body ^ mirrored.rotate(turn)).volume())
     other = mirrored.rotate(best)
     left = [p for half in (body - other, other - body) for p in half.decompose()]
-    # The mirrored letters are less than 0.4 mm thick by this measure, the edges of the mesh hardly anything.
-    return all(2 * p.volume() / p.surface_area() < 0.45 for p in left)
+    return all(2 * p.volume() / p.surface_area() < 0.1 for p in left)      # the edges of the mesh are thinner than that
 
 
 # --- tables -----------------------------------------------------------------------------------------------------------
 
-def made_table(chosen: list[Part], folder: str) -> str:
-    """Parts with a link to the drawing, or for a printed part to the 3D view."""
+def paper(part: Part, folder: str) -> str:
+    """The drawing of a part, or for a printed part its 3D view, as a link from this folder."""
+    base, kind = ("print", "stl") if part.process == "print" else ("machine", "pdf")
+    return f"[{part.number}](../../{base}/{folder}/{slug(part)}.{kind})"
+
+
+def made_table(folder: str) -> str:
+    """The parts of a folder, and what the right leg takes in their place."""
     count = bill()["made"]
-    rows = []
-    for p in chosen:
-        base, kind = ("print", "stl") if p.process == "print" else ("machine", "pdf")
-        link = f"../../{base}/{folder}/{slug(p)}.{kind}"
-        rows.append((f"[{p.number}]({link})", p.name, count.get(p.number, 1), f"{p.material}, {HOW[p.process]}",
-                     p.stock, f"{1000 * p.mass_kg:.{0 if p.mass_kg > 0.001 else 1}f} g", right_leg(p)))
+    right = {p.number: paper(p, f"{folder}/right") for p in groups().get(f"{folder}/right", ())}
+    rows = [(paper(p, folder), p.name, count.get(p.number, 1), f"{p.material}, {HOW[p.process]}", p.stock,
+             f"{1000 * p.mass_kg:.0f} g", right.get(p.number + "R", "the same")) for p in groups()[folder]]
     return markdown(("Number", "Part", "Quantity", "Material", "Stock", "Mass each", "Right leg"), rows)
 
 
@@ -107,7 +114,9 @@ def step_table(key: str) -> str:
     rows = []
     for line in needed(key):
         torque = "" if line.torque is None else "see text" if line.torque == 0 else f"{line.torque:g} N·m"
-        rows.append((line.quantity, f"`{line.id}`", line.text, torque, "yes" if line.locker else ""))
+        head = f", head{'s' if line.quantity > 1 else ''} on {line.where}" if line.where else ""
+        locker = "" if line.torque is None else "yes" if line.locker else "no"
+        rows.append((line.quantity, f"`{line.id}`", line.text + head, torque, locker))
     return markdown(("Quantity", "Part", "What it is", "Tighten to", "Threadlocker"), rows)
 
 
@@ -120,29 +129,22 @@ def bought_table() -> str:
 
 
 @lru_cache
-def option() -> dict:
-    """What changes in the bill when hip pitch or knee take an X6 instead of an X4."""
+def option() -> dict[str, dict[str, int]]:
+    """What changes in the bill when the knee takes an X6 instead of an X4."""
     def numbers(a=None) -> tuple[dict[str, int], dict[str, int]]:
         found = bill(a)
         return found["made"], {key: line["quantity"] for key, line in found["bought"].items()}
-    four = numbers()
-    out = {}
-    for place, a in (("hip pitch", leg("X6", "X4")), ("knee", leg("X4", "X6"))):
-        out[place] = {what: _change(*pair) for what, pair in zip(("made", "bought"), zip(four, numbers(a)))}
-    return out
-
-
-def _change(a: dict[str, int], b: dict[str, int]) -> dict[str, int]:
-    return {key: b.get(key, 0) - a.get(key, 0) for key in sorted(a | b) if b.get(key, 0) != a.get(key, 0)}
+    return {what: {key: new.get(key, 0) - old.get(key, 0) for key in sorted(old | new)
+                   if new.get(key, 0) != old.get(key, 0)}
+            for what, old, new in zip(("made", "bought"), numbers(), numbers(leg("X4", "X6")))}
 
 
 def option_table() -> str:
-    rows = []
-    for place, change in option().items():
-        every = [*change["made"].items(), *change["bought"].items()]
-        less, more = (", ".join(f"{abs(n)} × `{key}`" for key, n in every if (n > 0) == plus) for plus in (False, True))
-        rows.append((place, less, more))
-    return markdown(("X6 at the", "Leave out", "Take instead"), rows)
+    changed = [*option()["made"].items(), *option()["bought"].items()]
+    less, more = ([f"{abs(n)} × `{key}`" for key, n in changed if (n > 0) == plus] for plus in (False, True))
+    long = max(len(less), len(more))
+    return markdown(("Leave out", "Take instead"),
+                    list(zip(*(column + [""] * (long - len(column)) for column in (less, more)))))
 
 
 def joints_table() -> str:
@@ -226,14 +228,14 @@ def wires_table() -> str:
 
 
 def heat_table() -> str:
-    """How well the mounts of the leg cool a drive. The numbers are kept in cad/rig/calc.py, next to the rig's own."""
-    from cad.rig import calc                # here, because it takes some seconds and only this table needs it
+    """How well the mounts of the leg cool a drive."""
+    from cad.rig import calc, leg_heat      # here, because they take some seconds and only this table needs them
     rows = [("Plate of the motor rig", name, f"{calc.heat_paths()[f'drive plate {name}, painted'] + calc.CASE:.2f}",
              "", "100 %", "") for name in DRIVES]
-    for joint, by_drive in calc.LEG.items():
+    for joint, by_drive in leg_heat.stored().items():
         for name, cools in by_drive.items():
             likely, worst = (f"{away + calc.CASE:.2f}" for away in cools)
-            holds, least, _ = (f"{100 * share:.0f} %" for share in calc.on_the_leg(joint, name))
+            holds, least = (f"{100 * share:.0f} %" for share in leg_heat.holds(name, cools))
             rows.append((joint.capitalize(), name, likely, worst, holds, least))
     head = ("Mount", "Drive", "Watts for each degree above the room", "at worst", "Torque it holds, the rig = 100 %",
             "at worst")
@@ -247,7 +249,7 @@ def zero_table() -> str:
 
 
 def checked_table() -> str:
-    """What the last full check said about each combination of drives."""
+    """What the last full check said about the leg with either drive at the knee."""
     data = check.last_run()["variants"]
     rows = []
     for name, v in data.items():
@@ -258,7 +260,7 @@ def checked_table() -> str:
 
 
 def gaps_table() -> str:
-    """The smallest gaps that the last full check found, over all four combinations of drives."""
+    """The smallest gaps that the last full check found, over both legs: X4 or X6 at the knee."""
     found = check.last_run()["variants"]
     least: dict[tuple[str, str], tuple[float, str]] = {}
     for v in found.values():
@@ -271,10 +273,120 @@ def gaps_table() -> str:
     names = [n for n in next(iter(found.values()))["distances"] if n != "lower leg to its line"]
     rows += [(n, f"{min(v['distances'][n] for v in found.values()):.1f} mm", "all poses") for n in names]
     reach = max(v["distances"]["lower leg to its line"] for v in found.values())
-    note = ("Seen from the side, nothing on the lower leg and the foot is farther than "
-            f"{reach:.1f} mm from the line knee to ankle. The\nsoftware counts on that when it keeps the front and the "
-            "hind leg apart.")
+    note = wrapped(f"Seen from the side, nothing on the lower leg and the foot is farther than {reach:.1f} mm from the "
+                   "line knee to ankle. The software counts on that when it keeps the front and the hind leg apart.")
     return markdown(("Between", "Smallest gap", "Where"), rows) + "\n\n" + note
+
+
+def price_table() -> str:
+    chosen = groups()["leg"]
+    return prices.table(chosen, bill(), frozenset(p.number for p in chosen if not both_legs(p)))
+
+
+# The heavier leg that this one has replaced in December 2026, worked out with the same programs
+BEFORE = {"yoke to sole": 1423.0, "hip module": 345.0, "leg": 2848.0, "made": 1726.0, "numbers": 35, "screws": 118,
+          "hind knee": 0.492, "hip pitch": 0.565, "roll": 0.431}
+
+
+def lighter_table() -> str:
+    """This leg next to the heavier one."""
+    from cad.rig import calc, leg_heat
+    a, found = leg(), bill()
+    body, cools = masses.bodies(a), leg_heat.stored()
+    made = prices.sums(groups()["leg"], found)["Made parts together"][1]
+    screws = sum(line["quantity"] for name, line in found["bought"].items()
+                 if name.startswith(("ISO4762-", "ISO10642-", "ISO4029-")))         # the last is the set screw
+    def grams(v: float) -> str:
+        return f"{v:,.0f} g"
+    def percent(new: float, old: float) -> str:
+        change = round(100 * (new / old - 1))
+        return f"{change:+d} %" if change else "0 %"
+    rows = [(what, form(BEFORE[key]), form(new), percent(new, BEFORE[key])) for what, key, new, form in (
+        ("From the yoke to the sole, without drives", "yoke to sole", 1000 * masses.structure(body), grams),
+        ("Hip module, without its drive", "hip module", body["hip module"].structure, grams),
+        ("Whole leg with three X4", "leg", sum(b.mass for b in body.values()), grams),
+        ("Parts to make, different ones", "numbers", len(found["made"]), str),
+        ("Screws", "screws", screws, str),
+        ("Made parts of the first leg, likely price, estimated", "made", made, lambda v: f"${v:,.0f}"),
+        *((f"Cooling of the {name} drive, watts for each degree above the room", joint,
+           cools[joint]["X4"][0] + calc.CASE, lambda v: f"{v:.2f}")
+          for name, joint in (("knee", "hind knee"), ("pitch", "hip pitch"), ("roll", "roll"))))]
+    return markdown(("", "Before", "Now", "Change"), rows)
+
+
+# The same drive with another bearing at its output, from the maker's shop page of 24 December 2026
+CROSSED = {"sku": "RMD-X4-P36-36-E", "price": 321, "radial": 1500.0, "turns_at": 1.14}
+
+
+def risk_text() -> str:
+    """The rows of the strength table that no change of the leg can mend."""
+    rows = {r.place.part: r.factors["stumble"] for r in strength.rows()
+            if r.place.part in ("Knee drive", "Pitch drive") and "stumble" in r.factors}
+    knee, pitch = rows["Knee drive"], rows["Pitch drive"]
+    may, more = strength.RADIAL["X4"], CROSSED["radial"] / strength.RADIAL["X4"]
+    return wrapped(
+        "**Open risk: the bearings inside the drives.** When the robot stumbles, the bearing at the output of the knee "
+        f"drive gets {may / knee:,.0f} N from the side and the one of the hip pitch drive {may / pitch:,.0f} N "
+        f"(calculated from simulated stumbles). The maker allows {may:,.0f} N: the factors are {knee:.2f} and "
+        f"{pitch:.2f}, and they should be 1 or more. Nothing in the leg can change that, and nobody publishes what "
+        "such a bearing stands once in a while. **The first leg on the stand shows it.** Order the drives of the "
+        "other legs after that.") + "\n\n" + wrapped(
+        f"The maker sells the same drive with a crossed roller bearing, {CROSSED['sku']}, for ${CROSSED['price']} "
+        f"instead of $269 (its shop page of 24 December 2026). It allows {CROSSED['radial']:,.0f} N, so the factors "
+        f"would be {knee * more:.2f} and {pitch * more:.2f}. But it turns harder when something pushes from outside, "
+        f"{CROSSED['turns_at']:g} instead of 0.2 N·m, and whether it fits the same holes is not known. The leg is not "
+        "drawn for it.") + "\n\n" + heaviest_text(knee, pitch)
+
+
+def heaviest_text(knee: float, pitch: float) -> str:
+    """How heavy the robot may get. knee, pitch: factors of the drives' own bearings in a stumble."""
+    planned, heavy = strength.MASS, strength.HEAVIEST
+    kg, row, case = strength.too_heavy()[0]
+    part = row.place.part.split(", ")[0]
+    first = f"the bearing inside the {part.lower()}" if part.endswith(" drive") else f"{part} ({row.place.what})"
+    return wrapped(
+        f"**Made for a robot of up to {heavy:g} kg.** The loads were simulated with {planned:g} kg. For {heavy:g} kg a "
+        f"stumble is counted {100 * (heavy / planned - 1):.0f} % harder, and everything else in the leg still keeps "
+        f"the factor it needs (calculated). The two bearings above get worse: {knee * planned / heavy:.2f} and "
+        f"{pitch * planned / heavy:.2f}. The 10 % are an average: single stumbles of a robot of 20.3 kg hit its hips "
+        "up to 1.3 times as hard (simulated). Then small spots yield, in the foot and beside pins, dowels and stop "
+        "blocks, and nothing breaks (calculated). In a robot that is heavier still, two things give way first. "
+        f"From {kg:.1f} kg on, {first} misses its factor {CASE_WORDS[case]} (calculated). And in a fall on the side "
+        "the bumper round the knee drive is used up, so that metal hits the floor (simulated).")
+
+
+CASE_WORDS = {"peak": "at the highest torque of the drives", "stumble": "in a stumble", "foot": "when the foot lands",
+              "hard stop": "when the power fails and the leg drops onto its stops", "reversed": "on a long walk"}
+
+
+def limit_text() -> str:
+    return wrapped(
+        "**An X6 is stronger than this leg.** It can give 60 N·m for a moment. The leg is made for "
+        f"{strength.STRONG:g} N·m at hip pitch and knee. In [`robot.yaml`](../../robot/robot.yaml) the `torque_limit` "
+        "of these joints must not be higher. A test compares them.")
+
+
+# --- the page with the steps ------------------------------------------------------------------------------------------
+
+def page_of_steps() -> str:
+    """cad/leg/ASSEMBLY.md, all of it."""
+    def here(text: str) -> str:             # the links in steps.py start in docs/guide
+        return text.replace("](12-", "](../../docs/guide/12-")
+    def listed(lines: Iterable[str], mark: str) -> str:
+        return "\n".join(wrapped(here(line), f"{mark} ") for line in lines)
+    out = ["# How the leg goes together",
+           wrapped("The order of assembly of the left hind leg, with the parts of each step. `python -m cad.leg.build` "
+                   "writes this page from [steps.py](steps.py): change it there. **Nobody has built a leg yet.**"),
+           wrapped("Buy and measure first: [README.md](README.md#before-you-order-measure-the-drives) says how. A "
+                   "right leg goes together as in a mirror, with the parts that have an R behind their number."),
+           "What is new in a picture is blue. Pictures and torques come from the model. No torque has been tried.",
+           wrapped("**Tools:** " + "; ".join(TOOLS) + "."), "**For every step:**", listed(ALWAYS, "-")]
+    for s in STEPS:
+        n = number(s.key)
+        box = ["> [!WARNING]\n" + wrapped(s.careful, "> ")] if s.careful else []
+        out += [f"## Step {n}: {s.title}", f"![{s.title}]({STEP_PICTURES}step-{n:02d}.png)", step_table(s.key), *box,
+                listed(s.do, "1."), "**Check before you go on:**", listed(s.check, "-")]
+    return "\n\n".join(out) + "\n"
 
 
 # --- files ------------------------------------------------------------------------------------------------------------
@@ -296,15 +408,18 @@ def texts() -> dict[Path, str]:
     readme = HERE / "README.md"
     if readme.exists():
         page = readme.read_text()
-        made, option_ = (made_table(chosen, folder) for folder, chosen in groups().items())
         for name, content in {
-                "joints": joints_table(), "measure": measure_table(), "made parts": made, "x6 parts": option_,
-                "x6 changes": option_table(), "checked": checked_table(), "gaps": gaps_table(),
-                "strength": strength.table(), "grip": strength.grip_table(), "stops": strength.bumper_table(),
-                "zero": zero_table(), "cables": cables_table(), "wires": wires_table(), "heat": heat_table(),
+                "risk": risk_text(), "lighter": lighter_table(), "joints": joints_table(), "measure": measure_table(),
+                "made parts": made_table("leg"), "mold": made_table("leg/sole-mold"),
+                "x6 parts": made_table("leg/x6-option"), "x6 changes": option_table(), "x6 limit": limit_text(),
+                "prices": price_table(), "bought prices": prices.bought_table(bill()),
+                "checked": checked_table(), "gaps": gaps_table(), "strength": strength.table(),
+                "grip": strength.grip_table(), "stops": strength.bumper_table(), "zero": zero_table(),
+                "cables": cables_table(), "wires": wires_table(), "heat": heat_table(),
                 "masses": "\n".join(masses.table())}.items():
             page = fill(page, name, content)
         out[readme] = page
+    out[HERE / "ASSEMBLY.md"] = page_of_steps()
     if GUIDE.exists():
         page = GUIDE.read_text()
         tables = {f"parts for step {number(s.key)}": lambda s=s: step_table(s.key) for s in STEPS}
@@ -331,20 +446,27 @@ def files(only_check: bool) -> list[str]:
     return stale
 
 
+def old_results() -> list[str]:
+    """Stored results that belong to another state of the leg."""
+    from cad.rig import leg_heat
+    return check.outdated() + stress.outdated() + leg_heat.outdated()
+
+
 def main() -> int:
     if "--check" in sys.argv[1:]:
-        stale = files(True) + check.outdated() + stress.outdated()
+        stale = files(True) + old_results()
         if stale:
             print("out of date, run python -m cad.leg.build:\n  " + "\n  ".join(stale))
             return 1
         print("leg: files are up to date")
         return 0
-    old = check.outdated() + stress.outdated()
+    old = old_results()
     if old:
         print("\n".join(old))
-        print("leg: nothing written. Run python -m cad.leg.check and python -m cad.leg.stress first")
+        print("leg: nothing written. Run python -m cad.leg.check, python -m cad.leg.stress or python -m "
+              "cad.rig.leg_heat first")
         return 1
-    problems = check.failed() + strength.problems()
+    problems = check.failed() + strength.problems() + prices.problems(bill()["bought"])
     if problems:
         print("\n".join(problems))
         print("leg: nothing written, because the leg has these problems")

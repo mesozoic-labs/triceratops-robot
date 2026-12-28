@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 
 import cadquery as cq
 from OCP.Bnd import Bnd_Box
@@ -34,8 +35,11 @@ def vector(direction: str | Vec) -> Vec:
     return tuple(c / length for c in direction)
 
 
+@lru_cache(maxsize=512)
 def bounds(shape: cq.Shape) -> cq.BoundBox:
-    """The size of a shape from its exact surfaces. Shape.BoundingBox() changes a little once the shape was meshed."""
+    """The size of a shape from its exact surfaces. Shape.BoundingBox() changes a little once the shape was meshed.
+
+    It takes up to two seconds for a plate with many pockets. A shape never changes, so once is enough."""
     box = Bnd_Box()
     BRepBndLib.AddOptimal_s(shape.wrapped, box, False, False)
     return cq.BoundBox(box)
@@ -81,8 +85,8 @@ class Part:
 
     def __init__(self, number: str, name: str, solid: cq.Workplane, *, material: str, process: str, quantity: int = 1,
                  finish: str = "", stock: str = "", notes: tuple[str, ...] = ()) -> None:
-        if process not in ("mill", "turn", "print", "cut", "rout", "hand", "scissors"):
-            raise ValueError(f"{number}: process must be mill, turn, print, cut, rout, hand or scissors")
+        if process not in ("mill", "turn", "print", "cut", "rout", "cast", "hand", "scissors"):
+            raise ValueError(f"{number}: process must be mill, turn, print, cut, rout, cast, hand or scissors")
         if material not in DENSITY:
             raise ValueError(f"{number}: unknown material {material!r}. Use one of: {', '.join(DENSITY)}")
         self.number, self.name, self.solid = number, name, solid

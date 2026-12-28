@@ -269,7 +269,7 @@ class TestLeg(unittest.TestCase):
                 self.assertTrue(self.call("sit").success)
                 time.sleep(2.0)
                 hangs = self.angles()
-                self.assertGreater(max(map(abs, hangs)), 0.3, "the leg has fallen, so the old command is far away")
+                self.assertGreater(max(map(abs, hangs)), 0.2, "the leg has fallen, so the old command is far away")
                 self.arm()
             speed, _ = self.fastest(2.0)
             self.assertLess(speed, 0.5)

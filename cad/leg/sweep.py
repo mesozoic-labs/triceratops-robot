@@ -45,7 +45,8 @@ def body(group: str, name: str, solid: manifold3d.Manifold, step: int = 0) -> Bo
     return Body(group, name, solid, corners, step)
 
 
-def bodies(a: Assembly, tolerance: float = 0.05, skip_groups: tuple[str, ...] = ("springs",)) -> list[Body]:
+def bodies(a: Assembly, tolerance: float = 0.05, skip_groups: tuple[str, ...] = ("springs",),
+           angle: float = 0.3) -> list[Body]:
     """The parts of an assembly at the zero pose."""
     found: dict[tuple[str, str], list] = {}
     steps: dict[tuple[str, str], int] = {}
@@ -53,7 +54,7 @@ def bodies(a: Assembly, tolerance: float = 0.05, skip_groups: tuple[str, ...] = 
         if item.group in skip_groups:
             continue
         key = (item.group, family(item.name))
-        found.setdefault(key, []).append(mesh(item.shape, tolerance, 0.3))
+        found.setdefault(key, []).append(mesh(item.shape, tolerance, angle))
         steps[key] = item.step
     return [body(*key, manifold3d.Manifold.batch_boolean(m, manifold3d.OpType.Add), steps[key])
             for key, m in found.items()]
@@ -95,3 +96,12 @@ def gaps(all_bodies: list[Body], pairs: Iterable[tuple[str, str, list[Pose]]], *
                     elif distance < limit:
                         best[(a.name, b.name)] = Gap(distance, pose)
     return best
+
+
+def closest(a: Assembly, pair: tuple[str, str], pose: Pose) -> Gap:
+    """The gap between two bodies in one pose, with much finer meshes than usual: true to 0.02 mm."""
+    some = Assembly(a.name)
+    some.items = [i for i in a.items if family(i.name) in pair]
+    one, two = bodies(some, 0.01, angle=0.1)
+    moved = two.mesh.transform((np.linalg.inv(L.place(one.group, pose)) @ L.place(two.group, pose))[:3, :4])
+    return Gap(one.mesh.min_gap(moved, 6.0), pose)

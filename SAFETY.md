@@ -120,9 +120,9 @@ Sources: [why a clear sheet and tape are enough](cad/rig/README.md#why-a-clear-s
 | --- | --- | --- | --- |
 | **The foot hits you or presses you against something** | It moves with 3 m/s and more, and presses with up to 630 N when the knee is nearly straight. That breaks bones | Nobody is inside the yellow tape while the 48 V supply is on. It lies 1 m outside everything that the leg can reach | The sheet alone. It stands on one side only |
 | **Your finger in a joint** | 1,200 N at 30 mm from the axis, the weight of 120 kg. Under the first limit of 3 N·m still 100 N | Power off before you reach in | A stop: a limp leg still pinches |
-| **The leg drops when the power goes,** after every stop too | 4 kg with its carriage, 8 kg with the extra weight | a stop under the carriage, and your hands outside | |
+| **The leg drops when the power goes,** after every stop too | 4 kg with its carriage, 7 kg with the extra weight | a stop under the carriage, and your hands outside | |
 | **Something breaks in the last test and flies** | small pieces of plastic or metal | Everybody stands behind the clear sheet and wears safety glasses | |
-| **The stand tips over** | 49 N at the top of its posts are enough without clamps | two clamps, at two corners across from each other | |
+| **The stand tips over** | 48 N at the top of its posts are enough without clamps | two clamps, at two corners across from each other | |
 
 There are two red buttons, and two adults who know both. The zone takes about 2.7 × 2.4 m of floor, so plan the room
 early. A few programs ask for a hand at the leg while it has power. Then one person does exactly what the program says,

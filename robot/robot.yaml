@@ -72,7 +72,7 @@ geometry:
     ankle: [0.0946259392, -0.157802949]
     upper_length: 0.128
     lower_length: 0.184
-    crank_radius: 0.028
+    crank_radius: 0.032
     rod_length: 0.0815            # pin to pin; the drive axis sits this far from the elbow
     drive_axis: [-0.0941178467, -0.0047025603]
   hind:
@@ -80,7 +80,7 @@ geometry:
     ankle: [-0.120121, -0.13938]
     upper_length: 0.188
     lower_length: 0.184
-    crank_radius: 0.028
+    crank_radius: 0.032
     rod_length: 0.098
     drive_axis: [0.0575049, -0.0692329]
   foot:
