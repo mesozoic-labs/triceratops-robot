@@ -490,7 +490,7 @@ Standing still carries far more than the reserve. **Walking decides.**
 **The robot has become heavier since.** This table and the next one were calculated for the training model of
 December 2026. The simulated robot weighs [17.4 kg](../simulation/CHANGES.md) today, 18.2 kg with the planned parts, and
 18.6 kg if somebody uses up the whole reserve (calculated). Its trunk is not drawn yet and counts with what it may
-weigh. The electric parts that are chosen so far weigh 1.8 kg more than that. The reserve stays at 1.20 kg.
+weigh. The electric parts that are chosen so far weigh 2.0 kg more than that. The reserve stays at 1.20 kg.
 
 **The head has nearly used up its share.** Its 0.31 kg count a skin of 365 g, which is not drawn yet. A heavier skin
 takes the place that the moving frill needs later. So every gram counts there.
@@ -517,10 +517,15 @@ too low at random in the others.
   68 %. The worst pattern of errors takes 99 %. So calibrate the legs with care before you save weight in the head.
 - **Load the front and the back together.** With mass at the back and the tail only, one run of 36 passed the limit, by
   1 %.
-- **Keep the center of mass where it is today,** or up to 10 mm further back, but not further forward. The project's
-  walking study found the trot worst with the mass moved forward. The simulation here used other gaits and found the
-  rear worse. So the place of today is the target. The full reserve moves it 4 mm forward. The designer of the body
-  can take that back with the battery.
+
+**The robot of today wants its weight further forward than December's.** Its center of mass belongs 24 to 28 mm ahead of
+the middle between front and hind hips. The battery sets it, after every change of parts. In the simulation it stands
+where the planned parts and the whole reserve are both right.
+
+- **Never fill back and tail alone.** The robot gets too heavy behind, and the battery cannot make up for it: its middle
+  would have to stand 19 to 26 cm ahead of the middle, where the front hips are (calculated).
+- **Nobody has let this robot trot yet.** In December the project's walking study found the trot worst with more weight
+  in front.
 
 ## Power and the stop
 
@@ -748,9 +753,9 @@ repository in bundles, together with those of the leg (D81).
 | Neck | nods ±20°, turns ±35° | nods from −25 to 28°, nose down is positive. Turns ±35°. New joint `neck_roll`, ±25° |
 | Tail | swings ±24°, lifts ±15° | swings ±24°, lifts from −15 to 30° |
 | Jaw, eyelids and brows | fixed, or missing | may stay fixed, they weigh too little to matter. In the head of `cad/head` their axes lie elsewhere |
-| Mass | 15.5 kg | up to 16.7 kg. Draw each place by itself, between nothing and its reserve |
+| Mass | 15.5 kg | 17.4 to 18.6 kg. Draw each place by itself, between nothing and its reserve |
 | Where the mass sits | | at the points under `mass.places` |
-| Center of mass | 18 mm ahead of the middle | it moves between 9 and 31 mm. Target for the built robot: 9 to 18 mm |
+| Center of mass | 18 mm ahead of the middle | 24 to 28 mm with the planned parts and with the whole reserve. If each place is drawn by itself, it moves between 12 and 32 mm |
 | Head and tail while walking | still, or a slow glance | also at their fastest gestures, at random times |
 
 **One thing the neck cannot do:** in the walk the head bobs by 42 mm up and down (simulated in the project's review).

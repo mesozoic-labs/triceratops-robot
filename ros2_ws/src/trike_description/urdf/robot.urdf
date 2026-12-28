@@ -28,7 +28,7 @@ SPDX-License-Identifier: Apache-2.0 -->
   <material name="wood"><color rgba="0.85 0.74 0.55 1"/></material>
   <link name="base_link"/>
   <link name="torso">
-    <inertial><origin xyz="0.01417464 0 -0.02445126"/><mass value="8.328396"/><inertia ixx="0.0310948" iyy="0.3207311" izz="0.3306012" ixy="0" ixz="0.019513" iyz="0"/></inertial>
+    <inertial><origin xyz="0.00462058 0 -0.02445126"/><mass value="8.328396"/><inertia ixx="0.0310948" iyy="0.3170546" izz="0.3269246" ixy="0" ixz="0.0167639" iyz="0"/></inertial>
     <visual><origin xyz="0 0.075 -0.012" rpy="0 1.570796327 0"/><geometry><cylinder radius="0.0096" length="0.422"/></geometry><material name="rail"/></visual>
     <visual><origin xyz="-0.211 0.075 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0096"/></geometry><material name="rail"/></visual>
     <visual><origin xyz="0.211 0.075 -0.012" rpy="0 0 0"/><geometry><sphere radius="0.0096"/></geometry><material name="rail"/></visual>

@@ -30,6 +30,8 @@ from simulation.view import held
 
 ROOT = Path(__file__).resolve().parents[1]
 FILE = Path(__file__).with_name("CHANGES.md")
+AIMS = Path(__file__).with_name("trunk_aims.yaml")
+TRUNKS = Path(__file__).with_name("to_main") / "measure/trunks.yaml"        # with other parts than those aims
 
 # Everything that may differ, as "kind name field", and the reason. The first line that fits counts.
 WHY = [
@@ -165,23 +167,32 @@ class Side:
 
 
 def balance(b: dict) -> list[str]:
-    """Is the center of mass where expression.yaml wants it, compared with the training model?"""
-    def words(mm: tuple[float, ...]) -> str:                                # mm further back, below zero: forward
-        if min(mm) >= 0 or max(mm) <= 0:
-            ends = " to ".join(f"{v:g}" for v in sorted(abs(v) for v in mm))
-            return f"{ends} mm further {'back' if max(mm) > 0 else 'forward'}"
-        return f"between {-min(mm):g} mm further forward and {max(mm):g} mm further back"
-    behind = EXPRESSION["mass"]["center_behind"]
-    off = {}
-    for name, case in (("empty", "empty"), ("with the planned parts", "with_planned"),
-                       ("with the whole reserve", "with_reserve")):
-        back = round(1000 * (b["training_model"]["center"][0] - b[case]["center"][0]), 1)
-        if not behind[0] <= back <= behind[1]:
-            off[name] = words((back,))
-    says = "**It does not:** " + ", ".join(f"{name} it lies {far}" for name, far in off.items()) + "." if off else \
-        "It does."
-    return textwrap.wrap(f"The center of mass should lie {words(tuple(behind))} than December's "
-                         f"(`mass.center_behind` in [expression.yaml](../robot/expression.yaml)). {says}", 110)
+    """Does the center of mass lie where expression.yaml wants it, however full the reserve is?"""
+    low, high = EXPRESSION["mass"]["center_ahead"]
+    at = {name: 1000 * b[case]["center"][0] for name, case in (
+        ("empty", "empty"), ("with the planned parts", "with_planned"), ("with the whole reserve", "with_reserve"))}
+    good = [name for name, mm in at.items() if low <= round(mm) <= high]
+    off = [f"{name} it lies at {mm:.1f} mm" for name, mm in at.items() if name not in good]
+    says = [f"It does {' and '.join(good)}."] * bool(good and off) + ["It does, in all three rows."] * (not off)
+    says += [f"**It does not everywhere:** {', '.join(off)}. After every change of parts the battery has to move until the "
+             "balance is right again."] * bool(off)
+    return textwrap.wrap(f"The center of mass should lie {low:g} to {high:g} mm ahead of the middle between front and "
+                         "hind hips (`mass.center_ahead` in [expression.yaml](../robot/expression.yaml)). That is the "
+                         f"first number in the third column. {' '.join(says)}", 110)
+
+
+def chosen(b: dict) -> list[str]:
+    """What the robot weighs with the electric parts that are chosen so far, beside what they may weigh."""
+    if not b["aim"]:
+        return []
+    aims = {row["name"]: row["kg"] for row in yaml.safe_load(AIMS.read_text(encoding="utf-8"))}
+    rows = yaml.safe_load(TRUNKS.read_text(encoding="utf-8"))["with today's electric parts"]
+    more = sum(kg - aims[name] for name, kg in rows.items())
+    return [*textwrap.wrap(
+        f"**The electric parts that are chosen so far weigh {more:.2f} kg more than their aims** "
+        f"([trunks.yaml](to_main/measure/trunks.yaml), calculated). With them the robot weighs "
+        f"{b['with_planned']['kg'] + more:.1f} kg with the planned parts for expression and "
+        f"{b['with_reserve']['kg'] + more:.1f} kg with the whole reserve. This model does not count them yet.", 110), ""]
 
 
 def weight(bodies: dict) -> str:
@@ -223,11 +234,7 @@ def weight(bodies: dict) -> str:
         "follow from the hind legs, the rest is December's, most of it with 21 % added for growth |",
         *([f"| Aim | {b['aim']:.2f} | what the trunk's parts may weigh. Nobody has designed them, or shown yet that "
            "they can weigh so little |"] if b["aim"] else []),
-        *room, "",
-        "**Not in it yet: the electric parts that were chosen since December.** The trunk still counts December's",
-        "estimate for them. Two contactors, the safety relay, converters, fuses, terminals and wires weigh about",
-        "1.9 kg more. With them the robot comes to about 20.4 kg with the planned parts for expression. Lighter parts",
-        "can take up to 1.0 kg of it away again. They are chosen when the body is drawn.", "",
+        *room, "", *chosen(b),
         "How sure are the front legs? Hip, yoke, lower link and foot are meant to be the same parts as behind. Only",
         "the upper link with its pushrod will be different: shorter, and for a larger drive. Without that drive it",
         f"weighs {drawn_later:.2f} kg here. If it comes out a quarter heavier or lighter, the robot weighs "

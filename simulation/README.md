@@ -141,7 +141,7 @@ Three things do not come from a drawing of the whole robot. Change them here, th
 | --- | --- |
 | What the parts of the trunk may weigh, and where they sit, as long as nobody has designed it | [`trunk_aims.yaml`](trunk_aims.yaml), one row for each group of parts. Without this file you get December's trunk back |
 | How hard the soles are, and how little they creep | `SOLE` in [`bodies.py`](bodies.py). It follows the cast sole of [cad/leg](../cad/leg/README.md). Two tests help to find the numbers |
-| Where the center of mass should lie | `mass.center_behind` in [`expression.yaml`](../robot/expression.yaml). `CHANGES.md` then says whether it does |
+| Where the center of mass should lie | `mass.center_ahead` in [`expression.yaml`](../robot/expression.yaml). `CHANGES.md` then says whether it does. If not, move the battery in `trunk_aims.yaml` |
 
 Two things remain for you. The virtual board of the firmware has the same legs, so when the masses have changed, test
 the firmware too: `cmake --workflow --preset host` in [`firmware/`](../firmware/). And when enough has changed for a new

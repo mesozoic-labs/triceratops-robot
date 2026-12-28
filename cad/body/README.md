@@ -47,7 +47,8 @@ These are proposals until the body is designed. Change one only with a reason, a
   the chest ends near x = 250 mm at this height. So the robot's chest has to come forward, or the drives stay in view.
 - **The skin.** Its thickness of 3 mm is assumed. Nobody has decided how it is split, held and taken off.
 - **The forelegs.** They are not drawn yet. Their shape in the checks is estimated from the hind leg.
-- **The balance.** The full reserve moves the center of mass 4 mm forward. The battery can take that back.
+- **The balance.** The center of mass belongs 24 to 28 mm ahead of the middle between front and hind hips. Whoever fills a
+  port moves it. The battery moves it back.
 
 ## What you could take on
 

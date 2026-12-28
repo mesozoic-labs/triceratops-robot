@@ -235,8 +235,8 @@ def test_gears_that_give_carry_what_the_drives_give(monkeypatch):
     stumbles.with_rotors(tree)
     model, plain = mj.MjModel.from_xml_string(ET.tostring(tree.getroot(), encoding="unicode")), load_model()
     stumbles.soften(model, stumbles.GEAR)
+    mj.mj_setConst(model, mj.MjData(model))                 # it leaves every joint where its spring rests
     data, before = mj.MjData(model), mj.MjData(plain)
-    mj.mj_setConst(model, data)
     assert model.body_mass.sum() == pytest.approx(plain.body_mass.sum(), abs=1e-4)
     assert [model.geom(b).pos[2] + model.geom(b).size[2] for b in bars] == pytest.approx([0.03] * 4)
     stiff = {name: model.tendon_stiffness[model.tendon(f"{name}_gear").id] for name in stumbles.DRIVES}
@@ -248,6 +248,7 @@ def test_gears_that_give_carry_what_the_drives_give(monkeypatch):
     for _ in range(1500):
         mj.mj_step(plain, before)
         hits.millisecond(np.zeros(model.nu))
+    assert hits.gear.max() < 6, "it has to stand there from the first moment, without a jump"
     assert data.qpos[2] == pytest.approx(before.qpos[2], abs=2e-3) and hits.fell is None       # friction holds a little
     hits.start()
     hits.millisecond(np.zeros(model.nu))

@@ -1,7 +1,11 @@
 # The trunk of the weight budget of 24 December 2026: what every group of parts may weigh, and where its middle should
 # lie. Aims. Nobody has designed these parts. Millimeters from the chassis origin, x forward, y left, z up.
+#
+# The battery sets the balance. Where it stands here, the robot is right with the planned parts for its expression and with
+# the whole reserve (hardware/triceratops_build/LOADS_AND_WEIGHT.md). `size` only says how far a group spreads. It keeps no
+# room free: the box of the battery and that of its monitor overlap.
 - {name: chassis_box, kg: 0.8, at: [10, 0, -44], size: [398, 160, 80], note: "closed box of 1 mm aluminium with ports, skids and handles"}
-- {name: battery_with_holder, kg: 1.09, at: [69, 0, -59], size: [138, 94, 44], note: "two packs of 3.3 Ah, side by side"}
+- {name: battery_with_holder, kg: 1.09, at: [-4, 0, -59], size: [138, 94, 44], note: "two packs of 3.3 Ah, side by side"}
 - {name: battery_monitor, kg: 0.174, at: [-99, 0, -62], size: [182, 102, 38], note: "power and safety"}
 - {name: converters, kg: 0.13, at: [170, 0, -69], size: [60, 70, 24], note: "power and safety"}
 - {name: power_board_and_clamp, kg: 0.335, at: [142, 0, -23], size: [80, 70, 28], note: "power and safety"}

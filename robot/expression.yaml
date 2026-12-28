@@ -366,8 +366,10 @@ mass:
   neck_port:
     with_skin: {kg: 1.45, at: [345, 0, 88]}             # the one that is planned
     without_skin: {kg: 1.08, at: [338, 1, 78]}
-  # Where the center of mass has to end up, compared with the training model: not ahead of it, at most this far behind.
-  center_behind: [0, 10]
+  # Where the center of mass has to lie: from here to there, in mm ahead of the middle between front and hind hips, with
+  # every joint at zero. After every change of parts the battery moves until it does. Why, and how two bathroom scales
+  # show it: hardware/triceratops_build/LOADS_AND_WEIGHT.md
+  center_ahead: [24, 28]
   # For training: each place carries between nothing and its most, each drawn by itself.
   randomize: each_place_from_zero_to_most
 

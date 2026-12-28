@@ -50,7 +50,7 @@ made_from:
   robot/generators: 6e9c66111bfca7cc
   simulation: 3027a0f82b65b8ad
   cad/head: a983a444b11b97ac
-  simulation/trunk_aims.yaml: 40059b05d3d0ab1b
+  simulation/trunk_aims.yaml: 71300adc45068059
   robot/robot.yaml: 4738278082e58efc
   robot/expression.yaml: 490b30ca330ee8d4
 budget:
@@ -58,12 +58,12 @@ budget:
   estimated: 2.3729
   aim: 5.819
   allowance: 0
-  empty: {kg: 17.3768, center: [0.025, 0.0, -0.0372]}
+  empty: {kg: 17.3768, center: [0.0204, 0.0, -0.0372]}
   planned: 0.783
   planned_fill: {reserve_head: 0.297, reserve_front: 0.365, reserve_back: 0.019, reserve_tail: 0.102}
-  with_planned: {kg: 18.1598, center: [0.0326, 0.0, -0.0345]}
+  with_planned: {kg: 18.1598, center: [0.0282, 0.0, -0.0345]}
   reserve: 1.2
-  with_reserve: {kg: 18.5768, center: [0.028, 0.0, -0.0326]}
+  with_reserve: {kg: 18.5768, center: [0.0237, 0.0, -0.0326]}
   training_model: {kg: 15.5, center: [0.0182, 0.0, -0.0292]}
   estimated_split: {front_legs: 1.2545, hind_legs: 0.1547, trunk: 0.0, head: 0.7625, tail: 0.2011}
   allowance_split: {}
@@ -73,13 +73,13 @@ bodies:
     joints: []
     at: [0.0, 0.0, 0.32]
     mass: 8.328396
-    center: [0.01417464, 0.0, -0.02445126]
-    inertia: [0.0310948, 0.3207311, 0.3306012, 0.0, 0.019513, 0.0]
+    center: [0.00462058, 0.0, -0.02445126]
+    inertia: [0.0310948, 0.3170546, 0.3269246, 0.0, 0.0167639, 0.0]
     parts:
       - {name: oak_d_lite, kg: 0.061, at: [0.383, 0.0, -0.095], inertia: [5.08333e-05, 8.5603e-06, 5.1423e-05, 0.0, 0.0, 0.0], from: maker, budget: known}
       - {name: xl430_w250_tail_yaw_case, kg: 0.057, at: [-0.348, 0.0, 0.0], inertia: [1.58059e-05, 1.42002e-05, 9.3763e-06, 0.0, 0.0, 0.0], from: maker, budget: known}
       - {name: chassis_box, kg: 0.8, at: [0.01, 0.0, -0.044], inertia: [0.0021333, 0.0109869, 0.0122669, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'closed box of 1 mm aluminium with ports, skids and handles'}
-      - {name: battery_with_holder, kg: 1.09, at: [0.069, 0.0, -0.059], inertia: [0.00097846, 0.00190568, 0.00253243, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'two packs of 3.3 Ah, side by side'}
+      - {name: battery_with_holder, kg: 1.09, at: [-0.004, 0.0, -0.059], inertia: [0.00097846, 0.00190568, 0.00253243, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'two packs of 3.3 Ah, side by side'}
       - {name: battery_monitor, kg: 0.174, at: [-0.099, 0.0, -0.062], inertia: [0.000171796, 0.000501236, 0.000631156, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
       - {name: converters, kg: 0.13, at: [0.17, 0.0, -0.069], inertia: [5.93233e-05, 4.524e-05, 9.20833e-05, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
       - {name: power_board_and_clamp, kg: 0.335, at: [0.142, 0.0, -0.023], inertia: [0.000158678, 0.000200553, 0.000315458, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
@@ -774,10 +774,10 @@ rubber:
   pitch: 48
   flexion: 32
 ease:
-  fl_roll: 18.1
+  fl_roll: 18.2
   fl_pitch: 18.0
   fl_flexion: 34.4
-  fr_roll: 18.1
+  fr_roll: 18.2
   fr_pitch: 18.0
   fr_flexion: 34.4
   rl_roll: 16.9

@@ -54,6 +54,27 @@ def test_changes_md_can_tell_of_a_trunk_that_is_an_aim():
     assert "Allowance" not in page and "review" not in page
 
 
+def test_changes_md_says_whether_the_robot_is_in_balance():
+    low, high = EXPRESSION["mass"]["center_ahead"]
+    says = lambda **mm: " ".join(changes.balance(                                                      # noqa: E731
+        {case: {"center": [mm.get(case, low) / 1000, 0, 0]} for case in ("empty", "with_planned", "with_reserve")}))
+    assert "It does, in all three rows." in says(with_planned=high)
+    page = says(empty=low - 1, with_reserve=high + 2.5)
+    assert "It does with the planned parts." in page
+    assert f"everywhere:** empty it lies at {low - 1:.1f} mm, with the whole reserve it lies at {high + 2.5:.1f} mm." in page
+    assert "It does with" not in says(**dict.fromkeys(("empty", "with_planned", "with_reserve"), low - 4))
+
+
+def test_changes_md_names_the_weight_of_the_chosen_electric_parts():
+    trunk = yaml.safe_load(changes.TRUNKS.read_text(encoding="utf-8"))["with today's electric parts"]
+    parts = {p["name"]: p["kg"] for p in BODIES["bodies"]["torso"]["parts"]}
+    more = sum(kg - parts[name] for name, kg in trunk.items())
+    page = " ".join(changes.chosen(BODIES["budget"]))
+    assert f"weigh {more:.2f} kg more than their aims" in page
+    assert f"{BODIES['budget']['with_reserve']['kg'] + more:.1f} kg with the whole reserve" in page
+    assert changes.chosen(BODIES["budget"] | {"aim": 0}) == []                      # once somebody has drawn the trunk
+
+
 def test_nothing_of_the_training_model_is_lost(model):
     data = yaml.safe_load(december.DATA.read_text(encoding="utf-8"))
     old = mj.MjModel.from_xml_string(mujoco_model.model(data["robot"], data["expression"], data, data["meshes"]))
