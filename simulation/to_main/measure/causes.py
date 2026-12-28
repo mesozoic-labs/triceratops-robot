@@ -15,6 +15,8 @@ Besides the names of --list you can make your own: "new" and any of these, with 
     X6 at the hind knees, or: X4 at the front elbows
     trunk with ...                                             another trunk, by its name in trunks.yaml
     hard soles                                                 the contact of the training model of December 2026
+    printed soles                                              from TPU, 45 times as stiff as the cast rubber
+    heavy rotors                                               in every X4: the most that the motor rig may find
 
     python causes.py ... "new, trunk with today's electric parts, X6 at the hind knees, center of mass 24 mm ahead"
 
@@ -37,12 +39,16 @@ import numpy as np
 import sources
 from model_id import ASSET, asset_id
 
+FIRST = 3042  # main's first episode
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--tree", type=Path, required=True)
 parser.add_argument("--old", type=Path, required=True)
 parser.add_argument("--out", type=Path, required=True)
 parser.add_argument("--seeds", type=int, default=min(8, int(os.environ.get("BENCH_FIRST", 8))), help="see bench.py")
 parser.add_argument("--official", action="store_true", help="20 Follow and 34 Locomote episodes, as main counts them")
+parser.add_argument(
+    "--first", type=int, default=FIRST, help="number of the first episode. Another one gives other walks"
+)
 parser.add_argument("--mass", default="planned", help="how full the mass reserve is, see cases.py")
 parser.add_argument("--list", action="store_true")
 parser.add_argument("variants", nargs="*")
@@ -147,12 +153,33 @@ def forward(env, meters):
     model.body_ipos[torso, 0] += meters * model.body_mass.sum() / model.body_mass[torso]
 
 
-def hard_soles(env, args):
-    """The contact that the training model had before the soft sole of cad/leg was drawn."""
+#: time constant (s) and solimp of a sole harder than the cast one of cad/leg: the training model's of December 2026, about
+#: 410 N/mm, and one printed from TPU, 45 times as stiff as the cast rubber. That one needs the short steps of stumbles.py.
+HARD_SOLES = {"hard": (0.006, (0.93, 0.99, 0.002)), "printed": (0.0016, (0.93, 0.99, 0.002))}
+
+
+def other_soles(env, which):
+    """Another contact between feet and floor, with the creep of December's model."""
+    time, solimp = HARD_SOLES[which]
     for leg in LEGS:
         sole = env.model.geom(f"{leg}_sole").id
-        env.model.geom_solref[sole], env.model.geom_solimp[sole, :3] = (0.006, 1), (0.93, 0.99, 0.002)
+        env.model.geom_solref[sole], env.model.geom_solimp[sole, :3] = (time, 1), solimp
     env.model.opt.impratio = 10
+
+
+#: kg·m² at the output of an X4. The model has 0.039, from the maker's data. The rig will measure it (cad/rig), and until
+#: then this is the other end of what is possible.
+HEAVY_ROTOR = 0.106
+
+
+def heavy_rotors(env, args):
+    """Every joint that turns the same kind of drive as the hip's roll joint, an X4, gets the heavy rotor."""
+    model = env.model
+    joints = [model.joint(f"{leg}_{kind}").dofadr[0] for leg in LEGS for kind in ("roll", "pitch", "flexion")]
+    light = model.dof_armature[joints[0]]
+    for joint in joints:
+        if model.dof_armature[joint] == light:
+            model.dof_armature[joint] = HEAVY_ROTOR
 
 
 #: What cad/leg says of a hind leg with an X6 at the knee: kg of crank, plate and bumper beyond those for an X4, all of it
@@ -377,7 +404,8 @@ for _name, _constants in {
 PIECES = [
     (r"trunk (with .+)", lambda name: lambda env, args: other_trunk(env, args.tree, name)),
     (r"(X6 at the hind knees|X4 at the front elbows)", lambda which: X6_KNEES if which[1] == "6" else X4_ELBOWS),
-    (r"(hard) soles", lambda _: hard_soles),
+    (r"(hard|printed) soles", lambda which: lambda env, args: other_soles(env, which)),
+    (r"(heavy) rotors", lambda _: heavy_rotors),
     (
         r"center of mass ([\d.]+) mm (forward|back|ahead)",
         lambda mm, way: (
@@ -456,7 +484,8 @@ def main() -> int:
     which, change = variant(name)
     tree = args.old if which == "old" else args.tree
     model = asset_id(args.tree)
-    path = args.out / (f"{name}.jsonl" if args.mass == "planned" else f"{name} [{args.mass}].jsonl")
+    label = name if args.first == FIRST else f"{name}, from {args.first}"
+    path = args.out / (f"{label}.jsonl" if args.mass == "planned" else f"{label} [{args.mass}].jsonl")
     done = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
     if any(r["model"] != model for r in done):
         raise SystemExit(f"{path} was measured on another model. Move it away first.")
@@ -499,7 +528,7 @@ def main() -> int:
                         bench.drives.index(f"{other}_flexion")
                     ]
         have = {r["seed"] for r in done if r["panel"] == panel}
-        for seed in range(3042, 3042 + (OFFICIAL[panel] if args.official else args.seeds)):
+        for seed in range(args.first, args.first + (OFFICIAL[panel] if args.official else args.seeds)):
             if seed in have:
                 continue
             record = {

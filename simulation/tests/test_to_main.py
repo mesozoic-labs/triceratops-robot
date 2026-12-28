@@ -189,6 +189,11 @@ def test_a_name_can_be_put_together(monkeypatch):
         values = getattr(alike, field)
         assert (values[alike.actuator("fl_flexion").id] == values[alike.actuator("rl_flexion").id]).all(), field
     assert alike.joint("fl_flexion").armature == alike.joint("rl_flexion").armature
+    stiff = [robot(f"new, {sole} soles").geom("rl_sole").solref[0] for sole in ("printed", "hard")]
+    assert stiff[0] < stiff[1] < before.geom("rl_sole").solref[0]
+    heavy = robot("new, X6 at the hind knees, heavy rotors")
+    assert {heavy.joint(f"rl_{joint}").armature[0] for joint in ("roll", "pitch")} == {causes.HEAVY_ROTOR}
+    assert heavy.joint("rl_flexion").armature == before.joint("fl_flexion").armature
     for wrong in ("old, hard soles", "new, trunk with lead", "new, hard soles, hard soles", "new, X8 at the hind knees",
                   "new, X6 at the hind knees, X4 at the front elbows"):
         with pytest.raises(SystemExit):
