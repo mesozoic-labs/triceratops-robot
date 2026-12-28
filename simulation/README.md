@@ -111,7 +111,8 @@ python -m simulation.events
 ```
 
 This lets the robot stand, do every gesture, sit down and stand up. It drops it from 30 and 60 mm, and it cuts the power.
-For each it prints how hard the motors, the stops and the feet are loaded. Walks and stumbles are simulated in
+For each it prints how hard the motors, the stops and the feet are loaded. A name in quotation marks makes another robot,
+for example `"new, X4 at the front elbows"`. Walks and stumbles are simulated in
 [`to_main/measure/`](to_main/README.md).
 
 ## When the design changes

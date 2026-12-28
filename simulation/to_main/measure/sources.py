@@ -18,11 +18,12 @@ from pathlib import Path
 RECORD = "environments/triceratops_horridus/data/robot_model_provenance.json"
 MODEL, BESIDE = "simulation/triceratops60.xml", ("robot/bodies.yaml", "robot/expression.yaml")
 KEPT = "robot-source"
+HERE = Path(__file__).resolve().parents[3]
 
 
-def read(tree: Path, name: str) -> bytes:
-    """One of the kept copies, for example robot/bodies.yaml."""
-    return (tree / KEPT / name).read_bytes()
+def read(tree: Path | None, name: str) -> bytes:
+    """One of the kept copies, for example robot/bodies.yaml. Without a tree it is the file of this repository."""
+    return ((tree / KEPT if tree else HERE) / name).read_bytes()
 
 
 def keep(tree: Path, robot_repo: Path, target: Path) -> None:

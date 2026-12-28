@@ -159,7 +159,6 @@ def test_a_name_can_be_put_together(monkeypatch):
     from simulation.poses import load_model
 
     bodies = (HOME.parents[1] / "robot/bodies.yaml").read_text(encoding="utf-8")
-    monkeypatch.setattr(causes.sources, "read", lambda tree, name: bodies.encode())
     aims = {p["name"]: p for p in yaml.safe_load(bodies)["bodies"]["torso"]["parts"]}
     before, drives = load_model(), {p["id"]: p["kg"] for body in yaml.safe_load(bodies)["bodies"].values()
                                     for p in body["parts"] if p.get("id") in ("X4", "X6")}

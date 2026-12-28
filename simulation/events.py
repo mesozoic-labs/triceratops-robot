@@ -1,7 +1,10 @@
 """What the legs bear when the robot does not walk: standing, gestures, sitting down, a hard landing, a power failure.
 
-    python -m simulation.events                                 with the planned parts for the expression
-    python -m simulation.events --mass reserve --more 1.95      everything on board, and 1.95 kg more in the trunk
+    python -m simulation.events                     with the planned parts for the expression
+    python -m simulation.events --mass reserve "new, trunk with today's electric parts, X4 at the front elbows"
+
+The second line has everything on board and other parts. Such names come from to_main/measure/causes.py: "new" is the robot
+as it is, and after a comma stands what differs.
 
 One row for each event, and the hardest of all twelve drives, stops and four feet:
 
@@ -19,6 +22,8 @@ from __future__ import annotations
 import argparse
 import sys
 from copy import copy
+from pathlib import Path
+from types import SimpleNamespace
 
 import mujoco as mj
 import numpy as np
@@ -26,20 +31,22 @@ import numpy as np
 from simulation.poses import GESTURES, JOINTS, LEGS, Player, duration, load_model
 from simulation.view import MASSES
 
+MEASURE = Path(__file__).with_name("to_main") / "measure"
 SETTLE = 1.5                                        # seconds until the robot stands still
 SAFE = 0.24                                         # m: a trunk that is lower while it should stand has fallen
 WORDS = {"roll": "hip roll", "pitch": "hip pitch", "flexion": "knee"}
 
 
 class Watch:
-    """Steps the simulation and keeps what the twelve drives, their stops and the feet get."""
+    """Steps the simulation and keeps what the twelve drives, their stops and the feet get. `lasting` is the torque that
+    each drive can give for long."""
 
-    def __init__(self, model: mj.MjModel, up: float = 0.0):
+    def __init__(self, model: mj.MjModel, lasting: np.ndarray, up: float = 0.0):
         self.model, self.data, self.player = model, mj.MjData(model), Player(model)
         self.data.qpos[2] += up
         self.drives = [model.actuator(name).id for name in JOINTS]
         self.stops = {model.joint(name).id: i for i, name in enumerate(JOINTS)}
-        self.lasting = np.array([joint["torque_rms"] for joint in JOINTS.values()])
+        self.lasting = lasting
         self.start()
 
     def start(self) -> None:
@@ -73,49 +80,56 @@ class Watch:
                 "height": float(self.data.qpos[2])}
 
 
-def robot(kg: dict[str, float], more: float = 0.0) -> mj.MjModel:
-    """With so much in the places of the mass reserve, and so many kilograms more in the trunk."""
-    model = load_model(**kg)
-    torso = model.body("torso").id
-    model.body_inertia[torso] *= 1 + more / model.body_mass[torso]
-    model.body_mass[torso] += more
-    mj.mj_setConst(model, mj.MjData(model))
-    return model
+def robot(kg: dict[str, float], name: str = "new") -> tuple[mj.MjModel, np.ndarray]:
+    """A robot by its name in causes.py, with so much in the places of the mass reserve, and what its drives can give for
+    long, in N·m."""
+    if str(MEASURE) not in sys.path:
+        sys.path.append(str(MEASURE))
+    import causes
+
+    model, lasting = load_model(**kg), {joint: row["torque_rms"] for joint, row in JOINTS.items()}
+    if change := causes.variant(name)[1]:
+        change(SimpleNamespace(model=model), SimpleNamespace(tree=None, old=None))
+        mj.mj_setConst(model, mj.MjData(model))
+    small, large = lasting["rl_flexion"], lasting["fl_flexion"]
+    lasting |= dict.fromkeys(("rl_flexion", "rr_flexion"), large) if "X6 at the hind knees" in name else {}
+    lasting |= dict.fromkeys(("fl_flexion", "fr_flexion"), small) if "X4 at the front elbows" in name else {}
+    return model, np.array(list(lasting.values()))
 
 
-def measure(kg: dict[str, float], more: float = 0.0) -> dict[str, dict]:
+def measure(kg: dict[str, float], name: str = "new") -> dict[str, dict]:
     """Every event by name, and what the hardest drive, stop and foot get in it."""
     out = {}
 
-    def note(name: str, watch: Watch, stands: bool = True) -> None:
-        out[name] = watch.hardest()
-        if stands and out[name]["height"] < SAFE:
-            raise SystemExit(f"The robot has fallen: {name}")
+    def note(event: str, watch: Watch, stands: bool = True) -> None:
+        out[event] = watch.hardest()
+        if stands and out[event]["height"] < SAFE:
+            raise SystemExit(f"The robot has fallen: {event}")
         watch.start()
-    model = robot(kg, more)
+    model, lasting = robot(kg, name)
 
     def fresh(up: float = 0.0) -> Watch:
-        watch = Watch(copy(model), up)
+        watch = Watch(copy(model), lasting, up)
         watch.run(SETTLE)
         if not up:
             watch.start()
         return watch
-    for name in GESTURES:
+    for gesture in GESTURES:
         watch = fresh()
-        watch.player.play(name)
-        watch.run(5 if name == "stand" else duration(name) + 0.5)
-        if name == "sit":
+        watch.player.play(gesture)
+        watch.run(5 if gesture == "stand" else duration(gesture) + 0.5)
+        if gesture == "sit":
             watch.run(2)
-        note(name, watch, stands=name != "sit")
-        if name == "sit":
+        note(gesture, watch, stands=gesture != "sit")
+        if gesture == "sit":
             watch.player.play("stand")
             watch.run(2.5)
             note("stand up", watch)
     for mm in (30, 60):
         note(f"let go {mm} mm above the floor", fresh(up=mm / 1000))
-    for name, words in (("stand", "power fails"), ("proud", "power fails while it stands tall")):
+    for pose, words in (("stand", "power fails"), ("proud", "power fails while it stands tall")):
         watch = fresh()
-        watch.player.play(name)
+        watch.player.play(pose)
         watch.run(1.2)
         watch.start()
         watch.cut()
@@ -136,10 +150,10 @@ def table(events: dict[str, dict]) -> str:
 def main() -> int:
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ask.add_argument("--mass", choices=MASSES, default="planned", help="how full the mass reserve is")
-    ask.add_argument("--more", type=float, default=0.0, metavar="KG", help="more weight in the trunk")
+    ask.add_argument("name", nargs="?", default="new", help="another robot, see above")
     wanted = ask.parse_args()
     kg = MASSES[wanted.mass]()
-    print(f"The robot weighs {robot(kg, wanted.more).body_mass.sum():.1f} kg.\n\n{table(measure(kg, wanted.more))}")
+    print(f"The robot weighs {robot(kg, wanted.name)[0].body_mass.sum():.1f} kg.\n\n{table(measure(kg, wanted.name))}")
     return 0
 
 
