@@ -172,8 +172,9 @@ in the picture. **It is too wide** by 0.5 mm or more, or the holes do not line u
 
 **Safety glasses on when you file or drill.**
 
-**Edges.** Run a flat file along every edge until it no longer cuts your finger. Turn a large drill a few times by hand
-in each hole to take the burr away. Shops leave small parts such as the spacers as they are.
+**Edges.** Run a flat file along every edge until it is blunt. Try it with a fingernail across the edge, never with a
+finger along it. Turn a large drill a few times by hand in each hole to take the burr away. Shops leave small parts
+such as the spacers as they are.
 
 ### Threads
 

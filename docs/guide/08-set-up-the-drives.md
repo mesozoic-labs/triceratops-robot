@@ -102,6 +102,8 @@ You do not need it for anything in this guide. If you use it, three things to kn
 
 ## If it does not work
 
+**Before a hand goes to the rig or into its box for one of these:** red button. When the voltmeter is dark, OUTPUT off.
+
 | You see | Do this |
 | --- | --- |
 | `No motor answers` | Its plug, the CAN wires: tests T52 to T55 and V31 of [chapter 5](05-wire-the-rig.md#part-d-tests-without-power) |

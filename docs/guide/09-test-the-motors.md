@@ -37,7 +37,7 @@ its torque. **Cost:** nothing new. The brake of setup C is an extra for about $3
   (X4) or 24 kg (X6). **The clear sheet is in its place before you turn the red button back.**
 - **The steel disc holds enough energy to break a finger,** and it goes on turning after you press the red button: the
   button cuts the power, it does not brake. Wait until the disc stands still.
-- **The motor gets up to 80 °C hot,** its plate too. Wait until motor and plate both show less than 45 °C (the first two
+- **The motor gets up to 85 °C hot,** its plate too. Wait until motor and plate both show less than 45 °C (the first two
   temperatures in the line of `watch.py`). That can take an hour.
 - **However a program ends, the board opens the contactor:** at once after Ctrl-C, a closed window or a pulled cable,
   two seconds later if the computer crashes. Switch OUTPUT off all the same.
@@ -588,6 +588,8 @@ python -m trike_bench analyze bench_data/rig/2027-01-15_141210_hold --keep
 
 ## If it does not work
 
+**Before a hand goes to the rig or into its box for one of these:** red button. When the voltmeter is dark, OUTPUT off.
+
 | You see | Do this |
 | --- | --- |
 | `Nobody has seen yet whether motor ... lets go when it is told to` | `first-motion` is missing, or it has said `STOP HERE` |
@@ -603,11 +605,11 @@ python -m trike_bench analyze bench_data/rig/2027-01-15_141210_hold --keep
 | `This result is not good enough to be used` | It says why. Nothing was kept. Put right what it names, then take the test again. An older good result still counts, but not after `STOP HERE` |
 | `The motor had no power for a moment ...` | Somebody pressed the button, or OUTPUT was off for a moment. The board forgets a motor on the rig when it loses power. Start the command again, it tells the board everything once more |
 | `THE MOTOR'S OWN THERMOMETER SEEMS WRONG` | The metal around the motor got warmer than the motor says that it is itself. The board protects a motor by this thermometer alone, so one that is wrong lets it burn. If both of our thermistors speak against it, **do not let this motor press again,** and show the seller the numbers. If only one does, look at its two leads first, and what it touches |
-| `Thermistor ... gives no number` or `... cannot be right` | OUTPUT off. One of its two leads is loose or broken, or it does not sit where it should. The program names the terminals |
-| `Number 2 gets warm, and you hold number 3` or `one has come off, or two have changed places` | OUTPUT off. The leads of two thermistors sit in each other's terminals, or one does not touch what it should. [Step 13 of chapter 5](05-wire-the-rig.md#step-13-load-cell-and-thermistors) says which belongs where |
+| `Thermistor ... gives no number` or `... cannot be right` | Red button. When the voltmeter is dark, OUTPUT off. Then look: one of its two leads is loose or broken, or it does not sit where it should. The program names the terminals |
+| `Number 2 gets warm, and you hold number 3` or `one has come off, or two have changed places` | Red button. When the voltmeter is dark, OUTPUT off. Then look: the leads of two thermistors sit in each other's terminals, or one does not touch what it should. [Step 13 of chapter 5](05-wire-the-rig.md#step-13-load-cell-and-thermistors) says which belongs where |
 | `Then the scale is wrong` | The steel disc weighs more or less than steel of its size can. Take another scale, then [part 2](#part-2-the-load-cell) again |
 | `The arm went down where it should go up` | An answer in `direction` was wrong. Do it again |
-| `The load cell feels the push the other way round` | Its two signal wires are swapped, green and white at XM 7 and 8. Swap them with the 48 V off. The motor is fine. But if the program says that nobody knows yet which way the motor turns, leave the wires alone and take `direction` first |
+| `The load cell feels the push the other way round` | If the program says that nobody knows yet which way the motor turns, leave the wires alone and take `direction` first. If not, the motor is fine, and the two signal wires are swapped, green and white at XM 7 and 8. Red button. When the voltmeter is dark, OUTPUT off. Then swap them |
 | `So the load line hangs in the ... mm hole, not in the ... mm hole` | Look at the arm. When the program asks for the hole, answer what you see |
 | `The reading does not change with the weight` | The cable of the load cell, all four wires at XM 5 to 8 |
 | `With nothing pressing, the load cell reads ... N` | Something pulls at the load cell, or pulled too hard once. Look at its cable, then take the zero again: `load-cell --zero` |

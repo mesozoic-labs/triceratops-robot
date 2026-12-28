@@ -179,7 +179,7 @@ drill and the usual toolbox in the house: about $330.
 | 5 | Vacuum cleaner, flashlight. Waste wood of one thickness for under the drill. The two clamps of the order hold what you drill, never a hand |
 | 6 | A computer with 4 processor cores and 8 GB of memory, best with [Ubuntu 24.04](06-set-up-the-computer.md#which-computer) |
 | 8 | A felt pen that writes on metal |
-| 9 | Colored tape, a phone that records sound, three weights of about 5, 10 and 20 kg, each on a string. Water canisters are fine. And something to hang them from, one at a time: a hook in a ceiling beam, or a pull-up bar, made for 50 kg or more. Not in plasterboard, not a lamp hook, and not on the rig |
+| 9 | Colored tape, a phone that records sound, three weights of about 5, 10 and 20 kg, each on a string. Water canisters are fine. And something to hang them from, one at a time: a hook in a ceiling beam, or a pull-up bar, made for 50 kg or more, and 2 m of cord that carries as much. Not in plasterboard, not a lamp hook, and not on the rig |
 
 ## How to read a drawing
 
