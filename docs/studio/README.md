@@ -16,9 +16,13 @@ brow, small motors and printed brackets](../images/robot/head.jpg)
 
 ![The robot's hind leg alone on a dark floor](../images/robot/leg.jpg)
 
-**The leg in these pictures is the lighter hind leg.** Its strength is still being checked. Its drawings come into this
-repository when it has passed. Until then the programs below draw the heavier leg, which lies in
-[`cad/leg`](../../cad/leg).
+![The robot's head without a skin on a dark stand. It tilts its head, both orange eyes are wide open, and one brow is
+raised](../images/robot/curious.jpg)
+
+**The head shows its moods.** Asleep, one eye open, awake, curious, startled, glad to see you, and asleep again:
+[a film of ten seconds](../images/robot/moods.mp4), made to run in a circle. No joint turns farther or faster than
+[the robot's own rules](../../robot/expression.yaml) allow. The head is [stage 7](../steps.md) of the build. It comes
+after the robot walks.
 
 ## What is true in these pictures, and what is not
 
@@ -27,6 +31,7 @@ repository when it has passed. Until then the programs below draw the heavier le
 | Dinosaur becomes robot | the leg and how it stands, its size beside a dinosaur of 1.2 m | The robot stands longer: 52 cm between front and hind hips, the animal at this size only 32 cm. Its legs stand wider: 14 cm from the middle, here 10.5 cm. Body, front legs, tail and skin are not designed yet, so the animal still wears its own |
 | Head | everything inside the window, with the lids and brows lowered a little | The animal's head is a quarter larger here than in the first picture, so that its eyes meet the robot's. The robot gets a skin of its own, which is not designed yet |
 | Leg | every part | The motors are simplified: only their outer shape is right |
+| Moods | every part of the head, its circuit board, and how far and how fast it moves. A test compares every frame with the limits of the joints, the servos and the guard that keeps the chin off the front legs | The dark stand is only there for the picture. The cables are missing. The head gets a skin later |
 
 Say so wherever you use them. "Drawn, not built yet" is enough.
 
@@ -45,8 +50,12 @@ You need about 3 GB on the disk and a computer that may work for half an hour. A
    ([`cad/README.md`](../../cad/README.md)). Do it again whenever a part has changed.
 
    ```bash
-   python docs/studio/export.py leg head
+   python docs/studio/export.py leg head moods
    ```
+
+   The parts on the head's circuit board come from the library of 3D shapes of [KiCad 9](https://www.kicad.org/). If it
+   does not lie in `/usr/share/kicad/3dmodels`, name its folder in the variable `KICAD9_3DMODEL_DIR`. Without it the
+   board is a plain plate.
 
 3. Blender as a Python package, in an environment of its own. It needs Python 3.11.
 
@@ -61,23 +70,27 @@ You need about 3 GB on the disk and a computer that may work for half an hour. A
    docs/studio/.venv/bin/python docs/studio/pictures.py becoming becoming.png
    docs/studio/.venv/bin/python docs/studio/pictures.py head head.png
    docs/studio/.venv/bin/python docs/studio/pictures.py leg leg.png
+   docs/studio/.venv/bin/python docs/studio/pictures.py mood curious.png --view curious
    ```
 
-5. The film. The frames take an hour or more; stop whenever you like, the next run goes on where this one ended. The
-   second command needs `ffmpeg`.
+5. The films. The frames of each take an hour or more; stop whenever you like, the next run goes on where this one
+   ended. `film.py` needs `ffmpeg`.
 
    ```bash
    docs/studio/.venv/bin/python docs/studio/pictures.py film frames
    docs/studio/.venv/bin/python docs/studio/film.py frames becoming.mp4
+   docs/studio/.venv/bin/python docs/studio/pictures.py moods frames-moods
+   docs/studio/.venv/bin/python docs/studio/film.py frames-moods moods.mp4 --moods
    ```
 
-`python -m pytest docs/studio` tests how the nets are cut. It needs numpy, but no Blender.
+`python -m pytest docs/studio` tests how the nets are cut, and that the film of the moods shows nothing that the head
+cannot do. It needs numpy, pillow and pyyaml, but no Blender.
 
 ## When a new part is drawn
 
 Add it to `export.py`, and in `pictures.py` to the class `Becoming`: which bones of the animal it replaces, how far the
 skin opens, and where the part stands. Then make the pictures anew and put them into
-[`docs/images/robot/`](../images/robot/).
+[`docs/images/robot/`](../images/robot/). Another mood for the head is one more line in the timetable of `moods.py`.
 
 The programs are under the Apache license 2.0, the pictures under CERN-OHL-P-2.0 like the drawings they show. The
 sculpture is under the MIT license. Pass on the credit: *Triceratops robot by Michael Kudlaty, Mesozoic Labs*.

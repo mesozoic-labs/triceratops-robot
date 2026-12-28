@@ -38,6 +38,12 @@ SURFACES = {
     "iris": dict(color=(0.85, 0.27, 0.02), rough=0.05, coat=1.0, bevel=0),
     "pupil": dict(color=(0.004, 0.003, 0.003), rough=0.04, coat=1.0, bevel=0),
     "highlight": dict(color=(1.0, 1.0, 1.0), rough=0.1, bevel=0),
+    "black": dict(color=(0.022, 0.023, 0.025), rough=0.42, bevel=0.006),          # painted
+    "red": dict(color=(0.55, 0.012, 0.008), rough=0.28, coat=0.3, bevel=0.02),
+    "yellow": dict(color=(0.80, 0.42, 0.004), rough=0.5, bevel=0.01),
+    "insulator": dict(color=(0.23, 0.028, 0.012), rough=0.35, bevel=0.01),
+    "frosted": dict(color=(0.75, 0.80, 0.80), rough=0.6, soft=0.2, bevel=0),
+    "cell": dict(color=(0.50, 0.50, 0.51), metal=1.0, rough=0.24, bevel=0.004),
     "inside": dict(color=(0.012, 0.012, 0.013), rough=0.7, bevel=0),            # behind the opened skin
 }
 
@@ -66,7 +72,11 @@ def surface(name, color=None, metal=0.0, rough=0.5, grain=0.0, grain_size=900.0,
     m = bpy.data.materials.get(name)
     if m:
         return m
-    if color is None:
+    if color is None and name.startswith("#"):                          # a color as boards.py names it, "#d2d1c7 metal"
+        parts = [int(name[k:k + 2], 16) / 255 for k in (1, 3, 5)]
+        color = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+        metal, rough, bevel = (1.0, 0.3, 0) if name.endswith("metal") else (0.0, 0.42, 0)
+    elif color is None:
         return surface(name, **SURFACES[name])
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -96,6 +106,38 @@ def surface(name, color=None, metal=0.0, rough=0.5, grain=0.0, grain_size=900.0,
         normal = bump.outputs["Normal"]
     if normal:
         links.new(normal, p.inputs["Normal"])
+    return m
+
+
+def wood(name="wood", light=(0.52, 0.34, 0.19), dark=(0.36, 0.21, 0.10)):
+    """Birch plywood, its grain along y."""
+    m = surface(name, light, rough=0.55, bevel=0.01)
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    where, stretch, noise, ramp = (nodes.new(f"ShaderNode{n}") for n in ("TexCoord", "Mapping", "TexNoise", "ValToRGB"))
+    stretch.inputs["Scale"].default_value = 3.0, 0.16, 3.0
+    noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = 1.6, 6.0
+    ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (*dark, 1.0), (*light, 1.0)
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.32, 0.62
+    links.new(where.outputs["Object"], stretch.inputs["Vector"])
+    links.new(stretch.outputs["Vector"], noise.inputs["Vector"])
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    return m
+
+
+def sheet(name="sheet"):
+    """Thin clear plastic: light goes straight through, only its surface mirrors."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    through, mirror, both, share = (nodes.new(f"ShaderNode{n}") for n in ("BsdfTransparent", "BsdfAnisotropic",
+                                                                         "MixShader", "Fresnel"))
+    through.inputs["Color"].default_value = 0.93, 0.95, 0.95, 1.0
+    mirror.inputs["Roughness"].default_value, share.inputs["IOR"].default_value = 0.03, 1.45
+    links.new(share.outputs["Fac"], both.inputs["Fac"])
+    links.new(through.outputs["BSDF"], both.inputs[1])
+    links.new(mirror.outputs["BSDF"], both.inputs[2])
+    links.new(both.outputs["Shader"], nodes["Material Output"].inputs["Surface"])
     return m
 
 

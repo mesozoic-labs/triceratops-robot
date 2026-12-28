@@ -7,7 +7,10 @@ Its order list comes next, so please order nothing for it yet.
 The build repository of the 60 cm Triceratops: a four-legged walking robot for education, interaction and entertainment.
 It is 60 cm tall at the top of the frill and 1.2 m long.
 
-![The simulated robot, a green Triceratops with an orange frill, tilts its head](docs/images/expression/curious.jpg)
+![A Triceratops with scaly brown skin, seen from the side. Where its left hind leg should be, the skin is open, and the robot's leg of bare aluminium stands on the floor](docs/images/robot/becoming.jpg)
+
+**A dinosaur becomes a robot.** The leg is exactly as it is drawn. Whatever is not drawn yet still wears the skin of the
+living animal. [How this picture is made](docs/studio/README.md).
 
 **Nothing has been bought, built or measured yet.** Everything here is simulation, desk work and plans.
 
@@ -28,7 +31,7 @@ Why the robot is built like this: [build overview](hardware/triceratops_build/RE
 
 | Folder | What it holds |
 | --- | --- |
-| [`docs/`](docs/README.md) | The build guide, [from the first look](docs/guide/README.md) to the measured motors, [what each stage costs](docs/steps.md), and how the robot [shows its moods](docs/expression.md) |
+| [`docs/`](docs/README.md) | The build guide, [from the first look](docs/guide/README.md) to the measured motors, [what each stage costs](docs/steps.md), how the robot [shows its moods](docs/expression.md), and the [studio](docs/studio/README.md) for pictures of it |
 | [`parts/`](parts/README.md) | What to order: [the list for the motor rig](parts/rig.md), with prices, links and what may take the place of a part |
 | [`cad/`](cad/), [`machine/`](machine/), [`print/`](print/) | The parts as programs, and the drawings and files for the workshop and the print service |
 | [`electrical/`](electrical/) | Wiring and stop circuits, what happens when something fails, and the [circuit board](electrical/pcb/README.md) for leg and robot with the files to order it |

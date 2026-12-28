@@ -8,6 +8,9 @@
     python docs/studio/pictures.py film FOLDER [--frames 60]                    the change, frame by frame, for film.py
     python docs/studio/pictures.py leg OUT.png [--view whole|knee|hip|inside] [--clear]
     python docs/studio/pictures.py head OUT.png                                     a window in the animal's head
+    python docs/studio/pictures.py rig OUT.png                                      the motor rig
+    python docs/studio/pictures.py mood OUT.png [--view curious]                    the robot's head alone, in a mood
+    python docs/studio/pictures.py moods FOLDER                                     all its moods, for film.py
 
 All of them take --size 2400x1200, --samples 64 and --threads 2. README.md says what has to be there first.
 Nothing in these pictures has been built: the machine is exactly what is drawn, the animal is a sculpture.
@@ -20,7 +23,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import studio                                                                       # noqa: E402  Blender comes with it
-from nets import animal, cut, drawn, even, fine, normals, rim                       # noqa: E402
+import moods as timetable                                                           # noqa: E402
+from nets import BUILD, animal, cut, drawn, even, fine, normals, rim                # noqa: E402
 from studio import SCALE, area, bowl, camera, floor, group, painted, put, spot, world               # noqa: E402
 
 # How the animal's parts shine: roughness, depth of the relief, reflection
@@ -149,22 +153,27 @@ def becoming(o):
 
 
 def film(o):
-    """The whole picture once, then for every frame only the part that changes. film.py puts them together. What is
-    there already stays, so that a long run can be continued."""
-    scene, folder = Becoming("side", False), Path(o.out)
+    scene = Becoming("side", False)
+
+    def show(n):
+        share = n / (o.frames - 1)
+        scene.change(*(() if n < 0 else (0.02 + 3.75 * share * share * (3 - 2 * share),)))      # begins and ends slowly
+
+    frame_by_frame(o.out, scene.BOX, o.frames, show)
+
+
+def frame_by_frame(out, box, count, show):
+    """The whole picture once, show(-1), then for every frame only the part that changes. film.py puts them together.
+    What is there already stays, so that a long run can be continued."""
+    folder, r = Path(out), studio.bpy.context.scene.render
     folder.mkdir(parents=True, exist_ok=True)
-    r = studio.bpy.context.scene.render
-    if not (folder / "whole.png").exists():
-        scene.change()
-        studio.shoot(folder / "whole.png")
-    r.use_border = r.use_crop_to_border = True
-    left, top, right, bottom = scene.BOX
-    r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = left, right, 1 - bottom, 1 - top
-    for n in range(o.frames):
-        path = folder / f"{n:03d}.png"
+    left, top, right, bottom = box
+    for n in range(-1, count):
+        path = folder / (f"{n:03d}.png" if n >= 0 else "whole.png")
         if not path.exists():
-            share = n / (o.frames - 1)
-            scene.change(0.02 + 3.75 * share * share * (3 - 2 * share))             # begins and ends slowly
+            show(n)
+            r.use_border = r.use_crop_to_border = n >= 0
+            r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = left, right, 1 - bottom, 1 - top
             studio.shoot(path)
 
 
@@ -274,9 +283,149 @@ def head(o):
     camera(at, to, 86)
 
 
+def rig(o):
+    """The motor rig: a motor presses with an arm on a load cell, behind a clear sheet."""
+    studio.wood()
+    things, ground = [], []
+    for part in drawn("rig"):
+        name, points, triangles, material, *_ = part
+        if material == "sheet":                             # clear, its narrow edges frosted from the saw
+            a, b, c = (points[triangles[:, k]] for k in range(3))
+            across = np.cross(b - a, c - a)
+            edge = np.abs(across[:, 1]) < 0.5 * np.linalg.norm(across, axis=1)
+            clear = put(name, points * SCALE, triangles, [studio.sheet(), "frosted"], edge)
+        else:
+            (ground if name.startswith(("board", "batten", "tape")) else things).append(machine_part(part))
+    low, to = min(point.co.z for thing in ground for point in thing.data.vertices), (0.05, -0.4, 0.95)
+    if o.clear:
+        world((0.95, 0.96, 0.98), (0.55, 0.56, 0.57), 0.55)
+        floor(low)
+    else:
+        world((0.012, 0.013, 0.016))
+        room = bowl(DARK, low)
+        for lamp in (spot((6, 3, 17), (-8, 44, 5), 110, 60000, SKY, 6),
+                     spot((0, -1, 19), (0, 0, low), 100, 20000, PALE, 4.5)):
+            group(lamp).objects.link(room)
+    for lamp, more in (
+            (area((-2.5, -14, 1.2), to, 7, 1500, fade=(0.2, 1.5)), ground),             # what arm and posts mirror
+            (area((-9, -6, 7), to, 5, 900, WARM), [clear, *ground]), (area((0, 1, 12), to, 6, 800), [clear, *ground]),
+            (area((-7, 9, 5), to, 4, 1500, COLD), [clear]), (area((8, 9, 5), to, 4, 1500, COLD), [clear])):
+        lit = group(lamp)
+        for thing in things + more:
+            lit.objects.link(thing)
+    camera((2.9, -15.6, 5.2), to, 70)
+
+
+class Moods:
+    """The robot's head without a skin, on a plinth, in every frame of moods.py."""
+
+    PLINTH = (214, 310), (-48, 48), (-600, 26)      # mm. Its top is where the neck stands on the robot
+    BOX = 0.22, 0.06, 0.76, 0.95                    # part of the picture in which something moves, from its upper left
+    SOFT = 0.02                                     # so much of the width is the edge that film.py lets run out
+
+    def __init__(self, clear):
+        self.ways, self.things, self.changing = np.load(BUILD / "moods ways.npz"), [], []
+        (x, more_x), (y, more_y), (z, top) = self.PLINTH
+        corners = np.array([(a, b, c) for a in (x, more_x) for b in (y, more_y) for c in (z, top)]) * SCALE
+        sides = (0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)
+        faces = [f for a, b, c, d in sides for f in ((a, b, c), (a, c, d))]
+        plinth = put("plinth", corners, faces, [studio.surface("plinth", (0.03, 0.032, 0.036), rough=0.5, bevel=0.03)])
+        for name, points, triangles, material, moves_with, _ in drawn("moods"):
+            self.things.append((put(name, points * SCALE, triangles, [material], degrees=40), moves_with))
+        self.lit, machine = [], [plinth, *(thing for thing, _ in self.things)]
+        to = 3.7, 0.0, 0.8
+        if clear:
+            world((0.95, 0.96, 0.98), (0.55, 0.56, 0.57), 0.55)
+            floor(z * SCALE)
+        else:
+            world((0.012, 0.013, 0.016))
+            room = bowl(DARK, z * SCALE)
+            group(spot((-6, 8, 14), (-38, 32, -5), 62, 60000, SKY, 6)).objects.link(room)   # a glow behind the head
+        for lamp, eyes_too in (
+                (area((12, -2, 6), to, 3, 1900, WARM), True), (area((8, 10, 3), to, 4, 700, WARM), False),
+                (area((-5, -9, 5), to, 3, 3000, COLD), False), (area((-6, 9, 6), to, 3, 3000, COLD), False),
+                (area((2, 0, 12), to, 5, 500), False), (area((9, -10, 0), to, 4, 260, WARM), False)):
+            lit = group(lamp)
+            for thing in machine:
+                lit.objects.link(thing)
+            self.lit.append((lit, eyes_too))
+        camera((17.0, -9.6, 2.4), (3.55, -0.12, 0.72), 118)
+
+    def show(self, k):
+        from mathutils import Matrix
+
+        for thing in self.changing:
+            studio.bpy.data.meshes.remove(thing.data)
+        self.changing = []
+        for thing, moves_with in self.things:
+            way = self.ways[f"way of {moves_with}"][k].astype(float)
+            way[:, 3] *= SCALE
+            thing.matrix_world = Matrix([*way.tolist(), (0, 0, 0, 1)])
+        skull = self.ways["way of neck_roll"][k]
+        for name in (n.removesuffix(" points") for n in self.ways.files if n.endswith("spring points")):
+            self.add(name, self.ways[f"{name} points"][k], self.ways[f"{name} triangles"], "spring")
+        for side in "left", "right":
+            for what in EYE:
+                points = self.ways[f"{side} {what} points {k}"]
+                triangles = self.ways[f"{side} {what} triangles {k}"]
+                self.add(f"{side} {what}", points @ skull[:, :3].T + skull[:, 3], triangles, what)
+
+    def add(self, name, points, triangles, material):
+        thing = put(name, points * SCALE, triangles, [material], degrees=40)
+        self.changing.append(thing)
+        for lit, eyes_too in self.lit:
+            if eyes_too or material not in EYE:
+                lit.objects.link(thing)
+
+
+    def stays_inside(self, count):
+        """Stops if a part comes so near to the edge of BOX in one of the frames that the film would cut it off."""
+        scene = studio.bpy.context.scene
+        studio.bpy.context.view_layer.update()
+        wide, eye = scene.render.resolution_x / scene.render.resolution_y, scene.camera
+        zoom, view = eye.data.lens / eye.data.sensor_width, np.array(eye.matrix_world.inverted())[:3]
+        soft = np.array((self.SOFT, self.SOFT * wide))
+        parts = [(thing, places(thing), moves_with) for thing, moves_with in self.things if moves_with != "port"]
+        for k in range(count):
+            for thing, points, moves_with in parts:
+                way = self.ways[f"way of {moves_with}"][k]
+                seen = (points @ way[:, :3].T + way[:, 3] * SCALE) @ view[:, :3].T + view[:, 3]
+                at = 0.5 + zoom * seen[:, :2] / -seen[:, 2:] * (1, -wide)
+                low, high = at.min(0), at.max(0)
+                if (low < np.array(self.BOX[:2]) + soft).any() or (high > np.array(self.BOX[2:]) - soft).any():
+                    raise SystemExit(f"Frame {k}: {thing.name} reaches from {low.round(3)} to {high.round(3)}. "
+                                     f"That is too near to the edge of BOX = {self.BOX}")
+
+
+def places(thing):
+    """The points of a thing's net."""
+    points = np.empty(3 * len(thing.data.vertices), np.float32)
+    thing.data.vertices.foreach_get("co", points)
+    return points.reshape(-1, 3).astype(float)
+
+
+def mood(o):
+    """The head in one mood of the film, in the middle of the time that it lasts."""
+    begin = -timetable.LATER
+    for name, neck, face, stay, _ in timetable.MOODS:
+        begin += max(neck + timetable.LATER, face) if name != timetable.MOODS[0][0] else timetable.LATER
+        if name == o.view:
+            Moods(o.clear).show(timetable.frames()[1][round((begin + 0.4 * stay) * timetable.RATE)])
+            return
+        begin += stay
+    raise SystemExit(f"There is no mood {o.view!r}: " + ", ".join(m[0] for m in timetable.MOODS))
+
+
+def moods(o):
+    """Every frame that differs from the others."""
+    scene, count = Moods(o.clear), len(timetable.frames()[0])
+    scene.stays_inside(count)
+    frame_by_frame(o.out, scene.BOX, count, lambda k: scene.show(max(k, 0)))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=("becoming", "film", "leg", "head"))
+    p.add_argument("what", choices=("becoming", "film", "leg", "head", "rig", "mood", "moods"))
     p.add_argument("out")
     p.add_argument("--view", default="")
     p.add_argument("--clear", action="store_true", help="no background")
@@ -285,9 +434,11 @@ if __name__ == "__main__":
     p.add_argument("--threads", type=int, default=0)
     p.add_argument("--frames", type=int, default=60)
     o = p.parse_args()
-    o.view = o.view or {"leg": "whole"}.get(o.what, "side")
-    size = o.size or {"leg": "1600x2000", "head": "2100x1540", "film": "1280x640"}.get(o.what, "2400x1200")
+    o.view = o.view or {"leg": "whole", "mood": "curious"}.get(o.what, "side")
+    size = o.size or {"leg": "1600x2000", "head": "2100x1540", "film": "1280x640", "mood": "2400x1350",
+                      "moods": "1280x720"}.get(o.what, "2400x1200")
     studio.fresh(tuple(map(int, size.split("x"))), o.samples, o.threads, o.clear)
-    {"becoming": becoming, "film": film, "leg": leg, "head": head}[o.what](o)
-    if o.what != "film":
+    {"becoming": becoming, "film": film, "leg": leg, "head": head, "rig": rig, "mood": mood,
+     "moods": moods}[o.what](o)
+    if o.what not in ("film", "moods"):
         studio.shoot(o.out)

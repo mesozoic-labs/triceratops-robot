@@ -8,7 +8,10 @@ This guide is to take you from a first look to a robot of your own, also if you 
 ask. You begin on your computer, for nothing. Then you build one stage at a time, and pay for the next one only when the
 last one works. Each stage has its chapters, and each chapter takes you step by step.
 
-![The simulated robot, a green Triceratops with an orange frill, tilts its head](../images/expression/curious.jpg)
+![A Triceratops with scaly brown skin, seen from the side. Where its left hind leg should be, the skin is open, and the robot's leg of bare aluminium stands on the floor](../images/robot/becoming.jpg)
+
+*The leg is exactly as it is drawn. Whatever is not drawn yet still wears the skin of the living animal. None of it has
+been built.*
 
 **What it is going to be:** a Triceratops that walks on four legs, 60 cm tall and 1.2 m long. It is meant to behave like
 an animal: tilt its head at a stranger, bow, flinch at a noise and fall asleep. [Expression](../expression.md) says how.

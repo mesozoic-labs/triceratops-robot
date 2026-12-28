@@ -12,6 +12,7 @@ import pytest
 
 np = pytest.importorskip("numpy")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import moods  # noqa: E402
 import nets  # noqa: E402
 
 
@@ -129,3 +130,26 @@ def test_a_film_runs_in_a_circle(tmp_path):
     shown = film.order(4, 1.0, 2.0)
     assert shown[:30] == [0] * 30 and shown.count(3) >= 60 and shown[-1] <= 1
     assert all(abs(a - b) <= 2 for a, b in zip(shown, shown[1:] + shown[:1]))           # nothing jumps
+
+
+def test_the_film_of_moods_shows_nothing_that_the_head_cannot_do():
+    yaml = pytest.importorskip("yaml")
+    plan = yaml.safe_load((Path(__file__).resolve().parents[2] / "robot/expression.yaml").read_text())
+    joints, guard = plan["joints"], plan["guard"]
+    beside = guard["with_half_the_turn"]
+    different, order = moods.frames()
+    for now in different:
+        for joint in moods.NECK + moods.FACE[:4]:
+            low, high = joints[joint]["range_deg"]
+            assert low <= now[joint] <= high, (joint, now)
+        down, up = max(now["neck_pitch"], 0), max(-now["neck_pitch"], 0)
+        tilt, turn = abs(now["neck_roll"]), abs(now["neck_yaw"]) / 2
+        assert down + now["jaw"] <= guard["nose_down_plus_jaw"], now
+        assert 2 * up + tilt <= guard["twice_nose_up_plus_tilt"], now
+        assert down + now["jaw"] + turn <= beside["nose_down_plus_jaw"] + 1e-6, now
+        assert up + tilt + turn <= beside["nose_up_plus_tilt"], now
+    film = [different[k] for k in order]
+    for before, now in zip(film, film[1:] + film[:1]):                  # the last frame leads to the first one
+        for joint in moods.NECK + moods.FACE[:4]:
+            assert abs(now[joint] - before[joint]) * moods.RATE <= joints[joint]["speed"], (joint, now)
+    assert sorted(set(order)) == list(range(len(different))) and len(order) == round(moods.seconds() * moods.RATE)
