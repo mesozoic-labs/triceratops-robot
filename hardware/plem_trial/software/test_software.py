@@ -260,6 +260,26 @@ def test_nobody_else_gets_the_port(simulated_board):
     board.power_off()
 
 
+KILLED = """import sys
+import rig_board
+rig_board.RigBoard(sys.argv[1]).power_on(10)
+print("power", flush=True)
+sys.stdin.read()"""
+
+
+def test_a_killed_program_leaves_no_power_to_the_next(simulated_board):
+    """The next one still has a question to ask, and the simulated person presses START as soon as there is a permit."""
+    killed = subprocess.Popen([sys.executable, "-c", KILLED, simulated_board], cwd=HERE, text=True,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    assert any(line == "power\n" for line in killed.stdout)
+    killed.kill()
+    killed.communicate()
+    board = rig_board.RigBoard(simulated_board)
+    board._board.wait(0.3)
+    assert not board._board.now.permit and not board._board.now.closed
+    board.power_off()
+
+
 # ----- the drive files ------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("name", FILES)

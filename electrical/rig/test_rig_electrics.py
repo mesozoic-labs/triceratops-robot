@@ -527,6 +527,21 @@ def test_no_permit_stays_behind(program, end):
     assert Cable.model.m.mode == "SETUP" and not Cable.model.m.closed
 
 
+def test_start_does_nothing_after_a_program_was_killed(program, monkeypatch):
+    """It has left its profile in the board. With that the permit would come back at the first word of the next one, and
+    START alone would bring the power while somebody still reads its first question."""
+    answers, power = Model.sees, []
+
+    def hasty(self, text: str) -> bool:
+        if "motor plugged in" in text:
+            power.append(self.m.start().closed)
+        return answers(self, text)
+
+    monkeypatch.setattr(Model, "sees", hasty)
+    code, said = program("test", plan=[(0.0, lambda m: m.select())])
+    assert power == [False] and code == 0 and "All nine steps were right" in said
+
+
 def test_the_board_hears_from_the_program_as_long_as_it_runs(program, monkeypatch):
     """Without a sign of life the board takes its permit back. The contactor then waits for START."""
     plan = [(2.0, lambda m: m.start()), (30.0, lambda m: m.switch(True)), (60.0, ends)]

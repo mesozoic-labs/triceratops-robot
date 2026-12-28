@@ -52,7 +52,8 @@ other. Each of them alone opens K1:
 - **A silent computer gets no permit.** Every program for the rig says something to the board twice a second. If the
   computer freezes or the program is killed, the board takes the permit back: after 2 s while no motor works, after
   about 1 s while one works. The 2 s are what `watch.py` asks for. A program that asks for nothing gets 10 s. When the
-  computer is back, so is the permit, but K1 waits for START.
+  computer is back, so is the permit, but K1 waits for START. A program that asks you something begins by
+  taking back the permit that a killed one has left. So START does nothing before the program tells you to press it.
 - **Only START brings the power back.** After a fault or a silence the board gives its permit again only when it has
   seen K1 open. So no program can go on because a relay was too slow to notice a short break.
 - **A motor that falls silent loses its 48 V.** It is the only one at work here, and nobody else could brake it. The

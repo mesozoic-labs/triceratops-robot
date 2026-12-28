@@ -144,6 +144,7 @@ class Board:
                                   "Switch OUTPUT off. Start again when the reason is gone."
                                   if self.now.state == "FAULT" else "Does another program run a motor? Switch OUTPUT "
                                   "off. Then pull the board's USB plug and plug it in again.")))
+        self.choose("")         # a killed program has left its profile, and with that the board gives its permit
 
     def wait(self, seconds: float, until: Callable[[Seen], bool] = lambda s: False) -> bool:
         """Listens for this long, or until the condition is true. A board that falls silent is Wrong."""
