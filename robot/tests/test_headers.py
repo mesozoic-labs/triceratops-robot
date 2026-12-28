@@ -36,6 +36,13 @@ def test_a_line_that_has_to_come_first_stays_first():
     assert headers.with_header("#!/bin/bash\necho\n", lines).startswith("#!/bin/bash\n# Triceratops robot by Michael Kudlaty")
     xml = headers.with_header('<?xml version="1.0"?>\n<robot/>\n', headers.lines_for("ros2_ws/a.urdf"))
     assert xml.startswith('<?xml version="1.0"?>\n<!-- Triceratops robot') and xml.endswith("-->\n\n<robot/>\n")
+    # ROS does not start a package whose package.xml has a comment between two of these lines.
+    both = '<?xml version="1.0"?>\n<?xml-model href="a"?>\n'
+    assert headers.with_header(both + "<package/>\n", lines).startswith(both)
+    for path in (f for f in FILES if f.endswith(headers.XML)):
+        lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+        first = [n for n, line in enumerate(lines) if line.startswith("<?")]
+        assert first == list(range(len(first))), path
 
 
 def test_what_gets_no_lines():

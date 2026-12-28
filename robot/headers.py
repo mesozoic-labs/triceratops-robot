@@ -50,11 +50,14 @@ def lines_for(path: str) -> list[str] | None:
 
 
 def with_header(text: str, header: list[str] | None) -> str:
-    """The text with the lines at the top, behind a line that has to come first."""
+    """The text with the lines at the top, behind what has to come first: `#!`, or every `<?...?>` of an XML file. ROS
+    does not read a package.xml in which a comment stands between two of those."""
     if header is None or "SPDX-License-Identifier" in text[:1500]:
         return text
     lines = text.splitlines(keepends=True)
-    first = 1 if lines and lines[0].startswith(("#!", "<?xml")) else 0
+    first = 1 if lines and lines[0].startswith("#!") else 0
+    while first < len(lines) and lines[first].startswith("<?"):
+        first += 1
     return "".join([*lines[:first], *(h + "\n" for h in header), "\n", *lines[first:]])
 
 
