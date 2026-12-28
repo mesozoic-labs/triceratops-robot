@@ -23,7 +23,7 @@ Chapters 2 to 9 explain every step, also to somebody who does it for the first t
 | Measure to a millimeter with a ruler, and to a tenth with calipers | 4, 5 | Try it on anything in the house |
 | Drill wood and thin steel, file edges, saw a board. Saw aluminium only if no shop does it for you | 4, 5 | Drill ten holes into waste wood first |
 | Tighten screws to a given torque | 4 | The tool clicks when it is enough |
-| Cut 117 wires to length, crimp their ends, number both | 5 | Make the first ten on spare wire, and tug at each |
+| Put in 118 wires with a number at both ends. 60 of them you cut to length and crimp | 5 | Make the first ten on spare wire, and tug at each |
 | Work through 97 checks with a multimeter, 32 of them with power on | 5 | Each line says where the two probes go and what is right |
 | Type commands into a window and compare what comes back | 6 to 9 | Try it [today, for nothing](README.md#what-you-can-do-today-for-nothing) |
 | Sit beside a machine for hours, look and listen, and stop it when something is odd | 9 | |

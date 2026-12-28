@@ -16,13 +16,14 @@ of 24 December 2026). It allows 1,500 N, so the factors would be 0.76 and 0.74. 
 pushes from outside, 1.14 instead of 0.2 N·m, and whether it fits the same holes is not known. The leg is not drawn for
 it.
 
-**Made for a robot of up to 20.4 kg.** The loads were simulated with 18.5 kg. For 20.4 kg a stumble is counted 10 %
-harder, and everything else in the leg still keeps the factor it needs (calculated). The two bearings above get worse:
-0.60 and 0.58. The 10 % are an average: single stumbles of a robot of 20.3 kg hit its hips up to 1.3 times as hard
-(simulated). Then small spots yield, in the foot and beside pins, dowels and stop blocks, and nothing breaks
-(calculated). In a robot that is heavier still, two things give way first. From 20.9 kg on, the bearing inside the pitch
-drive misses its factor at the highest torque of the drives (calculated). And in a fall on the side the bumper round the
-knee drive is used up, so that metal hits the floor (simulated).
+**Made for a robot of up to 20.4 kg.** With the electric parts chosen so far the robot comes to about 20 kg
+(calculated): [how heavy it may be](../../hardware/triceratops_build/LOADS_AND_WEIGHT.md). The loads were simulated with
+18.5 kg. For 20.4 kg a stumble is counted 10 % harder, and everything else in the leg still keeps the factor it needs
+(calculated). The two bearings above get worse: 0.60 and 0.58. The 10 % are an average: single stumbles of a robot of
+20.3 kg hit its hips up to 1.3 times as hard (simulated). Then small spots yield, in the foot and beside pins, dowels
+and stop blocks, and nothing breaks (calculated). In a robot that is heavier still, two things give way first. From
+20.9 kg on, the bearing inside the pitch drive misses its factor at the highest torque of the drives (calculated). And
+in a fall on the side the bumper round the knee drive is used up, so that metal hits the floor (simulated).
 
 <!-- end: risk -->
 
@@ -738,7 +739,7 @@ The whole robot is planned with 18.5 kg. For that, a leg may weigh 0.95 kg from 
 - **At the hip, between the upper link and the walls of the yoke.** These gaps close at the end of the pitch range, with
   up to 600 N at 60 mm from the axis (calculated), and no guard covers them. The same holds for the nose of the yoke
   between the two roll stops. On the finished robot the soft skin of the leg will cover both places: its weight is in
-  the plan, 0.2 kg for all four legs. **Until then nobody has a hand there while the 48 V are on.** Do not show a bare
+  the plan, 0.28 kg for all four legs. **Until then nobody has a hand there while the 48 V are on.** Do not show a bare
   leg to children while its drives have power.
 - **Between foot and lower link.** Only the ankle springs push here, with about 50 N each. That hurts, but no more.
 - **The ankle springs while you build.** They are pressed together and want out. Wear eye protection.

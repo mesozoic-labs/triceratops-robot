@@ -381,7 +381,7 @@ say what the X4 has to hold:
 
 | It says | It means |
 | --- | --- |
-| `So: X4 on all six joints, as planned` | An X4 that holds about 8 N·m or more, even at the lower end of its error. The maker promises 8.5 N·m |
+| `So: X4 on all six joints, as planned` | An X4 that holds 7.9 N·m or more for a robot of 18.5 kg, 8.7 N·m for one of 20 kg, even at the lower end of its error. The maker promises 8.5 N·m |
 | `TOO CLOSE TO CALL` | A limit of the table lies inside the error. **That is an answer:** plan with the more careful one of the two that it names, or with the larger motor, until the first leg on its stand has shown more. To press longer does not help. If you have left out part 2, do it now and take the three runs again: that makes the error much smaller |
 | `It ended because the time was over` | The same, seen earlier: after 90 minutes a limit still lay inside the error |
 | `This result is not good enough to be used` | It says why. Most often something slipped or touched. Look at the six screws of the arm and at both rod ends, let everything cool, and take this position again |

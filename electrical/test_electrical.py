@@ -165,6 +165,8 @@ def test_nothing_is_counted_twice_between_rig_and_leg():
     there = bill.rig_lines()
     for line in bill.load_bill():
         assert line.rig <= (there[line.id]["quantity"] if line.shared else 0)
+    taken = {line.id for line in bill.load_bill() if line.rig}
+    assert taken == {i for i, part in there.items() if part["again"] == "leg"}      # both bills say the same about it
     whole = bill.sums()
     assert [round(a + b, 2) for a, b in zip(whole["buy"], whole["rig"])] == list(whole["all"])
 

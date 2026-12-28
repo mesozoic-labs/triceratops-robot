@@ -494,8 +494,8 @@ US dollars, before tax and shipping. Nothing is ordered.
 | Of the likely sum: read in a shop's offer on the day in the table | $902.59 |
 | from the project's records, read the same way | $99.94 |
 | estimated | $76.31 |
-| Of the likely sum: parts that the leg uses again, and wire and connectors left over | $954.66 |
-| only for the rig | $124.18 |
+| Of the likely sum: parts that the leg uses again, and wire and connectors left over | $976.04 |
+| only for the rig | $102.80 |
 <!-- end -->
 
 - **read** means: seen in a shop's offer in a search result on that day. The shops' own pages could not be opened from
@@ -512,7 +512,7 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `KBPC3510` | 1 | Bridge rectifier 35 A with blade terminals. EVVO or Comchip KBPC3510 | $3.49 | $3.49 | $12.47 | [read 2026-12-23](https://www.digikey.com/en/products/detail/evvo/KBPC3510/27691888) | yes |
 | `LC1D09BD` | 1 | Contactor, 3 poles, 24 V DC coil, 1 NO + 1 NC. Schneider Electric LC1D09BD | $68.02 | $97.65 | $157.50 | [read 2026-12-24](https://livewiresupply.com/product/lc1d09bd/) | yes |
 | `ODRIVE-REGEN-CLAMP` | 1 | Regen clamp with screw terminals and its 2 Ω 50 W resistor. ODrive PWR-CLMP1-ST | $89.00 | $93.00 | $232.45 | [read 2026-12-24](https://shop.odriverobotics.com/products/odrive-regeneration-clamp) | yes |
-| `VOLTMETER-22` | 1 | Voltmeter for DC, for the door of the box. Jacobsparts DC 5 to 120 V, two wires, for a hole of 46 × 27 mm | $4.99 | $6.29 | $9.99 | [read 2026-12-27](https://www.newegg.com/jacobsparts-voltmeter-a-grn/p/2A7-00EB-00004) |  |
+| `VOLTMETER-22` | 1 | Voltmeter for DC, for the door of the box. Jacobsparts DC 5 to 120 V, two wires, for a hole of 46 × 27 mm | $4.99 | $6.29 | $9.99 | [read 2026-12-27](https://www.newegg.com/jacobsparts-voltmeter-a-grn/p/2A7-00EB-00004) | yes |
 | `PTFIX-RD` | 2 | Distribution block, red, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273092 (PTFIX 6/12X2,5-NS35 RD) | $8.78 | $8.78 | $32.00 | [read 2026-12-24](https://www.digikey.com/en/products/detail/phoenix-contact/3273092/7596956) | yes |
 | `PTFIX-BU` | 3 | Distribution block, blue, 1 feed and 12 outlets, DIN rail. Phoenix Contact 3273090 (PTFIX 6/12X2,5-NS35 BU) | $15.18 | $15.18 | $48.00 | [read 2026-12-24](https://www.digikey.com/product-detail/en/phoenix-contact/3273090/277-16124-ND/7596953) | yes |
 | `FUSE-HOLDER-ST4` | 2 | Fuse terminal for blade fuses, DIN rail. Phoenix Contact 3036372 (ST 4-FSI/C) | $13.52 | $17.78 | $26.00 | [read 2026-12-24](https://www.electricautomationnetwork.com/en/phoenixcontact/fuse-modular-terminal-block-phoenix-contact-st-4-fsi-c-3036372) | yes |
@@ -521,7 +521,7 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `POWER-STRIP-SWITCH` | 1 | Power strip with one switch for all outlets, surge protection and earth. Tripp Lite TLP606 | $10.00 | $20.01 | $36.00 | [read 2026-12-24](https://www.markertek.com/product/tlp606/tripp-lite-6-outlet-6-ft-cord-790-joule-surge-suppressor) | yes |
 | `FUSE-ATO-1A` | 3 | Blade fuse 1 A, 32 V. Littelfuse 0287001.PXCN | $1.05 | $1.50 | $3.00 | [read 2026-12-23](https://www.zoro.com/littelfuse-automotivefuse-blade-black-1a-32vdc-0287001pxcn/i/G021830843) |  |
 | `RELAY-4DPDT-24V` | 1 | Relay module, 4 relays with 2 changeover contacts each, 24 V DC, inputs from 2.5 V, DIN rail. CZH-LABS (Electronics-Salon) D-256T, 24 V version | $29.00 | $29.00 | $40.00 | [read 2026-12-23](https://www.czh-labs.com/products/electronics-salon-din-rail-mount-4-dpdt-signal-relay-interface-module-dc-24v-version-504) |  |
-| `KSD301-85C` | 1 | Thermal switch KSD301, opens at 85 °C, blade terminals, bag of 5 | $3.00 | $8.15 | $10.00 | [read 2026-12-23](https://www.neweggbusiness.com/p/9B-30D-007Z-00101) |  |
+| `KSD301-85C` | 1 | Thermal switch KSD301, opens at 85 °C, blade terminals, bag of 5 | $3.00 | $8.15 | $10.00 | [read 2026-12-23](https://www.neweggbusiness.com/p/9B-30D-007Z-00101) | yes |
 | `XALK178F` | 1 | Emergency-stop button in a yellow box, turn to release, 2 NC. Schneider Electric XALK178F | $36.00 | $42.79 | $143.33 | [records](https://www.kempstoncontrols.com/XALK178F/Schneider/sku/167934) | yes |
 | `XB5AA31` | 1 | Push button, green, 22 mm, 1 NO. Schneider Electric XB5AA31 | $7.15 | $22.34 | $33.11 | [read 2026-12-24](https://www.standardelectricsupply.com/Schneider-Electric-XB5AA31-Non-Illuminated-Pushbutton) | yes |
 | `PT-2.5` | 14 | Terminal, one wire on each side, DIN rail. Phoenix Contact 3209510 (PT 2,5) | $4.34 | $14.00 | $22.40 | [read 2026-12-23](https://lcsc.com/product-detail/Industrial-terminal-blocks_Phoenix-Contact-PT-2-5-3209510_C85523.html) | yes |
@@ -531,13 +531,13 @@ US dollars, before tax and shipping. Nothing is ordered.
 | `CAN-UNIT-U085` | 1 | CAN module, isolated, 1 Mbit/s, with plug and screw terminals. M5Stack U085 (Unit CAN) | $11.95 | $11.95 | $18.00 | [read 2026-12-23](https://www.digikey.com/en/products/detail/m5stack-technology-co-ltd/U085/16370091) |  |
 | `M5-GROVE-PINS` | 1 | Cable from the CAN module's plug to single pins, 20 cm, 5 with pins and 5 with sockets. M5Stack A096 (Grove2Dupont) | $4.50 | $4.50 | $7.00 | [read 2026-12-23](https://shop.m5stack.com/products/grove2dupont-conversion-cable-20cm-5pairs) |  |
 | `ADS1220-MODULE` | 1 | Load-cell amplifier board, 24 bit, pins fitted. ShillehTek ADS1220, pre-soldered | $10.99 | $10.99 | $23.00 | [read 2026-12-23](https://shillehtek.com/products/ads1220-24-bit-adc-module-pre-soldered) | yes |
-| `JUMPER-F-M-300` | 1 | Jumper wires, socket to pin, 40 pieces, 30 cm. Adafruit 824 | $5.00 | $7.95 | $9.00 | [read 2026-12-23](https://www.adafruit.com/product/824) |  |
+| `JUMPER-F-M-300` | 1 | Jumper wires, socket to pin, 40 pieces, 30 cm. Adafruit 824 | $5.00 | $7.95 | $9.00 | [read 2026-12-23](https://www.adafruit.com/product/824) | yes |
 | `USB-ISOLATOR` | 1 | USB isolator, full speed. ShillehTek board with ADuM3160 | $12.99 | $12.99 | $69.99 | [read 2026-12-23](https://shillehtek.com/products/adum3160-single-channel-usb-isolator-module) | yes |
 | `USB-A-MICROB` | 1 | USB cable A to Micro-B, 0.3 m | $3.00 | $5.00 | $8.00 | estimated | yes |
 | `USB-A-EXTENSION` | 1 | USB extension, A plug to A socket, 1.8 m. Monoprice 13751 | $5.00 | $6.79 | $8.00 | [read 2026-12-23](https://www.monoprice.com/product?p_id=13751) | yes |
 | `NTC-10K-LUG` | 4 | Thermistor 10 kΩ on a ring lug M4, 2 m of lead. Amphenol RTS103C1R5M4L202 | $1.20 | $8.00 | $20.00 | [read 2026-12-23](https://www.digikey.at/en/products/detail/amphenol-advanced-sensors/RTS103C1R5M4L202/21724717) | yes |
 | `R-100K-0.1%` | 1 | Resistor 100 kΩ, 0.1 %. TE Connectivity YR1B100KCC | $0.60 | $1.01 | $2.00 | [records](https://www.digikey.com/en/products/detail/te-connectivity-passive-product/YR1B100KCC/2387513) | yes |
-| `R-5K1-0.1%` | 1 | Resistor 5.1 kΩ, 0.1 %. Yageo MFP50SBRD52-5K1 | $0.60 | $1.01 | $2.00 | estimated | yes |
+| `R-5K1-0.1%` | 1 | Resistor 5.1 kΩ, 0.1 %. Yageo MFP50SBRD52-5K1 | $0.60 | $1.01 | $2.00 | estimated |  |
 | `R-120R` | 4 | Resistor 120 Ω, 1 %, 0.25 W | $0.40 | $0.40 | $2.00 | estimated | yes |
 | `R-10K` | 5 | Resistor 10 kΩ, 1 %, 0.25 W | $0.50 | $0.50 | $2.50 | estimated |  |
 | `R-1K` | 2 | Resistor 1 kΩ, 1 %, 0.25 W | $0.20 | $0.20 | $1.00 | estimated |  |
@@ -601,7 +601,8 @@ number below 700 has the same number and the same two ends there.
 
 <!-- table: wires-that-stay -->
 Wires 101 to 108, 114 to 118, 130, 137, 201, 202, 204, 302, 303, 309, 310, 406, 425, 431, 461 to 466, 471 to 475: 36
-of 118. The others go.
+of 118. Another 8 stay and get a new number: [chapter 12,
+A1](../../docs/guide/12-wire-the-leg.md#a1-take-the-rigs-box-apart). The others go.
 <!-- end -->
 
 <!-- table: moves -->
@@ -615,14 +616,14 @@ of 118. The others go.
 | **R2** | Brake resistor 2 Ω | `ODRIVE-REGEN-CLAMP` | moves onto the small plate TR-E-103 |
 | **XD0** | 0 V star point | `PTFIX-BU` | stays where it is |
 | **XD1** | BUS + block | `PTFIX-RD` | stays where it is |
-| **H3** | Voltmeter | `VOLTMETER-22` | stays with the rig. The leg has `VOLTMETER-22` there |
+| **H3** | Voltmeter | `VOLTMETER-22` | is used again |
 | **PE** | Earth stud of the box | `EARTH-STUD-M6` | stays where it is |
 | **PS2** | 24 V adapter | `ADAPTER-24V-60W` | is used again |
 | **F4** | Fuse 4 (24 V) | `FUSE-ATO-1A` | stays with the rig. The leg has `FUSE-ATO-3A` there |
 | **XD2** | 24 V + block | `PTFIX-RD` | stays where it is |
 | **XD3** | 24 V − block | `PTFIX-BU` | stays where it is |
 | **KR** | Relay module | `RELAY-4DPDT-24V` | stays with the rig |
-| **TH1** | Thermal switch 85 °C | `KSD301-85C` | stays with the rig. The leg has `KSD301-85C` there |
+| **TH1** | Thermal switch 85 °C | `KSD301-85C` | moves onto the small plate TR-E-103 |
 | **S0** | Emergency stop | `XALK178F` | is used again |
 | **S2** | START button | `XB5AA31` | stays where it is |
 | **XS** | Terminals of the stop cable | `PT-2.5` | stays where it is |
@@ -650,8 +651,9 @@ This table compares [`wiring.yaml`](wiring.yaml) with the list of the leg, [`../
 leg's list changes, `generate.py` brings this one up to date. What is new in the leg's box is in
 [chapter 12](../../docs/guide/12-wire-the-leg.md).
 
-**In this order:** both mains plugs out. Take out all wires from 700 up, then the parts that stay with the rig. Then go
-on with chapter 12. Do all tests again from the start: the rig's tests say nothing about the leg's box.
+**In this order:** both mains plugs out. Take out the wires as [A1 of
+chapter 12](../../docs/guide/12-wire-the-leg.md#a1-take-the-rigs-box-apart) says, then the parts that stay with the rig.
+Then go on with chapter 12. Do all tests again from the start: the rig's tests say nothing about the leg's box.
 
 ## What nobody has checked yet
 

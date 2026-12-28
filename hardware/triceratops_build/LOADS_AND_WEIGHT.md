@@ -154,7 +154,7 @@ One thing is changed at a time. Each cell shows what 19 of 20 walks stay below, 
 
 - **The motor itself is the largest unknown.** Its maker promises 8.5 N·m at rest and 8.0 at 10 rpm, and the
   temperatures here count with 8.0. 10 % less torque count as much as 2 kg.
-- **The [motor rig's page](../../cad/rig/README.md#what-the-answers-decide) asks for more:** 8.0 instead of 7.4 N·m for
+- **The [motor rig's page](../../cad/rig/README.md#what-the-answers-decide) asks for more:** 7.9 instead of 7.4 N·m for
   a robot of 18.5 kg. It counts the single worst of 54 walks of December 2026, this page what 19 of 20 walks need.
 - **The worst walk is a matter of luck.** Each set of 54 walks has another one. The 96 °C belong to a single walk. Its
   robot leaned on one front foot and on the hind foot across from it, so one front knee did too much of the work.

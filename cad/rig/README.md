@@ -46,7 +46,7 @@ this rig**, at 0 rpm and with a motor 71 K warmer than the room ([this is how](#
 | The robot gets | if the X4's rotor is light (0.039 kg·m² at the output, or less) and the X4 holds | or if it is heavy (near 0.106 kg·m²) and the X4 holds |
 | --- | --- | --- |
 | X4 on all six joints, as planned | 7.9 N·m or more | 8.7 N·m or more |
-| X4 on all six, but the robot rests in between, or it weighs 17.5 kg at most | 7.2 to 7.9 N·m | 7.9 to 8.7 N·m |
+| X4 on all six, but the robot rests in between, or it weighs less | 7.2 to 7.9 N·m | 7.9 to 8.7 N·m |
 | X6 on the two hind knees | 5.8 to 7.2 N·m | 6.2 to 7.9 N·m |
 | X6 on the two hind hips as well, or a robot that only crawls | less | less |
 
@@ -878,9 +878,9 @@ Check these on the real parts, before or while you build.
 8. **Slot joints and screws** are taken as rigid. The real frame is softer, so the arm swings more slowly than
    calculated. A second calculation with all beams in space gave 10 to 30 % more give. The delay test measures it.
 9. **Profile.** The shop in the price list does not say how wide the slot is. It must be 8 mm.
-10. **The leg's plates.** How well they cool is known only from [`leg_heat.py`](leg_heat.py) and the leg as it was on
-    24 December 2026. Run it again when its plates change, and write the result into `LEG` in [`calc.py`](calc.py).
-    On the finished leg the drive's own sensor will show whether it is right.
+10. **The leg's plates.** How well they cool is known only from [`leg_heat.py`](leg_heat.py), calculated for the leg as
+    it is drawn now. Run it again when its plates change: [`calc.py`](calc.py) reads the result from
+    [`cad/leg/heat.json`](../leg/heat.json). On the finished leg the drive's own sensor will show whether it is right.
 11. **Speed.** What an X4 does above 83 rpm at 48 V stays open until somebody decides to risk one drive for it.
 
 ## Other motors on this rig

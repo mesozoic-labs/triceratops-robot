@@ -25,7 +25,7 @@ PWR-CLMP1-ST, and whether the [load cell's page](https://www.phidgets.com/?prodi
 
 **Afterwards** write the date and the answer into the table at the end. Ask again after two weeks.
 
-**The limit.** The list comes to about $2,783 with tax and shipping, and the owner's limit is $3,000. If the answers
+**The limit.** The list comes to about $2,772 with tax and shipping, and the owner's limit is $3,000. If the answers
 push it above that, ask the owner again before anything is ordered.
 
 ## R1. To ODrive Robotics: the regen clamp

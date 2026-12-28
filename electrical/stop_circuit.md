@@ -68,9 +68,9 @@ the stand). All numbers are calculated:
 
 | When you press the red button | Power off at once | Power off after 1.5 s |
 | --- | --- | --- |
-| Program and Teensy work | the motors stop pushing. The leg presses with its weight, 161 to 216 N, with the steel disc of setup C 314 to 421 N | the same force |
+| Program and Teensy work | the motors stop pushing. The leg presses with its weight, 137 to 184 N, with the steel disc of setup C 290 to 390 N | the same force |
 | One of them has gone wrong | the knee pushes with up to 630 N, or 1,200 N if its torque limit fails too. After 0.2 s at the latest only the weight is left | the same push for up to 1.8 s |
-| Getting the hand out | the leg is limp, you can lift it off: 4 kg, with the disc 8 kg | as long as the program works, the leg resists slow and soft like a damper |
+| Getting the hand out | the leg is limp, you can lift it off: 4 kg, with the disc 7 kg | as long as the program works, the leg resists slow and soft like a damper |
 
 - **The 0.2 s:** the contactors are open after 0.075 s. What the capacitors still hold, 5 to 8 J, lasts a knee at its
   torque limit for another 0.1 s. A weaker push lasts longer, but it is no stronger than the weight of the leg.

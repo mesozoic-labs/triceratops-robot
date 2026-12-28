@@ -527,8 +527,7 @@ def answers() -> str:
 
 def decision() -> str:
     """The two tables of the README that say what the hold test decides."""
-    lighter = max(kg for kg in WALK if kg < PLANNED)
-    gets = (GETS[0], f"{GETS[1]}, or it weighs {lighter:g} kg at most", *GETS[2:])
+    gets = (GETS[0], f"{GETS[1]}, or it weighs less", *GETS[2:])
     first = table(("The robot gets", f"if the X4's rotor is light ({ROTORS['light']} kg·m² at the output, or less) and "
                    "the X4 holds", f"or if it is heavy (near {ROTORS['heavy']} kg·m²) and the X4 holds"),
                   list(zip(gets, limits(WALK[PLANNED]), limits(WALK_HEAVY))))

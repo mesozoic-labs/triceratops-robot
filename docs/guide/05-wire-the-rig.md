@@ -14,7 +14,7 @@ power whatever any program does, and a three-minute test that shows every day wh
 ![What is joined with what: supplies, contactor, relay module, Teensy, motor](images/rig-wiring/blocks.svg)
 
 <!-- table: cost -->
-**Cost:** $820 to $1,850, likely $1,080, before tax and shipping. Parts for $950 of it are
+**Cost:** $820 to $1,850, likely $1,080, before tax and shipping. Parts for $980 of it are
 used again in the leg. Motors, load cell and tools are not included.
 <!-- end -->
 

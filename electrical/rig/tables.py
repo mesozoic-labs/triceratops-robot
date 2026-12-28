@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
 
 from electrical import calc
-from electrical.netlist import Wire, load_wiring, split
+from electrical.netlist import Wire, load_wiring, split, stays
 from electrical.rig import check, failures, meter, sizing
 from electrical.rig.machine import LEADS_AWAY
 from electrical.rig.net import Rig, load_rig
@@ -406,10 +406,15 @@ def moves(w: Rig) -> str:
     return table(["Part", "What it is", "In the list", "When the leg is wired"], rows)
 
 
+A1 = "[chapter 12, A1](../../docs/guide/12-wire-the-leg.md#a1-take-the-rigs-box-apart)"
+
+
 def wires_that_stay(w: Rig) -> str:
-    leg = load_wiring()
-    same = [i for i, x in w.wires.items() if i < 700 and i in leg.wires]
-    return textwrap.fill(f"Wires {names(same)}: {len(same)} of {len(w.wires)}. The others go.", 118)
+    kept = stays(load_wiring())
+    same = [there for here, there in kept.items() if here == there]
+    return textwrap.fill(f"Wires {names(same)}: {len(same)} of {len(w.wires)}. Another {len(kept) - len(same)} stay "
+                         f"and get a new number: {A1}. The others go.", 118, break_long_words=False,
+                         break_on_hyphens=False)
 
 
 def free_outlets(w: Rig, bar: str) -> int:

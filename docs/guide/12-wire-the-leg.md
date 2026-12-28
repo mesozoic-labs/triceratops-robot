@@ -108,7 +108,7 @@ calculated):
 
 | When you press the red button | Power off at once | Power off after 1.5 s |
 | --- | --- | --- |
-| The program works | the motors let go. The leg presses with its own weight, 160 to 220 N, with the extra weight of the stand's setup C 310 to 420 N | the same force |
+| The program works | the motors let go. The leg presses with its own weight, 140 to 180 N, with the extra weight of the stand's setup C 290 to 390 N | the same force |
 | The program has gone wrong | the knee pushes for 0.2 s more at the most, then only the weight presses | the knee can push with 630 N for up to 1.8 s |
 
 A leg without power also comes off a hand more easily: you can lift it off. The price is that it drops a little faster

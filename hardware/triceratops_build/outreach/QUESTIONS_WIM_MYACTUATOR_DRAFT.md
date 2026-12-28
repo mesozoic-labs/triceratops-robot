@@ -135,7 +135,7 @@ battery, 42-50 V.
 (3) Does the drive limit the speed itself above 24 V, or must the controller do it?
 (4) Is there a temperature-rise table for this part at 48 V?
 (5) Your data sheet allows 1,300 N of radial load on the output. When the machine bumps into something, the output sees
-about 2,200 N for a few thousandths of a second. What does that do to the bearing? What are its static and its dynamic
+about 2,000 N for a few thousandths of a second. What does that do to the bearing? What are its static and its dynamic
 load rating? And what are they for the RMD-X6-P20-60-E?
 Thank you.
 ```
@@ -228,7 +228,7 @@ Thank you.
 | M3 (5) | Whether a stumble wears out the drives at knee and hip pitch. No other metal around them changes that load; a softer sole, slower steps or a longer crank would |
 | M4 (1) | Whether an X6-80 can replace the front X8: 0.52 kg lighter per front leg, about 1.0 kg for the pair (parts list, 2.5) |
 | M4 (2) | The hind-knee and roll heat check, now judged against the X6-50-L's table as a stand-in |
-| M4 (3) | Whether the build lands near $20k: no duty from Fremont stock, about +41.5 % from the factory |
+| M4 (3) | Whether the build lands near the plan of about $26,600: no duty from Fremont stock, about +41.5 % from the factory |
 | M4 (4) | Which X6 the model and bench should use (bench question B2) |
 | M4 (5) | A possible -$0.85k on the drives |
 | M5 (1), (2), (8) | The price and date of the first order. The adapter plate is for the PLEM trial and costs nothing extra if it comes with the drive |
