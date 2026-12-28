@@ -349,8 +349,10 @@ def heaviest_text(knee: float, pitch: float) -> str:
     part = row.place.part.split(", ")[0]
     first = f"the bearing inside the {part.lower()}" if part.endswith(" drive") else f"{part} ({row.place.what})"
     return wrapped(
-        f"**Made for a robot of up to {heavy:g} kg.** The loads were simulated with {planned:g} kg. For {heavy:g} kg a "
-        f"stumble is counted {100 * (heavy / planned - 1):.0f} % harder, and everything else in the leg still keeps "
+        f"**Made for a robot of up to {heavy:g} kg.** With the electric parts chosen so far the robot comes to about "
+        "20 kg (calculated): [how heavy it may be](../../hardware/triceratops_build/LOADS_AND_WEIGHT.md). The loads "
+        f"were simulated with {planned:g} kg. For {heavy:g} kg a stumble is counted "
+        f"{100 * (heavy / planned - 1):.0f} % harder, and everything else in the leg still keeps "
         f"the factor it needs (calculated). The two bearings above get worse: {knee * planned / heavy:.2f} and "
         f"{pitch * planned / heavy:.2f}. The 10 % are an average: single stumbles of a robot of 20.3 kg hit its hips "
         "up to 1.3 times as hard (simulated). Then small spots yield, in the foot and beside pins, dowels and stop "

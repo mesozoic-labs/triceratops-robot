@@ -21,9 +21,9 @@ it.
 18.5 kg. For 20.4 kg a stumble is counted 10 % harder, and everything else in the leg still keeps the factor it needs
 (calculated). The two bearings above get worse: 0.60 and 0.58. The 10 % are an average: single stumbles of a robot of
 20.3 kg hit its hips up to 1.3 times as hard (simulated). Then small spots yield, in the foot and beside pins, dowels
-and stop blocks, and nothing breaks (calculated). In a robot that is heavier still, two things give way first. From
-20.9 kg on, the bearing inside the pitch drive misses its factor at the highest torque of the drives (calculated). And
-in a fall on the side the bumper round the knee drive is used up, so that metal hits the floor (simulated).
+and stop blocks, and nothing breaks (calculated). In a robot that is heavier still, two things give way first. From 20.9
+kg on, the bearing inside the pitch drive misses its factor at the highest torque of the drives (calculated). And in a
+fall on the side the bumper round the knee drive is used up, so that metal hits the floor (simulated).
 
 <!-- end: risk -->
 
