@@ -203,6 +203,49 @@ def test_a_name_can_be_put_together(monkeypatch):
             robot(wrong)
 
 
+def test_another_robot_walks_under_the_same_errors(monkeypatch):
+    """causes.py --under: the controller allows a drive what its kind may give, and heavier rotors go to that kind."""
+    monkeypatch.syspath_prepend(str(HOME / "measure"))
+    import cases
+    import causes
+    from simulation.poses import load_model, planned, whole_reserve
+
+    drives = [f"{leg}_{joint}" for leg in causes.LEGS for joint in ("roll", "pitch", "flexion")]
+
+    def robot(name: str) -> SimpleNamespace:
+        env = SimpleNamespace(model=load_model())
+        causes.variant(name)[1](env, SimpleNamespace(tree=None))
+        return env
+
+    heavier = {"": set(drives) - {"fl_flexion", "fr_flexion"}, ", X4 at the front elbows": set(drives),
+               ", X6 at the hind knees": {drive for drive in drives if "flexion" not in drive}}
+    for name, those in heavier.items():
+        model = (env := robot("new" + name + ", center of mass 24 mm ahead")).model
+        rotors, mass = {drive: model.joint(drive).armature[0] for drive in drives}, model.body_mass.sum()
+        cases.disturb(env, payload=2, inertia=2.7)
+        assert model.body_mass.sum() == pytest.approx(mass + 2)
+        found = {drive: model.joint(drive).armature[0] / rotors[drive] for drive in drives}
+        assert found == pytest.approx({drive: 2.7 if drive in those else 1 for drive in drives}), name
+
+    assert causes.swapped("new") == {}
+    front, hind = causes.swapped("new, X4 at the front elbows, heavy rotors"), causes.swapped("new, X6 at the hind knees")
+    assert front == {"fl_flexion": "rl_flexion", "fr_flexion": "rl_flexion"}
+    assert hind == {"rl_flexion": "fl_flexion", "rr_flexion": "fl_flexion"}
+    before = load_model()
+    for name, changed in (("X4 at the front elbows", front), ("X6 at the hind knees", hind)):
+        for drive, same in changed.items():
+            assert robot(f"new, {name}").model.joint(drive).armature == before.joint(same).armature, "the wrong drive"
+
+    env = SimpleNamespace(model=load_model(**planned()))
+    cases.fill(env, "full")
+    full = env.model.body_mass.sum()
+    cases.fill(env, "empty")
+    assert full - env.model.body_mass.sum() == pytest.approx(sum(whole_reserve().values()))
+    monkeypatch.setattr(cases, "has_reserve", lambda model: False)          # as in the robot that main has today
+    cases.fill(env, "full")
+    assert full - env.model.body_mass.sum() == pytest.approx(sum(whole_reserve().values()))
+
+
 def test_the_trunk_in_the_file_is_the_trunk_of_the_model(monkeypatch):
     monkeypatch.syspath_prepend(str(HOME / "measure"))
     import causes

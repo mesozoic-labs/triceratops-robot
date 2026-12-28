@@ -32,8 +32,8 @@ def has_reserve(model: mujoco.MjModel) -> bool:
 
 
 def fill(env, case: str) -> None:
-    """Set the four places of the mass reserve. "as-is" leaves the model as the training has it."""
-    if case == "as-is":
+    """Set the four places of the mass reserve, if this robot has them. "as-is" leaves the training's model as it is."""
+    if case == "as-is" or not has_reserve(env.model):
         return
     model, changed = env.model, False
     for place, kind in MASS_CASES[case].items():
@@ -51,7 +51,8 @@ def fill(env, case: str) -> None:
 
 
 def disturb(env, *, payload: float, inertia: float) -> None:
-    """A load that sits like the trunk's own mass, and heavier rotors in every leg drive but the front knees."""
+    """A load that sits like the trunk's own mass, and heavier rotors in every leg drive of the kind that turns the
+    hips: in all but the front knees, which have a larger one."""
     model = env.model
     if payload:
         torso = model.body("torso").id
@@ -59,9 +60,9 @@ def disturb(env, *, payload: float, inertia: float) -> None:
         model.body_mass[torso] *= factor
         model.body_inertia[torso] *= factor
     if inertia != 1.0:
-        for i in range(model.nu):
-            if model.actuator(i).name not in ("fl_flexion", "fr_flexion"):
-                model.dof_armature[model.jnt_dofadr[model.actuator_trnid[i, 0]]] *= inertia
+        joints = [model.jnt_dofadr[model.actuator_trnid[i, 0]] for i in range(model.nu)]
+        same = model.dof_armature[joints] == model.joint("fl_roll").armature[0]
+        model.dof_armature[np.array(joints)[same]] *= inertia
     if payload or inertia != 1.0:
         refresh(model)
 

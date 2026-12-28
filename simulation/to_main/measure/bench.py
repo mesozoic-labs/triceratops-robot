@@ -159,8 +159,9 @@ def board_limits(robot_repo: Path) -> dict[str, dict[str, float]]:
     }
 
 
-def make(panel: str, args):
-    """The bench for one panel and a function that rolls one seed on it."""
+def make(panel: str, args, change=None, limits=None):
+    """The bench for one panel and a function that rolls one seed on it. causes.py makes another robot of the one in the
+    tree with change(env), and hands over what the controller allows the drives of that one."""
     from environments.shared.config import load_all_stages
     from environments.shared.model_id import ModelId
     from environments.shared.robot_hardware import current_hardware
@@ -187,6 +188,8 @@ def make(panel: str, args):
 
     def prepare(env):
         cases.fill(env, args.mass)
+        if change is not None:
+            change(env)
         cases.disturb(env, payload=options.get("payload", 0.0), inertia=options.get("inertia", 1.0))
         # A drive that leaves the sums to the board takes at most this stiffness: no extra for the walk. The number
         # belongs to a module, so every panel sets it: otherwise it would stay for the panels that follow.
@@ -196,7 +199,7 @@ def make(panel: str, args):
             env.top_speed = np.array(top) * math.pi / 30
         sys.modules[type(env).__mro__[1].__module__].WALK_KP = env.board[0] if env.board else reference.WALK_KP
 
-    overrides["firmware"] = board_limits(args.robot_repo)
+    overrides["firmware"] = limits or board_limits(args.robot_repo)
     floor = options.get("floor")
     if floor:
         config = floor_config(*floor)

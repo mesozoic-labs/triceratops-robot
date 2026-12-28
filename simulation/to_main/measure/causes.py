@@ -22,7 +22,10 @@ Besides the names of --list you can make your own: "new" and any of these, with 
 
 Each variant ends with a line that says how many walks pass, how warm the hottest drive gets and how even the steps are.
 With another --mass the same variants walk with another filling of the mass reserve. --official takes main's whole
-panels, 54 walks: use it when a single worst walk decides something.
+panels, 54 walks: use it when a single worst walk decides something. --under lets them walk with errors and disturbances
+instead, by their names in bench.py:
+
+    python causes.py ... --under push-1,bumps-10mm --seeds 24 "new, X4 at the front elbows"
 """
 
 from __future__ import annotations
@@ -49,6 +52,8 @@ parser.add_argument("--official", action="store_true", help="20 Follow and 34 Lo
 parser.add_argument(
     "--first", type=int, default=FIRST, help="number of the first episode. Another one gives other walks"
 )
+parser.add_argument("--under", metavar="NAME,NAME", help="walks with these errors or disturbances, --seeds for each")
+parser.add_argument("--robot-repo", type=Path, default=Path(__file__).resolve().parents[3], help="see bench.py")
 parser.add_argument("--mass", default="planned", help="how full the mass reserve is, see cases.py")
 parser.add_argument("--list", action="store_true")
 parser.add_argument("variants", nargs="*")
@@ -240,6 +245,15 @@ def hind_x6(env, tree, share=1.0):
 def front_x4(env, tree):
     """An X4 in place of the X6 at the front knees, the elbows: twelve drives of one kind."""
     swap_drive(env, tree, ("fl", "fr"), "rl", -X6_METAL)
+
+
+#: Words of a name -> the knees that have another drive then, and a leg that has the same drive at its knee today.
+SWAPS = {"X6 at the hind knees": (("rl", "rr"), "fl"), "X4 at the front": (("fl", "fr"), "rl")}
+
+
+def swapped(name: str) -> dict[str, str]:
+    """The knees of a robot of this name that have another drive -> a joint that has the same drive today."""
+    return {f"{leg}_flexion": f"{other}_flexion" for w, (legs, other) in SWAPS.items() if w in name for leg in legs}
 
 
 def ankle(env, value):
@@ -494,11 +508,6 @@ def main() -> int:
     which, change = variant(name)
     tree = args.old if which == "old" else args.tree
     model = asset_id(args.tree)
-    label = name if args.first == FIRST else f"{name}, from {args.first}"
-    path = args.out / (f"{label}.jsonl" if args.mass == "planned" else f"{label} [{args.mass}].jsonl")
-    done = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
-    if any(r["model"] != model for r in done):
-        raise SystemExit(f"{path} was measured on another model. Move it away first.")
     sys.path[:0] = [str(tree.resolve())]
     import mujoco
     from environments.shared.config import load_all_stages
@@ -518,43 +527,64 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     built: dict[str, float] = {}  # the robot as it is meant. Each episode then draws its masses a little differently
 
-    def prepare(env):
-        if cases.has_reserve(env.model):
-            cases.fill(env, args.mass)
+    def other(env):
         if change is not None:
             change(env, args)
             cases.refresh(env.model)
         built.update(kg=float(env.model.body_subtreemass[1]), ahead_mm=round(center(env.model), 2))
 
-    for panel, stage in (("follow", "follow_direction"), ("locomote", 2)):
-        bench = lean.Bench(stages[stage], current_hardware(robot), prepare=prepare)
-        rating = list(bench.rating)
-        for words, legs, other in (
-            ("X6 at the hind knees", ("rl", "rr"), "fl"),
-            ("X4 at the front", ("fl", "fr"), "rl"),
-        ):
-            if words in name:
-                for leg in legs:
-                    bench.rating[bench.drives.index(f"{leg}_flexion")] = rating[bench.drives.index(f"{other}_flexion")]
-        have = {r["seed"] for r in done if r["panel"] == panel}
-        for seed in range(args.first, args.first + (OFFICIAL[panel] if args.official else args.seeds)):
-            if seed in have:
-                continue
-            walk = bench.run(seed)  # and then the model is still the one that main drew for this walk
-            drawn = {"drawn_kg": float(bench.env.model.body_mass.sum()), "drawn_mm": center(bench.env.model)}
-            record = {
-                "panel": panel,
-                "variant": name,
-                "mass": args.mass,
-                "model": model,
-                **built,
-                **{key: round(value, 2) for key, value in drawn.items()},
-                **walk,
-            }
-            with path.open("a") as file:
-                file.write(json.dumps(record) + "\n")
-            done.append(record)
-    print(f"done {path.stem}: {summary(done, built)}", flush=True)
+    def prepare(env):
+        cases.fill(env, args.mass)
+        other(env)
+
+    def benches():
+        """What a file is called, and in it for each panel: the bench, what rolls a walk on it, and which walks."""
+        if not args.under:
+            panels = {}
+            for panel, stage in (("follow", "follow_direction"), ("locomote", 2)):
+                bench = lean.Bench(stages[stage], current_hardware(robot), prepare=prepare)
+                last = args.first + (OFFICIAL[panel] if args.official else args.seeds)
+                panels[panel] = bench, bench.run, range(args.first, last)
+            return {name if args.first == FIRST else f"{name}, from {args.first}": panels}
+        import bench as conditions
+
+        args.draw, limits = 0, conditions.board_limits(args.robot_repo)
+        keep = ("torque_limit", "speed_limit_rpm")
+        limits |= {k: limits[k] | {key: limits[same][key] for key in keep} for k, same in swapped(name).items()}
+        files = {}
+        for panel in args.under.split(","):
+            first = conditions.PANELS[panel][1][0]
+            made = conditions.make(panel, args, change=other, limits=limits)
+            files[f"{panel}, {name}"] = {panel: (*made, range(first, first + args.seeds))}
+        return files
+
+    for label, panels in benches().items():
+        path = args.out / (f"{label}.jsonl" if args.mass == "planned" else f"{label} [{args.mass}].jsonl")
+        done = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+        if any(r["model"] != model for r in done):
+            raise SystemExit(f"{path} was measured on another model. Move it away first.")
+        for panel, (bench, roll, seeds) in panels.items():
+            rating = dict(zip(bench.drives, bench.rating, strict=True))
+            bench.rating[:] = [rating[swapped(name).get(drive, drive)] for drive in bench.drives]
+            have = {r["seed"] for r in done if r["panel"] == panel}
+            for seed in seeds:
+                if seed in have:
+                    continue
+                walk = roll(seed)  # and then the model is still the one that main drew for this walk
+                drawn = {"drawn_kg": float(bench.env.model.body_mass.sum()), "drawn_mm": center(bench.env.model)}
+                record = {
+                    "panel": panel,
+                    "variant": name,
+                    "mass": args.mass,
+                    "model": model,
+                    **built,
+                    **{key: round(value, 2) for key, value in drawn.items()},
+                    **walk,
+                }
+                with path.open("a") as file:
+                    file.write(json.dumps(record) + "\n")
+                done.append(record)
+        print(f"done {path.stem}: {summary(done, built)}", flush=True)
     return 0
 
 
