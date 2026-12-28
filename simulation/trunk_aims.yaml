@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The trunk of the weight budget of 24 December 2026: what every group of parts may weigh, and where its middle should
 # lie. Aims. Nobody has designed these parts. Millimeters from the chassis origin, x forward, y left, z up.
 #

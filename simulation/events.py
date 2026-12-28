@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """What the legs bear when the robot does not walk: standing, gestures, sitting down, a hard landing, a power failure.
 
     python -m simulation.events                     with the planned parts for the expression
