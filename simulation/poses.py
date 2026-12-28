@@ -187,6 +187,7 @@ class Player:
         self._let_go(model, "damp" if sits else "stand")
         # Whatever the servos were asked before, the first move starts there.
         now = data.ctrl.copy() if awake else np.array([data.joint(n).qpos[0] for n in self.joints])
+        data.ctrl[:] = now
         self.offset = now - self.targets(Posture(), {})
 
     def _let_go(self, model: mj.MjModel, gains: str | None) -> None:

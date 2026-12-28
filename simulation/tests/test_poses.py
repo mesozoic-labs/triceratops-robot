@@ -113,6 +113,23 @@ def test_a_gesture_can_be_broken_off_and_the_sliders_work_in_between():
         player.play("fly")
 
 
+@pytest.mark.parametrize("milliseconds", [3000, 3001])
+def test_the_robot_stands_up_without_a_jerk(milliseconds):
+    """Also if somebody asks for it between two of the moments at which the targets change."""
+    model = load_model()
+    data, player = mj.MjData(model), Player(model)
+    legs, hardest = [model.actuator(name).id for name in JOINTS], 0.0
+    player.play("sit")
+    for ms in range(milliseconds + 2500):
+        if ms == milliseconds:
+            player.play("stand")
+        player(model, data)
+        mj.mj_step(model, data)
+        if ms >= milliseconds:
+            hardest = max(hardest, abs(data.actuator_force[legs]).max())
+    assert data.qpos[2] > 0.3 and hardest < 12
+
+
 def test_two_ways_to_the_same_leg_agree():
     """The player's leg angles put the simulated feet where the posture wants them."""
     model = load_model()

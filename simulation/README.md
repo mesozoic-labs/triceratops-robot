@@ -104,6 +104,16 @@ its model was made from:
 The training model holds head and tail still and fills the mass reserve with what is planned. The rest is the same, with
 the same names.
 
+## How hard the legs work
+
+```bash
+python -m simulation.events
+```
+
+This lets the robot stand, do every gesture, sit down and stand up. It drops it from 30 and 60 mm, and it cuts the power.
+For each it prints how hard the motors, the stops and the feet are loaded. Walks and stumbles are simulated in
+[`to_main/measure/`](to_main/README.md).
+
 ## When the design changes
 
 ```bash
