@@ -9,7 +9,7 @@ You may build, use, change, share and sell the robot, its parts and its software
 | What | Where | License |
 |---|---|---|
 | Software: firmware, ROS 2, shared definition, simulation, tools | `firmware/`, `ros2_ws/`, `robot/`, `simulation/`, `calibration/`, `bench_data/`, `configs/`, `docs/studio/`, `.github/`, scripts in `hardware/` | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
-| The machine: models, drawings, wiring, parts lists, building guide, studies | `cad/`, `electrical/`, `machine/`, `print/`, `parts/`, `docs/`, the rest of `hardware/`, the documents in this folder | [CERN Open Hardware Licence 2, Permissive](LICENSES/CERN-OHL-P-2.0.txt) |
+| The machine: models, drawings, wiring, parts lists, building guide, studies | `cad/`, `electrical/`, `machine/`, `print/`, `parts/`, the rest of `docs/` and of `hardware/`, the documents in this folder | [CERN Open Hardware Licence 2, Permissive](LICENSES/CERN-OHL-P-2.0.txt) |
 | What builders have measured and sent. The credit for it is theirs | `measurements/` | [CERN Open Hardware Licence 2, Permissive](LICENSES/CERN-OHL-P-2.0.txt) |
 
 [REUSE.toml](REUSE.toml) says it file by file. A license line inside a file counts more than this table.

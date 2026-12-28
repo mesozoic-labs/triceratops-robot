@@ -731,8 +731,9 @@ Positions are in millimeters from the hip pitch axis: x forward, y outward, z up
 link. Cables, glue, thermal paste and the knee boot are missing. [`masses.json`](masses.json) has the same with moments
 of inertia, for the simulation.
 
-The whole robot is planned with 18.5 kg. For that, a leg may weigh 0.95 kg from the yoke to the sole and its hip module
-0.25 kg, both without drives (calculated from how warm the hind knees get on a simulated walk).
+The whole robot is planned with 18.5 kg. With the electric parts chosen so far it comes to about 20 kg (calculated). For
+the plan, a leg may weigh 0.95 kg from the yoke to the sole and its hip module 0.25 kg, both without drives (calculated
+from how warm the hind knees get on a simulated walk).
 
 ## What can pinch or burn
 
