@@ -242,7 +242,7 @@ def test_press(leg):
     # The virtual foot has no tilting sole. Off the middle the program reckons with it, and finds 3 mm more
     assert [p["plate_mm"] for p in result["places"]] == pytest.approx([323.4, 320.0, 323.4], abs=0.5)
     said = " ".join(foot.say_press(result))
-    assert all(words in said for words in ("less than 5°", "torque per ampere", "a third less"))    # what it cannot see
+    assert all(words in said for words in ("less than 5°", "torque per ampere", "Chapter 13"))    # what it cannot see
 
 
 def test_press_with_the_hip_higher(leg):
@@ -408,7 +408,7 @@ def test_warm_takes_no_value_from_a_leg_that_got_too_hot(leg):
     """This knee holds 4.5 N·m for good, and somebody has not let it cool down. The force goes down in seconds of life,
     but the heat runs sixty times as fast here, so the thermostat comes too late. What the curve says then is worth
     nothing."""
-    result = warm(leg, real={"outside": 2.7, "loss": 1.1}, prepare=lambda world: world.command("heat 9 65"))
+    result = warm(leg, real={"outside": 2.7, "loss": 1.1}, prepare=lambda world: world.command("heat 9 71"))
     assert not result["good"] and "for_good" not in result
     assert re.search(r"82 °C hot.*once more with --force 66", result["why"][0])
     assert foot.say_warm(result)[-1] == "No result."

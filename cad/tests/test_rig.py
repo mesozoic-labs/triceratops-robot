@@ -176,7 +176,8 @@ def test_the_test_programs_get_the_right_numbers():
     data = json.loads((ROOT / "cad/rig/constants.json").read_text())
     assert data == json.loads(json.dumps(calc.constants()))
     air = data["mount_to_air"]
-    assert all(air["hind_knee"][n] < air["hip_pitch"][n] < air["rig"][n] for n in m.ARM)
+    assert air["roll"]["X4"] < air["hind_knee"]["X4"] < air["hip_pitch"]["X4"] < air["rig"]["X4"]
+    assert air["hind_knee"]["X6"] < air["rig"]["X6"] and set(air["hip_pitch"]) == set(air["roll"]) == {"X4"}
     assert data["lever"] == {"X4": 0.110, "X6": 0.160, "brake": 0.110}
     for name, most in data["most_torque"].items():      # the arm swings on after a jump, by as much again at most
         assert data["most_jump"]["from"] + 2 * data["most_jump"][name] <= most
@@ -201,11 +202,15 @@ def test_what_the_hold_test_decides_by_hand():
         cool, least = (round(walk / leg / math.sqrt((motor - 30) / 71), 1) for motor in (75, 85))
         assert data[f"{rotor}_rotor"]["hind_knee"] == {"cool": cool, "least": least}
         assert f"{cool} N·m or more" in text and f"{least} to {cool} N·m" in text
-    assert calc.both(calc.WALK_TODAY, "hind knee")[0] == 9.4 and "hold 9.4 N·m, more than the maker promises" in text
+    assert calc.both(calc.WALK_TODAY, "hind knee")[0] == 9.3 and "hold 9.3 N·m, more than the maker promises" in text
     assert data["X6_at_hind_knee"] == {"cool": 9.1, "least": 8.2} and "hold 9.1 N·m, 8.2 at the very least" in text
     price = {row["parts"][0]: row["price"] for group in prices.lines().values() for row in group}
     dearer = 2 * (price["RMD-X6-P20-60-E"] - price["RMD-X4-P36-36-E-L"])
-    heavier = 2 * (DRIVES["X6"].mass - DRIVES["X4"].mass)
+    # a leg with an X6 at the knee: the drive itself, and the three parts that change
+    grams = dict(re.findall(r"^\| \[(TR-L-\d+)\].*? \| ([\d.]+) g \|", (ROOT / "cad/leg/README.md").read_text(), re.M))
+    others = json.loads((ROOT / "cad/leg/bill.json").read_text())["option_x6"]["made"]
+    parts = sum(n * float(grams[part]) for part, n in others.items()) / 1000
+    heavier = 2 * (DRIVES["X6"].mass - DRIVES["X4"].mass + parts)
     assert f"add {heavier:.1f} kg, about ${round(dearer, -1):.0f} and" in text
     # heavier robots and heavier rotors never need less
     for joint in calc.JOINTS:
@@ -310,8 +315,10 @@ def test_the_readme_names_the_sizes_of_the_model():
               calc.LOCKED.values() if drive == name[:2]]
     late = f"{min(ms for _, ms in swings):.1f} to {max(ms for _, ms in swings):.1f} ms"
     heavy = [calc.swing("X4", dict(calc.candidates())["X4, maker's figure"], lever)[0] for lever in (160.0, 110.0)]
-    hip, knee = ([100 - round(100 * min(share)) for share in zip(*(calc.on_the_leg(joint, n) for n in m.ARM))]
-                 for joint in ("hip pitch", "hind knee"))
+    joints = ("hip pitch", "X4"), ("hind knee", "X4"), ("roll", "X4"), ("hind knee", "X6")
+    hip, knee, roll, knee_x6 = ([100 - round(100 * share) for share in calc.on_the_leg(*one)] for one in joints)
+    air = calc.constants()["mount_to_air"]
+    cooler = {joint: 100 * (1 - air[joint]["X4"] / air["rig"]["X4"]) for joint in ("hip_pitch", "hind_knee", "roll")}
     limit, hot = ({n: calc.speeds(n)["the controller's limit"] for n in m.ARM}, load()["temperature_c"])
     small = math.hypot(calc.CELL_ERROR, calc.CELL_DRIFT) * calc.CELL_N * m.ARM["X4"] / 1000
     cool, least = calc.both(calc.WALK[calc.PLANNED]["hind knee"], "hind knee")
@@ -331,10 +338,12 @@ def test_the_readme_names_the_sizes_of_the_model():
         f"by {late}": "swing of the locked arm",
         f"the rig adds {late}": "delay",
         "the arm then swings at {:.0f} Hz and not at {:.0f}".format(*heavy): "longer lever for the heavy rotor",
-        f"a drive holds {hip[0]} % less torque there": "hip pitch",
-        f"a drive holds {knee[0]} % less torque there": "hind knee",
+        f"it cools about {cooler['hip_pitch']:.0f} % less than the rig, and a drive holds {hip[0]} % less": "hip pitch",
+        f"cool it about {cooler['hind_knee']:.0f} % less than the rig, and a drive holds {knee[0]} % less": "hind knee",
+        f"An X6 at the knee holds {knee_x6[0]} % less": "hind knee, X6",
+        f"it cools about {cooler['roll']:.0f} % less, and a drive holds {roll[0]} % less torque there": "roll",
         f"{cool} N·m and {least} N·m must be told apart, and they are {apart} % apart": "table of questions",
-        f"hardly moves, it is {hip[1]} % and {knee[1]} %": "the leg's plates at their worst",
+        f"hardly moves, it is {hip[1]} % at the hip pitch and {knee[1]} % at the knee": "the leg's plates at their worst",
         f"without any resistance would lose {hip[2]} % and {knee[2]} %": "the same, and all heat reaches the plate",
         f"the {cool} and {least} N·m between which the rig has to [decide](#what-the-answers-decide) are {apart} % apart":
             "the same, below",

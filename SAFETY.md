@@ -154,7 +154,7 @@ Sources: [where it pinches](docs/expression.md#where-it-pinches), [the page of t
 
 It is a plan, and so is this section. What is known today:
 
-- **It is heavy and can fall.** It weighs 20 to 21 kg, calculated
+- **It is heavy and can fall.** It weighs about 20 kg, calculated
   ([the weights in the simulation](simulation/CHANGES.md)). After a stop it takes one second to sit down, then the
   motors let go. From a high stance the last piece is a drop of up to 75 mm, simulated
   ([how the robot sits down](firmware/README.md#how-the-robot-sits-down)).

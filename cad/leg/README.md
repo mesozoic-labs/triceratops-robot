@@ -677,10 +677,10 @@ The wires that end at the drives, laid along the leg, are this long:
 
 | Wires | From, to | Way along the leg | Cut to | In `electrical/wiring.yaml` |
 | --- | --- | --- | --- | --- |
-| 613, 614 | JP, JN to P17, roll drive | 315 mm | 350 mm | 380 mm |
-| 615, 616 | JP, JN to P18, pitch drive | 230 mm | 260 mm | 300 mm |
-| 617, 618 | JP, JN to P19, flexion drive | 429 mm | 460 mm | 550 mm |
-| 621, 622 | P17 to P18 | 493 mm | 530 mm | 540 mm |
+| 613, 614 | JP, JN to P17, roll drive | 315 mm | 350 mm | 350 mm |
+| 615, 616 | JP, JN to P18, pitch drive | 230 mm | 260 mm | 260 mm |
+| 617, 618 | JP, JN to P19, flexion drive | 429 mm | 460 mm | 460 mm |
+| 621, 622 | P17 to P18 | 493 mm | 530 mm | 530 mm |
 | 623, 624 | P18 to P19 | 547 mm | 580 mm | 580 mm |
 
 <!-- end: wires -->

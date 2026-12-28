@@ -10,7 +10,7 @@ from enum import IntEnum, IntFlag
 VERSION = 1
 HEADER_SIZE = 8
 CRC_SIZE = 4
-CONFIG_HASH = 0xE75D1D8C
+CONFIG_HASH = 0x743ACDF2
 LOOP_HZ = 500
 # profile name: (number, [(slot name, CAN ID, bus), ...])
 PROFILES = {
@@ -120,7 +120,7 @@ class Fault(IntFlag):
     CONTACTOR_OPEN = 1 << 14  # limp. The contactor opened
     SENSOR_LOST = 1 << 15  # sit. A sensor that the profile needs stopped answering or cannot be right. With a slot number in the event FAULT_SET: this drive obeys but no longer tells its angle, or the angle jumped, or it does not change as fast as the drive says that it turns. In the last case this drive is let go while the others brake. If that comes as soon as a new motor turns, this firmware reads the scale or the sign of its speed wrongly
     INTERNAL = 1 << 16  # limp. A check inside the firmware failed
-    CONTACTOR_STUCK = 1 << 17  # limp. 0.3 s after the board has started or withdrawn its permit, or 2 s after a stop, the contactor still reads as closed. On the motor rig, whose line reads closed without its 24 V too, there must also be more than bus_voltage.min behind it. The contacts are welded, the stop circuit does not obey, or the feedback is broken. The board stops its heartbeat as well, the second way to open it. CLEAR is refused until the contactor reads as open
+    CONTACTOR_STUCK = 1 << 17  # limp. 0.3 s after the board has started or withdrawn its permit, or 2 s after a stop, the contactor still reads as closed. On the motor rig, whose line reads closed without its 24 V too, there must also be more than bus_voltage.min behind it. The contacts are welded, the stop circuit does not obey, or the feedback is broken. The board stops its heartbeat as well, the second way to open it. CLEAR is refused until the contactor reads as open. The same bit without a fault: ARM is refused, because the bus still has power behind an open contactor. A wire leads around it
     DRIVE_NOT_LIMP = 1 << 18  # limp. A drive goes on answering, but for 0.1 s it has not confirmed the command that switches its output off (0x80). It gets that in OFF, and while the others sit down if it takes no orders. It may still push, so the contactor opens
     JOINT_BLOCKED = 1 << 19  # sit. Leg and robot only, and not under bringup_limits, where a hand may hold a joint. In ACTIVE a joint with stiffness was more than blocked_joint.angle from its target for blocked_joint.time and came no nearer, although its motor pushed with blocked_joint.torque times its limit or more. Something holds it, it carries too much, or its zero belongs to another drive
 

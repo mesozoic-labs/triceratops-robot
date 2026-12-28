@@ -30,6 +30,11 @@ Frame and shells are the middle of what the review of December 2026 expects. At 
 "empty" weighs 17.2 or 18.3 kg. December's allowance was 2.19 kg. The drawn legs used up 0.61 kg of it,
 and the rest of their extra mass is new.
 
+**Not in it yet: the electric parts that were chosen since December.** The trunk still counts December's
+estimate for them. Two contactors, the safety relay, converters, fuses, terminals and wires weigh about
+1.9 kg more. With them the robot comes to about 20.4 kg with the planned parts for expression. Lighter parts
+can take up to 1.0 kg of it away again. They are chosen when the body is drawn.
+
 How sure are the front legs? Hip, yoke, lower link and foot are meant to be the same parts as behind. Only
 the upper link with its pushrod will be different: shorter, and for a larger drive. Without that drive it
 weighs 0.50 kg here. If it comes out a quarter heavier or lighter, the robot weighs 0.25 kg more or less.

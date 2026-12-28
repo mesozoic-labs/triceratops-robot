@@ -7,6 +7,7 @@ Everything here is calculated, nothing is measured. An assumption stands next to
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import textwrap
@@ -21,7 +22,7 @@ from cad.common.assembly import Assembly, Item
 from cad.common.drives import DRIVES
 from cad.common.fasteners import SOCKET
 from cad.common.part import DENSITY, Part
-from robot.definition import LINK_SOURCE, RPM, load
+from robot.definition import LINK_SOURCE, ROOT, RPM, load
 
 from . import bought as b
 from . import model as m
@@ -84,9 +85,9 @@ M8_CORE = 6.47                          # mm, at the bottom of the thread
 AIR, AIR_ANODIZED, AIR_BARE = 9.0, 8.0, 5.5
 CASE = 0.2                              # W/K that the drive's own case gives off (December 2026 review)
 # W/K from the foot of a drive through the leg's plates to the air, likely and at worst. Its own case is not counted.
-# leg_heat.py worked it out for the leg of 24 December 2026, with hip pitch and hind knee both warm.
-LEG = {"hip pitch": {"X4": (0.365, 0.323), "X6": (0.381, 0.331)},
-       "hind knee": {"X4": (0.292, 0.236), "X6": (0.326, 0.265)}}
+# leg_heat.py works it out for the leg as it is drawn, with all its drives warm, and keeps it beside the leg.
+LEG = {joint: {name: tuple(cools) for name, cools in drives.items()} for joint, drives in
+       json.loads((ROOT / "cad" / "leg" / "heat.json").read_text())["cools"].items()}
 RISE = 71.0                             # K, from the room to the X4's own sensor after 90 minutes at 8.5 N·m (maker)
 K_ALU, K_STEEL, K_POLYESTER, K_CORK = 167.0, 50.0, 0.3, 0.07    # W/mK. The last two assumed
 
@@ -765,11 +766,11 @@ def report() -> str:
                       "If the plate were bare"), [
         (f"{name}, {HOLD[name]:g} N·m", f"{copper_loss(name, HOLD[name]):.0f} W", f"{settle(name)[0]:.0f} K",
          f"{settle(name)[1]:.0f} min", f"{settle(name, 'if it were bare')[0]:.0f} K") for name in DRIVES]))
-    out += ["", "The same drive on the leg, as the leg was drawn on 24 December 2026:", ""]
+    out += ["", "The same drive on the leg:", ""]
     rows = [("the rig", name, f"{heat_paths()[f'drive plate {name}, painted'] + CASE:.2f}", *3 * ("100 %",))
             for name in DRIVES]
     rows += [(joint, name, "{:.2f}, at worst {:.2f}".format(*(away + CASE for away in LEG[joint][name])),
-              *(f"{100 * share:.0f} %" for share in on_the_leg(joint, name))) for joint in LEG for name in DRIVES]
+              *(f"{100 * share:.0f} %" for share in on_the_leg(joint, name))) for joint in LEG for name in LEG[joint]]
     out.append(table(("Place", "Drive", "Mount to air, case included (W/K)", "Torque that it holds",
                       "With the plates at their worst", "With no resistance in the drive as well"), rows))
     out += ["", "**Three positions in the hold test**", ""]

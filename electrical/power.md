@@ -120,9 +120,9 @@ flow, so they need no fuse.
 <!-- table: drops -->
 | Drive | Supply to drive and back | Lost in the hardest use | With an X6 in the knee |
 | --- | --- | --- | --- |
-| Roll drive (M7) | 122 mΩ | 1.1 V | 1.6 V |
-| Pitch drive (M8) | 120 mΩ | 1.1 V | 1.6 V |
-| Flexion drive (M9) | 127 mΩ | 1.1 V | 1.7 V |
+| Roll drive (M7) | 121 mΩ | 1.1 V | 1.6 V |
+| Pitch drive (M8) | 119 mΩ | 1.1 V | 1.6 V |
+| Flexion drive (M9) | 124 mΩ | 1.1 V | 1.6 V |
 <!-- end -->
 
 "There and back" counts wire, contacts, fuses, contactors, sensor and clamp. Those shares are estimated from data

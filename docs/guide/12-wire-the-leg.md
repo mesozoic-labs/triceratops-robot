@@ -1146,7 +1146,8 @@ there. [The stand's page](../../cad/stand/README.md#earth) says which parts may 
 1. **Load cell:** take the colors from its own sheet. In the table stand the usual ones. E+ and E− feed it, S+ and S−
    bring its signal back. If the load cell is not there yet, XM: 5 to 8 stay empty, and everything else works.
 2. **Thermistors:** 1 goes to the roll drive, 2 to the pitch drive, 3 to the flexion drive, each under the head of a
-   screw M3 that is there already on the drive's plate. Put a washer M3 on the ring, because its hole is made for M4.
+   small screw M3 that is there for it ([where they sit](../../cad/leg/ASSEMBLY.md#step-20-lay-the-harness)). Put a
+   washer M3 on the ring, because its hole is made for M4.
    The ring does not go between drive and plate. As long as there is no leg, let them hang free. Number 4 always hangs
    free in the air, 200 mm beside the leg.
 
@@ -1593,16 +1594,16 @@ pictures. The rig's motor lead has the same plug, and it has shown whether that 
 | --- | --- | --- | --- | --- |
 | 611 | P23: + | JP: 1 | 14 AWG red, 1500 mm | P23: solder; JP: bare, 11 mm |
 | 612 | P23: - | JN: 1 | 14 AWG black, 1500 mm | P23: solder; JN: bare, 11 mm |
-| 613 | JP: 2 | P17: VCC | 16 AWG red, 380 mm | JP: bare, 11 mm; P17: solder |
-| 614 | JN: 2 | P17: GND | 16 AWG black, 380 mm | JN: bare, 11 mm; P17: solder |
-| 615 | JP: 3 | P18: VCC | 16 AWG red, 300 mm | JP: bare, 11 mm; P18: solder |
-| 616 | JN: 3 | P18: GND | 16 AWG black, 300 mm | JN: bare, 11 mm; P18: solder |
-| 617 | JP: 4 | P19: VCC | 16 AWG red, 550 mm | JP: bare, 11 mm; P19: solder |
-| 618 | JN: 4 | P19: GND | 16 AWG black, 550 mm | JN: bare, 11 mm; P19: solder |
+| 613 | JP: 2 | P17: VCC | 16 AWG red, 350 mm | JP: bare, 11 mm; P17: solder |
+| 614 | JN: 2 | P17: GND | 16 AWG black, 350 mm | JN: bare, 11 mm; P17: solder |
+| 615 | JP: 3 | P18: VCC | 16 AWG red, 260 mm | JP: bare, 11 mm; P18: solder |
+| 616 | JN: 3 | P18: GND | 16 AWG black, 260 mm | JN: bare, 11 mm; P18: solder |
+| 617 | JP: 4 | P19: VCC | 16 AWG red, 460 mm | JP: bare, 11 mm; P19: solder |
+| 618 | JN: 4 | P19: GND | 16 AWG black, 460 mm | JN: bare, 11 mm; P19: solder |
 | 619 | P24: 4 | P17: CANH | C24, white, 1850 mm | P24: molded; P17: solder |
 | 620 | P24: 5 | P17: CANL | C24, blue, 1850 mm | P24: molded; P17: solder |
-| 621 | P17: CANH | P18: CANH | 24 AWG white, 540 mm | P17: solder; P18: solder |
-| 622 | P17: CANL | P18: CANL | 24 AWG blue, 540 mm | P17: solder; P18: solder |
+| 621 | P17: CANH | P18: CANH | 24 AWG white, 530 mm | P17: solder; P18: solder |
+| 622 | P17: CANL | P18: CANL | 24 AWG blue, 530 mm | P17: solder; P18: solder |
 | 623 | P18: CANH | P19: CANH | 24 AWG white, 580 mm | P18: solder; P19: solder |
 | 624 | P18: CANL | P19: CANL | 24 AWG blue, 580 mm | P18: solder; P19: solder |
 | 625 | P19: CANH | R10: 1 | leg of R10 |  |

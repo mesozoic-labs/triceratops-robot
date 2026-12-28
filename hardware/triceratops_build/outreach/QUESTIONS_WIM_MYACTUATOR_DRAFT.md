@@ -22,8 +22,8 @@ M3, M4 and M5 are for the motor rig and the parts list, whatever happens to PLEM
   organization.
 - The T. rex's own questions to the maker are not part of this batch. It stays in simulation until the Triceratops demos
   are over (D6).
-- The message to WIM gives the robot's weight as about 18 kg. That is the aim of the lighter leg that is being
-  designed. Check the number before you send it.
+- The message to WIM gives the robot's weight as about 20 kg. That is calculated with the legs and the electric parts
+  of 27 December 2026. Check the number before you send it.
 - Write down the date on which each message was sent, and ask again after two weeks without an answer.
 
 ---
@@ -36,9 +36,9 @@ Subject: PLEM with motors that have no brakes: a small trial, and seven question
 Hello,
 
 Thank you for telling us about PLEM. Our plans have changed since then. The robot that we build first is a
-Triceratops, 60 cm tall and about 18 kg, with twelve MyActuator drives on 48 V: ten RMD-X4-P36-36-E-L and two
-RMD-X6-P20-60-E. None of them has a brake. It is to walk slowly, at 0.25 to 0.27 m/s, in public demos from the fall of
-2027 on, with our own controller over CAN. Our T. rex stays in simulation until those demos are over.
+Triceratops, 60 cm tall and about 20 kg, with twelve MyActuator drives on 48 V: ten RMD-X4-P36-36-E-L and two
+RMD-X6-P20-60-E. None of them has a brake. It is to walk slowly, at 0.25 to 0.27 m/s, in public demos in 2028, with our
+own controller over CAN. Our T. rex stays in simulation until those demos are over.
 
 Beside the robot we plan a small trial of PLEM on a test rig for our motors: one drive with a free output, the same
 drive locked on a load cell, then two drives on one line. No drive carries a load. The rig is designed and not built
@@ -133,7 +133,7 @@ battery, 42-50 V.
 (3) Does the drive limit the speed itself above 24 V, or must the controller do it?
 (4) Is there a temperature-rise table for this part at 48 V?
 (5) Your data sheet allows 1,300 N of radial load on the output. When the machine bumps into something, the output sees
-about 2,400 N for a few thousandths of a second. What does that do to the bearing? What are its static and its dynamic
+about 2,200 N for a few thousandths of a second. What does that do to the bearing? What are its static and its dynamic
 load rating? And what are they for the RMD-X6-P20-60-E?
 Thank you.
 ```

@@ -19,8 +19,8 @@ The [optional gesture trial](validation60/IDLE.md) uses the same standing contro
   tail; budget about $27k to $30k landed, all-in, through a first public demo (decisions D2, D12-D14, D71;
   `budget/SIZE_BUDGET_OPTIONS.md`). The work recorded here up to that decision used the earlier 75 cm design.
 - **Its weight has grown with every real part.** About 12 kg were planned in November, the training model of December
-  has 15.5 kg, and with the hind leg as drawn on 23 Dec it is about 20 kg (calculated). The legs are being made lighter.
-  The aim is 18.5 kg with everything on board.
+  has 15.5 kg, and with the legs and the electric parts of 27 Dec it is about 20 kg (calculated). The aim is 18.5 kg
+  with everything on board.
 - **Order of the build (D82):** nine steps, each paid by itself: motor rig, first hind leg, first front leg, the other
   two legs, body on a power cable, battery, head, tail with voice and skin, first public demo.
 - **The order list of the motor rig is approved** (D83), up to $3,000 with tax and shipping. The parts are ordered when

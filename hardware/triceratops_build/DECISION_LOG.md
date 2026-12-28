@@ -20,7 +20,7 @@ From `hardware/triceratops_kickoff/NEW_SESSION_PROMPT.md` and `CONSOLIDATION_PLA
 | ID | Statement | Status |
 |---|---|---|
 | P1 | A four-legged Triceratops robot for public demos, walking at 0.30 m/s (0.7 mph). The kickoff brief's size and mass (75 cm to the frill crown, 1.5 m long, 15 or 20 kg) are the starting point, but size and mass are open decisions D2 and D1. Simulation first (MuJoCo models, then a walking controller, then a one-leg bench plan). Hardware is bought only when the owner approves. | adopted (size and mass open: D1, D2) |
-| P2 | Demo dates: the simulation renders due 8 Dec 2026; public Triceratops demos in Q3 2027 (July to September). | adopted; the demos move to the fall of 2027 or later with D82 |
+| P2 | Demo dates: the simulation renders due 8 Dec 2026; public Triceratops demos in Q3 2027 (July to September). | adopted; the demos move to 2028 with D82: [when](../../docs/steps.md#when-you-pay-and-when-it-walks) |
 | P3 | The T. rex is paused and preserved (T. rex log P47-P51) and stays the flagship for end 2027 / early 2028. The demo material shows it as coming. This session does not change T. rex files or branches; shared hardware choices (X4 / X6 drive family, compute and CAN firmware, bench rig, safety stop, battery, neck servo) say when they affect it. | adopted; what the T. rex shows by early 2028 is decided in D6 |
 | P4 | Legit hardware: catalog drives with datasheets, industrial safety parts, named sensors. Spend in the T. rex's class, $17k-$32k. | adopted |
 | P5 | Propose, ask, record: nothing is adopted without the owner; decisions are asked with the question tool, at most four at a time, recommended option first. | adopted |

@@ -475,8 +475,8 @@ def motors_block() -> str:
         (f"{least[0]} to {good[0]} N·m", f"{least[1]} to {good[1]} N·m", "The X4 stays, but the robot has to rest "
          "between walks, or get lighter. **Decide which, then order the leg**"),
         (f"{hips[0]} to {least[0]} N·m", f"{hips[1]} to {least[1]} N·m", "The larger X6 goes into both hind knees: "
-         f"about ${round(dearer, -1):.0f} and 0.9 kg more for the robot. **Order nothing** until the leg is drawn for "
-         "it"),
+         f"about ${round(dearer, -1):.0f} and 1.0 kg more for the robot. The leg is drawn for it, with three other "
+         "parts. **Order the leg with these**"),
         ("less", "less", "The X6 in the hind hips too, or a robot that only crawls. **Order nothing.** This plan has "
          "to be made again")))
     front, hind = need["light_rotor"]["front_knee"], need["X6_at_hind_knee"]

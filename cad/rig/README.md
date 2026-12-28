@@ -28,7 +28,7 @@ knows both, it allows an X4 3 N·m, an X6 6 N·m, and both 20 rpm, too little fo
 | 1. How heavy does the rotor feel at the output (reflected inertia)? | free, then B | The same torque steps in both directions, first with the bare face plate, then with the steel disc. The drive's own encoder gives the acceleration. | 1.8 to 4.5 % | Yes. The two ways to read the maker's figure for the X4 are a factor of ten apart. |
 | 2. Which way is positive? Does the zero survive a power cycle? | free | The face plate turns freely. A pencil line across it and the drive plate shows the zero. | about 0.5° (estimated) | Yes |
 | 2. What do the gains mean, and how much torque does one ampere make? | A | The arm presses on the load cell, in both directions, up to 21 N·m (X4) and 37.8 N·m (X6). | 0.4 to 1.1 %, and 1.5 % for your scale | Yes. The two scales in the manual differ by a factor of 2 for stiffness and of 10 for damping. |
-| 3. What torque does a drive hold for good at 0 rpm? | A | Locked arm for 30 to 90 minutes, in three positions. Thermistors on the drive, on its plate and in the air. | 4 to 9 % (X4), 5 to 18 % (X6), [tried with virtual motors](#how-exact-the-programs-are). The leg [cools less](#what-is-less-exact-than-on-a-full-bench) | Yes, but it is close: 8.0 N·m and 7.2 N·m must be told apart, and they are 10 % apart. Where a limit lies inside the error the program says `TOO CLOSE TO CALL`. [What follows from each result](#what-the-answers-decide) |
+| 3. What torque does a drive hold for good at 0 rpm? | A | Locked arm for 30 to 90 minutes, in three positions. Thermistors on the drive, on its plate and in the air. | 4 to 9 % (X4), 5 to 18 % (X6), [tried with virtual motors](#how-exact-the-programs-are). The leg [cools less](#what-is-less-exact-than-on-a-full-bench) | Yes, but it is close: 7.9 N·m and 7.2 N·m must be told apart, and they are 9 % apart. Where a limit lies inside the error the program says `TOO CLOSE TO CALL`. [What follows from each result](#what-the-answers-decide) |
 | 3. And while it turns at 10 to 30 rpm? | C, an extra | The drive turns against a cork ring, and the load cell feels the torque. | each reading 1 %, but the torque wanders | Probably. How steadily cork rubs is not known. |
 | 4. How long from command to torque? | A | Torque steps, with the load cell read 1,000 times per second or faster. | the rig adds 0.4 to 1.8 ms, which you can subtract | Yes. The limit is 10 ms ([D9](../../hardware/triceratops_build/DECISION_LOG.md)). |
 | 5. How much does the gear give, and how much play has it? | A, with both holes of the arm | The angle of the drive is recorded while its torque goes up and down. | about 10 % (estimated) | Yes. It decides how hard the gear is hit when a foot stumbles. It could not be found in any paper of the maker's. |
@@ -45,8 +45,8 @@ this rig**, at 0 rpm and with a motor 71 K warmer than the room ([this is how](#
 
 | The robot gets | if the X4's rotor is light (0.039 kg·m² at the output, or less) and the X4 holds | or if it is heavy (near 0.106 kg·m²) and the X4 holds |
 | --- | --- | --- |
-| X4 on all six joints, as planned | 8.0 N·m or more | 8.8 N·m or more |
-| X4 on all six, but the robot rests in between, or it weighs 17.5 kg at most | 7.2 to 8.0 N·m | 7.9 to 8.8 N·m |
+| X4 on all six joints, as planned | 7.9 N·m or more | 8.7 N·m or more |
+| X4 on all six, but the robot rests in between, or it weighs 17.5 kg at most | 7.2 to 7.9 N·m | 7.9 to 8.7 N·m |
 | X6 on the two hind knees | 5.8 to 7.2 N·m | 6.2 to 7.9 N·m |
 | X6 on the two hind hips as well, or a robot that only crawls | less | less |
 
@@ -54,10 +54,10 @@ For other weights, in N·m, to stay cool / at the very least (light rotor):
 
 | The robot weighs | Hind knee, X4 | Hind hip pitch, X4 | Front hip pitch, X4 | Front knee, X6 |
 | --- | --- | --- | --- | --- |
-| 16.5 kg | 6.9 / 6.3 | 5.7 / 5.2 | 4.7 / 4.3 | 6.8 / 6.2 |
-| 17.5 kg | 7.5 / 6.7 | 6.0 / 5.5 | 4.9 / 4.4 | 7.3 / 6.6 |
-| 18.5 kg | 8.0 / 7.2 | 6.4 / 5.8 | 5.0 / 4.5 | 7.7 / 7.0 |
-| 20 kg | 8.8 / 7.9 | 6.9 / 6.2 | 5.3 / 4.8 | 8.4 / 7.6 |
+| 16.5 kg | 6.9 / 6.2 | 5.7 / 5.2 | 4.7 / 4.3 | 6.9 / 6.2 |
+| 17.5 kg | 7.4 / 6.7 | 6.0 / 5.5 | 4.9 / 4.4 | 7.3 / 6.6 |
+| 18.5 kg | 7.9 / 7.2 | 6.4 / 5.8 | 5.0 / 4.5 | 7.8 / 7.0 |
+| 20 kg | 8.7 / 7.9 | 6.9 / 6.2 | 5.3 / 4.8 | 8.5 / 7.6 |
 
 <!-- end: decision -->
 
@@ -68,10 +68,10 @@ For other weights, in N·m, to stay cool / at the very least (light rotor):
   some percent weaker than the next.
 - **Where the weight sits counts as much as the weight.** The tables hold for a center of mass 26 mm ahead of the middle
   between front and hind hips. At 20 mm, about where the first drawings put it, an X4 at the hind knee would have to
-  hold 9.4 N·m, more than the maker promises.
-- **18.5 kg are an aim.** The parts as they are drawn today add up to about 21 kg. So `hold` also says what follows for
-  a robot of 20 kg. For that weight nobody has worked out an X4 with a heavy rotor, or an X6 at a hind knee.
-- **An X6 at a hind knee** has to hold 9.1 N·m, 8.2 at the very least. Two of them in place of two X4 add 0.9 kg, about
+  hold 9.3 N·m, more than the maker promises.
+- **18.5 kg are an aim.** With the electric parts chosen so far the robot comes to about 20 kg. So `hold` also says what
+  follows for a robot of 20 kg. For that weight nobody has worked out an X4 with a heavy rotor, or an X6 at a hind knee.
+- **An X6 at a hind knee** has to hold 9.1 N·m, 8.2 at the very least. Two of them in place of two X4 add 1.0 kg, about
   $320 and 13 mm of width. The simulations count on 12 N·m for an X6. That figure comes from another model of the
   maker's, so what the X6 itself holds matters as much.
 
@@ -121,19 +121,19 @@ in knowledge, all calculated or estimated:
 The larger bench was calculated more kindly: with a load cell twice as exact, and with rails that do not twist.
 
 **The mount is the largest uncertainty in the hold test, not the reading.** On the rig a drive sits on one plate of
-559 cm² (X4) or 525 cm² (X6). On the leg it sits on several plates with screwed joints between them. Calculated from the
-leg as it was drawn on 24 December 2026:
+559 cm² (X4) or 525 cm² (X6). On the leg it sits on several thin plates with screwed joints between them. Calculated
+from the hind leg as it is drawn now:
 
-- **Hip pitch:** its yoke has five plates with about 670 cm². It cools about 15 % less than the rig, and a drive holds
-  4 % less torque there.
-- **Hind knee:** the outer plate of the thigh has 330 cm² and meets the inner one only at four blocks. It cools about
-  25 % less than the rig, and a drive holds 6 % less torque there.
+- **Hip pitch:** it cools about 17 % less than the rig, and a drive holds 4 % less torque there.
+- **Hind knee:** the two plates of the thigh cool it about 25 % less than the rig, and a drive holds 6 % less torque
+  there. An X6 at the knee holds 7 % less.
+- **Roll:** it cools about 43 % less, and a drive holds 11 % less torque there. This drive works least of the three.
 
 If the joints conduct only a quarter of what is likely, and the air between the two plates of the thigh hardly moves, it
-is 6 % and 10 %. All this counts on the resistance inside the drive that the maker's test suggests. A drive that hands
-its heat to the plate without any resistance would lose 12 % and 20 %. Setup A shows which it is, with the measured
-[temperatures](#heat). For comparison: the 8.0 and 7.2 N·m between which the rig has to
-[decide](#what-the-answers-decide) are 10 % apart. If the leg's joints conduct badly, only the first leg can show it, on
+is 4 % at the hip pitch and 7 % at the knee. All this counts on the resistance inside the drive that the maker's test
+suggests. A drive that hands its heat to the plate without any resistance would lose 10 % and 17 %. Setup A shows which
+it is, with the measured [temperatures](#heat). For comparison: the 7.9 and 7.2 N·m between which the rig has to
+[decide](#what-the-answers-decide) are 9 % apart. If the leg's joints conduct badly, only the first leg can show it, on
 its own stand.
 
 Not counted: the lever arm takes heat from the output, a quarter of all at most. The thigh does the same below a hip
@@ -784,16 +784,16 @@ which is 3 % too much at most. The drive's own case adds about 0.2 W/K.
 | X4, 8.5 N·m | 17 W | 26 K | 14 min | 35 K |
 | X6, 12 N·m | 26 W | 40 K | 19 min | 54 K |
 
-The same drive on the leg, as the leg was drawn on 24 December 2026:
+The same drive on the leg:
 
 | Place | Drive | Mount to air, case included (W/K) | Torque that it holds | With the plates at their worst | With no resistance in the drive as well |
 | --- | --- | --- | --- | --- | --- |
 | the rig | X4 | 0.68 | 100 % | 100 % | 100 % |
 | the rig | X6 | 0.66 | 100 % | 100 % | 100 % |
-| hip pitch | X4 | 0.56, at worst 0.52 | 97 % | 95 % | 88 % |
-| hip pitch | X6 | 0.58, at worst 0.53 | 96 % | 94 % | 90 % |
-| hind knee | X4 | 0.49, at worst 0.44 | 94 % | 91 % | 80 % |
-| hind knee | X6 | 0.53, at worst 0.47 | 94 % | 90 % | 84 % |
+| hip pitch | X4 | 0.56, at worst 0.55 | 96 % | 96 % | 90 % |
+| hind knee | X4 | 0.51, at worst 0.47 | 94 % | 93 % | 83 % |
+| hind knee | X6 | 0.52, at worst 0.48 | 93 % | 91 % | 86 % |
+| roll | X4 | 0.39, at worst 0.36 | 89 % | 87 % | 73 % |
 
 **Three positions in the hold test**
 

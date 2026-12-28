@@ -1,7 +1,8 @@
 # Triceratops robot
 
-**Only stage 1, the motor rig, is ready to be ordered and built.** The first leg still changes, so please order
-nothing for it yet. [Where it stands](hardware/triceratops_build/PAUSED.md).
+**Only stage 1, the motor rig, is ready to be ordered and built.** The first leg is drawn and checked on the computer.
+Its order list comes next, so please order nothing for it yet.
+[Where it stands](hardware/triceratops_build/PAUSED.md).
 
 The build repository of the 60 cm Triceratops: a four-legged walking robot for education, interaction and entertainment.
 It is 60 cm tall at the top of the frill and 1.2 m long.

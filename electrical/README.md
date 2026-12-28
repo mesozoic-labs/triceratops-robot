@@ -67,7 +67,7 @@ as it is. No part has to be larger, and it costs nothing more** (all values calc
 | The same with the torques that they may hold on average (RMS) | 82 W, 1.7 A | 100 W, 2.1 A | the same |
 | So fast may all three turn at their torque limits before the supply holds the current at its limit | 66 rpm | 29 rpm | 15 A |
 | The knee alone, at its torque limit and its speed limit at the same time | 267 W, 5.6 A | 715 W, 14.9 A | its plug 15 A, its wires of 16 AWG 16 A |
-| Voltage lost on the way to the knee | 1.1 V | 1.7 V | 2.4 V, 5 % of the supply (our choice) |
+| Voltage lost on the way to the knee | 1.1 V | 1.6 V | 2.4 V, 5 % of the supply (our choice) |
 | All three brake as hard as they can, each at its highest speed | 546 W | 967 W | the clamp burns 1275 W |
 | The same with a broken clamp: the bus passes 55 V after | 3.6 ms | 2.0 ms | nothing is fast enough. That is why the clamp gets a test every day |
 <!-- end -->

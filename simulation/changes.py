@@ -220,6 +220,10 @@ def weight(bodies: dict) -> str:
         *([f"| Aim | {b['aim']:.2f} | what the trunk's parts may weigh. Nobody has designed them, or shown yet that "
            "they can weigh so little |"] if b["aim"] else []),
         *room, "",
+        "**Not in it yet: the electric parts that were chosen since December.** The trunk still counts December's",
+        "estimate for them. Two contactors, the safety relay, converters, fuses, terminals and wires weigh about",
+        "1.9 kg more. With them the robot comes to about 20.4 kg with the planned parts for expression. Lighter parts",
+        "can take up to 1.0 kg of it away again. They are chosen when the body is drawn.", "",
         "How sure are the front legs? Hip, yoke, lower link and foot are meant to be the same parts as behind. Only",
         "the upper link with its pushrod will be different: shorter, and for a larger drive. Without that drive it",
         f"weighs {drawn_later:.2f} kg here. If it comes out a quarter heavier or lighter, the robot weighs "

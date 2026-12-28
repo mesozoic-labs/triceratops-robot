@@ -363,15 +363,15 @@ say what the X4 has to hold:
 
 | The robot gets | 18.5 kg, light rotor | 18.5 kg, heavy rotor | 20 kg, light rotor |
 | --- | --- | --- | --- |
-| X4 on all six joints, as planned | 8.0 N·m or more | 8.8 N·m or more | 8.8 N·m or more |
-| X4 on all six, but the robot rests in between | 7.2 to 8.0 N·m | 7.9 to 8.8 N·m | 7.9 to 8.8 N·m |
+| X4 on all six joints, as planned | 7.9 N·m or more | 8.7 N·m or more | 8.7 N·m or more |
+| X4 on all six, but the robot rests in between | 7.2 to 7.9 N·m | 7.9 to 8.7 N·m | 7.9 to 8.7 N·m |
 | X6 on the two hind knees | 5.8 to 7.2 N·m | 6.2 to 7.9 N·m | 6.2 to 7.9 N·m |
 | X6 on the two hind hips as well, or a robot that only crawls | less | less | less |
 
 <!-- end: answers -->
 
-- **Go by the last column for now.** The robot is planned to weigh 18.5 kg, but the parts that are drawn today add up to
-  about 21 kg. The program gives its answer for both weights.
+- **Go by the last column for now.** The robot is planned to weigh 18.5 kg. With the electric parts chosen so far it
+  comes to about 20 kg (calculated), and its body is not drawn yet. The program gives its answer for both weights.
 - **Light or heavy rotor?** That comes out in part 5. Until then the program tells you both. For 20 kg only the light
   one has been worked out.
 - [Where these numbers come from](../../cad/rig/README.md#what-the-answers-decide), and those for other weights.

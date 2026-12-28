@@ -25,7 +25,7 @@
 <text x="940" y="131.7" font-size="10.5" fill="#1d63c4" text-anchor="middle" font-weight="bold">120 Ω</text>
 <text x="170" y="83.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.3 m</text>
 <text x="390" y="83.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.85 m</text>
-<text x="610" y="83.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.54 m</text>
+<text x="610" y="83.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.53 m</text>
 <text x="830" y="83.7" font-size="10.5" fill="#1b1f24" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0.58 m</text>
 <text x="8" y="166.4" font-size="12.5" fill="#1b1f24" font-weight="bold">Robot, bus 0 and bus 1 (plan)</text>
 <path d="M60 200L940 200" fill="none" stroke="#1d63c4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>

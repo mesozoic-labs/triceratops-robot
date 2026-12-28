@@ -89,7 +89,7 @@ geometry:
     sole_centre_below_ankle: 0.012
     ankle_range_deg: [-22, 22]
     ankle_stiffness: 2.032        # N·m/rad, from the simulation
-    ankle_damping: 0.02           # N·m·s/rad, the December review's advice (the model still has 0.0909)
+    ankle_damping: 0.02           # N·m·s/rad, the December review's advice. The simulation uses it too
 
 # One entry per powered joint. `axis` is in the parent part's frame with the right-hand rule, exactly as in the training
 # model, so a joint angle means the same thing in simulation, firmware and ROS 2.

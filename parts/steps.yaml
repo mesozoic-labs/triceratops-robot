@@ -31,8 +31,9 @@
 
 tax: 0.08               # sales tax in the United States, on every line
 reserve: 0.07           # for what breaks and what was forgotten
-at_once: 4400           # metal and printed parts of all four legs if one order brought them as two pairs, without tax
-                        # (estimated). The page says how much more they cost one after the other, in steps 2 to 4
+at_once: 4360           # metal and printed parts of all four legs in one order, without tax: the rule of
+                        # cad/leg/prices.py, with a front leg that costs what a hind leg costs. The page says how much
+                        # more they cost one after the other, in stages 2 to 4
 
 steps:
   - number: 0
@@ -65,12 +66,9 @@ steps:
   - number: 2
     name: First hind leg with its control box
     brings: One leg that steps, presses and gestures on a stand
-    state: "in design: the leg is being made lighter"
+    state: "designed and checked. Its order list and building instructions come next"
     stop: "A leg on its stand that you can teach to move. Not for visitors: it breaks hands"
     told: 4100
-    moved: >-
-      The safety relay of the control box counts with a dealer's price now. Before, it was an offer on an auction site,
-      where nobody can see whether a relay was used or is a copy.
     payments:
       - name: Control box
         shipping: 90
@@ -94,10 +92,12 @@ steps:
         lines:
           - {text: "Two motors X4", take: {RMD-X4-P36-36-E-L: 2}, basis: read, date: 2026-12-24,
              source: "cad/rig/README.md#prices", note: "The third one comes from the rig."}
-          - {text: "Metal and printed parts of the leg", low: 890, likely: 1610, high: 2910, basis: estimated,
-             note: "Calculated from the shapes of the lighter leg, which is still being drawn."}
-          - {text: "Bearings, rod ends, springs, pins, screws", low: 200, likely: 300, high: 450, basis: estimated,
-             note: "About 40 kinds, many sold only in packs."}
+          - {text: "Metal and printed parts of the leg", low: 776, likely: 1446, high: 2710, basis: estimated,
+             source: "cad/leg/README.md#what-it-costs",
+             note: "Worked out from the drawings with a rule. No workshop has been asked yet."}
+          - {text: "Bushings, springs, pins, screws", low: 149, likely: 285, high: 578, basis: estimated,
+             source: "cad/leg/README.md#what-it-costs",
+             note: "Many are sold only in packs, enough for two to four legs."}
           - {text: "The stand, on top of the rig's frame", take: {leg stand: 1}, basis: read,
              source: "cad/stand/README.md"}
 
@@ -106,9 +106,6 @@ steps:
     brings: The other leg design, tested before you buy its copy
     state: not designed yet
     told: 2600
-    moved: >-
-      A leg needs its own cables and plugs, which were counted with the body before. And the stand has to get stronger
-      for a front leg.
     payments:
       - name: First front leg
         shipping: 100
@@ -118,9 +115,9 @@ steps:
         lines:
           - {text: "Two motors X4", take: {RMD-X4-P36-36-E-L: 2}, basis: read, date: 2026-12-24,
              source: "cad/rig/README.md#prices", note: "The X6 for the knee comes from the rig."}
-          - {text: "Metal and printed parts of the leg", low: 890, likely: 1610, high: 2910, basis: estimated,
+          - {text: "Metal and printed parts of the leg", low: 776, likely: 1446, high: 2710, basis: estimated,
              note: "The same as for the hind leg, until this one is drawn."}
-          - {text: "Bearings, rod ends, springs, pins, screws", low: 100, likely: 170, high: 260, basis: estimated,
+          - {text: "Bushings, springs, pins, screws", low: 50, likely: 100, high: 230, basis: estimated,
              note: "Less than the first time, because packs are left."}
           - {text: "Cables and plugs along the leg", take: &harness {XT60-M: 1, XT30-2P2-F: 3, XT30-CAP: 2,
              M12-LEAD-2M: 1, NTC-10K-LUG: 4, WIRE-16AWG-SET: 1, WIRE-24AWG-SET: 1, SLEEVE-12: 0.5, SMALL-LEG: 0.5},
@@ -134,7 +131,9 @@ steps:
     brings: All four legs
     state: follows from 2 and 3
     told: 5200
-    moved: Cables and plugs along two legs were counted with the body before.
+    moved: >-
+      The leg that was drawn since then has fewer parts and lighter ones. A front leg can take 13 of the hind leg's 27
+      part numbers as they are.
     payments:
       - name: Motors for two legs
         shipping: 40
@@ -152,10 +151,11 @@ steps:
         hours: 45       # for each leg 10 to build, 4 for its cables, 8 for its tests
         after: {First front leg: 1}
         lines:
-          - {text: "Metal and printed parts of two legs", low: 1500, likely: 2700, high: 4800, basis: estimated,
-             note: "One hind and one front leg. They cost less than two first legs, because their parts are the same or
-                    mirrored, and perhaps half of them fit front and hind legs."}
-          - {text: "Bearings, rod ends, springs, pins, screws", low: 160, likely: 220, high: 380, basis: estimated}
+          # 13 of 27 part numbers fit both, two of the same hand if the first front leg was the right one
+          - {text: "Metal and printed parts of two legs", low: 1300, likely: 2370, high: 4390, basis: estimated,
+             note: "One hind and one front leg. They cost less than two first legs, because about half of their parts
+                    are the same."}
+          - {text: "Bushings, springs, pins, screws", low: 110, likely: 220, high: 480, basis: estimated}
           - {text: "Cables and plugs along two legs", take: *harness, times: 2, basis: read,
              source: "electrical/bill.yaml"}
 
@@ -380,4 +380,4 @@ quotes:
   docs/expression.md: ["7 ± 1.5 N·m", "160 N"]
   electrical/robot.md: ["150 to 280 W", "25 to 45 minutes", "1.5 s delay"]
   cad/rig/README.md: ["8.5 N·m at rest", "18.5 kg", "75 °C, where its controller warns"]
-  SAFETY.md: ["20 to 21 kg"]
+  SAFETY.md: ["about 20 kg"]

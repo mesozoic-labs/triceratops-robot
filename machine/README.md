@@ -8,7 +8,7 @@ Drawings and files of every part that a workshop makes. Nobody has ordered or ma
 | --- | --- | --- | --- |
 | [`rig/`](rig/) | The motor rig: eight flat parts from a laser or a water jet, and the plans of its boards | ready to order | [Chapter 3](../docs/guide/03-order-made-parts.md) |
 | [`stand/`](stand/) | The stand of the first leg: wood that you saw yourself | not ready, it waits for the leg | later |
-| [`leg/`](leg/), [`leg/x6-option/`](leg/x6-option/) | The first hind leg: milled and turned parts, and three that change if its knee gets an X6 | not ready, it is being made lighter | later |
+| [`leg/`](leg/), [`leg/x6-option/`](leg/x6-option/) | The first hind leg: milled and turned parts, and three that change if its knee gets an X6 | drawn and checked. Wait for the leg's order list | later |
 | [`head/`](head/) | Neck and skull | not ready, paused until the robot walks | later |
 
 Printed parts are in [`../print/`](../print/), the circuit board has [its own page](../electrical/pcb/README.md).

@@ -797,7 +797,7 @@ def test_the_verdict_for_a_heavier_robot():
     assert "18.5 kg" in planned and "as planned" in planned
     assert "20 kg" in heavier and "rest in between" in heavier and "TOO CLOSE" not in heavier
     planned, heavier = hold.verdict("X4", 8.1, 8.4, 0.1063)
-    assert "nobody has worked out" in heavier and "higher than 8.8 and 7.9 N·m" in heavier
+    assert "nobody has worked out" in heavier and "higher than 8.7 and 7.9 N·m" in heavier
     planned, heavier = hold.verdict("X6", 8.5, 9.0, None)
     assert "hind knee only with rests" in planned and "enough at the front knees." in heavier and "hind" not in heavier
 

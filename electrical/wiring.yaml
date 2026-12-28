@@ -361,16 +361,16 @@ wires:
   leg:
     - {id: 611, from: P23.+, to: JP.1, awg: 14, color: red, mm: 1500, cable: C23, amps: 11, for: power of the leg}
     - {id: 612, from: P23.-, to: JN.1, awg: 14, color: black, mm: 1500, cable: C23, amps: 11, for: power of the leg}
-    - {id: 613, from: JP.2, to: P17.VCC, awg: 16, color: red, mm: 380, cable: C23, amps: 4, for: roll drive}
-    - {id: 614, from: JN.2, to: P17.GND, awg: 16, color: black, mm: 380, cable: C23, amps: 4, for: roll drive}
-    - {id: 615, from: JP.3, to: P18.VCC, awg: 16, color: red, mm: 300, cable: C23, amps: 4, for: pitch drive}
-    - {id: 616, from: JN.3, to: P18.GND, awg: 16, color: black, mm: 300, cable: C23, amps: 4, for: pitch drive}
-    - {id: 617, from: JP.4, to: P19.VCC, awg: 16, color: red, mm: 550, cable: C23, amps: 4, for: flexion drive}
-    - {id: 618, from: JN.4, to: P19.GND, awg: 16, color: black, mm: 550, cable: C23, amps: 4, for: flexion drive}
+    - {id: 613, from: JP.2, to: P17.VCC, awg: 16, color: red, mm: 350, cable: C23, amps: 4, for: roll drive}
+    - {id: 614, from: JN.2, to: P17.GND, awg: 16, color: black, mm: 350, cable: C23, amps: 4, for: roll drive}
+    - {id: 615, from: JP.3, to: P18.VCC, awg: 16, color: red, mm: 260, cable: C23, amps: 4, for: pitch drive}
+    - {id: 616, from: JN.3, to: P18.GND, awg: 16, color: black, mm: 260, cable: C23, amps: 4, for: pitch drive}
+    - {id: 617, from: JP.4, to: P19.VCC, awg: 16, color: red, mm: 460, cable: C23, amps: 4, for: flexion drive}
+    - {id: 618, from: JN.4, to: P19.GND, awg: 16, color: black, mm: 460, cable: C23, amps: 4, for: flexion drive}
     - {id: 619, from: P24.4, to: P17.CANH, awg: 24, color: white, mm: 1850, cable: C24, amps: 0.1, for: CAN high to the roll drive}
     - {id: 620, from: P24.5, to: P17.CANL, awg: 24, color: blue, mm: 1850, cable: C24, amps: 0.1, for: CAN low to the roll drive}
-    - {id: 621, from: P17.CANH, to: P18.CANH, awg: 24, color: white, mm: 540, cable: C23, amps: 0.1, for: CAN high goes on to the pitch drive}
-    - {id: 622, from: P17.CANL, to: P18.CANL, awg: 24, color: blue, mm: 540, cable: C23, amps: 0.1, for: CAN low goes on to the pitch drive}
+    - {id: 621, from: P17.CANH, to: P18.CANH, awg: 24, color: white, mm: 530, cable: C23, amps: 0.1, for: CAN high goes on to the pitch drive}
+    - {id: 622, from: P17.CANL, to: P18.CANL, awg: 24, color: blue, mm: 530, cable: C23, amps: 0.1, for: CAN low goes on to the pitch drive}
     - {id: 623, from: P18.CANH, to: P19.CANH, awg: 24, color: white, mm: 580, cable: C23, amps: 0.1, for: CAN high goes on to the flexion drive}
     - {id: 624, from: P18.CANL, to: P19.CANL, awg: 24, color: blue, mm: 580, cable: C23, amps: 0.1, for: CAN low goes on to the flexion drive}
     - {id: 625, from: P19.CANH, to: R10.1, awg: 24, color: white, mm: 15, cable: C23, amps: 0.1, for: end of the CAN line}
