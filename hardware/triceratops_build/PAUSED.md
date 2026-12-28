@@ -29,21 +29,26 @@ stays open until a real leg stands on its stand: [the bearings inside its motors
 
 ## Not finished
 
-What exists nowhere else in this repository lies in [half-finished-2026-12-28.tar.xz](half-finished-2026-12-28.tar.xz).
-The archives of 24 and 27 December are still in the commits `2a136c3` and `aaa69ef`.
+The drafts of the robot that stand nowhere else in this repository lie in
+[half-finished-2026-12-28.tar.xz](half-finished-2026-12-28.tar.xz): programs, tables and texts. Nobody has checked them,
+so do not order anything from them.
 
 | Part | What is missing | In the archive |
 | --- | --- | --- |
 | Building instructions and order list of the first leg | Not begun. What they have to contain is written down | `brief/LEG_GUIDE.md` |
 | Front leg | Specification only | `brief/FRONT_LEG.md` |
-| Body | What it has to do is written down, and its electric parts are drafts. Two of three concepts are drawn in rough form | `work/body/`, `brief/BODY.md` |
+| Body | Two of three concepts are drawn and calculated by their authors: a box of bent sheet (about 2.0 kg) and one aluminium tube as a spine (about 2.25 kg). Nobody has checked or compared them yet. Each has a list of what is open. The third is not begun | `work/body/box/CONCEPT.md`, `work/body/spine/CONCEPT.md`, `work/body/DEMANDS.md`, `brief/BODY.md` |
+| Electric parts of the body | A draft: which parts, what they weigh and cost | `work/body/POWER.md` |
 | How the robot looks from outside | Three studies of its covers. Nothing is chosen yet | `work/pictures/look/` |
-| Pages for mesozoiclabs.com | A draft on a branch of the [website's repository](https://github.com/mesozoic-labs/website), not public | `work/website/` |
+| Pages for mesozoiclabs.com | A draft on a branch of the [website's repository](https://github.com/mesozoic-labs/website). It is not live yet | Nothing |
+| [Changes for the training project](../../simulation/to_main/README.md) | Made and tested in part, not sent. They wait for the motors at the front knees and for the weight of the body | Nothing |
 
 `machine/leg` and `print/leg` hold the files of the lighter leg since 28 December. **Do not use the ones from before:**
 they belong to a leg that is too heavy, and their printed cable guide TR-L-704 has no channel for its cables.
 
 ## If somebody else has to go on
 
-1. Unpack the archive outside the repository. The folder names are the ones that the instructions in `brief/` use.
+1. Unpack the archive outside the repository. The folder names are the ones that the instructions in `brief/` use. The
+   programs look for their files under `/SCRATCHPAD`, so give them the right folder once, in the unpacked archive:
+   `grep -rl /SCRATCHPAD . | xargs sed -i "s#/SCRATCHPAD#$PWD#g"`.
 2. When everything has been taken over, delete this page, the archive and the two notes that lead here.
