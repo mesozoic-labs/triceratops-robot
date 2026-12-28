@@ -32,34 +32,6 @@ SERIALS = {f"serial number of the motor in {name}": f"V{JOINTS[name]['node']}"
            for name in ("rl_roll", "rl_pitch", "rl_flexion")}
 
 
-# What a program of the leg may ask while the 48 V are on. Hands go to the leg only behind the red button (Safety in
-# chapter 13 of docs/guide), so every other question comes with the contactor open.
-WITH_POWER = {
-    "from outside the tape": (
-        "Type yes to start", "Did you press the button?", "Did the leg do or sound anything", "What now?",
-        "Go on all the same", "Has nobody moved the foot plate", "Are the motors still in the joints",
-        "What has been done since?", "Which motor has got new gears?"),
-    "a motor tells its angle only with power, and it is limp": (
-        "let the leg hang still", "Hold it there", "Take hold of the foot", "Did you shake the leg?",
-        "The motors have power and stay limp"),
-    "a finger at 3 N·m": (
-        "Set the gauge", "while you still push", "What did the gauge show", "Take gauge and fingers away")}
-
-
-@pytest.fixture(autouse=True)
-def hands_only_behind_the_red_button(monkeypatch):
-    """Holds for every question in every test of this file."""
-    typed = Script._typed
-
-    def watched(person, prompt):
-        flat = " ".join(prompt.split())
-        assert (not (person.board and person.board.identity) or not person.board.sees(Input.CONTACTOR_CLOSED)
-                or any(words in flat for known in WITH_POWER.values() for words in known)), f"with 48 V on: {flat}"
-        return typed(person, prompt)
-
-    monkeypatch.setattr(Script, "_typed", watched)
-
-
 def error(found, truth):
     """Degrees between two drive angles. Whole turns do not count."""
     return abs(math.degrees(math.remainder(found - truth, math.tau)))

@@ -1812,7 +1812,7 @@ beside the box.
 | BUS LIVE lights with OUTPUT, before START | **No red button can cut the power.** OUTPUT off at once. Then the end of [E3](#e3-48-v) |
 | One click instead of two | OUTPUT is off, or the bus does not fill: end of [E3](#e3-48-v) |
 | `there are no 48 V. Is OUTPUT on?` | OUTPUT, fuses F1 and F2, the limit of the supply |
-| `the contactor is open. Press START` | START comes after OUTPUT and after the program |
+| `the contactor is open` | START comes after OUTPUT and after the program |
 | `somebody pressed the red button` although nobody did | Wires 302 to 314 and the cables of the buttons |
 | `a drive does not answer`, or `find` finds too few | Its plug, its fuse, CANH and CANL swapped in its plug. With everything off, 57 to 66 Ω between contacts 4 and 5 of the CAN plug |
 | `two motors on the cable have the same number` | Plug in only one and give it its number again: [chapter 8](08-set-up-the-drives.md#later-part-b-the-number-of-its-place-in-the-leg) |

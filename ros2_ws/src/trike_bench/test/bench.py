@@ -15,29 +15,74 @@ import yaml
 from world import World
 
 from trike_bench import cli
-from trike_bench.board import Trouble
+from trike_bench.board import HAND_IN, Trouble
 from trike_bench.book import Book
+from trike_bench.link_messages import Input
 from trike_bench.person import Person
+
+# A hand goes behind the clear sheet of the rig, or to the leg, only while the contactor is open and the board gives no
+# permit (SAFETY.md, rule 2): with the permit, START alone switches the power on. So every question comes in that state,
+# and so does every word that sends a hand there (HAND), unless it begins with cutting the power. These may come with
+# power, and this is why no hand is needed for them:
+WITH_POWER = {
+    "the last word before a motion, and it says that all hands are away": ("Type yes to start",),
+    "somebody looks through the sheet": (
+        "in which hole does the load line hang", "did it turn against the clock", "pencil line meet"),
+    "somebody looks at his photo of the label, or only decides": (
+        "What is the serial number on its label? Look at your photo", "Does its label say", "What does its label say?",
+        "Is it the same one?", "Change its CAN number"),
+    "the hand comes after this program": ("later, when the power is off",),
+    "somebody listens": ("Did it turn evenly", "What did you hear", "creep evenly", "Did the leg do or sound anything"),
+    "somebody reads the 48 V supply, or his own note": (
+        "What does the supply show now", "did you write down last", "Look at your note"),
+    "it is about what was done before, or about the room": (
+        "from 12 to 3 on a clock", "How does the upper rod end sit?", "has been measured. The lower one",
+        "Is the air still?", "Did you press the button?",
+        "Has nobody moved the foot plate", "Are the motors still in the joints", "What has been done since?",
+        "Which motor has got new gears?"),
+    "somebody decides how to go on": ("What now?", "Go on all the same"),
+    "leg only: a motor tells its angle only with power, and it is limp": (
+        "let the leg hang still", "Hold it there", "Take hold of the foot", "Did you shake the leg?",
+        "The motors have power and stay limp", "Move each joint slowly by hand"),
+    "leg only: a finger, against 3 N·m at most": (
+        "Set the gauge", "while you still push", "What did the gauge show", "Take gauge and fingers away")}
+HAND = re.compile(r"dry fingers|by hand|[Uu]nplug|the sheet out|on the motor\b")
 
 
 class Script(Person):
     """Answers at once. `answers` are looked up by a part of the question; what is asked and not in there gets yes.
     `deeds` are commands for the virtual board, done as soon as the program has told this. Three things happen by
     themselves: the thermistor that a program names goes between two fingers, somebody reads what the 48 V supply shows,
-    and everybody knows the rule of the leg: hands only behind the red button."""
+    and everybody presses and turns back the red button when a hand is wanted. In every test that uses this, no question
+    and no word sends a hand to a motor that has power or could get it (WITH_POWER)."""
 
     def __init__(self, answers: dict[str, str | Callable[[str], str]] | None = None,
                  deeds: dict[str, str] | None = None) -> None:
         super().__init__()
         self.answers = answers or {}
-        self.deeds = {"PRESS A RED BUTTON": "stop", "turn the button back": "release"} | (deeds or {})
+        self.deeds = {"PRESS A RED BUTTON": "stop", "turn the button back": "release",
+                      HAND_IN: "stop", "Turn the red button back": "release"} | (deeds or {})
         self.heard: list[str] = []
         self.world: World | None = None
         self.noted = 0.0            # A, what the supply showed the last time that the program said how warm the motor is
 
+    def _hands(self, flat: str) -> None:
+        board = self.board
+        if board and board.identity and (board.sees(Input.CONTACTOR_CLOSED) or board.sees(Input.CONTACTOR_PERMITTED)):
+            assert any(words in flat for known in WITH_POWER.values() for words in known), (
+                f"with 48 V on, or with START alone in the way: {flat}")
+
+    def _order(self, flat: str) -> None:
+        """On the rig OUTPUT goes off before START: a contact that is stuck would bring the 48 V back at once."""
+        if "START" in flat and not (self.board and self.board.profile in ("leg", "robot")):
+            assert re.search(r"OUTPUT[^.]* off\b.*START", flat), f"START before OUTPUT off: {flat}"
+
     def tell(self, text: str) -> None:
         self.heard.append(text)
         flat = " ".join(text.split())
+        self._order(flat)
+        if HAND.search(flat) and HAND_IN not in flat:
+            self._hands(flat)
         if held := re.search("take the end of thermistor ([1-4])|(Let go of it)", flat):
             self.world.command(f"finger {held[1] or 'off'}")
         if "it presses with" in flat:
@@ -51,6 +96,8 @@ class Script(Person):
         if self.board and self.board.identity:
             self.board.run(0.3)
         flat = " ".join(prompt.split())
+        self._order(flat)
+        self._hands(flat)
         assert self.heard[-20:].count(prompt) < 10, f"the answer to this is not accepted: {flat}"
         for part, answer in self.answers.items():
             if part in flat:

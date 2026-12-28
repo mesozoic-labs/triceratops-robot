@@ -156,9 +156,10 @@ the run, and ask the maker about what failed: 0x92 is the question for the angle
 time of silence after which the motor switches itself off. No other command moves this motor before you have changed
 something, written it down and seen a good run. A second try that goes well by itself does not count.
 
-**If much more current flows in one place or in one direction,** something rubs. Power off, turn the face plate by
-hand, look at [step 5 of chapter 4](04-build-the-rig.md#step-5-spacers-and-face-plate). The same if it scrapes, clicks
-or whistles. If the noise comes from inside a new motor, send the shop a recording.
+**If much more current flows in one place or in one direction,** something rubs. Red button. When the voltmeter is dark,
+OUTPUT off. Then turn the face plate by hand, and look at [step 5 of chapter
+4](04-build-the-rig.md#step-5-spacers-and-face-plate). The same if it scrapes, clicks or whistles. If the noise comes
+from inside a new motor, send the shop a recording.
 
 **Record the sound with your phone,** from one meter away: start `first-motion` once more for it. Keep the file with
 the motor's serial number. Nobody can tell you yet how a healthy one sounds. Your recording is what you compare with
@@ -169,8 +170,8 @@ when it sounds different one day.
 The maker does not say whether the motor's angle grows with the clock or against it. If this is wrong, a leg runs into
 its stop with full force. So you look, five times.
 
-1. Red button, voltmeter dark, OUTPUT off, sheet out. Stick a piece of tape on the rim of the face plate and put the
-   sheet back.
+1. Red button. When the voltmeter is dark, OUTPUT off. Then lift the sheet out, stick a piece of tape on the rim of the
+   face plate, and put the sheet back. Hand out, button back.
 
    ![Seen from the front: tape to the left means a, tape to the right means c](images/drives/direction.svg)
 
@@ -191,8 +192,8 @@ the answer once more with the lever arm.
 A leg finds its zero only once, with pins ([chapter 13](13-zero-and-test-the-leg.md)). That is worth something only if
 the motor still knows its angle after the power was off, and also when somebody moved it meanwhile.
 
-1. Power off as before, sheet out. Draw a fine pencil line across the rim of the face plate and on across the plate
-   behind it. Sheet back in.
+1. Red button. When the voltmeter is dark, OUTPUT off. Then lift the sheet out, and draw a fine pencil line across the
+   rim of the face plate and on across the plate behind it. Put the sheet back. Hand out, button back.
 2. Start the test and do what it says. It switches off twice. The second time you turn the face plate by hand, by about
    a quarter of a turn. Then the motor turns itself back to where it believes the line is.
 
@@ -326,9 +327,10 @@ python -m trike_bench hold
    program does not begin before all three give a number.
 
    **They all look alike, and with 2 and 3 swapped the answer is 12 to 19 % too good** (simulated). So before the first
-   run with a motor you hold the end of number 3 between two fingers, until the program says which one gets warm. While
-   the motor presses, housing, plate and air have to be warm in this order. If they are not, or if the air climbs by
-   more than 4 °C, the run ends and does not count.
+   run with a motor the program asks for the red button and waits until the power is off. Then you hold the end of
+   number 3 between two fingers, until it says which one gets warm. Hand out, button back. While the motor presses,
+   housing, plate and air have to be warm in this order. If they are not, or if the air climbs by more than 4 °C, the
+   run ends and does not count.
 2. **The air has to stand still.** Every fan, heater and air conditioner off, window and door closed, and nothing around
    the motor but the tape of thermistor 1. Moving air cools the motor, and the answer gets up to 8 % too good
    (simulated). No number shows that afterward.
@@ -340,14 +342,15 @@ python -m trike_bench hold
 5. **Do it in three positions,** because a motor that stands still heats its windings unevenly: `built`, `out` and `in`.
    First as built. Then with the upper rod end one full turn farther out than as built. Then one full turn farther in
    than as built, and that is **two full turns in** from where it was the second time. To turn it:
+   - red button. When the voltmeter is dark, OUTPUT off;
    - **wait until motor and plate both show less than 45 °C** (the first two temperatures in the line of `watch.py`).
-     That can take an hour. Switch OUTPUT off for it. The thermistors go on working without the 48 V;
-   - red button, voltmeter dark, OUTPUT off, sheet out;
+     That can take an hour. The thermistors go on working without the 48 V;
+   - then lift the sheet out;
    - take the upper M8 × 40 out and swing the load line to the right;
    - **hold the load cell at its upper block** while you loosen the upper thin nut. It is made for pull, not for twist,
      and nobody sees from outside that it has been twisted. Turn the rod end by full turns, and tighten the nut again,
      still with your hand on the upper block;
-   - swing the line back, put screw, washers and locknut in as before, and the sheet.
+   - swing the line back, put screw, washers and locknut in as before, and the sheet. Hand out, button back.
 
    The program feels at its first gentle push whether the arm stands somewhere else than before. If nobody has turned
    the rod end, it says so and does not begin.
@@ -393,8 +396,10 @@ once, not a promise.
 
 ### The other hole of the arm
 
-1. Red button, voltmeter dark, OUTPUT off, sheet out. Hang the load line into the other hole, with its bracket in the
-   place that [step 10, point 7](04-build-the-rig.md#step-10-the-lever-arm-and-the-load-cell-setup-a) names for it.
+1. First take the power off and let it cool: [before every
+   change](04-build-the-rig.md#later-change-the-setup-for-a-test). Then hang the load line into the other hole, with its
+   bracket in the place that [step 10, point 7](04-build-the-rig.md#step-10-the-lever-arm-and-the-load-cell-setup-a)
+   names for it.
 2. For an X4:
 
    ```bash
@@ -416,7 +421,8 @@ of the load line makes the arm swing faster, and the result gets sharper.
 
 ## Part 4: Free again
 
-Take arm and load line off. Nothing sits on the face plate. From now on the board knows this motor and lets it turn
+First take the power off and let it cool: [before every change](04-build-the-rig.md#later-change-the-setup-for-a-test).
+Then take arm and load line off. Nothing sits on the face plate. From now on the board knows this motor and lets it turn
 fast.
 
 ### The rest of the scaling, and the test that listens
@@ -483,8 +489,8 @@ The answer comes with the disc.
 ![Setup B: the steel disc on the face plate](images/rig/setup-b.png)
 
 Mount the disc after [step 9 of chapter 4](04-build-the-rig.md#step-9-the-steel-disc-setup-b). Before that, weigh it
-without its ring, and measure how wide and how thick it is. An error of 1 % in the weight is an error of 1 % in the
-result.
+without its ring, measure how wide and how thick it is, and write the numbers down: `inertia` asks for them. An error of
+1 % in the weight is an error of 1 % in the result.
 
 ```bash
 python -m trike_bench first-braking
@@ -529,8 +535,9 @@ as a check, not as a decision.
 python -m trike_bench brake
 ```
 
-Begin with a loose spring. The motor turns with 5, 10, 20 and 30 rpm to both sides. To press harder: red button, dark
-voltmeter, OUTPUT off, then a quarter turn at the nut. Stop when it smells burnt.
+Begin with a loose spring. The motor turns with 5, 10, 20 and 30 rpm to both sides. To press harder: red button. When
+the voltmeter is dark, OUTPUT off. Then a quarter turn at the nut, with the wrench only: the disc may be hot. Hand out,
+button back. Stop when it smells burnt.
 
 The gear takes its friction before the cork gets anything, and at a small torque that is a large part. So the program
 adds what `torque-constant` has found. Right when torque at the cork and friction together are **0.90 to 1.10 times what

@@ -93,7 +93,7 @@ everything.
 
    ```text
    VIRTUAL board at /tmp/trike_board
-   The board gives its permit. Press START and let it go. Then switch OUTPUT of the 48 V supply on.
+   The board gives its permit. OUTPUT of the 48 V supply off. Press START and let it go. Then switch OUTPUT on.
    Bus 0, CAN number  1 (dut): X4-P36-36-E-L, 25 °C, 48.0 V
    1 motor found. Two motors with the same number answer at the same time and may look like one or like none.
    ```

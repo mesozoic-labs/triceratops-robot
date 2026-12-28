@@ -20,7 +20,7 @@ from pathlib import Path
 import yaml
 
 from . import link_messages as msg
-from .board import FULL, Board, Gone, Stopped, Trouble, why
+from .board import FULL, HAND_IN, HAND_OUT, Board, Gone, Stopped, Trouble, why
 from .book import Book, Grave, asks, plain, today
 from .drives import name_of, version_of
 from .log import Log, Run, felt, older
@@ -103,17 +103,18 @@ class Session:
         try:
             self.board.begin()
             if self.board.cleared:
-                self.person.tell(f"The board had stopped before: {self.board.cleared}. That is cleared now. The "
-                                 "power comes back only when you press START.")
+                self.person.tell(f"The board had stopped before: {self.board.cleared}. That is cleared now. The power "
+                                 "stays away until this program asks for it.")
             self._same_world()
             self.person.board = self.board
-            self.board.choose(self.profile)
             if self.profile == "bench":
                 self._day()
                 if self.command not in ("find", "setup-drive"):     # they look for one
                     # No motor tells its serial number. If somebody has changed it, only a person can see that
                     self.person.tell(f"This program believes: {self.book.in_words(self.book.on_rig())} is on the rig.")
             self._open_troubles()
+            if self.profile != "bench":         # on the rig the permit comes with power(), after every question
+                self.board.choose(self.profile)
         except BaseException:
             self._end()
             raise
@@ -282,16 +283,19 @@ class Session:
     # --- power --------------------------------------------------------------------------------------------------------
 
     def power(self, needed: list[int] | None = None) -> None:
-        """Asks for START and for the 48 V, and waits for the drives."""
+        """Asks for START and for the 48 V, and waits for the drives. On the rig the board gives its permit only here.
+        Before that START does nothing, whatever a question makes somebody do behind the clear sheet."""
         board = self.board
+        if board.profile != self.profile:
+            board.choose(self.profile)
         slots = range(len(board.slots)) if needed is None else needed
         if not board.powered():
             if self.profile == "bench":
                 if board.sees(msg.Input.STOP_REQUESTED):        # on the leg it does so until somebody presses START
                     self.person.tell("The board sees a stop. OUTPUT off. Turn the red button back. If it is: chapter 5, "
                                      "test V14.")
-                self.person.tell("The board gives its permit. Press START and let it go. Then switch OUTPUT of the "
-                                 "48 V supply on.")
+                self.person.tell("The board gives its permit. OUTPUT of the 48 V supply off. Press START and let it "
+                                 "go. Then switch OUTPUT on.")
             else:
                 self.person.tell("The board gives its permit. Switch the output of the 48 V supply on. Press START and "
                                  "let it go.")
@@ -306,6 +310,24 @@ class Session:
                                                            else ""))
         board.run(3.0, lambda: all(Flag.MODEL_MATCHES in board.flags(i) for i in slots))    # they tell their names
         self._dark = None
+
+    @contextlib.contextmanager
+    def hands(self, back: bool = True) -> Iterator[None]:
+        """Whatever somebody does behind the clear sheet of the rig in the middle of a program happens in here: behind
+        the red button, with the voltmeter dark. The program sees both. The board gives no permit meanwhile, so START
+        alone does not bring the power back. back: whether it is needed again at once. A leg has leg.hands()."""
+        self.person.tell(HAND_IN)
+        if not self.board.run(300.0, lambda: self.board.sees(msg.Input.STOP_REQUESTED)):
+            raise Trouble("Nobody pressed the red button.")
+        self.goes_dark()
+        if self.board.state == State.FAULT:
+            self.board.request(msg.Action.CLEAR)
+        self.board.choose("")
+        yield
+        self.person.tell(HAND_OUT)
+        if back:
+            self.board.choose(self.profile)
+            self.recover()
 
     def recover(self, needed: list[int] | None = None) -> None:
         """After a stop button: power back on, and on the rig the motor's calibration, which the board has forgotten."""

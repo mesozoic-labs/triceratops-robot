@@ -22,7 +22,7 @@ import numpy as np
 from . import link_messages as msg
 from . import rig
 from .arm import NOMINAL, motion, provisional, readings
-from .board import Stopped, Trouble
+from .board import HAND_IN, Stopped, Trouble
 from .book import Book, Grave
 from .log import Run
 from .robot import CONTROL
@@ -78,9 +78,9 @@ def let_go(s: Session, by: str, ways: list) -> None:
                 raise Grave("PRESS THE RED BUTTON. The motor was told to let go, and it goes on turning. "
                             + NOTHING_ELSE, f"told to let go ({by}), it went on turning", of_motor=True)
         return
-    raise Trouble(f"The motor does not turn with {most:g} N·m. Red button, OUTPUT off. When the voltmeter is dark, "
-                  "turn the face plate by hand, ten times both ways. Does something hold it, or rub? If it turns, the "
-                  "grease was stiff: do `first-motion` once more.")
+    raise Trouble(f"The motor does not turn with {most:g} N·m. {HAND_IN} Then turn the face plate by hand, ten times "
+                  "both ways. Does something hold it, or rub? If it turns, the grease was stiff: do `first-motion` "
+                  "once more.")
 
 
 def in_motion_mode(s: Session, scales: dict, most: float):
@@ -167,8 +167,8 @@ def analyze(run: Run) -> dict:
     slow = [r for r in rows if abs(r["rpm"] - r["wanted_rpm"]) > 0.1 * abs(r["wanted_rpm"]) + 0.3]
     if slow:
         why.append("asked for " + ", ".join(f"{r['wanted_rpm']:g}" for r in slow) + " rpm, it turned with "
-                   + ", ".join(f"{r['rpm']:.1f}" for r in slow) + ". Something rubs. With the voltmeter dark, turn the "
-                   "face plate by hand, ten times both ways: does it touch the sheet, or a screw?")
+                   + ", ".join(f"{r['rpm']:.1f}" for r in slow) + f". Something rubs. {HAND_IN} Then turn the face "
+                   "plate by hand, ten times both ways: does it touch the sheet, or a screw?")
     told = switched_off(run, [d for _, d in rig.parts(run, "COAST")])
     off = sum(told)
     if len(rows) < 6 or len(told) < 3:

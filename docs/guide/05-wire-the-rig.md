@@ -1090,14 +1090,15 @@ The motor is on the rig, with nothing but the face plate at its output, and the 
 | Test | One probe on | Other probe on, one after the other | Right | If not, look at |
 | --- | --- | --- | --- | --- |
 | V31 | **Everything off, 10 seconds after the voltmeter went dark. Then plug in the motor.**<br>WH: 2 | WL: 2 | 57 to 63 Ω | 38 to 42: the motor has its own resistor. Take R13 out, then it is 57 to 63. 118 to 122: R12 or R13 is loose, or R13 was taken out for another motor: put it back |
-| V32 | **START, then OUTPUT on.**<br>XD1: F | XD0: F | 47 to 48.5 V | lamp CC on the supply: OUTPUT off, pull the motor's plug, test again without it |
+| V32 | **START, then OUTPUT on.**<br>XD1: F | XD0: F | 47 to 48.5 V | lamp CC on the supply: red button. When the voltmeter is dark, OUTPUT off. Then pull the motor's plug, and test again without it |
 <!-- end -->
 
 5. Do V31. Then strip on, and turn the red button back.
 6. Start `watch.py permit`. START, then OUTPUT on. The motor stands still and makes no loud noise. The supply shows less
    than 0.5 A. The line ends with `motor answers`. Do V32. **Write down the amperes,** and once more those without the
-   motor's plug (OUTPUT off before you pull it). The difference is what a motor takes when it does nothing. The robot
-   will have twelve of them, and its plan counts on 0.03 A for each (estimated).
+   motor's plug. Before you pull it: red button. When the voltmeter is dark, OUTPUT off. Plug it in again in the same
+   way. The difference is what a motor takes when it does nothing. The robot will have twelve of them, and its plan
+   counts on 0.03 A for each (estimated).
 7. OUTPUT off. End the program. Close the door and do the test of the day once more, this time with "y" for the motor.
 8. Set the current limit of the supply to **10 A**. Check once more: 48.0 V, protection 52 V. Lock its buttons if it can
    do that. Write on it: "48 V, limit 10 A, protection 52 V".
@@ -1121,7 +1122,7 @@ this number.
 | Power on | strip on, the program gives its permit, then START, then OUTPUT on |
 | After a stop | OUTPUT off, red button back, START, OUTPUT on |
 | Before you reach in | red button, the voltmeter goes dark, OUTPUT off |
-| At the end | the same, then strip off |
+| At the end | the same, then strip off and both mains plugs out |
 
 START comes before OUTPUT, because K1 then closes without current. The other way round works too, but costs its contacts
 a small arc each time.
@@ -1130,7 +1131,7 @@ a small arc each time.
 would come back at once. The last step of the test of the day is the only exception: it looks for just that.
 
 **Once a month, and after every change in the box,** repeat these rows of part D. The test of the day is blind to what
-they find. Everything off, voltmeter dark, motor unplugged:
+they find. Both mains plugs out, voltmeter dark, motor unplugged:
 
 <!-- table: monthly -->
 | Test | One probe on | Other probe on, one after the other | Right | If not |

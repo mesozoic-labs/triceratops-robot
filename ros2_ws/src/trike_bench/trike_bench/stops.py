@@ -79,8 +79,9 @@ def measure(s: Session, o) -> None:
         s.power()
         what, go = "The leg holds where it is and sways by a few degrees", sway
     relay = "" if bench else f"The stop relay is set to {'1.5' if o.sit_down else '0'} s. "
+    again = "OUTPUT off, red button back, START, OUTPUT on" if bench else "you turn it back and press START"
     s.person.confirm(f"{relay}{what}. The program tells you when to press the {o.button}, {o.times} times. Wait a "
-                     "little, now longer, now shorter. After each press you turn it back and press START.")
+                     f"little, now longer, now shorter. After each press: {again}.")
     s.record("free" if bench else "C" if o.standing else "A", button=o.button, times=o.times,
              **({} if bench else {"sit_down": o.sit_down}))
     if not bench:

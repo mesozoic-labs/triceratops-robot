@@ -13,7 +13,7 @@ import numpy as np
 
 from . import link_messages as msg
 from . import rig
-from .board import Trouble
+from .board import HAND_IN, HAND_OUT, Trouble
 from .book import Book
 from .log import Run
 from .robot import CONTROL
@@ -25,8 +25,8 @@ DEGREE = math.radians(1.0)
 # --- direction --------------------------------------------------------------------------------------------------------
 
 def measure_direction(s: Session, o) -> None:
-    if not s.person.yes("With the power off: stick a piece of tape on the rim of the face plate, so that you see it "
-                        "turn, and put the sheet back. Is it there?"):
+    if not s.person.yes(f"{HAND_IN} Then stick a piece of tape on the rim of the face plate, so that you see it turn, "
+                        f"and put the sheet back. {HAND_OUT} Is the tape there?"):
         raise Trouble("Without the tape nobody sees which way the plate turns.")
     rig.begin(s, "free")
     s.person.confirm("The motor turns the bare face plate five times by a quarter of a turn, with 7 rpm, sometimes to "
@@ -74,8 +74,8 @@ SAME = 0.5                  # degrees that the angle may differ after a power cu
 
 
 def measure_remember(s: Session, o) -> None:
-    if not s.person.yes("With the power off: draw a fine pencil line across the rim of the face plate and onto the "
-                        "plate behind it, and put the sheet back. Is it there?"):
+    if not s.person.yes(f"{HAND_IN} Then draw a fine pencil line across the rim of the face plate and onto the plate "
+                        f"behind it, and put the sheet back. {HAND_OUT} Is the line there?"):
         raise Trouble("The line is needed. Without it nobody sees whether the motor is wrong.")
     rig.begin(s, "free")
     s.record("free")
@@ -88,10 +88,10 @@ def measure_remember(s: Session, o) -> None:
     s.drive_on_rig()
     s.mark("ANGLE", f"after={rig.own_angle(s):.6f}")
 
-    s.person.enter("Second: does it notice when somebody turns it meanwhile? Switch OUTPUT off and press the red "
-                   "button. When the voltmeter is dark, lift the sheet out and turn the face plate by hand, by about a "
-                   "quarter of a turn. Put the sheet back.")
-    s.recover()
+    s.person.tell("Second: does it notice when somebody turns it meanwhile?")
+    with s.hands():
+        s.person.enter("Lift the sheet out and turn the face plate by hand, by about a quarter of a turn. Put the "
+                       "sheet back.")
     now = rig.own_angle(s)
     s.mark("ANGLE", f"turned={now:.6f}")
     s.mark("QUARTER", "yes" if s.person.yes("Did you turn it about as far as from 12 to 3 on a clock?") else "no")

@@ -55,7 +55,8 @@ class RigBoard(threading.Thread):
 
     def power_on(self, seconds: float = 120) -> None:
         self._board.choose("bench")
-        print("The Teensy gives its permit. Press START and let it go. Then switch OUTPUT of the 48 V supply on.")
+        print("The Teensy gives its permit. OUTPUT of the 48 V supply off. Press START and let it go. Then switch OUTPUT "
+              "on.")
         if not self._board.wait(seconds, lambda s: s.closed and s.bus > watch.FULL[0]):
             raise Wrong("There is no 48 V behind the contactor. python3 electrical/rig/watch.py test finds the reason.")
         self.start()

@@ -49,7 +49,10 @@ class Stopped(Trouble):
         self.faults = msg.Fault(faults)
 
 
-REASONS = {     # what a person can do about it
+# The words before and after a hand goes behind the clear sheet: the same on every screen and in every chapter
+HAND_IN, HAND_OUT = "Red button. When the voltmeter is dark, OUTPUT off.", "Hand out, button back."
+
+REASONS = {     # what a person can do about it. How the power comes back is said by Session.power() alone, in its order
     "STOP_REQUEST": "somebody pressed the red button, or the stop circuit opened",
     "HOST_TIMEOUT": "this program was silent for too long: the computer is too busy",
     "DRIVE_LOST": "a drive does not answer: its plug, its power, its CAN wires",
@@ -65,7 +68,7 @@ REASONS = {     # what a person can do about it
     "WRONG_DRIVE": "a drive is not the model that belongs here, or two motors on the cable have the same number. See "
                    "python -m trike_bench setup-drive",
     "CAN_ERROR": "the CAN bus does not work: wires, terminating resistors",
-    "CONTACTOR_OPEN": "the contactor is open. Press START",
+    "CONTACTOR_OPEN": "the contactor is open",
     "SENSOR_LOST": "a sensor stopped answering, a motor stopped telling its angle, or its angle and its speed do not "
                    "fit together. In the first run of a motor that can mean that we read its speed in a wrong scale",
     "INTERNAL": "the firmware found a mistake of its own. Please report it",
@@ -175,8 +178,8 @@ class Board:
         """Two motors with one number obey together, and one of them may lie loose on the table."""
         if notice.event == getattr(msg.Event, "SAME_ID", None) and not self._warned:
             self._warned = True                 # once is enough: the end of the program listens too
-            raise Trouble(f"Two motors answer to the CAN number {notice.value:.0f}. Red button, OUTPUT off. Then look "
-                          "along every cable, and unplug all of them but one.")
+            raise Trouble(f"Two motors answer to the CAN number {notice.value:.0f}. {HAND_IN} Then look along every "
+                          "cable, and unplug all of them but one.")
 
     def _take(self, packet: framing.Packet) -> None:
         clock = packet.header.time_us

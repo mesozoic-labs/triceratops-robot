@@ -21,6 +21,7 @@ factory. Nothing turns in this chapter.
 | The motor rig with its box | Chapters [4](04-build-the-rig.md) and [5](05-wire-the-rig.md) are done to the end. **The setup is "free": nothing sits on the face plate** |
 | The computer | [Chapter 6](06-set-up-the-computer.md), parts A and B |
 | The Teensy in the rig | with the program of [chapter 7](07-flash-the-teensy.md) |
+| The photo of the motor's label | from [chapter 2](02-order-the-rig.md#when-the-parcels-arrive). On the rig nobody can read the label any more |
 | A felt pen that writes on metal | it lies beside the rig |
 
 ## Only one new motor on the cable
@@ -68,16 +69,17 @@ hand at a red button for it.
    | It says or asks | You do |
    | --- | --- |
    | `Has the test of the day passed today ...?` | `y`, if it has. It asks once a day |
-   | `Press START and let it go. Then switch OUTPUT ... on.` | that, in this order. The voltmeter lights up |
+   | `OUTPUT of the 48 V supply off. Press START and let it go. Then switch OUTPUT on.` | that, in this order. The voltmeter lights up |
    | `Found: CAN number 1, name ...` | Nothing yet. A motor tells only the first part of its name |
-   | `What is the serial number on its label?` | Type it as it stands there. No number? Choose a short name and write it on the motor |
+   | `What is the serial number on its label?` | Type it from your photo. **The motor has power now, so no hand goes there.** No number? Choose a short name. The pen comes in step 4 |
    | `... knows a motor ... already ... Is it the same one?` | `y` only if it is the very same motor. A new one needs a name of its own |
-   | `Does its label say RMD-X4-P36-36-E-L?`, or `RMD-X6-P20-60-E?` | Read the label to its last letter, then `y` or `n`. **The usual mistake:** an X6-P20-50 fits the same plates, but it is weaker, and its results do not count for the robot |
+   | `Does its label say RMD-X4-P36-36-E-L?`, or `RMD-X6-P20-60-E?` | Read it on the photo, to the last letter, then `y` or `n`. **The usual mistake:** an X6-P20-50 fits the same plates, but it is weaker, and its results do not count for the robot |
 
-   Right when it ends with `Write "CAN 1" on the motor.`
+   Right when it ends with `Then write "CAN 1" on the motor.`
 
-4. Write `CAN 1` on the motor with the pen.
-5. Switch OUTPUT off. **Do this after every command from now on, and switch it on when the next one asks for it.**
+4. Red button. When the voltmeter is dark, OUTPUT off. Then lift the sheet out and write `CAN 1` on the motor with the
+   pen, and the short name if it has no number. Put the sheet back. Hand out, button back.
+5. **From now on switch OUTPUT off after every command,** and on again when the next one asks for it.
 
 What has happened: the file `calibration/rig.yaml` now has an entry for this motor. It holds all settings with which it
 came from the factory, because nobody can read them again later. The motor was also told to switch itself off when it
@@ -103,8 +105,8 @@ You do not need it for anything in this guide. If you use it, three things to kn
 | You see | Do this |
 | --- | --- |
 | `No motor answers` | Its plug, the CAN wires: tests T52 to T55 and V31 of [chapter 5](05-wire-the-rig.md#part-d-tests-without-power) |
-| `There is more than one motor` | Unplug all but one |
-| `Two motors answer to the CAN number 1`, or the CAN bus has errors, or the name changes from one try to the next | Two motors with the same number are on the cable. Red button, OUTPUT off. Look along every cable, and unplug all but one |
+| `There is more than one motor` | Red button. When the voltmeter is dark, OUTPUT off. Then unplug all but one |
+| `Two motors answer to the CAN number 1`, or the CAN bus has errors, or the name changes from one try to the next | Two motors with the same number are on the cable. Red button. When the voltmeter is dark, OUTPUT off. Then look along every cable, and unplug all but one |
 | `The motor should have number 8 now, but these answer: 1` | It has not started anew. Switch OUTPUT off until the voltmeter is dark, wait ten seconds, switch it on, then `find` |
 | `The motor does not tell a name that the board knows` | An older program inside the motor. That is no fault. `setup-drive` then asks what its label says, and the board holds the motor to the limits of an X4 (3 N·m for now), also an X6. [Send us](https://github.com/mesozoic-labs/triceratops-robot/issues) what `find` shows, so that the board learns the name |
 | `No power after three minutes` | The red button turned back, then START, then OUTPUT. The program tells the voltage that the board measures |
@@ -152,8 +154,9 @@ The first leg is the rear left one. `roll` swings it sideways, `pitch` forward a
 
    Right when it says `The motor has the number 8 now.`
 
-4. Cross out `CAN 1` on the motor and write the new number and the place, for example `CAN 8, rl pitch`.
-5. OUTPUT off, red button pressed, voltmeter dark.
+4. Red button. When the voltmeter is dark, OUTPUT off. Then lift the sheet out, cross out `CAN 1` on the motor, and
+   write the new number and the place, for example `CAN 8, rl pitch`.
+5. Leave the red button pressed until the motor is off the rig.
 
 Before you take the motor off the rig:
 

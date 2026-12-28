@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import rig
-from .board import Trouble
+from .board import HAND_IN, Trouble
 from .disc import need_full
 from .log import Run, felt
 from .person import between
@@ -62,7 +62,8 @@ def analyze(run: Run) -> dict:
                      "torque": float(load.mean()), "torque_ripple": float(load.std()), "current_A": float(amps),
                      "motor_C": float(np.nanmean(d["drive_temp_C"][late]))})
     turned = [r for r in rows if abs(r["rpm"]) > 0.5 * abs(r["wanted_rpm"])]
-    why = [] if rows and len(turned) == len(rows) else ["the cork held the motor fast. Power off, then loosen the nut"]
+    why = [] if rows and len(turned) == len(rows) else [
+        f"the cork held the motor fast. {HAND_IN} Then loosen the nut"]
     # Both ways together: then it does not matter where the zero of the load cell is. The gear's friction takes its part
     # before the cork does, and at a small torque that is a large part
     both = []

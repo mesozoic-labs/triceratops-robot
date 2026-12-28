@@ -12,7 +12,7 @@ import numpy as np
 
 from . import heat, rig
 from . import link_messages as msg
-from .board import Stopped, Trouble
+from .board import HAND_IN, Stopped, Trouble
 from .book import NEEDED, RESULTS, Book, Grave, today
 from .log import Run
 from .person import between
@@ -286,6 +286,8 @@ def disc(s: Session) -> dict:
             f"Is it still the disc of {known['mass']:g} kg, {known['outside_mm']:g} mm wide and "
             f"{known['thick_mm']:g} mm thick?"):
         return known
+    s.person.tell("Now the four numbers of the disc, from your note of before it went on the rig. No note? "
+                  f"{HAND_IN} Then take it off and measure it.")
     while True:
         known = {"mass": s.person.number("What does the steel disc weigh, in kg? Weigh it without the ring, on the scale "
                                          "that weighed the weights for `load-cell`.", 1.0, 8.0),
@@ -332,11 +334,13 @@ def swing(s: Session, value: float, turns: int) -> None:
 
 
 def measure_inertia(s: Session, o) -> None:
-    setup = rig.begin(s, "free", "B")
+    setup = rig.stands(s, "free", "B")
+    need_clamp(s, setup == "B")
+    known = disc(s) if setup == "B" else None       # before the power comes: who has no note measures it now
+    s.power([0])
+    s.drive_on_rig()
     need_full(s)
     kind = rig.model(s)
-    need_clamp(s, setup == "B")
-    known = disc(s) if setup == "B" else None
     added = feels_like(known) if known else 0.0
     before = s.older("inertia", s.serial)
     chosen = o.torque or next(([p["torque"] for p in r.result["parts"]] for r in reversed(before)

@@ -561,6 +561,8 @@ button back.
 
 ### Step 9. The steel disc (setup B)
 
+First take the power off and let it cool: [before every change](#later-change-the-setup-for-a-test).
+
 The disc is the known inertia. The test compares how fast the drive speeds up with it and without it. Your own disc is
 the reference, so weigh and measure it.
 
@@ -598,6 +600,8 @@ for dirt or a burr between disc, ring and face plate.
 flat face, and comes loose.
 
 ### Step 10. The lever arm and the load cell (setup A)
+
+First take the power off and let it cool: [before every change](#later-change-the-setup-for-a-test).
 
 > [!CAUTION]
 > **Never power a drive while the arm is fitted but not tied to the load cell.** The arm would whirl around with the
@@ -669,6 +673,8 @@ slipped on the output. Take it off, clean the faces and do step 5 again with six
 
 ### Step 11. The brake (setup C, an extra)
 
+First take the power off and let it cool: [before every change](#later-change-the-setup-for-a-test).
+
 You need this only to find out what a drive holds while it turns slowly. The disc stands still, tied to the load cell. A
 spring presses it on a ring of cork that turns with the drive.
 
@@ -712,9 +718,10 @@ spring presses it on a ring of cork that turns with the drive.
 7. Turn the nut only while the drive has no power. Try it first with an X4 and one turn.
 
 **Right when** the drive turns at 10 to 30 rpm and the load cell shows a torque that stays within a tenth. **If the
-drive stands still,** the cork grabs: press the stop button and loosen the nut by half a turn. **If the torque keeps
-falling,** the cork wears or gets hot: let it cool for an hour, then tighten by a quarter turn. After half an hour of
-braking the disc can be 60 °C warmer than the room near the cork, and it has no sensor. Open a window when it smells.
+drive stands still,** the cork grabs. Red button. When the voltmeter is dark, OUTPUT off. Then loosen the nut by half a
+turn, with the wrench only: the disc may be hot. **If the torque keeps falling,** the cork wears or gets hot: let it
+cool for an hour, then tighten by a quarter turn. After half an hour of braking the disc can be 60 °C warmer than the
+room near the cork, and it has no sensor. Open a window when it smells.
 
 ### Put the X6 on the rig
 

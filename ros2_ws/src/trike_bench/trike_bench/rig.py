@@ -12,7 +12,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import link_messages as msg
-from .board import Trouble
+from .board import HAND_IN, Trouble
 from .book import Grave, today
 from .log import Run, cell_mean
 from .robot import CONTROL, DRIVES, RIG
@@ -24,14 +24,14 @@ SETUPS = {
     "B": "the disc sits on the face plate",
     "C": "the disc stands still, held by the load cell, and a spring presses it on the cork ring",
 }
-WHERE = "Another setup: docs/guide/04-build-the-rig.md shows how to change it. Power off first."
+WHERE = f"Another setup? {HAND_IN} Then docs/guide/04-build-the-rig.md shows how to change it."
 OTHER = "Another motor needs this first: python -m trike_bench setup-drive"
 
 
-def begin(s: Session, *setups: str, first: bool = False) -> str:
-    """Asks how the rig stands, then for power, and tells the board what is known about the motor. Returns the setup.
-    first: this is the first run of a motor, on which everything else rests."""
-    serial = s.serial or s.book.on_rig()
+def stands(s: Session, *setups: str, first: bool = False) -> str:
+    """Asks how the rig stands, before the power comes. Returns the setup. first: this is the first run of a motor, on
+    which everything else rests."""
+    serial = s.serial = s.serial or s.book.on_rig()
     motor = s.book.in_words(serial)
     for t in [] if first else s.book.troubles(serial, still_open=True):
         if t["test"] == "first-motion":
@@ -49,6 +49,12 @@ def begin(s: Session, *setups: str, first: bool = False) -> str:
         alone = ", and no other motor has a cable in it" if first else ""   # new motors all obey the same number
         if not s.person.yes(f"Is this so: {motor} is on the rig, and {SETUPS[setup]}{alone}?"):
             raise Trouble(f"This test needs it.\n{WHERE}\n{OTHER}")
+    return setup
+
+
+def begin(s: Session, *setups: str, first: bool = False) -> str:
+    """The same, then it asks for power and tells the board what is known about the motor."""
+    setup = stands(s, *setups, first=first)
     s.power([0])
     s.drive_on_rig()
     return setup
@@ -268,9 +274,9 @@ def push(s: Session, cell: Cell) -> dict:
                       "change. Is the cable of the load cell connected (XM 5 to 8)? Is the load line hung in?")
     if felt < -0.1 and known:
         raise Trouble("The load cell feels the push the other way round" + (
-            ": its two signal wires are swapped, green and white (terminals XM 7 and 8). Swap them, with the 48 V off. The "
-            "motor is fine." if "direction" in s.motor else ", and nobody knows yet which way this motor turns. That comes "
-            "first: python -m trike_bench direction, with nothing but the face plate on the motor."))
+            f": its two signal wires are swapped, green and white (terminals XM 7 and 8). {HAND_IN} Then swap them. "
+            "The motor is fine." if "direction" in s.motor else ", and nobody knows yet which way this motor turns. "
+            "That comes first: python -m trike_bench direction, with nothing but the face plate on the motor."))
     if abs(felt) > 1.6 * value:
         raise Trouble(f"The motor pushed with {value:g} N·m, and the load cell felt {abs(felt):.2f} N·m. That is more "
                       "than any reading of the manual explains. Look first whether the load line hangs in the hole "

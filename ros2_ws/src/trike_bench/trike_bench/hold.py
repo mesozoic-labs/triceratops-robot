@@ -13,7 +13,7 @@ import numpy as np
 
 from . import drives, heat, rig
 from .arm import LEFT_OUT, amperes, arm, lever_options, sweep
-from .board import Trouble
+from .board import HAND_IN, Trouble
 from .book import Book
 from .disc import need_full
 from .log import Run, older
@@ -43,8 +43,8 @@ AROUND = ("housing (number 1)", "plate (number 2)")
 # K by which the plate has to be warmer than the air, and may be warmer than the housing, and by which the air may climb.
 # In healthy virtual motors the plate leads the air by 7 K or more from the tenth minute on
 ORDER, CLIMB, SETTLED = 3.0, 4.0, 10.0
-AGAIN = (f"Before anybody touches motor, plate or arm: switch OUTPUT off and wait until motor and plate both show less "
-         f"than {COLD:g} °C, the first two temperatures in the line of electrical/rig/watch.py. That can take an hour.")
+AGAIN = (f"Nobody touches motor, plate or arm yet. {HAND_IN} Then wait until motor and plate both show less than "
+         f"{COLD:g} °C, the first two temperatures in the line of electrical/rig/watch.py. That can take an hour.")
 
 
 def options(parser) -> None:
@@ -241,7 +241,7 @@ def where(s: Session, done: dict[str, dict]) -> str:
                             + ".", list(POSITIONS), due)
     if place in done and not s.person.yes(f"`{place}` has been measured. The lower one of both results will count. "
                                           "Measure it once more?"):
-        raise Trouble("Turn the rod end, then start again.")
+        raise Trouble(f"{AGAIN} After that turn the rod end, and start again.")
     return place
 
 
@@ -276,7 +276,7 @@ def all_three(s: Session) -> None:
     """An hour hangs on the thermistors, and the motor. Does each one give a number, and one that can be right?"""
     s.board.run(0.2)
     if problem := broken(s.board.status.case_temperature):
-        raise Trouble(f"{problem} Nothing has moved. OUTPUT off before you look.")
+        raise Trouble(f"{problem} Nothing has moved. {HAND_IN} Then look.")
 
 
 def limp_current(s: Session) -> float:
@@ -292,7 +292,8 @@ def measure(s: Session, o) -> None:
         raise Trouble("--heat-speed is for the virtual board. A real motor gets warm at its own speed.")
     all_three(s)
     if not s.older("hold", s.book.on_rig()):
-        heat.find_by_finger(s, 3, "the one in the air")
+        with s.hands(back=False):
+            heat.find_by_finger(s, 3, "the one in the air")
     rig.begin(s, "A")
     need_full(s)
     all_three(s)

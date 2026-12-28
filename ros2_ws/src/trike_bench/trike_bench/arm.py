@@ -12,7 +12,7 @@ import numpy as np
 
 from . import link_messages as msg
 from . import rig
-from .board import Trouble
+from .board import HAND_IN, Trouble
 from .disc import need_full
 from .log import Run, cell_mean, felt
 from .person import between
@@ -255,8 +255,8 @@ FIRST_UNSURE = 0.12         # share by which the value with the first limit may 
 UNSURE = 0.03               # the same with the full torque, where friction counts little
 LEFT_OUT = 0.4              # share of the points that may lie far off: play takes up to a quarter with the first limit
 PEAK = (0.62, 0.8)          # times the maker's figure: peak amperes, 1 / sqrt(2). Or 110 mm / 160 mm
-BY_HAND = ("With the 48 V off, turn the bare motor by hand ten times both ways: that spreads the grease. Then take it "
-           "again")
+BY_HAND = (f"{HAND_IN} Then turn the bare motor by hand ten times both ways: that spreads the grease. After that take "
+           "it again")
 
 
 def analyze_constant(run: Run) -> dict:

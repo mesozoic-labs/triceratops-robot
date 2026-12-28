@@ -625,8 +625,8 @@ def test_a_question_that_nobody_answers(tmp_path, monkeypatch):
 
     monkeypatch.setattr("builtins.input", away)
     with Session("find", "bench", bench.book, Person(), world, tmp_path / "runs") as s:
-        log = s.record("A")
         s.power([0])
+        log = s.record("A")
         s.person.ask("Are you there?")
         back = s.board.time
         s.board.run(2.0)

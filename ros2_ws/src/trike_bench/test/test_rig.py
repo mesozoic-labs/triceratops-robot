@@ -15,9 +15,9 @@ import numpy as np
 import pytest
 from bench import Bench, Trouble
 
-from trike_bench import cli, delay, disc, drives, first, hold, report, rig
+from trike_bench import cli, delay, disc, drives, first, heat, hold, report, rig
 from trike_bench import link_messages as msg
-from trike_bench.board import Board
+from trike_bench.board import HAND_IN, REASONS, Board, why
 from trike_bench.log import Run, read
 from trike_bench.robot import CONTROL, DRIVES, RIG
 
@@ -85,7 +85,8 @@ def test_new_motor_gets_a_name_and_a_number(tmp_path):
     bench.run("setup-drive", "--for", "rl_pitch", answers={"serial number on its label": "A-17"}, deeds=power)
     entry = bench.book.content["drives"]["A-17"]
     assert (entry["can_id"], entry["for"]) == (8, "rl_pitch")
-    assert "id 8" in bench.world.command("status") or "8" in bench.world.command("status")
+    assert "The motor has the number 8 now." in bench.person.text
+    assert bench.person.text.endswith(f'{HAND_IN} Then write "CAN 8" on the motor.')
 
 
 def test_a_new_motor_with_the_name_of_an_old_one(tmp_path):
@@ -343,8 +344,6 @@ def turned_by_hand(bench, degrees):
     """What a person does behind the sheet while the power is off."""
     def deed(_):
         world, board = bench.world, bench.person.board
-        world.command("stop")
-        board.run(2.0)
         world.command(f"hand dut {angle(bench) + degrees}")
         board.run(1.5)
         world.command("hand dut off")
@@ -380,7 +379,8 @@ def test_remember_and_somebody_quick(tmp_path):
     result = bench.run("remember", answers={"by about a quarter": everything}, deeds=POWER_CUTS)
     assert result["good"] and result["turned_by_hand_deg"] == pytest.approx(100, abs=3)
     with pytest.raises(Trouble, match="Nobody pressed the red button"):
-        bench.run("remember", deeds=POWER_CUTS)
+        bench.run("remember", deeds=POWER_CUTS | {HAND_IN: "help"})
+    assert "Lift the sheet out" not in bench.person.text
     assert not bench.book.troubles()
 
 
@@ -1150,6 +1150,52 @@ def test_the_red_button_is_still_pressed_in(tmp_path):
 
 
 FAILS = {"PRESS THE RED": "set clamp 0", "RED BUTTON": "stop", "Turn the red button back": "release"}
+
+
+def test_after_the_red_button_output_goes_off_before_start(tmp_path, monkeypatch):
+    """A contact that is stuck would bring the 48 V back at once (SAFETY.md). But the board's reasons ended with "the
+    contactor is open. Press START", and the next program began with START as well."""
+    bench = Bench(tmp_path, 1)
+    bench.know()
+    with pytest.raises(Trouble, match="somebody pressed the red button"):
+        bench.run("first-motion", prepare=lambda world: world.later(6.0, "stop"))
+    assert "The board has noticed more than that" in bench.person.text
+    assert "START" not in bench.person.text.split("Type yes to start")[1]
+    assert not [reason for reason in REASONS.values() if "START" in reason]
+
+    begin, faults = Board.begin, msg.Fault.STOP_REQUEST | msg.Fault.CONTACTOR_OPEN
+
+    def after_a_crash(board):
+        identity = begin(board)
+        board.cleared = why(faults)
+        return identity
+
+    monkeypatch.setattr(Board, "begin", after_a_crash)
+    bench.run("first-motion", prepare=lambda world: world.command("stop"))
+    said = bench.person.text                                                # Script looks at every sentence of it
+    assert said.index("The board had stopped before: somebody pressed the red button") < said.index(
+        "OUTPUT off. Turn the red button back") < said.index("Press START")
+
+
+def test_start_does_nothing_while_a_finger_is_behind_the_sheet(tmp_path, monkeypatch):
+    """`hold` sent a finger to thermistor 3 while the board gave its permit. The virtual person presses START whenever
+    it works, and the 48 V came on."""
+    bench = Bench(tmp_path, 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    seen, plain = [], heat.find_by_finger
+
+    def watched(s, *more):
+        look = lambda status, _: seen.append((msg.Input(status.inputs), status.bus_voltage))        # noqa: E731
+        s.board.listeners.append(look)
+        plain(s, *more)
+        s.board.listeners.remove(look)
+
+    monkeypatch.setattr(heat, "find_by_finger", watched)
+    hold_in(bench, "built", by_hand(bench.real, 8.0))
+    inputs = {name for name, _ in seen}
+    assert len(seen) > 100 and all(msg.Input.STOP_REQUESTED in x for x in inputs), inputs
+    assert not any(x & (msg.Input.CONTACTOR_CLOSED | msg.Input.CONTACTOR_PERMITTED) for x in inputs), inputs
+    assert max(volts for _, volts in seen) < 20.0
 
 
 def test_a_clamp_that_works_only_with_the_supply(tmp_path):

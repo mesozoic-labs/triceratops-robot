@@ -59,8 +59,8 @@ class ForGood:
 
 def find_by_finger(s, number: int, place: str, ends: str = RIG_ENDS) -> None:
     """All thermistors look alike. With two that had changed places `hold` was 12 to 19 % too good (simulated). So
-    somebody holds the one at this place between two fingers: does this number get warm, and no other? It needs no 48 V.
-    place: where it sits. ends: where the leads of all of them end."""
+    somebody holds the one at this place between two fingers: does this number get warm, and no other? It needs no 48 V,
+    so it comes inside of hands(). place: where it sits. ends: where the leads of all of them end."""
     s.board.run(0.2)
     first = np.array(s.board.status.case_temperature, float)
     gains = lambda: np.nan_to_num(np.array(s.board.status.case_temperature, float) - first, nan=-99.0)   # noqa: E731
@@ -69,8 +69,8 @@ def find_by_finger(s, number: int, place: str, ends: str = RIG_ENDS) -> None:
         *_, second, best = sorted(gains())
         return best > FINGER and best - second > AHEAD_OF_ALL
 
-    s.person.tell(f"While the voltmeter is dark: take the end of thermistor {number}, {place}, between two dry fingers. "
-                  "Hold it until the program says which one gets warm.")
+    s.person.tell(f"Now take the end of thermistor {number}, {place}, between two dry fingers. Hold it until the "
+                  "program says which one gets warm.")
     if not s.board.run(120.0, one_leads):
         raise Trouble(f"No thermistor got {FINGER:g} K warmer than before. Hold the very end of number {number}, where the "
                       "two wires meet. In a room above 30 °C fingers do not warm it enough: wait for a cooler hour.")
