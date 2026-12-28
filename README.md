@@ -1,9 +1,5 @@
 # Triceratops robot
 
-**Only stage 1, the motor rig, is ready to be ordered and built.** The first leg is drawn and checked on the computer.
-Its order list comes next, so please order nothing for it yet.
-[Where it stands](hardware/triceratops_build/PAUSED.md).
-
 The build repository of the 60 cm Triceratops: a four-legged walking robot for education, interaction and entertainment.
 It is 60 cm tall at the top of the frill and 1.2 m long.
 
@@ -12,19 +8,23 @@ It is 60 cm tall at the top of the frill and 1.2 m long.
 **A dinosaur becomes a robot.** The leg is exactly as it is drawn. Whatever is not drawn yet still wears the skin of the
 living animal. [How this picture is made](docs/studio/README.md).
 
-**Nothing has been bought, built or measured yet.** Everything here is simulation, desk work and plans.
+**Nothing has been bought, built or measured yet.** Everything here is simulation, desk work and plans. Only the first
+stage is ready to be ordered and built: the motor rig, a stand on a table that tests one motor. The first leg is drawn
+and checked on the computer. Its order list comes next, so please order nothing for it yet.
+[Where it stands](hardware/triceratops_build/PAUSED.md).
 
 **It should do more than walk.** It will tilt its head at a stranger, bow, flinch at a noise and fall asleep.
 [Expression](docs/expression.md) shows the poses, says how much room, weight and power is kept for them, and how you add
-something of your own.
+something of your own. [Ten seconds of its moods, as a film](docs/images/robot/moods.mp4).
 
 **[Build your own](docs/guide/README.md):** what you can try today without spending anything, the stages to the finished
-robot, and every chapter. [What each stage costs](docs/steps.md) stands beside it. Read [Safety](SAFETY.md) before you
-buy anything.
+robot, and every chapter. [What each stage costs](docs/steps.md) stands beside it:
+[about $2,800](docs/steps.md#1-motor-rig) for the motor rig, [about $26,600](docs/steps.md) for all of them. Read
+[Safety](SAFETY.md) before you buy anything.
 
 **Something does not work, or you want to help?** [Contributing](CONTRIBUTING.md) says how.
 
-Why the robot is built like this: [build overview](hardware/triceratops_build/README.md),
+Why the robot is built like this: [each part has its page](docs/README.md),
 [decision log](hardware/triceratops_build/DECISION_LOG.md).
 
 ## What is here
@@ -37,10 +37,10 @@ Why the robot is built like this: [build overview](hardware/triceratops_build/RE
 | [`electrical/`](electrical/) | Wiring and stop circuits, what happens when something fails, and the [circuit board](electrical/pcb/README.md) for leg and robot with the files to order it |
 | [`firmware/`](firmware/) | The program that moves the motors and stops them when something goes wrong. It comes with a virtual board, so you can try it without any hardware |
 | [`ros2_ws/`](ros2_ws/) | The programs on the computer's side. They measure the motors, move the leg and connect the robot to ROS 2, the common software for robots. They run with the virtual board too |
-| [`calibration/`](calibration/), [`bench_data/`](bench_data/), [`measurements/`](measurements/) | Where the measured values of your robot and your raw recordings go. They stay on your computer. The third folder holds what builders have sent |
+| [`calibration/`](calibration/), [`bench_data/`](bench_data/), [`measurements/`](measurements/) | Where the measured values of your robot and your raw recordings go. They stay on your computer. The third folder waits for what builders send |
 | [`robot/`](robot/) | The definition of the robot that CAD, firmware and ROS 2 share |
 | [`simulation/`](simulation/) | The robot as designed today in MuJoCo, a free simulator. Look at it, let it bow, see what it weighs |
-| [`cad/head/`](cad/head/), [`electrical/head/`](electrical/head/), [`firmware/head/`](firmware/head/) | The head without its skin: it nods, turns, tilts, opens its mouth, blinks and moves its brows. It rests until the robot walks, and only its authors have checked it |
+| [`cad/head/`](cad/head/), [`electrical/head/`](electrical/head/), [`firmware/head/`](firmware/head/) | The head without its skin, drawn and not built: it is meant to nod, turn, tilt, open its mouth, blink and move its brows. It rests until the robot walks, and only its authors have checked it |
 | [`hardware/triceratops_build/`](hardware/triceratops_build/) | The build: decisions, parts, budget, bench plan, simulations, reviews and renders |
 | [`hardware/plem_trial/`](hardware/plem_trial/) | The plan for a small trial of PLEM, another way to move the motors. The robot does not wait for it |
 | [`hardware/triceratops_kickoff/`](hardware/triceratops_kickoff/) | The first parts list and plan |
@@ -70,7 +70,7 @@ You need Python 3.12 or 3.13. The code uses the `mesozoic-labs` package at the v
 an environment of its own:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt

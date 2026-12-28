@@ -57,7 +57,8 @@ These numbers carry the plan, and nobody has proved them:
 | **8. Tail, voice, lights, skin** | The finished animal | [room, weight and plugs](../expression.md) are kept for them |
 | **9. Spares, road case, barriers** | The first public demo | not planned in detail |
 
-**What each stage costs,** what that rests on, and where you can stop: [the stages and their costs](../steps.md).
+**What each stage costs,** what that rests on, and where you can stop: [the stages and their costs](../steps.md). The
+motor rig comes to [about $2,800](../steps.md#1-motor-rig), all stages together to [about $26,600](../steps.md).
 
 **You keep the motor rig.** Its frame carries the first leg later. After that it tests a motor that sounds odd, or the
 motors of your next robot.
@@ -69,8 +70,8 @@ measure: everything that the legs ask of you later, with one motor behind a clea
 evenings for the orders, and weeks of waiting for the parcels. For the other stages there is only a
 [first estimate](../steps.md#when-you-pay-and-when-it-walks).
 
-**The head can also be a project of its own,** on a stand on your desk, without rig and legs. Its guide is not written
-yet.
+**The head can also be a project of its own,** on a stand on your desk, without rig and legs. It costs
+[about as much as the rig](../../cad/head/README.md#what-it-costs). Its guide is not written yet.
 
 ### The gates
 
@@ -94,7 +95,7 @@ numbers. Walks are trained in [mesozoic-labs](https://github.com/mesozoic-labs/m
 
 Ten minutes. You need [Git](https://git-scm.com/downloads), [Python](https://www.python.org/downloads/) 3.12, 3.13 or
 3.14, and 700 MB of space. Open a terminal, a window for typed commands, and type these lines. On Ubuntu
-`sudo apt install git python3-venv` brings both.
+`sudo apt update && sudo apt install git python3-venv` brings both.
 
 ```bash
 git clone https://github.com/mesozoic-labs/triceratops-robot.git
@@ -117,6 +118,7 @@ middle of a turn. **Parts A and B of [chapter 6](06-set-up-the-computer.md) lead
 in the folder of the repository:
 
 ```bash
+sudo apt update
 sudo apt install build-essential cmake
 firmware/start_virtual_board.sh --profile bench --missing 2
 ```
@@ -164,7 +166,8 @@ If you like this, you will like the rig. If you do not, you know it before you h
 
 **In this order:** 1, 2, 3. While the parcels travel, 6 and 7. Then 4, 5, 8, 9.
 
-**Stage 2, the first hind leg.** You can read what is there. Do not order anything from it: the leg will change.
+**Stage 2, the first hind leg.** You can read what is there. Do not order anything from it yet: its order list comes
+next, and the numbers of your rig say which motors it gets.
 
 | Chapter | What you have at the end |
 | --- | --- |

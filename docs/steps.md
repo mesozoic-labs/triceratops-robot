@@ -85,9 +85,11 @@ After these stages you have something whole:
 <!-- end: stop -->
 
 **Start for less:** stage 0 costs nothing. Stage 1 can begin
-[with the smaller motor alone](guide/02-order-the-rig.md#what-it-costs-and-what-can-wait). And
-[the head on a stand](../cad/head/README.md) is a small project of its own for your desk, without rig and legs. Its
-guide is not written yet.
+[with the smaller motor alone](guide/02-order-the-rig.md#what-it-costs-and-what-can-wait).
+
+[The head on a stand](../cad/head/README.md) is a project of its own for your desk, without rig and legs. It is no
+cheaper than the rig: [likely $2,296](../cad/head/README.md#what-it-costs). Its guide is not written yet, so please do
+not order it yet.
 
 ## When you pay, and when it walks
 

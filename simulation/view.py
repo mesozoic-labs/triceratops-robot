@@ -121,7 +121,8 @@ def main() -> None:
         return
     kg = MASSES[args.mass]()
     model = load_model(**kg)
-    print(f"The robot weighs {model.body_subtreemass[1]:.1f} kg in this simulation.")
+    print(f"The robot weighs {model.body_subtreemass[1]:.1f} kg in this simulation. Not counted yet: heavier electric "
+          "parts, see simulation/CHANGES.md.")
     if args.picture:
         from PIL import Image
         Image.fromarray(picture(kg, args.name or ["stand"])).save(args.picture)

@@ -55,6 +55,9 @@ The poses of [expression.yaml](../robot/expression.yaml) have names too: `python
 all. On its way the robot keeps the limits of the real one: angles, speeds, torques and the distance between its legs.
 The sliders do not keep the distance: with them you can make the legs collide.
 
+**Make one of your own:** copy a pose under `poses:` in [expression.yaml](../robot/expression.yaml), change its name and
+its angles, and type the new name.
+
 **To end it,** close the window, or type `quit`.
 
 - **`--mass planned`** adds the parts that are planned for its expression, `--mass reserve` all that head, chest, back

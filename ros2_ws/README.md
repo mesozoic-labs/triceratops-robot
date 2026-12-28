@@ -180,7 +180,8 @@ joints and reads the joint states and the `imu`. It then runs in step with the d
 first try a node that publishes to a `forward_command_controller` will do. Let it begin in the pose in which the robot
 stands, or [the driver does not listen to it](#who-may-move-a-leg). The Teensy draws a straight line from one
 command to the next, as the simulation does in training. That costs up to 10 ms of delay, 5 ms on average, and belongs
-into the training.
+into the training. **See in [MuJoCo](../simulation/README.md#let-it-walk) whether it walks:** the virtual board has no
+floor for four legs, no body that can tip over and no `imu`. Its legs move in the air.
 
 **A joint, a limit, a motor.** Never here. Change [`robot/robot.yaml`](../robot/robot.yaml), run `python
 robot/generate.py`, and everything follows: CAD, firmware, model, tools. The tests say if something does not fit.

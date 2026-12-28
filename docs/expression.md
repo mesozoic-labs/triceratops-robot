@@ -833,7 +833,8 @@ sensor. It is only an example: nobody has built it.
      status: proposed, basis: "estimated"}
    ```
 
-6. **Write the tables again and ask the tests.** They add up mass and current, and check all boxes and poses.
+6. **Write the tables again and ask the tests.** They add up mass and current, and check all boxes and poses. They need
+   the environment of [`cad/`](../cad/README.md#install).
 
    ```bash
    python -m cad.body.tables
