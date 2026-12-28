@@ -147,8 +147,8 @@ plate with a weight on the cross.
 
 The leg carries itself and the carriage, 3.5 kg together. That is a little less than the 41 N that a hind foot of the
 finished robot of 18.5 kg carries while it stands (calculated). With the electric parts chosen so far the robot comes to
-about 20 kg. With the rig's steel disc on the carriage it is 7.4 kg. With wax in the slots the foot then presses with
-85 N while the leg stands up, nearly the 91 N of a hind foot in a trot.
+about 20 kg. With the rig's steel disc on the carriage the leg carries 7.4 kg. With wax in the slots the foot then
+presses with 85 N while the leg stands up, nearly the 91 N of a hind foot in a trot.
 
 - **Rub candle wax into the inner slots of the posts,** and only there: on the outside the brackets hold by friction.
   With dry slots and the disc the knee needs 16.6 of its 18.9 N·m to stand up, with wax 13.7 N·m (calculated).

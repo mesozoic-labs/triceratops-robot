@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from bench import Bench, Trouble
+from bench import Bench, Script, Trouble
 
 from trike_bench import cli, delay, disc, drives, first, heat, hold, report, rig
 from trike_bench import link_messages as msg
@@ -1175,6 +1175,62 @@ def test_after_the_red_button_output_goes_off_before_start(tmp_path, monkeypatch
     said = bench.person.text                                                # Script looks at every sentence of it
     assert said.index("The board had stopped before: somebody pressed the red button") < said.index(
         "OUTPUT off. Turn the red button back") < said.index("Press START")
+
+
+class Killed(BaseException):
+    """No program catches this one."""
+
+
+class UntilKilled:
+    """The port of a program that somebody kills: from that moment on not a word of it reaches the board."""
+
+    def __init__(self, world, seconds: float) -> None:
+        self.world, self.name, self.now, self.wait = world, world.name, world.now, world.wait
+        self.end = world.now() + seconds
+
+    def read(self) -> bytes:
+        if self.now() >= self.end:
+            raise Killed
+        return self.world.read()
+
+    def write(self, data: bytes) -> None:
+        if self.now() < self.end:
+            self.world.write(data)
+
+    def close(self) -> None:
+        pass
+
+
+@pytest.mark.parametrize("working", [True, False])
+@pytest.mark.parametrize(("command", "place"), [("first-motion", "free"), ("inertia", "disc")])
+def test_start_does_nothing_after_a_program_was_killed(tmp_path, command, place, working):
+    """The board keeps the profile of a program that died, and gives its permit to the next one that talks to it. So
+    START alone brought the 48 V back while the next one still asked what sits on the motor."""
+    bench, before = Bench(tmp_path / "next", 1), Bench(tmp_path / "before", 1)
+    bench.know("direction", "torque_per_amp", "motion")
+    bench.braked()
+    before.know()
+
+    def killed(world):
+        if working:                     # the motor turns
+            person = Script()
+            person.world = world
+            with pytest.raises(Killed):
+                cli.perform("first-motion", cli.parser().parse_args(["first-motion"]), before.book, person,
+                            UntilKilled(world, 8.0), before.folder / "runs")
+            assert "ACTIVE" in world.status
+        else:                           # it is limp
+            board = Board(world)
+            board.begin()
+            board.choose("bench")
+            assert board.run(6.0, lambda: board.ready([0]))
+        assert "contactor closed" in world.status
+        world.run(3.0)
+
+    bench.run(command, bench=place, prepare=killed, answers=B | DISC)   # Script looks at the permit with every question
+    said = bench.person.text
+    assert ("The board had stopped before" in said) == ("That is cleared now. The power stays away until this program "
+                                                        "asks for it." in said) == working
 
 
 def test_start_does_nothing_while_a_finger_is_behind_the_sheet(tmp_path, monkeypatch):

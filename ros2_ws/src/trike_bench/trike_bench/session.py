@@ -102,18 +102,22 @@ class Session:
         self.board.listeners.append(self._see)
         try:
             self.board.begin()
+            rig = self.profile == "bench"
+            if rig:         # a program that was killed has left its profile, and the board gives us its permit with that
+                self.board.choose("")
             if self.board.cleared:
                 self.person.tell(f"The board had stopped before: {self.board.cleared}. That is cleared now. The power "
-                                 "stays away until this program asks for it.")
+                                 + ("stays away until this program asks for it." if rig else
+                                    "comes back only when you press START."))
             self._same_world()
             self.person.board = self.board
-            if self.profile == "bench":
+            if rig:
                 self._day()
                 if self.command not in ("find", "setup-drive"):     # they look for one
                     # No motor tells its serial number. If somebody has changed it, only a person can see that
                     self.person.tell(f"This program believes: {self.book.in_words(self.book.on_rig())} is on the rig.")
             self._open_troubles()
-            if self.profile != "bench":         # on the rig the permit comes with power(), after every question
+            if not rig:                         # on the rig the permit comes with power(), after every question
                 self.board.choose(self.profile)
         except BaseException:
             self._end()

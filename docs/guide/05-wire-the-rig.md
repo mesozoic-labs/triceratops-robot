@@ -1120,7 +1120,7 @@ this number.
 
 | When | Order |
 | --- | --- |
-| Power on | strip on, the program gives its permit, then START, then OUTPUT on |
+| Power on | both mains plugs in, strip on, the program gives its permit, then START, then OUTPUT on |
 | After a stop | OUTPUT off, red button back, START, OUTPUT on |
 | Before you reach in | red button, the voltmeter goes dark, OUTPUT off |
 | At the end | the same, then strip off and both mains plugs out |

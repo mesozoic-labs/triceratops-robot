@@ -70,7 +70,7 @@ You need Python 3.12 or 3.13. The code uses the `mesozoic-labs` package at the v
 an environment of its own:
 
 ```bash
-python3 -m venv .venv
+python3 -m venv .venv              # Windows: py -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
