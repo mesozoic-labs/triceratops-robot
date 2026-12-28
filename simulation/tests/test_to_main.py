@@ -194,8 +194,12 @@ def test_a_name_can_be_put_together(monkeypatch):
     heavy = robot("new, X6 at the hind knees, heavy rotors")
     assert {heavy.joint(f"rl_{joint}").armature[0] for joint in ("roll", "pitch")} == {causes.HEAVY_ROTOR}
     assert heavy.joint("rl_flexion").armature == before.joint("fl_flexion").armature
-    for wrong in ("old, hard soles", "new, trunk with lead", "new, hard soles, hard soles", "new, X8 at the hind knees",
-                  "new, X6 at the hind knees, X4 at the front elbows"):
+    turned = robot("new, X4 at the front elbows, X6 at the hind knees")
+    assert turned.body_mass.sum() == pytest.approx(before.body_mass.sum(), abs=1e-4)
+    for now, then in (("fl", "rl"), ("rr", "fr")):
+        assert turned.actuator(f"{now}_flexion").forcerange[1] == min(before.actuator(f"{then}_flexion").forcerange[1], 36)
+        assert turned.joint(f"{now}_flexion").armature == before.joint(f"{then}_flexion").armature
+    for wrong in ("old, hard soles", "new, trunk with lead", "new, hard soles, hard soles", "new, X8 at the hind knees"):
         with pytest.raises(SystemExit):
             robot(wrong)
 

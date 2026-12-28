@@ -12,7 +12,7 @@ Besides the names of --list you can make your own: "new" and any of these, with 
     center of mass N mm ahead                                  of the middle between the hips, whatever else changes
     walking stiffness N                                        of the drives, in N·m/rad
     front end N mm higher | lower, hind end N mm higher | lower
-    X6 at the hind knees, or: X4 at the front elbows
+    X6 at the hind knees | X4 at the front elbows, or both
     trunk with ...                                             another trunk, by its name in trunks.yaml
     hard soles                                                 the contact of the training model of December 2026
     printed soles                                              from TPU, 45 times as stiff as the cast rubber
@@ -191,6 +191,17 @@ def swap_drive(env, tree, legs, other, metal, share=1.0):
     """The knees of these legs get the drive that the other pair has: its weight, its torque and its rotor. The plates
     around it gain so many kilograms."""
     model = env.model
+    # What the knees had before the first swap: the other pair may have another drive by now.
+    knees = vars(env).setdefault(
+        "knees",
+        {
+            leg: (
+                model.actuator_forcerange[model.actuator(f"{leg}_flexion").id].copy(),
+                float(model.dof_armature[model.joint(f"{leg}_flexion").dofadr[0]]),
+            )
+            for leg in LEGS
+        },
+    )
     parts = {
         name: [
             p
@@ -205,7 +216,7 @@ def swap_drive(env, tree, legs, other, metal, share=1.0):
         (found,) = (p for p in parts[f"{leg}_upper_link"] if p.get("id") in ("X4", "X6"))
         return found
 
-    new, source, joint = drive(other), model.actuator(f"{other}_flexion").id, model.joint(f"{other}_flexion").dofadr[0]
+    new, (torque, rotor) = drive(other), knees[other]
     if new["id"] == drive(legs[0])["id"]:
         raise SystemExit(f"this robot has the {new['id']} at all knees already")
     kg = new["kg"] + metal
@@ -217,10 +228,8 @@ def swap_drive(env, tree, legs, other, metal, share=1.0):
             [p for p in parts[name] if p is not old]
             + [{**old, "kg": kg, "inertia": [i * kg / new["kg"] for i in new["inertia"]]}],
         )
-        model.actuator_forcerange[model.actuator(f"{leg}_flexion").id] = np.clip(
-            model.actuator_forcerange[source], -X6_MOST, X6_MOST
-        )
-        model.dof_armature[model.joint(f"{leg}_flexion").dofadr[0]] = model.dof_armature[joint]
+        model.actuator_forcerange[model.actuator(f"{leg}_flexion").id] = np.clip(torque, -X6_MOST, X6_MOST)
+        model.dof_armature[model.joint(f"{leg}_flexion").dofadr[0]] = rotor
 
 
 def hind_x6(env, tree, share=1.0):
@@ -403,7 +412,8 @@ for _name, _constants in {
 #: depends on all masses. pattern -> change, made from what the pattern has found.
 PIECES = [
     (r"trunk (with .+)", lambda name: lambda env, args: other_trunk(env, args.tree, name)),
-    (r"(X6 at the hind knees|X4 at the front elbows)", lambda which: X6_KNEES if which[1] == "6" else X4_ELBOWS),
+    (r"X6 at the hind knees", lambda: X6_KNEES),
+    (r"X4 at the front elbows", lambda: X4_ELBOWS),
     (r"(hard|printed) soles", lambda which: lambda env, args: other_soles(env, which)),
     (r"(heavy) rotors", lambda _: heavy_rotors),
     (
@@ -518,26 +528,28 @@ def main() -> int:
 
     for panel, stage in (("follow", "follow_direction"), ("locomote", 2)):
         bench = lean.Bench(stages[stage], current_hardware(robot), prepare=prepare)
+        rating = list(bench.rating)
         for words, legs, other in (
             ("X6 at the hind knees", ("rl", "rr"), "fl"),
             ("X4 at the front", ("fl", "fr"), "rl"),
         ):
             if words in name:
                 for leg in legs:
-                    bench.rating[bench.drives.index(f"{leg}_flexion")] = bench.rating[
-                        bench.drives.index(f"{other}_flexion")
-                    ]
+                    bench.rating[bench.drives.index(f"{leg}_flexion")] = rating[bench.drives.index(f"{other}_flexion")]
         have = {r["seed"] for r in done if r["panel"] == panel}
         for seed in range(args.first, args.first + (OFFICIAL[panel] if args.official else args.seeds)):
             if seed in have:
                 continue
+            walk = bench.run(seed)  # and then the model is still the one that main drew for this walk
+            drawn = {"drawn_kg": float(bench.env.model.body_mass.sum()), "drawn_mm": center(bench.env.model)}
             record = {
                 "panel": panel,
                 "variant": name,
                 "mass": args.mass,
                 "model": model,
                 **built,
-                **bench.run(seed),
+                **{key: round(value, 2) for key, value in drawn.items()},
+                **walk,
             }
             with path.open("a") as file:
                 file.write(json.dumps(record) + "\n")
