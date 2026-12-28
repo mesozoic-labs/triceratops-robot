@@ -8,8 +8,9 @@ You may build, use, change, share and sell the robot, its parts and its software
 
 | What | Where | License |
 |---|---|---|
-| Software: firmware, ROS 2, shared definition, simulation, tools | `firmware/`, `ros2_ws/`, `robot/`, `simulation/`, `calibration/`, `bench_data/`, `configs/`, `.github/`, scripts in `hardware/` | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
+| Software: firmware, ROS 2, shared definition, simulation, tools | `firmware/`, `ros2_ws/`, `robot/`, `simulation/`, `calibration/`, `bench_data/`, `configs/`, `docs/studio/`, `.github/`, scripts in `hardware/` | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
 | The machine: models, drawings, wiring, parts lists, building guide, studies | `cad/`, `electrical/`, `machine/`, `print/`, `parts/`, `docs/`, the rest of `hardware/`, the documents in this folder | [CERN Open Hardware Licence 2, Permissive](LICENSES/CERN-OHL-P-2.0.txt) |
+| What builders have measured and sent. The credit for it is theirs | `measurements/` | [CERN Open Hardware Licence 2, Permissive](LICENSES/CERN-OHL-P-2.0.txt) |
 
 [REUSE.toml](REUSE.toml) says it file by file. A license line inside a file counts more than this table.
 
@@ -30,8 +31,16 @@ If you have changed or added something, put "Based on the" in front of it.
 
 ## Work of others in this repository
 
-`hardware/triceratops_build/rl/hold_ppo.py` adapts code from Stable-Baselines3, copyright 2019 Antonin Raffin, under the
-[MIT License](LICENSES/MIT.txt).
+- `hardware/triceratops_build/rl/hold_ppo.py` adapts code from Stable-Baselines3, copyright 2019 Antonin Raffin, under
+  the [MIT License](LICENSES/MIT.txt).
+- `firmware/head/pico/displays.cpp` holds the start values of the displays from Adafruit_GC9A01A by Limor Fried and Phil
+  Burgess for Adafruit Industries, under the BSD license.
+- `firmware/head/ready/trike-head.uf2`, a finished program, contains the Raspberry Pi Pico SDK, TinyUSB and newlib.
+  [Their notices](firmware/head/ready/NOTICES.txt) lie beside it.
+- `trike.hex`, the finished program for the Teensy that GitHub offers for download, contains the libraries of PJRC,
+  FlexCAN_T4 and newlib. [Their notices](firmware/teensy/NOTICES.txt) are part of the download.
+- `hardware/plem_trial/software/product_code_zero.patch` changes code of WIM Inc., copyright 2025-2026, under the
+  [Apache License 2.0](LICENSES/Apache-2.0.txt).
 
 The motor maker's drawings, 3D files and manuals are not part of this repository. `cad/common/fetch_maker_files.py`
 downloads them from the maker.

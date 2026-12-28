@@ -99,5 +99,5 @@ happens in `mesozoic-labs`.
 ## License and credit
 
 Triceratops robot by **Michael Kudlaty, Mesozoic Labs**. You may build, use, change and sell it, as long as you pass on
-that credit. The software is under Apache 2.0, everything that describes the machine under CERN-OHL-P 2.0. What that
-means for you is in [LICENSE.md](LICENSE.md).
+that credit. The robot's own programs are under Apache 2.0. Everything that describes the machine, with the programs
+that draw and calculate it, is under CERN-OHL-P 2.0. What that means for you is in [LICENSE.md](LICENSE.md).

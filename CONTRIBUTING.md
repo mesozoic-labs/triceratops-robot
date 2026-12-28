@@ -192,10 +192,12 @@ that were there, and the reason. If you want to reopen one, name its number and 
 
 ## Licenses and credit
 
-- **Programs are under Apache 2.0, everything that describes the machine under CERN-OHL-P 2.0.**
-  [LICENSE.md](LICENSE.md) says which folder is which.
+- **The robot's own programs are under Apache 2.0. Everything that describes the machine, with the programs that draw
+  and calculate it, is under CERN-OHL-P 2.0.** [LICENSE.md](LICENSE.md) says which folder is which.
 - What you add gets the license of its place. [GitHub's
   terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) say so, too.
+- **Did you make a new file yourself?** Put your year and name into the copyright line at its top. The check accepts
+  every name.
 - **Send only what you may give away.** No drawings, manuals, pictures or 3D files of a maker or a shop: link to them.
 - Whoever passes on the files, or a robot made from them, passes on the credit line:
 

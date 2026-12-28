@@ -21,6 +21,16 @@ SPDX-FileCopyrightText = "2025-2026 Michael Kudlaty"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
+path = "measurements/**"
+SPDX-FileCopyrightText = "The builders who sent them"
+SPDX-License-Identifier = "CERN-OHL-P-2.0"
+
+[[annotations]]
+path = "measurements/README.md"
+SPDX-FileCopyrightText = "2025-2026 Michael Kudlaty"
+SPDX-License-Identifier = "CERN-OHL-P-2.0"
+
+[[annotations]]
 path = "hardware/triceratops_build/rl/hold_ppo.py"
 SPDX-FileCopyrightText = ["2025-2026 Michael Kudlaty", "2019 Antonin Raffin"]
 SPDX-License-Identifier = "Apache-2.0 AND MIT"

@@ -104,7 +104,8 @@ account.
 2. Open the newest one. Its page shows the version, seven characters such as `889e9b9`. Write them down.
 3. Download `trike-hex` at the bottom of the page, and unpack it. If the file is called `trike-hex-not-from-main`, it is
    the wrong run.
-4. Open it with the Teensy Loader, as described for [Windows](#other-computers).
+4. Open `trike.hex` with the Teensy Loader, as described for [Windows](#other-computers). The two files beside it say
+   whose libraries are inside.
 5. In part D the line `Board` must show the same seven characters. **If it does not, another program guards your
    motors.** `Configuration` alone does not show that: it compares the settings, not the program.
 
