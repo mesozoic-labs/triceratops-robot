@@ -339,7 +339,7 @@ def test_the_page_names_the_numbers_of_the_model():
         f"at most {round(rig.CELL_N / share, -1):.0f} N on the foot": "load cell",
         f"spoiled at about {round(rig.CELL_N * rig.CELL_SAFE / share, -1):,.0f} N": "load cell",
         f"carries itself and the carriage, {kg:.1f} kg together": "setup C",
-        f"steel disc on the carriage it is {heavy:.1f} kg": "setup C",
+        f"steel disc on the carriage the leg carries {heavy:.1f} kg": "setup C",
         f"presses with {heavy * calc.G * calc.rubbing(calc.SLIDE_MU['waxed'], True)[1]:.0f} N while the leg stands up":
             "setup C",
         f"needs {dry:.1f} of its {limit:g} N·m to stand up, with wax {waxed:.1f} N·m": "setup C",
