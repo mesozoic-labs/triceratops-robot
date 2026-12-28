@@ -30,7 +30,7 @@ you need. You do not have to know dinosaurs.
 | Mechanical design | Check a number that a finger depends on: the rig, its clear sheet, the frame of the leg's stand | [Open points of the rig](cad/rig/README.md#open-points), [the stand under load](cad/stand/README.md#the-frame-under-load) |
 | Animals, puppets, animation | Does a tilted head look curious from three meters away? Try the twelve poses, and draft a better one | [Look at it](simulation/README.md#look-at-it), [the plan for expression](docs/expression.md) |
 | Machine safety, museums, events | Tell us what a host would ask before a walking robot comes near people | [The whole robot, later](SAFETY.md#the-whole-robot-later) |
-| A MyActuator X4 or X6 | Measure it. Nobody has done that for us yet | [Send in measurements](#send-in-measurements) |
+| A MyActuator X4 or X6 | Measure it on [the motor rig](docs/guide/README.md), never loose on a table: [Safety](SAFETY.md). Nobody has done that for us yet | [Send in measurements](#send-in-measurements) |
 
 ## Send in measurements
 

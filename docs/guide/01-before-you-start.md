@@ -133,7 +133,7 @@ If your small tool clicks only at every 5 in-lb, take 10 and 15: the screws stil
 
 | Tool | It must | First in | About |
 | --- | --- | --- | --- |
-| Drill | take bits of up to 10 mm, or bits with a thinner shank | 4 | [$100, Home Depot](https://www.homedepot.com/p/BLACK-DECKER-20V-MAX-Lithium-Ion-Cordless-3-8-in-Drill-and-Project-Kit-with-1-1-5Ah-Battery-Charger-and-Kit-Bag-LDX120PK/204067339) |
+| Drill | take bits of up to 10 mm, or bits with a thinner shank | 3 | [$100, Home Depot](https://www.homedepot.com/p/BLACK-DECKER-20V-MAX-Lithium-Ion-Cordless-3-8-in-Drill-and-Project-Kit-with-1-1-5Ah-Battery-Charger-and-Kit-Bag-LDX120PK/204067339) |
 | Metric drill bits for steel, which drill wood too | go from 1 to 10 mm or further, in steps of 0.5 mm. For a size in between, such as 3.2 mm, take the next larger one | 3 | [$31, Walmart](https://www.walmart.com/ip/EBTOOLS-25Pc-Set-1mm-13mm-Twist-HSS-High-Speed-Cobalt-Steel-Metric-Drill-Bit-Tool-Kit-Metal-Twist-Drill-Bit/616560985) |
 | Step drill, a cone with steps | go through 2 mm of steel, with 12 steps from 3/16 to 7/8 in: 12.7, 15.9, 20.6 and 22.2 mm are among them. Many others jump from 19 to 22 mm, and three holes need 20.5 mm | 5 | [$10, Zoro](https://www.zoro.com/neiko-steel-spiral-quick-change-step-drill-bit-for-metal-12-sizes-in-1-step-bit-unibit-10180a/i/G321697436/) |
 | Flat file, half-round file, center punch, countersink, small hacksaw | | 3 | $20 |
@@ -163,7 +163,7 @@ The tool for the other wire ends comes with `FERRULE-KIT`, a part of the order.
 
 | Tool | What counts | First in | About |
 | --- | --- | --- | --- |
-| Safety glasses | for you and for whoever helps | 4 | $5 |
+| Safety glasses | for you and for whoever helps | 3 | $5 |
 | Fire extinguisher for electrical equipment | in the US with the letter C, such as ABC | 5 | [$27, Target](https://target.com/p/first-alert-dhome1-designer-home-multipurpose-abc-rechargeable-fire-extinguisher-gray/-/A-13794210) |
 | Sturdy shoes | the steel disc weighs 3.8 kg | 4 | |
 

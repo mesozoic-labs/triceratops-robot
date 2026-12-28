@@ -97,7 +97,7 @@ Chapters 4 to 9 of [the guide](docs/guide/README.md). One motor on a frame, on a
 | **The mains side of the two supplies** | can kill | You never open them, and their plugs are out when you work on the wires | The red button does not touch the mains |
 | **Heat** | Motor, plate and brake disc reach 85 °C after a long test | Wait until motor and plate both show less than 45 °C: the first two temperatures in the line of `watch.py`. That can take an hour. The brake disc has no sensor: give it that hour | The red button, a dark voltmeter |
 | **Something falls on your foot** | The steel disc weighs 3.8 kg. Up to 20 kg at a time hang from a hook while you calibrate the load cell | Sturdy shoes, one hand on the disc while you turn its screws, no foot below a weight. A hook in a ceiling beam, or a pull-up bar, made for 50 kg or more. Each weight hangs a hand's width above the floor | A hook in plasterboard, a lamp hook, the rig |
-| **The spring of the brake,** an extra | is pressed together with up to 1,200 N | Turn its nut only when the power is off | |
+| **The spring of the brake,** an extra | is pressed together with up to 1,200 N in the test, 1,600 N at six turns | Turn its nut only when the power is off | |
 | **The step drill catches** in the steel box | It tears the box around, with its sharp edges, or the drill out of your hands | Two clamps hold the box. Both hands on the drill, slowly | Somebody who holds the box. Gloves: the drill winds them up |
 | **Edges, chips, paint** | cuts, something in your eye, fumes | File every edge blunt, wear glasses, spray outdoors and away from flames | |
 
@@ -195,6 +195,8 @@ At the rig:
 - [ ] The supply shows 48.0 V, limit 10 A, protection 52 V.
 - [ ] The test of the day, `python3 electrical/rig/watch.py test`, has ended with "All nine steps were right"
   ([chapter 5](docs/guide/05-wire-the-rig.md#every-day)).
+- [ ] After a month, and after every change in the box: also [the rows of the
+  month](docs/guide/05-wire-the-rig.md#every-day). The test of the day is blind to what they find.
 - [ ] The way to the switch of the strip and the way to the door are free.
 - [ ] A phone is in reach, and a fire extinguisher for electrical equipment (in the US with the letter C, such as ABC).
 

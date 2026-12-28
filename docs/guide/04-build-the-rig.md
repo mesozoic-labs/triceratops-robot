@@ -165,7 +165,7 @@ The leg's plates will be anodized, and an anodized plate gives off heat as radia
 plate a drive would get about 35 % warmer, and it would look about 10 % weaker than it is. Matte black paint cools
 nearly like the anodized plate. Skip this if your shop has anodized the plates, in any color.
 
-Spray outdoors or with the window open, and keep flames away.
+Spray outdoors, and keep flames away.
 
 ![Both faces of a plate, painted, with the tape still on](images/rig/step-00.png)
 

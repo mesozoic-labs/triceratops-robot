@@ -269,4 +269,5 @@ Next, one of these:
   chapter. Then [chapter 8](08-set-up-the-drives.md) sets up the motor.
 - **The box of the leg is new:** go on with
   [part E of chapter 12](12-wire-the-leg.md#part-e-first-power-without-drives).
-- **You have flashed a Teensy that was in use:** go back to what you were doing.
+- **You have flashed a Teensy that was in use:** do [the test of the day](05-wire-the-rig.md#every-day) first, at the
+  leg [its four tests](../../electrical/stop_circuit.md#tests-to-repeat). Then go back to what you were doing.

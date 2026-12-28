@@ -153,8 +153,8 @@ back.
 | Hole in the middle of the ring | 56 mm: the ring lies flat on the face plate while twelve M4 screws stick in it | File it wider |
 | Disc, laid on the table | the gap under its edge is 1 mm at most | Back to the shop: it would wobble and shake the frame |
 
-**A hole is too tight:** open it with a drill of the size in the picture, slowly, the plate clamped down. **It is too
-wide** by 0.5 mm or more, or the holes do not line up: do not build it in, ask the shop.
+**A hole is too tight:** clamp the plate down, put your safety glasses on, and open it slowly with a drill of the size
+in the picture. **It is too wide** by 0.5 mm or more, or the holes do not line up: do not build it in, ask the shop.
 
 <!-- made by parts/build_lists.py: rig pictures -->
 
@@ -170,13 +170,15 @@ wide** by 0.5 mm or more, or the holes do not line up: do not build it in, ask t
 
 ## What you do yourself
 
+**Safety glasses on when you file or drill.**
+
 **Edges.** Run a flat file along every edge until it no longer cuts your finger. Turn a large drill a few times by hand
 in each hole to take the burr away. Shops leave small parts such as the spacers as they are.
 
 ### Threads
 
 Only if the shop has not cut the six M6 threads in `TR-R-113`. You need a tap M6 with its wrench, a drill of 5.0 mm and
-a drop of oil. Wear safety glasses.
+a drop of oil.
 
 1. Try it first in a hole of 5.0 mm in scrap. A tap that breaks stays in the plate.
 2. Clamp the face plate flat, with a gap under the hole, so that the tap can come out below.

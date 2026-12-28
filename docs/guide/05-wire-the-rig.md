@@ -233,18 +233,19 @@ middle, so that 3 mm of steel stay between them. Then saw and file up to the lin
 1. For hole S measure how far the mounting plate sits from the left and from the upper edge of the box. Add that to the
    numbers in the table.
 2. Put masking tape on the walls, mark the centers and punch them.
-3. **Glasses on, no gloves.** Drill every mark with a 3 mm bit first, from outside, the door closed.
-4. **Nobody holds the box by hand for the big holes.** A step drill can catch in thin steel. Then it tears the box
-   around, with all its edges. The two F-clamps hold it: take them off the rig, and stand the box at the edge of the
+3. **Nobody holds the box by hand, not for the small holes either.** A drill can catch in thin steel. Then it tears the
+   box around, with all its edges. The two F-clamps hold it: take them off the rig, and stand the box at the edge of the
    table.
 
    | Hole in | The box stands | Both clamps hold |
    | --- | --- | --- |
    | Left or right wall | on the opposite wall, its open side toward you | the wall that lies on the table, through the open door |
    | Upper wall, door | as it will later, on waste wood. The open door lies flat in front of it, on wood of the same thickness | the edge of the door |
+   | Door, only for the 3 mm bit | on its back, the door closed | a long board, screwed to the back of the box through the holes that are there for the wall |
 
-   If a rim keeps the clamps out, screw a long board to the back of the box, through the holes that are there for the
-   wall, and clamp the board.
+   If a rim keeps the clamps out, take this board for the other holes too.
+4. **Glasses on, no gloves.** Drill every mark with a 3 mm bit first, from outside. If the door has no earth stud of its
+   own, it gets a hole of 6.5 mm near its hinge now as well. [A4](#a4-the-mounting-plate-goes-into-the-box) needs it.
 5. Open the holes with the step drill: the walls from outside, the door from inside. Slowly, both hands on the drill,
    and with less push when a step is about to break through. It can twist the drill out of your hands too.
 6. Deburr both sides and vacuum out all chips. One chip under a board is a short circuit.
@@ -278,7 +279,7 @@ The mounting plate still lies on the table, because the nuts sit behind it.
 2. Put a screw M6 × 25 through it from outside, with a toothed washer on each side of the wall, and tighten the nut.
    This is the earth stud **PE**. Its ring lugs go on inside, with a toothed washer under each and the second nut on
    top.
-3. The door gets the same: use its own earth stud, or drill 6.5 mm near the hinge and use the second M6 screw.
+3. The door gets the same: use its own earth stud, or the hole of 6.5 mm near its hinge with the second M6 screw.
 4. Put the mounting plate into the box, with a toothed washer under each of its nuts. Hold it by its edges.
 5. Put START into hole P, the voltmeter into S, and the glands and the grommet into the side walls.
 
