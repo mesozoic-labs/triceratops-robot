@@ -437,9 +437,10 @@ python stumbles.py --tree WORK/trees/ID --old WORK/old --out WORK/bars --seeds 8
 cd ../../..; python -m simulation.weight --collect WORK/walks WORK/bars
 ```
 
-`python causes.py --help` lists the other names: motors, electric parts, soles, balance. `--first 5000` makes other
-walks. `--under bumps-10mm,push-1 --seeds 24` in place of `--official` makes walks over bumps and with pushes. After a
-change of the design the walks have to be simulated again: a test compares their robot with today's.
+`python simulation/to_main/measure/causes.py --help` lists the other names: motors, electric parts, soles, balance.
+`--first 5000` makes other walks. `--under bumps-10mm,push-1 --seeds 24` in place of `--official` makes walks over bumps
+and with pushes. After a change of the design the walks have to be simulated again: a test compares their robot with
+today's.
 
 **What you cannot repeat with this repository:** the table of loads for a drawing. It comes from a study of December
 2026 whose programs are not here.
