@@ -47,6 +47,7 @@ The [60 cm open-rib foreleg study](refinement60/README.md) contains the revised 
 
 | File | What it is |
 |---|---|
+| [LOADS_AND_WEIGHT.md](LOADS_AND_WEIGHT.md) | How heavy the robot may be, which motors its knees need, where its weight has to sit, and how hard its legs are hit (28 December 2026: simulated, nothing measured) |
 | [DECISION_LOG.md](DECISION_LOG.md) | The owner's requirements and decisions (with the options put), constraints, findings (F), assumptions (A) |
 | [READINESS_REVIEW_2026_11_27.md](READINESS_REVIEW_2026_11_27.md) | Readiness review, 27 Nov 2026: will the adopted 60 cm design work as a real robot? A review of the records (simulation and desk, nothing measured; not a judged result): heat in a 35 C room, what only hardware can show, the order of work before the large spend, and the D45-D48 batch's files |
 | [pr669_review/](pr669_review/REVIEW.md) | Review of PR #669 (sound as a concept study), draft errata for its README and its PDF, checks run |

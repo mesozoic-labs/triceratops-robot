@@ -81,8 +81,12 @@ One motion at a time from the normal stand, all four feet on the floor:
 <!-- end -->
 
 - **"Hottest drive"** is the torque of the hardest working leg drive, as a share of what it can give for as long as
-  you like. All stay below 100 %, so **every pose should hold until the battery is empty** (simulated). For the X6
-  drive this limit is borrowed from its sister model, because the maker has not published one.
+  you like. In a leg the controller warns at about 80 % for an X4 and 74 % for an X6, because the leg cools its motors
+  worse than open air (calculated for a room of 30 °C). All stay below that, so **every one of these motions should hold
+  until the battery is empty** (simulated). For the X6 the limit is borrowed from its sister model, because the maker
+  has not published one.
+- **The robot of this section weighed 15.5 kg,** as in December 2026. Today's weighs 3 kg more.
+  [How warm its motors get in the twelve poses](#the-twelve-poses)
 - **Keep a distance from 100 %.** The simulated drives give way a little, like springs. Drives that correct every small
   error work harder, because the planted feet then push against each other. In a full turn that is about 80 %.
 - **The ranges do not add up.** Each one holds for a single motion. Of postures that mix all six at random inside
@@ -139,24 +143,56 @@ standing legs use at most 58 % of what they can hold.
 ### The twelve poses
 
 <!-- table: moods -->
-| Pose | Says | Room to the nearest limit | Hottest drive | Beak above the floor |
-| --- | --- | --- | --- | --- |
-| Curious | What is that? | 8.6° | 49 % | 356 mm |
-| Bow | Pleased to meet you | 3.1° | 43 % | 193 mm |
-| Play bow | Come and play! | 3.1° | 43 % | 272 mm |
-| Proud | Look at me | 2.2° | 42 % | 411 mm |
-| Look up | You are tall | 2.8° | 60 % | 418 mm |
-| Shy | Please do not hurt me | 3.7° | 54 % | 251 mm |
-| Lean in | Scratch me here | 1.2° | 49 % | 332 mm |
-| Give a paw | Shake hands? | 2.5° | 59 % | 337 mm |
-| Startled | What was that! | 11.0° | 52 % | 374 mm |
-| Asleep | Good night | 2.4° | 54 % | 234 mm |
-| Eat from a hand | Is that for me? | 3.1° | 43 % | 200 mm |
-| Lean, feet wide | That feels good | 1.2° | 49 % | 341 mm |
+| Pose | Says | Room to the nearest limit | Beak above the floor |
+| --- | --- | --- | --- |
+| Curious | What is that? | 8.6° | 356 mm |
+| Bow | Pleased to meet you | 3.1° | 193 mm |
+| Play bow | Come and play! | 3.1° | 272 mm |
+| Proud | Look at me | 2.2° | 411 mm |
+| Look up | You are tall | 2.8° | 418 mm |
+| Shy | Please do not hurt me | 3.7° | 251 mm |
+| Lean in | Scratch me here | 1.2° | 332 mm |
+| Give a paw | Shake hands? | 2.5° | 337 mm |
+| Startled | What was that! | 11.0° | 374 mm |
+| Asleep | Good night | 2.4° | 234 mm |
+| Eat from a hand | Is that for me? | 3.1° | 200 mm |
+| Lean, feet wide | That feels good | 1.2° | 341 mm |
 <!-- end -->
 
 Their angles stand under `poses` in [`robot/expression.yaml`](../robot/expression.yaml). "Lean in", "Give a paw" and
 "Eat from a hand" are for the robot's handler, until people may come near it.
+
+**How long can it hold them?** Below 75 °C as long as you like. There the controller warns, and at 85 °C it stops the
+motor. The table shows the warmest motor of today's robot, with everything for its expression on board, after more than
+half an hour in the same pose and in a room of 30 °C (simulated; the temperature is calculated). The three robots differ
+in their motors and electric parts: [what each choice costs](../hardware/triceratops_build/LOADS_AND_WEIGHT.md).
+
+<!-- made by simulation/weight.py: poses -->
+
+| Pose | 18.6 kg, X6 at the front knees | 19.5 kg, X4 at the front knees | 20.5 kg, X6 at the front knees |
+| --- | --- | --- | --- |
+| Standing still | 50 °C, hind knee | 54 °C, hind knee | 55 °C, hind knee |
+| Curious | 53 °C, hind knee | 57 °C, hind knee | 59 °C, hind knee |
+| Bow | 49 °C, front knee | 75 °C, front knee | 53 °C, front knee |
+| Play bow | 49 °C, front knee | 74 °C, front knee | 53 °C, front knee |
+| Proud | 47 °C, hind knee | 51 °C, hind knee | 52 °C, hind knee |
+| Look up | 64 °C, hind knee | 70 °C, hind knee | 72 °C, hind knee |
+| Shy | 55 °C, hind knee | 60 °C, hind knee | 62 °C, hind knee |
+| Lean in | 52 °C, hind knee | 56 °C, hind knee | 57 °C, hind knee |
+| Give a paw | 70 °C, front knee | 127 °C, front knee | 80 °C, front knee |
+| Startled | 54 °C, hind knee | 59 °C, hind knee | 60 °C, hind hip |
+| Asleep | 57 °C, hind knee | 62 °C, hind knee | 64 °C, hind knee |
+| Eat from a hand | 49 °C, front knee | 75 °C, front knee | 53 °C, front knee |
+
+<!-- end: poses -->
+
+- **The paw is the hard one.** One front leg then carries both. An X4 at the front knee would reach the warning after 2
+  to 9 minutes, and within a minute if it is still warm from a long walk (estimated). At 20.5 kg even an X6 gets there,
+  if nobody lets go.
+- **A robot that stands taller gives the paw with ease.** With the body 45 mm higher, 30 mm further forward and 5 mm
+  further to the side no motor of these robots gets warmer than 71 °C (simulated). So this pose changes if the front
+  knees get an X4.
+- **"Lean, feet wide" is missing.** The robot has to step before it, and the program cannot do that yet.
 
 ## The channels
 
@@ -519,8 +555,19 @@ too low at random in the others.
   1 %.
 
 **The robot of today wants its weight further forward than December's.** Its center of mass belongs 24 to 28 mm ahead of
-the middle between front and hind hips. The battery sets it, after every change of parts. In the simulation it stands
-where the planned parts and the whole reserve are both right.
+the middle between front and hind hips. The battery sets it, after every change of parts:
+[where it goes, and how two bathroom scales show the balance](../hardware/triceratops_build/LOADS_AND_WEIGHT.md#where-the-weight-has-to-sit).
+In the simulation it stands where the planned parts and the whole reserve are both right. This is what happens if you
+fill the reserve in another way and leave the battery there (simulated, with the walk that is written by hand):
+
+<!-- made by simulation/weight.py: today -->
+
+| Added | Whole robot | Center of mass ahead of the middle | Walks that pass | Warmest motor: average walk | 19 of 20 walks stay below | Worst walk |
+| --- | --- | --- | --- | --- | --- | --- |
+| The planned parts | 18.2 kg | 28 mm | 52 of 54 | 61 °C | 68 °C | 70 °C |
+| Everything | 18.6 kg | 24 mm | 54 of 54 | 63 °C | 72 °C | 78 °C |
+
+<!-- end: today -->
 
 - **Never fill back and tail alone.** The robot gets too heavy behind, and the battery cannot make up for it: its middle
   would have to stand 19 to 26 cm ahead of the middle, where the front hips are (calculated).

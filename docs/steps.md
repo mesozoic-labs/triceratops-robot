@@ -229,7 +229,7 @@ These stages are not designed yet, and neither are their tests. The design names
 
 | What you test | The design says |
 | --- | --- |
-| The robot stands on four scales, with weights in place of head, tail, skin and battery | 18.5 kg together, 19.6 kg at most, and 54.4 to 55.5 % of it on the front feet (simulated) |
+| The robot stands on four scales, with weights in place of head, tail, skin and battery | 18.2 to 18.6 kg together, with 54.6 to 55.4 % of it on the front feet. If an X4 holds 8 N·m on the motor rig, 19.3 kg at most ([other results](../hardware/triceratops_build/LOADS_AND_WEIGHT.md#how-heavy-may-the-robot-be); simulated) |
 | Each red button makes it sit, then takes its power | Every time. After 1.5 s the relay does it, whatever the controller does |
 | It walks on its cable until no motor gets warmer | Below 75 °C, where the controller warns |
 | How much power it takes for that | 150 to 280 W (assumed, [the robot's current](../electrical/robot.md#how-much-current)). Then the battery lasts 25 to 45 minutes. With more it has to be larger |

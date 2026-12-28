@@ -48,7 +48,7 @@ These are proposals until the body is designed. Change one only with a reason, a
 - **The skin.** Its thickness of 3 mm is assumed. Nobody has decided how it is split, held and taken off.
 - **The forelegs.** They are not drawn yet. Their shape in the checks is estimated from the hind leg.
 - **The balance.** The center of mass belongs 24 to 28 mm ahead of the middle between front and hind hips. Whoever fills a
-  port moves it. The battery moves it back.
+  port moves it. The battery moves it back: [how far, and how two bathroom scales show it](../../hardware/triceratops_build/LOADS_AND_WEIGHT.md#where-the-weight-has-to-sit).
 
 ## What you could take on
 

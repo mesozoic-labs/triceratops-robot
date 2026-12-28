@@ -21,7 +21,8 @@ chassis:
   wheelbase: 0.520
   track: 0.280
   mass_model: 12.751              # adopted simulation model, kg
-  mass_expected: 15.5             # the December review's estimate of the built robot, kg
+  mass_expected: 15.5             # the December review's estimate, kg. Its simulations of the body belong to it. The
+                                  # robot of today weighs more: simulation/CHANGES.md
 
 drives:
   X4:

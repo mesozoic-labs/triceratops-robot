@@ -75,9 +75,9 @@ def reach_table() -> str:
 
 def moods_table() -> str:
     from cad.body.pictures import TITLES
-    return table(("Pose", "Says", "Room to the nearest limit", "Hottest drive", "Beak above the floor"), (
-        (TITLES[n], E["poses"][n]["text"], f"{p['room']:.1f}°", percent(p["torque"], p["simulated"]),
-         f"{p['beak_mm']} mm") for n, p in study()["poses"].items()))
+    return table(("Pose", "Says", "Room to the nearest limit", "Beak above the floor"), (
+        (TITLES[n], E["poses"][n]["text"], f"{p['room']:.1f}°", f"{p['beak_mm']} mm")
+        for n, p in study()["poses"].items()))
 
 
 MOVES = (("Startle: crouch and pull back", "startle"), ("Bow", "bow"),

@@ -115,6 +115,10 @@ For each it prints how hard the motors, the stops and the feet are loaded. A nam
 for example `"new, X4 at the front elbows"`. Walks and stumbles are simulated in
 [`to_main/measure/`](to_main/README.md).
 
+**[How heavy the robot may be, and how hard its legs work](../hardware/triceratops_build/LOADS_AND_WEIGHT.md)** puts all
+of this together: which motors, which weight, which balance. `python -m simulation.weight` writes the tables and pictures
+of that page.
+
 ## When the design changes
 
 ```bash
