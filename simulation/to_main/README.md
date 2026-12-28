@@ -8,6 +8,12 @@ of the pull request.
 
 **None of them sends anything.** They write into the folder that you name, not into this repository.
 
+**The first bundle is made and tested, but not sent** (28 December 2026). So mesozoic-labs still trains the robot from
+before the lighter legs. Two choices would change the model once more, and make every walk trained until then useless:
+the motors at the front knees, and what the trunk may weigh. The
+[page about weight](../../hardware/triceratops_build/LOADS_AND_WEIGHT.md) explains both. Settle them first, then make
+the bundle again as below.
+
 ```bash
 simulation/to_main/setup.sh ~/bundle                          # makes the folder, 2.6 GB
 simulation/to_main/refresh.sh --work ~/bundle --try           # does it all go through? Its numbers say nothing
