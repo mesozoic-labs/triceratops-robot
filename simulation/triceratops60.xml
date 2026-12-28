@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0 -->
 <mujoco model="triceratops60">
   <compiler angle="degree" autolimits="true"/>
   <option timestep="0.001" integrator="implicitfast" solver="Newton" iterations="80" gravity="0 0 -9.81"
-          cone="elliptic" impratio="10"/>
+          cone="elliptic" impratio="23"/>
   <statistic center="0 0 0.272" extent="0.88" meansize="0.056"/>
   <visual>
     <global azimuth="128" elevation="-16" offwidth="1600" offheight="1000"/>
@@ -92,7 +92,7 @@ SPDX-License-Identifier: Apache-2.0 -->
     <camera name="side" mode="fixed" fovy="25" pos="0 -1.696 0.392" xyaxes="1 0 0 0 .04 .9992"/>
     <body name="torso" pos="0 0 0.32">
       <freejoint name="floating_base"/>
-      <inertial pos="-0.00206851 0 -0.01446915" mass="8.687539" fullinertia="0.0381161 0.3670925 0.374574 0 0.0139746 0"/>
+      <inertial pos="0.01417464 0 -0.02445126" mass="8.328396" fullinertia="0.0310948 0.3207311 0.3306012 0 0.019513 0"/>
       <geom name="left_rail_6061" type="capsule" size="0.0096" fromto="-0.211 0.075 -0.012 0.211 0.075 -0.012" material="rail"/>
       <geom name="right_rail_6061" type="capsule" size="0.0096" fromto="-0.211 -0.075 -0.012 0.211 -0.075 -0.012" material="rail"/>
       <geom name="shoulder_crossmember" type="capsule" size="0.0136" fromto="0.211 -0.075 0 0.211 0.075 0" material="bracket"/>
@@ -273,7 +273,7 @@ SPDX-License-Identifier: Apache-2.0 -->
         <geom name="fl_x4_pitch_stator_collision" type="cylinder" size="0.0275" fromto="-1.7e-05 -0.019666 -3.2e-05 -1.7e-05 0.041658 -3.2e-05" class="upper_collision" rgba="0 0 0 0" group="3"/>
         <geom name="fl_shoulder_yoke_collision" type="box" size="0.04171 0.027926 0.041561" pos="-0.00429 0.066229 -0.002111" class="upper_collision" rgba="0 0 0 0" group="3"/>
         <body name="fl_upper_link" pos="0 0.064 0">
-          <joint name="fl_pitch" axis="0 1 0" range="-38 38" damping="0.14" armature="0.03888" frictionloss="0.6" solreflimit="-9718 -24.94" solimplimit="0.6 0.97 0.1047 0.8 10"/>
+          <joint name="fl_pitch" axis="0 1 0" range="-38 38" damping="0.14" armature="0.03888" frictionloss="0.6" solreflimit="-9773 -25.01" solimplimit="0.6 0.97 0.1047 0.8 10"/>
           <inertial pos="-0.08394025 0.03349909 -0.01533624" mass="1.32388" fullinertia="0.002462676 0.002712953 0.002507671 0.000451393 1.252e-05 -0.000435223"/>
           <geom name="fl_upper_link_parts" type="mesh" mesh="fore_upper_link" material="rail"/>
           <geom name="fl_upper_strut" type="box" size="0.085435 0.018195 0.021435" pos="-0.047313 0 -0.043099" xyaxes="-0.739265 0 -0.673414 0 1 0" class="upper_collision" rgba="0 0 0 0" group="3"/>
@@ -288,7 +288,7 @@ SPDX-License-Identifier: Apache-2.0 -->
               <joint name="fl_ankle" axis="0 1 0" range="-22 22" damping="0.02" armature="0.0002" stiffness="2.032"/>
               <inertial pos="-0.00010381 0 -0.01800159" mass="0.066244" fullinertia="1.687667e-05 3.43841e-05 3.720682e-05 0 1.2315e-07 0"/>
               <geom name="fl_foot_parts" type="mesh" mesh="fore_foot" material="rail"/>
-              <geom name="fl_sole" type="capsule" size="0.024" fromto="-0.02 0 -0.012 0.02 0 -0.012" class="sole" material="pad" solref="0.006 1" solimp="0.93 0.99 0.002"/>
+              <geom name="fl_sole" type="capsule" size="0.024" fromto="-0.02 0 -0.012 0.02 0 -0.012" class="sole" material="pad" solref="0.012 1" solimp="0.85 0.93 0.006"/>
               <site name="fl_load_cell" type="box" pos="0 0 -0.012" size="0.0444 0.0244 0.0244" rgba="0 0.7 0.8 0"/>
               <site name="fl_toe" pos="0.044 0 -0.036" size="0.0024" rgba="0 0.7 0.8 0"/>
             </body>
@@ -303,7 +303,7 @@ SPDX-License-Identifier: Apache-2.0 -->
         <geom name="fr_x4_pitch_stator_collision" type="cylinder" size="0.0275" fromto="-1.7e-05 0.019666 -3.2e-05 -1.7e-05 -0.041658 -3.2e-05" class="upper_collision" rgba="0 0 0 0" group="3"/>
         <geom name="fr_shoulder_yoke_collision" type="box" size="0.04171 0.027926 0.041561" pos="-0.00429 -0.066229 -0.002111" class="upper_collision" rgba="0 0 0 0" group="3"/>
         <body name="fr_upper_link" pos="0 -0.064 0">
-          <joint name="fr_pitch" axis="0 1 0" range="-38 38" damping="0.14" armature="0.03888" frictionloss="0.6" solreflimit="-9718 -24.94" solimplimit="0.6 0.97 0.1047 0.8 10"/>
+          <joint name="fr_pitch" axis="0 1 0" range="-38 38" damping="0.14" armature="0.03888" frictionloss="0.6" solreflimit="-9773 -25.01" solimplimit="0.6 0.97 0.1047 0.8 10"/>
           <inertial pos="-0.08394025 -0.03349909 -0.01533624" mass="1.32388" fullinertia="0.002462676 0.002712953 0.002507671 -0.000451393 1.252e-05 0.000435223"/>
           <geom name="fr_upper_link_parts" type="mesh" mesh="fore_upper_link_mirrored" material="rail"/>
           <geom name="fr_upper_strut" type="box" size="0.085435 0.018195 0.021435" pos="-0.047313 0 -0.043099" xyaxes="-0.739265 0 -0.673414 0 1 0" class="upper_collision" rgba="0 0 0 0" group="3"/>
@@ -318,7 +318,7 @@ SPDX-License-Identifier: Apache-2.0 -->
               <joint name="fr_ankle" axis="0 1 0" range="-22 22" damping="0.02" armature="0.0002" stiffness="2.032"/>
               <inertial pos="-0.00010381 0 -0.01800159" mass="0.066244" fullinertia="1.687667e-05 3.43841e-05 3.720682e-05 0 1.2315e-07 0"/>
               <geom name="fr_foot_parts" type="mesh" mesh="fore_foot_mirrored" material="rail"/>
-              <geom name="fr_sole" type="capsule" size="0.024" fromto="-0.02 0 -0.012 0.02 0 -0.012" class="sole" material="pad" solref="0.006 1" solimp="0.93 0.99 0.002"/>
+              <geom name="fr_sole" type="capsule" size="0.024" fromto="-0.02 0 -0.012 0.02 0 -0.012" class="sole" material="pad" solref="0.012 1" solimp="0.85 0.93 0.006"/>
               <site name="fr_load_cell" type="box" pos="0 0 -0.012" size="0.0444 0.0244 0.0244" rgba="0 0.7 0.8 0"/>
               <site name="fr_toe" pos="0.044 0 -0.036" size="0.0024" rgba="0 0.7 0.8 0"/>
             </body>
@@ -326,7 +326,7 @@ SPDX-License-Identifier: Apache-2.0 -->
         </body>
       </body>
       <body name="rl_roll_yoke" pos="-0.26 0.076 0">
-        <joint name="rl_roll" axis="1 0 0" range="-13.5 24" damping="0.14" armature="0.03888" frictionloss="0.6" solreflimit="-7384 -21.74" solimplimit="0.6 0.97 0.09163 0.8 10"/>
+        <joint name="rl_roll" axis="1 0 0" range="-13.5 24" damping="0.14" armature="0.03888" frictionloss="0.6" solreflimit="-7428 -21.8" solimplimit="0.6 0.97 0.09163 0.8 10"/>
         <inertial pos="-0.00210782 0.02360714 0.00294598" mass="0.645631" fullinertia="0.0007960559 0.0005549165 0.0008885758 4.3178e-05 -2.46815e-05 -8.03461e-05"/>
         <geom name="rl_roll_yoke_parts" type="mesh" mesh="hind_roll_yoke" material="rail"/>
         <geom name="rl_x4_pitch_stator" type="cylinder" size="0.0275" fromto="1.7e-05 -0.019666 -3.2e-05 1.7e-05 0.041658 -3.2e-05" material="rotor"/>
@@ -348,7 +348,7 @@ SPDX-License-Identifier: Apache-2.0 -->
               <joint name="rl_ankle" axis="0 1 0" range="-22 22" damping="0.02" armature="0.0002" stiffness="2.032"/>
               <inertial pos="-0.00010381 0 -0.01800159" mass="0.066244" fullinertia="1.687667e-05 3.43841e-05 3.720682e-05 0 1.2315e-07 0"/>
               <geom name="rl_foot_parts" type="mesh" mesh="hind_foot" material="rail"/>
-              <geom name="rl_sole" type="capsule" size="0.024" fromto="-0.02 0 -0.012 0.02 0 -0.012" class="sole" material="pad" solref="0.006 1" solimp="0.93 0.99 0.002"/>
+              <geom name="rl_sole" type="capsule" size="0.024" fromto="-0.02 0 -0.012 0.02 0 -0.012" class="sole" material="pad" solref="0.012 1" solimp="0.85 0.93 0.006"/>
               <site name="rl_load_cell" type="box" pos="0 0 -0.012" size="0.0444 0.0244 0.0244" rgba="0 0.7 0.8 0"/>
               <site name="rl_toe" pos="0.044 0 -0.036" size="0.0024" rgba="0 0.7 0.8 0"/>
             </body>
@@ -356,7 +356,7 @@ SPDX-License-Identifier: Apache-2.0 -->
         </body>
       </body>
       <body name="rr_roll_yoke" pos="-0.26 -0.076 0">
-        <joint name="rr_roll" axis="-1 0 0" range="-13.5 24" damping="0.14" armature="0.03888" frictionloss="0.6" solreflimit="-7384 -21.74" solimplimit="0.6 0.97 0.09163 0.8 10"/>
+        <joint name="rr_roll" axis="-1 0 0" range="-13.5 24" damping="0.14" armature="0.03888" frictionloss="0.6" solreflimit="-7428 -21.8" solimplimit="0.6 0.97 0.09163 0.8 10"/>
         <inertial pos="-0.00210782 -0.02360714 0.00294598" mass="0.645631" fullinertia="0.0007960559 0.0005549165 0.0008885758 -4.3178e-05 -2.46815e-05 8.03461e-05"/>
         <geom name="rr_roll_yoke_parts" type="mesh" mesh="hind_roll_yoke_mirrored" material="rail"/>
         <geom name="rr_x4_pitch_stator" type="cylinder" size="0.0275" fromto="1.7e-05 0.019666 -3.2e-05 1.7e-05 -0.041658 -3.2e-05" material="rotor"/>
@@ -378,7 +378,7 @@ SPDX-License-Identifier: Apache-2.0 -->
               <joint name="rr_ankle" axis="0 1 0" range="-22 22" damping="0.02" armature="0.0002" stiffness="2.032"/>
               <inertial pos="-0.00010381 0 -0.01800159" mass="0.066244" fullinertia="1.687667e-05 3.43841e-05 3.720682e-05 0 1.2315e-07 0"/>
               <geom name="rr_foot_parts" type="mesh" mesh="hind_foot_mirrored" material="rail"/>
-              <geom name="rr_sole" type="capsule" size="0.024" fromto="-0.02 0 -0.012 0.02 0 -0.012" class="sole" material="pad" solref="0.006 1" solimp="0.93 0.99 0.002"/>
+              <geom name="rr_sole" type="capsule" size="0.024" fromto="-0.02 0 -0.012 0.02 0 -0.012" class="sole" material="pad" solref="0.012 1" solimp="0.85 0.93 0.006"/>
               <site name="rr_load_cell" type="box" pos="0 0 -0.012" size="0.0444 0.0244 0.0244" rgba="0 0.7 0.8 0"/>
               <site name="rr_toe" pos="0.044 0 -0.036" size="0.0024" rgba="0 0.7 0.8 0"/>
             </body>

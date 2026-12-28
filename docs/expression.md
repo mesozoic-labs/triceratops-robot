@@ -488,10 +488,9 @@ Among them are the zero points that heat the brisk walk and the trot most, of al
 Standing still carries far more than the reserve. **Walking decides.**
 
 **The robot has become heavier since.** This table and the next one were calculated for the training model of
-December 2026. The simulated robot weighs [17.7 kg](../simulation/CHANGES.md) today, 18.5 kg with the planned parts, and
-18.9 kg if somebody uses up the whole reserve (calculated). The electric parts chosen since December are not in these
-numbers yet: with them it comes to about 20 kg. It is meant to weigh 18.5 kg at most with everything on board. The
-reserve stays at 1.20 kg. The percentages have not been calculated again for the lighter legs yet.
+December 2026. The simulated robot weighs [17.4 kg](../simulation/CHANGES.md) today, 18.2 kg with the planned parts, and
+18.6 kg if somebody uses up the whole reserve (calculated). Its trunk is not drawn yet and counts with what it may
+weigh. The electric parts that are chosen so far weigh 1.8 kg more than that. The reserve stays at 1.20 kg.
 
 **The head has nearly used up its share.** Its 0.31 kg count a skin of 365 g, which is not drawn yet. A heavier skin
 takes the place that the moving frill needs later. So every gram counts there.

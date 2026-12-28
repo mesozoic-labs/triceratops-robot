@@ -48,116 +48,50 @@ made_from:
   cad/common: 1db340812d740d04
   cad/leg: 5a1287f135c22789
   robot/generators: 6e9c66111bfca7cc
-  simulation: 9757a2eb5ee1abcc
+  simulation: 3027a0f82b65b8ad
   cad/head: a983a444b11b97ac
+  simulation/trunk_aims.yaml: 40059b05d3d0ab1b
   robot/robot.yaml: 4738278082e58efc
   robot/expression.yaml: 490b30ca330ee8d4
 budget:
-  known: 10.3999
-  estimated: 5.7605
-  aim: 0
-  allowance: 1.5756
-  empty: {kg: 17.7359, center: [0.0168, 0.0, -0.0321]}
+  known: 9.1849
+  estimated: 2.3729
+  aim: 5.819
+  allowance: 0
+  empty: {kg: 17.3768, center: [0.025, 0.0, -0.0372]}
   planned: 0.783
   planned_fill: {reserve_head: 0.297, reserve_front: 0.365, reserve_back: 0.019, reserve_tail: 0.102}
-  with_planned: {kg: 18.5189, center: [0.0246, 0.0, -0.0297]}
+  with_planned: {kg: 18.1598, center: [0.0326, 0.0, -0.0345]}
   reserve: 1.2
-  with_reserve: {kg: 18.9359, center: [0.0203, 0.0, -0.0279]}
+  with_reserve: {kg: 18.5768, center: [0.028, 0.0, -0.0326]}
   training_model: {kg: 15.5, center: [0.0182, 0.0, -0.0292]}
-  estimated_split: {front_legs: 1.2545, hind_legs: 0.1547, trunk: 3.3876, head: 0.7625, tail: 0.2011}
-  allowance_split: {december: 2.1854, used_up_by_the_legs: 0.6098, frame: 0.3482, shells: 0.863, wiring: 0.2264, small_parts: 0.138, low: 1.0575, high: 2.0936}
+  estimated_split: {front_legs: 1.2545, hind_legs: 0.1547, trunk: 0.0, head: 0.7625, tail: 0.2011}
+  allowance_split: {}
 bodies:
   torso:
     parent: null
     joints: []
     at: [0.0, 0.0, 0.32]
-    mass: 8.687539
-    center: [-0.00206851, 0.0, -0.01446915]
-    inertia: [0.0381161, 0.3670925, 0.374574, 0.0, 0.0139746, 0.0]
+    mass: 8.328396
+    center: [0.01417464, 0.0, -0.02445126]
+    inertia: [0.0310948, 0.3207311, 0.3306012, 0.0, 0.019513, 0.0]
     parts:
-      - {name: left_rail_6061, kg: 0.117626, at: [0.0, 0.075, -0.012], inertia: [5.39e-06, 0.00185641, 0.00185641, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: right_rail_6061, kg: 0.117626, at: [0.0, -0.075, -0.012], inertia: [5.39e-06, 0.00185641, 0.00185641, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: shoulder_crossmember, kg: 0.069191, at: [0.211, 0.0, 0.0], inertia: [0.000166832, 6.261e-06, 0.000166832, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: pelvic_crossmember, kg: 0.069191, at: [-0.211, 0.0, 0.004], inertia: [0.000166832, 6.261e-06, 0.000166832, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: removable_service_tray, kg: 0.083031, at: [0.0, 0.0, -0.088], inertia: [0.00010008, 0.00112978, 0.00122897, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: neck_cradle, kg: 0.069191, at: [0.26, 0.0, 0.0325], inertia: [3.99119e-05, 9.49534e-05, 6.19956e-05, 0.0, -4.25916e-05, 0.0], from: estimated, budget: estimated}
-      - {name: left_tray_stay_rear, kg: 0.020755, at: [-0.202, 0.064, -0.05], inertia: [1.22549e-05, 1.18604e-05, 6.299e-07, 0.0, 0.0, -2.1414e-06], from: estimated, budget: estimated}
-      - {name: right_tray_stay_rear, kg: 0.020755, at: [-0.202, -0.064, -0.05], inertia: [1.22549e-05, 1.18604e-05, 6.299e-07, 0.0, 0.0, 2.1414e-06], from: estimated, budget: estimated}
-      - {name: left_tray_stay_front, kg: 0.020755, at: [0.18, 0.064, -0.05], inertia: [1.22549e-05, 1.18604e-05, 6.299e-07, 0.0, 0.0, -2.1414e-06], from: estimated, budget: estimated}
-      - {name: right_tray_stay_front, kg: 0.020755, at: [0.18, -0.064, -0.05], inertia: [1.22549e-05, 1.18604e-05, 6.299e-07, 0.0, 0.0, 2.1414e-06], from: estimated, budget: estimated}
-      - {name: teensy41_can_carriers_x2, kg: 0.120878, at: [0.035, 0.0, -0.004], inertia: [4.0293e-05, 8.5622e-05, 0.000117856, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
       - {name: oak_d_lite, kg: 0.061, at: [0.383, 0.0, -0.095], inertia: [5.08333e-05, 8.5603e-06, 5.1423e-05, 0.0, 0.0, 0.0], from: maker, budget: known}
-      - {name: left_vl53l8cx, kg: 0.012, at: [0.33427, 0.073633, -0.093233], inertia: [4.327e-07, 5.28865e-07, 4.27834e-07, -2.1394e-08, -2.5208e-07, -5.3549e-08], from: maker, budget: known}
-      - {name: right_vl53l8cx, kg: 0.012, at: [0.33427, -0.073633, -0.093233], inertia: [4.327e-07, 5.28865e-07, 4.27834e-07, 2.1394e-08, -2.5208e-07, 5.3549e-08], from: maker, budget: known}
-      - {name: trunk_imu, kg: 0.005, at: [-0.036, 0.0, -0.005], inertia: [2.28333e-07, 2.28333e-07, 4.03333e-07, 0.0, 0.0, 0.0], from: maker, budget: known}
-      - {name: io_and_sensor_carriers, kg: 0.096702, at: [-0.151, 0.0, 0.042], inertia: [3.10736e-05, 2.22092e-05, 4.91569e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: power_board_diode_or_precharge_clamp, kg: 0.265931, at: [0.142, 0.0, -0.065], inertia: [0.000121353, 0.000154595, 0.000250418, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: dc_dc_rails_and_pack_monitor, kg: 0.157141, at: [0.142, 0.0, -0.027], inertia: [7.1709e-05, 5.4685e-05, 0.000111308, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: left_can_and_power_loom, kg: 0.116043, at: [0.0, 0.06, 0.008], inertia: [5.9e-07, 0.00134049, 0.00134049, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: right_can_and_power_loom, kg: 0.116043, at: [0.0, -0.06, 0.008], inertia: [5.9e-07, 0.00134049, 0.00134049, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: drive_bay_blowers_and_ducts, kg: 0.120878, at: [0.169, 0.0, 0.029], inertia: [4.06956e-05, 4.06956e-05, 7.74425e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_1, kg: 0.013844, at: [-0.2, -0.100042, 0.044058], inertia: [6.81e-07, 5.54046e-07, 2.77398e-07, 0.0, 0.0, 2.2636e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_2, kg: 0.013844, at: [-0.2, -0.100042, 0.058173], inertia: [6.81e-07, 5.54046e-07, 2.77398e-07, 0.0, 0.0, -2.2636e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_3, kg: 0.013844, at: [-0.2, -0.084811, 0.071214], inertia: [1.26973e-06, 3.9854e-07, 1.02428e-06, 0.0, 0.0, -4.6242e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_4, kg: 0.013844, at: [-0.2, -0.056669, 0.081194], inertia: [2.04116e-06, 2.5483e-07, 1.94084e-06, 0.0, 0.0, -4.2332e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_5, kg: 0.013844, at: [-0.2, -0.0199, 0.086596], inertia: [2.56799e-06, 1.6702e-07, 2.55604e-06, 0.0, 0.0, -1.6938e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_6, kg: 0.013844, at: [-0.2, 0.0199, 0.086596], inertia: [2.56799e-06, 1.6702e-07, 2.55604e-06, 0.0, 0.0, 1.6938e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_7, kg: 0.013844, at: [-0.2, 0.056669, 0.081194], inertia: [2.04116e-06, 2.5483e-07, 1.94084e-06, 0.0, 0.0, 4.2332e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_8, kg: 0.013844, at: [-0.2, 0.084811, 0.071214], inertia: [1.26973e-06, 3.9854e-07, 1.02428e-06, 0.0, 0.0, 4.6242e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_9, kg: 0.013844, at: [-0.2, 0.100042, 0.058173], inertia: [6.81e-07, 5.54046e-07, 2.77398e-07, 0.0, 0.0, 2.2636e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_1_10, kg: 0.013844, at: [-0.2, 0.100042, 0.044058], inertia: [6.81e-07, 5.54046e-07, 2.77398e-07, 0.0, 0.0, -2.2636e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_1, kg: 0.013844, at: [-0.056, -0.100042, 0.044058], inertia: [6.81e-07, 5.54046e-07, 2.77398e-07, 0.0, 0.0, 2.2636e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_2, kg: 0.013844, at: [-0.056, -0.100042, 0.058173], inertia: [6.81e-07, 5.54046e-07, 2.77398e-07, 0.0, 0.0, -2.2636e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_3, kg: 0.013844, at: [-0.056, -0.084811, 0.071214], inertia: [1.26973e-06, 3.9854e-07, 1.02428e-06, 0.0, 0.0, -4.6242e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_4, kg: 0.013844, at: [-0.056, -0.056669, 0.081194], inertia: [2.04116e-06, 2.5483e-07, 1.94084e-06, 0.0, 0.0, -4.2332e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_5, kg: 0.013844, at: [-0.056, -0.0199, 0.086596], inertia: [2.56799e-06, 1.6702e-07, 2.55604e-06, 0.0, 0.0, -1.6938e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_6, kg: 0.013844, at: [-0.056, 0.0199, 0.086596], inertia: [2.56799e-06, 1.6702e-07, 2.55604e-06, 0.0, 0.0, 1.6938e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_7, kg: 0.013844, at: [-0.056, 0.056669, 0.081194], inertia: [2.04116e-06, 2.5483e-07, 1.94084e-06, 0.0, 0.0, 4.2332e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_8, kg: 0.013844, at: [-0.056, 0.084811, 0.071214], inertia: [1.26973e-06, 3.9854e-07, 1.02428e-06, 0.0, 0.0, 4.6242e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_9, kg: 0.013844, at: [-0.056, 0.100042, 0.058173], inertia: [6.81e-07, 5.54046e-07, 2.77398e-07, 0.0, 0.0, 2.2636e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_2_10, kg: 0.013844, at: [-0.056, 0.100042, 0.044058], inertia: [6.81e-07, 5.54046e-07, 2.77398e-07, 0.0, 0.0, -2.2636e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_1, kg: 0.013844, at: [0.104, -0.100042, -0.014932], inertia: [1.97756e-06, 1.87871e-06, 2.5328e-07, 0.0, 0.0, 4.1285e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_2, kg: 0.013844, at: [0.104, -0.100042, 0.018132], inertia: [1.97756e-06, 1.87871e-06, 2.5328e-07, 0.0, 0.0, -4.1285e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_3, kg: 0.013844, at: [0.104, -0.084811, 0.048679], inertia: [2.16609e-06, 1.37602e-06, 9.4474e-07, 0.0, 0.0, -9.8232e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_4, kg: 0.013844, at: [0.104, -0.056669, 0.072059], inertia: [2.43014e-06, 6.9088e-07, 1.8942e-06, 0.0, 0.0, -9.6547e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_5, kg: 0.013844, at: [0.104, -0.0199, 0.084712], inertia: [2.61532e-06, 2.2051e-07, 2.54993e-06, 0.0, 0.0, -3.9574e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_6, kg: 0.013844, at: [0.104, 0.0199, 0.084712], inertia: [2.61532e-06, 2.2051e-07, 2.54993e-06, 0.0, 0.0, 3.9574e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_7, kg: 0.013844, at: [0.104, 0.056669, 0.072059], inertia: [2.43014e-06, 6.9088e-07, 1.8942e-06, 0.0, 0.0, 9.6547e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_8, kg: 0.013844, at: [0.104, 0.084811, 0.048679], inertia: [2.16609e-06, 1.37602e-06, 9.4474e-07, 0.0, 0.0, 9.8232e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_9, kg: 0.013844, at: [0.104, 0.100042, 0.018132], inertia: [1.97756e-06, 1.87871e-06, 2.5328e-07, 0.0, 0.0, 4.1285e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_3_10, kg: 0.013844, at: [0.104, 0.100042, -0.014932], inertia: [1.97756e-06, 1.87871e-06, 2.5328e-07, 0.0, 0.0, -4.1285e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_1, kg: 0.013844, at: [0.225, -0.068028, -0.014932], inertia: [1.93129e-06, 1.8854e-06, 2.0025e-07, 0.0, 0.0, 2.8183e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_2, kg: 0.013844, at: [0.225, -0.068028, 0.018132], inertia: [1.93129e-06, 1.8854e-06, 2.0025e-07, 0.0, 0.0, -2.8183e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_3, kg: 0.013844, at: [0.225, -0.057672, 0.048679], inertia: [1.79119e-06, 1.41427e-06, 5.3108e-07, 0.0, 0.0, -6.8918e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_4, kg: 0.013844, at: [0.225, -0.038535, 0.072059], inertia: [1.59099e-06, 7.2854e-07, 1.01626e-06, 0.0, 0.0, -7.0404e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_5, kg: 0.013844, at: [0.225, -0.013532, 0.084712], inertia: [1.44767e-06, 2.2569e-07, 1.3755e-06, 0.0, 0.0, -2.9696e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_6, kg: 0.013844, at: [0.225, 0.013532, 0.084712], inertia: [1.44767e-06, 2.2569e-07, 1.3755e-06, 0.0, 0.0, 2.9696e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_7, kg: 0.013844, at: [0.225, 0.038535, 0.072059], inertia: [1.59099e-06, 7.2854e-07, 1.01626e-06, 0.0, 0.0, 7.0404e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_8, kg: 0.013844, at: [0.225, 0.057672, 0.048679], inertia: [1.79119e-06, 1.41427e-06, 5.3108e-07, 0.0, 0.0, 6.8918e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_9, kg: 0.013844, at: [0.225, 0.068028, 0.018132], inertia: [1.93129e-06, 1.8854e-06, 2.0025e-07, 0.0, 0.0, 2.8183e-07], from: estimated, budget: estimated}
-      - {name: PA11_rib_4_10, kg: 0.013844, at: [0.225, 0.068028, -0.014932], inertia: [1.93129e-06, 1.8854e-06, 2.0025e-07, 0.0, 0.0, -2.8183e-07], from: estimated, budget: estimated}
-      - {name: left_shell_seam, kg: 0.051913, at: [-0.0545, 0.0968, 0.037], inertia: [5.96e-07, 0.00042527, 0.00042527, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: right_shell_seam, kg: 0.051913, at: [-0.0545, -0.0968, 0.037], inertia: [5.96e-07, 0.00042527, 0.00042527, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: jetson_orin_nano_super_kit, kg: 0.174, at: [-0.13, 0.0, 0.0], inertia: [0.000110562, 0.000162763, 0.0002378, 0.0, 0.0, 0.0], from: maker, budget: known}
-      - {name: nvme_and_vibration_tray, kg: 0.096702, at: [-0.13, 0.0, -0.0205], inertia: [5.7151e-05, 8.7451e-05, 0.000144022, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: oak_d_usb_c_lock_cable, kg: 0.030219, at: [0.1433, 0.0, 0.065], inertia: [1.348e-07, 2.07532e-05, 2.07532e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: left_gtech_6s_3300, kg: 0.506, at: [-0.133, 0.026, -0.059], inertia: [0.000152348, 0.000880988, 0.000877404, 0.0, 0.0, 0.0], from: maker, budget: known}
-      - {name: right_gtech_6s_3300, kg: 0.506, at: [-0.133, -0.026, -0.059], inertia: [0.000152348, 0.000880988, 0.000877404, 0.0, 0.0, 0.0], from: maker, budget: known}
-      - {name: pilz_relay_contactor_watchdog_radio_rx, kg: 0.507687, at: [0.03, 0.0, -0.058], inertia: [0.00050874, 0.00070509, 0.00104249, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: audio_and_servo_bus_adapter, kg: 0.120878, at: [-0.083, 0.0, 0.042], inertia: [4.02927e-05, 2.92122e-05, 6.14463e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: reserve_small_parts_est, kg: 0.138, at: [0.137, 0.0, 0.002], inertia: [7.544e-06, 5.0048e-05, 5.1704e-05, 0.0, 0.0, 0.0], from: estimated, budget: allowance}
       - {name: xl430_w250_tail_yaw_case, kg: 0.057, at: [-0.348, 0.0, 0.0], inertia: [1.58059e-05, 1.42002e-05, 9.3763e-06, 0.0, 0.0, 0.0], from: maker, budget: known}
-      - {name: fl_drop_bracket, kg: 0.03, at: [0.211, 0.031, -0.02], inertia: [6.08033e-06, 6.08033e-06, 5.22e-07, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: fr_drop_bracket, kg: 0.03, at: [0.211, -0.031, -0.02], inertia: [6.08033e-06, 6.08033e-06, 5.22e-07, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: left_tof_mount_root, kg: 0.003, at: [0.2665, 0.016, -0.0405], inertia: [1.48521e-06, 4.27018e-06, 2.79356e-06, 0.0, 2.02789e-06, 0.0], from: estimated, budget: estimated}
-      - {name: left_tof_mount_arm, kg: 0.003, at: [0.324925, 0.04456, -0.08438], inertia: [9.55339e-07, 1.06573e-07, 9.63356e-07, -2.18658e-07, 4.8846e-08, 2.01449e-07], from: estimated, budget: estimated}
-      - {name: right_tof_mount_root, kg: 0.003, at: [0.2665, -0.016, -0.0405], inertia: [1.48521e-06, 4.27018e-06, 2.79356e-06, 0.0, 2.02789e-06, 0.0], from: estimated, budget: estimated}
-      - {name: right_tof_mount_arm, kg: 0.003, at: [0.324925, -0.04456, -0.08438], inertia: [9.55339e-07, 1.06573e-07, 9.63356e-07, 2.18658e-07, 4.8846e-08, -2.01449e-07], from: estimated, budget: estimated}
-      - {name: orion_jr2, kg: 0.21, at: [0.04, 0.0, 0.037], inertia: [0.000206938, 0.000601004, 0.000757135, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: hall_and_tap_harness, kg: 0.09, at: [-0.04725, 0.0, -0.027], inertia: [1.272e-05, 7.32e-06, 1.404e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
-      - {name: allowance_frame, kg: 0.348172, at: [0.0, 0.0, 0.0], inertia: [0.00131145, 0.00475834, 0.00493243, 0.0, 0.0, 0.0], from: calculated, budget: allowance, note: 'rails, crossmembers, tray, neck cradle: December''s are placeholders'}
-      - {name: allowance_shells, kg: 0.863, at: [0.0, 0.0, 0.0], inertia: [0.0032506, 0.0117943, 0.0122258, 0.0, 0.0, 0.0], from: calculated, budget: allowance, note: the skin covers only an arch over the trunk so far}
-      - {name: allowance_wiring, kg: 0.226407, at: [0.0, 0.0, 0.0], inertia: [0.0008528, 0.00309423, 0.00320743, 0.0, 0.0, 0.0], from: calculated, budget: allowance, note: 'harness and connectors, the cables along the legs among them'}
+      - {name: chassis_box, kg: 0.8, at: [0.01, 0.0, -0.044], inertia: [0.0021333, 0.0109869, 0.0122669, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'closed box of 1 mm aluminium with ports, skids and handles'}
+      - {name: battery_with_holder, kg: 1.09, at: [0.069, 0.0, -0.059], inertia: [0.00097846, 0.00190568, 0.00253243, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'two packs of 3.3 Ah, side by side'}
+      - {name: battery_monitor, kg: 0.174, at: [-0.099, 0.0, -0.062], inertia: [0.000171796, 0.000501236, 0.000631156, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: converters, kg: 0.13, at: [0.17, 0.0, -0.069], inertia: [5.93233e-05, 4.524e-05, 9.20833e-05, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: power_board_and_clamp, kg: 0.335, at: [0.142, 0.0, -0.023], inertia: [0.000158678, 0.000200553, 0.000315458, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: relays_contactors_supervisor_receiver, kg: 0.72, at: [-0.018, 0.0, -0.013], inertia: [0.00072696, 0.00099096, 0.001464, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: harness_and_screws_of_the_power, kg: 0.091, at: [0.026, 0.0, -0.03], inertia: [6.0667e-05, 0.000315467, 0.000351867, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: computer, kg: 0.215, at: [-0.133, 0.0, -0.018], inertia: [0.000143333, 0.000207833, 0.000293833, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'Jetson, no metal tray'}
+      - {name: control_board, kg: 0.1, at: [0.035, 0.0, 0.025], inertia: [3.33333e-05, 7.08333e-05, 9.75e-05, 0.0, 0.0, 0.0], from: aim, budget: aim, note: Teensy and CAN}
+      - {name: sensors, kg: 0.204, at: [-0.06, 0.0, 0.013], inertia: [0.000113152, 0.000684352, 0.0007888, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'boards, holders and distance sensors, without the camera'}
+      - {name: cooling, kg: 0.1, at: [0.169, 0.0, 0.029], inertia: [3.36667e-05, 3.36667e-05, 6.40667e-05, 0.0, 0.0, 0.0], from: aim, budget: aim, note: two blowers and ducts of film}
+      - {name: wiring, kg: 0.75, at: [0.01, 0.0, -0.03], inertia: [0.00145, 0.010225, 0.011225, 0.0, 0.0, 0.0], from: aim, budget: aim, note: the wires along the legs too}
+      - {name: shell_skin_and_bumpers, kg: 0.8, at: [0.003, 0.0, 0.02], inertia: [0.0071733, 0.0180267, 0.0198667, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'ribs with a skin, or a full shell'}
+      - {name: held_back_for_surprises, kg: 0.31, at: [0.0, 0.0, -0.03], inertia: [0.000351333, 0.000351333, 0.000516667, 0.0, 0.0, 0.0], from: aim, budget: aim, note: nobody takes from it without asking}
       - {name: fl_roll_plate, id: TR-L-102, kg: 0.056036, at: [0.30229, 0.057185, -0.04151], inertia: [6.959e-05, 2.83078e-05, 4.16378e-05, -1.226e-07, 3.58e-08, 5.2819e-06], from: CAD, budget: known}
       - {name: fl_x4_roll_stator, id: X4, kg: 0.36, at: [0.33351, 0.076, -0.04], inertia: [0.000134672, 0.000171458, 0.000171458, 0.0, 0.0, -4.2e-08], from: maker, budget: known}
       - {name: fl_roll_out_stop, id: TR-L-104, kg: 0.00921, at: [0.292076, 0.045182, -0.072026], inertia: [5.30047e-07, 3.75645e-07, 4.49563e-07, -3.12e-10, -5.81e-10, -1.9769e-08], from: CAD, budget: known}
@@ -835,20 +769,20 @@ planned:
   - {name: back_touch, kg: 0.025, place: back, body: torso, at: [-0.128, 0.0, 0.083], from: 7.95 USD (maker). Copper foil and mass estimated}
   - {name: mood_light, kg: 0.02, place: back, body: torso, at: [-0.128, 0.0, 0.083], from: 'as the frill''s, driven by the Teensy'}
 rubber:
-  sole: {newton_per_mm: 415, solref: [0.006, 1], solimp: [0.93, 0.99, 0.002], impratio: 10}
+  sole: {newton_per_mm: 157, solref: [0.012, 1], solimp: [0.85, 0.93, 0.006], impratio: 23}
   roll: 34
   pitch: 48
   flexion: 32
 ease:
   fl_roll: 18.1
-  fl_pitch: 17.9
+  fl_pitch: 18.0
   fl_flexion: 34.4
   fr_roll: 18.1
-  fr_pitch: 17.9
+  fr_pitch: 18.0
   fr_flexion: 34.4
-  rl_roll: 16.8
+  rl_roll: 16.9
   rl_pitch: 16.5
   rl_flexion: 23.5
-  rr_roll: 16.8
+  rr_roll: 16.9
   rr_pitch: 16.5
   rr_flexion: 23.5

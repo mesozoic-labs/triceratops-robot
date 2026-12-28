@@ -83,15 +83,16 @@ COVERS = ("_upper_limb_cover", "_lower_limb_cover")
 YAW_SHARE = 0.5
 BROW_RIDGE = 0.005                          # kg: 45 x 11 x 8 mm of nylon with its axle
 # The sole as MuJoCo wants it (solref, solimp), and how hard that makes a foot that stands flat: so many N more for each
-# millimeter, between 100 and 200 N. These are the numbers of the training model. Nobody has derived them from a sole:
-# the one that is drawn in cad/leg gives way about three times as much. How hard they make a foot depends on the robot's
-# mass too.
+# millimeter, between 100 and 200 N. It stands for the cast sole of cad/leg. Under 100, 200, 400, 600 and 900 N that one
+# gives way by 0.8, 1.4, 2.3, 2.9 and 3.6 mm (finite elements), this contact by 1.0, 1.6, 2.3, 2.7 and 3.3 mm. How hard a
+# contact is depends on the robot's mass too.
 # For another sole look for numbers with which test_a_foot_is_as_hard_as_it_says passes. The floor counts half: MuJoCo
-# takes the mean of both. [0.012, 1] with [0.85, 0.93, 0.006], for example, make 165 N/mm.
+# takes the mean of both. The training model of December had [0.006, 1] with [0.93, 0.99, 0.002] and impratio 10. That
+# makes 415 N/mm, and nobody had derived it from a sole.
 # impratio: how much harder friction is than the sole. MuJoCo lets every foot creep while something pushes it sideways,
-# and the softer the sole, the faster. A real sole does not. So a softer sole needs a larger number, 23 in the example.
-# Without it the robot fails the main repository's test of standing still. test_the_feet_hardly_creep notices it.
-SOLE = {"newton_per_mm": 415, "solref": [0.006, 1], "solimp": [0.93, 0.99, 0.002], "impratio": 10}
+# and the softer the sole, the faster. A real sole does not. So a softer sole needs a larger number. With 10 this one
+# fails the main repository's test of standing still. test_the_feet_hardly_creep notices it.
+SOLE = {"newton_per_mm": 157, "solref": [0.012, 1], "solimp": [0.85, 0.93, 0.006], "impratio": 23}
 
 DERIVED = "from the hind leg's parts with the front's lengths, not drawn yet"
 

@@ -1,0 +1,16 @@
+# The trunk of the weight budget of 24 December 2026: what every group of parts may weigh, and where its middle should
+# lie. Aims. Nobody has designed these parts. Millimeters from the chassis origin, x forward, y left, z up.
+- {name: chassis_box, kg: 0.8, at: [10, 0, -44], size: [398, 160, 80], note: "closed box of 1 mm aluminium with ports, skids and handles"}
+- {name: battery_with_holder, kg: 1.09, at: [69, 0, -59], size: [138, 94, 44], note: "two packs of 3.3 Ah, side by side"}
+- {name: battery_monitor, kg: 0.174, at: [-99, 0, -62], size: [182, 102, 38], note: "power and safety"}
+- {name: converters, kg: 0.13, at: [170, 0, -69], size: [60, 70, 24], note: "power and safety"}
+- {name: power_board_and_clamp, kg: 0.335, at: [142, 0, -23], size: [80, 70, 28], note: "power and safety"}
+- {name: relays_contactors_supervisor_receiver, kg: 0.72, at: [-18, 0, -13], size: [120, 100, 46], note: "power and safety"}
+- {name: harness_and_screws_of_the_power, kg: 0.091, at: [26, 0, -30], size: [200, 80, 40], note: "power and safety"}
+- {name: computer, kg: 0.215, at: [-133, 0, -18], size: [100, 80, 40], note: "Jetson, no metal tray"}
+- {name: control_board, kg: 0.1, at: [35, 0, 25], size: [90, 60, 20], note: "Teensy and CAN"}
+- {name: sensors, kg: 0.204, at: [-60, 0, 13], size: [200, 80, 16], note: "boards, holders and distance sensors, without the camera"}
+- {name: cooling, kg: 0.1, at: [169, 0, 29], size: [62, 62, 14], note: "two blowers and ducts of film"}
+- {name: wiring, kg: 0.75, at: [10, 0, -30], size: [400, 140, 60], note: "the wires along the legs too"}
+- {name: shell_skin_and_bumpers, kg: 0.8, at: [3, 0, 20], size: [480, 260, 200], note: "ribs with a skin, or a full shell"}
+- {name: held_back_for_surprises, kg: 0.31, at: [0, 0, -30], size: [100, 100, 60], note: "nobody takes from it without asking"}

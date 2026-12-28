@@ -10,25 +10,21 @@ Nothing here has been built, weighed or measured.
 | | kg | Center of mass, x and z in mm | Against December |
 | --- | --- | --- | --- |
 | Training model of December | **15.50** | 18.2, -29.2 |  |
-| Today, empty | **17.74** | 16.8, -32.1 | +2.24 kg, +14 %, 1.4 mm further back |
-| With the planned parts for expression | **18.52** | 24.6, -29.7 | +3.02 kg, +19 %, 6.4 mm further forward |
-| With the whole reserve, planned parts included | **18.94** | 20.3, -27.9 | +3.44 kg, +22 %, 2.1 mm further forward |
+| Today, empty | **17.38** | 25, -37.2 | +1.88 kg, +12 %, 6.8 mm further forward |
+| With the planned parts for expression | **18.16** | 32.6, -34.5 | +2.66 kg, +17 %, 14.4 mm further forward |
+| With the whole reserve, planned parts included | **18.58** | 28, -32.6 | +3.08 kg, +20 %, 9.8 mm further forward |
 
 The center of mass should lie 0 to 10 mm further back than December's (`mass.center_behind` in
-[expression.yaml](../robot/expression.yaml)). **It does not:** with the planned parts it lies 6.4 mm further
-forward, with the whole reserve it lies 2.1 mm further forward.
+[expression.yaml](../robot/expression.yaml)). **It does not:** empty it lies 6.8 mm further forward, with the
+planned parts it lies 14.4 mm further forward, with the whole reserve it lies 9.8 mm further forward.
 
 What "empty" is made of:
 
 | | kg | |
 | --- | --- | --- |
-| Known | 10.40 | drawn parts (volume times density) and data of makers and shops. Not weighed |
-| Estimated | 5.76 | front legs 1.25, hind legs 0.15, trunk 3.39, head 0.76, tail 0.20. The front legs follow from the hind legs, the rest is December's, most of it with 21 % added for growth |
-| Allowance | 1.58 | room for what nobody has drawn: frame 0.35, shells 0.86, wiring 0.23, small parts 0.14 |
-
-Frame and shells are the middle of what the review of December 2026 expects. At the ends of its ranges
-"empty" weighs 17.2 or 18.3 kg. December's allowance was 2.19 kg. The drawn legs used up 0.61 kg of it,
-and the rest of their extra mass is new.
+| Known | 9.18 | drawn parts (volume times density) and data of makers and shops. Not weighed |
+| Estimated | 2.37 | front legs 1.25, hind legs 0.15, head 0.76, tail 0.20. The front legs follow from the hind legs, the rest is December's, most of it with 21 % added for growth |
+| Aim | 5.82 | what the trunk's parts may weigh. Nobody has designed them, or shown yet that they can weigh so little |
 
 **Not in it yet: the electric parts that were chosen since December.** The trunk still counts December's
 estimate for them. Two contactors, the safety relay, converters, fuses, terminals and wires weigh about
@@ -54,9 +50,9 @@ numbers creep up, because the simulated feet slide apart by a few millimeters in
 
 |  | December | Today, empty | With the planned parts | With the whole reserve |
 | --- | --- | --- | --- | --- |
-| Load on a front and on a hind foot, N | 41 and 36 | 46 and 41 | 50 and 41 | 50 and 43 |
-| Hottest drive, standing | 0.44, hind knee | 0.51, hind knee | 0.51, hind knee | 0.54, hind knee |
-| Hottest drive, pose `paw`, the hardest of them | 0.58, hind knee | 0.67, hind knee | 0.69, hind knee | 0.71, hind knee |
+| Load on a front and on a hind foot, N | 41 and 36 | 47 and 39 | 50 and 39 | 50 and 41 |
+| Hottest drive, standing | 0.44, hind knee | 0.48, hind knee | 0.48, hind knee | 0.51, hind knee |
+| Hottest drive, pose `paw`, the hardest of them | 0.58, hind knee | 0.65, hind knee | 0.69, front knee | 0.70, hind knee |
 
 ## Bodies
 
@@ -64,7 +60,7 @@ Centers in millimeters from the start of the body: x, y, z. For the right side y
 
 | Body | December, kg | center | Today, kg | center | Why |
 | --- | --- | --- | --- | --- | --- |
-| `torso` | 8.698 | -3.3, 0, -12.1 | 8.688 | -2.1, 0, -14.5 | The four hip modules of [cad/leg](../cad/leg/README.md) instead of the December roll drives with their booms and plates, the camera in the chest, and another allowance or aim for what is not drawn (see above) |
+| `torso` | 8.698 | -3.3, 0, -12.1 | 8.328 | 14.2, 0, -24.5 | The four hip modules of [cad/leg](../cad/leg/README.md) instead of the December roll drives with their booms and plates, the camera in the chest, and another allowance or aim for what is not drawn (see above) |
 | `head` | 0.318 | 16.9, 0, 5.5 | 0.256 | 16.1, 0, 5.3 | Half of the neck's hub moved on to `head_yaw` |
 | `head_yaw` | 0.504 | 47.5, 0, 33.9 | 0.063 | 20, 0, 6.4 | Only the middle stage of the neck. The skull hangs on the new `head_roll` |
 | `head_roll` |  |  | 0.504 | 47.5, 0, 13.9 | New: the skull with horns and frill, which hung on `head_yaw` before |
@@ -139,6 +135,7 @@ Sizes and places in millimeters. For the right side y is mirrored.
 | `fl_upper_strut`, `fr_upper_strut` | round 22 thick, 128 long, at -47, 0, -43 | 171 × 36 × 43, at -47, 0, -43 | The real width of the drawn link instead of a thin tube |
 | `fl_x6_flexion_stator_collision`, `fr_x6_flexion_stator_collision` | cylinder 80 thick, 68 long, at -94, 5, -5 | cylinder 109 thick, 118 long, at -94, 41, -5 | Outside the thigh (D76), with its bumper |
 | `fl_lower_strut`, `fr_lower_strut` | round 19 thick, 184 long, at 47, 0, -79 | 208 × 18 × 24, at 47, 0, -79 | The real width of the drawn link instead of a thin tube |
+| `fl_sole`, `fr_sole`, `rl_sole`, `rr_sole` | round 48 thick, 40 long, at 0, 0, -12, contact 0.006, 1; 0.93, 0.99, 0.002 | round 48 thick, 40 long, at 0, 0, -12, contact 0.012, 1; 0.85, 0.93, 0.006 | Another sole (`rubber` in [bodies.yaml](../robot/bodies.yaml)) |
 | `rl_shoulder_yoke_collision`, `rr_shoulder_yoke_collision` | none | 83 × 56 × 83, at 4, 66, -2 | New: the yoke can be touched |
 | `rl_upper_strut`, `rr_upper_strut` | round 22 thick, 188 long, at 60, 46, -72 | 231 × 36 × 43, at 60, 0, -72 | The real width of the drawn link instead of a thin tube |
 | `rl_x4_flexion_stator_collision`, `rr_x4_flexion_stator_collision` | cylinder 55 thick, 61 long, at 58, 0, -69 | cylinder 84 thick, 111 long, at 58, 38, -69 | Outside the thigh (D76), with its bumper |

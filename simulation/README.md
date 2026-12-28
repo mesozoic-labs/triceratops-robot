@@ -6,9 +6,10 @@
 [MuJoCo](https://mujoco.org/). You can look at it, move its joints and let it bow. The model on which its walk is
 trained is made from the same file.
 
-**Nobody has built or weighed this robot.** The hind legs are drawn, and the front legs are derived from them. Trunk and
-tail are still those of the training model of December 2026. The [head](../cad/head/README.md) is drawn too. In this
-model it still has the shape of December, and what the drawn one weighs more is among the planned parts.
+**Nobody has built or weighed this robot.** The hind legs are drawn, and the front legs are derived from them. The parts
+of the trunk are not drawn yet: here they weigh what they may weigh at most, by [trunk_aims.yaml](trunk_aims.yaml). The
+tail is still that of the training model of December 2026. The [head](../cad/head/README.md) is drawn. In this model it
+still has the shape of December, and what the drawn one weighs more is among the planned parts.
 [CHANGES.md](CHANGES.md) says what the robot weighs, how sure that is, and what is different from December.
 
 The simulated robot is also simpler than a real one. Its legs are stiff and have no play, and its drives never get hot.
@@ -124,12 +125,12 @@ Never edit these by hand. The program that writes the model is
 [`mujoco_model.py`](../robot/generators/mujoco_model.py). Fed with the numbers of December it gives the December model
 again: that is one of the [tests](tests/).
 
-Three things do not come from a drawing. Change them here, then run the command:
+Three things do not come from a drawing of the whole robot. Change them here, then run the command:
 
 | What | Where |
 | --- | --- |
-| What the parts of the trunk may weigh, as long as nobody has designed it | A new file `simulation/trunk_aims.yaml` with one row for each group of parts. It takes the place of December's trunk. `aims` in [`bodies.py`](bodies.py) explains a row |
-| How hard the soles are, and how little they creep | `SOLE` in [`bodies.py`](bodies.py). Two tests help to find the numbers |
+| What the parts of the trunk may weigh, and where they sit, as long as nobody has designed it | [`trunk_aims.yaml`](trunk_aims.yaml), one row for each group of parts. Without this file you get December's trunk back |
+| How hard the soles are, and how little they creep | `SOLE` in [`bodies.py`](bodies.py). It follows the cast sole of [cad/leg](../cad/leg/README.md). Two tests help to find the numbers |
 | Where the center of mass should lie | `mass.center_behind` in [`expression.yaml`](../robot/expression.yaml). `CHANGES.md` then says whether it does |
 
 Two things remain for you. The virtual board of the firmware has the same legs, so when the masses have changed, test
