@@ -28,6 +28,7 @@ from controller_manager_msgs.srv import ConfigureController, ListControllers, Li
 from controller_manager_msgs.srv import SetHardwareComponentState, SwitchController
 from lifecycle_msgs.msg import State
 from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.exceptions import InvalidHandle
 from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor, SingleThreadedExecutor
 from rclpy.node import Node, NodeNameNonExistentError
 from std_srvs.srv import Trigger
@@ -41,6 +42,10 @@ QUIET = 10.0        # s after a /trike/sit in which nobody arms
 
 class Trouble(Exception):
     pass
+
+
+class Silence(Trouble):
+    """Another program is not there, or its answer does not come."""
 
 
 class Operator(Node):
@@ -70,17 +75,38 @@ class Operator(Node):
         self.once = self.create_timer(0.0, self.begin, callback_group=self.group)
 
     def begin(self) -> None:
-        """Shows the joints from the beginning, if the board is there."""
+        """Shows the joints from the beginning, if the board is there.
+
+        On a busy computer the programs may find each other only after seconds, and an answer may get lost. So it goes
+        on asking until somebody answers. It starts no drive and gives nobody the joints.
+        """
         self.once.cancel()
-        try:
-            self.switch(list(SHOWS), [])
-        except Trouble as problem:
-            self.get_logger().warning(str(problem))
+        silent = False
+        while self.context.ok():
+            try:
+                self.switch(list(SHOWS), [])
+                if silent:
+                    self.get_logger().info("The controller manager answers now.")
+                break
+            except Silence as problem:
+                if not silent:
+                    self.get_logger().warning(f"{problem} Asking again until it answers.")
+                silent = True
+            except Trouble as problem:
+                self.get_logger().warning(str(problem))
+                break
+            except InvalidHandle:           # this program ends just now
+                break
         self.begun.set()
 
     def listen(self) -> None:
         with contextlib.suppress(ExternalShutdownException):
             self.answers.spin()
+
+    def end(self) -> None:
+        self.answers.shutdown(timeout_sec=1.0)
+        self.asker.destroy_node()
+        self.destroy_node()
 
     def answer(self, name, action):
         def serve(_, response):
@@ -126,12 +152,12 @@ class Operator(Node):
     def call(self, client, request):
         """Asks another node and waits."""
         if not client.wait_for_service(3.0):
-            raise Trouble(f"{client.srv_name} is not there. Does the controller manager run?")
+            raise Silence(f"{client.srv_name} is not there. Does the controller manager run?")
         done = threading.Event()
         future = client.call_async(request)
         future.add_done_callback(lambda _: done.set())
         if not done.wait(WAIT):
-            raise Trouble(f"{client.srv_name} does not answer")
+            raise Silence(f"{client.srv_name} does not answer.")
         return future.result()
 
     def hardware(self) -> int:
@@ -264,9 +290,7 @@ def main() -> None:
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
-        node.answers.shutdown(timeout_sec=1.0)
-        node.asker.destroy_node()
-        node.destroy_node()
+        node.end()
         rclpy.try_shutdown()
 
 
