@@ -31,6 +31,7 @@ def test_the_text_says_what_the_tables_say():
     text = " ".join(weight.PAGE.read_text(encoding="utf-8").replace("**", "").split())
     budget, chosen, small = (walks(balanced(name)) for name in (BUDGET, CHOSEN, CHOSEN + FRONT_X4))
     below = [weight.three(robot.degrees())[1] for robot in (budget, chosen, small)]
+    in_a_heavy_body = [walks(balanced(name + weight.IN_A_HEAVY_BODY + FRONT_X4)).must_hold("X4") for name in (CHOSEN, LIGHTER)]
     parts = weight.weights().values()
     known, guessed, wanted = (sum(row[key] for row in parts) for key in ("known", "estimated", "aim"))
     planned, full = (sum(weight.filled(fill).values()) for fill in ("planned", "full"))
@@ -44,6 +45,8 @@ def test_the_text_says_what_the_tables_say():
             f"It takes away ${-weight.dollars(CHOSEN, FRONT_X4)} and {chosen.kg - small.kg:.1f} kg",
             f"19 of 20 walks stay below {below[2]}. Lighter electric parts do about the same for ${weight.LIGHTER_COSTS}",
             f"The {weight.three(small.degrees())[2]} belong to a single walk",
+            f"With those of today an X4 would have to hold {in_a_heavy_body[0]:.1f} N·m, more than the {weight.MAKER['X4']} that its "
+            f"maker promises at 10 rpm. With the two lighter ones it is {in_a_heavy_body[1]:.1f}, just at the limit",
             f"{planned:.2f} kg of them are planned, {full:.2f} kg is the most",
             f"the center of mass lies {WINDOW[0]} to {WINDOW[1]} mm ahead of the middle between front and hind hips",
             f"With an X4 at the front knees it is {WINDOW_X4[0]} to {WINDOW_X4[1]} mm",

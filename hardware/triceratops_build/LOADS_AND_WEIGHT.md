@@ -17,6 +17,7 @@ comes from: **simulated**, **calculated**, **estimated** or from a **maker**.
   90 °C.
 - **The best way out saves money: the small motor X4 at the front knees too.** It takes away $318 and 1.0 kg. The robot
   then has one kind of motor, and 19 of 20 walks stay below 76 °C. Lighter electric parts do about the same for $530.
+  [If the body gets heavier than its budget](#if-the-body-gets-heavier), the robot needs both.
 - **On rough ground such a robot needs breaks,** with X4 as with X6 at the front knees. Only with the large motor X6 at
   all four knees it can go on and on.
 - **All of this hangs on one number that nobody has measured:** the 8 N·m that an X4 holds for long, by its maker. The
@@ -82,6 +83,32 @@ screws of the yoke and the upper link miss theirs by 1 to 3 %, and the bumper at
   N·m on the rig themselves, or 8.8 with the lighter electric parts. The 12 N·m that the simulation counts with come
   from the maker's paper on a sister model.
 
+### If the body gets heavier
+
+The budget gives the body 0.80 kg. Nobody has drawn it yet. With holders, covers and screws it may well come to 2 kg
+(estimated). The same choices in a body of 2.05 kg, which uses up what is held back for surprises (simulated, 54 walks
+each, everything on board):
+
+<!-- made by simulation/weight.py: body -->
+
+| Motors at the front / hind knees | Electric parts | Robot in a body of 2.05 kg | An X4 must hold on the rig | Average walk | 19 of 20 walks stay below |
+| --- | --- | --- | --- | --- | --- |
+| X4 / X4 | chosen | 20.5 kg \* | **8.6 N·m** | 72 °C | 82 °C |
+| X6 / X4 | chosen | 21.5 kg \* | **8.9 N·m** | 75 °C | 86 °C |
+| X4 / X4 | chosen, two of them lighter | 19.5 kg | **8.1 N·m** | 68 °C | 76 °C |
+| X6 / X6 | chosen | 22.5 kg \* | **7.3 N·m** | 58 °C | 67 °C |
+| X6 / X4 | chosen, two of them lighter | 20.5 kg \* | **8.4 N·m** | 70 °C | 80 °C |
+| X6 / X6 | chosen, two of them lighter | 21.5 kg \* | **6.8 N·m** | 56 °C | 63 °C |
+
+<!-- end: body -->
+
+- **The choice of motors stays the same:** X4 at all four knees are still the cheapest way. At 20.5 kg every place of the
+  leg keeps its safety factor.
+- **The choice of the electric parts does not.** With those of today an X4 would have to hold 8.6 N·m, more than the 8.0
+  that its maker promises at 10 rpm. With the two lighter ones it is 8.1, just at the limit.
+- **So draw the body first,** as light as you can. Buy no lighter contactors and design no circuit board before its
+  weight is known.
+
 ### How heavy may the robot be?
 
 Each kilogram warms the warmest motor by 4 to 5 °C, no matter in which part it sits (simulated). So this is what the
@@ -102,8 +129,9 @@ rig's answer means:
 Calculated from the simulated walks, X4 at the hind knees, everything on board. A robot with the planned parts only is
 0.4 kg lighter.
 
-**A stiffer walk does not help.** One that pushes its joints harder towards their places (280 or 320 instead of
-235 N·m/rad) is not cooler (simulated).
+**A stiffer walk is not cooler.** That is one that pushes its joints harder towards their places (280 or 320 instead of
+235 N·m/rad). But it bears disturbances better: with 275 N·m/rad 5 instead of 1 of 12 walks pass under hard pushes
+(simulated, the robot of the budget with the planned parts).
 
 ### How sure is that?
 
@@ -182,7 +210,7 @@ between front and hind hips.** With an X4 at the front knees it is 22 to 26 mm. 
 
 | Center of mass, mm ahead | X6 in front: a motor above 75 °C | the rhythm is lost | X4 in front: a motor above 75 °C | the rhythm is lost |
 | --- | --- | --- | --- | --- |
-| less than 20 | 54 % | 0 % |  |  |
+| less than 20 | 65 % | 0 % |  |  |
 | 20 to 22 | 6 % | 0 % | 0 % | 0 % |
 | 22 to 24 | 3 % | 0 % | **0 %** | **0 %** |
 | 24 to 26 | **1 %** | **0 %** | **0 %** | **5 %** |
@@ -297,6 +325,7 @@ Calculated. "mm ahead" is where the middle of the group lies, seen from the midd
 
 - **Only the hind legs are drawn.** The front legs are derived from them. Body, shell and wires are aims.
 - **The electric parts do not fit.** Most of what they weigh too much is in contactors, relays, fuses and wires.
+- **The body will hardly stay at 0.80 kg.** [What 2 kg would change](#if-the-body-gets-heavier).
 - **0.31 kg are held back for surprises.** That is 4 % of what nobody has drawn yet: thin. Take nothing from it without
   asking.
 - **Nobody takes from the 1.20 kg for expression.** A robot that shows no mood is not this robot.

@@ -63,8 +63,9 @@ UNDER = {"payload-2kg": "2 kg more on its back", "zero-1": "zero points of the j
 FILLS = {"empty": "nothing", "planned": "the planned parts", "full": "everything", "tail-and-back": "only tail and back",
          "head-only": "only the head"}
 LIGHTER_COSTS = 530                                 # $: two contactors and one circuit board, estimated, see trunks.yaml
-BUDGET, LIGHTER, CHOSEN, HEAVY = ("new", "new, trunk with lighter electric parts", "new, trunk with today's electric parts",
-                                  "new, trunk with today's electric parts in a heavy body")
+BUDGET, LIGHTER, CHOSEN = "new", "new, trunk with lighter electric parts", "new, trunk with today's electric parts"
+IN_A_HEAVY_BODY = " in a heavy body"                # of 2.05 instead of 0.80 kg, see trunks.yaml
+HEAVY = CHOSEN + IN_A_HEAVY_BODY
 HIND_X6, FRONT_X4 = ", X6 at the hind knees", ", X4 at the front elbows"
 ELECTRIC = {BUDGET: "as light as the budget", LIGHTER: "chosen, two of them lighter", CHOSEN: "chosen",
             HEAVY: "chosen, in a body of 2.05 kg"}
@@ -341,6 +342,17 @@ def choice_table() -> str:
                          three(rough.degrees())[0] if rough else "not simulated"))
     return table(("Motors at the front / hind knees", "Electric parts", "Costs", "Robot", "An X4 must hold on the rig",
                   "Average walk", "19 of 20 walks stay below", "Average walk over bumps of 10 mm"), rows)
+
+
+def body_table() -> str:
+    """The same choices with a body that weighs 2.05 kg instead of 0.80, see trunks.yaml."""
+    rows = []
+    for electric, motors in sorted(((e, m) for e in (CHOSEN, LIGHTER) for m in MOTORS), key=lambda c: dollars(*c)):
+        if robot := walks(balanced(electric + IN_A_HEAVY_BODY + motors)):
+            rows.append((" / ".join(MOTORS[motors]), ELECTRIC[electric], f"{robot.kg:.1f} kg" + " \\*" * (robot.kg > MADE_FOR + 0.05),
+                         f"**{robot.must_hold('X4'):.1f} N·m**", *three(robot.degrees())[:2]))
+    return table(("Motors at the front / hind knees", "Electric parts", "Robot in a body of 2.05 kg", "An X4 must hold on the rig",
+                  "Average walk", "19 of 20 walks stay below"), rows)
 
 
 def sure_table() -> str:
@@ -725,7 +737,7 @@ def scales_picture() -> None:
 PICTURES = {"heat": heat_picture, "balance": balance_picture, "budget": budget_picture,
             "scales": scales_picture}
 TABLES: dict[str, Callable[[], str]] = {
-    "choice": choice_table, "sure": sure_table, "allowed": allowed_table, "conditions": conditions_table, "rule": rule_table,
+    "choice": choice_table, "body": body_table, "sure": sure_table, "allowed": allowed_table, "conditions": conditions_table, "rule": rule_table,
     "battery": battery_table, "budget": budget_table, "scales": scales_table, "hits": hits_table, "events": events_table,
     "today": today_table, "poses": poses_table}
 

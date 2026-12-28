@@ -566,11 +566,13 @@ fill the reserve in another way and leave the battery there (simulated, with the
 | --- | --- | --- | --- | --- | --- | --- |
 | The planned parts | 18.2 kg | 28 mm | 52 of 54 | 61 °C | 68 °C | 70 °C |
 | Everything | 18.6 kg | 24 mm | 54 of 54 | 63 °C | 72 °C | 78 °C |
+| Only tail and back | 17.9 kg | 12 mm | 54 of 54 | 83 °C | 97 °C | 101 °C |
 
 <!-- end: today -->
 
-- **Never fill back and tail alone.** The robot gets too heavy behind, and the battery cannot make up for it: its middle
-  would have to stand 19 to 26 cm ahead of the middle, where the front hips are (calculated).
+- **Never fill back and tail alone.** The robot gets too heavy behind, and the knees get far too warm: the controller
+  warns at 75 °C and stops at 85 °C. The battery cannot make up for it. Its middle would have to stand 19 to 26 cm ahead
+  of the middle, where the front hips are (calculated).
 - **Nobody has let this robot trot yet.** In December the project's walking study found the trot worst with more weight
   in front.
 
