@@ -800,8 +800,10 @@ def verdict(old: Path, new: Path) -> str:
     stands, words = standing(old, new)
     if words:  # what fails comes first
         first = f"{first} {words}" if stands else f"{words}\n\n{first}"
-    if top["worst"] > 1:
+    if planned["worst"] > 1:
         second = "**But a drive gets too warm.**"
+    elif top["worst"] > 1:
+        second = "**A drive gets too warm only if the reserve is filled in the worst way.**"
     elif heat > 0.05:
         second = "**Its hottest drive works harder than before, but stays below its rating.**"
     else:
