@@ -48,6 +48,7 @@ FEET = 520.0                                        # mm from the hind to the fr
 HEIGHT = 285.0                                      # mm from the floor to the center of mass of a standing robot
 PANEL, SETS = 54, (3042, 5000, 7000)                # walks in a set, and the first number of each set, see causes.py
 DISTURBED = 24                                      # walks with each error or disturbance
+STUMBLES = 16                                       # walks over bars: eight over each of two heights
 JOINTS = {"hind knee": (8, 11), "hind hip": (7, 10), "front hip": (1, 4), "front knee": (2, 5)}      # in a record
 
 FLAT = ("follow", "locomote")                       # the walks that count: a flat floor, and nothing goes wrong
@@ -138,11 +139,14 @@ def collect(folders: Iterable[Path]) -> None:
     walked, stumbled, models = [], [], set()
     for path in sorted(p for folder in folders for p in Path(folder).glob("*.jsonl")):
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
-        if rows and "gear_nm" in rows[0]:
-            stumbled.append(_stumbles(rows))
-        elif rows and len(rows) == (PANEL if rows[0]["panel"] in FLAT else DISTURBED):      # else it has not finished
-            walked.append(_walks(rows))
         models |= {row["model"] for row in rows}
+        bars = bool(rows) and "gear_nm" in rows[0]
+        if not rows or len(rows) != (STUMBLES if bars else PANEL if rows[0]["panel"] in FLAT else DISTURBED):
+            continue                                # it has not finished
+        if bars:
+            stumbled.append(_stumbles(rows))
+        else:
+            walked.append(_walks(rows))
     if len(models) != 1:
         raise SystemExit(f"These results come from different models: {', '.join(sorted(models))}")
     gestures = [_events(balanced(name), "full") for name in (BUDGET, CHOSEN, CHOSEN + FRONT_X4)]
@@ -327,11 +331,12 @@ def choice_table() -> str:
             (BUDGET, ""), (BUDGET, FRONT_X4)]:
         if robot := walks(balanced(electric + motors)):
             heavy, cost = " \\*" * (robot.kg > MADE_FOR + 0.05), money(dollars(electric, motors)) if electric != BUDGET else ""
+            rough = walks(balanced(electric + motors), under="bumps-10mm")
             rows.append((" / ".join(MOTORS[motors]), ELECTRIC[electric], cost, f"{robot.kg:.1f} kg{heavy}",
                          f"**{robot.must_hold('X4'):.1f} N·m**", *three(robot.degrees())[:2],
-                         f"{robot.degrees().max():.0f} °C, of {len(robot.own)}"))
+                         three(rough.degrees())[0] if rough else "not simulated"))
     return table(("Motors at the front / hind knees", "Electric parts", "Costs", "Robot", "An X4 must hold on the rig",
-                  "Average walk", "19 of 20 walks stay below", "Worst walk"), rows)
+                  "Average walk", "19 of 20 walks stay below", "Average walk over bumps of 10 mm"), rows)
 
 
 def sure_table() -> str:
@@ -514,10 +519,11 @@ def scales_table() -> str:
 
 
 def hits_table() -> str:
-    names = {CHOSEN + FRONT_X4: "X4 / X4, chosen", CHOSEN + FRONT_X4 + ", heavy rotors": "the same, heavy rotors",
-             CHOSEN: "X6 / X4, chosen", CHOSEN + HIND_X6: "X6 / X6, chosen", BUDGET: "X6 / X4, budget",
-             BUDGET + ", hard soles": "the same, hard soles", BUDGET + ", printed soles": "the same, soles printed from TPU",
-             BUDGET + ", heavy rotors": "the same, heavy rotors"}
+    names = {CHOSEN + FRONT_X4: "X4 / X4, chosen", CHOSEN: "X6 / X4, chosen", CHOSEN + HIND_X6: "X6 / X6, chosen",
+             HEAVY: "X6 / X4, chosen, in a body of 2.05 kg", BUDGET: "X6 / X4, budget",
+             CHOSEN + FRONT_X4 + ", heavy rotors": "X4 / X4, chosen, heavy rotors",
+             BUDGET + ", heavy rotors": "X6 / X4, budget, heavy rotors", BUDGET + ", hard soles": "X6 / X4, budget, hard soles",
+             BUDGET + ", printed soles": "X6 / X4, budget, soles printed from TPU"}
     parts = ("hind knee", "hind hip pitch", "front knee", "front hip pitch", "hind foot", "front foot")
     found = {row["name"]: row for row in results()["stumbles"]}
     rows = [(words, f"{row['kg']:.1f} kg", *("{:,}, {:,}".format(*row["hits"][part]) for part in parts))
@@ -715,7 +721,7 @@ def scales_picture() -> None:
 PICTURES = {"heat": heat_picture, "balance": balance_picture, "budget": budget_picture,
             "scales": scales_picture}
 TABLES: dict[str, Callable[[], str]] = {
-    "choice": choice_table, "sure": sure_table, "allowed": allowed_table, "rule": rule_table,
+    "choice": choice_table, "sure": sure_table, "allowed": allowed_table, "conditions": conditions_table, "rule": rule_table,
     "battery": battery_table, "budget": budget_table, "scales": scales_table, "hits": hits_table, "events": events_table,
     "today": today_table, "poses": poses_table}
 

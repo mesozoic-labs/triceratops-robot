@@ -36,7 +36,7 @@ def test_the_text_says_what_the_tables_say():
     for words in (
             f"it weighs {budget.kg:.1f} kg, and in 19 of 20 walks its warmest motor stays below {below[0]}",
             f"it weighs {chosen.kg:.1f} kg, and that is too much: {below[1]}, in the worst walk {weight.three(chosen.degrees())[2]}",
-            f"The hind leg is made for {weight.MADE_FOR} kg",
+            f"Heavier than the {weight.MADE_FOR} kg that the hind leg was checked for",
             f"It takes away ${-weight.dollars(CHOSEN, FRONT_X4)} and {chosen.kg - small.kg:.1f} kg",
             f"19 of 20 walks stay below {below[2]}. Lighter electric parts do about the same for ${weight.LIGHTER_COSTS}",
             f"The {weight.three(small.degrees())[2]} belong to a single walk",
@@ -108,21 +108,42 @@ def test_a_star_marks_what_the_leg_is_not_made_for():
         assert ("\\*" in line) == (float(re.search(r"([\d.]+) kg", line)[1]) > weight.MADE_FOR + 0.05), line
 
 
+def test_the_page_says_what_gives_way_in_a_heavier_leg():
+    pytest.importorskip("cadquery")
+    from cad.leg import strength
+
+    def missing(kg: float) -> dict:
+        """Percent by which each place misses the factor that it needs, without what a hind knee with an X6 does not have."""
+        return {row.place.part: 100 * (1 - (most / kg) ** strength.GROWS[case]) for most, row, case in strength.too_heavy()
+                if most < kg and row.place.part not in ("Hub of an X4", strength.THIGH)}
+
+    assert missing(walks(balanced(CHOSEN)).kg) == {}
+    found = missing(walks(balanced(CHOSEN + HIND_X6)).kg)
+    assert set(found) == {"Pitch drive", "M3 screws of the yoke", "TR-L-305, 302 upper link with an X6"}
+    assert (round(min(found.values())), round(max(found.values()))) == (1, 3)
+    assert "the bearing inside the pitch motor, the screws of the yoke and the upper link miss theirs by 1 to 3 %" in " ".join(
+        weight.PAGE.read_text(encoding="utf-8").split())
+
+
 def test_the_cooling_is_that_of_the_leg_and_the_rig():
     pytest.importorskip("cadquery")
     assert weight.results()["in_the_leg"] == weight._in_the_leg()
 
 
 def test_new_walks_are_taken_over(tmp_path, monkeypatch):
-    """Two sets of walks of one robot, as causes.py writes them, one that has not finished, and three walks over bumps."""
+    """Two sets of walks of one robot, as causes.py writes them, three walks over bumps, two over bars as stumbles.py writes
+    them, and of each kind one that has not finished."""
     walk = {"variant": "new", "mass": "full", "model": "abc", "kg": 18.5, "ahead_mm": 26.0, "drawn_mm": 25.0, "passed": True,
             "survived": True, "alternation": 0.9, "load": [0.1] * 11 + [0.8], "panel": "follow"}
     monkeypatch.setattr(weight, "PANEL", 2)
     monkeypatch.setattr(weight, "DISTURBED", 3)
+    monkeypatch.setattr(weight, "STUMBLES", 2)
+    bar = {"bars_mm": 30, "gear": 8600, "fell_s": None, "foot_n": [500.0] * 4, "gear_nm": [20.0] * 12}
     for name, seeds, more in (("one", (3042, 3043), {}), ("other", (5000, 5001), {"load": [0.1] * 11 + [0.9], "passed": False}),
                               ("begun", (3042,), {"mass": "planned"}),
                               ("rough", (71000, 71001, 71002), {"panel": "bumps-10mm", "load": [1.0] * 12}),
-                              ("rough, begun", (71000, 71001), {"panel": "bumps-20mm"})):
+                              ("rough, begun", (71000, 71001), {"panel": "bumps-20mm"}),
+                              ("bars", (0, 1), bar), ("bars, begun", (0,), bar | {"variant": "new, printed soles"})):
         (tmp_path / f"{name}.jsonl").write_text("\n".join(json.dumps(walk | more | {"seed": seed}) for seed in seeds))
     monkeypatch.setattr(weight, "RESULTS", tmp_path / "results.json")
     monkeypatch.setattr(weight, "FOLDER", tmp_path)
@@ -131,6 +152,7 @@ def test_new_walks_are_taken_over(tmp_path, monkeypatch):
     weight.collect([tmp_path])
     found = json.loads((tmp_path / "results.json").read_text())
     assert [(row["first"], row.get("under")) for row in found["walks"]] == [(3042, None), (5000, None), (71000, "bumps-10mm")]
+    assert [(row["name"], row["walks"], row["hits"]["hind knee"]) for row in found["stumbles"]] == [("new", 2, [20, 20])]
     assert found["model"] == "abc"
     monkeypatch.setattr(weight, "results", lambda: found)
     both, first = weight.walks.__wrapped__("new"), weight.walks.__wrapped__("new", first=3042)

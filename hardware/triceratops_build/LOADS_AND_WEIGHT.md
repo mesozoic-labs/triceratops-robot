@@ -14,9 +14,11 @@ comes from: **simulated**, **calculated**, **estimated** or from a **maker**.
 - **As light as its budget the robot walks well.** With everything on board it weighs 18.6 kg, and in 19 of 20 walks its
   warmest motor stays below 69 °C. The controller warns at 75 °C and stops at 85 °C.
 - **With the electric parts that are chosen so far it weighs 20.5 kg, and that is too much:** 79 °C, in the worst walk
-  90 °C. The hind leg is made for 20.4 kg.
+  90 °C.
 - **The best way out saves money: the small motor X4 at the front knees too.** It takes away $318 and 1.0 kg. The robot
   then has one kind of motor, and 19 of 20 walks stay below 76 °C. Lighter electric parts do about the same for $530.
+- **On rough ground such a robot needs breaks,** with X4 as with X6 at the front knees. Only with the large motor X6 at
+  all four knees it can go on and on.
 - **All of this hangs on one number that nobody has measured:** the 8 N·m that an X4 holds for long, by its maker. The
   [motor rig](../../cad/rig/README.md) will tell. **Do not buy motors for the knees before.**
 - **The center of mass belongs 24 to 28 mm ahead of the middle between front and hind hips.** Further back the knees get
@@ -40,16 +42,16 @@ Four choices cost money: the motors at the front knees, those at the hind knees,
 
 <!-- made by simulation/weight.py: choice -->
 
-| Motors at the front / hind knees | Electric parts | Costs | Robot | An X4 must hold on the rig | Average walk | 19 of 20 walks stay below | Worst walk |
+| Motors at the front / hind knees | Electric parts | Costs | Robot | An X4 must hold on the rig | Average walk | 19 of 20 walks stay below | Average walk over bumps of 10 mm |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| X4 / X4 | chosen | about $318 less | 19.5 kg | **8.0 N·m** | 68 °C | 76 °C | 96 °C, of 162 |
-| X6 / X4 | chosen | as planned | 20.5 kg \* | **8.3 N·m** | 70 °C | 79 °C | 90 °C, of 162 |
-| X4 / X4 | chosen, two of them lighter | about $212 more | 18.5 kg | **7.6 N·m** | 64 °C | 71 °C | 92 °C, of 162 |
-| X6 / X6 | chosen | about $318 more | 21.5 kg \* | **6.8 N·m** | 55 °C | 64 °C | 69 °C, of 108 |
-| X6 / X4 | chosen, two of them lighter | about $530 more | 19.5 kg | **7.9 N·m** | 66 °C | 74 °C | 84 °C, of 162 |
-| X6 / X6 | chosen, two of them lighter | about $848 more | 20.5 kg \* | **6.6 N·m** | 54 °C | 61 °C | 62 °C, of 54 |
-| X6 / X4 | as light as the budget |  | 18.6 kg | **7.4 N·m** | 63 °C | 69 °C | 77 °C, of 162 |
-| X4 / X4 | as light as the budget |  | 17.6 kg | **7.2 N·m** | 61 °C | 67 °C | 74 °C, of 162 |
+| X4 / X4 | chosen | about $318 less | 19.5 kg | **8.0 N·m** | 68 °C | 76 °C | 88 °C |
+| X6 / X4 | chosen | as planned | 20.5 kg \* | **8.3 N·m** | 70 °C | 79 °C | 84 °C |
+| X4 / X4 | chosen, two of them lighter | about $212 more | 18.5 kg | **7.6 N·m** | 64 °C | 71 °C | 83 °C |
+| X6 / X6 | chosen | about $318 more | 21.5 kg \* | **6.8 N·m** | 55 °C | 64 °C | 62 °C |
+| X6 / X4 | chosen, two of them lighter | about $530 more | 19.5 kg | **7.9 N·m** | 66 °C | 74 °C | 79 °C |
+| X6 / X6 | chosen, two of them lighter | about $848 more | 20.5 kg \* | **6.6 N·m** | 54 °C | 61 °C | 60 °C |
+| X6 / X4 | as light as the budget |  | 18.6 kg | **7.4 N·m** | 63 °C | 69 °C | 74 °C |
+| X4 / X4 | as light as the budget |  | 17.6 kg | **7.2 N·m** | 61 °C | 67 °C | 78 °C |
 
 <!-- end: choice -->
 
@@ -57,21 +59,28 @@ Simulated with everything on board. The temperature is that of the warmest motor
 same walk in a room of 30 °C (calculated). In a room of 20 °C it is 10 °C lower. "Must hold" means: 19 of 20 walks then
 stay below the 75 °C at which the controller warns. Costs are compared with the plan, without tax and shipping.
 
-\* **Heavier than the 20.4 kg that the hind leg is made for.** Check [its strength](../../cad/leg/README.md#strength)
-again before you choose such a line.
+\* **Heavier than the 20.4 kg that the hind leg was checked for.** At 20.5 kg every place of [the
+leg](../../cad/leg/README.md#strength) still keeps its safety factor. At 21.5 kg the bearing inside the pitch motor, the
+screws of the yoke and the upper link miss theirs by 1 to 3 %, and the bumper at the knee gets too small for a fall
+(calculated). So make the leg a little stronger before you choose that line.
 
-- **X4 at the front knees:** front and hind knees are then equally warm. You give away three things:
+- **X4 at the front knees:** on a flat floor front and hind knees are then equally warm. You give away five things:
+  - *Long walks on rough ground.* Over bumps the front knees work hardest, and an X4 there gets
+    [about 5 °C warmer](#when-the-ground-is-rough-or-something-is-wrong) than the warmest motor of the heavier robot.
   - *Strength in reserve.* For a moment an X4 pulls half as strong as an X6: 18.9 instead of 37.8 N·m at a knee. This
     walk needs 17, gestures and getting up need 8. A hard landing takes all of it, and the robot still stands.
   - *Speed.* An X4 turns at 83 rpm at most, an X6 at 108. This walk needs 51. A trot may need more.
+  - *A strong gear.* A stumble brings a front knee up to 59 N·m. For a moment the maker allows an X6 60 N·m, an X4 only
+    30. Hips and hind knees have [this problem](#how-hard-the-legs-are-hit) with every choice.
   - *A paw for minutes.* One front leg then carries both, and
     [an X4 gets too warm if that lasts](#how-hard-the-legs-are-hit).
 - **Lighter electric parts:** two lighter contactors for about $200, and one circuit board in place of the parts on a
   rail for about $330 (estimated). They take 1.0 kg away. The maker of the contactors has not confirmed that they may
   switch this direct current, and nobody has designed the board.
-- **X6 at the hind knees** cool them for good. The warmest motor then sits at a hind hip. But they add 1.0 kg, and they
-  have to hold 9.4 N·m on the rig themselves, or 8.8 with the lighter electric parts. The 12 N·m that the simulation
-  counts with come from the maker's paper on a sister model.
+- **X6 at the hind knees** cool them for good. The warmest motor then sits at a hind hip, and [rough
+  ground](#when-the-ground-is-rough-or-something-is-wrong) does no harm. But they add 1.0 kg, and they have to hold 9.4
+  N·m on the rig themselves, or 8.8 with the lighter electric parts. The 12 N·m that the simulation counts with come
+  from the maker's paper on a sister model.
 
 ### How heavy may the robot be?
 
@@ -115,7 +124,10 @@ One thing is changed at a time. Each cell shows what 19 of 20 walks stay below, 
 
 <!-- end: sure -->
 
-- **The motor itself is the largest unknown.** 10 % less torque than its maker promises count as much as 2 kg.
+- **The motor itself is the largest unknown.** Its maker promises 8.5 N·m at rest and 8.0 at 10 rpm, and the
+  temperatures here count with 8.0. 10 % less torque count as much as 2 kg.
+- **The [motor rig's page](../../cad/rig/README.md#what-the-answers-decide) asks for more:** 8.0 instead of 7.4 N·m for
+  a robot of 18.5 kg. It counts the single worst of 54 walks of December 2026, this page what 19 of 20 walks need.
 - **The worst walk is a matter of luck.** Each set of 54 walks has another one. The 96 °C belong to a single walk. Its
   robot leaned on one front foot and on the hind foot across from it, so one front knee did too much of the work.
 - **The number for 19 of 20 walks is good to about 2 °C,** or 0.2 N·m on the rig (calculated from the scatter of the
@@ -124,6 +136,39 @@ One thing is changed at a time. Each cell shows what 19 of 20 walks stay below, 
   up to 3 mm further forward or back, because nobody builds exactly what is drawn.
 - **This walk is written by hand.** A trained one can be better or worse. Whoever trains it should look at the torque of
   the knees from the first day.
+
+### When the ground is rough, or something is wrong
+
+24 walks for each cell: how warm the warmest motor gets on average if the walk goes on like that, and how many walks
+pass the test of mesozoic-labs (simulated, everything on board):
+
+<!-- made by simulation/weight.py: conditions -->
+
+| What it has to cope with | X4 / X4, chosen | X6 / X4, chosen | X6 / X4, budget |
+| --- | --- | --- | --- |
+| Nothing: the walks above | 68 °C, 153 of 162 | 70 °C, 153 of 162 | 63 °C, 159 of 162 |
+| 2 kg more on its back | 78 °C, 21 of 24 | 82 °C, 22 of 24 | 73 °C, 22 of 24 |
+| Zero points of the joints wrong by up to 1° | 78 °C, 18 of 24 | 80 °C, 18 of 24 | 70 °C, 20 of 24 |
+| Motors that hold their place only 60 % as stiffly | 84 °C, 5 of 24 | 87 °C, 3 of 24 | 72 °C, 8 of 24 |
+| Its highest speed all the time | 71 °C, 24 of 24 | 71 °C, 24 of 24 | 64 °C, 24 of 24 |
+| A hard push from any side every 5 s | 75 °C, 13 of 24 | 77 °C, 15 of 24 | 69 °C, 10 of 24, 1 fell |
+| Hills and hollows, up to 6° steep | 97 °C, 18 of 24 | 91 °C, 20 of 24 | 80 °C, 22 of 24 |
+| Bumps of 10 mm | 88 °C, 22 of 24 | 84 °C, 22 of 24 | 74 °C, 24 of 24 |
+| Bumps of 20 mm | 99 °C, 16 of 24 | 93 °C, 16 of 24 | 82 °C, 18 of 24 |
+
+<!-- end: conditions -->
+
+- **On rough ground the knees work harder, above all the front ones.** With the electric parts that are chosen so far
+  the robot then needs a break after 5 to 20 minutes (estimated), with X4 as with X6 in front. The one with X4 gets 5 °C
+  warmer there, but stays 2 °C cooler on a flat floor, because it is 1 kg lighter (the same walks compared).
+- **"Bumps" means an uneven floor all the way,** a lawn or gravel. A door sill now and then does not count.
+- **Weight counts everywhere.** Over bumps of 10 mm the average walk of the budget's robot stays below the warning.
+- **Set the zero points with care.** Joints that are off by up to 1° cost 7 to 10 °C, almost as much as 2 kg on the
+  back.
+- **The motors have to be as stiff as they are told to be.** At 60 % most walks lose their rhythm. The motor rig
+  measures [what the numbers mean](../../cad/rig/README.md#what-it-answers): two scales in the maker's manual differ by
+  a factor of 2.
+- **Hard pushes** spoil the rhythm of about half of the walks. One of 72 ended with a fall.
 
 ## Where the weight has to sit
 
@@ -300,18 +345,29 @@ a little):
 | X4 / X4, chosen | 19.5 kg | 51, 73 | 34, 51 | 45, 59 | 83, 120 | 436, 611 | 555, 871 |
 | X6 / X4, chosen | 20.5 kg | 52, 71 | 33, 52 | 44, 57 | 84, 117 | 434, 646 | 562, 828 |
 | X6 / X6, chosen | 21.5 kg | 39, 43 | 36, 75 | 44, 60 | 86, 104 | 366, 607 | 588, 955 |
+| X6 / X4, chosen, in a body of 2.05 kg | 21.5 kg | 49, 61 | 30, 47 | 43, 58 | 84, 110 | 426, 536 | 565, 850 |
 | X6 / X4, budget | 18.6 kg | 52, 65 | 34, 48 | 38, 47 | 64, 109 | 477, 609 | 576, 1,036 |
-| the same, hard soles | 18.6 kg | 64, 94 | 44, 59 | 49, 62 | 81, 112 | 580, 900 | 757, 1,112 |
+| X4 / X4, chosen, heavy rotors | 19.5 kg | 74, 88 | 49, 78 | 66, 89 | 131, 170 | 614, 841 | 756, 988 |
+| X6 / X4, budget, heavy rotors | 18.6 kg | 69, 84 | 50, 83 | 48, 62 | 106, 130 | 559, 773 | 660, 784 |
+| X6 / X4, budget, hard soles | 18.6 kg | 64, 94 | 44, 59 | 49, 62 | 81, 112 | 580, 900 | 757, 1,112 |
+| X6 / X4, budget, soles printed from TPU | 18.6 kg | 74, 115 | 58, 85 | 65, 77 | 87, 134 | 682, 992 | 1,081, 2,928 |
 
 <!-- end: hits -->
 
-- **The soft sole protects the leg.** On the harder sole of December (410 instead of 157 N/mm) the hind knee takes 64
-  instead of 52 N·m on average, and the front foot 757 instead of 576 N.
+- **The soft sole protects the leg.** On the harder sole of December the hind knee takes 64 instead of 52 N·m on
+  average, and the front foot 757 instead of 576 N. It gives 1 mm for every 410 N, the soft one for every 157 N (both
+  between 100 and 200 N). On a flat floor the robot walks the same with both, and its motors get equally warm.
+- **So cast the soles, do not print them.** TPU from a printer is about 45 times as stiff as the cast rubber. With it a
+  hind knee took up to 115 N·m, a hind hip pitch 85, and a front foot 2,900 N. No leg is drawn for that.
+- **Heavy rotors hit about 1.5 times as hard.** Nobody knows yet how heavy the rotor of an X4 is. The motor rig measures
+  it. If it is the worse of two possible values (0.106 instead of 0.039 kg·m² at the output), look at both legs again
+  before you order them: a front hip pitch then took up to 170 N·m, a hind one 83.
 - **The gear inside the motor is the weakest link.** Its maker allows an X4 30 N·m for a moment. A stumble brings two to
   four times as much, and nobody publishes what the gear survives. So let the first leg run against a bar on its stand
   before you order the motors of the other three.
 - **Nobody knows how much the gears give.** 8,600 N·m/rad are estimated from bought gearheads of the same size. Gears
   that are three times as soft, or perfectly stiff, brought softer hits (simulated in December).
+- **A heavier robot is not hit harder at its hind legs** (18.6 to 21.5 kg).
 - **Single hits scatter.** Trust the means more than the hardest hit.
 
 Draw a leg for these loads. They were simulated in December 2026 with heavier legs and a harder sole, so they are on the
@@ -353,7 +409,8 @@ cd ../../..; python -m simulation.weight --collect WORK/walks WORK/bars
 ```
 
 `python causes.py --help` lists the other names: motors, electric parts, soles, balance. `--first 5000` makes other
-walks. After a change of the design the walks have to be simulated again: a test compares their robot with today's.
+walks. `--under bumps-10mm,push-1 --seeds 24` in place of `--official` makes walks over bumps and with pushes. After a
+change of the design the walks have to be simulated again: a test compares their robot with today's.
 
-**What you cannot repeat with this repository:** the table of loads for a drawing. It comes from a study of December 2026
-whose programs are not here.
+**What you cannot repeat with this repository:** the table of loads for a drawing. It comes from a study of December
+2026 whose programs are not here.
