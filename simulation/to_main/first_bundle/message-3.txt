@@ -9,10 +9,12 @@ settled home pose. The provenance record holds the commit and the checksum.
 
 Physics r3: every part has the mass that its drawing or its maker gives. Where
 there is none yet, the design has an estimate or an aim, and says so. The inner
-roll stops are tighter. The head can tilt, and a spring holds that joint like the
-others of neck and tail. Four bodies stand for parts that are still to come. They
-hold the planned mass, and every episode draws another one, from nothing to the
-most that the design allows.
+roll stops are tighter. The soles are as soft as the cast rubber of the drawn
+foot. A softer contact creeps faster under a sideways load, so friction is 23
+times harder than the soles instead of 10. The head can tilt, and a spring holds
+that joint like the others of neck and tail. Four bodies stand for parts that
+are still to come. They hold the planned mass, and every episode draws another
+one, from nothing to the most that the design allows.
 
 Policy interface r4: the tilt of the head adds two values, 61 in all. The twelve
 actions mean what they meant.

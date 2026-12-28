@@ -55,7 +55,7 @@ has measured a drive. Heat grows with the square of the load. The test in this r
 ## What makes the drives warm, and what would help
 
 Each row changes only what its name says, and walks the same 16 episodes: the first eight of Follow and of Locomote.
-They load the drives more than the mean in the large table, so compare these rows only with each other.
+Compare these rows only with each other.
 
 <!-- BEGIN GENERATED: causes -->
 <!-- END GENERATED: causes -->
