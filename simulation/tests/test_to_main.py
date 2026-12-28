@@ -202,3 +202,39 @@ def test_the_trunk_in_the_file_is_the_trunk_of_the_model(monkeypatch):
     assert model.body_mass[at] == pytest.approx(before.body_mass[at], abs=1e-5)
     assert np.allclose(model.body_ipos[at], before.body_ipos[at], atol=1e-6)
     assert np.allclose(np.sort(model.body_inertia[at]), np.sort(before.body_inertia[at]), rtol=1e-3)
+
+
+def test_gears_that_give_carry_what_the_drives_give(monkeypatch):
+    """stumbles.py puts a rotor and a spring between each drive and its joint. The robot stands on them as before."""
+    monkeypatch.syspath_prepend(str(HOME / "measure"))
+    import xml.etree.ElementTree as ET
+
+    import mujoco as mj
+    import numpy as np
+    import stumbles
+    from simulation.poses import MODEL, load_model
+
+    tree = ET.parse(MODEL)
+    bars = stumbles.with_bars(tree, 0.03)
+    stumbles.with_rotors(tree)
+    model, plain = mj.MjModel.from_xml_string(ET.tostring(tree.getroot(), encoding="unicode")), load_model()
+    stumbles.soften(model, stumbles.GEAR)
+    data, before = mj.MjData(model), mj.MjData(plain)
+    mj.mj_setConst(model, data)
+    assert model.body_mass.sum() == pytest.approx(plain.body_mass.sum(), abs=1e-4)
+    assert [model.geom(b).pos[2] + model.geom(b).size[2] for b in bars] == pytest.approx([0.03] * 4)
+    stiff = {name: model.tendon_stiffness[model.tendon(f"{name}_gear").id] for name in stumbles.DRIVES}
+    assert stiff["fl_flexion"] == 2 * stumbles.GEAR and stiff["rl_flexion"] == stumbles.GEAR
+
+    hits = stumbles.Hits(model, data, ["floor", *bars])
+    stumbles.unwind(model, data)
+    assert np.abs(data.ten_length).max() == 0
+    for _ in range(1500):
+        mj.mj_step(plain, before)
+        hits.millisecond(np.zeros(model.nu))
+    assert data.qpos[2] == pytest.approx(before.qpos[2], abs=2e-3) and hits.fell is None       # friction holds a little
+    hits.start()
+    hits.millisecond(np.zeros(model.nu))
+    given = np.abs([data.actuator(name).force[0] for name in stumbles.DRIVES])      # friction may hold a part of it
+    assert np.abs(hits.gear - given).max() < 0.7 < given.max()
+    assert hits.foot.sum() == pytest.approx(9.81 * model.body_mass.sum(), rel=0.03) and not hits.others
