@@ -1,0 +1,21 @@
+Cable,Name,Length mm,AWG,Housing 1,Contact 1,Housing 2,Contact 2,Carries,Color
+TR-H-701,Neck cable,350,22,Molex 43020-1200,1,JST PHDR-08VS,1,SERVO_12V,red
+TR-H-701,Neck cable,350,22,Molex 43020-1200,2,JST PHDR-08VS,2,SERVO_12V,red
+TR-H-701,Neck cable,350,22,Molex 43020-1200,3,JST PHDR-08VS,3,0V_SERVO,black
+TR-H-701,Neck cable,350,22,Molex 43020-1200,4,JST PHDR-08VS,4,0V_SERVO,black
+TR-H-701,Neck cable,350,22,Molex 43020-1200,5,JST PHDR-08VS,5,ON_5V,orange
+TR-H-701,Neck cable,350,22,Molex 43020-1200,7,JST PHDR-08VS,6,0V,blue
+TR-H-701,Neck cable,350,22,Molex 43020-1200,8,JST PHDR-08VS,7,0V,blue
+TR-H-701,Neck cable,350,22,Molex 43020-1200,10,JST PHDR-08VS,8,SPARE_1,white
+TR-H-707,Cable of the pitch servo,350,22,Molex 50-37-5033,1,JST EHR-3,1,0V,black
+TR-H-707,Cable of the pitch servo,350,22,Molex 50-37-5033,2,JST EHR-3,2,12 V,red
+TR-H-707,Cable of the pitch servo,350,22,Molex 50-37-5033,3,JST EHR-3,3,DATA,white
+TR-H-711,Stand cable,400,20,Molex 43025-1200,1,Molex 43025-1200,1,SERVO_12V,red
+TR-H-711,Stand cable,400,20,Molex 43025-1200,2,Molex 43025-1200,2,SERVO_12V,red
+TR-H-711,Stand cable,400,20,Molex 43025-1200,3,Molex 43025-1200,3,0V_SERVO,black
+TR-H-711,Stand cable,400,20,Molex 43025-1200,4,Molex 43025-1200,4,0V_SERVO,black
+TR-H-711,Stand cable,400,20,Molex 43025-1200,5,Molex 43025-1200,5,ON_5V,orange
+TR-H-711,Stand cable,400,20,Molex 43025-1200,6,Molex 43025-1200,6,ON_5V,orange
+TR-H-711,Stand cable,400,20,Molex 43025-1200,7,Molex 43025-1200,7,0V,blue
+TR-H-711,Stand cable,400,20,Molex 43025-1200,8,Molex 43025-1200,8,0V,blue
+TR-H-711,Stand cable,400,20,Molex 43025-1200,10,Molex 43025-1200,10,SPARE_1,white

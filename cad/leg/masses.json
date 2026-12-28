@@ -1,0 +1,162 @@
+{
+  "what": "left hind leg, three X4, all joints at zero, x forward, y outboard, z up. Calculated from the model, nothing weighed. Without cables, grease and knee boot. Crank and rod count with the upper link.",
+  "joint_m": {
+    "hip module": [
+      0.0,
+      -0.064,
+      0.0
+    ],
+    "yoke": [
+      0.0,
+      -0.064,
+      0.0
+    ],
+    "upper link": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "lower link": [
+      0.120121,
+      0.0,
+      -0.14462
+    ],
+    "foot": [
+      0.0,
+      0.0,
+      -0.284
+    ]
+  },
+  "bodies": {
+    "hip module": {
+      "mass_kg": 0.5978,
+      "without_drive_kg": 0.2378,
+      "center_from_joint_m": [
+        -0.04721,
+        -0.01411,
+        0.00028
+      ],
+      "inertia_about_center_kg_m2": [
+        [
+          0.0005718,
+          0.000364,
+          -8e-06
+        ],
+        [
+          0.000364,
+          0.0012283,
+          1.78e-05
+        ],
+        [
+          -8e-06,
+          1.78e-05,
+          0.0014049
+        ]
+      ]
+    },
+    "yoke": {
+      "mass_kg": 0.6456,
+      "without_drive_kg": 0.2856,
+      "center_from_joint_m": [
+        -0.00211,
+        0.02361,
+        0.00295
+      ],
+      "inertia_about_center_kg_m2": [
+        [
+          0.0007961,
+          4.32e-05,
+          -2.47e-05
+        ],
+        [
+          4.32e-05,
+          0.0005549,
+          -8.03e-05
+        ],
+        [
+          -2.47e-05,
+          -8.03e-05,
+          0.0008886
+        ]
+      ]
+    },
+    "upper link": {
+      "mass_kg": 0.8318,
+      "without_drive_kg": 0.4718,
+      "center_from_joint_m": [
+        0.06002,
+        0.02329,
+        -0.07079
+      ],
+      "inertia_about_center_kg_m2": [
+        [
+          0.0020371,
+          6.46e-05,
+          0.0009292
+        ],
+        [
+          6.46e-05,
+          0.0024512,
+          -2.47e-05
+        ],
+        [
+          0.0009292,
+          -2.47e-05,
+          0.0017231
+        ]
+      ]
+    },
+    "lower link": {
+      "mass_kg": 0.1378,
+      "without_drive_kg": 0.1378,
+      "center_from_joint_m": [
+        -0.04473,
+        -0.00029,
+        -0.0532
+      ],
+      "inertia_about_center_kg_m2": [
+        [
+          0.0004539,
+          2e-07,
+          -0.0003779
+        ],
+        [
+          2e-07,
+          0.0007784,
+          3e-07
+        ],
+        [
+          -0.0003779,
+          3e-07,
+          0.000338
+        ]
+      ]
+    },
+    "foot": {
+      "mass_kg": 0.0662,
+      "without_drive_kg": 0.0662,
+      "center_from_joint_m": [
+        -0.0001,
+        -0.0,
+        -0.018
+      ],
+      "inertia_about_center_kg_m2": [
+        [
+          1.69e-05,
+          -0.0,
+          1e-07
+        ],
+        [
+          -0.0,
+          3.44e-05,
+          -0.0
+        ],
+        [
+          1e-07,
+          -0.0,
+          3.72e-05
+        ]
+      ]
+    }
+  }
+}

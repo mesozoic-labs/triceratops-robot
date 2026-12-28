@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The one description of the robot. CAD, firmware, ROS 2 and the parts tables all read this file.
 #
 # Change a number here, run `python robot/generate.py`, and every generated file follows. CI fails if they drift apart.
@@ -17,7 +21,8 @@ chassis:
   wheelbase: 0.520
   track: 0.280
   mass_model: 12.751              # adopted simulation model, kg
-  mass_expected: 15.5             # the December review's estimate of the built robot, kg
+  mass_expected: 15.5             # the December review's estimate, kg. Its simulations of the body belong to it. The
+                                  # robot of today weighs more: simulation/CHANGES.md
 
 drives:
   X4:
@@ -72,7 +77,7 @@ geometry:
     ankle: [0.0946259392, -0.157802949]
     upper_length: 0.128
     lower_length: 0.184
-    crank_radius: 0.028
+    crank_radius: 0.032
     rod_length: 0.0815            # pin to pin; the drive axis sits this far from the elbow
     drive_axis: [-0.0941178467, -0.0047025603]
   hind:
@@ -80,7 +85,7 @@ geometry:
     ankle: [-0.120121, -0.13938]
     upper_length: 0.188
     lower_length: 0.184
-    crank_radius: 0.028
+    crank_radius: 0.032
     rod_length: 0.098
     drive_axis: [0.0575049, -0.0692329]
   foot:
@@ -89,7 +94,7 @@ geometry:
     sole_centre_below_ankle: 0.012
     ankle_range_deg: [-22, 22]
     ankle_stiffness: 2.032        # N·m/rad, from the simulation
-    ankle_damping: 0.02           # N·m·s/rad, the December review's advice (the model still has 0.0909)
+    ankle_damping: 0.02           # N·m·s/rad, the December review's advice. The simulation uses it too
 
 # One entry per powered joint. `axis` is in the parent part's frame with the right-hand rule, exactly as in the training
 # model, so a joint angle means the same thing in simulation, firmware and ROS 2.
@@ -123,14 +128,27 @@ joints:
 leg_clash_guard:
   min_distance: 0.110
 
+# The most torque that the parts of a leg stand at a drive's output, N·m. No joint of that leg may be allowed more, and
+# a stronger drive does not change it. The front legs have no number yet, because nobody has designed them.
+leg_strength:
+  hind: 36.0                      # cad/leg/README.md, "An X6 is stronger than this leg"
+
 # What the firmware can be asked to run. A profile lists the drives that must answer before anything is enabled.
 #   bench  one drive under test and, for some tests, a second one as the load, on the motor test rig. Either may be an X4
-#          or an X6: the firmware reads the model from the drive and allows up to that drive's peak torque.
+#          or an X6: the firmware reads the model from the drive and takes the limits that the rig's parts have for it.
 #   leg    one hind leg on the leg stand, all three drives on one bus
 #   robot  all twelve
 profiles:
   bench:
     id: 1
+    # Up to `torque` (N·m) every part of the rig holds twice as much (cad/rig/README.md). On the locked arm a jump
+    # swings on by nearly as much again. So the ordered torque may grow by `jump` at once, and beyond that only so fast
+    # that zero to `torque` takes `rise_time` (s). Towards zero nothing is slowed down.
+    # `first_torque` is the most for a drive that nobody has measured yet, and for the first command after ARM: a tenth
+    # of its peak. An X6 may need 2 N·m only to turn its own gear, so the 3 N·m of bringup_limits would tell too little
+    # about it. A model that the board does not know gets the smallest of them. Leg and robot keep to bringup_limits,
+    # because a hand may be at a joint there.
+    limits: {torque: {X4: 21.0, X6: 37.8}, jump: {X4: 8.0, X6: 15.0}, rise_time: 0.2, first_torque: {X4: 3.0, X6: 6.0}}
     slots:
       - {name: dut,  node: 1, bus: 0, required: true}
       - {name: load, node: 2, bus: 0, required: false}
@@ -155,12 +173,18 @@ control:
   gains:                          # N·m/rad and N·m·s/rad at the joint
     stand: {kp: 150, kd: 5}
     walk: {kp: 500, kd: 5}
-    damp: {kp: 0, kd: 4}
+    damp: {kp: 0, kd: 2}          # sitting down, no stiffness. With 4 a robot in an odd stance needed even longer
   gain_ramp_time: 0.5
   host_timeout: 0.10              # no command for this long: sit down gently, then switch off
+  host_gone: 10.0                 # no message at all for this long while no motor works: the contactor opens. A
+                                  # program can ask for less: `silence` in link.yaml
   drive_timeout: 0.05             # each drive cuts its own output after this long without a command (0xB3)
   drive_stale: 0.02               # a reply older than this counts as a lost drive
   sit_time: 1.0
+  # A joint with stiffness that is this far from its target (rad) for this long (s) and comes no nearer, while its motor
+  # pushes with this share of its torque limit or more, does not follow: something holds it, or its zero belongs to
+  # another drive. Leg and robot only. A proposal, not tried on hardware.
+  blocked_joint: {angle: 0.15, time: 0.5, torque: 0.5}
   # New hardware starts here. The firmware opens the full limits only for drives with a complete calibration.
   bringup_limits: {torque: 3.0, speed_rpm: 20}
   # The manual gives two different scalings for the drives' position-damping mode. It stays locked until the bench has
@@ -193,13 +217,17 @@ controller:
     bus_current: 15               # A1
     imu_sda: 18
     imu_scl: 19
-    thermistor_1: 24              # A10 to A13, bench only: 10 k NTC to ground, 10 k to 3.3 V
+    thermistor_1: 24              # A10 to A13, bench and leg: 10 k NTC to ground, 10 k to 3.3 V
     thermistor_2: 25
     thermistor_3: 26
     thermistor_4: 27
-    loadcell_cs: 10               # ADS1220, bench only
+    loadcell_cs: 10               # ADS1220, bench and leg
     loadcell_mosi: 11
     loadcell_miso: 12
     loadcell_sck: 13
     loadcell_drdy_n: 9
   bus_voltage_divider: 20.6078    # (100000 + 5100) / 5100
+  # Pololu 2453 (ACS711EX, 31 A) at 3.3 V: half the supply at zero current (maker).
+  bus_current_sensor: {zero_volts: 1.65, volts_per_amp: 0.045}
+  # Ohm at 25 degrees C, K, and ohm to 3.3 V. The beta is not confirmed for the type in electrical/bill.yaml.
+  thermistor: {r25: 10000, beta: 3984, pull_up: 10000}

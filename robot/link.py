@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Load and check link.yaml, and work out where each field sits in its message."""
 
 from __future__ import annotations
@@ -18,7 +22,7 @@ class LinkError(ValueError):
 
 
 def load(path: Path = SOURCE) -> dict:
-    link = yaml.safe_load(Path(path).read_text())
+    link = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     check(link)
     return link
 

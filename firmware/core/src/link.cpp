@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 #include "trike/link.hpp"
 
 namespace trike::link {
@@ -16,7 +20,8 @@ uint32_t crc32(const uint8_t* data, std::size_t size) {
   return ~crc;
 }
 
-std::size_t encode(Type type, uint16_t sequence, uint32_t time_us, const void* payload, std::size_t size, uint8_t* out) {
+std::size_t encode(Type type, uint16_t sequence, uint32_t time_us, const void* payload, std::size_t size,
+                   uint8_t* out) {
   if (size > kMaxPayload) return 0;
   uint8_t raw[kMaxPacket];
   const Header header{static_cast<uint8_t>(type), kVersion, sequence, time_us};

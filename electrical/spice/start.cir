@@ -1,0 +1,69 @@
+Start: K5 charges the bus through R1, then the supervisor board closes K2
+.include models.inc
+.include supervisor.sub
+
+.param VS=48 CSUP=2m RSUP=0.02      ; bench supply with its own output capacitor (estimated)
+.param ILIM=15                      ; its current limit
+.param CBUS=5.5m ESR=0.03           ; C1 and the capacitors on the clamp
+.param RPRE=22 RBLEED=1000
+.param IDLE=0.1                     ; electronics of three idle drives (estimated)
+.param RSHORT=1e9                   ; a short circuit on the bus, for the test that K2 stays open
+.param TSTART=0.2 TK5=0.012 TK1=0.063
+.param RK2=107 LK2=1.5              ; coil of K2, 5.4 W at 24 V (maker)
+.param TAUK2=0.091                  ; gives 63 ms from coil to contact (maker: 53 to 72 ms)
+
+.model CONTACT SW(VT=0.5 VH=0.05 RON=6m ROFF=100meg)
+Vcc24 p24 0 24
+Vcc5 p5 0 5
+Vhb hb 0 PULSE(0 3.3 1m 1u 1u 2m 4m)
+Vpe permit 0 PWL(0 0 20m 0 20.1m 3.3)
+
+* power path: supply - K1 - (K2 or K5 and R1) - bus
+Bps 0 psa I = min({ILIM}, max(0, {VS} - V(psa)) / {RSUP})   ; gives no more than its limit and takes nothing back
+Cps psa 0 {CSUP} IC={VS}
+Lw psa sup 2u
+Sk1 sup k1o ck1 0 CONTACT
+Vck1 ck1 0 PWL(0 0 {TSTART+TK1} 0 {TSTART+TK1+10u} 1)
+Sk5 k1o r1a ck5 0 CONTACT
+Vck5 ck5 0 PWL(0 0 {TSTART+TK5} 0 {TSTART+TK5+10u} 1)
+Rpre r1a k2o {RPRE}
+Vik2 k1o k1x 0
+Sk2 k1x k2o ck2 0 CONTACT
+Rbl1 k2o 0 {RBLEED}
+Lb k2o bus 0.4u
+Cb bus cbx {CBUS} IC=0
+Rb cbx 0 {ESR}
+Rbl2 bus 0 {RBLEED}
+Rsh bus 0 {RSHORT}
+Bid bus 0 I = V(bus) > 12 ? {IDLE} : {IDLE}*max(0,V(bus))/12
+
+* K2's coil hangs between line B and the board. The contact follows its coil with a delay
+Vlb lineb 0 PWL(0 0 {TSTART} 0 {TSTART+10u} 24)
+Rk2 lineb kx {RK2}
+Lk2 kx k2 {LK2}
+Bck2 dk2 0 V = V(lineb,k2) > 17 ? 1 : 0
+Rck2 dk2 ck2 1k
+Cck2 ck2 0 {TAUK2/1000}
+
+Rs1 sup s1 100k
+Rs2 bus s2 100k
+X1 p24 p5 hb permit k3 k2 s1 s2 TR_E_102
+Vth k3 k3a 0
+X2 k3a 0 COILK3
+Bgap gap 0 V = V(k1o,k2o)
+Bp1 pw1 0 V = V(r1a,k2o)*V(r1a,k2o)/{RPRE}
+
+.options reltol=0.003 method=gear
+.tran 50u 1.2 0 50u uic
+.control
+run
+meas tran t_k2 when v(ck2)=0.5 rise=1
+meas tran v_gap find v(gap) when v(ck2)=0.49 rise=1
+meas tran i_inrush max i(vik2) from=0.2 to=1.2
+meas tran e_r1 integ v(pw1) from=0.2 to=1.2
+meas tran p_r1 max v(pw1) from=0.2 to=1.2
+meas tran v_bus find v(bus) at=1.19
+meas tran k2_drive max v(ck2) from=0.2 to=1.2
+quit
+.endc
+.end

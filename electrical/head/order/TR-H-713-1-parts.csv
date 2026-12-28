@@ -1,0 +1,25 @@
+Comment,Designator,Footprint,JLCPCB Part #,Maker and part number,Quantity,Another part instead
+PJ-063BH,J1,BarrelJack_CUI_PJ-063AH_Horizontal,C3095900,CUI PJ-063BH,1,no
+AOD4185,Q1,TO-252-2,C400894,Alpha & Omega AOD4185,1,no
+47k,R1,R_0603_1608Metric,C25819,UNI-ROYAL 0603WAF4702T5E,1,"same value, 1 %, 0603, 0.1 W"
+12V,D1,D_SOD-123,C22379459,Hongjiacheng MM1Z12,1,"same volts, 0.5 W, SOD-123"
+SMBJ24A,D2,D_SMB,C19077578,Hongjiacheng SMBJ24A,1,same number
+10u,"C1,C2,C3",C_1206_3216Metric,C13585,Samsung CL31A106KBHNNNE,3,"same value, X7R or X5R, 1206, same volts or more"
+green,"D3,D8",LED_0805_2012Metric,C2297,KENTO KT-0805G,2,"same color, 0805"
+6.8k,"R2,R3",R_0603_1608Metric,C23212,UNI-ROYAL 0603WAF6801T5E,2,"same value, 1 %, 0603, 0.1 W"
+178.6165.0002,"F1,F2",FuseHolder_Blade_ATO_Littelfuse_FLR_178.6165,C207061,Littelfuse 178.6165.0002,2,no
+WJ500V-5.08-2P,"J2,J3,J4","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",C8465,Kangnex WJ500V-5.08-2P,3,"screw terminal, 2 poles, 5.08 mm, 8 A"
+RT424012,K1,Relay_DPDT_Schrack-RT2-FormC_RM5mm,C1524591,TE Connectivity RT424012,1,"coil 12 V, 2 changeover contacts of 8 A, same pins, for example Hongfa HF115F/012-2ZS4AF"
+SS34,"D4,D6",D_SMA,C8678,MDD SS34,2,"Schottky, 40 V, 3 A, SMA"
+red,D5,LED_0805_2012Metric,C84256,NationStar NCD0805R1,1,"same color, 0805"
+TPS5430,U1,TI_SO-PowerPAD-8_ThermalVias,C9864,Texas Instruments TPS5430DDAR,1,no
+10n,C4,C_0603_1608Metric,C57112,Fenghua 0603B103K500NT,1,"same value, X7R or X5R, 0603, 50 V"
+15uH,L1,L_Sunlord_MWSA1004S,C151872,Sunlord MWSA1004S-150MT,1,"15 uH, saturates above 6.5 A, at most 50 milliohms, same solder pads"
+220u,"C5,C6",CP_Elec_6.3x7.7,C881921,OVZ221M1CTR-0608,2,"same value and size, solid polymer, same volts or more, 8 to 20 milliohms"
+22u,C7,C_1206_3216Metric,C12891,Samsung CL31A226KAHNNNE,1,"same value, X7R or X5R, 1206, same volts or more"
+15k,R4,R_0603_1608Metric,C22809,UNI-ROYAL 0603WAF1502T5E,1,"same value, 1 %, 0603, 0.1 W"
+4.7k,R5,R_0603_1608Metric,C23162,UNI-ROYAL 0603WAF4701T5E,1,"same value, 1 %, 0603, 0.1 W"
+SMBJ6.0A,D7,D_SMB,C19077560,Hongjiacheng SMBJ6.0A,1,same number
+1k,R6,R_0603_1608Metric,C21190,UNI-ROYAL 0603WAF1001T5E,1,"same value, 1 %, 0603, 0.1 W"
+43045-1200,J5,Molex_Micro-Fit_3.0_43045-1200_2x06_P3.00mm_Horizontal,C277636,Molex 43045-1200,1,no
+10k,R7,R_0603_1608Metric,C25804,UNI-ROYAL 0603WAF1002T5E,1,"same value, 1 %, 0603, 0.1 W"

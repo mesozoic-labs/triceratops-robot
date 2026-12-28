@@ -1,0 +1,61 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {"major": 3, "minor": 25, "patch": 0},
+  "configurePresets": [
+    {
+      "name": "host",
+      "displayName": "PC: the simulated head and the tests",
+      "binaryDir": "${sourceDir}/build/host",
+      "cacheVariables": {"CMAKE_COMPILE_WARNING_AS_ERROR": "ON"}
+    },
+    {
+      "name": "sanitize",
+      "displayName": "PC: the same tests, with every memory access and every calculation checked",
+      "inherits": "host",
+      "binaryDir": "${sourceDir}/build/sanitize",
+      "cacheVariables": {"HEAD_SANITIZE": "ON"}
+    },
+    {
+      "name": "pico",
+      "displayName": "Raspberry Pi Pico 2: build/pico/trike-head.uf2",
+      "binaryDir": "${sourceDir}/build/pico",
+      "cacheVariables": {"HEAD_PICO": "ON", "CMAKE_BUILD_TYPE": "Release"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "host", "configurePreset": "host", "jobs": 2},
+    {"name": "sanitize", "configurePreset": "sanitize", "jobs": 2},
+    {"name": "pico", "configurePreset": "pico", "jobs": 2}
+  ],
+  "testPresets": [
+    {"name": "host", "configurePreset": "host", "output": {"outputOnFailure": true}, "execution": {"jobs": 2}},
+    {"name": "sanitize", "configurePreset": "sanitize", "output": {"outputOnFailure": true}, "execution": {"jobs": 2}},
+    {"name": "pico", "configurePreset": "pico", "output": {"outputOnFailure": true}}
+  ],
+  "workflowPresets": [
+    {
+      "name": "host",
+      "steps": [
+        {"type": "configure", "name": "host"},
+        {"type": "build", "name": "host"},
+        {"type": "test", "name": "host"}
+      ]
+    },
+    {
+      "name": "sanitize",
+      "steps": [
+        {"type": "configure", "name": "sanitize"},
+        {"type": "build", "name": "sanitize"},
+        {"type": "test", "name": "sanitize"}
+      ]
+    },
+    {
+      "name": "pico",
+      "steps": [
+        {"type": "configure", "name": "pico"},
+        {"type": "build", "name": "pico"},
+        {"type": "test", "name": "pico"}
+      ]
+    }
+  ]
+}

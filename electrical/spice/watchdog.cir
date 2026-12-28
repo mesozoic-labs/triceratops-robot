@@ -1,0 +1,41 @@
+Watchdog: does the heartbeat hold K3, and does K3 let go when it stops at either level?
+* Run by electrical/simulate.py. The board comes from boards.yaml. By hand: ngspice watchdog.cir
+.include models.inc
+.include supervisor.sub
+
+.param V24=24 V5=5 FHB=250          ; the firmware changes the pin once per control cycle, so 500 Hz gives 250 Hz
+.param TSTOP=0.6 LEVEL=0            ; when the heartbeat stops, and the level where it stays
+.param PERMITOFF=10                 ; when the permit goes low
+.param VSUPPLY=48 VBUS=48
+
+Vcc24 p24 0 {V24}
+Vcc5 p5 0 {V5}
+Vsq  sq 0 PULSE(0 3.3 1m 1u 1u {0.5/FHB} {1/FHB})
+Bhb  hb 0 V = time < {TSTOP} ? V(sq) : {LEVEL}
+Bpe  permit 0 V = (time > 0.02 ? 3.3 : 0) * (time < {PERMITOFF} ? 1 : 0)
+Vsup sup 0 {VSUPPLY}
+Vbus bus 0 {VBUS}
+Rsup sup s1 100k
+Rbus bus s2 100k
+Rk2  p24 kx 107                     ; coil of K2, 5.4 W
+Lk2  kx k2 1.5
+* leads in the order of boards.yaml, without 0V
+X1 p24 p5 hb permit k3 k2 s1 s2 TR_E_102
+Vth k3 k3a 0                        ; the thermal switch, and the ammeter for the coil
+X2 k3a 0 COILK3
+
+.options reltol=0.003 method=gear
+.tran 50u 0.8 0 50u
+.control
+run
+meas tran v_coil avg v(k3a) from=0.4 to=0.59
+meas tran i_low min i(vth) from=0.4 to=0.59
+meas tran i_high max i(vth) from=0.4 to=0.59
+meas tran i_first max i(vth) from=0 to=0.4
+meas tran t_on when i(vth)=0.0686 rise=1
+meas tran t_off when i(vth)=0.0086 fall=1 td=0.3
+meas tran i_end max i(vth) from=0.78 to=0.8
+meas tran i_driver max i(v.x1.xu201.x1.vout) from=0 to=0.59
+quit
+.endc
+.end

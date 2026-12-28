@@ -1,0 +1,145 @@
+{
+  "note": "Calculated from the CAD model by cad/rig/calc.py, not measured. Units: m, kg, kg m2, N, N m, N m/rad, W/K.",
+  "most_torque": {
+    "X4": 21.0,
+    "X6": 37.8
+  },
+  "most_jump": {
+    "from": 2.0,
+    "X4": 8.0,
+    "X6": 15.0
+  },
+  "lever": {
+    "X4": 0.11,
+    "X6": 0.16,
+    "brake": 0.11
+  },
+  "weight_torque": {
+    "X4": 0.365,
+    "X6": 0.483,
+    "brake": 0.257
+  },
+  "load_cell": {
+    "rated_load": 490.5,
+    "rated_output_mv_per_v": 2.0,
+    "safe_overload": 1.5
+  },
+  "locked_stiffness": {
+    "X4, 110 mm lever": 6600.0,
+    "X6, 160 mm lever": 13200.0,
+    "X4, 160 mm lever": 13200.0
+  },
+  "mount_to_air": {
+    "rig": {
+      "X4": 0.681,
+      "X6": 0.66
+    },
+    "hip_pitch": {
+      "X4": 0.564
+    },
+    "hind_knee": {
+      "X4": 0.51,
+      "X6": 0.521
+    },
+    "roll": {
+      "X4": 0.385
+    }
+  },
+  "needed": {
+    "robot_mass": 18.5,
+    "motor_rise": 71.0,
+    "light_rotor": {
+      "inertia": 0.039,
+      "hind_knee": {
+        "cool": 7.9,
+        "least": 7.2
+      },
+      "hind_hip_pitch": {
+        "cool": 6.4,
+        "least": 5.8
+      },
+      "front_hip_pitch": {
+        "cool": 5.0,
+        "least": 4.5
+      },
+      "front_knee": {
+        "cool": 7.8,
+        "least": 7.0
+      }
+    },
+    "heavy_rotor": {
+      "inertia": 0.106,
+      "hind_knee": {
+        "cool": 8.7,
+        "least": 7.9
+      },
+      "hind_hip_pitch": {
+        "cool": 6.8,
+        "least": 6.2
+      },
+      "front_hip_pitch": {
+        "cool": 6.4,
+        "least": 5.8
+      }
+    },
+    "X6_at_hind_knee": {
+      "cool": 9.1,
+      "least": 8.2
+    }
+  },
+  "needed_heavier": {
+    "robot_mass": 20.0,
+    "motor_rise": 71.0,
+    "light_rotor": {
+      "inertia": 0.039,
+      "hind_knee": {
+        "cool": 8.7,
+        "least": 7.9
+      },
+      "hind_hip_pitch": {
+        "cool": 6.9,
+        "least": 6.2
+      },
+      "front_hip_pitch": {
+        "cool": 5.3,
+        "least": 4.8
+      },
+      "front_knee": {
+        "cool": 8.5,
+        "least": 7.6
+      }
+    }
+  },
+  "sheet": {
+    "metric": {
+      "added_inertia": {
+        "adapter_X4": 0.0001607,
+        "adapter_X6": 0.0001951,
+        "disc_with_ring_and_screws": 0.04865,
+        "arm_with_ring_and_screws": 0.00157
+      },
+      "disc": {
+        "mass": 3.773,
+        "kg_per_mm": 0.629,
+        "outer_diameter": 0.32,
+        "bore": 0.0084,
+        "inertia": 0.04833
+      }
+    },
+    "inch": {
+      "added_inertia": {
+        "adapter_X4": 0.0001695,
+        "adapter_X6": 0.0002031,
+        "disc_with_ring_and_screws": 0.05148,
+        "arm_with_ring_and_screws": 0.001657
+      },
+      "disc": {
+        "mass": 3.993,
+        "kg_per_mm": 0.629,
+        "outer_diameter": 0.32,
+        "bore": 0.0084,
+        "inertia": 0.05115
+      }
+    }
+  }
+}

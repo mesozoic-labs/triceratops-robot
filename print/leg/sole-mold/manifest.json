@@ -1,0 +1,88 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-L-605": {
+      "name": "Sole mold, shell",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "A tool, not a part of the leg: one pair for all soles.",
+        "Seal both halves with clear varnish and use release spray."
+      ],
+      "size_mm": [
+        110.0,
+        62.0,
+        27.0
+      ],
+      "volume_cm3": 30.04,
+      "mass_g": 30.3,
+      "files": [
+        "TR-L-605_sole_mold_shell.3mf",
+        "TR-L-605_sole_mold_shell.stl",
+        "TR-L-605_sole_mold_shell.step"
+      ],
+      "signature": "542dc513b9d195b4",
+      "shape": [
+        30042.007,
+        20697.329,
+        -55.0,
+        55.0,
+        -31.0,
+        31.0,
+        -39.0,
+        -12.0,
+        0.0,
+        0.0,
+        -25.811,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-606": {
+      "name": "Sole mold, core",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "A tool, not a part of the leg: one pair for all soles.",
+        "Seal both halves with clear varnish and use release spray."
+      ],
+      "size_mm": [
+        110.0,
+        62.0,
+        22.5
+      ],
+      "volume_cm3": 32.1,
+      "mass_g": 32.4,
+      "files": [
+        "TR-L-606_sole_mold_core.3mf",
+        "TR-L-606_sole_mold_core.stl",
+        "TR-L-606_sole_mold_core.step"
+      ],
+      "signature": "25d335667460a3e4",
+      "shape": [
+        32099.673,
+        20335.496,
+        -55.0,
+        55.0,
+        -31.0,
+        31.0,
+        -31.5,
+        -9.0,
+        0.0,
+        0.0,
+        -17.525,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -1,5 +1,17 @@
 # PLEM and the Triceratops: fit analysis
 
+> **24 Dec 2026: partly out of date.** This study read release 0.11.0 and ran nothing. The
+> [plan of the PLEM trial](../plem_trial/README.md) read and ran release 0.12.1 and read the maker's EtherCAT manual
+> V2.0 and its device description. Where the two differ, the plan holds:
+>
+> - The open points of section 2.2 are settled or turned into tests in
+>   [what PLEM takes for granted](../plem_trial/software/premises.md). One was not known in November: our drives report
+>   product code 0, and the released PLEM refuses that number.
+> - Section 5.3 is replaced by the steps of the plan, and section 5.4 by the
+>   [draft messages](../triceratops_build/outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md).
+> - Each drive has two sets of plugs, IN and OUT, and each set has one small EtherCAT plug. So one cable can run from
+>   drive to drive.
+
 18 Nov 2026. An independent review checked this document on 18 Nov 2026 against PLEM's files, the project records and current web listings. Each correction is marked **[Review: …]** where it applies, and all of them are listed in "Review record" at the end.
 
 Inputs:
@@ -274,7 +286,7 @@ The 15 kg mass budget gives 0.75 kg to "compute and sensors" and keeps a reserve
 - Its prices, $269 for the X4-36-L and $428 for the X6-60, reproduce PR #669's $3,864 as 8 × 269 + 4 × 428. Both are MyActuator US-store prices.
 - The project's own bus plan already lists EtherCAT as architecture E and says "EtherCAT is really offered by the leg drives" (`stage2/jetson75/LATENCY_AND_BUS.md` §7).
 
-**Is it CiA 402? Probably yes.** MyActuator's "EtherCAT Control Protocol" V1.0 changes state through controlword 0x6040 and reports through statusword 0x6041. It has sections on cyclic synchronous position, velocity and torque (web, 18 Nov 2026). An earlier extract showed the standard 6 / 7 / 15 enable sequence and a reference to an ESI file. The torque objects were not visible in any extract, and the PDF itself could not be opened from this session.
+**Is it CiA 402? Probably yes.** **[24 Dec 2026: yes, by the maker's manual V2.0, which has been read since.]** MyActuator's "EtherCAT Control Protocol" V1.0 changes state through controlword 0x6040 and reports through statusword 0x6041. It has sections on cyclic synchronous position, velocity and torque (web, 18 Nov 2026). An earlier extract showed the standard 6 / 7 / 15 enable sequence and a reference to an ESI file. The torque objects were not visible in any extract, and the PDF itself could not be opened from this session.
 
 **Still unknown, and each one decides PLEM fit:**
 1. The shortest cycle the drives accept. PLEM's bus needs 1 ms or shorter, with SYNC0 allowed at a multiple of it (section 1.2).
@@ -337,7 +349,7 @@ Fitting an AGX Orin into the 15 kg body:
 
 **Orin NX and Nano support** is not dated anywhere in the repository.
 - The wizard already knows their core counts [setup/rt/README.md:79-81].
-- IgH has a native driver for Realtek `r8169` network chips [setup/rt/README.md:126-127].
+- IgH has a native driver for Realtek `r8169` network chips [setup/rt/README.md:126-127]. **[24 Dec 2026: only for kernels up to 6.4 and for 6.12, not for the 6.8 of JetPack 7.2.1.]**
 - **[Review, corrected: this replaces an unverified recollection.]** Forum reports say the Orin Nano devkit's Ethernet is a Realtek RTL8111/8168 on PCIe, driven by NVIDIA's `r8168` driver (web, 18 Nov 2026). The wizard's native list names `r8169`, not `r8168`, so as shipped it would pick the `generic` path. A native port without a PCIe card would mean moving the chip to `r8169`. That is untested, and it is a question for WIM.
 
 ### 2.4 Two further fit problems specific to legs
@@ -494,6 +506,7 @@ If B fails at month four, falling back to CAN is cheap in hardware (the same dri
 4. The AGX Orin's mass, power and heat are placed in the body model and pass its screens. Alternatively, WIM supports the Orin NX or Nano.
 5. An independent stop that does not depend on Linux is kept.
 6. The decision is made by a fixed date. I suggest end of February 2027, after the free-base simulation gate.
+7. **[24 Dec 2026: added.]** The released PLEM accepts our drives' product code, 0, without a change of ours.
 
 ### 5.3 First concrete steps
 
@@ -521,7 +534,7 @@ If B fails at month four, falling back to CAN is cheap in hardware (the same dri
 **To WIM:**
 1. Have you run MyActuator RMD-X V4/V4.1 "-E" drives, or any brakeless QDD, under PLEM? Is support planned for drives without a holding brake, with a stop that holds position under power or sits down damped rather than disabling and braking?
 2. Will one bus carry more than 8 axes? Has a two-bus setup run on one AGX Orin, and how would a controller coordinate two buses (a shared clock or cycle)?
-3. When will the drive software support the Orin NX and Orin Nano Super, and through which network port? Is the Nano devkit's built-in Realtek port usable with IgH's native `r8169` driver?
+3. When will the drive software support the Orin NX and Orin Nano Super, and through which network port? Is the Nano devkit's built-in Realtek port usable with IgH's native `r8169` driver? **[24 Dec 2026: not with kernel 6.8, for which IgH 1.6.13 has no such driver.]**
 4. Is there a measured end-to-end delay from a user's controller (a Python stream, a ros2_control controller) to the drive's target? Can a user's controller (a policy or a PD law) run inside the real-time loop? Are the feed-forward objects 0x60B1 and 0x60B2 planned?
 5. For a brakeless legged robot, what do you recommend for a Linux crash? Is W-RC a product? Do you support STO or FSoE drives, or an external safety controller?
 6. What does PLEM Pro add for legged robots (torque control, gravity compensation, whole-body control)? How is it licensed and priced per device? What does the 3-day bring-up cost, and would you do one on a one-leg bench?
@@ -587,7 +600,7 @@ If B fails at month four, falling back to CAN is cheap in hardware (the same dri
 5. **2 ms drives.** "A drive that only accepts 2 ms cannot run" was too strong. The bus cycle must be 0.2–1 ms, but SYNC0 may be a multiple of it (schema §5), and only 1 ms has run on hardware.
 6. **B's cost.** The total is +$3.3–3.5k, not up to $3.6k (sum of the line items in 4.1).
 7. **Drive prices.** $3,864 uses MyActuator US-store prices. RobotShop retail is $603–620 (X4-36-E) and $742–760 (X6-60-E), about $7.8–8.0k for twelve. This moves A and B equally.
-8. **Orin Nano Ethernet.** The recollection was replaced with forum evidence: a Realtek 8168 on `r8168`, while the wizard's native list has `r8169`.
+8. **Orin Nano Ethernet.** The recollection was replaced with forum evidence: a Realtek 8168 on `r8168`, while the wizard's native list has `r8169`. **[24 Dec 2026: only for kernels up to 6.4 and for 6.12, not for the 6.8 of JetPack 7.2.1.]**
 9. **maxon HEJ 70.** 50 N·m and 1.05 kg (HEJ 70-48-50); the family covers 30, 62 and 140 N·m. "63 N·m, rev 1.2" was not reproduced.
 10. **Synapticon.** STO is standard, and Safe Motion over FSoE is optional. Masses and torques per Circulo size were corrected.
 11. **RobStride.** It speaks the MIT protocol and CANopen (per its firmware notes), and no EtherCAT was found. RS03 and RS04 masses were added.

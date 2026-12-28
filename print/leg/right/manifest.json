@@ -1,0 +1,86 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-L-704R": {
+      "name": "Cable guide, right leg",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Mirror image of TR-L-704."
+      ],
+      "size_mm": [
+        38.7,
+        53.6,
+        9.5
+      ],
+      "volume_cm3": 5.52,
+      "mass_g": 5.6,
+      "files": [
+        "TR-L-704R_cable_guide_right_leg.3mf",
+        "TR-L-704R_cable_guide_right_leg.stl",
+        "TR-L-704R_cable_guide_right_leg.step"
+      ],
+      "signature": "bad5666e6f2cb2cb",
+      "shape": [
+        5519.926,
+        3920.803,
+        -26.5,
+        12.223,
+        -29.5,
+        24.108,
+        -0.0,
+        9.5,
+        -12.655,
+        -1.153,
+        4.008,
+        -18.6,
+        14.2,
+        28.5
+      ]
+    },
+    "TR-L-708R": {
+      "name": "Cable bracket, right leg",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Mirror image of TR-L-708."
+      ],
+      "size_mm": [
+        86.5,
+        74.0,
+        30.3
+      ],
+      "volume_cm3": 12.17,
+      "mass_g": 12.3,
+      "files": [
+        "TR-L-708R_cable_bracket_right_leg.3mf",
+        "TR-L-708R_cable_bracket_right_leg.stl",
+        "TR-L-708R_cable_bracket_right_leg.step"
+      ],
+      "signature": "f63297185c3309b9",
+      "shape": [
+        12165.004,
+        13690.301,
+        -55.5,
+        31.0,
+        -37.0,
+        37.0,
+        0.0,
+        30.3,
+        -8.728,
+        4.98,
+        8.601,
+        -93.0,
+        22.5,
+        7.2
+      ]
+    }
+  }
+}

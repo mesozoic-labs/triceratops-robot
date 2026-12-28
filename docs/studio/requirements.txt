@@ -1,0 +1,4 @@
+# For docs/studio/pictures.py and film.py. Needs Python 3.11, because this Blender brings nothing else. About 1 GB.
+bpy==4.5.18
+numpy==1.26.4
+pillow==13.0.0

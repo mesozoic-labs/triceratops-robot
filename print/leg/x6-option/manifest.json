@@ -1,0 +1,48 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-L-706": {
+      "name": "Knee bumper X6",
+      "material": "TPU (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Only for a knee with an X6.",
+        "Shore hardness about 88 A.",
+        "Blow all powder out of the six columns."
+      ],
+      "size_mm": [
+        109.0,
+        109.0,
+        81.5
+      ],
+      "volume_cm3": 33.19,
+      "mass_g": 36.5,
+      "files": [
+        "TR-L-706_knee_bumper_x6.3mf",
+        "TR-L-706_knee_bumper_x6.stl",
+        "TR-L-706_knee_bumper_x6.step"
+      ],
+      "signature": "92c807d68baa9adb",
+      "shape": [
+        33187.403,
+        50292.378,
+        -54.5,
+        54.5,
+        -54.5,
+        54.5,
+        -81.5,
+        0.0,
+        -5.297,
+        -4.77,
+        -50.25,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

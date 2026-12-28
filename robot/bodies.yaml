@@ -1,0 +1,788 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
+# Every mass that moves with one joint of the robot, once.
+#
+# Written by `python -m simulation.bodies` from the designs. Do not edit: change the design, or simulation/bodies.py.
+# Nothing here has been weighed. The front legs are derived from the hind leg. Nobody has designed trunk and tail yet.
+# The bodies of the head are still those of the training model, and what the drawn head weighs beyond them stands under
+# `planned`. So read `from` and `budget` before you rely on a number.
+#
+# bodies      every rigid body, in the order of the simulated robot. Names are those of the training model.
+#   parent    the body that carries it. null: the torso, which moves freely
+#   joints    the joints between the parent and this body, in this order. Axes, limits and signs stand in robot.yaml
+#             (legs) and expression.yaml (head and tail). [] is fixed. A body with two joints: nothing with a mass of
+#             its own sits between them
+#   at        where the body starts, from the start of its parent, with every joint at zero: the place of its joint
+#   mass      kilograms, the sum of `parts`
+#   center    center of mass, from the start of the body
+#   inertia   [xx, yy, zz, xy, xz, yz] in kg·m² about the center of mass. xy, xz and yz as they stand in the matrix,
+#             so with the sign that URDF and MuJoCo use
+#   parts     what the body is made of. name, kg, at (its own center of mass), inertia (about that center),
+#             id       part number or type, if it has one
+#             pieces   how many small parts this line holds
+#             from     CAD: volume of the drawn part times density, or a catalog mass | maker: data sheet or shop |
+#                      calculated: from other numbers here | estimated: a guess, nobody has designed it |
+#                      aim: what simulation/trunk_aims.yaml gives it, nobody has designed it
+#             budget   known | estimated | aim: what a part may weigh, nobody has shown yet that it can |
+#                      allowance: room for what the design does not have yet
+#   shapes    what it looks like (look) and what it can touch (contact). box: size is half of each side. cylinder and
+#             capsule: from, to and size, the radius. mesh: an outline in simulation/meshes.json, mirrored for the right
+#             side. axes: directions of the shape's own x and y. The soles stand in robot.yaml (geometry.foot)
+#   points    places with a name: sensors, tips of horns and tail
+# planned     parts for the expression beyond what the bodies carry already, not in any sum above
+# budget      what the whole robot weighs. empty: as it stands in `bodies`. with_planned: with `planned`.
+#             with_reserve: with every place of expression.yaml's mass reserve full, the planned parts are in it then.
+#             center from the chassis origin. planned_fill: `planned` told as masses for the four reserve bodies
+# rubber      what gives way when the robot hits something. sole: the contact in MuJoCo's numbers, and how hard that
+#             makes a foot. roll, pitch, flexion: N·m at which the rubber of these stops is squashed so far that metal
+#             meets metal, the mean of both ends, from cad/leg/strength.py
+# ease        how easily a leg joint moves, 1/(kg·m²). Only the simulated end stops need it
+#
+# Axes everywhere: x forward, y to the robot's left, z up, parallel to the chassis with every joint at zero. Meters,
+# kilograms.
+schema: triceratops.bodies/v1
+measured: false
+made_from:
+  cad/common: 1db340812d740d04
+  cad/leg: 5a1287f135c22789
+  robot/generators: 6e9c66111bfca7cc
+  simulation: 3027a0f82b65b8ad
+  cad/head: a983a444b11b97ac
+  simulation/trunk_aims.yaml: 71300adc45068059
+  robot/robot.yaml: 4738278082e58efc
+  robot/expression.yaml: 490b30ca330ee8d4
+budget:
+  known: 9.1849
+  estimated: 2.3729
+  aim: 5.819
+  allowance: 0
+  empty: {kg: 17.3768, center: [0.0204, 0.0, -0.0372]}
+  planned: 0.783
+  planned_fill: {reserve_head: 0.297, reserve_front: 0.365, reserve_back: 0.019, reserve_tail: 0.102}
+  with_planned: {kg: 18.1598, center: [0.0282, 0.0, -0.0345]}
+  reserve: 1.2
+  with_reserve: {kg: 18.5768, center: [0.0237, 0.0, -0.0326]}
+  training_model: {kg: 15.5, center: [0.0182, 0.0, -0.0292]}
+  estimated_split: {front_legs: 1.2545, hind_legs: 0.1547, trunk: 0.0, head: 0.7625, tail: 0.2011}
+  allowance_split: {}
+bodies:
+  torso:
+    parent: null
+    joints: []
+    at: [0.0, 0.0, 0.32]
+    mass: 8.328396
+    center: [0.00462058, 0.0, -0.02445126]
+    inertia: [0.0310948, 0.3170546, 0.3269246, 0.0, 0.0167639, 0.0]
+    parts:
+      - {name: oak_d_lite, kg: 0.061, at: [0.383, 0.0, -0.095], inertia: [5.08333e-05, 8.5603e-06, 5.1423e-05, 0.0, 0.0, 0.0], from: maker, budget: known}
+      - {name: xl430_w250_tail_yaw_case, kg: 0.057, at: [-0.348, 0.0, 0.0], inertia: [1.58059e-05, 1.42002e-05, 9.3763e-06, 0.0, 0.0, 0.0], from: maker, budget: known}
+      - {name: chassis_box, kg: 0.8, at: [0.01, 0.0, -0.044], inertia: [0.0021333, 0.0109869, 0.0122669, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'closed box of 1 mm aluminium with ports, skids and handles'}
+      - {name: battery_with_holder, kg: 1.09, at: [-0.004, 0.0, -0.059], inertia: [0.00097846, 0.00190568, 0.00253243, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'two packs of 3.3 Ah, side by side'}
+      - {name: battery_monitor, kg: 0.174, at: [-0.099, 0.0, -0.062], inertia: [0.000171796, 0.000501236, 0.000631156, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: converters, kg: 0.13, at: [0.17, 0.0, -0.069], inertia: [5.93233e-05, 4.524e-05, 9.20833e-05, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: power_board_and_clamp, kg: 0.335, at: [0.142, 0.0, -0.023], inertia: [0.000158678, 0.000200553, 0.000315458, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: relays_contactors_supervisor_receiver, kg: 0.72, at: [-0.018, 0.0, -0.013], inertia: [0.00072696, 0.00099096, 0.001464, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: harness_and_screws_of_the_power, kg: 0.091, at: [0.026, 0.0, -0.03], inertia: [6.0667e-05, 0.000315467, 0.000351867, 0.0, 0.0, 0.0], from: aim, budget: aim, note: power and safety}
+      - {name: computer, kg: 0.215, at: [-0.133, 0.0, -0.018], inertia: [0.000143333, 0.000207833, 0.000293833, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'Jetson, no metal tray'}
+      - {name: control_board, kg: 0.1, at: [0.035, 0.0, 0.025], inertia: [3.33333e-05, 7.08333e-05, 9.75e-05, 0.0, 0.0, 0.0], from: aim, budget: aim, note: Teensy and CAN}
+      - {name: sensors, kg: 0.204, at: [-0.06, 0.0, 0.013], inertia: [0.000113152, 0.000684352, 0.0007888, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'boards, holders and distance sensors, without the camera'}
+      - {name: cooling, kg: 0.1, at: [0.169, 0.0, 0.029], inertia: [3.36667e-05, 3.36667e-05, 6.40667e-05, 0.0, 0.0, 0.0], from: aim, budget: aim, note: two blowers and ducts of film}
+      - {name: wiring, kg: 0.75, at: [0.01, 0.0, -0.03], inertia: [0.00145, 0.010225, 0.011225, 0.0, 0.0, 0.0], from: aim, budget: aim, note: the wires along the legs too}
+      - {name: shell_skin_and_bumpers, kg: 0.8, at: [0.003, 0.0, 0.02], inertia: [0.0071733, 0.0180267, 0.0198667, 0.0, 0.0, 0.0], from: aim, budget: aim, note: 'ribs with a skin, or a full shell'}
+      - {name: held_back_for_surprises, kg: 0.31, at: [0.0, 0.0, -0.03], inertia: [0.000351333, 0.000351333, 0.000516667, 0.0, 0.0, 0.0], from: aim, budget: aim, note: nobody takes from it without asking}
+      - {name: fl_roll_plate, id: TR-L-102, kg: 0.056036, at: [0.30229, 0.057185, -0.04151], inertia: [6.959e-05, 2.83078e-05, 4.16378e-05, -1.226e-07, 3.58e-08, 5.2819e-06], from: CAD, budget: known}
+      - {name: fl_x4_roll_stator, id: X4, kg: 0.36, at: [0.33351, 0.076, -0.04], inertia: [0.000134672, 0.000171458, 0.000171458, 0.0, 0.0, -4.2e-08], from: maker, budget: known}
+      - {name: fl_roll_out_stop, id: TR-L-104, kg: 0.00921, at: [0.292076, 0.045182, -0.072026], inertia: [5.30047e-07, 3.75645e-07, 4.49563e-07, -3.12e-10, -5.81e-10, -1.9769e-08], from: CAD, budget: known}
+      - {name: fl_roll_in_stop, id: TR-L-105, kg: 0.009039, at: [0.292078, 0.045205, -0.007883], inertia: [5.23346e-07, 3.6836e-07, 4.44575e-07, -2.96e-10, 6.45e-10, 2.0039e-08], from: CAD, budget: known}
+      - {name: fl_spine, id: TR-L-101, kg: 0.073285, at: [0.258521, 0.024675, -0.037437], inertia: [4.28648e-05, 8.99183e-05, 4.83722e-05, 1.2e-08, 4.673e-07, -1.082e-07], from: CAD, budget: known}
+      - {name: fl_front_bulkhead, id: TR-L-103, kg: 0.020087, at: [0.215577, 0.04512, -0.04], inertia: [1.37014e-05, 6.9314e-06, 6.8554e-06, -2.99e-08, 0.0, 0.0], from: CAD, budget: known}
+      - {name: fl_cable_bracket, id: TR-L-708, kg: 0.01229, at: [0.2044, 0.067261, -0.044976], inertia: [1.11163e-05, 3.9649e-06, 9.3544e-06, 1.7481e-06, -4.799e-07, 5.966e-07], from: CAD, budget: known}
+      - {name: fl_hip_screws_pins_and_springs, pieces: 31, kg: 0.055732, at: [0.270576, 0.034166, -0.037692], inertia: [5.00313e-05, 8.67098e-05, 7.72436e-05, -1.54705e-05, 8.486e-07, 1.6949e-06], from: CAD, budget: known}
+      - {name: fl_hip_bearings, pieces: 1, kg: 0.00217, at: [0.2145, 0.076, -0.04], inertia: [6.61915e-08, 4.46702e-08, 4.46702e-08, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: fr_roll_plate, id: TR-L-102, kg: 0.056036, at: [0.30229, -0.057185, -0.04151], inertia: [6.959e-05, 2.83078e-05, 4.16378e-05, 1.226e-07, 3.58e-08, -5.2819e-06], from: CAD, budget: known}
+      - {name: fr_x4_roll_stator, id: X4, kg: 0.36, at: [0.33351, -0.076, -0.04], inertia: [0.000134672, 0.000171458, 0.000171458, 0.0, 0.0, 4.2e-08], from: maker, budget: known}
+      - {name: fr_roll_out_stop, id: TR-L-104, kg: 0.00921, at: [0.292076, -0.045182, -0.072026], inertia: [5.30047e-07, 3.75645e-07, 4.49563e-07, 3.12e-10, -5.81e-10, 1.9769e-08], from: CAD, budget: known}
+      - {name: fr_roll_in_stop, id: TR-L-105, kg: 0.009039, at: [0.292078, -0.045205, -0.007883], inertia: [5.23346e-07, 3.6836e-07, 4.44575e-07, 2.96e-10, 6.45e-10, -2.0039e-08], from: CAD, budget: known}
+      - {name: fr_spine, id: TR-L-101, kg: 0.073285, at: [0.258521, -0.024675, -0.037437], inertia: [4.28648e-05, 8.99183e-05, 4.83722e-05, -1.2e-08, 4.673e-07, 1.082e-07], from: CAD, budget: known}
+      - {name: fr_front_bulkhead, id: TR-L-103, kg: 0.020087, at: [0.215577, -0.04512, -0.04], inertia: [1.37014e-05, 6.9314e-06, 6.8554e-06, 2.99e-08, 0.0, 0.0], from: CAD, budget: known}
+      - {name: fr_cable_bracket, id: TR-L-708, kg: 0.01229, at: [0.2044, -0.067261, -0.044976], inertia: [1.11163e-05, 3.9649e-06, 9.3544e-06, -1.7481e-06, -4.799e-07, -5.966e-07], from: CAD, budget: known}
+      - {name: fr_hip_screws_pins_and_springs, pieces: 31, kg: 0.055732, at: [0.270576, -0.034166, -0.037692], inertia: [5.00313e-05, 8.67098e-05, 7.72436e-05, 1.54705e-05, 8.486e-07, -1.6949e-06], from: CAD, budget: known}
+      - {name: fr_hip_bearings, pieces: 1, kg: 0.00217, at: [0.2145, -0.076, -0.04], inertia: [6.61915e-08, 4.46702e-08, 4.46702e-08, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rl_roll_plate, id: TR-L-102, kg: 0.056036, at: [-0.30229, 0.057185, -0.00151], inertia: [6.959e-05, 2.83078e-05, 4.16378e-05, 1.226e-07, -3.58e-08, 5.2819e-06], from: CAD, budget: known}
+      - {name: rl_x4_roll_stator, id: X4, kg: 0.36, at: [-0.33351, 0.076, 0.0], inertia: [0.000134672, 0.000171458, 0.000171458, 0.0, 0.0, -4.2e-08], from: maker, budget: known}
+      - {name: rl_roll_out_stop, id: TR-L-104, kg: 0.00921, at: [-0.292076, 0.045182, -0.032026], inertia: [5.30047e-07, 3.75645e-07, 4.49563e-07, 3.12e-10, 5.81e-10, -1.9769e-08], from: CAD, budget: known}
+      - {name: rl_roll_in_stop, id: TR-L-105, kg: 0.009039, at: [-0.292078, 0.045205, 0.032117], inertia: [5.23346e-07, 3.6836e-07, 4.44575e-07, 2.96e-10, -6.45e-10, 2.0039e-08], from: CAD, budget: known}
+      - {name: rl_spine, id: TR-L-101, kg: 0.073285, at: [-0.258521, 0.024675, 0.002563], inertia: [4.28648e-05, 8.99183e-05, 4.83722e-05, -1.2e-08, -4.673e-07, -1.082e-07], from: CAD, budget: known}
+      - {name: rl_front_bulkhead, id: TR-L-103, kg: 0.020087, at: [-0.215577, 0.04512, 0.0], inertia: [1.37014e-05, 6.9314e-06, 6.8554e-06, 2.99e-08, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rl_cable_bracket, id: TR-L-708, kg: 0.01229, at: [-0.2044, 0.067261, -0.004976], inertia: [1.11163e-05, 3.9649e-06, 9.3544e-06, -1.7481e-06, 4.799e-07, 5.966e-07], from: CAD, budget: known}
+      - {name: rl_hip_screws_pins_and_springs, pieces: 31, kg: 0.055732, at: [-0.270576, 0.034166, 0.002308], inertia: [5.00313e-05, 8.67098e-05, 7.72436e-05, 1.54705e-05, -8.486e-07, 1.6949e-06], from: CAD, budget: known}
+      - {name: rl_hip_bearings, pieces: 1, kg: 0.00217, at: [-0.2145, 0.076, 0.0], inertia: [6.61915e-08, 4.46702e-08, 4.46702e-08, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rr_roll_plate, id: TR-L-102, kg: 0.056036, at: [-0.30229, -0.057185, -0.00151], inertia: [6.959e-05, 2.83078e-05, 4.16378e-05, -1.226e-07, -3.58e-08, -5.2819e-06], from: CAD, budget: known}
+      - {name: rr_x4_roll_stator, id: X4, kg: 0.36, at: [-0.33351, -0.076, 0.0], inertia: [0.000134672, 0.000171458, 0.000171458, 0.0, 0.0, 4.2e-08], from: maker, budget: known}
+      - {name: rr_roll_out_stop, id: TR-L-104, kg: 0.00921, at: [-0.292076, -0.045182, -0.032026], inertia: [5.30047e-07, 3.75645e-07, 4.49563e-07, -3.12e-10, 5.81e-10, 1.9769e-08], from: CAD, budget: known}
+      - {name: rr_roll_in_stop, id: TR-L-105, kg: 0.009039, at: [-0.292078, -0.045205, 0.032117], inertia: [5.23346e-07, 3.6836e-07, 4.44575e-07, -2.96e-10, -6.45e-10, -2.0039e-08], from: CAD, budget: known}
+      - {name: rr_spine, id: TR-L-101, kg: 0.073285, at: [-0.258521, -0.024675, 0.002563], inertia: [4.28648e-05, 8.99183e-05, 4.83722e-05, 1.2e-08, -4.673e-07, 1.082e-07], from: CAD, budget: known}
+      - {name: rr_front_bulkhead, id: TR-L-103, kg: 0.020087, at: [-0.215577, -0.04512, 0.0], inertia: [1.37014e-05, 6.9314e-06, 6.8554e-06, -2.99e-08, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rr_cable_bracket, id: TR-L-708, kg: 0.01229, at: [-0.2044, -0.067261, -0.004976], inertia: [1.11163e-05, 3.9649e-06, 9.3544e-06, 1.7481e-06, 4.799e-07, -5.966e-07], from: CAD, budget: known}
+      - {name: rr_hip_screws_pins_and_springs, pieces: 31, kg: 0.055732, at: [-0.270576, -0.034166, 0.002308], inertia: [5.00313e-05, 8.67098e-05, 7.72436e-05, -1.54705e-05, -8.486e-07, -1.6949e-06], from: CAD, budget: known}
+      - {name: rr_hip_bearings, pieces: 1, kg: 0.00217, at: [-0.2145, -0.076, 0.0], inertia: [6.61915e-08, 4.46702e-08, 4.46702e-08, 0.0, 0.0, 0.0], from: CAD, budget: known}
+    shapes:
+      - {name: left_rail_6061, type: capsule, size: [0.0096], from: [-0.211, 0.075, -0.012], to: [0.211, 0.075, -0.012], look: rail}
+      - {name: right_rail_6061, type: capsule, size: [0.0096], from: [-0.211, -0.075, -0.012], to: [0.211, -0.075, -0.012], look: rail}
+      - {name: shoulder_crossmember, type: capsule, size: [0.0136], from: [0.211, -0.075, 0.0], to: [0.211, 0.075, 0.0], look: bracket}
+      - {name: pelvic_crossmember, type: capsule, size: [0.0136], from: [-0.211, -0.075, 0.004], to: [-0.211, 0.075, 0.004], look: bracket}
+      - {name: removable_service_tray, type: box, at: [0.0, 0.0, -0.088], size: [0.202, 0.06, 0.004], look: rail}
+      - {name: neck_cradle, type: capsule, size: [0.0144], from: [0.218, 0.0, 0.0], to: [0.302, 0.0, 0.065], look: rail}
+      - {name: left_tray_stay_rear, type: capsule, size: [0.0048], from: [-0.202, 0.057, -0.088], to: [-0.202, 0.071, -0.012], look: rail}
+      - {name: right_tray_stay_rear, type: capsule, size: [0.0048], from: [-0.202, -0.057, -0.088], to: [-0.202, -0.071, -0.012], look: rail}
+      - {name: left_tray_stay_front, type: capsule, size: [0.0048], from: [0.18, 0.057, -0.088], to: [0.18, 0.071, -0.012], look: rail}
+      - {name: right_tray_stay_front, type: capsule, size: [0.0048], from: [0.18, -0.057, -0.088], to: [0.18, -0.071, -0.012], look: rail}
+      - {name: teensy41_can_carriers_x2, type: box, at: [0.035, 0.0, -0.004], size: [0.045, 0.03, 0.01], look: compute}
+      - {name: oak_d_lite, type: box, at: [0.383, 0.0, -0.095], size: [0.015, 0.048, 0.014], look: sensor}
+      - {name: left_vl53l8cx, type: box, at: [0.33427, 0.073633, -0.093233], size: [0.00635, 0.01145, 0.0015], axes: [-0.207791, 0.978173, 0.0, 0.691457, 0.146885, 0.707327], look: lens}
+      - {name: right_vl53l8cx, type: box, at: [0.33427, -0.073633, -0.093233], size: [0.00635, 0.01145, 0.0015], axes: [0.207791, 0.978173, 0.0, 0.691457, -0.146885, 0.707327], look: lens}
+      - {name: trunk_imu, type: box, at: [-0.036, 0.0, -0.005], size: [0.011, 0.011, 0.004], look: sensor}
+      - {name: io_and_sensor_carriers, type: box, at: [-0.151, 0.0, 0.042], size: [0.025, 0.03, 0.008], look: compute}
+      - {name: power_board_diode_or_precharge_clamp, type: box, at: [0.142, 0.0, -0.065], size: [0.04, 0.035, 0.012], look: power}
+      - {name: dc_dc_rails_and_pack_monitor, type: box, at: [0.142, 0.0, -0.027], size: [0.03, 0.035, 0.012], look: bracket}
+      - {name: left_can_and_power_loom, type: capsule, size: [0.0032], from: [-0.184, 0.06, 0.008], to: [0.184, 0.06, 0.008], look: harness}
+      - {name: right_can_and_power_loom, type: capsule, size: [0.0032], from: [-0.184, -0.06, 0.008], to: [0.184, -0.06, 0.008], look: harness}
+      - {name: drive_bay_blowers_and_ducts, type: box, at: [0.169, 0.0, 0.029], size: [0.031, 0.031, 0.007], look: bracket}
+      - {name: PA11_rib_1_1, type: capsule, size: [0.0048], from: [-0.2, -0.096084, 0.037], to: [-0.2, -0.104, 0.051115], look: skin}
+      - {name: PA11_rib_1_2, type: capsule, size: [0.0048], from: [-0.2, -0.104, 0.051115], to: [-0.2, -0.096084, 0.06523], look: skin}
+      - {name: PA11_rib_1_3, type: capsule, size: [0.0048], from: [-0.2, -0.096084, 0.06523], to: [-0.2, -0.073539, 0.077197], look: skin}
+      - {name: PA11_rib_1_4, type: capsule, size: [0.0048], from: [-0.2, -0.073539, 0.077197], to: [-0.2, -0.039799, 0.085192], look: skin}
+      - {name: PA11_rib_1_5, type: capsule, size: [0.0048], from: [-0.2, -0.039799, 0.085192], to: [-0.2, 0.0, 0.088], look: skin}
+      - {name: PA11_rib_1_6, type: capsule, size: [0.0048], from: [-0.2, 0.0, 0.088], to: [-0.2, 0.039799, 0.085192], look: skin}
+      - {name: PA11_rib_1_7, type: capsule, size: [0.0048], from: [-0.2, 0.039799, 0.085192], to: [-0.2, 0.073539, 0.077197], look: skin}
+      - {name: PA11_rib_1_8, type: capsule, size: [0.0048], from: [-0.2, 0.073539, 0.077197], to: [-0.2, 0.096084, 0.06523], look: skin}
+      - {name: PA11_rib_1_9, type: capsule, size: [0.0048], from: [-0.2, 0.096084, 0.06523], to: [-0.2, 0.104, 0.051115], look: skin}
+      - {name: PA11_rib_1_10, type: capsule, size: [0.0048], from: [-0.2, 0.104, 0.051115], to: [-0.2, 0.096084, 0.037], look: skin}
+      - {name: PA11_rib_2_1, type: capsule, size: [0.0048], from: [-0.056, -0.096084, 0.037], to: [-0.056, -0.104, 0.051115], look: skin}
+      - {name: PA11_rib_2_2, type: capsule, size: [0.0048], from: [-0.056, -0.104, 0.051115], to: [-0.056, -0.096084, 0.06523], look: skin}
+      - {name: PA11_rib_2_3, type: capsule, size: [0.0048], from: [-0.056, -0.096084, 0.06523], to: [-0.056, -0.073539, 0.077197], look: skin}
+      - {name: PA11_rib_2_4, type: capsule, size: [0.0048], from: [-0.056, -0.073539, 0.077197], to: [-0.056, -0.039799, 0.085192], look: skin}
+      - {name: PA11_rib_2_5, type: capsule, size: [0.0048], from: [-0.056, -0.039799, 0.085192], to: [-0.056, 0.0, 0.088], look: skin}
+      - {name: PA11_rib_2_6, type: capsule, size: [0.0048], from: [-0.056, 0.0, 0.088], to: [-0.056, 0.039799, 0.085192], look: skin}
+      - {name: PA11_rib_2_7, type: capsule, size: [0.0048], from: [-0.056, 0.039799, 0.085192], to: [-0.056, 0.073539, 0.077197], look: skin}
+      - {name: PA11_rib_2_8, type: capsule, size: [0.0048], from: [-0.056, 0.073539, 0.077197], to: [-0.056, 0.096084, 0.06523], look: skin}
+      - {name: PA11_rib_2_9, type: capsule, size: [0.0048], from: [-0.056, 0.096084, 0.06523], to: [-0.056, 0.104, 0.051115], look: skin}
+      - {name: PA11_rib_2_10, type: capsule, size: [0.0048], from: [-0.056, 0.104, 0.051115], to: [-0.056, 0.096084, 0.037], look: skin}
+      - {name: PA11_rib_3_1, type: capsule, size: [0.0048], from: [0.104, -0.096084, -0.031464], to: [0.104, -0.104, 0.0016], look: skin}
+      - {name: PA11_rib_3_2, type: capsule, size: [0.0048], from: [0.104, -0.104, 0.0016], to: [0.104, -0.096084, 0.034664], look: skin}
+      - {name: PA11_rib_3_3, type: capsule, size: [0.0048], from: [0.104, -0.096084, 0.034664], to: [0.104, -0.073539, 0.062694], look: skin}
+      - {name: PA11_rib_3_4, type: capsule, size: [0.0048], from: [0.104, -0.073539, 0.062694], to: [0.104, -0.039799, 0.081423], look: skin}
+      - {name: PA11_rib_3_5, type: capsule, size: [0.0048], from: [0.104, -0.039799, 0.081423], to: [0.104, 0.0, 0.088], look: skin}
+      - {name: PA11_rib_3_6, type: capsule, size: [0.0048], from: [0.104, 0.0, 0.088], to: [0.104, 0.039799, 0.081423], look: skin}
+      - {name: PA11_rib_3_7, type: capsule, size: [0.0048], from: [0.104, 0.039799, 0.081423], to: [0.104, 0.073539, 0.062694], look: skin}
+      - {name: PA11_rib_3_8, type: capsule, size: [0.0048], from: [0.104, 0.073539, 0.062694], to: [0.104, 0.096084, 0.034664], look: skin}
+      - {name: PA11_rib_3_9, type: capsule, size: [0.0048], from: [0.104, 0.096084, 0.034664], to: [0.104, 0.104, 0.0016], look: skin}
+      - {name: PA11_rib_3_10, type: capsule, size: [0.0048], from: [0.104, 0.104, 0.0016], to: [0.104, 0.096084, -0.031464], look: skin}
+      - {name: PA11_rib_4_1, type: capsule, size: [0.0048], from: [0.225, -0.065337, -0.031464], to: [0.225, -0.07072, 0.0016], look: skin}
+      - {name: PA11_rib_4_2, type: capsule, size: [0.0048], from: [0.225, -0.07072, 0.0016], to: [0.225, -0.065337, 0.034664], look: skin}
+      - {name: PA11_rib_4_3, type: capsule, size: [0.0048], from: [0.225, -0.065337, 0.034664], to: [0.225, -0.050007, 0.062694], look: skin}
+      - {name: PA11_rib_4_4, type: capsule, size: [0.0048], from: [0.225, -0.050007, 0.062694], to: [0.225, -0.027063, 0.081423], look: skin}
+      - {name: PA11_rib_4_5, type: capsule, size: [0.0048], from: [0.225, -0.027063, 0.081423], to: [0.225, 0.0, 0.088], look: skin}
+      - {name: PA11_rib_4_6, type: capsule, size: [0.0048], from: [0.225, 0.0, 0.088], to: [0.225, 0.027063, 0.081423], look: skin}
+      - {name: PA11_rib_4_7, type: capsule, size: [0.0048], from: [0.225, 0.027063, 0.081423], to: [0.225, 0.050007, 0.062694], look: skin}
+      - {name: PA11_rib_4_8, type: capsule, size: [0.0048], from: [0.225, 0.050007, 0.062694], to: [0.225, 0.065337, 0.034664], look: skin}
+      - {name: PA11_rib_4_9, type: capsule, size: [0.0048], from: [0.225, 0.065337, 0.034664], to: [0.225, 0.07072, 0.0016], look: skin}
+      - {name: PA11_rib_4_10, type: capsule, size: [0.0048], from: [0.225, 0.07072, 0.0016], to: [0.225, 0.065337, -0.031464], look: skin}
+      - {name: left_shell_seam, type: capsule, size: [0.0048], from: [-0.208, 0.0968, 0.037], to: [0.099, 0.0968, 0.037], look: skin}
+      - {name: right_shell_seam, type: capsule, size: [0.0048], from: [-0.208, -0.0968, 0.037], to: [0.099, -0.0968, 0.037], look: skin}
+      - {name: torso_contact, type: ellipsoid, at: [0.0, 0.0, 0.004], size: [0.24, 0.0928, 0.0792], contact: chassis}
+      - {name: service_tray_contact, type: box, at: [0.0, 0.0, -0.088], size: [0.202, 0.06, 0.004], contact: chassis}
+      - {name: jetson_orin_nano_super_kit, type: box, at: [-0.13, 0.0, 0.0], size: [0.05, 0.04, 0.0175], look: compute}
+      - {name: nvme_and_vibration_tray, type: box, at: [-0.13, 0.0, -0.0205], size: [0.052, 0.042, 0.003], look: bracket}
+      - {name: oak_d_usb_c_lock_cable, type: capsule, size: [0.003], from: [0.1866, 0.0, 0.065], to: [0.1, 0.0, 0.065], look: harness}
+      - {name: left_gtech_6s_3300, type: box, at: [-0.133, 0.026, -0.059], size: [0.069, 0.021, 0.0215], look: power}
+      - {name: right_gtech_6s_3300, type: box, at: [-0.133, -0.026, -0.059], size: [0.069, 0.021, 0.0215], look: power}
+      - {name: pilz_relay_contactor_watchdog_radio_rx, type: box, at: [0.03, 0.0, -0.058], size: [0.0605, 0.05, 0.0225], look: power}
+      - {name: audio_and_servo_bus_adapter, type: box, at: [-0.083, 0.0, 0.042], size: [0.025, 0.03, 0.01], look: compute}
+      - {name: reserve_small_parts_est, type: box, at: [0.137, 0.0, 0.002], size: [0.032, 0.01, 0.008], look: harness}
+      - {name: xl430_w250_tail_yaw_case, type: box, at: [-0.348, 0.0, 0.0], size: [0.0143, 0.017, 0.0233], look: rotor}
+      - {name: fl_drop_bracket, type: capsule, size: [0.006], from: [0.211, 0.031, 0.0], to: [0.211, 0.031, -0.04], look: bracket}
+      - {name: fr_drop_bracket, type: capsule, size: [0.006], from: [0.211, -0.031, 0.0], to: [0.211, -0.031, -0.04], look: bracket}
+      - {name: left_tof_mount_root, type: capsule, size: [0.0024], from: [0.215, 0.016, -0.003], to: [0.318, 0.016, -0.078], look: bracket}
+      - {name: left_tof_mount_arm, type: capsule, size: [0.0024], from: [0.318, 0.016, -0.078], to: [0.33185, 0.07312, -0.09076], look: bracket}
+      - {name: right_tof_mount_root, type: capsule, size: [0.0024], from: [0.215, -0.016, -0.003], to: [0.318, -0.016, -0.078], look: bracket}
+      - {name: right_tof_mount_arm, type: capsule, size: [0.0024], from: [0.318, -0.016, -0.078], to: [0.33185, -0.07312, -0.09076], look: bracket}
+      - {name: orion_jr2, type: box, at: [0.04, 0.0, 0.037], size: [0.09068, 0.050925, 0.01905], look: power}
+      - {name: hall_and_tap_harness, type: box, at: [-0.04725, 0.0, -0.027], size: [0.012, 0.018, 0.01], look: power}
+      - {name: fl_hip_parts, type: mesh, mesh: fore_hip, look: rail}
+      - {name: fl_x4_roll_stator, type: cylinder, from: [0.30184, 0.076, -0.04003], to: [0.363208, 0.076, -0.04003], size: [0.0275], look: rotor}
+      - {name: fl_x4_roll_stator_collision, type: cylinder, from: [0.30184, 0.076, -0.04003], to: [0.363208, 0.076, -0.04003], size: [0.0275], contact: chassis}
+      - {name: fl_hip_carrier_collision, type: box, at: [0.258939, 0.052682, -0.039017], size: [0.046164, 0.032685, 0.035012], contact: chassis}
+      - {name: fr_hip_parts, type: mesh, mesh: fore_hip, look: rail, mirrored: true}
+      - {name: fr_x4_roll_stator, type: cylinder, from: [0.30184, -0.076, -0.04003], to: [0.363208, -0.076, -0.04003], size: [0.0275], look: rotor}
+      - {name: fr_x4_roll_stator_collision, type: cylinder, from: [0.30184, -0.076, -0.04003], to: [0.363208, -0.076, -0.04003], size: [0.0275], contact: chassis}
+      - {name: fr_hip_carrier_collision, type: box, at: [0.258939, -0.052682, -0.039017], size: [0.046164, 0.032685, 0.035012], contact: chassis}
+      - {name: rl_hip_parts, type: mesh, mesh: hind_hip, look: rail}
+      - {name: rl_x4_roll_stator, type: cylinder, from: [-0.363208, 0.076, -3.0e-05], to: [-0.30184, 0.076, -3.0e-05], size: [0.0275], look: rotor}
+      - {name: rl_x4_roll_stator_collision, type: cylinder, from: [-0.363208, 0.076, -3.0e-05], to: [-0.30184, 0.076, -3.0e-05], size: [0.0275], contact: chassis}
+      - {name: rl_hip_carrier_collision, type: box, at: [-0.258939, 0.052682, 0.000983], size: [0.046164, 0.032685, 0.035012], contact: chassis}
+      - {name: rr_hip_parts, type: mesh, mesh: hind_hip, look: rail, mirrored: true}
+      - {name: rr_x4_roll_stator, type: cylinder, from: [-0.363208, -0.076, -3.0e-05], to: [-0.30184, -0.076, -3.0e-05], size: [0.0275], look: rotor}
+      - {name: rr_x4_roll_stator_collision, type: cylinder, from: [-0.363208, -0.076, -3.0e-05], to: [-0.30184, -0.076, -3.0e-05], size: [0.0275], contact: chassis}
+      - {name: rr_hip_carrier_collision, type: box, at: [-0.258939, -0.052682, 0.000983], size: [0.046164, 0.032685, 0.035012], contact: chassis}
+    points:
+      - {name: left_tof_ray, at: [0.336, 0.074, -0.095], axes: [-0.207791, 0.978173, 0.0, 0.691457, 0.146885, 0.707327]}
+      - {name: right_tof_ray, at: [0.336, -0.074, -0.095], axes: [0.207791, 0.978173, 0.0, 0.691457, -0.146885, 0.707327]}
+      - {name: imu, at: [-0.036, 0.0, -0.005]}
+      - {name: oak_d_lite_rgb, at: [0.3974, 0.0, -0.095], axes: [0.0, -1.0, 0.0, 0.0, 0.0, 1.0], fovy: 54.0}
+  head:
+    parent: torso
+    joints: [neck_pitch]
+    at: [0.324, 0.0, 0.08]
+    mass: 0.255911
+    center: [0.01610781, 0.0, 0.00530417]
+    inertia: [0.000145529, 0.0002650548, 0.0002029165, 0.0, -6.47999e-05, 0.0]
+    parts:
+      - {name: xc430_w240_neck_pitch_case, kg: 0.078571, at: [-0.0136, 0.0, -0.0152], inertia: [2.17875e-05, 1.95741e-05, 1.29247e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+      - {name: neck_hub, kg: 0.062506, at: [0.02, 0.0, 0.0064], inertia: [2.96695e-05, 3.53367e-05, 4.8338e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+      - {name: xc430_w240_neck_yaw_case, kg: 0.078571, at: [0.028, 0.0, 0.026], inertia: [2.17875e-05, 1.95741e-05, 1.29247e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+      - {name: neck_yaw_bearing, kg: 0.036263, at: [0.048, 0.0, 0.003], inertia: [5.3307e-06, 5.3307e-06, 1.04437e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: xc430_w240_neck_pitch_case, type: box, at: [-0.0136, 0.0, -0.0152], size: [0.0143, 0.017, 0.0233], look: rotor}
+      - {name: neck_hub_and_skull_carrier, type: box, at: [0.02, 0.0, 0.0064], size: [0.036, 0.032, 0.02], look: bracket}
+      - {name: xc430_w240_neck_yaw_case, type: box, at: [0.028, 0.0, 0.026], size: [0.0143, 0.017, 0.0233], look: rotor}
+      - {name: neck_yaw_bearing, type: cylinder, size: [0.024], from: [0.048, 0.0, 0.0], to: [0.048, 0.0, 0.006], look: bracket}
+    points: []
+  head_yaw:
+    parent: head
+    joints: [neck_yaw]
+    at: [0.0, 0.0, 0.0]
+    mass: 0.062506
+    center: [0.02, 0.0, 0.0064]
+    inertia: [2.96695e-05, 3.53367e-05, 4.8338e-05, 0.0, 0.0, 0.0]
+    parts:
+      - {name: skull_carrier, kg: 0.062506, at: [0.02, 0.0, 0.0064], inertia: [2.96695e-05, 3.53367e-05, 4.8338e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated, note: 'half of December''s hub and carrier: it turns with the neck but does not tilt'}
+    shapes: []
+    points: []
+  head_roll:
+    parent: head_yaw
+    joints: [neck_roll]
+    at: [0.0, 0.0, 0.02]
+    mass: 0.504085
+    center: [0.04753946, 0.0, 0.0138797]
+    inertia: [0.002558106, 0.003138019, 0.002808885, 0.0, 0.00105969, 2.38e-07]
+    parts:
+      - {name: frill_pa11_panel, kg: 0.14544, at: [-0.022391, 0.0, 0.06646], inertia: [0.0011475, 0.00052424, 0.00075723, 0.0, 0.00017376, 0.0], from: estimated, budget: estimated}
+      - {name: hollow_skull_equivalent, kg: 0.154669, at: [0.067352, 0.0, -0.026944], inertia: [0.000223921, 0.000335385, 0.000377034, 0.0, 4.3932e-05, 2.36e-07], from: estimated, budget: estimated}
+      - {name: left_brow_horn_tpu, kg: 0.023523, at: [0.108314, 0.054477, 0.029948], inertia: [4.2845e-06, 4.02097e-05, 3.85305e-05, -4.2065e-06, -8.6226e-06, -9.861e-07], from: estimated, budget: estimated}
+      - {name: left_eye, kg: 0.002478, at: [0.08, 0.0608, -0.0088], inertia: [5.36041e-08, 9.92786e-08, 6.15337e-08, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+      - {name: right_brow_horn_tpu, kg: 0.023523, at: [0.108314, -0.054477, 0.029948], inertia: [4.2845e-06, 4.02097e-05, 3.85305e-05, 4.2065e-06, -8.6226e-06, 9.879e-07], from: estimated, budget: estimated}
+      - {name: right_eye, kg: 0.002478, at: [0.08, -0.0608, -0.0088], inertia: [5.36041e-08, 9.92786e-08, 6.15337e-08, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+      - {name: nasal_horn_tpu, kg: 0.008667, at: [0.139619, 0.0, -0.005224], inertia: [1.19334e-06, 1.48624e-06, 5.8267e-07, 0.0, -6.1329e-07, 0.0], from: estimated, budget: estimated}
+      - {name: xc430_w240_beak_case, kg: 0.065, at: [0.104, 0.0, -0.03], inertia: [1.80243e-05, 1.61932e-05, 1.06923e-05, 0.0, 0.0, 0.0], from: maker, budget: known}
+      - {name: left_xl330_eyelid, kg: 0.018, at: [0.074, 0.056, -0.002], inertia: [2.748e-06, 1.614e-06, 2.334e-06, 0.0, 0.0, 0.0], from: maker, budget: known}
+      - {name: right_xl330_eyelid, kg: 0.018, at: [0.074, -0.056, -0.002], inertia: [2.748e-06, 1.614e-06, 2.334e-06, 0.0, 0.0, 0.0], from: maker, budget: known}
+      - {name: frill_lights_and_linkage, kg: 0.042307, at: [0.016, 0.0, 0.052], inertia: [9.0255e-06, 4.5127e-06, 1.17331e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: frill_pa11_panel, type: mesh, mesh: frill_panel, contact: shell, look: crest, at: [0.0, 0.0, -0.02]}
+      - {name: hollow_skull_equivalent, type: mesh, mesh: beaked_skull, contact: shell, look: skin, at: [0.0, 0.0, -0.02]}
+      - {name: left_brow_horn_tpu, type: mesh, mesh: left_brow_horn, contact: shell, look: horn, at: [0.0, 0.0, -0.02]}
+      - {name: right_brow_horn_tpu, type: mesh, mesh: right_brow_horn, contact: shell, look: horn, at: [0.0, 0.0, -0.02]}
+      - {name: nasal_horn_tpu, type: mesh, mesh: nasal_horn, contact: shell, look: horn, at: [0.0, 0.0, -0.02]}
+      - {name: xc430_w240_beak_case, type: box, at: [0.104, 0.0, -0.03], size: [0.0143, 0.017, 0.0233], look: rotor}
+      - {name: left_eye, type: sphere, size: [0.0192], at: [0.059155, 0.059007, -0.002499], look: iris}
+      - {name: left_pupil, type: sphere, size: [0.01536], at: [0.061804, 0.062058, -0.001383], look: pupil}
+      - {name: left_socket, type: mesh, mesh: left_socket, at: [0.059155, 0.059007, -0.002499], look: socket}
+      - {name: right_eye, type: sphere, size: [0.0192], at: [0.059155, -0.059007, -0.002499], look: iris}
+      - {name: right_pupil, type: sphere, size: [0.01536], at: [0.061804, -0.062058, -0.001383], look: pupil}
+      - {name: right_socket, type: mesh, mesh: right_socket, at: [0.059155, -0.059007, -0.002499], look: socket}
+    points:
+      - {name: left_horn_tip, at: [0.228, 0.064, 0.052]}
+      - {name: right_horn_tip, at: [0.228, -0.064, 0.052]}
+      - {name: frill_crown, at: [-0.065536, 0.0, 0.18]}
+  jaw:
+    parent: head_roll
+    joints: [jaw]
+    at: [0.028, 0.0, -0.037]
+    mass: 0.028
+    center: [0.085, 0.0, -0.009]
+    inertia: [7.9576e-06, 4.25152e-05, 4.82776e-05, 0.0, 0.0, 0.0]
+    parts:
+      - {name: jaw_inertia, kg: 0.028, at: [0.085, 0.0, -0.009], inertia: [7.9576e-06, 4.25152e-05, 4.82776e-05, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: jaw_shell, type: ellipsoid, size: [0.086, 0.035, 0.014], at: [0.0648, 0.0, -0.0151], look: crest}
+    points: []
+  left_lid:
+    parent: head_roll
+    joints: [left_lid]
+    at: [0.059155, 0.059007, -0.002499]
+    mass: 0.0015
+    center: [0.0, 0.009, 0.01]
+    inertia: [8.7e-09, 3.75e-08, 3.12e-08, 0.0, 0.0, 0.0]
+    parts:
+      - {name: left_lid_inertia, kg: 0.0015, at: [0.0, 0.009, 0.01], inertia: [8.7e-09, 3.75e-08, 3.12e-08, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: left_lid_shell, type: mesh, mesh: left_lid, look: lid}
+    points: []
+  right_lid:
+    parent: head_roll
+    joints: [right_lid]
+    at: [0.059155, -0.059007, -0.002499]
+    mass: 0.0015
+    center: [0.0, -0.009, 0.01]
+    inertia: [8.7e-09, 3.75e-08, 3.12e-08, 0.0, 0.0, 0.0]
+    parts:
+      - {name: right_lid_inertia, kg: 0.0015, at: [0.0, -0.009, 0.01], inertia: [8.7e-09, 3.75e-08, 3.12e-08, 0.0, 0.0, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: right_lid_shell, type: mesh, mesh: right_lid, look: lid}
+    points: []
+  left_brow:
+    parent: head_roll
+    joints: [left_brow]
+    at: [0.037919, 0.07108, 0.014904]
+    mass: 0.005
+    center: [0.028868, -0.010887, 0.005573]
+    inertia: [4.625e-08, 5.2225e-07, 5.365e-07, 0.0, 0.0, 0.0]
+    parts:
+      - {name: left_brow_ridge, kg: 0.005, at: [0.028868, -0.010887, 0.005573], inertia: [4.625e-08, 5.2225e-07, 5.365e-07, 0.0, 0.0, 0.0], from: estimated, budget: estimated, note: the ridge only. The rest of `brows` is among the planned parts}
+    shapes:
+      - {name: left_brow_ridge, type: mesh, mesh: left_brow, look: brow}
+    points: []
+  right_brow:
+    parent: head_roll
+    joints: [right_brow]
+    at: [0.037919, -0.07108, 0.014904]
+    mass: 0.005
+    center: [0.028868, 0.010887, 0.005573]
+    inertia: [4.625e-08, 5.2225e-07, 5.365e-07, 0.0, 0.0, 0.0]
+    parts:
+      - {name: right_brow_ridge, kg: 0.005, at: [0.028868, 0.010887, 0.005573], inertia: [4.625e-08, 5.2225e-07, 5.365e-07, 0.0, 0.0, 0.0], from: estimated, budget: estimated, note: the ridge only. The rest of `brows` is among the planned parts}
+    shapes:
+      - {name: right_brow_ridge, type: mesh, mesh: right_brow, look: brow}
+    points: []
+  tail:
+    parent: torso
+    joints: [tail_yaw, tail_pitch]
+    at: [-0.395, 0.0, 0.0]
+    mass: 0.258141
+    center: [-0.05943067, 0.0, -0.01469631]
+    inertia: [0.0002229146, 0.0007018498, 0.0006340362, 0.0, -0.0002132745, 2.57e-07]
+    parts:
+      - {name: tail_shell_and_flex_core, kg: 0.201141, at: [-0.064937, 0.0, -0.018861], inertia: [0.000191309, 0.000644231, 0.000597041, 0.0, -0.000192385, 2.57e-07], from: estimated, budget: estimated}
+      - {name: xl430_w250_tail_pitch_case, kg: 0.057, at: [-0.04, 0.0, 0.0], inertia: [1.58059e-05, 1.42002e-05, 9.3763e-06, 0.0, 0.0, 0.0], from: maker, budget: known}
+    shapes:
+      - {name: tail_shell_and_flex_core, type: mesh, mesh: tail_fairing, contact: shell, look: skin}
+      - {name: xl430_w250_tail_pitch_case, type: box, at: [-0.04, 0.0, 0.0], size: [0.0143, 0.017, 0.0233], look: rotor}
+    points:
+      - {name: tail_tip, at: [-0.253, 0.0, -0.072]}
+  fl_roll_yoke:
+    parent: torso
+    joints: [fl_roll]
+    at: [0.26, 0.076, -0.04]
+    mass: 0.645631
+    center: [0.00210782, 0.02360714, 0.00294598]
+    inertia: [0.0007960559, 0.0005549165, 0.0008885758, -4.3178e-05, 2.46815e-05, -8.03461e-05]
+    parts:
+      - {name: fl_rear_wall, id: TR-L-201, kg: 0.065367, at: [0.034862, 0.035509, -0.003188], inertia: [0.000113023, 3.3819e-05, 7.9646e-05, -1.62e-07, -2.54e-07, 5.585e-06], from: CAD, budget: known}
+      - {name: fl_stop_pad, id: TR-L-209, kg: 0.002215, at: [0.029127, -0.036974, 0.00356], inertia: [9.07653e-08, 4.37181e-08, 5.80113e-08, -5.4034e-09, 5.203e-10, 1.3892e-09], from: CAD, budget: known}
+      - {name: fl_drive_plate, id: TR-L-203, kg: 0.052026, at: [0.000142, 0.041349, 0.002306], inertia: [3.28248e-05, 5.5057e-05, 2.25625e-05, 3.3e-09, 1.8738e-06, -8.42e-08], from: CAD, budget: known}
+      - {name: fl_front_wall, id: TR-L-202, kg: 0.036957, at: [-0.033666, 0.016251, 0.001969], inertia: [2.64105e-05, 1.53177e-05, 1.12579e-05, -6.7e-09, 9.75e-08, -1.3235e-06], from: CAD, budget: known}
+      - {name: fl_top_plate, id: TR-L-205, kg: 0.031307, at: [-0.006956, 0.066783, 0.03396], inertia: [6.5202e-06, 1.91051e-05, 2.54194e-05, 3.429e-07, -3.76e-08, 6.5e-09], from: CAD, budget: known}
+      - {name: fl_roll_disc, id: TR-L-206, kg: 0.00569, at: [0.03975, 0.0, 0.0], inertia: [1.01226e-06, 5.1566e-07, 5.1566e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: fl_x4_pitch_stator, id: X4, kg: 0.36, at: [0.0, 0.00999, 0.0], inertia: [0.000171444, 0.000134672, 0.000171473, 0.0, -4.0e-08, 0.0], from: maker, budget: known}
+      - {name: fl_outer_arm, id: TR-L-210, kg: 0.023885, at: [0.008022, 0.090968, 0.009738], inertia: [1.12022e-05, 2.28478e-05, 1.17531e-05, 7.86e-08, 5.67e-06, -5.4e-09], from: CAD, budget: known}
+      - {name: fl_cable_guide, id: TR-L-704, kg: 0.005579, at: [0.012654, 0.065147, 0.041506], inertia: [1.15612e-06, 5.4586e-07, 1.63387e-06, -5.5e-07, 1.64e-09, 1.31e-09], from: CAD, budget: known}
+      - {name: fl_roll_yoke_screws_pins_and_springs, pieces: 49, kg: 0.055442, at: [0.003624, 0.032961, 0.006898], inertia: [8.6265e-05, 8.3191e-05, 0.000120765, -2.277e-06, 2.679e-06, -1.1124e-05], from: CAD, budget: known}
+      - {name: fl_roll_yoke_bearings, pieces: 2, kg: 0.007163, at: [-0.030321, 0.027872, 0.0], inertia: [1.29414e-05, 3.0801e-06, 1.58623e-05, -6.0539e-06, 0.0, 0.0], from: CAD, budget: known}
+    shapes:
+      - {name: fl_roll_yoke_parts, type: mesh, mesh: fore_roll_yoke, look: rail}
+      - {name: fl_x4_pitch_stator, type: cylinder, from: [-1.7e-05, -0.019666, -3.2e-05], to: [-1.7e-05, 0.041658, -3.2e-05], size: [0.0275], look: rotor}
+      - {name: fl_x4_pitch_stator_collision, type: cylinder, from: [-1.7e-05, -0.019666, -3.2e-05], to: [-1.7e-05, 0.041658, -3.2e-05], size: [0.0275], contact: upper}
+      - {name: fl_shoulder_yoke_collision, type: box, at: [-0.00429, 0.066229, -0.002111], size: [0.04171, 0.027926, 0.041561], contact: upper}
+    points: []
+  fl_upper_link:
+    parent: fl_roll_yoke
+    joints: [fl_pitch]
+    at: [0.0, 0.064, 0.0]
+    mass: 1.32388
+    center: [-0.08394025, 0.03349909, -0.01533624]
+    inertia: [0.002462676, 0.002712953, 0.002507671, 0.000451393, 1.252e-05, -0.000435223]
+    parts:
+      - {name: fl_rod, id: TR-L-403, kg: 0.014241, at: [-0.062372, 0.0, -0.045649], inertia: [1.21009e-05, 1.2128e-05, 1.408e-07, 0.0, -7.45e-08, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_outer_plate, id: TR-L-305, kg: 0.122018, at: [-0.071081, 0.015562, -0.043621], inertia: [0.000212764, 0.000379892, 0.000167945, 0.0, -5.3533e-05, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_x6_flexion_stator, id: X6, kg: 0.82, at: [-0.094118, 0.049855, -0.004703], inertia: [0.000621369, 0.000658911, 0.000621783, 0.0, 2.43e-07, 0.0], from: maker, budget: known}
+      - {name: fl_crank, id: TR-L-402, kg: 0.045377, at: [-0.088557, 0.007195, -0.004737], inertia: [7.8547e-06, 1.39722e-05, 1.20972e-05, 1.2912e-06, 2.64e-08, -8.0e-09], from: CAD, budget: known}
+      - {name: fl_link_frame, id: TR-L-306, kg: 0.037087, at: [-0.0271, 0.0, -0.037793], inertia: [3.50509e-05, 5.33114e-05, 1.99451e-05, 0.0, -1.97651e-05, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_straight_stop, id: TR-L-304, kg: 0.01154, at: [-0.123232, 0.0, -0.108993], inertia: [9.47705e-07, 5.51823e-07, 8.02261e-07, 0.0, -5.3617e-08, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_inner_plate, id: TR-L-302, kg: 0.102036, at: [-0.068811, -0.015923, -0.035202], inertia: [0.000140096, 0.00030093, 0.000161505, 0.0, -5.5737e-05, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_front_guard, id: TR-L-701, kg: 0.008383, at: [-0.081658, 0.0, -0.044882], inertia: [3.6406e-06, 1.15082e-05, 8.3642e-06, 0.0, -3.8685e-06, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_knee_bumper, id: TR-L-706, kg: 0.036506, at: [-0.099601, 0.06825, -0.009258], inertia: [5.81667e-05, 7.90486e-05, 6.08887e-05, -1.7882e-06, -7.2847e-06, -1.485e-06], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_pitch_disc, id: TR-L-206, kg: 0.00569, at: [0.0, -0.02025, 0.0], inertia: [5.1566e-07, 1.01226e-06, 5.1566e-07, 0.0, 0.0, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_upper_link_bearings, pieces: 6, kg: 0.013773, at: [-0.052169, 0.007156, -0.034276], inertia: [2.71702e-05, 4.68924e-05, 2.74737e-05, -7.6147e-06, -1.49906e-05, -3.5015e-06], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_upper_link_screws_pins_and_springs, pieces: 43, kg: 0.075626, at: [-0.058016, 0.005186, -0.019301], inertia: [0.000110641, 0.000242888, 0.00016718, 6.364e-06, -2.5664e-05, -3.546e-06], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_upper_limb_cover, kg: 0.031603, at: [-0.047313, 0.0, -0.043099], inertia: [3.77829e-05, 7.27863e-05, 4.37411e-05, 0.0, -3.18855e-05, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: fl_upper_link_parts, type: mesh, mesh: fore_upper_link, look: rail}
+      - {name: fl_upper_strut, type: box, at: [-0.047313, 0.0, -0.043099], size: [0.085435, 0.018195, 0.021435], axes: [-0.739265, 0.0, -0.673414, 0, 1, 0], contact: upper}
+      - {name: fl_x6_flexion_stator, type: cylinder, from: [-0.094118, 0.014823, -0.004703], to: [-0.094118, 0.0825, -0.004703], size: [0.04], look: rotor}
+      - {name: fl_x6_flexion_stator_collision, type: cylinder, from: [-0.094118, -0.018154, -0.004703], to: [-0.094118, 0.099612, -0.004703], size: [0.054726], contact: upper}
+    points: []
+  fl_lower_link:
+    parent: fl_upper_link
+    joints: [fl_flexion]
+    at: [-0.0946259392, 0.0, -0.0861970511]
+    mass: 0.168764
+    center: [0.03837181, -0.00023611, -0.06400695]
+    inertia: [0.000660362, 0.0008824681, 0.0002411547, -2.952e-07, 0.0003744545, 4.544e-07]
+    parts:
+      - {name: fl_link_box, id: TR-L-501, kg: 0.073765, at: [0.036261, 0.002565, -0.06147], inertia: [0.000255355, 0.000349024, 9.675e-05, 1.0e-08, 0.000150662, -3.8e-08], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_link_cover, id: TR-L-502, kg: 0.025565, at: [0.034385, -0.007731, -0.058461], inertia: [8.8898e-05, 0.000122412, 3.3552e-05, 6.6e-08, 5.3356e-05, -1.03e-07], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_lower_link_screws_pins_and_springs, pieces: 15, kg: 0.0367, at: [0.039723, -0.000851, -0.063531], inertia: [0.000211363, 0.00027323, 6.7895e-05, -1.8e-08, 0.000112076, -4.7e-08], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_lower_link_bearings, pieces: 4, kg: 0.001789, at: [0.0, -0.0001, 0.0], inertia: [2.382e-07, 8.6758e-08, 2.382e-07, 0.0, 0.0, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fl_lower_limb_cover, kg: 0.030945, at: [0.047313, 0.0, -0.078901], inertia: [8.7014e-05, 0.000116342, 3.4779e-05, 0.0, 4.8909e-05, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: fl_lower_link_parts, type: mesh, mesh: fore_lower_link, look: rail}
+      - {name: fl_lower_strut, type: box, at: [0.047313, 0.0, -0.078901], size: [0.104, 0.009219, 0.012], axes: [0.514273, 0.0, -0.857627, 0, 1, 0], contact: distal}
+    points: []
+  fl_foot:
+    parent: fl_lower_link
+    joints: [fl_ankle]
+    at: [0.0946259392, 0.0, -0.157802949]
+    mass: 0.066244
+    center: [-0.00010381, 0.0, -0.01800159]
+    inertia: [1.687667e-05, 3.43841e-05, 3.720682e-05, 0.0, 1.2315e-07, 0.0]
+    parts:
+      - {name: fl_foot_core, id: TR-L-601, kg: 0.032136, at: [-0.000214, 0.0, -0.011945], inertia: [5.9851e-06, 1.3355e-05, 1.56653e-05, 0.0, 8.15e-08, 0.0], from: CAD, budget: known}
+      - {name: fl_sole, id: TR-L-603, kg: 0.031346, at: [0.0, 0.0, -0.025797], inertia: [6.3996e-06, 1.70151e-05, 2.10275e-05, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: fl_foot_bearings, pieces: 2, kg: 0.002762, at: [0.0, 0.0, 0.0], inertia: [5.1326e-07, 3.4526e-08, 5.1326e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+    shapes:
+      - {name: fl_foot_parts, type: mesh, mesh: fore_foot, look: rail}
+    points: []
+  fr_roll_yoke:
+    parent: torso
+    joints: [fr_roll]
+    at: [0.26, -0.076, -0.04]
+    mass: 0.645631
+    center: [0.00210782, -0.02360714, 0.00294598]
+    inertia: [0.0007960559, 0.0005549165, 0.0008885758, 4.3178e-05, 2.46815e-05, 8.03461e-05]
+    parts:
+      - {name: fr_rear_wall, id: TR-L-201, kg: 0.065367, at: [0.034862, -0.035509, -0.003188], inertia: [0.000113023, 3.3819e-05, 7.9646e-05, 1.62e-07, -2.54e-07, -5.585e-06], from: CAD, budget: known}
+      - {name: fr_stop_pad, id: TR-L-209, kg: 0.002215, at: [0.029127, 0.036974, 0.00356], inertia: [9.07653e-08, 4.37181e-08, 5.80113e-08, 5.4034e-09, 5.203e-10, -1.3892e-09], from: CAD, budget: known}
+      - {name: fr_drive_plate, id: TR-L-203, kg: 0.052026, at: [0.000142, -0.041349, 0.002306], inertia: [3.28248e-05, 5.5057e-05, 2.25625e-05, -3.3e-09, 1.8738e-06, 8.42e-08], from: CAD, budget: known}
+      - {name: fr_front_wall, id: TR-L-202, kg: 0.036957, at: [-0.033666, -0.016251, 0.001969], inertia: [2.64105e-05, 1.53177e-05, 1.12579e-05, 6.7e-09, 9.75e-08, 1.3235e-06], from: CAD, budget: known}
+      - {name: fr_top_plate, id: TR-L-205, kg: 0.031307, at: [-0.006956, -0.066783, 0.03396], inertia: [6.5202e-06, 1.91051e-05, 2.54194e-05, -3.429e-07, -3.76e-08, -6.5e-09], from: CAD, budget: known}
+      - {name: fr_roll_disc, id: TR-L-206, kg: 0.00569, at: [0.03975, 0.0, 0.0], inertia: [1.01226e-06, 5.1566e-07, 5.1566e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: fr_x4_pitch_stator, id: X4, kg: 0.36, at: [0.0, -0.00999, 0.0], inertia: [0.000171444, 0.000134672, 0.000171473, 0.0, -4.0e-08, 0.0], from: maker, budget: known}
+      - {name: fr_outer_arm, id: TR-L-210, kg: 0.023885, at: [0.008022, -0.090968, 0.009738], inertia: [1.12022e-05, 2.28478e-05, 1.17531e-05, -7.86e-08, 5.67e-06, 5.4e-09], from: CAD, budget: known}
+      - {name: fr_cable_guide, id: TR-L-704, kg: 0.005579, at: [0.012654, -0.065147, 0.041506], inertia: [1.15612e-06, 5.4586e-07, 1.63387e-06, 5.5e-07, 1.64e-09, -1.31e-09], from: CAD, budget: known}
+      - {name: fr_roll_yoke_screws_pins_and_springs, pieces: 49, kg: 0.055442, at: [0.003624, -0.032961, 0.006898], inertia: [8.6265e-05, 8.3191e-05, 0.000120765, 2.277e-06, 2.679e-06, 1.1124e-05], from: CAD, budget: known}
+      - {name: fr_roll_yoke_bearings, pieces: 2, kg: 0.007163, at: [-0.030321, -0.027872, 0.0], inertia: [1.29414e-05, 3.0801e-06, 1.58623e-05, 6.0539e-06, 0.0, 0.0], from: CAD, budget: known}
+    shapes:
+      - {name: fr_roll_yoke_parts, type: mesh, mesh: fore_roll_yoke, look: rail, mirrored: true}
+      - {name: fr_x4_pitch_stator, type: cylinder, from: [-1.7e-05, 0.019666, -3.2e-05], to: [-1.7e-05, -0.041658, -3.2e-05], size: [0.0275], look: rotor}
+      - {name: fr_x4_pitch_stator_collision, type: cylinder, from: [-1.7e-05, 0.019666, -3.2e-05], to: [-1.7e-05, -0.041658, -3.2e-05], size: [0.0275], contact: upper}
+      - {name: fr_shoulder_yoke_collision, type: box, at: [-0.00429, -0.066229, -0.002111], size: [0.04171, 0.027926, 0.041561], contact: upper}
+    points: []
+  fr_upper_link:
+    parent: fr_roll_yoke
+    joints: [fr_pitch]
+    at: [0.0, -0.064, 0.0]
+    mass: 1.32388
+    center: [-0.08394025, -0.03349909, -0.01533624]
+    inertia: [0.002462676, 0.002712953, 0.002507671, -0.000451393, 1.252e-05, 0.000435223]
+    parts:
+      - {name: fr_rod, id: TR-L-403, kg: 0.014241, at: [-0.062372, 0.0, -0.045649], inertia: [1.21009e-05, 1.2128e-05, 1.408e-07, 0.0, -7.45e-08, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_outer_plate, id: TR-L-305, kg: 0.122018, at: [-0.071081, -0.015562, -0.043621], inertia: [0.000212764, 0.000379892, 0.000167945, 0.0, -5.3533e-05, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_x6_flexion_stator, id: X6, kg: 0.82, at: [-0.094118, -0.049855, -0.004703], inertia: [0.000621369, 0.000658911, 0.000621783, 0.0, 2.43e-07, 0.0], from: maker, budget: known}
+      - {name: fr_crank, id: TR-L-402, kg: 0.045377, at: [-0.088557, -0.007195, -0.004737], inertia: [7.8547e-06, 1.39722e-05, 1.20972e-05, -1.2912e-06, 2.64e-08, 8.0e-09], from: CAD, budget: known}
+      - {name: fr_link_frame, id: TR-L-306, kg: 0.037087, at: [-0.0271, 0.0, -0.037793], inertia: [3.50509e-05, 5.33114e-05, 1.99451e-05, 0.0, -1.97651e-05, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_straight_stop, id: TR-L-304, kg: 0.01154, at: [-0.123232, 0.0, -0.108993], inertia: [9.47705e-07, 5.51823e-07, 8.02261e-07, 0.0, -5.3617e-08, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_inner_plate, id: TR-L-302, kg: 0.102036, at: [-0.068811, 0.015923, -0.035202], inertia: [0.000140096, 0.00030093, 0.000161505, 0.0, -5.5737e-05, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_front_guard, id: TR-L-701, kg: 0.008383, at: [-0.081658, 0.0, -0.044882], inertia: [3.6406e-06, 1.15082e-05, 8.3642e-06, 0.0, -3.8685e-06, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_knee_bumper, id: TR-L-706, kg: 0.036506, at: [-0.099601, -0.06825, -0.009258], inertia: [5.81667e-05, 7.90486e-05, 6.08887e-05, 1.7882e-06, -7.2847e-06, 1.485e-06], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_pitch_disc, id: TR-L-206, kg: 0.00569, at: [0.0, 0.02025, 0.0], inertia: [5.1566e-07, 1.01226e-06, 5.1566e-07, 0.0, 0.0, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_upper_link_bearings, pieces: 6, kg: 0.013773, at: [-0.052169, -0.007156, -0.034276], inertia: [2.71702e-05, 4.68924e-05, 2.74737e-05, 7.6147e-06, -1.49906e-05, 3.5015e-06], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_upper_link_screws_pins_and_springs, pieces: 43, kg: 0.075626, at: [-0.058016, -0.005186, -0.019301], inertia: [0.000110641, 0.000242888, 0.00016718, -6.364e-06, -2.5664e-05, 3.546e-06], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_upper_limb_cover, kg: 0.031603, at: [-0.047313, 0.0, -0.043099], inertia: [3.77829e-05, 7.27863e-05, 4.37411e-05, 0.0, -3.18855e-05, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: fr_upper_link_parts, type: mesh, mesh: fore_upper_link, look: rail, mirrored: true}
+      - {name: fr_upper_strut, type: box, at: [-0.047313, 0.0, -0.043099], size: [0.085435, 0.018195, 0.021435], axes: [-0.739265, 0.0, -0.673414, 0, 1, 0], contact: upper}
+      - {name: fr_x6_flexion_stator, type: cylinder, from: [-0.094118, -0.014823, -0.004703], to: [-0.094118, -0.0825, -0.004703], size: [0.04], look: rotor}
+      - {name: fr_x6_flexion_stator_collision, type: cylinder, from: [-0.094118, 0.018154, -0.004703], to: [-0.094118, -0.099612, -0.004703], size: [0.054726], contact: upper}
+    points: []
+  fr_lower_link:
+    parent: fr_upper_link
+    joints: [fr_flexion]
+    at: [-0.0946259392, 0.0, -0.0861970511]
+    mass: 0.168764
+    center: [0.03837181, 0.00023611, -0.06400695]
+    inertia: [0.000660362, 0.0008824681, 0.0002411547, 2.952e-07, 0.0003744545, -4.544e-07]
+    parts:
+      - {name: fr_link_box, id: TR-L-501, kg: 0.073765, at: [0.036261, -0.002565, -0.06147], inertia: [0.000255355, 0.000349024, 9.675e-05, -1.0e-08, 0.000150662, 3.8e-08], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_link_cover, id: TR-L-502, kg: 0.025565, at: [0.034385, 0.007731, -0.058461], inertia: [8.8898e-05, 0.000122412, 3.3552e-05, -6.6e-08, 5.3356e-05, 1.03e-07], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_lower_link_screws_pins_and_springs, pieces: 15, kg: 0.0367, at: [0.039723, 0.000851, -0.063531], inertia: [0.000211363, 0.00027323, 6.7895e-05, 1.8e-08, 0.000112076, 4.7e-08], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_lower_link_bearings, pieces: 4, kg: 0.001789, at: [0.0, 0.0001, 0.0], inertia: [2.382e-07, 8.6758e-08, 2.382e-07, 0.0, 0.0, 0.0], from: estimated, budget: estimated, note: 'from the hind leg''s parts with the front''s lengths, not drawn yet'}
+      - {name: fr_lower_limb_cover, kg: 0.030945, at: [0.047313, 0.0, -0.078901], inertia: [8.7014e-05, 0.000116342, 3.4779e-05, 0.0, 4.8909e-05, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: fr_lower_link_parts, type: mesh, mesh: fore_lower_link, look: rail, mirrored: true}
+      - {name: fr_lower_strut, type: box, at: [0.047313, 0.0, -0.078901], size: [0.104, 0.009219, 0.012], axes: [0.514273, 0.0, -0.857627, 0, 1, 0], contact: distal}
+    points: []
+  fr_foot:
+    parent: fr_lower_link
+    joints: [fr_ankle]
+    at: [0.0946259392, 0.0, -0.157802949]
+    mass: 0.066244
+    center: [-0.00010381, 0.0, -0.01800159]
+    inertia: [1.687667e-05, 3.43841e-05, 3.720682e-05, 0.0, 1.2315e-07, 0.0]
+    parts:
+      - {name: fr_foot_core, id: TR-L-601, kg: 0.032136, at: [-0.000214, 0.0, -0.011945], inertia: [5.9851e-06, 1.3355e-05, 1.56653e-05, 0.0, 8.15e-08, 0.0], from: CAD, budget: known}
+      - {name: fr_sole, id: TR-L-603, kg: 0.031346, at: [0.0, 0.0, -0.025797], inertia: [6.3996e-06, 1.70151e-05, 2.10275e-05, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: fr_foot_bearings, pieces: 2, kg: 0.002762, at: [0.0, 0.0, 0.0], inertia: [5.1326e-07, 3.4526e-08, 5.1326e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+    shapes:
+      - {name: fr_foot_parts, type: mesh, mesh: fore_foot, look: rail, mirrored: true}
+    points: []
+  rl_roll_yoke:
+    parent: torso
+    joints: [rl_roll]
+    at: [-0.26, 0.076, 0.0]
+    mass: 0.645631
+    center: [-0.00210782, 0.02360714, 0.00294598]
+    inertia: [0.0007960559, 0.0005549165, 0.0008885758, 4.3178e-05, -2.46815e-05, -8.03461e-05]
+    parts:
+      - {name: rl_rear_wall, id: TR-L-201, kg: 0.065367, at: [-0.034862, 0.035509, -0.003188], inertia: [0.000113023, 3.3819e-05, 7.9646e-05, 1.62e-07, 2.54e-07, 5.585e-06], from: CAD, budget: known}
+      - {name: rl_stop_pad, id: TR-L-209, kg: 0.002215, at: [-0.029127, -0.036974, 0.00356], inertia: [9.07653e-08, 4.37181e-08, 5.80113e-08, 5.4034e-09, -5.203e-10, 1.3892e-09], from: CAD, budget: known}
+      - {name: rl_drive_plate, id: TR-L-203, kg: 0.052026, at: [-0.000142, 0.041349, 0.002306], inertia: [3.28248e-05, 5.5057e-05, 2.25625e-05, -3.3e-09, -1.8738e-06, -8.42e-08], from: CAD, budget: known}
+      - {name: rl_front_wall, id: TR-L-202, kg: 0.036957, at: [0.033666, 0.016251, 0.001969], inertia: [2.64105e-05, 1.53177e-05, 1.12579e-05, 6.7e-09, -9.75e-08, -1.3235e-06], from: CAD, budget: known}
+      - {name: rl_top_plate, id: TR-L-205, kg: 0.031307, at: [0.006956, 0.066783, 0.03396], inertia: [6.5202e-06, 1.91051e-05, 2.54194e-05, -3.429e-07, 3.76e-08, 6.5e-09], from: CAD, budget: known}
+      - {name: rl_roll_disc, id: TR-L-206, kg: 0.00569, at: [-0.03975, 0.0, 0.0], inertia: [1.01226e-06, 5.1566e-07, 5.1566e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rl_x4_pitch_stator, id: X4, kg: 0.36, at: [0.0, 0.00999, 0.0], inertia: [0.000171444, 0.000134672, 0.000171473, 0.0, 4.0e-08, 0.0], from: maker, budget: known}
+      - {name: rl_outer_arm, id: TR-L-210, kg: 0.023885, at: [-0.008022, 0.090968, 0.009738], inertia: [1.12022e-05, 2.28478e-05, 1.17531e-05, -7.86e-08, -5.67e-06, -5.4e-09], from: CAD, budget: known}
+      - {name: rl_cable_guide, id: TR-L-704, kg: 0.005579, at: [-0.012654, 0.065147, 0.041506], inertia: [1.15612e-06, 5.4586e-07, 1.63387e-06, 5.5e-07, -1.64e-09, 1.31e-09], from: CAD, budget: known}
+      - {name: rl_roll_yoke_screws_pins_and_springs, pieces: 49, kg: 0.055442, at: [-0.003624, 0.032961, 0.006898], inertia: [8.6265e-05, 8.3191e-05, 0.000120765, 2.277e-06, -2.679e-06, -1.1124e-05], from: CAD, budget: known}
+      - {name: rl_roll_yoke_bearings, pieces: 2, kg: 0.007163, at: [0.030321, 0.027872, 0.0], inertia: [1.29414e-05, 3.0801e-06, 1.58623e-05, 6.0539e-06, 0.0, 0.0], from: CAD, budget: known}
+    shapes:
+      - {name: rl_roll_yoke_parts, type: mesh, mesh: hind_roll_yoke, look: rail}
+      - {name: rl_x4_pitch_stator, type: cylinder, from: [1.7e-05, -0.019666, -3.2e-05], to: [1.7e-05, 0.041658, -3.2e-05], size: [0.0275], look: rotor}
+      - {name: rl_x4_pitch_stator_collision, type: cylinder, from: [1.7e-05, -0.019666, -3.2e-05], to: [1.7e-05, 0.041658, -3.2e-05], size: [0.0275], contact: upper}
+      - {name: rl_shoulder_yoke_collision, type: box, at: [0.00429, 0.066229, -0.002111], size: [0.04171, 0.027926, 0.041561], contact: upper}
+    points: []
+  rl_upper_link:
+    parent: rl_roll_yoke
+    joints: [rl_pitch]
+    at: [0.0, 0.064, 0.0]
+    mass: 0.878207
+    center: [0.06002692, 0.02205895, -0.07086946]
+    inertia: [0.002181865, 0.002646431, 0.00183426, 6.4652e-05, 0.001018704, -2.6215e-05]
+    parts:
+      - {name: rl_rod, id: TR-L-403, kg: 0.016734, at: [0.113429, 0.0, -0.08648], inertia: [1.17099e-05, 1.96747e-05, 8.1491e-06, 0.0, 9.5372e-06, 0.0], from: CAD, budget: known}
+      - {name: rl_outer_plate, id: TR-L-301, kg: 0.128126, at: [0.062408, 0.01565, -0.075426], inertia: [0.00040823, 0.000693287, 0.000285882, -1.579e-06, 0.000274873, 1.542e-06], from: CAD, budget: known}
+      - {name: rl_x4_flexion_stator, id: X4, kg: 0.36, at: [0.057505, 0.04651, -0.069233], inertia: [0.0001715, 0.000134672, 0.000171417, 0.0, -8.0e-09, 0.0], from: maker, budget: known}
+      - {name: rl_crank, id: TR-L-401, kg: 0.030265, at: [0.0632, 0.003875, -0.064523], inertia: [4.44763e-06, 5.57385e-06, 5.07727e-06, 5.0932e-07, -1.66872e-06, 4.2589e-07], from: CAD, budget: known}
+      - {name: rl_link_frame, id: TR-L-306, kg: 0.054472, at: [0.040777, 0.0, -0.064258], inertia: [0.000127308, 0.000168913, 4.6943e-05, 0.0, 5.3664e-05, 0.0], from: CAD, budget: known}
+      - {name: rl_straight_stop, id: TR-L-304, kg: 0.01154, at: [0.145297, 0.0, -0.171156], inertia: [9.59618e-07, 5.51823e-07, 7.90347e-07, 0.0, 3.1625e-08, 0.0], from: CAD, budget: known}
+      - {name: rl_inner_plate, id: TR-L-302, kg: 0.101405, at: [0.066839, -0.015923, -0.074844], inertia: [0.000335001, 0.000585683, 0.000251303, 8.71e-07, 0.00024734, -4.51e-07], from: CAD, budget: known}
+      - {name: rl_front_guard, id: TR-L-701, kg: 0.012312, at: [0.093828, 0.0, -0.07883], inertia: [1.51821e-05, 3.6463e-05, 2.28544e-05, 0.0, 1.3839e-05, 0.0], from: CAD, budget: known}
+      - {name: rl_knee_bumper, id: TR-L-705, kg: 0.030278, at: [0.053373, 0.063005, -0.072665], inertia: [3.11625e-05, 3.49637e-05, 3.22873e-05, -9.787e-07, -3.0103e-06, -8.13e-07], from: CAD, budget: known}
+      - {name: rl_pitch_disc, id: TR-L-206, kg: 0.00569, at: [0.0, -0.02025, 0.0], inertia: [5.1566e-07, 1.01226e-06, 5.1566e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rl_upper_link_bearings, pieces: 6, kg: 0.013773, at: [0.066822, 0.007156, -0.067895], inertia: [5.40223e-05, 9.36914e-05, 4.74206e-05, 8.0965e-06, 4.4219e-05, -8.5105e-06], from: CAD, budget: known}
+      - {name: rl_upper_link_screws_pins_and_springs, pieces: 38, kg: 0.067195, at: [0.045422, 0.003422, -0.055406], inertia: [0.000193348, 0.000291343, 0.000130566, 1.189e-06, 0.000123702, -7.25e-07], from: CAD, budget: known}
+      - {name: rl_upper_limb_cover, kg: 0.046417, at: [0.060061, 0.0, -0.07231], inertia: [0.000120795, 0.000195176, 8.736e-05, 0.0, 8.9551e-05, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: rl_upper_link_parts, type: mesh, mesh: hind_upper_link, look: rail}
+      - {name: rl_upper_strut, type: box, at: [0.060061, 0.0, -0.07231], size: [0.115435, 0.018195, 0.021435], axes: [0.638941, 0.0, -0.769255, 0, 1, 0], contact: upper}
+      - {name: rl_x4_flexion_stator, type: cylinder, from: [0.057517, 0.01483, -0.069266], to: [0.057517, 0.076208, -0.069266], size: [0.0275], look: rotor}
+      - {name: rl_x4_flexion_stator_collision, type: cylinder, from: [0.057517, -0.018154, -0.069266], to: [0.057517, 0.093164, -0.069266], size: [0.042195], contact: upper}
+    points: []
+  rl_lower_link:
+    parent: rl_upper_link
+    joints: [rl_flexion]
+    at: [0.120121, 0.0, -0.14462]
+    mass: 0.168764
+    center: [-0.04754249, -0.00023611, -0.05621985]
+    inertia: [0.0005299031, 0.0009075086, 0.0003966541, 3.22e-07, -0.0004391502, 3.848e-07]
+    parts:
+      - {name: rl_link_box, id: TR-L-501, kg: 0.073765, at: [-0.046201, 0.002565, -0.054396], inertia: [0.000200181, 0.000349024, 0.000151924, -1.6e-08, -0.00016854, -3.6e-08], from: CAD, budget: known}
+      - {name: rl_link_cover, id: TR-L-502, kg: 0.025565, at: [-0.04384, -0.007731, -0.05175], inertia: [6.9382e-05, 0.000122412, 5.3068e-05, -8.2e-08, -5.955e-05, -9.0e-08], from: CAD, budget: known}
+      - {name: rl_lower_link_screws_pins_and_springs, pieces: 15, kg: 0.0367, at: [-0.04458, -0.000851, -0.054382], inertia: [0.000176841, 0.000297796, 0.000126983, -1.59e-07, -0.000145418, -9.5e-08], from: CAD, budget: known}
+      - {name: rl_lower_link_bearings, pieces: 4, kg: 0.001789, at: [0.0, -0.0001, 0.0], inertia: [2.382e-07, 8.6758e-08, 2.382e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rl_lower_limb_cover, kg: 0.030945, at: [-0.060061, 0.0, -0.06969], inertia: [6.9081e-05, 0.000116342, 5.2712e-05, 0.0, -5.4839e-05, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: rl_lower_link_parts, type: mesh, mesh: hind_lower_link, look: rail}
+      - {name: rl_lower_strut, type: box, at: [-0.06006, 0.0, -0.06969], size: [0.104, 0.009219, 0.012], axes: [-0.652833, 0.0, -0.757502, 0, 1, 0], contact: distal}
+    points: []
+  rl_foot:
+    parent: rl_lower_link
+    joints: [rl_ankle]
+    at: [-0.120121, 0.0, -0.13938]
+    mass: 0.066244
+    center: [-0.00010381, 0.0, -0.01800159]
+    inertia: [1.687667e-05, 3.43841e-05, 3.720682e-05, 0.0, 1.2315e-07, 0.0]
+    parts:
+      - {name: rl_foot_core, id: TR-L-601, kg: 0.032136, at: [-0.000214, 0.0, -0.011945], inertia: [5.9851e-06, 1.3355e-05, 1.56653e-05, 0.0, 8.15e-08, 0.0], from: CAD, budget: known}
+      - {name: rl_sole, id: TR-L-603, kg: 0.031346, at: [0.0, 0.0, -0.025797], inertia: [6.3996e-06, 1.70151e-05, 2.10275e-05, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rl_foot_bearings, pieces: 2, kg: 0.002762, at: [0.0, 0.0, 0.0], inertia: [5.1326e-07, 3.4526e-08, 5.1326e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+    shapes:
+      - {name: rl_foot_parts, type: mesh, mesh: hind_foot, look: rail}
+    points: []
+  rr_roll_yoke:
+    parent: torso
+    joints: [rr_roll]
+    at: [-0.26, -0.076, 0.0]
+    mass: 0.645631
+    center: [-0.00210782, -0.02360714, 0.00294598]
+    inertia: [0.0007960559, 0.0005549165, 0.0008885758, -4.3178e-05, -2.46815e-05, 8.03461e-05]
+    parts:
+      - {name: rr_rear_wall, id: TR-L-201, kg: 0.065367, at: [-0.034862, -0.035509, -0.003188], inertia: [0.000113023, 3.3819e-05, 7.9646e-05, -1.62e-07, 2.54e-07, -5.585e-06], from: CAD, budget: known}
+      - {name: rr_stop_pad, id: TR-L-209, kg: 0.002215, at: [-0.029127, 0.036974, 0.00356], inertia: [9.07653e-08, 4.37181e-08, 5.80113e-08, -5.4034e-09, -5.203e-10, -1.3892e-09], from: CAD, budget: known}
+      - {name: rr_drive_plate, id: TR-L-203, kg: 0.052026, at: [-0.000142, -0.041349, 0.002306], inertia: [3.28248e-05, 5.5057e-05, 2.25625e-05, 3.3e-09, -1.8738e-06, 8.42e-08], from: CAD, budget: known}
+      - {name: rr_front_wall, id: TR-L-202, kg: 0.036957, at: [0.033666, -0.016251, 0.001969], inertia: [2.64105e-05, 1.53177e-05, 1.12579e-05, -6.7e-09, -9.75e-08, 1.3235e-06], from: CAD, budget: known}
+      - {name: rr_top_plate, id: TR-L-205, kg: 0.031307, at: [0.006956, -0.066783, 0.03396], inertia: [6.5202e-06, 1.91051e-05, 2.54194e-05, 3.429e-07, 3.76e-08, -6.5e-09], from: CAD, budget: known}
+      - {name: rr_roll_disc, id: TR-L-206, kg: 0.00569, at: [-0.03975, 0.0, 0.0], inertia: [1.01226e-06, 5.1566e-07, 5.1566e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rr_x4_pitch_stator, id: X4, kg: 0.36, at: [0.0, -0.00999, 0.0], inertia: [0.000171444, 0.000134672, 0.000171473, 0.0, 4.0e-08, 0.0], from: maker, budget: known}
+      - {name: rr_outer_arm, id: TR-L-210, kg: 0.023885, at: [-0.008022, -0.090968, 0.009738], inertia: [1.12022e-05, 2.28478e-05, 1.17531e-05, 7.86e-08, -5.67e-06, 5.4e-09], from: CAD, budget: known}
+      - {name: rr_cable_guide, id: TR-L-704, kg: 0.005579, at: [-0.012654, -0.065147, 0.041506], inertia: [1.15612e-06, 5.4586e-07, 1.63387e-06, -5.5e-07, -1.64e-09, -1.31e-09], from: CAD, budget: known}
+      - {name: rr_roll_yoke_screws_pins_and_springs, pieces: 49, kg: 0.055442, at: [-0.003624, -0.032961, 0.006898], inertia: [8.6265e-05, 8.3191e-05, 0.000120765, -2.277e-06, -2.679e-06, 1.1124e-05], from: CAD, budget: known}
+      - {name: rr_roll_yoke_bearings, pieces: 2, kg: 0.007163, at: [0.030321, -0.027872, 0.0], inertia: [1.29414e-05, 3.0801e-06, 1.58623e-05, -6.0539e-06, 0.0, 0.0], from: CAD, budget: known}
+    shapes:
+      - {name: rr_roll_yoke_parts, type: mesh, mesh: hind_roll_yoke, look: rail, mirrored: true}
+      - {name: rr_x4_pitch_stator, type: cylinder, from: [1.7e-05, 0.019666, -3.2e-05], to: [1.7e-05, -0.041658, -3.2e-05], size: [0.0275], look: rotor}
+      - {name: rr_x4_pitch_stator_collision, type: cylinder, from: [1.7e-05, 0.019666, -3.2e-05], to: [1.7e-05, -0.041658, -3.2e-05], size: [0.0275], contact: upper}
+      - {name: rr_shoulder_yoke_collision, type: box, at: [0.00429, -0.066229, -0.002111], size: [0.04171, 0.027926, 0.041561], contact: upper}
+    points: []
+  rr_upper_link:
+    parent: rr_roll_yoke
+    joints: [rr_pitch]
+    at: [0.0, -0.064, 0.0]
+    mass: 0.878207
+    center: [0.06002692, -0.02205895, -0.07086946]
+    inertia: [0.002181865, 0.002646431, 0.00183426, -6.4652e-05, 0.001018704, 2.6215e-05]
+    parts:
+      - {name: rr_rod, id: TR-L-403, kg: 0.016734, at: [0.113429, 0.0, -0.08648], inertia: [1.17099e-05, 1.96747e-05, 8.1491e-06, 0.0, 9.5372e-06, 0.0], from: CAD, budget: known}
+      - {name: rr_outer_plate, id: TR-L-301, kg: 0.128126, at: [0.062408, -0.01565, -0.075426], inertia: [0.00040823, 0.000693287, 0.000285882, 1.579e-06, 0.000274873, -1.542e-06], from: CAD, budget: known}
+      - {name: rr_x4_flexion_stator, id: X4, kg: 0.36, at: [0.057505, -0.04651, -0.069233], inertia: [0.0001715, 0.000134672, 0.000171417, 0.0, -8.0e-09, 0.0], from: maker, budget: known}
+      - {name: rr_crank, id: TR-L-401, kg: 0.030265, at: [0.0632, -0.003875, -0.064523], inertia: [4.44763e-06, 5.57385e-06, 5.07727e-06, -5.0932e-07, -1.66872e-06, -4.2589e-07], from: CAD, budget: known}
+      - {name: rr_link_frame, id: TR-L-306, kg: 0.054472, at: [0.040777, 0.0, -0.064258], inertia: [0.000127308, 0.000168913, 4.6943e-05, 0.0, 5.3664e-05, 0.0], from: CAD, budget: known}
+      - {name: rr_straight_stop, id: TR-L-304, kg: 0.01154, at: [0.145297, 0.0, -0.171156], inertia: [9.59618e-07, 5.51823e-07, 7.90347e-07, 0.0, 3.1625e-08, 0.0], from: CAD, budget: known}
+      - {name: rr_inner_plate, id: TR-L-302, kg: 0.101405, at: [0.066839, 0.015923, -0.074844], inertia: [0.000335001, 0.000585683, 0.000251303, -8.71e-07, 0.00024734, 4.51e-07], from: CAD, budget: known}
+      - {name: rr_front_guard, id: TR-L-701, kg: 0.012312, at: [0.093828, 0.0, -0.07883], inertia: [1.51821e-05, 3.6463e-05, 2.28544e-05, 0.0, 1.3839e-05, 0.0], from: CAD, budget: known}
+      - {name: rr_knee_bumper, id: TR-L-705, kg: 0.030278, at: [0.053373, -0.063005, -0.072665], inertia: [3.11625e-05, 3.49637e-05, 3.22873e-05, 9.787e-07, -3.0103e-06, 8.13e-07], from: CAD, budget: known}
+      - {name: rr_pitch_disc, id: TR-L-206, kg: 0.00569, at: [0.0, 0.02025, 0.0], inertia: [5.1566e-07, 1.01226e-06, 5.1566e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rr_upper_link_bearings, pieces: 6, kg: 0.013773, at: [0.066822, -0.007156, -0.067895], inertia: [5.40223e-05, 9.36914e-05, 4.74206e-05, -8.0965e-06, 4.4219e-05, 8.5105e-06], from: CAD, budget: known}
+      - {name: rr_upper_link_screws_pins_and_springs, pieces: 38, kg: 0.067195, at: [0.045422, -0.003422, -0.055406], inertia: [0.000193348, 0.000291343, 0.000130566, -1.189e-06, 0.000123702, 7.25e-07], from: CAD, budget: known}
+      - {name: rr_upper_limb_cover, kg: 0.046417, at: [0.060061, 0.0, -0.07231], inertia: [0.000120795, 0.000195176, 8.736e-05, 0.0, 8.9551e-05, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: rr_upper_link_parts, type: mesh, mesh: hind_upper_link, look: rail, mirrored: true}
+      - {name: rr_upper_strut, type: box, at: [0.060061, 0.0, -0.07231], size: [0.115435, 0.018195, 0.021435], axes: [0.638941, 0.0, -0.769255, 0, 1, 0], contact: upper}
+      - {name: rr_x4_flexion_stator, type: cylinder, from: [0.057517, -0.01483, -0.069266], to: [0.057517, -0.076208, -0.069266], size: [0.0275], look: rotor}
+      - {name: rr_x4_flexion_stator_collision, type: cylinder, from: [0.057517, 0.018154, -0.069266], to: [0.057517, -0.093164, -0.069266], size: [0.042195], contact: upper}
+    points: []
+  rr_lower_link:
+    parent: rr_upper_link
+    joints: [rr_flexion]
+    at: [0.120121, 0.0, -0.14462]
+    mass: 0.168764
+    center: [-0.04754249, 0.00023611, -0.05621985]
+    inertia: [0.0005299031, 0.0009075086, 0.0003966541, -3.22e-07, -0.0004391502, -3.848e-07]
+    parts:
+      - {name: rr_link_box, id: TR-L-501, kg: 0.073765, at: [-0.046201, -0.002565, -0.054396], inertia: [0.000200181, 0.000349024, 0.000151924, 1.6e-08, -0.00016854, 3.6e-08], from: CAD, budget: known}
+      - {name: rr_link_cover, id: TR-L-502, kg: 0.025565, at: [-0.04384, 0.007731, -0.05175], inertia: [6.9382e-05, 0.000122412, 5.3068e-05, 8.2e-08, -5.955e-05, 9.0e-08], from: CAD, budget: known}
+      - {name: rr_lower_link_screws_pins_and_springs, pieces: 15, kg: 0.0367, at: [-0.04458, 0.000851, -0.054382], inertia: [0.000176841, 0.000297796, 0.000126983, 1.59e-07, -0.000145418, 9.5e-08], from: CAD, budget: known}
+      - {name: rr_lower_link_bearings, pieces: 4, kg: 0.001789, at: [0.0, 0.0001, 0.0], inertia: [2.382e-07, 8.6758e-08, 2.382e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rr_lower_limb_cover, kg: 0.030945, at: [-0.060061, 0.0, -0.06969], inertia: [6.9081e-05, 0.000116342, 5.2712e-05, 0.0, -5.4839e-05, 0.0], from: estimated, budget: estimated}
+    shapes:
+      - {name: rr_lower_link_parts, type: mesh, mesh: hind_lower_link, look: rail, mirrored: true}
+      - {name: rr_lower_strut, type: box, at: [-0.06006, 0.0, -0.06969], size: [0.104, 0.009219, 0.012], axes: [-0.652833, 0.0, -0.757502, 0, 1, 0], contact: distal}
+    points: []
+  rr_foot:
+    parent: rr_lower_link
+    joints: [rr_ankle]
+    at: [-0.120121, 0.0, -0.13938]
+    mass: 0.066244
+    center: [-0.00010381, 0.0, -0.01800159]
+    inertia: [1.687667e-05, 3.43841e-05, 3.720682e-05, 0.0, 1.2315e-07, 0.0]
+    parts:
+      - {name: rr_foot_core, id: TR-L-601, kg: 0.032136, at: [-0.000214, 0.0, -0.011945], inertia: [5.9851e-06, 1.3355e-05, 1.56653e-05, 0.0, 8.15e-08, 0.0], from: CAD, budget: known}
+      - {name: rr_sole, id: TR-L-603, kg: 0.031346, at: [0.0, 0.0, -0.025797], inertia: [6.3996e-06, 1.70151e-05, 2.10275e-05, 0.0, 0.0, 0.0], from: CAD, budget: known}
+      - {name: rr_foot_bearings, pieces: 2, kg: 0.002762, at: [0.0, 0.0, 0.0], inertia: [5.1326e-07, 3.4526e-08, 5.1326e-07, 0.0, 0.0, 0.0], from: CAD, budget: known}
+    shapes:
+      - {name: rr_foot_parts, type: mesh, mesh: hind_foot, look: rail, mirrored: true}
+    points: []
+  reserve_head:
+    parent: head_roll
+    joints: []
+    at: [0.05, 0.0, 0.01]
+    mass: 0.0
+    center: [0.0, 0.0, 0.0]
+    inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    parts: []
+    shapes: []
+    points: []
+  reserve_front:
+    parent: torso
+    joints: []
+    at: [0.262, 0.0, -0.04]
+    mass: 0.0
+    center: [0.0, 0.0, 0.0]
+    inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    parts: []
+    shapes: []
+    points: []
+  reserve_back:
+    parent: torso
+    joints: []
+    at: [-0.128, 0.0, 0.083]
+    mass: 0.0
+    center: [0.0, 0.0, 0.0]
+    inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    parts: []
+    shapes: []
+    points: []
+  reserve_tail:
+    parent: tail
+    joints: []
+    at: [-0.055, 0.0, -0.01]
+    mass: 0.0
+    center: [0.0, 0.0, 0.0]
+    inertia: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    parts: []
+    shapes: []
+    points: []
+planned:
+  - {name: nod_servo, kg: 0.065, place: front, body: torso, at: [0.262, 0.0, -0.04], from: 'maker: 65 g, 1.9 N·m and 1.4 A at stall. The firmware lets it have 80 % of its voltage'}
+  - {name: turn_servo, kg: -0.134, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: 'maker: 23 g, metal gears, 0.93 N·m and 1.8 A at 5 V. Limited to 1.5 A here. in_model: the two XC430 of nod and turn, which the training model carries in its head, with 21 % for what holds them'}
+  - {name: roll_servo, kg: 0.023, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: 'as for the turn, limited to 1.2 A here. In Dec 2026 it was sold out at the maker''s US shop, another shop had 8'}
+  - {name: neck_mechanics, kg: 0.057, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: 'calculated from the drawing. The price holds all screws, bearings and springs of the head, in the packs in which they are sold'}
+  - {name: neck_foot, kg: 0.15, place: front, body: torso, at: [0.262, 0.0, -0.04], from: calculated from the drawing}
+  - {name: head_frame, kg: 0.261, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: calculated from the drawing}
+  - {name: head_skin, kg: -0.023, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: 'not drawn yet. This is what it may weigh, so that a moving frill still fits later. The price is a guess'}
+  - {name: head_controller, kg: 0.035, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: 'calculated in electrical/head. The board maker''s smallest order is two boards, both are in the price'}
+  - {name: neck_cable, kg: 0.04, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: calculated in electrical/head. Their lower ends count with the foot of the neck}
+  - {name: jaw_servo, kg: -0.047, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: 'maker: 18 g, 0.52 N·m and 1.47 A at 5 V. Limited to 0.72 A here, so that its clutch never slips by the servo''s own force'}
+  - {name: brows, kg: 0.056, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: calculated from the drawing. Limited to 0.5 A each}
+  - {name: eye_displays, kg: 0.053, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: 'maker: 240 × 240 dots, SPI. Half balls of 1 1/2 inch, 17 g each (calculated). Mass and current of the displays estimated'}
+  - {name: frill_light, kg: -0.03, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: '60 mA per light at full white (Adafruit). The fuse of the board lets 0.8 A through, the firmware dims them to that'}
+  - {name: head_touch, kg: 0.006, place: head, body: head_roll, at: [0.05, 0.0, 0.01], from: calculated in electrical/head. The board itself measures them}
+  - {name: voice_box, kg: 0.15, place: front, body: torso, at: [0.262, 0.0, -0.04], from: 'loudspeaker 68 g, 19.95 USD, board with amplifier and microphones 35 × 86 mm, 24.90 to 29.12 USD (shops). Box and currents estimated'}
+  - {name: tail_servos, kg: -0.068, place: tail, body: tail, at: [-0.055, 0.0, -0.01], from: 'as the one that tilts the head. The XL430 is 28.5 mm thick, too much for the foot of the tail (maker)'}
+  - {name: tail_converter, kg: 0.003, place: tail, body: tail, at: [-0.055, 0.0, -0.01], from: as in the head}
+  - {name: tail_mechanics, kg: 0.124, place: tail, body: tail, at: [-0.055, 0.0, -0.01], from: estimated}
+  - {name: tail_controller, kg: 0.013, place: tail, body: tail, at: [-0.055, 0.0, -0.01], from: as in the head}
+  - {name: tail_cable, kg: 0.03, place: tail, body: tail, at: [-0.055, 0.0, -0.01], from: estimated}
+  - {name: supply, kg: -0.026, place: trunk, body: torso, at: [-0.083, 0.0, 0.042], from: 'converters 59.95 and 31.95 USD (record, Nov 2026), hub 4.15 GBP, 31.6 × 20.4 × 4.8 mm, with solder pads instead of sockets (shop)'}
+  - {name: back_touch, kg: 0.025, place: back, body: torso, at: [-0.128, 0.0, 0.083], from: 7.95 USD (maker). Copper foil and mass estimated}
+  - {name: mood_light, kg: 0.02, place: back, body: torso, at: [-0.128, 0.0, 0.083], from: 'as the frill''s, driven by the Teensy'}
+rubber:
+  sole: {newton_per_mm: 157, solref: [0.012, 1], solimp: [0.85, 0.93, 0.006], impratio: 23}
+  roll: 34
+  pitch: 48
+  flexion: 32
+ease:
+  fl_roll: 18.2
+  fl_pitch: 18.0
+  fl_flexion: 34.4
+  fr_roll: 18.2
+  fr_pitch: 18.0
+  fr_flexion: 34.4
+  rl_roll: 16.9
+  rl_pitch: 16.5
+  rl_flexion: 23.5
+  rr_roll: 16.9
+  rr_pitch: 16.5
+  rr_flexion: 23.5

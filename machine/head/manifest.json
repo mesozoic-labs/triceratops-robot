@@ -1,0 +1,362 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-H-101": {
+      "name": "Foot plate",
+      "material": "S235 steel",
+      "process": "cut",
+      "quantity": 1,
+      "finish": "Zinc plated. No paint: the magnets need bare or plated steel",
+      "stock": "Sheet 2 mm",
+      "notes": [
+        "Deburr both faces",
+        "Flat within 0.2 mm"
+      ],
+      "size_mm": [
+        80.0,
+        80.0,
+        2.0
+      ],
+      "volume_cm3": 9.46,
+      "mass_g": 74.3,
+      "files": [
+        "TR-H-101_foot_plate.step",
+        "TR-H-101_foot_plate.pdf",
+        "TR-H-101_foot_plate.dxf"
+      ],
+      "signature": "7b6e16bec2398dd8",
+      "shape": [
+        9462.143,
+        10464.455,
+        222.0,
+        302.0,
+        -40.0,
+        40.0,
+        26.0,
+        28.0,
+        262.0,
+        0.775,
+        27.0,
+        3830.0,
+        14.0,
+        420.0
+      ]
+    },
+    "TR-H-104": {
+      "name": "Yaw plate",
+      "material": "6061-T6 aluminium",
+      "process": "mill",
+      "quantity": 1,
+      "finish": "",
+      "stock": "Plate 6 mm",
+      "notes": [
+        "Break all edges 0.3 mm",
+        "Inside corners of the outline R2 or less"
+      ],
+      "size_mm": [
+        77.1,
+        41.6,
+        6.0
+      ],
+      "volume_cm3": 10.06,
+      "mass_g": 27.2,
+      "files": [
+        "TR-H-104_yaw_plate.step",
+        "TR-H-104_yaw_plate.pdf"
+      ],
+      "signature": "7ef04e006030c166",
+      "shape": [
+        10060.326,
+        5719.385,
+        311.5,
+        388.6,
+        -20.8,
+        20.8,
+        72.0,
+        78.0,
+        352.22,
+        0.0,
+        75.026,
+        15988.5,
+        -30.6,
+        3504.0
+      ]
+    },
+    "TR-H-106": {
+      "name": "Roll tube",
+      "material": "6061-T6 aluminium",
+      "process": "turn",
+      "quantity": 1,
+      "finish": "",
+      "stock": "Round bar 25 mm",
+      "notes": [
+        "Ø20 h7 on both sides of the collar: two bearings 6704 slide on by hand",
+        "Round both edges of the bore: cables run over them"
+      ],
+      "size_mm": [
+        45.0,
+        22.0,
+        22.0
+      ],
+      "volume_cm3": 5.57,
+      "mass_g": 15.0,
+      "files": [
+        "TR-H-106_roll_tube.step",
+        "TR-H-106_roll_tube.pdf"
+      ],
+      "signature": "1eb41c5ae83f434b",
+      "shape": [
+        5565.771,
+        5533.897,
+        341.0,
+        386.0,
+        -11.0,
+        11.0,
+        89.0,
+        111.0,
+        364.976,
+        0.0,
+        100.0,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-H-601": {
+      "name": "Base plate",
+      "material": "S235 steel",
+      "process": "cut",
+      "quantity": 1,
+      "finish": "Powder coated, matt black",
+      "stock": "Plate 6 mm or 1/4 inch",
+      "notes": [
+        "Its weight keeps the head from tipping: do not make it thinner or smaller",
+        "Deburr all edges"
+      ],
+      "size_mm": [
+        368.0,
+        350.0,
+        6.0
+      ],
+      "volume_cm3": 761.52,
+      "mass_g": 5977.9,
+      "files": [
+        "TR-H-601_base_plate.step",
+        "TR-H-601_base_plate.pdf",
+        "TR-H-601_base_plate.dxf"
+      ],
+      "signature": "71d8433a343b4117",
+      "shape": [
+        761515.052,
+        262612.846,
+        72.0,
+        440.0,
+        -175.0,
+        175.0,
+        -116.0,
+        -110.0,
+        256.077,
+        0.0,
+        -113.0,
+        4561.0,
+        -84.0,
+        -2436.0
+      ]
+    },
+    "TR-H-602": {
+      "name": "Port plate",
+      "material": "6061-T6 aluminium",
+      "process": "cut",
+      "quantity": 1,
+      "finish": "",
+      "stock": "Plate 6 mm or 1/4 inch",
+      "notes": [
+        "Round both edges of the opening: cables run over them"
+      ],
+      "size_mm": [
+        79.0,
+        100.0,
+        6.0
+      ],
+      "volume_cm3": 39.36,
+      "mass_g": 106.3,
+      "files": [
+        "TR-H-602_port_plate.step",
+        "TR-H-602_port_plate.pdf",
+        "TR-H-602_port_plate.dxf"
+      ],
+      "signature": "9f8286123868c5d0",
+      "shape": [
+        39361.08,
+        16662.023,
+        219.0,
+        298.0,
+        -50.0,
+        50.0,
+        20.0,
+        26.0,
+        257.213,
+        0.0,
+        22.98,
+        9015.0,
+        -116.0,
+        936.0
+      ]
+    },
+    "TR-H-603": {
+      "name": "Cheek",
+      "material": "plywood",
+      "process": "cut",
+      "quantity": 2,
+      "finish": "Sanded, clear oil",
+      "stock": "Birch plywood 6 mm or 1/4 inch",
+      "notes": [
+        "Grain along the length"
+      ],
+      "size_mm": [
+        228.0,
+        133.0,
+        6.0
+      ],
+      "volume_cm3": 165.18,
+      "mass_g": 112.3,
+      "files": [
+        "TR-H-603_cheek.step",
+        "TR-H-603_cheek.pdf",
+        "TR-H-603_cheek.dxf"
+      ],
+      "signature": "1050408c8e9daf58",
+      "shape": [
+        165182.615,
+        60285.092,
+        84.0,
+        312.0,
+        -110.0,
+        23.0,
+        0.0,
+        6.0,
+        190.512,
+        -45.626,
+        3.0,
+        5749.0,
+        -696.0,
+        168.0
+      ]
+    },
+    "TR-H-604": {
+      "name": "Front panel",
+      "material": "plywood",
+      "process": "cut",
+      "quantity": 1,
+      "finish": "Sanded, clear oil",
+      "stock": "Birch plywood 6 mm or 1/4 inch",
+      "notes": [],
+      "size_mm": [
+        100.0,
+        130.8,
+        6.0
+      ],
+      "volume_cm3": 60.21,
+      "mass_g": 40.9,
+      "files": [
+        "TR-H-604_front_panel.step",
+        "TR-H-604_front_panel.pdf",
+        "TR-H-604_front_panel.dxf"
+      ],
+      "signature": "905a42cd62e8e9e3",
+      "shape": [
+        60214.123,
+        24722.609,
+        -50.0,
+        50.0,
+        1.668,
+        132.481,
+        -6.0,
+        0.0,
+        0.0,
+        70.569,
+        -3.0,
+        -33.0,
+        208.678,
+        0.0
+      ]
+    },
+    "TR-H-605": {
+      "name": "Rear panel",
+      "material": "plywood",
+      "process": "cut",
+      "quantity": 1,
+      "finish": "Sanded, clear oil",
+      "stock": "Birch plywood 6 mm or 1/4 inch",
+      "notes": [],
+      "size_mm": [
+        100.0,
+        132.4,
+        6.0
+      ],
+      "volume_cm3": 69.92,
+      "mass_g": 47.5,
+      "files": [
+        "TR-H-605_rear_panel.step",
+        "TR-H-605_rear_panel.pdf",
+        "TR-H-605_rear_panel.dxf"
+      ],
+      "signature": "f32a106cd5a5696d",
+      "shape": [
+        69924.272,
+        26826.48,
+        -50.0,
+        50.0,
+        -109.7,
+        22.7,
+        -6.0,
+        0.0,
+        0.436,
+        -41.161,
+        -3.0,
+        -19.3,
+        -530.0,
+        0.0
+      ]
+    },
+    "TR-H-606": {
+      "name": "Button panel",
+      "material": "6061-T6 aluminium",
+      "process": "cut",
+      "quantity": 1,
+      "finish": "",
+      "stock": "Sheet 3 mm or 1/8 inch",
+      "notes": [],
+      "size_mm": [
+        134.5,
+        100.0,
+        3.0
+      ],
+      "volume_cm3": 37.66,
+      "mass_g": 101.7,
+      "files": [
+        "TR-H-606_button_panel.step",
+        "TR-H-606_button_panel.pdf",
+        "TR-H-606_button_panel.dxf"
+      ],
+      "signature": "196b12f7082e6995",
+      "shape": [
+        37663.608,
+        27121.697,
+        84.0,
+        218.5,
+        -50.0,
+        50.0,
+        23.0,
+        26.0,
+        151.226,
+        -0.0,
+        24.497,
+        1543.0,
+        -28.0,
+        260.0
+      ]
+    }
+  }
+}

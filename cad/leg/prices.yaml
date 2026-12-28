@@ -1,0 +1,72 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
+# What the bought parts of one leg cost. Nothing here is approved for purchase.
+#
+# parts              IDs in bill.json that this line covers
+# buy                what to order: shops sell most small parts only in packs
+# pieces             how many pieces you get, for lines with one ID. A test compares it with bill.json
+# low, price, high   US dollars for the whole line, without tax and shipping: the best offer seen, what to expect, a dear
+#                    shop or a dear kind
+# basis              where `price` comes from:
+#                    read        a shop's price in a search result on `date`
+#                    records     from this project's own notes, named in `source`
+#                    estimated   no price seen: what such a part usually costs
+# date, source       The shops' own pages were not opened. Check price, stock and size before you order
+# note               what is not certain, and what fits instead
+#
+# Most packs are enough for all four legs. Made parts are not in this list: prices.py estimates them from their shape.
+
+leg:
+  - {parts: [RMD-X4-P36-36-E-L], buy: "3", pieces: 3, low: 807, price: 807, high: 1200, basis: records, date: 2026-12-24,
+     source: "cad/rig/prices.yaml, RMD-X4-P36-36-E-L", note: "$269 each in the maker's US shop. One comes from the motor rig"}
+  # --- joints ---
+  - {parts: [IR-7x10x16], buy: "2", pieces: 2, low: 7.60, price: 7.60, high: 31, basis: read, date: 2026-12-27,
+     source: "https://www.123bearing.com/bearing-housing/needle-roller-bearin/inner-ring/ir7-10-16",
+     note: "The two stub axles. $3.80 each. IKO calls it LRT 71016, NTN 1R7X10X16. High: $15.50 each at motion.com"}
+  - {parts: [BUSH-PTFE-8x10x8, BUSH-PTFE-10x12x8, BUSH-PTFE-6x8x10, BUSH-PTFE-6x8x8], buy: "4 + 3 + 3 + 3", low: 13, price: 26,
+     high: 52, basis: estimated, date: 2026-12-27, source: "",
+     note: "SKF PCM 081008 E, 101208 E, 060810 E, 060808 E or GGB 0808DU, 1008DU, 0610DU, 0608DU. 0808DU: list price $2.25 at motion.com. One of each size is a spare"}
+  - {parts: [SHAFT-HARD-8H6x40, SHAFT-HARD-8H6x20, SHAFT-HARD-6H6x32, SHAFT-HARD-6H6x20, SHAFT-HARD-6H6x16],
+     buy: "one bar of 8 mm and one of 6 mm, 400 mm long, or the five pieces cut", low: 12, price: 28, high: 60, basis: estimated,
+     date: 2026-12-27, source: "",
+     note: "Hardened, h6. RS sells 400 mm of 8 mm for GBP 11.79 (724-3392). It takes a grinding disc to cut it: let the shop do it"}
+  - {parts: [THRUST-8x18x1.5-PLASTIC], buy: "4", pieces: 4, low: 3.90, price: 3.90, high: 10, basis: read, date: 2026-12-27,
+     source: "https://uk.rs-online.com/web/p/bearing-accessories/2724778", note: "igus GTM-0818-015, GBP 0.72 each"}
+  - {parts: [DIN2098-1.25x10x29.5], buy: "1 pack of 5", pieces: 5, low: 6, price: 12, high: 20, basis: estimated, date: 2026-12-27,
+     source: "", note: "Ankle springs. McMaster-Carr 94125K216 has these sizes. Its price was not seen"}
+  - {parts: [PU-ROD-D10-95A], buy: "1 rod of 300 to 500 mm", pieces: 1, low: 8, price: 25, high: 46, basis: estimated, date: 2026-12-27,
+     source: "", note: "10 mm, 90 to 95 Shore A. $45.95 for 500 mm at fruugo.ca, its hardness was not seen"}
+  - {parts: [DIN988-8x14x0.1, DIN988-8x14x0.2], buy: "small packs", low: 4, price: 9, high: 18, basis: estimated, date: 2026-12-27,
+     source: "", note: "Only if the knee has too much play"}
+  # --- screws and dowels ---
+  - {parts: [ISO4762-M3x12-12.9], buy: "1 pack of 100", pieces: 100, low: 6.65, price: 6.65, high: 10, basis: records, date: 2026-12-24,
+     source: "cad/rig/prices.yaml, ISO4762-M3x12-12.9", note: "Ask for class 12.9"}
+  - {parts: [ISO4762-M3x8-12.9], buy: "1 pack of 100", pieces: 100, low: 5, price: 7, high: 20, basis: estimated, date: 2026-12-24,
+     source: "", note: "100 pieces of M3 × 10 cost $6.19 at zoro.com, G1830011"}
+  - {parts: [ISO10642-M3x8-10.9], buy: "1 pack of 100", pieces: 100, low: 5.79, price: 5.79, high: 10, basis: records, date: 2026-12-24,
+     source: "cad/head/prices.yaml, ISO4762-M3x16-12.9", note: "Flat heads, zoro.com G2650466"}
+  - {parts: [ISO4762-M3x35-12.9, ISO4762-M3x6-12.9, ISO10642-M3x20-10.9, ISO4029-M3x4-45H], buy: "small packs", low: 10, price: 22,
+     high: 45, basis: estimated, date: 2026-12-27, source: "", note: ""}
+  - {parts: [ISO4762-M4x12-12.9], buy: "1 pack of 10", pieces: 10, low: 3, price: 7.89, high: 10, basis: records, date: 2026-12-24,
+     source: "cad/head/prices.yaml, ISO4762-M4x10-12.9", note: "zoro.com G702508580"}
+  - {parts: [ISO10642-M4x10-10.9], buy: "a small pack", pieces: 2, low: 2, price: 6, high: 12, basis: estimated, date: 2026-12-27,
+     source: "", note: ""}
+  - {parts: [ISO4762-M6x12-12.9], buy: "1 pack of 100", pieces: 100, low: 5.69, price: 5.99, high: 38.45, basis: records,
+     date: 2026-12-24, source: "cad/stand/prices.yaml, ISO4762-M6x12-12.9", note: ""}
+  - {parts: [ISO4762-M6x20-12.9, ISO4762-M6x25-12.9], buy: "2 small packs", low: 4, price: 10, high: 22, basis: estimated,
+     date: 2026-12-27, source: "", note: "Class 12.9: the two stub axles hang on them. The rig's M6 × 20 are 8.8 and too weak"}
+  - {parts: [ISO8734-3x10, ISO8734-3x12, ISO8734-3x20, ISO8734-4x12], buy: "2 packs of 10, 1, 1", low: 20, price: 45, high: 65,
+     basis: estimated, date: 2026-12-27, source: "", note: "Hardened, m6. Ten of 3 × 20 cost $9.89 at zoro.com, G0341704"}
+  # --- the rest ---
+  - {parts: [THREADLOCK-MEDIUM], buy: "1 tube, 6 ml", pieces: 1, low: 5.94, price: 6.39, high: 10.99, basis: records, date: 2026-12-24,
+     source: "cad/rig/prices.yaml, THREADLOCK-MEDIUM", note: "The tube of the rig will do"}
+  - {parts: [RETAINER-STRONG], buy: "1 bottle, 6 to 10 ml", pieces: 1, low: 8, price: 14, high: 25, basis: estimated, date: 2026-12-27,
+     source: "", note: "Loctite 638 or 648 or alike"}
+  - {parts: [THERMAL-PASTE, GLUE-CYANOACRYLATE], buy: "1 small tube each", low: 5, price: 10, high: 18, basis: estimated,
+     date: 2026-12-27, source: "", note: ""}
+  - {parts: [CABLE-TIE-2.5x150, CABLE-TIE-4.8x300, HOOK-LOOP-20x300], buy: "1 pack each", low: 8, price: 15, high: 25,
+     basis: estimated, date: 2026-12-27, source: "", note: ""}
+  - {parts: [ROD-GROUND-6H6x100], buy: "3", pieces: 3, low: 5, price: 12, high: 30, basis: estimated, date: 2026-12-27, source: "",
+     note: "The zero pins. Silver steel, or pieces of the bar of 6 mm above"}

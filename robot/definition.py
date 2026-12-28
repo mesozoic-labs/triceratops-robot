@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Load and check robot.yaml. Everything that needs a robot constant imports this instead of copying the number."""
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ class DefinitionError(ValueError):
 
 
 def load(path: Path = SOURCE) -> dict:
-    data = yaml.safe_load(Path(path).read_text())
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     check(data)
     return data
 
@@ -30,7 +34,7 @@ def config_hash(data: dict) -> int:
 
     Comments and the two progress markers do not count, so writing "measured: true" needs no new firmware.
     """
-    link = yaml.safe_load(LINK_SOURCE.read_text())
+    link = yaml.safe_load(LINK_SOURCE.read_text(encoding="utf-8"))
     counted = {k: v for k, v in data.items() if k not in ("status", "measured")}
     text = json.dumps([counted, link], sort_keys=True, separators=(",", ":"))
     return int.from_bytes(hashlib.sha256(text.encode()).digest()[:4], "big")
@@ -80,6 +84,8 @@ def check(d: dict) -> None:
              f"{n}: a stop may not sit outside the range the training model uses")
         drive = d["drives"][j["drive"]]
         need(j["torque_limit"] <= 0.70 * drive["peak_torque"] + 1e-9, f"{n}: torque limit above 70 % of the drive's peak")
+        strength = d["leg_strength"].get(d["legs"][j["leg"]]["end"], math.inf)
+        need(j["torque_limit"] <= strength, f"{n}: torque limit above the {strength} N·m that this leg's parts stand")
         drive_sign(j)
     for bus in {j["bus"] for j in joints}:
         need(sum(j["bus"] == bus for j in joints) == 4, f"bus {bus} must carry four drives")
@@ -88,6 +94,13 @@ def check(d: dict) -> None:
         need(0 < len(slots) <= 12, f"profile {name}: 1 to 12 drives")
         ids = [(s["bus"], s["node"]) for s in slots]
         need(len(set(ids)) == len(ids), f"profile {name}: the same CAN ID twice on one bus")
+    rig = d["profiles"]["bench"]["limits"]
+    for name, drive in d["drives"].items():
+        need(0 < rig["jump"][name] <= rig["torque"][name] <= drive["peak_torque"],
+             f"rig limits of an {name}: jump, torque and the drive's peak must rise in this order")
+        need(0 < rig["first_torque"][name] <= 0.1 * drive["peak_torque"] + 1e-9,
+             f"rig limits of an {name}: a tenth of the drive's peak at most until somebody has measured it")
+    need(rig["rise_time"] > 0, "rig limits: the torque needs time to rise")
     geo = d["geometry"]
     for end in ("fore", "hind"):
         g = geo[end]
@@ -103,6 +116,7 @@ def check(d: dict) -> None:
     volts = d["bus_voltage"]
     need(volts["min"] < volts["warn_low"] < volts["full"] < volts["clamp"] < volts["trip"]
          <= min(x["max_voltage"] for x in d["drives"].values()), "bus voltages must rise in order and stay below 55 V")
+    need(d["control"]["host_gone"] >= 3, "host_gone: at least 3 s, because a busy computer is silent now and then")
     pins = list(d["controller"]["pins"].values())
     need(len(set(pins)) == len(pins), "a Teensy pin is used twice")
 

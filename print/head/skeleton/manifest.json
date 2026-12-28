@@ -1,0 +1,1154 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-H-102": {
+      "name": "Base of the neck",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [
+        "Magnets and nuts go in without glue"
+      ],
+      "size_mm": [
+        111.6,
+        81.0,
+        61.6
+      ],
+      "volume_cm3": 63.84,
+      "mass_g": 64.5,
+      "files": [
+        "TR-H-102_base_of_the_neck.3mf",
+        "TR-H-102_base_of_the_neck.stl",
+        "TR-H-102_base_of_the_neck.step"
+      ],
+      "signature": "30cc8a2b829cdda6",
+      "shape": [
+        63844.938,
+        37529.582,
+        222.0,
+        333.6,
+        -40.0,
+        41.0,
+        28.0,
+        89.6,
+        269.959,
+        5.251,
+        46.127,
+        69085.456,
+        1296.8,
+        11553.589
+      ]
+    },
+    "TR-H-103": {
+      "name": "Cradle",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        43.9,
+        61.8,
+        65.0
+      ],
+      "volume_cm3": 26.04,
+      "mass_g": 26.3,
+      "files": [
+        "TR-H-103_cradle.3mf",
+        "TR-H-103_cradle.stl",
+        "TR-H-103_cradle.step"
+      ],
+      "signature": "729a11dd7dc33422",
+      "shape": [
+        26040.161,
+        12558.182,
+        292.641,
+        336.5,
+        -30.9,
+        30.9,
+        40.5,
+        105.5,
+        321.482,
+        3.86,
+        67.524,
+        17820.0,
+        -246.2,
+        3924.4
+      ]
+    },
+    "TR-H-105": {
+      "name": "Tube block",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        36.6,
+        36.2,
+        39.0
+      ],
+      "volume_cm3": 9.34,
+      "mass_g": 9.4,
+      "files": [
+        "TR-H-105_tube_block.3mf",
+        "TR-H-105_tube_block.stl",
+        "TR-H-105_tube_block.step"
+      ],
+      "signature": "9517f0b2a6ac8c9e",
+      "shape": [
+        9339.097,
+        5856.665,
+        318.4,
+        355.0,
+        -18.1,
+        18.1,
+        78.0,
+        117.0,
+        346.018,
+        -0.398,
+        92.995,
+        3485.5,
+        23.4,
+        942.4
+      ]
+    },
+    "TR-H-107": {
+      "name": "Cage with clutch ring",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        31.1,
+        30.4,
+        47.0
+      ],
+      "volume_cm3": 7.72,
+      "mass_g": 7.8,
+      "files": [
+        "TR-H-107_cage_with_clutch_ring.3mf",
+        "TR-H-107_cage_with_clutch_ring.stl",
+        "TR-H-107_cage_with_clutch_ring.step"
+      ],
+      "signature": "f302cc72f435b3e9",
+      "shape": [
+        7720.367,
+        6385.397,
+        379.4,
+        410.5,
+        -15.2,
+        15.2,
+        68.25,
+        115.2,
+        391.405,
+        0.003,
+        89.959,
+        1198.5,
+        19.4,
+        249.2
+      ]
+    },
+    "TR-H-108": {
+      "name": "Clutch disc",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 4,
+      "finish": "",
+      "stock": "",
+      "notes": [
+        "Keep the rim free of oil and paint: the clutch slips on it"
+      ],
+      "size_mm": [
+        24.0,
+        24.0,
+        5.0
+      ],
+      "volume_cm3": 1.54,
+      "mass_g": 1.6,
+      "files": [
+        "TR-H-108_clutch_disc.3mf",
+        "TR-H-108_clutch_disc.stl",
+        "TR-H-108_clutch_disc.step"
+      ],
+      "signature": "e052470e857a6600",
+      "shape": [
+        1535.824,
+        1711.257,
+        -12.0,
+        12.0,
+        -12.0,
+        12.0,
+        0.0,
+        5.0,
+        -0.0,
+        0.0,
+        2.339,
+        -16.0,
+        -32.971,
+        225.0
+      ]
+    },
+    "TR-H-109": {
+      "name": "Clutch lever",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        44.6,
+        37.8,
+        8.0
+      ],
+      "volume_cm3": 2.53,
+      "mass_g": 2.6,
+      "files": [
+        "TR-H-109_clutch_lever.3mf",
+        "TR-H-109_clutch_lever.stl",
+        "TR-H-109_clutch_lever.step"
+      ],
+      "signature": "056ce4b94eee8040",
+      "shape": [
+        2532.504,
+        2570.282,
+        -22.3,
+        22.3,
+        -15.2,
+        22.6,
+        -1.5,
+        6.5,
+        -0.255,
+        4.202,
+        2.564,
+        -1.7,
+        54.0,
+        24.0
+      ]
+    },
+    "TR-H-110": {
+      "name": "Pitch link",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        88.6,
+        23.7,
+        4.5
+      ],
+      "volume_cm3": 3.74,
+      "mass_g": 3.8,
+      "files": [
+        "TR-H-110_pitch_link.3mf",
+        "TR-H-110_pitch_link.stl",
+        "TR-H-110_pitch_link.step"
+      ],
+      "signature": "26acfbddc5c948c4",
+      "shape": [
+        3744.717,
+        2870.001,
+        -5.7,
+        82.911,
+        -18.0,
+        5.7,
+        0.0,
+        4.5,
+        38.605,
+        -7.301,
+        2.259,
+        540.475,
+        0.0,
+        24.0
+      ]
+    },
+    "TR-H-111": {
+      "name": "Yaw link",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        39.4,
+        11.4,
+        4.5
+      ],
+      "volume_cm3": 1.46,
+      "mass_g": 1.5,
+      "files": [
+        "TR-H-111_yaw_link.3mf",
+        "TR-H-111_yaw_link.stl",
+        "TR-H-111_yaw_link.step"
+      ],
+      "signature": "e056fa2f673df015",
+      "shape": [
+        1462.005,
+        1343.431,
+        -5.7,
+        33.7,
+        -5.7,
+        5.7,
+        0.0,
+        4.5,
+        14.0,
+        -0.0,
+        2.272,
+        196.0,
+        0.0,
+        24.0
+      ]
+    },
+    "TR-H-112": {
+      "name": "Spring hook",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        14.0,
+        10.4,
+        17.0
+      ],
+      "volume_cm3": 1.18,
+      "mass_g": 1.2,
+      "files": [
+        "TR-H-112_spring_hook.3mf",
+        "TR-H-112_spring_hook.stl",
+        "TR-H-112_spring_hook.step"
+      ],
+      "signature": "07d4b88c6f47f9c9",
+      "shape": [
+        1184.03,
+        1116.863,
+        242.6,
+        256.6,
+        24.2,
+        34.6,
+        69.0,
+        86.0,
+        249.226,
+        29.22,
+        76.009,
+        747.8,
+        83.0,
+        238.0
+      ]
+    },
+    "TR-H-113": {
+      "name": "Test arm",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [
+        "A tool, not a part of the head"
+      ],
+      "size_mm": [
+        130.0,
+        22.8,
+        10.6
+      ],
+      "volume_cm3": 10.64,
+      "mass_g": 10.8,
+      "files": [
+        "TR-H-113_test_arm.3mf",
+        "TR-H-113_test_arm.stl",
+        "TR-H-113_test_arm.step"
+      ],
+      "signature": "cf155efa5283b4c4",
+      "shape": [
+        10644.39,
+        6197.258,
+        -23.5,
+        106.5,
+        -11.4,
+        11.4,
+        0.0,
+        10.6,
+        33.864,
+        -0.0,
+        3.17,
+        -17.0,
+        0.0,
+        15.0
+      ]
+    },
+    "TR-H-201": {
+      "name": "Core of the skull",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        161.4,
+        168.0,
+        105.0
+      ],
+      "volume_cm3": 93.33,
+      "mass_g": 94.3,
+      "files": [
+        "TR-H-201_core_of_the_skull.3mf",
+        "TR-H-201_core_of_the_skull.stl",
+        "TR-H-201_core_of_the_skull.step"
+      ],
+      "signature": "5c321df48073898e",
+      "shape": [
+        93330.252,
+        73126.75,
+        297.3,
+        458.7,
+        -83.993,
+        83.993,
+        50.0,
+        155.0,
+        379.024,
+        -1.07,
+        98.146,
+        530649.435,
+        -19643.226,
+        131349.829
+      ]
+    },
+    "TR-H-202": {
+      "name": "Hub cap",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        23.0,
+        77.0,
+        17.3
+      ],
+      "volume_cm3": 10.3,
+      "mass_g": 10.4,
+      "files": [
+        "TR-H-202_hub_cap.3mf",
+        "TR-H-202_hub_cap.stl",
+        "TR-H-202_hub_cap.step"
+      ],
+      "signature": "ce39ef8b52bee971",
+      "shape": [
+        10296.507,
+        6210.082,
+        357.0,
+        380.0,
+        -38.5,
+        38.5,
+        82.5,
+        99.8,
+        366.847,
+        -0.087,
+        92.881,
+        10371.0,
+        74.007,
+        2735.311
+      ]
+    },
+    "TR-H-203": {
+      "name": "Brake pad",
+      "material": "TPU (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        5.2,
+        7.8,
+        10.0
+      ],
+      "volume_cm3": 0.17,
+      "mass_g": 0.2,
+      "files": [
+        "TR-H-203_brake_pad.3mf",
+        "TR-H-203_brake_pad.stl",
+        "TR-H-203_brake_pad.step"
+      ],
+      "signature": "778b3ef63a0acbbf",
+      "shape": [
+        173.793,
+        207.165,
+        365.9,
+        371.1,
+        7.245,
+        14.998,
+        89.815,
+        99.813,
+        368.5,
+        11.404,
+        94.682,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-H-301": {
+      "name": "Jaw frame",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        138.5,
+        144.8,
+        57.4
+      ],
+      "volume_cm3": 35.01,
+      "mass_g": 35.4,
+      "files": [
+        "TR-H-301_jaw_frame.3mf",
+        "TR-H-301_jaw_frame.stl",
+        "TR-H-301_jaw_frame.step"
+      ],
+      "signature": "22103923ea900597",
+      "shape": [
+        35011.925,
+        21333.618,
+        337.722,
+        476.2,
+        -72.4,
+        72.4,
+        21.5,
+        78.942,
+        399.055,
+        0.251,
+        44.331,
+        21991.579,
+        -858.2,
+        2319.733
+      ]
+    },
+    "TR-H-302": {
+      "name": "Jaw lever",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        54.0,
+        38.9,
+        8.2
+      ],
+      "volume_cm3": 3.35,
+      "mass_g": 3.4,
+      "files": [
+        "TR-H-302_jaw_lever.3mf",
+        "TR-H-302_jaw_lever.stl",
+        "TR-H-302_jaw_lever.step"
+      ],
+      "signature": "5efa0269e92f9ce6",
+      "shape": [
+        3354.697,
+        2919.945,
+        -15.2,
+        38.826,
+        -15.2,
+        23.719,
+        -0.0,
+        8.2,
+        9.011,
+        3.593,
+        2.934,
+        12.785,
+        31.931,
+        13.7
+      ]
+    },
+    "TR-H-303": {
+      "name": "Jaw link",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        26.4,
+        11.4,
+        4.5
+      ],
+      "volume_cm3": 0.8,
+      "mass_g": 0.8,
+      "files": [
+        "TR-H-303_jaw_link.3mf",
+        "TR-H-303_jaw_link.stl",
+        "TR-H-303_jaw_link.step"
+      ],
+      "signature": "4d0616634d4eea89",
+      "shape": [
+        795.105,
+        930.031,
+        -5.7,
+        20.7,
+        -5.7,
+        5.7,
+        0.0,
+        4.5,
+        7.5,
+        0.0,
+        2.29,
+        105.0,
+        0.0,
+        24.0
+      ]
+    },
+    "TR-H-401": {
+      "name": "Eye bracket, left",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        71.1,
+        61.9,
+        56.8
+      ],
+      "volume_cm3": 16.41,
+      "mass_g": 16.6,
+      "files": [
+        "TR-H-401_eye_bracket_left.3mf",
+        "TR-H-401_eye_bracket_left.stl",
+        "TR-H-401_eye_bracket_left.step"
+      ],
+      "signature": "d2d992cd176160f8",
+      "shape": [
+        16409.403,
+        14040.88,
+        354.546,
+        425.693,
+        22.678,
+        84.604,
+        61.023,
+        117.851,
+        387.544,
+        55.912,
+        81.836,
+        7968.065,
+        1147.255,
+        1666.67
+      ]
+    },
+    "TR-H-402": {
+      "name": "Eye bracket, right",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        71.1,
+        61.9,
+        56.8
+      ],
+      "volume_cm3": 16.41,
+      "mass_g": 16.6,
+      "files": [
+        "TR-H-402_eye_bracket_right.3mf",
+        "TR-H-402_eye_bracket_right.stl",
+        "TR-H-402_eye_bracket_right.step"
+      ],
+      "signature": "3234717951b4f1a5",
+      "shape": [
+        16409.403,
+        14040.88,
+        354.546,
+        425.693,
+        -84.604,
+        -22.678,
+        61.023,
+        117.851,
+        387.544,
+        -55.912,
+        81.836,
+        7968.065,
+        -1147.255,
+        1666.67
+      ]
+    },
+    "TR-H-403": {
+      "name": "Lid",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [
+        "Smooth the two long edges with fine paper"
+      ],
+      "size_mm": [
+        44.1,
+        43.0,
+        33.4
+      ],
+      "volume_cm3": 2.94,
+      "mass_g": 3.0,
+      "files": [
+        "TR-H-403_lid.3mf",
+        "TR-H-403_lid.stl",
+        "TR-H-403_lid.step"
+      ],
+      "signature": "54e3071d070830ca",
+      "shape": [
+        2935.318,
+        4746.751,
+        360.955,
+        405.082,
+        36.807,
+        79.772,
+        86.299,
+        119.701,
+        378.32,
+        50.075,
+        104.662,
+        1131.328,
+        190.908,
+        297.58
+      ]
+    },
+    "TR-H-404": {
+      "name": "Display ring",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        34.0,
+        31.8,
+        37.1
+      ],
+      "volume_cm3": 1.04,
+      "mass_g": 1.0,
+      "files": [
+        "TR-H-404_display_ring.3mf",
+        "TR-H-404_display_ring.stl",
+        "TR-H-404_display_ring.step"
+      ],
+      "signature": "28d1d102f49efb67",
+      "shape": [
+        1037.496,
+        1347.236,
+        362.027,
+        396.067,
+        40.516,
+        72.273,
+        77.187,
+        114.24,
+        379.048,
+        53.662,
+        97.451,
+        1121.191,
+        181.85,
+        258.494
+      ]
+    },
+    "TR-H-405": {
+      "name": "Lid driver",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        18.0,
+        18.0,
+        7.4
+      ],
+      "volume_cm3": 1.15,
+      "mass_g": 1.2,
+      "files": [
+        "TR-H-405_lid_driver.3mf",
+        "TR-H-405_lid_driver.stl",
+        "TR-H-405_lid_driver.step"
+      ],
+      "signature": "7a8c47de1afb22c9",
+      "shape": [
+        1150.727,
+        1006.304,
+        -9.0,
+        9.0,
+        -9.0,
+        9.0,
+        0.0,
+        7.35,
+        -0.0,
+        -0.0,
+        2.599,
+        -0.0,
+        -16.971,
+        48.0
+      ]
+    },
+    "TR-H-406": {
+      "name": "Brow shaft",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        12.5,
+        14.0,
+        45.3
+      ],
+      "volume_cm3": 2.75,
+      "mass_g": 2.8,
+      "files": [
+        "TR-H-406_brow_shaft.3mf",
+        "TR-H-406_brow_shaft.stl",
+        "TR-H-406_brow_shaft.step"
+      ],
+      "signature": "b44290bd7386779b",
+      "shape": [
+        2746.297,
+        1790.907,
+        -7.0,
+        5.5,
+        -7.0,
+        7.0,
+        -20.3,
+        24.99,
+        -0.055,
+        0.0,
+        4.567,
+        0.0,
+        0.0,
+        25.0
+      ]
+    },
+    "TR-H-407": {
+      "name": "Brow fork",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        20.6,
+        21.8,
+        8.0
+      ],
+      "volume_cm3": 1.46,
+      "mass_g": 1.5,
+      "files": [
+        "TR-H-407_brow_fork.3mf",
+        "TR-H-407_brow_fork.stl",
+        "TR-H-407_brow_fork.step"
+      ],
+      "signature": "28a8c2a368960071",
+      "shape": [
+        1458.761,
+        1450.157,
+        -6.8,
+        13.8,
+        -15.0,
+        6.8,
+        -4.0,
+        4.0,
+        1.611,
+        -3.704,
+        0.023,
+        11.2,
+        -21.2,
+        10.7
+      ]
+    },
+    "TR-H-408": {
+      "name": "Brow crank",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        27.0,
+        16.0,
+        19.5
+      ],
+      "volume_cm3": 1.62,
+      "mass_g": 1.6,
+      "files": [
+        "TR-H-408_brow_crank.3mf",
+        "TR-H-408_brow_crank.stl",
+        "TR-H-408_brow_crank.step"
+      ],
+      "signature": "2192305ede6e6b78",
+      "shape": [
+        1624.226,
+        1261.564,
+        -8.0,
+        19.0,
+        -8.0,
+        8.0,
+        0.0,
+        19.5,
+        2.064,
+        -0.0,
+        9.117,
+        -0.0,
+        -16.971,
+        31.0
+      ]
+    },
+    "TR-H-409": {
+      "name": "Brow, left",
+      "material": "TPU (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        49.3,
+        43.4,
+        32.1
+      ],
+      "volume_cm3": 3.88,
+      "mass_g": 4.3,
+      "files": [
+        "TR-H-409_brow_left.3mf",
+        "TR-H-409_brow_left.stl",
+        "TR-H-409_brow_left.step"
+      ],
+      "signature": "090161c256c32343",
+      "shape": [
+        3884.44,
+        2621.315,
+        367.472,
+        416.772,
+        53.454,
+        96.9,
+        103.854,
+        135.98,
+        388.966,
+        76.982,
+        125.264,
+        378.349,
+        90.006,
+        121.823
+      ]
+    },
+    "TR-H-410": {
+      "name": "Brow, right",
+      "material": "TPU (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        49.3,
+        43.4,
+        32.1
+      ],
+      "volume_cm3": 3.88,
+      "mass_g": 4.3,
+      "files": [
+        "TR-H-410_brow_right.3mf",
+        "TR-H-410_brow_right.stl",
+        "TR-H-410_brow_right.step"
+      ],
+      "signature": "0236b4dd43e5c57e",
+      "shape": [
+        3884.44,
+        2621.315,
+        367.472,
+        416.772,
+        -96.9,
+        -53.454,
+        103.854,
+        135.98,
+        388.966,
+        -76.982,
+        125.264,
+        378.349,
+        -90.006,
+        121.823
+      ]
+    },
+    "TR-H-607": {
+      "name": "Corner block",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 8,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        13.0,
+        22.0,
+        22.0
+      ],
+      "volume_cm3": 3.73,
+      "mass_g": 3.8,
+      "files": [
+        "TR-H-607_corner_block.3mf",
+        "TR-H-607_corner_block.stl",
+        "TR-H-607_corner_block.step"
+      ],
+      "signature": "f0ecf9e9bf08ddd6",
+      "shape": [
+        3725.148,
+        2430.72,
+        -6.5,
+        6.5,
+        -0.0,
+        22.0,
+        -0.0,
+        22.0,
+        -0.321,
+        8.705,
+        8.705,
+        0.0,
+        16.0,
+        32.0
+      ]
+    },
+    "TR-H-608": {
+      "name": "Voice box",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        56.4,
+        86.4,
+        72.6
+      ],
+      "volume_cm3": 70.88,
+      "mass_g": 71.6,
+      "files": [
+        "TR-H-608_voice_box.3mf",
+        "TR-H-608_voice_box.stl",
+        "TR-H-608_voice_box.step"
+      ],
+      "signature": "ae45b45306f2d42d",
+      "shape": [
+        70881.01,
+        54885.535,
+        248.4,
+        304.839,
+        -43.2,
+        43.2,
+        -110.0,
+        -37.4,
+        273.103,
+        -0.01,
+        -78.037,
+        7617.969,
+        -102.6,
+        -2395.369
+      ]
+    },
+    "TR-H-609": {
+      "name": "Grille with name",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "Dyed black",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        84.0,
+        89.0,
+        3.0
+      ],
+      "volume_cm3": 20.21,
+      "mass_g": 20.4,
+      "files": [
+        "TR-H-609_grille_with_name.3mf",
+        "TR-H-609_grille_with_name.stl",
+        "TR-H-609_grille_with_name.step"
+      ],
+      "signature": "23a3157721a849d0",
+      "shape": [
+        20209.449,
+        17149.161,
+        -42.0,
+        42.0,
+        8.0,
+        97.0,
+        0.0,
+        3.0,
+        0.069,
+        52.955,
+        1.482,
+        -33.0,
+        104.339,
+        9.0
+      ]
+    },
+    "TR-H-610": {
+      "name": "Board post",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 2,
+      "finish": "",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        13.0,
+        22.0,
+        93.0
+      ],
+      "volume_cm3": 7.72,
+      "mass_g": 7.8,
+      "files": [
+        "TR-H-610_board_post.3mf",
+        "TR-H-610_board_post.stl",
+        "TR-H-610_board_post.step"
+      ],
+      "signature": "03bc6753453e01e5",
+      "shape": [
+        7716.368,
+        5191.839,
+        -6.5,
+        6.5,
+        -0.0,
+        22.0,
+        -0.0,
+        93.0,
+        -0.188,
+        5.951,
+        33.949,
+        0.0,
+        93.0,
+        462.0
+      ]
+    }
+  }
+}

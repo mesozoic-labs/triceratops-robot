@@ -1,0 +1,48 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
+name: Test results
+description: You measured a motor, weighed a part or built something. Bad results count as much as good ones.
+title: "Results: "
+body:
+  - type: markdown
+    attributes:
+      value: >
+        [How to pack your files](https://github.com/mesozoic-labs/triceratops-robot/blob/main/CONTRIBUTING.md#send-in-measurements).
+        This page is public. A nickname is enough.
+  - type: input
+    id: what
+    attributes:
+      label: What did you measure or build?
+      placeholder: X4 on the motor rig, chapter 9, everything but the brake
+    validations:
+      required: true
+  - type: input
+    id: part
+    attributes:
+      label: What does the label of the part say?
+      placeholder: RMD-X4-P36-36-E-L
+  - type: textarea
+    id: results
+    attributes:
+      label: The results
+      description: Paste `report.md`, or your numbers with their units. Drop a ZIP file of up to 25 MB in here.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How did you measure it?
+      description: Only if none of our programs did it. With what, how often, how sure are you?
+  - type: input
+    id: hours
+    attributes:
+      label: How many hours did it take?
+      description: Hands on, per chapter if you know it. Your hours will replace our estimate.
+      placeholder: "Chapter 4: 3 h, chapter 5: 5 h"
+  - type: textarea
+    id: unusual
+    attributes:
+      label: What was unusual?
+      description: A noise, a smell, a cold room, a part from another maker, a run that you stopped

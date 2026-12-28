@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The two MyActuator drives, reduced to what our parts touch.
 
 These are our own simplified outlines. Every number was measured in the maker's STEP files and agrees with the maker's
@@ -17,6 +21,10 @@ from dataclasses import dataclass
 import cadquery as cq
 
 from .part import TAP_DRILL, Feature, Part
+
+# Fit of the 3 mm dowels (m6) between a drive and the plate on it: they go in by hand, because nobody may hammer on a
+# drive. Threadlocker takes the play that is left.
+BY_HAND = "+0.03/+0.01"
 
 
 @dataclass(frozen=True)
@@ -164,7 +172,7 @@ def cut_housing_mount(part: Part, drive: Drive, loc: cq.Location, thickness: flo
             part.hole(_place(loc, (x, y, 0)), _turn(loc, (0, 0, 1)), pins.d, min(pins.depth + 1.0, thickness - 0.5),
                       fit="H8", note=f"{drive.name} locating pin", tag=f"{drive.name}:pin")
         else:
-            part.hole(_place(loc, (x, y, thickness)), into, pins.d, thickness, through=True, fit="H7",
+            part.hole(_place(loc, (x, y, thickness)), into, pins.d, thickness, through=True, fit=BY_HAND,
                       note=f"{drive.name} dowel", tag=f"{drive.name}:pin")
 
 
@@ -178,5 +186,5 @@ def cut_hub_mount(part: Part, drive: Drive, loc: cq.Location, near: float, far: 
                        note=f"{drive.name} output", tag=f"{drive.name}:output")
     if drive.hub_pins:
         for x, y in drive.hub_pins.points():
-            part.hole(_place(loc, (x, y, far)), into, drive.hub_pins.d, depth, through=True, fit="H7",
+            part.hole(_place(loc, (x, y, far)), into, drive.hub_pins.d, depth, through=True, fit=BY_HAND,
                       note=f"{drive.name} output dowel", tag=f"{drive.name}:output_pin")

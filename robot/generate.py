@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Write every file that is derived from robot.yaml.
 
     python robot/generate.py            write them
@@ -16,6 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from definition import ROOT, load  # noqa: E402
+from headers import lines_for, with_header  # noqa: E402
 
 
 def main() -> int:
@@ -27,15 +32,15 @@ def main() -> int:
     for source in sorted((HERE / "generators").glob("[a-z]*.py")):
         module = importlib.import_module(f"generators.{source.stem}")
         target = ROOT / module.OUTPUT
-        text = module.render(definition)
-        if target.exists() and target.read_text() == text:
+        text = with_header(module.render(definition), lines_for(module.OUTPUT))
+        if target.exists() and target.read_text(encoding="utf-8") == text:
             print(f"up to date  {module.OUTPUT}")
         elif args.check:
             stale.append(module.OUTPUT)
             print(f"OUT OF DATE {module.OUTPUT}")
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text)
+            target.write_text(text, encoding="utf-8")
             print(f"wrote       {module.OUTPUT}")
     if stale:
         print("\nRun `python robot/generate.py` and commit the result.")

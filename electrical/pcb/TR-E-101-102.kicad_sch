@@ -1,0 +1,199 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "44f19779-9755-5295-b91f-a0e331444a8d")
+	(paper "A4")
+	(title_block (title "TR-E-101-102 Controller and supervisor") (date "2026-12-24") (rev "A") (company "Triceratops robot by Michael Kudlaty, Mesozoic Labs") (comment 1 "https://github.com/mesozoic-labs/triceratops-robot") (comment 2 "License CERN-OHL-P-2.0") (comment 3 "Made from electrical/boards.yaml. Change it there, not here"))
+	(lib_symbols)
+	(text "One printed circuit board with two circuits that share nothing but the plate they stand on. Their 0 V, 5 V and 24 V"
+		(exclude_from_sim no)
+		(at 20 24 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "524d107e-3dd8-54a9-9522-8a152cdbe795")
+	)
+	(text "meet only in the wires of the box. So a short circuit, a wrong chip or a program that hangs on one half leaves the"
+		(exclude_from_sim no)
+		(at 20 27 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "89a74dab-34c9-5a5c-a718-74c6a23f3441")
+	)
+	(text "other half alone."
+		(exclude_from_sim no)
+		(at 20 30 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "20a50c95-641a-564e-8950-3752eede2642")
+	)
+	(text "controller: carries the Teensy 4.1, which runs the program. It talks to the drives over three CAN lines, reads the"
+		(exclude_from_sim no)
+		(at 20 34.6 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "0a371ac0-fc56-5047-884a-43a42d11974f")
+	)
+	(text "sensors, and sends two signals to the other half: HB, a heartbeat that changes in every pass of the program, and PERMIT."
+		(exclude_from_sim no)
+		(at 20 37.6 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "037743e2-8945-53ca-9e61-29d780568254")
+	)
+	(text "supervisor: has no program. It holds the coil of K3 only while the heartbeat beats and the permit is there, and it lets"
+		(exclude_from_sim no)
+		(at 20 42.2 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "07bb36a0-f140-53c9-99fa-b068d4b62033")
+	)
+	(text "K2 close only when the 48 V bus is charged. It takes both away when the voltage gets too high."
+		(exclude_from_sim no)
+		(at 20 45.2 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "72abf2e7-93ef-5403-932f-98860c81d268")
+	)
+	(text "The emergency stop does not need this board. It opens the contactors through the stop relay and its own wires."
+		(exclude_from_sim no)
+		(at 20 49.8 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "326abd4b-e660-5508-a275-58ca3b8c0fe8")
+	)
+	(text "These sheets are written by a program from electrical/boards.yaml. Whoever changes a value changes it there and runs"
+		(exclude_from_sim no)
+		(at 20 54.4 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "1d48d720-1cf2-587a-9bcd-0dcc8c63e05a")
+	)
+	(text "python -m electrical.pcb.schematic and python -m electrical.pcb.board, then python -m electrical.pcb.check."
+		(exclude_from_sim no)
+		(at 20 57.4 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "0efee8e3-39bf-51b3-b6cd-c8c51cb633d3")
+	)
+	(text "TR-E-101 Controller board"
+		(exclude_from_sim no)
+		(at 24.32 110.6 0)
+		(effects
+			(font (size 2.2 2.2) (bold yes))
+			(justify left)
+		)
+		(uuid "4ec81c45-b992-52ab-9ae9-953c5c8752fd")
+	)
+	(text "Teensy, CAN, sensors, lamps, lights"
+		(exclude_from_sim no)
+		(at 24.32 116.6 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "f881cbf0-f681-524c-9cb8-cfc6357c39ba")
+	)
+	(sheet
+		(at 20.32 101.6)
+		(size 76.2 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke (width 0.254) (type default))
+		(fill (color 0 0 0 0))
+		(uuid "df8a28bf-64f8-5e63-a564-68b1f0848ce3")
+		(property "Sheetname" "controller"
+			(at 20.32 100.9 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "controller.kicad_sch"
+			(at 20.32 127.6 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "TR-E-101-102"
+				(path "/44f19779-9755-5295-b91f-a0e331444a8d" (page "2"))
+			)
+		)
+	)
+	(text "TR-E-102 Supervisor board"
+		(exclude_from_sim no)
+		(at 115.76 110.6 0)
+		(effects
+			(font (size 2.2 2.2) (bold yes))
+			(justify left)
+		)
+		(uuid "67f1f297-c52d-530a-9ad2-2d2c84ac8985")
+	)
+	(text "watchdog and limits, no program"
+		(exclude_from_sim no)
+		(at 115.76 116.6 0)
+		(effects
+			(font (size 1.5 1.5))
+			(justify left)
+		)
+		(uuid "9ff6fe01-5080-5a00-add5-3d5806202986")
+	)
+	(sheet
+		(at 111.76 101.6)
+		(size 76.2 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke (width 0.254) (type default))
+		(fill (color 0 0 0 0))
+		(uuid "e2680980-5ca9-54b3-9f56-7b546079d003")
+		(property "Sheetname" "supervisor"
+			(at 111.76 100.9 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "supervisor.kicad_sch"
+			(at 111.76 127.6 0)
+			(effects
+				(font (size 1.27 1.27))
+				(justify left top)
+			)
+		)
+		(instances
+			(project "TR-E-101-102"
+				(path "/44f19779-9755-5295-b91f-a0e331444a8d" (page "3"))
+			)
+		)
+	)
+	(sheet_instances
+		(path "/" (page "1"))
+	)
+	(embedded_fonts no)
+)

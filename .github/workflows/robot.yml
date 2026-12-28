@@ -1,0 +1,267 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
+# Checks what a builder uses, on a clean computer: definition, wiring, prices, firmware, parts.
+# The older simulation studies have their own checks in tests.yml.
+name: Robot build files
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: robot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  files:
+    name: Definition and wiring
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install what the checks need
+        run: |
+          for wait in 15 30 60 0; do
+            sudo timeout 300 sh -c "apt-get update && apt-get install -y ngspice" && break
+            sleep "$wait"
+          done
+          ngspice --version
+          python -m pip install pyyaml==6.0.5 numpy==2.5.5 scipy==1.18.1 pillow==13.0.0 pytest==9.2.0 reuse
+      - name: Every file says who wrote it and under which license
+        run: |
+          reuse lint
+          python robot/headers.py --check
+      - name: Robot definition and the files made from it
+        run: |
+          python robot/generate.py --check
+          python -m pytest -q robot/tests
+      - name: How the picture studio cuts its nets, without Blender
+        run: python -m pytest -q docs/studio
+      - name: Wiring and stop circuit of the leg
+        run: |
+          python -m electrical.check
+          python -m electrical.generate --check
+          python -m pytest -q electrical --ignore=electrical/rig --ignore=electrical/pcb
+      # Without KiCad. Whoever changes the board runs `python -m electrical.pcb.check`, which needs it.
+      - name: Circuit board of leg and robot
+        run: python -m pytest -q -rs electrical/pcb
+      - name: Wiring and failures of the motor rig
+        run: |
+          python -m electrical.rig.check
+          python -m electrical.rig.generate --check
+          python -m pytest -q electrical/rig
+      - name: Order lists, and what each stage costs
+        run: |
+          python -m parts.build_lists --check
+          python -m parts.steps --check
+          python -m pytest -q -rs parts
+      - name: Programs of the PLEM trial, without PLEM
+        run: python -m pytest -q hardware/plem_trial/software/test_software.py
+
+  docs:
+    name: Links and part numbers in the documents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyyaml==6.0.5 pytest==9.2.0
+      - name: Links, headings, pictures, quoted prices, part numbers and commands
+        run: python docs/check_docs.py
+      - name: The check finds what it should find
+        run: python -m pytest -q docs
+
+  firmware:
+    name: Firmware (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: virtual board and tests, preset: host}
+          - {name: the same with memory checks, preset: sanitize}
+          - {name: image for the Teensy, preset: teensy}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # A server that hardly answers would keep apt-get waiting until the job's time is over. So every try ends.
+      - name: Install the compilers and an emulator for the chip
+        run: |
+          tools="gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib"
+          for wait in 15 30 60 0; do
+            sudo timeout 300 sh -c "apt-get update && apt-get install -y $tools" && break
+            sleep "$wait"
+          done
+          arm-none-eabi-g++ --version
+          python -m pip install pyyaml==6.0.5 unicorn==2.1.4
+      - name: Build and test. No test may be skipped
+        working-directory: firmware
+        shell: bash                     # stops when cmake fails, although tee does not
+        run: |
+          cmake --workflow --preset ${{ matrix.preset }} | tee "$RUNNER_TEMP/log.txt"
+          ! grep -F "(Skipped)" "$RUNNER_TEMP/log.txt"
+      # Their licenses ask for it. Both files are part of the download
+      - name: Put the notices of the libraries inside of it beside the finished file
+        if: matrix.preset == 'teensy'
+        run: cp firmware/teensy/NOTICES.txt /usr/share/common-licenses/LGPL-2.1 firmware/build/teensy/
+      # The guide sends people without a compiler to the runs of main. Nobody has reviewed the others yet, so their
+      # file has another name, and a pull request offers none.
+      - name: Offer the finished file for download
+        if: matrix.preset == 'teensy' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ github.ref == 'refs/heads/main' && 'trike-hex' || 'trike-hex-not-from-main' }}
+          path: |
+            firmware/build/teensy/trike.hex
+            firmware/build/teensy/NOTICES.txt
+            firmware/build/teensy/LGPL-2.1
+          if-no-files-found: error
+
+  head:
+    name: Program of the head (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: simulated head, preset: host}
+          - {name: the same with memory checks, preset: sanitize}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyyaml==6.0.5
+      - name: The generated files fit the description of the head
+        run: python -m firmware.head.generate --check
+      - name: Safety rules, faults and a day in the life of the head. No test may be skipped
+        working-directory: firmware/head
+        shell: bash                     # stops when cmake fails, although tee does not
+        run: |
+          cmake --workflow --preset ${{ matrix.preset }} | tee "$RUNNER_TEMP/log.txt"
+          ! grep -F "(Skipped)" "$RUNNER_TEMP/log.txt"
+
+  cad:
+    name: Parts (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: motor rig
+            tests: cad/tests/test_rig.py
+            build: python -m cad.rig.build --check
+          - name: leg
+            tests: cad/tests/test_leg.py
+            build: python -m cad.leg.build --check
+          - name: leg stand
+            tests: cad/tests/test_stand.py
+            build: python -m cad.stand.build --check
+          - name: head
+            tests: cad/tests/test_head.py
+            build: python -m cad.head.build --check
+          - name: shared programs and room for expression
+            tests: cad/tests/test_common.py cad/tests/test_placeholders.py
+    env:
+      OMP_NUM_THREADS: 1        # more threads only make the small matrices slower
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: cad/requirements.txt
+      - run: python -m pip install -r cad/requirements.txt
+      - name: Parts fit, move and are strong enough
+        run: python -m pytest -q --durations=8 ${{ matrix.tests }}
+      - name: Files for the workshop are up to date
+        if: matrix.build
+        run: ${{ matrix.build }}
+
+  simulation:
+    name: Simulated robot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: simulation/requirements.txt
+      - run: python -m pip install -r simulation/requirements.txt
+      - name: The simulated robot is the one that the design describes
+        run: python -m simulation.bodies --check
+      - name: It has the right joints and weights, bows, sits and keeps its limits
+        run: python -m pytest -q -rs --durations=8 simulation/tests
+
+  measuring:
+    name: Measuring programs (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: motor rig, tests: test/test_rig.py}
+          - {name: leg and everything else, tests: test --ignore test/test_rig.py}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ros2_ws/src/trike_bench/setup.py
+      - run: python -m pip install pytest==9.2.0 -e ros2_ws/src/trike_bench
+      - name: They find the truth about simulated motors, and stop when they should
+        working-directory: ros2_ws/src/trike_bench
+        run: python -m pytest -q -rs --durations=8 ${{ matrix.tests }}
+
+  ros:
+    name: ROS 2
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: ros2_ws
+    steps:
+      - uses: actions/checkout@v7
+      # The first `rosdep install` only looks whether every package that we ask for exists. The second one leaves the 3D
+      # view out: it is large, and nobody looks at it here. GitHub's own file server is too busy now and then, so the
+      # list of packages gets four tries.
+      - name: Install what the packages ask for
+        run: |
+          apt-get update
+          for wait in 15 30 60 0; do rosdep update && break; sleep "$wait"; done
+          rosdep install --from-paths src --ignore-src -y --simulate
+          rosdep install --from-paths src --ignore-src -y --skip-keys "rviz2 joint_state_publisher_gui"
+      - name: Build
+        run: |
+          . /opt/ros/jazzy/setup.bash
+          colcon build
+      # trike_bench is tested in the job `measuring`.
+      - name: Start everything on the virtual board, move, stop, pull the cable
+        run: |
+          . install/setup.bash
+          colcon test --packages-skip trike_bench --event-handlers console_direct+
+          colcon test-result --verbose

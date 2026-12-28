@@ -1,0 +1,237 @@
+{
+ "made by": "python -m cad.head.stress",
+ "grams": {
+  "TR-H-102": 64.5,
+  "TR-H-103": 26.3,
+  "TR-H-105": 9.4,
+  "TR-H-107": 7.8,
+  "TR-H-201": 94.3,
+  "TR-H-301": 35.4
+ },
+ "cases": [
+  {
+   "number": "TR-H-102",
+   "name": "base of the neck",
+   "push": "down at the snout",
+   "highest": 37.4,
+   "around": 26.2,
+   "most": 17.0,
+   "where": [
+    281.3,
+    26.9,
+    50.6
+   ],
+   "moves": 7.6
+  },
+  {
+   "number": "TR-H-102",
+   "name": "base of the neck",
+   "push": "up at the snout",
+   "highest": 48.3,
+   "around": 13.5,
+   "most": 17.1,
+   "where": [
+    297.8,
+    27.7,
+    35.7
+   ],
+   "moves": 10.5
+  },
+  {
+   "number": "TR-H-102",
+   "name": "base of the neck",
+   "push": "sideways at the snout",
+   "highest": 38.5,
+   "around": 16.8,
+   "most": 10.2,
+   "where": [
+    297.8,
+    26.9,
+    35.7
+   ],
+   "moves": 5.6
+  },
+  {
+   "number": "TR-H-103",
+   "name": "cradle",
+   "push": "down at the snout",
+   "highest": 30.8,
+   "around": 15.6,
+   "most": 14.8,
+   "where": [
+    328.5,
+    13.5,
+    66.0
+   ],
+   "moves": 6.2
+  },
+  {
+   "number": "TR-H-103",
+   "name": "cradle",
+   "push": "up at the snout",
+   "highest": 41.7,
+   "around": 31.3,
+   "most": 16.6,
+   "where": [
+    302.1,
+    23.8,
+    85.6
+   ],
+   "moves": 7.4
+  },
+  {
+   "number": "TR-H-103",
+   "name": "cradle",
+   "push": "sideways at the snout",
+   "highest": 37.3,
+   "around": 20.0,
+   "most": 15.6,
+   "where": [
+    328.5,
+    13.5,
+    66.0
+   ],
+   "moves": 2.3
+  },
+  {
+   "number": "TR-H-105 and TR-H-107",
+   "name": "tube block and cage with clutch ring",
+   "push": "up at the snout",
+   "highest": 26.5,
+   "around": 7.2,
+   "most": 9.3,
+   "where": [
+    382.6,
+    -7.0,
+    83.5
+   ],
+   "moves": 0.5
+  },
+  {
+   "number": "TR-H-105 and TR-H-107",
+   "name": "tube block and cage with clutch ring",
+   "push": "down at the snout",
+   "highest": 4.2,
+   "around": 2.0,
+   "most": 2.3,
+   "where": [
+    341.0,
+    -0.9,
+    83.0
+   ],
+   "moves": 0.1
+  },
+  {
+   "number": "TR-H-105 and TR-H-107",
+   "name": "tube block and cage with clutch ring",
+   "push": "sideways at the snout",
+   "highest": 37.6,
+   "around": 30.5,
+   "most": 11.6,
+   "where": [
+    379.5,
+    0.0,
+    78.0
+   ],
+   "moves": 1.0
+  },
+  {
+   "number": "TR-H-201",
+   "name": "core of the skull",
+   "push": "down at the snout",
+   "highest": 37.6,
+   "around": 16.0,
+   "most": 12.3,
+   "where": [
+    415.5,
+    -13.1,
+    116.0
+   ],
+   "moves": 8.4
+  },
+  {
+   "number": "TR-H-201",
+   "name": "core of the skull",
+   "push": "up at the snout",
+   "highest": 34.9,
+   "around": 28.7,
+   "most": 10.9,
+   "where": [
+    381.0,
+    -29.9,
+    99.4
+   ],
+   "moves": 8.4
+  },
+  {
+   "number": "TR-H-201",
+   "name": "core of the skull",
+   "push": "sideways at the snout",
+   "highest": 47.2,
+   "around": 21.0,
+   "most": 17.6,
+   "where": [
+    415.5,
+    -13.1,
+    116.0
+   ],
+   "moves": 14.1
+  },
+  {
+   "number": "TR-H-201",
+   "name": "core of the skull",
+   "push": "back at the top of the frill",
+   "highest": 35.3,
+   "around": 31.8,
+   "most": 21.2,
+   "where": [
+    353.6,
+    -36.8,
+    128.0
+   ],
+   "moves": 22.0
+  },
+  {
+   "number": "TR-H-201",
+   "name": "core of the skull",
+   "push": "sideways at the top of the frill",
+   "highest": 20.9,
+   "around": 5.6,
+   "most": 7.6,
+   "where": [
+    338.3,
+    59.8,
+    122.1
+   ],
+   "moves": 2.3
+  },
+  {
+   "number": "TR-H-301",
+   "name": "jaw frame",
+   "push": "down at the lower beak, mouth open",
+   "highest": 45.8,
+   "around": 27.9,
+   "most": 28.2,
+   "where": [
+    345.5,
+    69.4,
+    72.3
+   ],
+   "moves": 21.6
+  },
+  {
+   "number": "TR-H-301",
+   "name": "jaw frame",
+   "push": "sideways at the lower beak",
+   "highest": 12.3,
+   "around": 8.2,
+   "most": 5.8,
+   "where": [
+    355.4,
+    -65.9,
+    54.6
+   ],
+   "moves": 0.8
+  }
+ ]
+}

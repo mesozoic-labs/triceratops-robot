@@ -1,0 +1,1264 @@
+{
+ "poses": {
+  "curious": {
+   "room": 8.6,
+   "at": "rl_roll low",
+   "torque": 0.44,
+   "simulated": 0.491,
+   "beak_mm": 356,
+   "stands": true
+  },
+  "greeting_bow": {
+   "room": 3.1,
+   "at": "fl_flexion high",
+   "torque": 0.433,
+   "simulated": 0.39,
+   "beak_mm": 193,
+   "stands": true
+  },
+  "play_bow": {
+   "room": 3.1,
+   "at": "fl_flexion high",
+   "torque": 0.432,
+   "simulated": 0.39,
+   "beak_mm": 272,
+   "stands": true
+  },
+  "proud": {
+   "room": 2.2,
+   "at": "fl_flexion low",
+   "torque": 0.411,
+   "simulated": 0.424,
+   "beak_mm": 411,
+   "stands": true
+  },
+  "look_up": {
+   "room": 2.8,
+   "at": "rl_flexion high",
+   "torque": 0.57,
+   "simulated": 0.602,
+   "beak_mm": 418,
+   "stands": true
+  },
+  "shy": {
+   "room": 3.7,
+   "at": "fl_flexion high",
+   "torque": 0.513,
+   "simulated": 0.535,
+   "beak_mm": 251,
+   "stands": true
+  },
+  "lean_in": {
+   "room": 1.2,
+   "at": "rl_roll low",
+   "torque": 0.446,
+   "simulated": 0.487,
+   "beak_mm": 332,
+   "stands": true
+  },
+  "paw": {
+   "room": 2.5,
+   "at": "rr_roll low",
+   "torque": 0.585,
+   "simulated": 0.592,
+   "beak_mm": 337,
+   "stands": true
+  },
+  "startled": {
+   "room": 11.0,
+   "at": "fl_ankle high",
+   "torque": 0.519,
+   "simulated": 0.516,
+   "beak_mm": 374,
+   "stands": true
+  },
+  "asleep": {
+   "room": 2.4,
+   "at": "fr_flexion high",
+   "torque": 0.522,
+   "simulated": 0.541,
+   "beak_mm": 234,
+   "stands": true
+  },
+  "eat_from_hand": {
+   "room": 3.1,
+   "at": "fl_flexion high",
+   "torque": 0.433,
+   "simulated": 0.39,
+   "beak_mm": 200,
+   "stands": true
+  },
+  "wide_lean": {
+   "room": 1.2,
+   "at": "fr_roll high",
+   "torque": 0.44,
+   "simulated": 0.494,
+   "beak_mm": 341,
+   "stands": true
+  }
+ },
+ "reach": {
+  "up +": {
+   "far": 55.1,
+   "stop": "fl_flexion low",
+   "torque": 0.378,
+   "simulated": 0.347,
+   "stands": true
+  },
+  "up -": {
+   "far": -64.8,
+   "stop": "fl_flexion high",
+   "torque": 0.528,
+   "simulated": 0.547,
+   "stands": true
+  },
+  "forward +": {
+   "far": 83.2,
+   "stop": "fl_ankle low",
+   "torque": 0.427,
+   "simulated": 0.434,
+   "stands": true
+  },
+  "forward -": {
+   "far": -93.4,
+   "stop": "rl_ankle high",
+   "torque": 0.499,
+   "simulated": 0.537,
+   "stands": true
+  },
+  "left +": {
+   "far": 63.7,
+   "stop": "rl_roll low",
+   "torque": 0.519,
+   "simulated": 0.624,
+   "stands": true
+  },
+  "left -": {
+   "far": -63.7,
+   "stop": "rr_roll low",
+   "torque": 0.519,
+   "simulated": 0.624,
+   "stands": true
+  },
+  "lean +": {
+   "far": 11.8,
+   "stop": "rl_roll low",
+   "torque": 0.446,
+   "simulated": 0.488,
+   "stands": true
+  },
+  "lean -": {
+   "far": -11.8,
+   "stop": "rr_roll low",
+   "torque": 0.446,
+   "simulated": 0.488,
+   "stands": true
+  },
+  "bow +": {
+   "far": 14.9,
+   "stop": "fl_flexion high",
+   "torque": 0.466,
+   "simulated": 0.406,
+   "stands": true
+  },
+  "bow -": {
+   "far": -12.0,
+   "stop": "fl_flexion low",
+   "torque": 0.639,
+   "simulated": 0.624,
+   "stands": true
+  },
+  "twist +": {
+   "far": 13.3,
+   "stop": "rr_roll low",
+   "torque": 0.508,
+   "simulated": 0.607,
+   "stands": true
+  },
+  "twist -": {
+   "far": -13.3,
+   "stop": "rl_roll low",
+   "torque": 0.508,
+   "simulated": 0.607,
+   "stands": true
+  },
+  "wide up +": {
+   "far": 50.7,
+   "stop": "fl_flexion low",
+   "torque": 0.375,
+   "simulated": 0.35,
+   "stands": true
+  },
+  "wide up -": {
+   "far": -71.6,
+   "stop": "fl_flexion high",
+   "torque": 0.539,
+   "simulated": 0.557,
+   "stands": true
+  },
+  "wide forward +": {
+   "far": 80.1,
+   "stop": "fl_ankle low",
+   "torque": 0.428,
+   "simulated": 0.437,
+   "stands": true
+  },
+  "wide forward -": {
+   "far": -90.1,
+   "stop": "rl_ankle high",
+   "torque": 0.49,
+   "simulated": 0.53,
+   "stands": true
+  },
+  "wide left +": {
+   "far": 83.7,
+   "stop": "rl_roll low",
+   "torque": 0.654,
+   "simulated": 0.667,
+   "stands": true
+  },
+  "wide left -": {
+   "far": -83.7,
+   "stop": "rr_roll low",
+   "torque": 0.654,
+   "simulated": 0.667,
+   "stands": true
+  },
+  "wide lean +": {
+   "far": 14.9,
+   "stop": "fr_roll high",
+   "torque": 0.441,
+   "simulated": 0.496,
+   "stands": true
+  },
+  "wide lean -": {
+   "far": -14.9,
+   "stop": "fl_roll high",
+   "torque": 0.441,
+   "simulated": 0.496,
+   "stands": true
+  },
+  "wide bow +": {
+   "far": 14.8,
+   "stop": "rl_flexion low",
+   "torque": 0.484,
+   "simulated": 0.408,
+   "stands": true
+  },
+  "wide bow -": {
+   "far": -11.1,
+   "stop": "fl_flexion low",
+   "torque": 0.625,
+   "simulated": 0.613,
+   "stands": true
+  },
+  "wide twist +": {
+   "far": 17.0,
+   "stop": "fr_ankle low",
+   "torque": 0.421,
+   "simulated": 0.642,
+   "stands": true
+  },
+  "wide twist -": {
+   "far": -17.0,
+   "stop": "fl_ankle low",
+   "torque": 0.421,
+   "simulated": 0.642,
+   "stands": true
+  },
+  "bow + shifted": {
+   "far": 15.2,
+   "up": 0,
+   "forward": -10
+  },
+  "bow - shifted": {
+   "far": -15.1,
+   "up": -20,
+   "forward": -60
+  },
+  "twist + shifted": {
+   "far": 14.6,
+   "up": 20,
+   "forward": -10
+  },
+  "mixtures inside the range that can be reached": 0.116,
+  "lifted foot, height by distance forward": {
+   "0": 88,
+   "40": 101,
+   "80": 128,
+   "120": 167
+  },
+  "lifted foot, reach at 10 mm height": {
+   "forward +": 79,
+   "forward -": 194,
+   "outward +": 63,
+   "outward -": 115
+  },
+  "on three feet": {
+   "torque": 0.579,
+   "load_N": {
+    "fl": 0,
+    "fr": 75,
+    "rl": 53,
+    "rr": 24
+   }
+  },
+  "lowest beak": {
+   "mm": 151,
+   "up": -10,
+   "forward": 60,
+   "wide": true,
+   "bow": 15.1
+  },
+  "beak with only the neck": 279
+ },
+ "gestures": {
+  "startle": {
+   "torque": 0.62,
+   "speed": 0.35,
+   "steady": 0.64,
+   "slip_mm": 0.52,
+   "stands": true
+  },
+  "bow": {
+   "torque": 0.28,
+   "speed": 0.28,
+   "steady": 0.41,
+   "slip_mm": 2.07,
+   "stands": true
+  },
+  "shift_to_three_feet": {
+   "torque": 0.23,
+   "speed": 0.32,
+   "steady": 0.52,
+   "slip_mm": 4.39,
+   "stands": true
+  },
+  "stomp": {
+   "torque": 0.43,
+   "speed": 0.81,
+   "steady": 0.54,
+   "slip_mm": 1.88,
+   "stands": true
+  },
+  "scrape": {
+   "torque": 0.32,
+   "speed": 0.42,
+   "steady": 0.55,
+   "slip_mm": 0.74,
+   "stands": true
+  },
+  "breathe": {
+   "torque": 0.2,
+   "speed": 0.01,
+   "steady": 0.47,
+   "slip_mm": 0.78,
+   "stands": true
+  }
+ },
+ "sleep": {
+  "friction_Nm": {
+   "X4": 0.2,
+   "X6": 1.6
+  },
+  "height_mm": {
+   "with power": 257,
+   "0.1 s": 240,
+   "1 s": 227,
+   "3 s": 227
+  },
+  "fastest_mps": 0.26,
+  "nose_up_deg": 2.6,
+  "voice_above_floor_mm": 85
+ },
+ "joints": {
+  "neck_pitch": {
+   "speed": 150,
+   "inertia": 0.0079,
+   "weight": 0.234,
+   "friction": 0.25,
+   "push": 0.255,
+   "torque": 0.738
+  },
+  "neck_yaw": {
+   "speed": 131,
+   "inertia": 0.00775,
+   "weight": 0.268,
+   "friction": 0.3,
+   "push": 0.109,
+   "torque": 0.677
+  },
+  "neck_roll": {
+   "speed": 134,
+   "inertia": 0.00563,
+   "weight": 0.045,
+   "friction": 0.1,
+   "push": 0.116,
+   "torque": 0.261
+  },
+  "jaw": {
+   "speed": 250,
+   "inertia": 0.00056,
+   "weight": 0.058,
+   "friction": 0.03,
+   "push": 0.05,
+   "torque": 0.139
+  },
+  "left_lid": {
+   "speed": 1144,
+   "inertia": 0.0,
+   "weight": 0.0,
+   "friction": 0.0,
+   "push": 0.0,
+   "torque": 0.001
+  },
+  "right_lid": {
+   "speed": 1144,
+   "inertia": 0.0,
+   "weight": 0.0,
+   "friction": 0.0,
+   "push": 0.0,
+   "torque": 0.001
+  },
+  "left_brow": {
+   "speed": 281,
+   "inertia": 0.0,
+   "weight": 0.0,
+   "friction": 0.0,
+   "push": 0.0,
+   "torque": 0.001
+  },
+  "right_brow": {
+   "speed": 281,
+   "inertia": 0.0,
+   "weight": 0.0,
+   "friction": 0.0,
+   "push": 0.0,
+   "torque": 0.001
+  },
+  "tail_yaw": {
+   "speed": 257,
+   "inertia": 0.00254,
+   "weight": 0.072,
+   "friction": 0.1,
+   "push": 0.1,
+   "torque": 0.272
+  },
+  "tail_pitch": {
+   "speed": 141,
+   "inertia": 0.00269,
+   "weight": 0.035,
+   "friction": 0.05,
+   "push": 0.051,
+   "torque": 0.135
+  }
+ },
+ "balance": {
+  "neck_pitch today": {
+   "level": 0.315,
+   "least": 0.128,
+   "most": 0.362,
+   "best_spring": [
+    0.307,
+    0.237
+   ],
+   "best_mismatch": 0.076,
+   "mismatch": 0.08,
+   "friction": 0.25
+  },
+  "neck_pitch full": {
+   "level": 0.511,
+   "least": 0.241,
+   "most": 0.563,
+   "best_spring": [
+    0.49,
+    0.317
+   ],
+   "best_mismatch": 0.111,
+   "mismatch": 0.155,
+   "friction": 0.25,
+   "coil_spring": 0.123
+  },
+  "tail_pitch today": {
+   "level": 0.15,
+   "least": 0.112,
+   "most": 0.155,
+   "best_spring": [
+    0.138,
+    0.027
+   ],
+   "best_mismatch": 0.02,
+   "mismatch": 0.023,
+   "friction": 0.05
+  },
+  "tail_pitch full": {
+   "level": 0.285,
+   "least": 0.216,
+   "most": 0.292,
+   "best_spring": [
+    0.261,
+    0.037
+   ],
+   "best_mismatch": 0.035,
+   "mismatch": 0.037,
+   "friction": 0.05,
+   "coil_spring": 0.035
+  }
+ },
+ "pinch": {
+  "skull and frill, front hips": {
+   "gap_mm": 5.8,
+   "usual_N": 70,
+   "most_N": 143
+  },
+  "skull and frill, front of the body": null,
+  "neck opening, neck": {
+   "gap_mm": 7.2,
+   "usual_N": 132,
+   "most_N": 164
+  },
+  "tail, hind hips": {
+   "gap_mm": 4.9,
+   "usual_N": 21,
+   "most_N": 70
+  },
+  "tail, its foot": null,
+  "jaw": {
+   "30 mm from the hinge": {
+    "opens_mm": 13.0,
+    "push_N": 11
+   },
+   "150 mm from the hinge": {
+    "opens_mm": 64.9,
+    "push_N": 2
+   },
+   "finger of a child, from 3 years on": {
+    "reaches_mm": 20,
+    "push_N": 17
+   },
+   "finger of a child, younger": {
+    "reaches_mm": 13,
+    "push_N": 26
+   }
+  }
+ },
+ "still": {
+  "full": {
+   "standing": 0.48,
+   "bow": 0.462,
+   "look up": 0.615,
+   "crouch": 0.567,
+   "three feet": 0.621
+  },
+  "head": {
+   "standing": 15.0,
+   "bow": 6.8,
+   "look up": "over 16",
+   "crouch": 10.9,
+   "three feet": 3.8
+  },
+  "front": {
+   "standing": "over 16",
+   "bow": 9.8,
+   "look up": "over 16",
+   "crouch": 14.3,
+   "three feet": 4.9
+  },
+  "back": {
+   "standing": 10.0,
+   "bow": "over 16",
+   "look up": 5.9,
+   "crouch": 6.9,
+   "three feet": 9.9
+  },
+  "tail": {
+   "standing": 5.2,
+   "bow": 11.8,
+   "look up": 3.3,
+   "crouch": 3.6,
+   "three feet": 4.9
+  }
+ },
+ "walking": {
+  "runs": {
+   "nothing": {
+    "walk": [
+     0.557,
+     0.625,
+     0.719,
+     0.524,
+     0.525,
+     0.613,
+     0.618,
+     0.691,
+     0.601,
+     0.628,
+     0.616,
+     0.614
+    ],
+    "brisk": [
+     0.649,
+     0.813,
+     0.925,
+     0.695,
+     0.668,
+     0.686,
+     0.669,
+     0.744,
+     0.857,
+     0.706,
+     0.686,
+     0.831
+    ],
+    "trot": [
+     0.776,
+     0.723,
+     0.775,
+     0.821,
+     0.791,
+     0.715,
+     0.761,
+     0.748,
+     0.764,
+     0.77,
+     0.758,
+     0.739
+    ],
+    "kg": 15.5,
+    "center_mm": [
+     18.2,
+     -0.0,
+     -29.2
+    ]
+   },
+   "the whole reserve": {
+    "walk": [
+     0.661,
+     0.691,
+     0.743,
+     0.614,
+     0.613,
+     0.647,
+     0.674,
+     0.731,
+     0.626,
+     0.675,
+     0.662,
+     0.69
+    ],
+    "brisk": [
+     0.675,
+     0.873,
+     0.986,
+     0.718,
+     0.698,
+     0.716,
+     0.705,
+     0.794,
+     0.91,
+     0.789,
+     0.72,
+     0.875
+    ],
+    "trot": [
+     0.793,
+     0.741,
+     0.815,
+     0.849,
+     0.813,
+     0.719,
+     0.77,
+     0.76,
+     0.799,
+     0.775,
+     0.757,
+     0.756
+    ],
+    "kg": 16.7,
+    "center_mm": [
+     22.0,
+     -0.0,
+     -24.7
+    ]
+   },
+   "only head and front": {
+    "walk": [
+     0.719,
+     0.694,
+     0.653,
+     0.654,
+     0.677,
+     0.666,
+     0.704,
+     0.712,
+     0.592,
+     0.704,
+     0.684,
+     0.724
+    ],
+    "brisk": [
+     0.623,
+     0.798,
+     0.899,
+     0.658,
+     0.646,
+     0.661,
+     0.689,
+     0.734,
+     0.831,
+     0.713,
+     0.68,
+     0.802
+    ],
+    "trot": [
+     0.707,
+     0.655,
+     0.7,
+     0.762,
+     0.735,
+     0.637,
+     0.693,
+     0.671,
+     0.694,
+     0.692,
+     0.657,
+     0.682
+    ],
+    "kg": 16.22,
+    "center_mm": [
+     31.4,
+     -0.0,
+     -26.4
+    ]
+   },
+   "only tail and back": {
+    "walk": [
+     0.574,
+     0.627,
+     0.8,
+     0.632,
+     0.615,
+     0.598,
+     0.631,
+     0.585,
+     0.679,
+     0.571,
+     0.619,
+     0.677
+    ],
+    "brisk": [
+     0.706,
+     0.887,
+     1.013,
+     0.769,
+     0.728,
+     0.747,
+     0.732,
+     0.815,
+     0.937,
+     0.794,
+     0.753,
+     0.904
+    ],
+    "trot": [
+     0.861,
+     0.807,
+     0.87,
+     0.9,
+     0.866,
+     0.819,
+     0.815,
+     0.821,
+     0.827,
+     0.861,
+     0.87,
+     0.799
+    ],
+    "kg": 15.98,
+    "center_mm": [
+     8.7,
+     -0.0,
+     -27.3
+    ]
+   },
+   "head 1": {
+    "walk": [
+     0.708,
+     0.708,
+     0.616,
+     0.673
+    ],
+    "brisk": [
+     0.637,
+     0.766,
+     0.874,
+     0.635
+    ],
+    "trot": [
+     0.638,
+     0.696,
+     0.67,
+     0.705
+    ]
+   },
+   "head 2": {
+    "walk": [
+     0.737,
+     0.766,
+     0.615,
+     0.731
+    ],
+    "brisk": [
+     0.7,
+     0.733,
+     0.892,
+     0.695
+    ],
+    "trot": [
+     1.122,
+     1.184,
+     1.111,
+     0.976
+    ]
+   },
+   "head 3": {
+    "walk": [
+     0.77,
+     0.827,
+     0.728,
+     0.76
+    ],
+    "brisk": [
+     0.773,
+     0.789,
+     0.98,
+     0.769
+    ],
+    "trot": [
+     1.447,
+     1.483,
+     1.449,
+     1.307
+    ]
+   },
+   "tail 0.5": {
+    "walk": [
+     0.642,
+     0.689,
+     0.842,
+     0.697
+    ],
+    "brisk": [
+     0.736,
+     0.906,
+     1.055,
+     0.809
+    ],
+    "trot": [
+     0.887,
+     0.849,
+     0.894,
+     0.929
+    ]
+   },
+   "tail 1": {
+    "walk": [
+     0.803,
+     0.792,
+     0.972,
+     0.785
+    ],
+    "brisk": [
+     0.866,
+     1.018,
+     1.211,
+     0.931
+    ],
+    "trot": [
+     0.993,
+     0.974,
+     0.99,
+     1.038
+    ]
+   },
+   "tail 1.5": {
+    "walk": [
+     0.844,
+     0.834,
+     0.986,
+     0.818
+    ],
+    "brisk": [
+     1.488,
+     1.361,
+     1.345,
+     1.049
+    ],
+    "trot": [
+     1.088,
+     1.075,
+     1.089,
+     1.126
+    ]
+   },
+   "back 1": {
+    "walk": [
+     0.583,
+     0.636,
+     0.826,
+     0.641
+    ],
+    "brisk": [
+     0.721,
+     0.906,
+     1.05,
+     0.787
+    ],
+    "trot": [
+     0.874,
+     0.823,
+     0.891,
+     0.92
+    ]
+   },
+   "back 2.5": {
+    "walk": [
+     0.784,
+     0.81,
+     1.001,
+     0.825
+    ],
+    "brisk": [
+     0.857,
+     1.06,
+     1.257,
+     0.954
+    ],
+    "trot": [
+     1.026,
+     0.971,
+     1.039,
+     1.073
+    ]
+   },
+   "back 4": {
+    "walk": [
+     0.922,
+     0.904,
+     1.056,
+     0.932
+    ],
+    "brisk": [
+     1.019,
+     1.229,
+     1.503,
+     1.452
+    ],
+    "trot": [
+     1.173,
+     1.123,
+     1.183,
+     1.22
+    ]
+   },
+   "front 1": {
+    "walk": [
+     0.739,
+     0.716,
+     0.656,
+     0.684
+    ],
+    "brisk": [
+     0.626,
+     0.798,
+     0.901,
+     0.656
+    ],
+    "trot": [
+     0.703,
+     0.655,
+     0.698,
+     0.761
+    ]
+   },
+   "front 2.5": {
+    "walk": [
+     0.791,
+     0.804,
+     0.641,
+     0.789
+    ],
+    "brisk": [
+     0.677,
+     0.777,
+     0.912,
+     0.712
+    ],
+    "trot": [
+     0.985,
+     1.069,
+     1.034,
+     0.7
+    ]
+   },
+   "front 4": {
+    "walk": [
+     0.856,
+     0.871,
+     0.728,
+     0.827
+    ],
+    "brisk": [
+     0.74,
+     0.776,
+     0.998,
+     0.792
+    ],
+    "trot": [
+     1.249,
+     1.299,
+     1.374,
+     1.323
+    ]
+   }
+  },
+  "limit_kg": {
+   "head": {
+    "walk": "over 3",
+    "brisk": "over 3",
+    "trot": 1.6
+   },
+   "tail": {
+    "walk": "over 1.5",
+    "brisk": 0.3,
+    "trot": 0.8
+   },
+   "back": {
+    "walk": 2.5,
+    "brisk": 0.6,
+    "trot": 1.8
+   },
+   "front": {
+    "walk": "over 4",
+    "brisk": "over 4",
+    "trot": 2.2
+   }
+  }
+ },
+ "feet": {
+  "moving": {
+   "startle": {
+    "neck_Nm": 1.67,
+    "neck_N": 17.98,
+    "tail_Nm": 1.13,
+    "tail_N": 10.11,
+    "neck_pitch": 0.36,
+    "neck_yaw": 0.1,
+    "neck_roll": 0.09,
+    "tail_yaw": 0.14,
+    "tail_pitch": 0.28
+   },
+   "bow": {
+    "neck_Nm": 1.23,
+    "neck_N": 10.42,
+    "tail_Nm": 0.87,
+    "tail_N": 7.34,
+    "neck_pitch": 0.42,
+    "neck_yaw": 0.07,
+    "neck_roll": 0.09,
+    "tail_yaw": 0.14,
+    "tail_pitch": 0.17
+   },
+   "shift_to_three_feet": {
+    "neck_Nm": 1.11,
+    "neck_N": 9.37,
+    "tail_Nm": 0.7,
+    "tail_N": 5.82,
+    "neck_pitch": 0.34,
+    "neck_yaw": 0.09,
+    "neck_roll": 0.09,
+    "tail_yaw": 0.13,
+    "tail_pitch": 0.07
+   },
+   "stomp": {
+    "neck_Nm": 4.01,
+    "neck_N": 41.77,
+    "tail_Nm": 0.72,
+    "tail_N": 6.53,
+    "neck_pitch": 0.49,
+    "neck_yaw": 0.16,
+    "neck_roll": 0.15,
+    "tail_yaw": 0.13,
+    "tail_pitch": 0.2
+   },
+   "scrape": {
+    "neck_Nm": 1.31,
+    "neck_N": 13.72,
+    "tail_Nm": 0.68,
+    "tail_N": 5.65,
+    "neck_pitch": 0.33,
+    "neck_yaw": 0.09,
+    "neck_roll": 0.09,
+    "tail_yaw": 0.11,
+    "tail_pitch": 0.08
+   },
+   "breathe": {
+    "neck_Nm": 1.11,
+    "neck_N": 9.41,
+    "tail_Nm": 0.68,
+    "tail_N": 5.67,
+    "neck_pitch": 0.35,
+    "neck_yaw": 0.09,
+    "neck_roll": 0.1,
+    "tail_yaw": 0.11,
+    "tail_pitch": 0.07
+   },
+   "walk": {
+    "fell": false,
+    "neck_Nm": 2.83,
+    "neck_N": 27.28,
+    "tail_Nm": 1.04,
+    "tail_N": 8.53,
+    "neck_pitch": 0.6,
+    "neck_yaw": 0.25,
+    "neck_roll": 0.23,
+    "tail_yaw": 0.25,
+    "tail_pitch": 0.35
+   },
+   "brisk": {
+    "fell": false,
+    "neck_Nm": 3.99,
+    "neck_N": 42.1,
+    "tail_Nm": 2.04,
+    "tail_N": 17.22,
+    "neck_pitch": 0.9,
+    "neck_yaw": 0.22,
+    "neck_roll": 0.23,
+    "tail_yaw": 0.34,
+    "tail_pitch": 0.59
+   },
+   "trot": {
+    "fell": false,
+    "neck_Nm": 3.28,
+    "neck_N": 32.24,
+    "tail_Nm": 1.75,
+    "tail_N": 16.4,
+    "neck_pitch": 0.64,
+    "neck_yaw": 0.37,
+    "neck_roll": 0.22,
+    "tail_yaw": 0.34,
+    "tail_pitch": 0.54
+   }
+  },
+  "moving, stiff servos": {
+   "startle": {
+    "neck_Nm": 1.87,
+    "neck_N": 18.6,
+    "tail_Nm": 1.22,
+    "tail_N": 10.36,
+    "neck_pitch": 0.41,
+    "neck_yaw": 0.1,
+    "neck_roll": 0.1,
+    "tail_yaw": 0.17,
+    "tail_pitch": 0.34
+   },
+   "bow": {
+    "neck_Nm": 1.3,
+    "neck_N": 10.36,
+    "tail_Nm": 0.89,
+    "tail_N": 7.4,
+    "neck_pitch": 0.46,
+    "neck_yaw": 0.08,
+    "neck_roll": 0.1,
+    "tail_yaw": 0.16,
+    "tail_pitch": 0.17
+   },
+   "shift_to_three_feet": {
+    "neck_Nm": 1.2,
+    "neck_N": 9.72,
+    "tail_Nm": 0.72,
+    "tail_N": 5.92,
+    "neck_pitch": 0.39,
+    "neck_yaw": 0.1,
+    "neck_roll": 0.1,
+    "tail_yaw": 0.16,
+    "tail_pitch": 0.09
+   },
+   "stomp": {
+    "neck_Nm": 4.21,
+    "neck_N": 42.25,
+    "tail_Nm": 0.86,
+    "tail_N": 7.06,
+    "neck_pitch": 0.87,
+    "neck_yaw": 0.39,
+    "neck_roll": 0.27,
+    "tail_yaw": 0.18,
+    "tail_pitch": 0.37
+   },
+   "scrape": {
+    "neck_Nm": 1.48,
+    "neck_N": 13.19,
+    "tail_Nm": 0.72,
+    "tail_N": 5.93,
+    "neck_pitch": 0.39,
+    "neck_yaw": 0.1,
+    "neck_roll": 0.1,
+    "tail_yaw": 0.14,
+    "tail_pitch": 0.1
+   },
+   "breathe": {
+    "neck_Nm": 1.19,
+    "neck_N": 9.7,
+    "tail_Nm": 0.71,
+    "tail_N": 5.84,
+    "neck_pitch": 0.4,
+    "neck_yaw": 0.1,
+    "neck_roll": 0.12,
+    "tail_yaw": 0.14,
+    "tail_pitch": 0.09
+   },
+   "walk": {
+    "fell": false,
+    "neck_Nm": 3.31,
+    "neck_N": 27.92,
+    "tail_Nm": 1.21,
+    "tail_N": 9.9,
+    "neck_pitch": 0.73,
+    "neck_yaw": 0.33,
+    "neck_roll": 0.33,
+    "tail_yaw": 0.38,
+    "tail_pitch": 0.39
+   },
+   "brisk": {
+    "fell": false,
+    "neck_Nm": 4.83,
+    "neck_N": 45.96,
+    "tail_Nm": 2.23,
+    "tail_N": 18.86,
+    "neck_pitch": 1.22,
+    "neck_yaw": 0.48,
+    "neck_roll": 0.34,
+    "tail_yaw": 0.46,
+    "tail_pitch": 0.81
+   },
+   "trot": {
+    "fell": false,
+    "neck_Nm": 3.91,
+    "neck_N": 35.92,
+    "tail_Nm": 2.05,
+    "tail_N": 16.83,
+    "neck_pitch": 0.89,
+    "neck_yaw": 0.55,
+    "neck_roll": 0.26,
+    "tail_yaw": 0.44,
+    "tail_pitch": 0.7
+   }
+  },
+  "tipping": {
+   "pull_N": 35.5,
+   "at_port_Nm": 9.0,
+   "lets_go_at_frill_N": 27.6,
+   "lets_go_at_beak_N": 29.6
+  }
+ }
+}

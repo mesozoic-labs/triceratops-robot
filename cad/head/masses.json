@@ -1,0 +1,189 @@
+{
+  "note": "Written by cad/head/build.py. Calculated from the drawing: nothing was weighed. Skin, cables, lights and touch pads are not in it, cad/head/calc.py adds them.",
+  "head": {
+    "balance spring": {
+      "kg": 0.0055,
+      "center": [
+        288.3,
+        29.4,
+        91.0
+      ]
+    },
+    "jaw": {
+      "kg": 0.04386,
+      "center": [
+        392.87,
+        0.73,
+        48.01
+      ]
+    },
+    "jaw lever": {
+      "kg": 0.01014,
+      "center": [
+        423.22,
+        13.95,
+        66.83
+      ]
+    },
+    "jaw link": {
+      "kg": 0.0024,
+      "center": [
+        395.0,
+        18.1,
+        62.5
+      ]
+    },
+    "jaw spring": {
+      "kg": 0.0004,
+      "center": [
+        398.3,
+        -17.0,
+        38.7
+      ]
+    },
+    "left crank": {
+      "kg": 0.00286,
+      "center": [
+        343.76,
+        49.91,
+        109.9
+      ]
+    },
+    "left yaw link": {
+      "kg": 0.00308,
+      "center": [
+        338.0,
+        17.0,
+        38.37
+      ]
+    },
+    "left_brow": {
+      "kg": 0.01217,
+      "center": [
+        369.48,
+        74.26,
+        117.69
+      ]
+    },
+    "left_lid": {
+      "kg": 0.00535,
+      "center": [
+        389.56,
+        47.1,
+        98.93
+      ]
+    },
+    "lower pitch link": {
+      "kg": 0.00538,
+      "center": [
+        285.88,
+        -25.68,
+        55.03
+      ]
+    },
+    "neck_pitch": {
+      "kg": 0.05932,
+      "center": [
+        322.88,
+        2.13,
+        71.36
+      ]
+    },
+    "neck_roll": {
+      "kg": 0.39971,
+      "center": [
+        380.4,
+        -0.41,
+        97.96
+      ]
+    },
+    "neck_yaw": {
+      "kg": 0.13293,
+      "center": [
+        356.08,
+        0.06,
+        79.59
+      ]
+    },
+    "pitch lever": {
+      "kg": 0.01366,
+      "center": [
+        242.76,
+        -22.67,
+        74.83
+      ]
+    },
+    "port": {
+      "kg": 0.0849,
+      "center": [
+        262.0,
+        0.68,
+        26.82
+      ]
+    },
+    "right crank": {
+      "kg": 0.00286,
+      "center": [
+        343.76,
+        -49.91,
+        109.9
+      ]
+    },
+    "right yaw link": {
+      "kg": 0.00308,
+      "center": [
+        338.0,
+        -17.0,
+        38.37
+      ]
+    },
+    "right_brow": {
+      "kg": 0.01217,
+      "center": [
+        369.48,
+        -74.27,
+        117.7
+      ]
+    },
+    "right_lid": {
+      "kg": 0.00535,
+      "center": [
+        389.56,
+        -47.1,
+        98.93
+      ]
+    },
+    "trunk": {
+      "kg": 0.17751,
+      "center": [
+        261.74,
+        4.34,
+        53.1
+      ]
+    },
+    "upper pitch link": {
+      "kg": 0.00538,
+      "center": [
+        285.88,
+        -25.68,
+        89.03
+      ]
+    },
+    "yaw lever": {
+      "kg": 0.0129,
+      "center": [
+        356.61,
+        0.64,
+        41.1
+      ]
+    }
+  },
+  "stand": {
+    "kg": 7.09949,
+    "center": [
+      247.64,
+      0.27,
+      -100.8
+    ]
+  }
+}

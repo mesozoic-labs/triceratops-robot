@@ -1,0 +1,38 @@
+synthetic: true
+good: true
+why: []
+position: built
+torque: 7.48319
+friction: 0.106704
+motor_C: 78.4889
+plate_C: 46.1218
+room_C: 26.8952
+minutes: 90.0333
+ended: time is over
+current_A: 4.21083
+torque_per_amp: 1.77713
+lever_m: 0.11
+rise_K: 51.5937
+angle_rad: 1.38282
+for_good: 8.46312
+error: 0.203126
+low: 8.25999
+high: 8.66624
+watts: 38.421
+winding_to_plate_K_per_W: 0.842433
+mount_to_air_W_per_K: 1.99832
+winding_to_plate_error: 0.0649696
+mount_to_air_error: 0.162712
+twice: false
+positions:
+  built:
+    for_good: 8.46312
+    low: 8.25999
+    high: 8.66624
+missing:
+- out
+- in
+worst_for_good: 8.46312
+worst_low: 8.13797
+worst_high: 8.66624
+verdict: []

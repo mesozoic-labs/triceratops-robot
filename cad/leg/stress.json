@@ -1,0 +1,1181 @@
+{
+ "lower_link": {
+  "made_for": {
+   "link box, TR-L-501": [26251.034, 23737.962, -38.358, 200.42, -12.0, 14.745, -0.0, 14.8, 71.367, 0.514, 6.235, 10285.705, 2.579, 1372.0, 120.121, 8.8, -144.62, 128.743, -21.2, -165.252],
+   "link cover, TR-L-502": [9097.733, 11346.027, -38.358, 200.42, -12.0, 14.745, 0.0, 3.0, 67.821, 0.575, 1.731, 7916.707, 39.957, 243.0, 120.121, -6.0, -144.62, 128.743, -36.0, -165.252],
+   "peak": [111726665],
+   "stumble": [223972955],
+   "foot": [1283630],
+   "stop": [988616],
+   "hard stop": [2758824],
+   "reversed": [43280622]
+  },
+  "glued": {
+   "nodes": 61501,
+   "last_change": 0.027,
+   "cases": {
+    "peak": {
+     "mpa": 176.9,
+     "at": [89.6, 8.8, -184.6],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [0, -193, 193],
+     "ankle_moves_mm": 1.61,
+     "left_out_mpa": 202.6,
+     "screws_n": {}
+    },
+    "stumble": {
+     "mpa": 302.4,
+     "at": [79.1, -7.6, -177.7],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [0, -264, 876],
+     "ankle_moves_mm": 2.153,
+     "left_out_mpa": 648.1,
+     "screws_n": {}
+    },
+    "foot": {
+     "mpa": 111.8,
+     "at": [79.1, -7.6, -177.7],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, -75, 250],
+     "ankle_moves_mm": 0.599,
+     "left_out_mpa": 206.4,
+     "screws_n": {}
+    },
+    "stop": {
+     "mpa": 70.4,
+     "at": [148.8, 5.2, -130.3],
+     "pitch": 0.0,
+     "flexion": 40,
+     "foot_n": [0, 0, 0],
+     "ankle_moves_mm": 0.693,
+     "left_out_mpa": 182.4,
+     "screws_n": {}
+    },
+    "hard stop": {
+     "mpa": 241.2,
+     "at": [93.1, 7.6, -182.4],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [769, 0, 116],
+     "ankle_moves_mm": 1.744,
+     "left_out_mpa": 459.2,
+     "screws_n": {}
+    },
+    "reversed": {
+     "mpa": 49.7,
+     "at": [89.6, 8.8, -184.6],
+     "pitch": -38,
+     "flexion": -25.0,
+     "foot_n": [
+      [16, 28, 32],
+      [-119, -69, 138]
+     ],
+     "ankle_moves_mm": 0.568
+    }
+   }
+  },
+  "sliding": {
+   "nodes": 71835,
+   "last_change": 0.048,
+   "cases": {
+    "peak": {
+     "mpa": 180.1,
+     "at": [89.6, 8.8, -184.6],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [0, -193, 193],
+     "ankle_moves_mm": 1.707,
+     "left_out_mpa": 468.4,
+     "screws_n": {}
+    },
+    "stumble": {
+     "mpa": 354.9,
+     "at": [98.1, -7.6, -155.5],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -277, 916],
+     "ankle_moves_mm": 2.287,
+     "left_out_mpa": 702.5,
+     "screws_n": {}
+    },
+    "foot": {
+     "mpa": 132.7,
+     "at": [98.1, -7.6, -155.5],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, -75, 250],
+     "ankle_moves_mm": 0.637,
+     "left_out_mpa": 189.4,
+     "screws_n": {}
+    },
+    "stop": {
+     "mpa": 91.1,
+     "at": [148.8, 5.2, -130.3],
+     "pitch": 0.0,
+     "flexion": 40,
+     "foot_n": [0, 0, 0],
+     "ankle_moves_mm": 0.74,
+     "left_out_mpa": 173.6,
+     "screws_n": {}
+    },
+    "hard stop": {
+     "mpa": 276.9,
+     "at": [93.1, 7.6, -182.4],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [769, 0, 116],
+     "ankle_moves_mm": 1.862,
+     "left_out_mpa": 437.0,
+     "screws_n": {}
+    },
+    "reversed": {
+     "mpa": 52.3,
+     "at": [98.1, -7.6, -155.5],
+     "pitch": -38,
+     "flexion": -25.0,
+     "foot_n": [
+      [-119, -69, 138],
+      [0, 0, 0]
+     ],
+     "ankle_moves_mm": 0.604
+    }
+   }
+  }
+ },
+ "upper_link": {
+  "made_for": {
+   "outer plate, TR-L-301": [45596.618, 42206.113, -18.0, 234.022, -54.71, 42.0, 0.0, 6.0, 97.897, -0.186, 2.35, 35053.794, -2322.557, 812.0, 0.0, 18.0, 0.0, 21.775, -12.0, 5.086],
+   "link frame, TR-L-306": [19384.979, 14375.071, 19.371, 163.759, -33.073, 37.258, 0.0, 26.0, 75.485, -9.689, 13.0, 544.43, -68.905, 0.0, 0.0, 13.0, 0.0, 21.775, -17.0, 5.086],
+   "straight stop, TR-L-304": [4106.832, 2436.465, -9.3, 9.3, -0.0, 16.0, 0.0, 26.0, -0.0, 6.945, 13.0, 0.0, 3.7, 0.0, 152.131, 13.0, -169.921, 130.671, -17.0, -163.637],
+   "inner plate, TR-L-302": [36087.187, 38385.78, -21.5, 234.022, -33.178, 42.0, -0.0, 6.0, 100.281, 3.596, 3.923, 14033.282, -921.504, 152.5, 0.0, -12.0, 0.0, 21.775, -42.0, 5.086],
+   "peak": [80682219],
+   "stumble": [108805846],
+   "foot": [1151229],
+   "stop": [1910439],
+   "hard stop": [5831474],
+   "fall": [4768929],
+   "reversed": [32077542]
+  },
+  "glued": {
+   "nodes": 192649,
+   "last_change": 0.016,
+   "cases": {
+    "peak": {
+     "mpa": 202.9,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": 38,
+     "flexion": 36,
+     "foot_n": [0, -180, 180],
+     "knee_moves_mm": 0.687,
+     "left_out_mpa": 1632.8,
+     "screws_n": {}
+    },
+    "stumble": {
+     "mpa": 342.0,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -277, 916],
+     "knee_moves_mm": 1.06,
+     "left_out_mpa": 2659.6,
+     "screws_n": {}
+    },
+    "foot": {
+     "mpa": 142.4,
+     "at": [4.8, -12.0, -27.7],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, -75, 250],
+     "knee_moves_mm": 0.48,
+     "left_out_mpa": 1013.2,
+     "screws_n": {}
+    },
+    "stop": {
+     "mpa": 94.8,
+     "at": [-14.3, -12.0, -16.9],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -91, 0],
+     "knee_moves_mm": 0.311,
+     "left_out_mpa": 723.6,
+     "screws_n": {}
+    },
+    "hard stop": {
+     "mpa": 408.7,
+     "at": [-11.5, -12.6, -23.5],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [769, 0, 116],
+     "knee_moves_mm": 1.606,
+     "left_out_mpa": 2029.3,
+     "screws_n": {}
+    },
+    "fall": {
+     "mpa": 429.5,
+     "at": [1.7, 18.0, -11.2],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [280, -1133, -280],
+     "knee_moves_mm": 3.149,
+     "left_out_mpa": 3219.6,
+     "screws_n": {}
+    },
+    "reversed": {
+     "mpa": 63.1,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [
+      [20, 34, 39],
+      [-37, -63, 73]
+     ],
+     "knee_moves_mm": 0.28
+    }
+   }
+  },
+  "sliding": {
+   "nodes": 195637,
+   "last_change": 0.023,
+   "cases": {
+    "peak": {
+     "mpa": 203.2,
+     "at": [-14.3, -12.0, -16.9],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [0, -193, 193],
+     "knee_moves_mm": 0.702,
+     "left_out_mpa": 1750.9,
+     "screws_n": {}
+    },
+    "stumble": {
+     "mpa": 342.2,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -277, 916],
+     "knee_moves_mm": 1.082,
+     "left_out_mpa": 2854.5,
+     "screws_n": {}
+    },
+    "foot": {
+     "mpa": 142.4,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, -75, 250],
+     "knee_moves_mm": 0.49,
+     "left_out_mpa": 1086.2,
+     "screws_n": {}
+    },
+    "stop": {
+     "mpa": 95.6,
+     "at": [-14.3, -12.0, -16.9],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -91, 0],
+     "knee_moves_mm": 0.315,
+     "left_out_mpa": 773.3,
+     "screws_n": {}
+    },
+    "hard stop": {
+     "mpa": 404.9,
+     "at": [-11.7, -12.2, -23.2],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [769, 0, 116],
+     "knee_moves_mm": 1.627,
+     "left_out_mpa": 2159.0,
+     "screws_n": {}
+    },
+    "fall": {
+     "mpa": 428.5,
+     "at": [1.6, 18.0, -10.9],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [280, -1133, -280],
+     "knee_moves_mm": 3.191,
+     "left_out_mpa": 3368.3,
+     "screws_n": {}
+    },
+    "reversed": {
+     "mpa": 63.3,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [
+      [20, 34, 39],
+      [-37, -63, 73]
+     ],
+     "knee_moves_mm": 0.286
+    }
+   }
+  }
+ },
+ "yoke": {
+  "made_for": {
+   "rear wall, TR-L-201": [23262.248, 20242.243, -44.827, 89.0, -43.696, 37.5, 0.0, 6.0, 35.509, -3.188, 2.638, 11377.885, 190.319, 706.5, -37.5, -64.0, 0.0, -7.5, -54.0, 20.0],
+   "stop pad, TR-L-209": [820.273, 804.337, 27.0, 44.5, -6.5, 6.5, 0.0, 6.0, 37.145, 0.0, 2.373, 111.0, 0.0, 15.4, -31.5, -64.0, 0.0, -1.5, -75.871, -18.949],
+   "drive plate, TR-L-203": [18514.641, 12492.293, -31.5, 31.5, -43.681, 39.5, -0.0, 6.0, -0.142, 2.306, 3.151, 1773.702, 2090.407, 1479.0, 0.0, -19.5, 0.0, 10.0, -49.5, 20.0],
+   "front wall, TR-L-202": [13152.073, 11509.365, -18.45, 44.5, -39.5, 37.5, 0.0, 5.0, 16.251, 1.969, 2.166, 3467.13, 240.317, 598.0, 31.5, -64.0, 0.0, 61.5, -54.0, 20.0],
+   "top plate, TR-L-205": [11141.413, 9877.679, -31.5, 45.0, -19.5, 25.0, 0.0, 6.0, 6.956, 2.783, 2.46, -123.8, 448.4, 261.0, 0.0, 0.0, 31.5, 10.0, 20.0, 61.5],
+   "outer arm, TR-L-210": [8500.098, 9324.868, -37.5, 46.0, -40.5, 37.5, 0.0, 5.0, -8.022, 9.738, 3.032, -529.085, 381.174, 0.0, 0.0, 30.0, 0.0, 10.0, 0.0, 20.0],
+   "peak": [17825948],
+   "stumble": [25490755],
+   "foot": [239661],
+   "stop": [851062],
+   "hard stop": [1688519],
+   "fall": [11174995],
+   "reversed": [6979091]
+  },
+  "glued": {
+   "nodes": 222109,
+   "last_change": 0.075,
+   "cases": {
+    "peak": {
+     "mpa": 178.7,
+     "at": [-31.5, -14.7, -22.9],
+     "pitch": 38,
+     "flexion": 0.0,
+     "foot_n": [0, -153, 153],
+     "outer arm_moves_mm": 0.643,
+     "left_out_mpa": 597.9,
+     "screws_n": {
+      "rear wall to drive plate": 2156,
+      "front wall to drive plate": 1153,
+      "drive plate to top plate": 1502,
+      "rear wall to top plate": 433,
+      "outer arm to top plate": 553,
+      "outer arm to rear wall": 505
+     }
+    },
+    "stumble": {
+     "mpa": 255.7,
+     "at": [23.0, -14.5, 37.5],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [165, -250, 957],
+     "outer arm_moves_mm": 0.667,
+     "left_out_mpa": 829.6,
+     "screws_n": {
+      "rear wall to drive plate": 2488,
+      "front wall to drive plate": 1548,
+      "drive plate to top plate": 2318,
+      "rear wall to top plate": 700,
+      "outer arm to top plate": 567,
+      "outer arm to rear wall": 384
+     }
+    },
+    "foot": {
+     "mpa": 128.4,
+     "at": [-28.1, 30.0, -32.2],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [100, 75, 250],
+     "outer arm_moves_mm": 0.476,
+     "left_out_mpa": 326.5,
+     "screws_n": {
+      "rear wall to drive plate": 1297,
+      "front wall to drive plate": 603,
+      "drive plate to top plate": 979,
+      "rear wall to top plate": 242,
+      "outer arm to top plate": 159,
+      "outer arm to rear wall": 509
+     }
+    },
+    "stop": {
+     "mpa": 189.6,
+     "at": [23.0, 13.6, 33.3],
+     "pitch": -42,
+     "flexion": 0.0,
+     "foot_n": [82, 0, 63],
+     "outer arm_moves_mm": 0.367,
+     "left_out_mpa": 402.3,
+     "screws_n": {
+      "rear wall to drive plate": 1464,
+      "front wall to drive plate": 743,
+      "drive plate to top plate": 815,
+      "rear wall to top plate": 230,
+      "outer arm to top plate": 202,
+      "outer arm to rear wall": 413
+     }
+    },
+    "hard stop": {
+     "mpa": 313.7,
+     "at": [23.0, 13.6, 33.3],
+     "pitch": -42,
+     "flexion": 0.0,
+     "foot_n": [136, 0, 104],
+     "outer arm_moves_mm": 0.553,
+     "left_out_mpa": 665.9,
+     "screws_n": {
+      "rear wall to drive plate": 2423,
+      "front wall to drive plate": 783,
+      "drive plate to top plate": 1629,
+      "rear wall to top plate": 349,
+      "outer arm to top plate": 507,
+      "outer arm to rear wall": 1041
+     }
+    },
+    "fall": {
+     "mpa": 418.3,
+     "at": [-28.1, 30.0, -32.2],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-280, -1133, -280],
+     "outer arm_moves_mm": 1.465,
+     "left_out_mpa": 1563.4,
+     "screws_n": {
+      "rear wall to drive plate": 3541,
+      "front wall to drive plate": 3256,
+      "drive plate to top plate": 2035,
+      "rear wall to top plate": 688,
+      "outer arm to top plate": 640,
+      "outer arm to rear wall": 693
+     }
+    },
+    "reversed": {
+     "mpa": 55.3,
+     "at": [-31.5, -14.7, -22.9],
+     "pitch": 38,
+     "flexion": 20.0,
+     "foot_n": [
+      [21, 37, 43],
+      [0, -68, 68]
+     ],
+     "outer arm_moves_mm": 0.258
+    }
+   }
+  },
+  "sliding": {
+   "nodes": 221999,
+   "last_change": 0.139,
+   "cases": {
+    "peak": {
+     "mpa": 203.6,
+     "at": [-31.7, -56.9, 22.6],
+     "pitch": -38,
+     "flexion": -25.0,
+     "foot_n": [-100, -174, 201],
+     "outer arm_moves_mm": 0.754,
+     "left_out_mpa": 492.3,
+     "screws_n": {
+      "rear wall to drive plate": 2376,
+      "front wall to drive plate": 1221,
+      "drive plate to top plate": 1776,
+      "rear wall to top plate": 741,
+      "outer arm to top plate": 598,
+      "outer arm to rear wall": 585
+     }
+    },
+    "stumble": {
+     "mpa": 381.0,
+     "at": [-31.7, -56.9, 22.6],
+     "pitch": 0.0,
+     "flexion": -47,
+     "foot_n": [-134, -203, 775],
+     "outer arm_moves_mm": 0.772,
+     "left_out_mpa": 933.1,
+     "screws_n": {
+      "rear wall to drive plate": 2752,
+      "front wall to drive plate": 1708,
+      "drive plate to top plate": 2615,
+      "rear wall to top plate": 1076,
+      "outer arm to top plate": 591,
+      "outer arm to rear wall": 790
+     }
+    },
+    "foot": {
+     "mpa": 142.7,
+     "at": [-31.5, -56.9, 22.5],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [100, -75, 250],
+     "outer arm_moves_mm": 0.541,
+     "left_out_mpa": 418.8,
+     "screws_n": {
+      "rear wall to drive plate": 1635,
+      "front wall to drive plate": 664,
+      "drive plate to top plate": 1232,
+      "rear wall to top plate": 361,
+      "outer arm to top plate": 307,
+      "outer arm to rear wall": 531
+     }
+    },
+    "stop": {
+     "mpa": 200.8,
+     "at": [23.0, 13.6, 33.3],
+     "pitch": -42,
+     "flexion": 0.0,
+     "foot_n": [82, 0, 63],
+     "outer arm_moves_mm": 0.399,
+     "left_out_mpa": 530.9,
+     "screws_n": {
+      "rear wall to drive plate": 1645,
+      "front wall to drive plate": 840,
+      "drive plate to top plate": 1025,
+      "rear wall to top plate": 428,
+      "outer arm to top plate": 228,
+      "outer arm to rear wall": 461
+     }
+    },
+    "hard stop": {
+     "mpa": 332.4,
+     "at": [23.0, 13.6, 33.3],
+     "pitch": -42,
+     "flexion": 0.0,
+     "foot_n": [136, 0, 104],
+     "outer arm_moves_mm": 0.648,
+     "left_out_mpa": 513.9,
+     "screws_n": {
+      "rear wall to drive plate": 2723,
+      "front wall to drive plate": 730,
+      "drive plate to top plate": 2228,
+      "rear wall to top plate": 689,
+      "outer arm to top plate": 575,
+      "outer arm to rear wall": 1160
+     }
+    },
+    "fall": {
+     "mpa": 460.5,
+     "at": [-28.1, 30.0, -32.2],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-280, -1133, -280],
+     "outer arm_moves_mm": 1.703,
+     "left_out_mpa": 911.8,
+     "screws_n": {
+      "rear wall to drive plate": 4009,
+      "front wall to drive plate": 3507,
+      "drive plate to top plate": 2887,
+      "rear wall to top plate": 1274,
+      "outer arm to top plate": 751,
+      "outer arm to rear wall": 1396
+     }
+    },
+    "reversed": {
+     "mpa": 62.0,
+     "at": [-28.1, 30.0, -32.2],
+     "pitch": 38,
+     "flexion": 20.0,
+     "foot_n": [
+      [21, 37, 43],
+      [42, -73, 84]
+     ],
+     "outer arm_moves_mm": 0.302
+    }
+   }
+  }
+ },
+ "crank": {
+  "made_for": {
+   "crank, TR-L-401": [10770.604, 6326.261, -16.25, 38.8, -16.25, 16.25, 0.0, 25.0, 7.391, -0.016, 11.125, 793.444, -63.148, 674.0, 57.505, 15.0, -69.233, 52.419, -15.0, -47.458],
+   "peak": [21659402],
+   "stumble": [54352238],
+   "foot": [176227],
+   "stop": [346012],
+   "hard stop": [835352],
+   "reversed": [9106824]
+  },
+  "glued": {
+   "nodes": 53126,
+   "last_change": 0.02,
+   "cases": {
+    "peak": {
+     "mpa": 112.0,
+     "at": [73.5, 12.2, -67.2],
+     "pitch": -38,
+     "flexion": -47,
+     "foot_n": [0, 0, 0],
+     "pin_moves_mm": 0.029,
+     "left_out_mpa": 157.6,
+     "screws_n": {}
+    },
+    "stumble": {
+     "mpa": 410.8,
+     "at": [73.5, 12.2, -67.2],
+     "pitch": -38,
+     "flexion": -47,
+     "foot_n": [0, 0, 0],
+     "pin_moves_mm": 0.107,
+     "left_out_mpa": 577.8,
+     "screws_n": {}
+    },
+    "foot": {
+     "mpa": 163.8,
+     "at": [73.5, 12.2, -67.2],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, 75, 250],
+     "pin_moves_mm": 0.046,
+     "left_out_mpa": 187.2,
+     "screws_n": {}
+    },
+    "stop": {
+     "mpa": 109.6,
+     "at": [73.5, 12.2, -67.2],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [0, 0, 0],
+     "pin_moves_mm": 0.028,
+     "left_out_mpa": 164.2,
+     "screws_n": {}
+    },
+    "hard stop": {
+     "mpa": 275.8,
+     "at": [73.5, 12.2, -67.2],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [0, 0, 0],
+     "pin_moves_mm": 0.071,
+     "left_out_mpa": 413.3,
+     "screws_n": {}
+    },
+    "reversed": {
+     "mpa": 56.0,
+     "at": [73.5, 12.2, -67.2],
+     "pitch": -38,
+     "flexion": -47,
+     "foot_n": [
+      [0, 0, 0],
+      [0, 0, 0]
+     ],
+     "pin_moves_mm": 0.015
+    }
+   }
+  }
+ },
+ "hip": {
+  "made_for": {
+   "roll plate, TR-L-102": [19941.574, 14615.161, -56.0, 41.7, -41.735, 41.735, 0.0, 6.0, -18.815, -1.51, 2.71, -6418.001, -548.216, 984.0, -45.0, -64.0, 0.0, -15.0, -54.0, 20.0],
+   "roll out stop, TR-L-104": [3277.563, 2045.796, -9.5, 8.5, -0.0, 19.0, 0.0, 14.0, -0.728, 7.705, 6.924, -4.5, 36.3, 84.0, -39.0, -91.197, -38.866, -9.0, -89.612, -16.562],
+   "roll in stop, TR-L-105": [3216.886, 2046.759, -8.5, 9.5, -0.0, 19.0, 0.0, 14.0, 0.741, 7.612, 6.922, 4.5, 36.3, 84.0, -39.0, -91.197, 38.866, -9.0, -108.089, 24.216],
+   "spine, TR-L-101": [26080.067, 15734.103, -39.0, 42.0, -34.0, 36.0, 0.0, 10.0, 1.479, 2.563, 5.325, 830.0, 180.0, 340.0, 0.0, -110.0, 0.0, 10.0, -140.0, 20.0],
+   "front bulkhead, TR-L-103": [7148.381, 5621.608, -56.0, 9.5, -34.0, 34.0, 0.0, 5.0, -30.88, 0.0, 2.423, -1117.0, 22.5, 140.0, 42.0, -64.0, 0.0, 72.0, -54.0, 20.0],
+   "peak": [25764986],
+   "stumble": [44142250],
+   "foot": [349435],
+   "stop": [1169846],
+   "hard stop": [2374429],
+   "fall": [13419094],
+   "reversed": [10118255]
+  },
+  "glued": {
+   "nodes": 76140,
+   "last_change": 0.005,
+   "cases": {
+    "peak": {
+     "mpa": 134.1,
+     "at": [-20.4, -110.0, 30.5],
+     "pitch": -38,
+     "flexion": -47,
+     "foot_n": [-155, 89, 179],
+     "front bearing_moves_mm": 0.216,
+     "left_out_mpa": 129.3,
+     "screws_n": {
+      "roll plate to spine": 1702,
+      "front bulkhead to spine": 293
+     }
+    },
+    "stumble": {
+     "mpa": 203.2,
+     "at": [-39.0, -107.1, -22.1],
+     "pitch": 0.0,
+     "flexion": -25.0,
+     "foot_n": [-284, -144, 951],
+     "front bearing_moves_mm": 0.294,
+     "left_out_mpa": 184.7,
+     "screws_n": {
+      "roll plate to spine": 2085,
+      "front bulkhead to spine": 603
+     }
+    },
+    "foot": {
+     "mpa": 127.5,
+     "at": [-19.5, -110.0, 30.5],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, 75, 250],
+     "front bearing_moves_mm": 0.128,
+     "left_out_mpa": 120.2,
+     "screws_n": {
+      "roll plate to spine": 1171,
+      "front bulkhead to spine": 252
+     }
+    },
+    "stop": {
+     "mpa": 112.1,
+     "at": [-39.0, -107.1, -22.1],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [149, 0, 22],
+     "front bearing_moves_mm": 0.153,
+     "left_out_mpa": 123.1,
+     "screws_n": {
+      "roll plate to spine": 899,
+      "front bulkhead to spine": 302
+     }
+    },
+    "hard stop": {
+     "mpa": 219.4,
+     "at": [-39.0, -107.9, -21.8],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, 228, 0],
+     "front bearing_moves_mm": 0.15,
+     "left_out_mpa": 309.9,
+     "screws_n": {
+      "roll plate to spine": 2262,
+      "front bulkhead to spine": 294
+     }
+    },
+    "fall": {
+     "mpa": 374.1,
+     "at": [-20.4, -110.0, 30.5],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [396, -1133, 0],
+     "front bearing_moves_mm": 0.688,
+     "left_out_mpa": 455.8,
+     "screws_n": {
+      "roll plate to spine": 4536,
+      "front bulkhead to spine": 873
+     }
+    },
+    "reversed": {
+     "mpa": 47.1,
+     "at": [-20.4, -110.0, 30.5],
+     "pitch": -38,
+     "flexion": -25.0,
+     "foot_n": [
+      [-110, 0, 110],
+      [0, -47, 47]
+     ],
+     "front bearing_moves_mm": 0.076
+    }
+   }
+  },
+  "sliding": {
+   "nodes": 80958,
+   "last_change": 0.02,
+   "cases": {
+    "peak": {
+     "mpa": 173.7,
+     "at": [-14.6, -110.2, -4.7],
+     "pitch": 38,
+     "flexion": 36,
+     "foot_n": [0, 142, 142],
+     "front bearing_moves_mm": 0.314,
+     "left_out_mpa": 893.2,
+     "screws_n": {
+      "roll plate to spine": 2092,
+      "front bulkhead to spine": 253
+     }
+    },
+    "stumble": {
+     "mpa": 276.5,
+     "at": [40.4, -114.9, 19.9],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [0, -264, 876],
+     "front bearing_moves_mm": 0.617,
+     "left_out_mpa": 1851.1,
+     "screws_n": {
+      "roll plate to spine": 3411,
+      "front bulkhead to spine": 502
+     }
+    },
+    "foot": {
+     "mpa": 195.1,
+     "at": [-14.6, -110.2, -4.7],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, 75, 250],
+     "front bearing_moves_mm": 0.27,
+     "left_out_mpa": 952.1,
+     "screws_n": {
+      "roll plate to spine": 2397,
+      "front bulkhead to spine": 207
+     }
+    },
+    "stop": {
+     "mpa": 140.2,
+     "at": [40.4, -114.1, 19.7],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [149, 0, 22],
+     "front bearing_moves_mm": 0.321,
+     "left_out_mpa": 971.9,
+     "screws_n": {
+      "roll plate to spine": 1179,
+      "front bulkhead to spine": 246
+     }
+    },
+    "hard stop": {
+     "mpa": 300.0,
+     "at": [-39.0, -108.0, -21.8],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, 228, 0],
+     "front bearing_moves_mm": 0.315,
+     "left_out_mpa": 1384.9,
+     "screws_n": {
+      "roll plate to spine": 2819,
+      "front bulkhead to spine": 242
+     }
+    },
+    "fall": {
+     "mpa": 443.9,
+     "at": [-20.9, -110.0, 30.4],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [396, -1133, 0],
+     "front bearing_moves_mm": 0.789,
+     "left_out_mpa": 1609.3,
+     "screws_n": {
+      "roll plate to spine": 5354,
+      "front bulkhead to spine": 996
+     }
+    },
+    "reversed": {
+     "mpa": 59.4,
+     "at": [-20.6, -110.0, 30.5],
+     "pitch": 0.0,
+     "flexion": -47,
+     "foot_n": [
+      [-78, 0, 156],
+      [19, -32, 37]
+     ],
+     "front bearing_moves_mm": 0.12
+    }
+   }
+  }
+ },
+ "foot": {
+  "made_for": {
+   "foot core, TR-L-601": [31818.239, 16918.774, -41.206, 41.206, -21.206, 21.206, -22.5, 7.6, -0.214, -0.0, -11.945, 0.0, 17.2, 0.0, 0.0, 0.0, -284.0, 10.0, 20.0, -254.0],
+   "peak": [53432286],
+   "stumble": [81159993],
+   "foot": [785708],
+   "stop": [317036],
+   "hard stop": [244015],
+   "reversed": [20477448]
+  },
+  "glued": {
+   "nodes": 53456,
+   "last_change": 0.028,
+   "cases": {
+    "peak": {
+     "mpa": 16.6,
+     "at": [-22.9, 5.4, -284.1],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [0, -193, 193],
+     "front end_moves_mm": 0.357,
+     "left_out_mpa": 23.4,
+     "screws_n": {}
+    },
+    "stumble": {
+     "mpa": 33.2,
+     "at": [-25.6, -0.2, -285.5],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -277, 916],
+     "front end_moves_mm": 0.624,
+     "left_out_mpa": 42.8,
+     "screws_n": {}
+    },
+    "foot": {
+     "mpa": 11.5,
+     "at": [-3.7, 9.4, -287.7],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [100, 75, 250],
+     "front end_moves_mm": 0.158,
+     "left_out_mpa": 16.2,
+     "screws_n": {}
+    },
+    "stop": {
+     "mpa": 8.3,
+     "at": [7.2, -9.0, -289.7],
+     "pitch": 0.0,
+     "flexion": 40,
+     "foot_n": [-51, 0, 141],
+     "front end_moves_mm": 0.133,
+     "left_out_mpa": 12.5,
+     "screws_n": {}
+    },
+    "hard stop": {
+     "mpa": 14.0,
+     "at": [-6.6, 9.2, -288.8],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -228, 0],
+     "front end_moves_mm": 0.336,
+     "left_out_mpa": 16.2,
+     "screws_n": {}
+    },
+    "reversed": {
+     "mpa": 4.8,
+     "at": [-22.9, 5.4, -284.1],
+     "pitch": 38,
+     "flexion": 0.0,
+     "foot_n": [
+      [-17, 30, 35],
+      [110, -63, 127]
+     ],
+     "front end_moves_mm": 0.148
+    }
+   }
+  }
+ },
+ "crank_x6": {
+  "made_for": {
+   "crank, TR-L-402": [16148.454, 9888.544, -28.0, 38.8, -28.0, 28.0, -2.5, 25.0, 5.561, -0.0, 7.805, 918.246, -447.375, 1042.5, 57.505, 15.0, -69.233, 52.419, -15.0, -47.458],
+   "peak": [21659402],
+   "stumble": [54352238],
+   "foot": [176227],
+   "stop": [346012],
+   "hard stop": [835352],
+   "reversed": [9106824]
+  },
+  "glued": {
+   "nodes": 31066,
+   "last_change": 0.044,
+   "cases": {
+    "peak": {
+     "mpa": 83.9,
+     "at": [83.1, 11.1, -56.9],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [0, 0, 260],
+     "pin_moves_mm": 0.01,
+     "left_out_mpa": 174.1,
+     "screws_n": {}
+    },
+    "stumble": {
+     "mpa": 307.8,
+     "at": [83.1, 11.1, -56.9],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [-73, -110, 842],
+     "pin_moves_mm": 0.035,
+     "left_out_mpa": 638.5,
+     "screws_n": {}
+    },
+    "foot": {
+     "mpa": 128.2,
+     "at": [83.1, 11.1, -56.9],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, 75, 250],
+     "pin_moves_mm": 0.014,
+     "left_out_mpa": 244.0,
+     "screws_n": {}
+    },
+    "stop": {
+     "mpa": 81.6,
+     "at": [83.1, 11.1, -56.9],
+     "pitch": 0.0,
+     "flexion": 40,
+     "foot_n": [0, 0, 0],
+     "pin_moves_mm": 0.009,
+     "left_out_mpa": 173.8,
+     "screws_n": {}
+    },
+    "hard stop": {
+     "mpa": 205.4,
+     "at": [83.1, 11.1, -56.9],
+     "pitch": 0.0,
+     "flexion": 40,
+     "foot_n": [0, 0, 0],
+     "pin_moves_mm": 0.024,
+     "left_out_mpa": 437.4,
+     "screws_n": {}
+    },
+    "reversed": {
+     "mpa": 42.0,
+     "at": [83.1, 11.1, -56.9],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [
+      [0, 0, 130],
+      [0, 0, 0]
+     ],
+     "pin_moves_mm": 0.005
+    }
+   }
+  }
+ },
+ "upper_link_x6": {
+  "made_for": {
+   "outer plate, TR-L-305": [48296.841, 39202.864, -18.0, 234.022, -54.71, 42.05, 0.0, 6.0, 99.538, -0.246, 2.438, 46690.082, -3262.839, 1058.0, 0.0, 18.0, 0.0, 21.775, -12.0, 5.086],
+   "link frame, TR-L-306": [19384.979, 14375.071, 19.371, 163.759, -33.073, 37.258, 0.0, 26.0, 75.485, -9.689, 13.0, 544.43, -68.905, 0.0, 0.0, 13.0, 0.0, 21.775, -17.0, 5.086],
+   "straight stop, TR-L-304": [4106.832, 2436.465, -9.3, 9.3, -0.0, 16.0, 0.0, 26.0, -0.0, 6.945, 13.0, 0.0, 3.7, 0.0, 152.131, 13.0, -169.921, 130.671, -17.0, -163.637],
+   "inner plate, TR-L-302": [36087.187, 38385.78, -21.5, 234.022, -33.178, 42.0, -0.0, 6.0, 100.281, 3.596, 3.923, 14033.282, -921.504, 152.5, 0.0, -12.0, 0.0, 21.775, -42.0, 5.086],
+   "peak": [80682219],
+   "stumble": [108805846],
+   "foot": [1151229],
+   "stop": [1910439],
+   "hard stop": [5831474],
+   "fall": [4768929],
+   "reversed": [32077542]
+  },
+  "glued": {
+   "nodes": 183207,
+   "last_change": 0.128,
+   "cases": {
+    "peak": {
+     "mpa": 196.1,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": 38,
+     "flexion": 36,
+     "foot_n": [0, -180, 180],
+     "knee_moves_mm": 0.711,
+     "left_out_mpa": 1534.8,
+     "screws_n": {}
+    },
+    "stumble": {
+     "mpa": 327.8,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -277, 916],
+     "knee_moves_mm": 1.119,
+     "left_out_mpa": 2613.4,
+     "screws_n": {}
+    },
+    "foot": {
+     "mpa": 137.5,
+     "at": [4.8, -12.0, -27.7],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, -75, 250],
+     "knee_moves_mm": 0.501,
+     "left_out_mpa": 953.5,
+     "screws_n": {}
+    },
+    "stop": {
+     "mpa": 90.5,
+     "at": [-14.3, -12.0, -16.9],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -91, 0],
+     "knee_moves_mm": 0.31,
+     "left_out_mpa": 761.7,
+     "screws_n": {}
+    },
+    "hard stop": {
+     "mpa": 402.5,
+     "at": [-11.7, -12.2, -23.2],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [769, 0, 116],
+     "knee_moves_mm": 1.605,
+     "left_out_mpa": 1951.2,
+     "screws_n": {}
+    },
+    "fall": {
+     "mpa": 424.9,
+     "at": [1.7, 18.0, -11.2],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [280, -1133, -280],
+     "knee_moves_mm": 3.358,
+     "left_out_mpa": 3029.3,
+     "screws_n": {}
+    },
+    "reversed": {
+     "mpa": 60.9,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [
+      [20, 34, 39],
+      [-37, -63, 73]
+     ],
+     "knee_moves_mm": 0.293
+    }
+   }
+  },
+  "sliding": {
+   "nodes": 186596,
+   "last_change": 0.021,
+   "cases": {
+    "peak": {
+     "mpa": 193.9,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": 38,
+     "flexion": 36,
+     "foot_n": [0, -180, 180],
+     "knee_moves_mm": 0.72,
+     "left_out_mpa": 1663.9,
+     "screws_n": {}
+    },
+    "stumble": {
+     "mpa": 324.0,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -277, 916],
+     "knee_moves_mm": 1.135,
+     "left_out_mpa": 2703.5,
+     "screws_n": {}
+    },
+    "foot": {
+     "mpa": 136.0,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [-100, -75, 250],
+     "knee_moves_mm": 0.508,
+     "left_out_mpa": 1035.2,
+     "screws_n": {}
+    },
+    "stop": {
+     "mpa": 91.2,
+     "at": [-14.3, -12.0, -16.9],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [0, -91, 0],
+     "knee_moves_mm": 0.315,
+     "left_out_mpa": 765.9,
+     "screws_n": {}
+    },
+    "hard stop": {
+     "mpa": 403.5,
+     "at": [-11.7, -12.2, -23.2],
+     "pitch": 0.0,
+     "flexion": -51,
+     "foot_n": [769, 0, 116],
+     "knee_moves_mm": 1.629,
+     "left_out_mpa": 2106.0,
+     "screws_n": {}
+    },
+    "fall": {
+     "mpa": 429.5,
+     "at": [1.7, 18.0, -11.2],
+     "pitch": 0.0,
+     "flexion": 0.0,
+     "foot_n": [280, -1133, -280],
+     "knee_moves_mm": 3.438,
+     "left_out_mpa": 3049.2,
+     "screws_n": {}
+    },
+    "reversed": {
+     "mpa": 60.3,
+     "at": [4.9, -12.0, -28.0],
+     "pitch": -38,
+     "flexion": 36,
+     "foot_n": [
+      [20, 34, 39],
+      [-37, -63, 73]
+     ],
+     "knee_moves_mm": 0.297
+    }
+   }
+  }
+ }
+}

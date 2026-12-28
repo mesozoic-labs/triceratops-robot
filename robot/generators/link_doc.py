@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """firmware/LINK.md: the message tables for people."""
 
 from __future__ import annotations
@@ -44,7 +48,10 @@ def render(_robot: dict) -> str:
         "so a zero always marks its end.",
         "",
         "The usual order: `Hello`, `SelectProfile`, then a `Request` to arm. After that `Command` must arrive at least "
-        "every `host_timeout`, or the robot sits down.",
+        "every `host_timeout`, or the robot sits down. While no motor works, send `Hello` twice a second: a board that has "
+        "heard nothing for `host_gone`, or for the shorter `silence` of `SelectProfile`, takes its permit back, and the "
+        "contactor opens. The next message brings the permit back, but not the power: a person has to press START. These "
+        "times stand in `robot/robot.yaml`.",
         "",
         "## Header",
         "",

@@ -1,0 +1,1153 @@
+{
+  "note": "Written by cad/head/build.py from the drawing. Grams are calculated or estimated, nothing was weighed. usd: low, likely and high estimate for all pieces, without tax and shipping. entries: what robot/expression.yaml lists.",
+  "made": {
+    "TR-H-101": {
+      "name": "Foot plate",
+      "quantity": 1,
+      "material": "S235 steel",
+      "how": "laser cut",
+      "stock": "Sheet 2 mm",
+      "file": "machine/head/TR-H-101_foot_plate.pdf",
+      "grams_each": 74.3,
+      "usd": [
+        9.24,
+        17.6,
+        30.37
+      ],
+      "where": {
+        "foot": 1
+      }
+    },
+    "TR-H-102": {
+      "name": "Base of the neck",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-102_base_of_the_neck.step",
+      "grams_each": 64.5,
+      "usd": [
+        16.96,
+        28.31,
+        54.08
+      ],
+      "where": {
+        "foot": 1
+      }
+    },
+    "TR-H-103": {
+      "name": "Cradle",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-103_cradle.step",
+      "grams_each": 26.3,
+      "usd": [
+        7.51,
+        12.44,
+        23.83
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-104": {
+      "name": "Yaw plate",
+      "quantity": 1,
+      "material": "6061-T6 aluminium",
+      "how": "milled",
+      "stock": "Plate 6 mm",
+      "file": "machine/head/TR-H-104_yaw_plate.pdf",
+      "grams_each": 27.2,
+      "usd": [
+        25.0,
+        45.0,
+        90.0
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-105": {
+      "name": "Tube block",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-105_tube_block.step",
+      "grams_each": 9.4,
+      "usd": [
+        3.33,
+        5.42,
+        10.47
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-106": {
+      "name": "Roll tube",
+      "quantity": 1,
+      "material": "6061-T6 aluminium",
+      "how": "turned",
+      "stock": "Round bar 25 mm",
+      "file": "machine/head/TR-H-106_roll_tube.pdf",
+      "grams_each": 15.0,
+      "usd": [
+        20.0,
+        40.0,
+        80.0
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-107": {
+      "name": "Cage with clutch ring",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-107_cage_with_clutch_ring.step",
+      "grams_each": 7.8,
+      "usd": [
+        2.93,
+        4.74,
+        9.18
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-108": {
+      "name": "Clutch disc",
+      "quantity": 4,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-108_clutch_disc.step",
+      "grams_each": 1.6,
+      "usd": [
+        5.54,
+        8.58,
+        16.91
+      ],
+      "where": {
+        "head": 4
+      }
+    },
+    "TR-H-109": {
+      "name": "Clutch lever",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-109_clutch_lever.step",
+      "grams_each": 2.6,
+      "usd": [
+        3.27,
+        5.13,
+        10.05
+      ],
+      "where": {
+        "head": 2
+      }
+    },
+    "TR-H-110": {
+      "name": "Pitch link",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-110_pitch_link.step",
+      "grams_each": 3.8,
+      "usd": [
+        3.87,
+        6.15,
+        11.99
+      ],
+      "where": {
+        "head": 2
+      }
+    },
+    "TR-H-111": {
+      "name": "Yaw link",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-111_yaw_link.step",
+      "grams_each": 1.5,
+      "usd": [
+        2.73,
+        4.23,
+        8.34
+      ],
+      "where": {
+        "head": 2
+      }
+    },
+    "TR-H-112": {
+      "name": "Spring hook",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-112_spring_hook.step",
+      "grams_each": 1.2,
+      "usd": [
+        1.3,
+        2.0,
+        3.95
+      ],
+      "where": {
+        "foot": 1
+      }
+    },
+    "TR-H-113": {
+      "name": "Test arm",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-113_test_arm.step",
+      "grams_each": 10.8,
+      "usd": [
+        3.66,
+        5.97,
+        11.52
+      ],
+      "where": {
+        "tool": 1
+      }
+    },
+    "TR-H-201": {
+      "name": "Core of the skull",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-201_core_of_the_skull.step",
+      "grams_each": 94.3,
+      "usd": [
+        24.33,
+        40.7,
+        77.66
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-202": {
+      "name": "Hub cap",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-202_hub_cap.step",
+      "grams_each": 10.4,
+      "usd": [
+        3.57,
+        5.82,
+        11.24
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-203": {
+      "name": "Brake pad",
+      "quantity": 1,
+      "material": "TPU (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-203_brake_pad.step",
+      "grams_each": 0.2,
+      "usd": [
+        1.46,
+        2.2,
+        4.39
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-301": {
+      "name": "Jaw frame",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-301_jaw_frame.step",
+      "grams_each": 35.4,
+      "usd": [
+        9.75,
+        16.21,
+        31.01
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-302": {
+      "name": "Jaw lever",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-302_jaw_lever.step",
+      "grams_each": 3.4,
+      "usd": [
+        1.84,
+        2.91,
+        5.68
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-303": {
+      "name": "Jaw link",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-303_jaw_link.step",
+      "grams_each": 0.8,
+      "usd": [
+        1.2,
+        1.83,
+        3.64
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-401": {
+      "name": "Eye bracket, left",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-401_eye_bracket_left.step",
+      "grams_each": 16.6,
+      "usd": [
+        5.1,
+        8.39,
+        16.13
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-402": {
+      "name": "Eye bracket, right",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-402_eye_bracket_right.step",
+      "grams_each": 16.6,
+      "usd": [
+        5.1,
+        8.39,
+        16.13
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-403": {
+      "name": "Lid",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-403_lid.step",
+      "grams_each": 3.0,
+      "usd": [
+        3.47,
+        5.47,
+        10.7
+      ],
+      "where": {
+        "head": 2
+      }
+    },
+    "TR-H-404": {
+      "name": "Display ring",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-404_display_ring.step",
+      "grams_each": 1.0,
+      "usd": [
+        2.52,
+        3.87,
+        7.66
+      ],
+      "where": {
+        "head": 2
+      }
+    },
+    "TR-H-405": {
+      "name": "Lid driver",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-405_lid_driver.step",
+      "grams_each": 1.2,
+      "usd": [
+        2.58,
+        3.97,
+        7.84
+      ],
+      "where": {
+        "head": 2
+      }
+    },
+    "TR-H-406": {
+      "name": "Brow shaft",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-406_brow_shaft.step",
+      "grams_each": 2.8,
+      "usd": [
+        3.37,
+        5.31,
+        10.39
+      ],
+      "where": {
+        "head": 2
+      }
+    },
+    "TR-H-407": {
+      "name": "Brow fork",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-407_brow_fork.step",
+      "grams_each": 1.5,
+      "usd": [
+        2.73,
+        4.23,
+        8.33
+      ],
+      "where": {
+        "head": 2
+      }
+    },
+    "TR-H-408": {
+      "name": "Brow crank",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-408_brow_crank.step",
+      "grams_each": 1.6,
+      "usd": [
+        2.81,
+        4.36,
+        8.6
+      ],
+      "where": {
+        "head": 2
+      }
+    },
+    "TR-H-409": {
+      "name": "Brow, left",
+      "quantity": 1,
+      "material": "TPU (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-409_brow_left.step",
+      "grams_each": 4.3,
+      "usd": [
+        2.76,
+        4.38,
+        8.55
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-410": {
+      "name": "Brow, right",
+      "quantity": 1,
+      "material": "TPU (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-410_brow_right.step",
+      "grams_each": 4.3,
+      "usd": [
+        2.76,
+        4.38,
+        8.55
+      ],
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-601": {
+      "name": "Base plate",
+      "quantity": 1,
+      "material": "S235 steel",
+      "how": "laser cut",
+      "stock": "Plate 6 mm or 1/4 inch",
+      "file": "machine/head/TR-H-601_base_plate.pdf",
+      "grams_each": 5977.9,
+      "usd": [
+        40.31,
+        66.64,
+        114.62
+      ],
+      "where": {
+        "stand": 1
+      }
+    },
+    "TR-H-602": {
+      "name": "Port plate",
+      "quantity": 1,
+      "material": "6061-T6 aluminium",
+      "how": "laser cut",
+      "stock": "Plate 6 mm or 1/4 inch",
+      "file": "machine/head/TR-H-602_port_plate.pdf",
+      "grams_each": 106.3,
+      "usd": [
+        14.08,
+        21.67,
+        34.67
+      ],
+      "where": {
+        "stand": 1
+      }
+    },
+    "TR-H-603": {
+      "name": "Cheek",
+      "quantity": 2,
+      "material": "plywood",
+      "how": "laser cut",
+      "stock": "Birch plywood 6 mm or 1/4 inch",
+      "file": "machine/head/TR-H-603_cheek.pdf",
+      "grams_each": 112.3,
+      "usd": [
+        19.98,
+        30.74,
+        49.18
+      ],
+      "where": {
+        "stand": 2
+      }
+    },
+    "TR-H-604": {
+      "name": "Front panel",
+      "quantity": 1,
+      "material": "plywood",
+      "how": "laser cut",
+      "stock": "Birch plywood 6 mm or 1/4 inch",
+      "file": "machine/head/TR-H-604_front_panel.pdf",
+      "grams_each": 40.9,
+      "usd": [
+        8.29,
+        12.75,
+        20.4
+      ],
+      "where": {
+        "stand": 1
+      }
+    },
+    "TR-H-605": {
+      "name": "Rear panel",
+      "quantity": 1,
+      "material": "plywood",
+      "how": "laser cut",
+      "stock": "Birch plywood 6 mm or 1/4 inch",
+      "file": "machine/head/TR-H-605_rear_panel.pdf",
+      "grams_each": 47.5,
+      "usd": [
+        7.32,
+        11.26,
+        18.01
+      ],
+      "where": {
+        "stand": 1
+      }
+    },
+    "TR-H-606": {
+      "name": "Button panel",
+      "quantity": 1,
+      "material": "6061-T6 aluminium",
+      "how": "laser cut",
+      "stock": "Sheet 3 mm or 1/8 inch",
+      "file": "machine/head/TR-H-606_button_panel.pdf",
+      "grams_each": 101.7,
+      "usd": [
+        8.7,
+        13.39,
+        21.42
+      ],
+      "where": {
+        "stand": 1
+      }
+    },
+    "TR-H-607": {
+      "name": "Corner block",
+      "quantity": 8,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-607_corner_block.step",
+      "grams_each": 3.8,
+      "usd": [
+        15.45,
+        24.52,
+        47.84
+      ],
+      "where": {
+        "stand": 8
+      }
+    },
+    "TR-H-608": {
+      "name": "Voice box",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-608_voice_box.step",
+      "grams_each": 71.6,
+      "usd": [
+        18.72,
+        31.27,
+        59.7
+      ],
+      "where": {
+        "stand": 1
+      }
+    },
+    "TR-H-609": {
+      "name": "Grille with name",
+      "quantity": 1,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-609_grille_with_name.step",
+      "grams_each": 20.4,
+      "usd": [
+        6.05,
+        9.99,
+        19.17
+      ],
+      "where": {
+        "stand": 1
+      }
+    },
+    "TR-H-610": {
+      "name": "Board post",
+      "quantity": 2,
+      "material": "PA12 nylon (MJF)",
+      "how": "printed",
+      "stock": "",
+      "file": "print/head/skeleton/TR-H-610_board_post.step",
+      "grams_each": 7.8,
+      "usd": [
+        5.86,
+        9.48,
+        18.35
+      ],
+      "where": {
+        "stand": 2
+      }
+    }
+  },
+  "bought": {
+    "6704-2RS": {
+      "text": "Ball bearing 6704-2RS, 20 × 27 × 4",
+      "quantity": 2,
+      "grams_each": 6.5,
+      "where": {
+        "head": 2
+      }
+    },
+    "688ZZ": {
+      "text": "Ball bearing 688ZZ, 8 × 16 × 5",
+      "quantity": 2,
+      "grams_each": 3.7,
+      "where": {
+        "head": 2
+      }
+    },
+    "693ZZ": {
+      "text": "Ball bearing 693ZZ, 3 × 8 × 4",
+      "quantity": 10,
+      "grams_each": 0.8,
+      "where": {
+        "head": 10
+      }
+    },
+    "DIN2093-8x3.2x0.2": {
+      "text": "Disc spring 8 × 3.2 × 0.2, DIN 2093",
+      "quantity": 12,
+      "grams_each": 0.09,
+      "where": {
+        "head": 12
+      }
+    },
+    "DIN2093-8x3.2x0.3": {
+      "text": "Disc spring 8 × 3.2 × 0.3, DIN 2093",
+      "quantity": 34,
+      "grams_each": 0.15,
+      "where": {
+        "head": 34
+      }
+    },
+    "DIN988-8x14x1": {
+      "text": "Shim 8 × 14 × 1, DIN 988",
+      "quantity": 1,
+      "grams_each": 0.81,
+      "where": {
+        "head": 1
+      }
+    },
+    "DMA45-4": {
+      "text": "Loudspeaker Dayton Audio DMA45-4, 1.5 inch, 4 ohm, flange 46 × 46",
+      "quantity": 1,
+      "grams_each": 68.0,
+      "where": {
+        "stand": 1
+      }
+    },
+    "F686ZZ": {
+      "text": "Ball bearing F686ZZ, 6 × 13 × 5, flange 15",
+      "quantity": 2,
+      "grams_each": 2.9,
+      "where": {
+        "foot": 2
+      }
+    },
+    "ISO10642-M3x10-10.9": {
+      "text": "Flat head screw M3 × 10, hex socket, ISO 10642, 10.9",
+      "quantity": 4,
+      "grams_each": 0.71,
+      "where": {
+        "foot": 4
+      }
+    },
+    "ISO10642-M5x20-10.9": {
+      "text": "Flat head screw M5 × 20, hex socket, ISO 10642, 10.9",
+      "quantity": 6,
+      "grams_each": 3.83,
+      "where": {
+        "stand": 6
+      }
+    },
+    "ISO4026-M4x6-45H": {
+      "text": "Set screw M4 × 6, flat end, ISO 4026",
+      "quantity": 1,
+      "grams_each": 0.53,
+      "where": {
+        "head": 1
+      }
+    },
+    "ISO4032-M3-8": {
+      "text": "Nut M3, ISO 4032",
+      "quantity": 57,
+      "grams_each": 0.36,
+      "where": {
+        "foot": 4,
+        "head": 49,
+        "stand": 4
+      }
+    },
+    "ISO4032-M4-8": {
+      "text": "Nut M4, ISO 4032",
+      "quantity": 10,
+      "grams_each": 0.75,
+      "where": {
+        "foot": 1,
+        "head": 9
+      }
+    },
+    "ISO4032-M5-8": {
+      "text": "Nut M5, ISO 4032",
+      "quantity": 29,
+      "grams_each": 1.32,
+      "where": {
+        "foot": 1,
+        "head": 2,
+        "stand": 26
+      }
+    },
+    "ISO4032-M6-8": {
+      "text": "Nut M6, ISO 4032",
+      "quantity": 1,
+      "grams_each": 2.38,
+      "where": {
+        "head": 1
+      }
+    },
+    "ISO4035-M5-04": {
+      "text": "Thin nut M5, ISO 4035",
+      "quantity": 2,
+      "grams_each": 0.76,
+      "where": {
+        "head": 2
+      }
+    },
+    "ISO4762-M3x10-12.9": {
+      "text": "Socket head screw M3 × 10, ISO 4762, 12.9",
+      "quantity": 24,
+      "grams_each": 1.05,
+      "where": {
+        "head": 20,
+        "stand": 4
+      }
+    },
+    "ISO4762-M3x12-12.9": {
+      "text": "Socket head screw M3 × 12, ISO 4762, 12.9",
+      "quantity": 12,
+      "grams_each": 1.16,
+      "where": {
+        "head": 12
+      }
+    },
+    "ISO4762-M3x16-12.9": {
+      "text": "Socket head screw M3 × 16, ISO 4762, 12.9",
+      "quantity": 5,
+      "grams_each": 1.38,
+      "where": {
+        "head": 5
+      }
+    },
+    "ISO4762-M4x10-12.9": {
+      "text": "Socket head screw M4 × 10, ISO 4762, 12.9",
+      "quantity": 3,
+      "grams_each": 2.07,
+      "where": {
+        "head": 3
+      }
+    },
+    "ISO4762-M4x20-12.9": {
+      "text": "Socket head screw M4 × 20, ISO 4762, 12.9",
+      "quantity": 2,
+      "grams_each": 3.06,
+      "where": {
+        "head": 2
+      }
+    },
+    "ISO4762-M4x35-12.9": {
+      "text": "Socket head screw M4 × 35, ISO 4762, 12.9",
+      "quantity": 1,
+      "grams_each": 4.54,
+      "where": {
+        "foot": 1
+      }
+    },
+    "ISO4762-M5x20-12.9": {
+      "text": "Socket head screw M5 × 20, ISO 4762, 12.9",
+      "quantity": 21,
+      "grams_each": 5.04,
+      "where": {
+        "foot": 1,
+        "stand": 20
+      }
+    },
+    "ISO7089-M3-200HV": {
+      "text": "Washer M3, 200 HV",
+      "quantity": 2,
+      "grams_each": 0.12,
+      "where": {
+        "head": 2
+      }
+    },
+    "ISO7089-M5-200HV": {
+      "text": "Washer M5, 200 HV",
+      "quantity": 14,
+      "grams_each": 0.44,
+      "where": {
+        "stand": 14
+      }
+    },
+    "ISO7093-M3-200HV": {
+      "text": "Large washer M3, ISO 7093",
+      "quantity": 4,
+      "grams_each": 0.35,
+      "where": {
+        "head": 4
+      }
+    },
+    "ISO7379-6-M5x12-12.9": {
+      "text": "Shoulder screw, shoulder 6 × 12, thread M5, ISO 7379, 12.9",
+      "quantity": 4,
+      "grams_each": 6.76,
+      "where": {
+        "head": 4
+      }
+    },
+    "ISO7379-8-M6x25-12.9": {
+      "text": "Shoulder screw, shoulder 8 × 25, thread M6, ISO 7379, 12.9",
+      "quantity": 1,
+      "grams_each": 17.74,
+      "where": {
+        "head": 1
+      }
+    },
+    "ISO7380-M5x10-10.9": {
+      "text": "Button head screw M5 × 10, ISO 7380, 10.9",
+      "quantity": 4,
+      "grams_each": 2.65,
+      "where": {
+        "foot": 4
+      }
+    },
+    "PT-M2.6x5": {
+      "text": "Self-tapping screw for plastic M2.6 × 5, pan head",
+      "quantity": 10,
+      "grams_each": 0.52,
+      "where": {
+        "head": 4,
+        "foot": 6
+      }
+    },
+    "PT-M2x12": {
+      "text": "Self-tapping screw for plastic M2 × 12, pan head",
+      "quantity": 20,
+      "grams_each": 0.45,
+      "where": {
+        "head": 20
+      }
+    },
+    "PT-M2x6": {
+      "text": "Self-tapping screw for plastic M2 × 6, pan head",
+      "quantity": 28,
+      "grams_each": 0.31,
+      "where": {
+        "head": 28
+      }
+    },
+    "TR-H-703": {
+      "text": "Head board",
+      "quantity": 1,
+      "grams_each": 35.0,
+      "where": {
+        "head": 1
+      }
+    },
+    "TR-H-713": {
+      "text": "Stand board",
+      "quantity": 1,
+      "grams_each": 54.0,
+      "where": {
+        "stand": 1
+      }
+    },
+    "XC330-M288-T": {
+      "text": "Servo ROBOTIS XC330-M288-T",
+      "quantity": 2,
+      "grams_each": 23.0,
+      "where": {
+        "head": 2
+      }
+    },
+    "XC430-W240-T": {
+      "text": "Servo ROBOTIS XC430-W240-T",
+      "quantity": 1,
+      "grams_each": 65.0,
+      "where": {
+        "foot": 1
+      }
+    },
+    "XL330-M077-T": {
+      "text": "Servo ROBOTIS XL330-M077-T",
+      "quantity": 2,
+      "grams_each": 18.0,
+      "where": {
+        "head": 2
+      }
+    },
+    "XL330-M288-T": {
+      "text": "Servo ROBOTIS XL330-M288-T",
+      "quantity": 3,
+      "grams_each": 18.0,
+      "where": {
+        "head": 3
+      }
+    },
+    "YW1B-M1E10G": {
+      "text": "Start button, green, one closing contact (IDEC YW1B-M1E10G)",
+      "quantity": 1,
+      "grams_each": 40.0,
+      "where": {
+        "stand": 1
+      }
+    },
+    "YW1B-V4E02R": {
+      "text": "Stop button, red mushroom 40, latches, two breaking contacts (IDEC YW1B-V4E02R)",
+      "quantity": 1,
+      "grams_each": 60.0,
+      "where": {
+        "stand": 1
+      }
+    },
+    "half-ball-38": {
+      "text": "Half ball, clear acrylic, Ø38.1 (1 1/2 inch), flat side polished",
+      "quantity": 2,
+      "grams_each": 17.2,
+      "where": {
+        "head": 2
+      }
+    },
+    "pot-magnet-16": {
+      "text": "Pot magnet, neodymium, 16 × 5, countersunk hole for M3, about 45 to 50 N",
+      "quantity": 4,
+      "grams_each": 5.5,
+      "where": {
+        "foot": 4
+      }
+    },
+    "respeaker-lite": {
+      "text": "Voice board Seeed ReSpeaker Lite (USB, two microphones, amplifier)",
+      "quantity": 1,
+      "grams_each": 15.0,
+      "where": {
+        "stand": 1
+      }
+    },
+    "rubber-foot-22x10": {
+      "text": "Rubber foot, self-adhesive, Ø22 × 10",
+      "quantity": 4,
+      "grams_each": 4.0,
+      "where": {
+        "stand": 4
+      }
+    },
+    "spring-5-22-0.4": {
+      "text": "Tension spring 5 × 22 × 0.4 with hooks",
+      "quantity": 1,
+      "grams_each": 0.4,
+      "where": {
+        "head": 1
+      }
+    },
+    "spring-8-51-1": {
+      "text": "Tension spring 5/16 × 2 inch, wire 0.041 (7.9 × 50.8 × 1.04), stainless, with hooks",
+      "quantity": 1,
+      "grams_each": 5.5,
+      "where": {
+        "head": 1
+      }
+    },
+    "usb-hub": {
+      "text": "Small USB hub with a cable, three sockets or more, at most 100 × 40 × 20",
+      "quantity": 1,
+      "grams_each": 40.0,
+      "where": {
+        "stand": 1
+      }
+    },
+    "waveshare-1.28-lcd": {
+      "text": "Round display 1.28 inch, 240 x 240, GC9A01, with board (Waveshare 1.28inch LCD Module)",
+      "quantity": 2,
+      "grams_each": 12.0,
+      "where": {
+        "head": 2
+      }
+    },
+    "display-glue-uv": {
+      "text": "Clear glue for displays (LOCA), cures under UV light, a tube of 5 ml or more",
+      "quantity": 1,
+      "grams_each": 2.0,
+      "where": {
+        "head": 1
+      },
+      "not_drawn": true
+    },
+    "foam-tape-10x1": {
+      "text": "Foam tape, one side sticky, 10 mm wide, about 1 mm thick, 1 m",
+      "quantity": 1,
+      "grams_each": 1.0,
+      "where": {
+        "head": 1
+      },
+      "not_drawn": true
+    },
+    "cable-tie-2.5x100": {
+      "text": "Cable tie 2.5 × 100",
+      "quantity": 16,
+      "grams_each": 0.25,
+      "where": {
+        "head": 16
+      },
+      "not_drawn": true
+    },
+    "cord-2": {
+      "text": "Cord, polyester or nylon, 2 mm, 0.3 m: the lanyard",
+      "quantity": 1,
+      "grams_each": 2.0,
+      "where": {
+        "foot": 1
+      },
+      "not_drawn": true
+    },
+    "cord-shock-3": {
+      "text": "Elastic cord 3 mm, 0.5 m: holds the collar in its groove",
+      "quantity": 1,
+      "grams_each": 3.0,
+      "where": {
+        "foot": 1
+      },
+      "not_drawn": true
+    }
+  },
+  "entries": {
+    "brows": {
+      "kg": 0.0661,
+      "usd": 78.66
+    },
+    "eye_displays": {
+      "kg": 0.0584,
+      "usd": 60.9
+    },
+    "head_controller": {
+      "kg": 0.035,
+      "usd": 0.0
+    },
+    "head_frame": {
+      "kg": 0.2608,
+      "usd": 99.76
+    },
+    "jaw_servo": {
+      "kg": 0.018,
+      "usd": 28.0
+    },
+    "lid_servos": {
+      "kg": 0.036,
+      "usd": 54.98
+    },
+    "neck_foot": {
+      "kg": 0.1974,
+      "usd": 58.92
+    },
+    "neck_mechanics": {
+      "kg": 0.2182,
+      "usd": 379.86
+    },
+    "nod_servo": {
+      "kg": 0.065,
+      "usd": 138.0
+    },
+    "roll_servo": {
+      "kg": 0.023,
+      "usd": 103.39
+    },
+    "turn_servo": {
+      "kg": 0.023,
+      "usd": 103.39
+    }
+  }
+}

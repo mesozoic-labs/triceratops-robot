@@ -1,0 +1,124 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
+# Which pages of this repository https://mesozoiclabs.com/builds/triceratops shows, and in which order.
+#
+# Only names and places stand here. Words, prices and states stand in the files that are named, and the website copies
+# them as they are. After a change run
+#
+#     python docs/check_site.py
+#
+# A place is `file#heading`, written as in a link on GitHub, from the root of the repository.
+
+schema: mesozoic.guide/v1
+robot: triceratops              # the address of the robot. It never changes
+letters: TR                     # every part number of this robot begins with them, and no other robot may use them
+
+# Four pages about the whole robot. The overview has the address above, the others stand below it: /safety, /stages,
+# /changes. The page that `license` names stands there too: /license
+pages:
+  overview: docs/guide/README.md
+  safety: SAFETY.md
+  stages: docs/steps.md
+  changes: docs/CHANGES.md
+
+# One sentence of at most 155 characters for a page, by its address. Search engines and messengers show it. A chapter
+# without one takes the first sentence of "What you will have at the end".
+about:
+  overview: Build a walking Triceratops robot, 60 cm tall. What each stage costs, and what you can try today for free.
+  safety: What can hurt you while you build and test this robot, and what protects you. Read it before you buy anything.
+  stages: The robot in nine stages. What you have after each one, what it costs, and when to pay for the next.
+  changes: Have you ordered or built something? Here is what has changed since then, and what you do about it.
+  license: Who may build, change and sell this robot, and how to pass on the credit.
+  rig-parts: The order list for the motor rig, with prices, and what to look for if you buy another product.
+  before-you-start: Is a robot motor on your table something for you? What it takes in time, money, room and tools, and how to read a drawing.
+  order-the-rig: How to order the parts of the motor rig. What to ask the shops first, what can wait, and what to check when the parcels arrive.
+  order-made-parts: The metal plates and boards of the motor rig, with files for the workshop, a letter to a laser shop, and how to check each part.
+  set-up-the-computer: Set up a computer for the robot, and practice on motors that exist only inside it. You need no motor for that.
+  flash-the-teensy: Put the robot's program on a Teensy 4.1 and see that it answers your computer. You can try the same program without a Teensy first.
+  build-the-rig: Build the motor rig in small steps, with a drawing for each. One motor stands on a board, behind a clear sheet, with a red stop button.
+  wire-the-rig: Wire the 48 V box of the motor rig, with circuit diagrams, tests without power, and a red button that cuts the power.
+  set-up-the-drives: Give each new motor its name and its number, and keep a list of all settings with which it left the factory.
+  test-the-motors: Test a robot motor on your table. Does it come to rest when it is told to let go? And how much torque does it hold for good?
+  leg-stand: A stand for one hind leg of the robot, with a plate that feels how hard its foot presses, a clear sheet and two red buttons.
+  wire-the-leg: Wire the box that feeds the three motors of a leg with 48 V, with two red buttons that cut the power.
+  zero-and-test-the-leg: Find the zero of a robot leg, test its stop buttons, move it slowly, and see what its motors can carry.
+
+# The stages, from the first look to the finished robot. `parts/steps.yaml` calls them steps.
+stages:
+  data: parts/steps.json        # name, what it brings, state, costs: made by `python -m parts.steps --json`
+  table: docs/guide/README.md#the-stages      # the website puts its ladder in the place of this table and its picture
+  path:                         # one line for each stage in the data, in the same order
+    # ready    a stranger can do it today. Nothing may be ordered from the pages of a stage without this word
+    # block    its chapters, see below. `from: owner/repository` takes the block of that repository
+    # begin    for a stage without chapters: where it is described
+    # before   what has to be true before anybody pays for it
+    - {number: 0, ready: true, begin: docs/guide/README.md#what-you-can-do-today-for-nothing}
+    - {number: 1, ready: true, block: motor-rig, before: docs/steps.md#gate-a-before-stage-1-you-are-ready}
+    - {number: 2, block: first-hind-leg, before: docs/steps.md#gate-b-before-stage-2-the-motors-have-answered}
+    - {number: 3, before: docs/steps.md#gate-c-before-stage-3-the-first-leg-has-lived-through-a-stumble}
+    - {number: 4, before: docs/steps.md#gate-d-before-stages-4-and-5-the-front-leg-has-passed-too}
+    - {number: 5, before: docs/steps.md#gate-d-before-stages-4-and-5-the-front-leg-has-passed-too}
+    - {number: 6, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+    - {number: 7, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+    - {number: 8, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+    - {number: 9, before: docs/steps.md#before-stages-6-to-9-the-robot-walks-on-its-cable-and-stops-every-time}
+
+# A block is a set of chapters that other robots can use too. Its name never changes: the readers' ticks hang on it.
+# The chapters stand in the order in which a person does them.
+#
+#   file           the page. Its address is the file name without the number in front
+#   as             another address, for a file with a name like README.md, or for one that got a new name
+#   group          from this chapter on the menu has a heading of its own
+#   safety_first   whoever has not read the safety page is asked to, on top of this chapter
+#   list           this page is an order list, and this is the same list as a spreadsheet
+#   workshop       the folders with the files that this chapter orders. They become one download
+#   coming, name   a chapter that is not written yet: its file and its title
+#
+# `again` names what a builder does once more for each further one of these. On the website a button takes the ticks of
+# these places away. Otherwise the second motor would look finished before anybody has touched it.
+blocks:
+  motor-rig:
+    chapters:
+      - {file: docs/guide/01-before-you-start.md, group: Decide and order}
+      - {file: docs/guide/02-order-the-rig.md, safety_first: true}
+      - {file: parts/rig.md, as: rig-parts, list: parts/rig.csv, safety_first: true}
+      - {file: docs/guide/03-order-made-parts.md, workshop: [machine/rig], safety_first: true}
+      - {file: docs/guide/06-set-up-the-computer.md, group: While the parcels travel}
+      - {file: docs/guide/07-flash-the-teensy.md}
+      - {file: docs/guide/04-build-the-rig.md, group: When everything is there}
+      - {file: docs/guide/05-wire-the-rig.md, safety_first: true}
+      - {file: docs/guide/08-set-up-the-drives.md, safety_first: true}
+      - {file: docs/guide/09-test-the-motors.md, safety_first: true}
+    again:
+      what: motor
+      begin: docs/guide/04-build-the-rig.md#put-the-x6-on-the-rig
+      chapters:
+        - docs/guide/05-wire-the-rig.md#part-g-the-first-motor
+        - docs/guide/08-set-up-the-drives.md
+        - docs/guide/09-test-the-motors.md
+  first-hind-leg:
+    chapters:
+      - {coming: docs/guide/10-order-the-leg.md, name: 10. Order the leg}
+      - {file: cad/stand/BUILD.md, as: leg-stand, safety_first: true}
+      - {coming: docs/guide/11-build-the-leg.md, name: 11. Build the leg}
+      - {file: docs/guide/12-wire-the-leg.md, safety_first: true}
+      - {file: docs/guide/13-zero-and-test-the-leg.md, safety_first: true}
+
+# "Something wrong or unclear?" opens this form, with two of its fields filled in. `contribute` is the page for people
+# who would rather help than build, and may be left out
+help:
+  form: .github/ISSUE_TEMPLATE/1-step-did-not-work.yml
+  where: where
+  version: version
+  contribute: CONTRIBUTING.md#where-hands-are-missing
+
+license:
+  credit: Triceratops robot by Michael Kudlaty, Mesozoic Labs           # as in LICENSE.md. It goes into every download
+  page: LICENSE.md
+  downloads: [NOTICE, LICENSES/CERN-OHL-P-2.0.txt]        # these go into every download
+
+# Chapters and steps that got another name after readers had ticked them, or that are gone (null):
+#   build-the-rig#spacers-and-face-plate: build-the-rig#face-plate
+renamed: {}

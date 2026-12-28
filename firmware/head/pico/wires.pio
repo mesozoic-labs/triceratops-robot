@@ -1,0 +1,49 @@
+; Three small programs for the controller's input and output processors.
+
+; Sends bytes on a servo's data wire, least significant bit first, 8 cycles for each bit, and turns the buffer between
+; controller and wire round: the side pin is high only while it sends. So the wire is free within a millionth of a
+; second after the last bit, whatever else the controller is doing.
+.program servo_send
+.side_set 1 opt
+.wrap_target
+    pull block          side 0      ; nothing to send: listen
+    set pins, 1         side 1 [7]  ; hold the wire high for one bit
+again:
+    set pins, 0                [6]  ; start bit
+    set x, 7
+bits:
+    out pins, 1
+    jmp x-- bits               [6]
+    set pins, 1                [5]  ; stop bit
+    mov x, status                   ; all ones if nothing waits
+    jmp !x more
+.wrap
+more:
+    pull block
+    jmp again
+
+; Collects bytes from the same wire. A byte without a proper stop bit is dropped.
+.program servo_listen
+.wrap_target
+start:
+    wait 0 pin 0                    ; start bit
+    set x, 7                  [10]  ; to the middle of the first bit
+bits:
+    in pins, 1
+    jmp x-- bits               [6]
+    jmp pin good
+    wait 1 pin 0                    ; the wire was held low
+    jmp start
+good:
+    push noblock
+.wrap
+
+; Lights of the kind WS2812B: 24 bits each, 10 cycles of 125 ns for a bit. Every bit begins high and ends low, what is
+; between them is the bit itself.
+.program lights
+.wrap_target
+    out x, 1                        ; waits here, with the wire low, while there is nothing to show
+    set pins, 1                [2]
+    mov pins, x                [3]
+    set pins, 0                [1]
+.wrap

@@ -33,3 +33,12 @@ MUJOCO_LOG.TXT
 
 # The motor maker's own files, downloaded by cad/common/fetch_maker_files.py
 /cad/maker/
+
+# What was measured on one machine is true for this machine only, and must never come with a download. Whoever wants to
+# send it copies it into measurements/ with `python -m trike_bench share`.
+/calibration/*
+!/calibration/README.md
+!/calibration/template.yaml
+/bench_data/*
+!/bench_data/README.md
+!/bench_data/example-virtual/

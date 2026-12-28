@@ -1,0 +1,10 @@
+Let a model draw the mass of a body from a range of its own
+
+`randomize_body_mass_scale` draws one factor for each body from a common range,
+such as 0.9 to 1.1. A robot can also have places that are empty today and hold
+parts later. `BaseDinoEnv._randomized_mass_ranges()` names such bodies with their
+own lowest and highest factor. The lowest may be 0.
+
+The hook returns nothing by default, so every model draws what it drew before.
+On a model that uses it, all other bodies and all other quantities keep their
+random numbers too.

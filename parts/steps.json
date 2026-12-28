@@ -1,0 +1,212 @@
+[
+  {
+    "number": 0,
+    "name": "Look at it on your computer",
+    "brings": "A simulated robot that bows for you, and a virtual motor that you have stopped yourself",
+    "state": "works today",
+    "stop": "",
+    "low": 0,
+    "likely": 0,
+    "high": 0,
+    "so_far": 0,
+    "about": {
+      "low": "$0",
+      "likely": "$0",
+      "high": "$0"
+    },
+    "about_so_far": {
+      "low": "$0",
+      "likely": "$0",
+      "high": "$0"
+    }
+  },
+  {
+    "number": 1,
+    "name": "Motor rig",
+    "brings": "One motor after the other on a table, measured. You know which ones the robot needs",
+    "state": "designed and checked. Files and chapters are here",
+    "stop": "A test stand for both kinds of motors, and numbers about them that stand in no data sheet",
+    "low": 2323,
+    "likely": 2772,
+    "high": 4786,
+    "so_far": 2772,
+    "about": {
+      "low": "$2,300",
+      "likely": "$2,800",
+      "high": "$4,800"
+    },
+    "about_so_far": {
+      "low": "$2,300",
+      "likely": "$2,800",
+      "high": "$4,800"
+    }
+  },
+  {
+    "number": 2,
+    "name": "First hind leg with its control box",
+    "brings": "One leg that steps, presses and gestures on a stand",
+    "state": "designed and checked. Its order list and building instructions come next",
+    "stop": "A leg on its stand that you can teach to move. Not for visitors: it breaks hands",
+    "low": 2875,
+    "likely": 4047,
+    "high": 6955,
+    "so_far": 6818,
+    "about": {
+      "low": "$2,900",
+      "likely": "$4,000",
+      "high": "$7,000"
+    },
+    "about_so_far": {
+      "low": "$5,200",
+      "likely": "$6,800",
+      "high": "$11,700"
+    }
+  },
+  {
+    "number": 3,
+    "name": "First front leg",
+    "brings": "The other leg design, tested before you buy its copy",
+    "state": "not designed yet",
+    "stop": "",
+    "low": 1663,
+    "likely": 2525,
+    "high": 4473,
+    "so_far": 9343,
+    "about": {
+      "low": "$1,700",
+      "likely": "$2,500",
+      "high": "$4,500"
+    },
+    "about_so_far": {
+      "low": "$6,900",
+      "likely": "$9,300",
+      "high": "$16,200"
+    }
+  },
+  {
+    "number": 4,
+    "name": "The other two legs",
+    "brings": "All four legs",
+    "state": "follows from 2 and 3",
+    "stop": "",
+    "low": 3735,
+    "likely": 5091,
+    "high": 8724,
+    "so_far": 14434,
+    "about": {
+      "low": "$3,700",
+      "likely": "$5,100",
+      "high": "$8,700"
+    },
+    "about_so_far": {
+      "low": "$10,600",
+      "likely": "$14,400",
+      "high": "$24,900"
+    }
+  },
+  {
+    "number": 5,
+    "name": "Body with computer",
+    "brings": "A robot that stands, bows, breathes and walks on a power cable",
+    "state": "not designed yet, comes next",
+    "stop": "A robot that walks on a cable, with weights in place of head and tail",
+    "low": 2972,
+    "likely": 3888,
+    "high": 6747,
+    "so_far": 18322,
+    "about": {
+      "low": "$3,000",
+      "likely": "$3,900",
+      "high": "$6,700"
+    },
+    "about_so_far": {
+      "low": "$13,600",
+      "likely": "$18,300",
+      "high": "$31,700"
+    }
+  },
+  {
+    "number": 6,
+    "name": "Battery and wireless stop button",
+    "brings": "It walks without the cable",
+    "state": "not designed yet",
+    "stop": "The same robot without the cable. It walks wherever the floor is flat",
+    "low": 1296,
+    "likely": 1500,
+    "high": 2573,
+    "so_far": 19822,
+    "about": {
+      "low": "$1,300",
+      "likely": "$1,500",
+      "high": "$2,600"
+    },
+    "about_so_far": {
+      "low": "$14,900",
+      "likely": "$19,800",
+      "high": "$34,300"
+    }
+  },
+  {
+    "number": 7,
+    "name": "Head",
+    "brings": "The face and its moods",
+    "state": "bones and electronics are drawn, then a pause until the robot walks",
+    "stop": "",
+    "low": 1324,
+    "likely": 1807,
+    "high": 2954,
+    "so_far": 21629,
+    "about": {
+      "low": "$1,300",
+      "likely": "$1,800",
+      "high": "$3,000"
+    },
+    "about_so_far": {
+      "low": "$16,200",
+      "likely": "$21,600",
+      "high": "$37,200"
+    }
+  },
+  {
+    "number": 8,
+    "name": "Tail, voice, lights, skin",
+    "brings": "The finished animal",
+    "state": "room, weight and plugs are kept for them",
+    "stop": "",
+    "low": 1680,
+    "likely": 2415,
+    "high": 4170,
+    "so_far": 24044,
+    "about": {
+      "low": "$1,700",
+      "likely": "$2,400",
+      "high": "$4,200"
+    },
+    "about_so_far": {
+      "low": "$17,900",
+      "likely": "$24,000",
+      "high": "$41,400"
+    }
+  },
+  {
+    "number": 9,
+    "name": "Spares, road case, barriers",
+    "brings": "The first public demo",
+    "state": "not planned in detail",
+    "stop": "",
+    "low": 1893,
+    "likely": 2596,
+    "high": 4822,
+    "so_far": 26641,
+    "about": {
+      "low": "$1,900",
+      "likely": "$2,600",
+      "high": "$4,800"
+    },
+    "about_so_far": {
+      "low": "$19,800",
+      "likely": "$26,600",
+      "high": "$46,200"
+    }
+  }
+]

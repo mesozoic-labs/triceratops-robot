@@ -1,0 +1,41 @@
+Over-voltage: somebody turns the supply up, its own protection is not set, the supervisor board cuts it off
+.include models.inc
+.include supervisor.sub
+
+.param VS=48 VTOP=60 SLEW=10        ; V, V, V/s
+.param RELEASE=0.0086               ; A, the coil current at which K3 must have let go (maker: 10 % of 12 V)
+.param TAUK1=0.0346                 ; gives 24 ms from coil to contact (maker: 16 to 24 ms)
+.param CBUS=5.5m
+
+.model CONTACT SW(VT=0.5 VH=0.05 RON=6m ROFF=100meg)
+Vcc24 p24 0 24
+Vcc5 p5 0 5
+Vhb hb 0 PULSE(0 3.3 0 1u 1u 2m 4m)
+Vpe permit 0 3.3
+Bps sup 0 V = {VS} + min({VTOP} - {VS}, {SLEW} * max(0, time - 0.2))
+Vck c1 0 0
+Bk3 on3 0 V = (time < 0.15 ? 1 : 0) + (I(Vth) > {RELEASE} ? 1 : 0) > 0.5 ? 1 : 0
+Rd on3 ck1 1k
+Cd ck1 0 {TAUK1/1000} IC=1
+Sk1 sup bus ck1 0 CONTACT
+Cb bus 0 {CBUS} IC={VS}
+Rbl bus 0 480
+Vk2 k2x 0 24
+Rk2 k2x k2 107
+Rs1 sup s1 100k
+Rs2 bus s2 100k
+X1 p24 p5 hb permit k3 k2 s1 s2 TR_E_102
+Vth k3 k3a 0
+X2 k3a 0 COILK3
+
+.options reltol=0.003 method=gear
+.tran 50u {0.45+13/SLEW} 0 50u uic
+.control
+run
+meas tran t_trip when v(x1.n_en12)=1.5 fall=1 td=0.25
+meas tran v_trip find v(bus) when v(x1.n_en12)=1.5 fall=1 td=0.25
+meas tran t_open when v(ck1)=0.45 fall=1
+meas tran v_bus max v(bus)
+quit
+.endc
+.end

@@ -1,0 +1,203 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-L-601": {
+      "name": "Foot",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed or dyed black",
+      "stock": "",
+      "notes": [
+        "Load-bearing: solid nylon, no thinner walls. Blow all powder out of the box and the ears."
+      ],
+      "size_mm": [
+        82.4,
+        42.4,
+        30.1
+      ],
+      "volume_cm3": 31.82,
+      "mass_g": 32.1,
+      "files": [
+        "TR-L-601_foot.3mf",
+        "TR-L-601_foot.stl",
+        "TR-L-601_foot.step"
+      ],
+      "signature": "d19c1c6d6129b9b3",
+      "shape": [
+        31818.239,
+        16918.774,
+        -41.206,
+        41.206,
+        -21.206,
+        21.206,
+        -22.5,
+        7.6,
+        -0.214,
+        -0.0,
+        -11.945,
+        0.0,
+        17.2,
+        0.0
+      ]
+    },
+    "TR-L-701": {
+      "name": "Front guard",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed or dyed black",
+      "stock": "",
+      "notes": [
+        "Not load-bearing."
+      ],
+      "size_mm": [
+        177.6,
+        65.1,
+        23.6
+      ],
+      "volume_cm3": 11.95,
+      "mass_g": 12.1,
+      "files": [
+        "TR-L-701_front_guard.3mf",
+        "TR-L-701_front_guard.stl",
+        "TR-L-701_front_guard.step"
+      ],
+      "signature": "bdff02153f248d07",
+      "shape": [
+        11951.266,
+        15882.446,
+        47.5,
+        225.066,
+        -23.5,
+        41.6,
+        -11.8,
+        11.8,
+        120.459,
+        21.422,
+        -0.032,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-705": {
+      "name": "Knee bumper X4",
+      "material": "TPU (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [
+        "Shore hardness about 88 A.",
+        "Blow all powder out of the six columns."
+      ],
+      "size_mm": [
+        84.0,
+        84.0,
+        75.0
+      ],
+      "volume_cm3": 27.53,
+      "mass_g": 30.3,
+      "files": [
+        "TR-L-705_knee_bumper_x4.3mf",
+        "TR-L-705_knee_bumper_x4.stl",
+        "TR-L-705_knee_bumper_x4.step"
+      ],
+      "signature": "32de09dc0e9e4eaf",
+      "shape": [
+        27525.056,
+        41238.671,
+        -42.0,
+        42.0,
+        -42.0,
+        42.0,
+        -75.0,
+        0.0,
+        -5.048,
+        1.837,
+        -45.005,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-L-704": {
+      "name": "Cable guide",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        38.7,
+        53.6,
+        9.5
+      ],
+      "volume_cm3": 5.52,
+      "mass_g": 5.6,
+      "files": [
+        "TR-L-704_cable_guide.3mf",
+        "TR-L-704_cable_guide.stl",
+        "TR-L-704_cable_guide.step"
+      ],
+      "signature": "45173e717ee28269",
+      "shape": [
+        5523.324,
+        3909.854,
+        -26.5,
+        12.223,
+        -24.108,
+        29.5,
+        -0.0,
+        9.5,
+        -12.654,
+        1.147,
+        4.006,
+        -18.6,
+        -14.2,
+        28.5
+      ]
+    },
+    "TR-L-708": {
+      "name": "Cable bracket",
+      "material": "PA12 nylon (MJF)",
+      "process": "print",
+      "quantity": 1,
+      "finish": "as printed",
+      "stock": "",
+      "notes": [],
+      "size_mm": [
+        86.5,
+        74.0,
+        30.3
+      ],
+      "volume_cm3": 12.17,
+      "mass_g": 12.3,
+      "files": [
+        "TR-L-708_cable_bracket.3mf",
+        "TR-L-708_cable_bracket.stl",
+        "TR-L-708_cable_bracket.step"
+      ],
+      "signature": "5c001b635d446675",
+      "shape": [
+        12168.026,
+        13680.607,
+        -55.5,
+        31.0,
+        -37.0,
+        37.0,
+        0.0,
+        30.3,
+        -8.739,
+        -4.976,
+        8.6,
+        -93.0,
+        -22.5,
+        7.2
+      ]
+    }
+  }
+}

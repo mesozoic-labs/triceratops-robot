@@ -10,14 +10,14 @@ COBS( header | payload | crc32 )  0x00
 
 Numbers are little-endian. The checksum is the common CRC-32 (zlib, IEEE 802.3) over header and payload. A packet that fails its length, version or checksum is dropped without a reply. COBS removes every zero byte from a packet, so a zero always marks its end.
 
-The usual order: `Hello`, `SelectProfile`, then a `Request` to arm. After that `Command` must arrive at least every `host_timeout`, or the robot sits down.
+The usual order: `Hello`, `SelectProfile`, then a `Request` to arm. After that `Command` must arrive at least every `host_timeout`, or the robot sits down. While no motor works, send `Hello` twice a second: a board that has heard nothing for `host_gone`, or for the shorter `silence` of `SelectProfile`, takes its permit back, and the contactor opens. The next message brings the permit back, but not the power: a person has to press START. These times stand in `robot/robot.yaml`.
 
 ## Header
 
 | Byte | Field | Type | Unit | Meaning |
 | ---: | --- | --- | --- | --- |
 | 0 | `type` | u8 |  | message number |
-| 1 | `version` | u8 |  | link version |
+| 1 | `version` | u8 |  | link version, must match |
 | 2 | `sequence` | u16 |  | counts up in each direction, wraps at 65535 |
 | 4 | `time_us` | u32 |  | the sender's clock, wraps after 71 minutes |
 
@@ -27,19 +27,20 @@ The usual order: `Hello`, `SelectProfile`, then a `Request` to arm. After that `
 
 ### Hello
 
-`0x01`, computer to Teensy. Asks who is there. Answered by Identity.
+`0x01`, computer to Teensy. Asks who is there. Answered by Identity. Also the sign of life of a program that has nothing else to say.
 
 No payload.
 
 ### SelectProfile
 
-`0x02`, computer to Teensy. Chooses bench, leg or robot. Allowed in SETUP and OFF. Answered by Ack.
+`0x02`, computer to Teensy. Chooses bench, leg or robot, or 0 for none (back to SETUP). Allowed in SETUP and OFF, and another profile only when every drive of the old one has confirmed that it is limp. Answered by Ack.
 
 | Byte | Field | Type | Unit | Meaning |
 | ---: | --- | --- | --- | --- |
-| 0 | `config_hash` | u32 |  | fingerprint of the computer's robot.yaml, must match the board's |
+| 0 | `config_hash` | u32 |  | fingerprint of the computer's robot.yaml and link.yaml, must match the board's |
 | 4 | `profile` | u8 |  | profile number from robot.yaml |
-| 5 | `reserved` | u8 × 3 |  |  |
+| 5 | `silence` | u8 | 0.1 s | in OFF the board takes its permit back when it has heard nothing from the computer for this long. 0 or more than host_gone = host_gone |
+| 6 | `reserved` | u8 × 2 |  |  |
 
 8 bytes.
 
@@ -57,7 +58,7 @@ No payload.
 
 ### Command
 
-`0x04`, computer to Teensy. Targets for every slot, sent at host_hz or faster. Not answered. Its absence for host_timeout is a fault.
+`0x04`, computer to Teensy. Targets for every slot, sent at host_hz. Not answered. Its absence for host_timeout is a fault. In IMPEDANCE the board draws a line to each command that takes as long as the time since the one before, so a much faster stream makes a joint lag, and at loop_hz it does not move.
 
 | Byte | Field | Type | Unit | Meaning |
 | ---: | --- | --- | --- | --- |
@@ -83,7 +84,7 @@ No payload.
 | 24 | `motion_kp_max` | f32 | N·m/rad |  |
 | 28 | `motion_kd_max` | f32 | N·m·s/rad |  |
 | 32 | `date` | u32 |  | yyyymmdd |
-| 36 | `config_hash` | u32 |  | robot.yaml it was measured with |
+| 36 | `config_hash` | u32 |  | fingerprint of the files it was measured with. For the record only |
 
 40 bytes.
 
@@ -100,7 +101,7 @@ No payload.
 
 ### DriveAccess
 
-`0x07`, computer to Teensy. Passes one raw 8-byte command to a drive, for setting it up. Only in OFF, and only commands on the firmware's list. Answered by DriveReply.
+`0x07`, computer to Teensy. Passes one raw 8-byte command to a drive, for setting it up. Only in OFF, and only commands on the firmware's list. The board sends it when every drive has confirmed that it is limp. Answered by DriveReply. A command that moves the drive's own zero, or gives the CAN ID of a stored calibration to another drive, makes that calibration worthless. The board forgets it first, in its memory too, and then sends the command. The answer then takes up to a second.
 
 | Byte | Field | Type | Unit | Meaning |
 | ---: | --- | --- | --- | --- |
@@ -123,7 +124,7 @@ No payload.
 | 24 | `firmware` | char × 32 |  | git description of the build |
 | 56 | `profile` | u8 |  | 0 before one is chosen |
 | 57 | `slot_count` | u8 |  |  |
-| 58 | `reset_cause` | u8 |  |  |
+| 58 | `reset_cause` | u8 |  | [ResetCause](#resetcause) |
 | 59 | `virtual_board` | u8 |  | 1 if this is the simulator |
 
 60 bytes.
@@ -143,19 +144,21 @@ No payload.
 | 15 | `inputs` | u8 |  | [Input](#input) |
 | 16 | `command_sequence` | u16 |  | header sequence of the last Command used |
 | 18 | `command_age_ms` | u16 | ms |  |
-| 20 | `loop_time_us` | u16 | µs | how long the last cycle took |
-| 22 | `loop_late_us` | u16 | µs | how late the last cycle began |
+| 20 | `loop_time_us` | u16 | µs | how long the work of the last cycle took, without the reading of USB and CAN before it. loop_late_us + loop_time_us is the whole of it, and must stay below the time from one cycle to the next (loop_hz) |
+| 22 | `loop_late_us` | u16 | µs | how late the work of this cycle began |
 | 24 | `bus_voltage` | f32 | V |  |
-| 28 | `bus_current` | f32 | A | positive out of the supply |
-| 32 | `load_torque` | f32 | N·m | bench load cell times its arm |
-| 36 | `case_temperature` | f32 × 4 | °C | bench thermistors, NaN if absent |
-| 52 | `orientation` | f32 × 4 |  | w, x, y, z |
-| 68 | `angular_velocity` | f32 × 3 | rad/s |  |
-| 80 | `linear_acceleration` | f32 × 3 | m/s² |  |
-| 92 | `can_load` | u8 × 4 | % | one per bus, the fourth is spare |
-| 96 | `slots` | SlotState × 12 |  |  |
+| 28 | `bus_current` | f32 | A | positive out of the supply, NaN without a sensor |
+| 32 | `load_cell` | f32 × 4 | mV/V | load cell of the motor rig or the leg's stand: the samples since the last Status, oldest first, then NaN. Force = value x capacity / rated output |
+| 48 | `load_cell_us` | u32 | µs | when the newest of them was taken, board clock |
+| 52 | `load_cell_period_us` | f32 | µs | time from one sample to the next |
+| 56 | `case_temperature` | f32 × 4 | °C | thermistors of the motor rig or the leg, NaN if absent |
+| 72 | `orientation` | f32 × 4 |  | w, x, y, z |
+| 88 | `angular_velocity` | f32 × 3 | rad/s |  |
+| 100 | `linear_acceleration` | f32 × 3 | m/s² |  |
+| 112 | `can_load` | u8 × 4 | % | one per bus, the fourth is spare |
+| 116 | `slots` | SlotState × 12 |  |  |
 
-576 bytes.
+596 bytes.
 
 ### Ack
 
@@ -207,7 +210,7 @@ The target of one drive. Joint angles, zero at the zeroing pin, signs as in robo
 | ---: | --- | --- | --- | --- |
 | 0 | `position` | f32 | rad |  |
 | 4 | `velocity` | f32 | rad/s |  |
-| 8 | `torque` | f32 | N·m | added to the position and velocity terms |
+| 8 | `torque` | f32 | N·m | added to the position and velocity terms. In SPEED and POSITION: the most torque that the drive may use |
 | 12 | `kp` | f32 | N·m/rad |  |
 | 16 | `kd` | f32 | N·m·s/rad |  |
 | 20 | `mode` | u8 |  | [Mode](#mode) |
@@ -221,14 +224,14 @@ What one drive did.
 
 | Byte | Field | Type | Unit | Meaning |
 | ---: | --- | --- | --- | --- |
-| 0 | `position` | f32 | rad |  |
+| 0 | `position` | f32 | rad | NaN while the drive is silent |
 | 4 | `velocity` | f32 | rad/s |  |
 | 8 | `torque` | f32 | N·m | from the drive's current, not measured at the joint |
 | 12 | `current` | f32 | A | phase current as the drive reports it, signed like the drive |
 | 16 | `target_position` | f32 | rad | after interpolation and limits |
 | 20 | `target_torque` | f32 | N·m | after limits |
 | 24 | `sent_us` | u32 | µs | when the last command left, board clock |
-| 28 | `received_us` | u32 | µs | when the last reply arrived, board clock |
+| 28 | `received_us` | u32 | µs | when the last reply arrived, board clock. It answers the command in the Status before: compare with that one's `sent_us` |
 | 32 | `drive_errors` | u16 |  | [DriveError](#driveerror) |
 | 34 | `missed` | u16 |  | replies missed since the board started |
 | 36 | `temperature` | i8 | °C | the drive's motor sensor |
@@ -247,11 +250,11 @@ What the board is doing. Power reaches the drives only between OFF and SITTING.
 | Value | Name | Meaning |
 | ---: | --- | --- |
 | 0 | `SETUP` | No profile chosen. The board talks to the computer and to nothing else. |
-| 1 | `OFF` | Profile chosen. The drives are limp and their angles are read, so a joint can be moved by hand. |
-| 2 | `ARMING` | Checks passed. Every joint holds where it is while the gains ramp up. |
+| 1 | `OFF` | Profile chosen. The drives are limp and their angles are read, so a joint can be moved by hand. The board gives its permit, but takes it back when it has heard nothing from the computer for host_gone, or for the time that SelectProfile asks for. A permit that was withdrawn, in FAULT too, comes back only when the contactor has been seen open and 0.3 s have passed. So a person has to press START |
+| 2 | `ARMING` | Checks passed. Every joint holds where it is while the gains ramp up. Then the first command must be quiet, in every mode: a target within 0.15 rad of the joint, no more torque and speed than bringup_limits. In SPEED and POSITION the torque that it allows counts. A louder one is BAD_COMMAND, and the board does not become ACTIVE |
 | 3 | `ACTIVE` | The board follows the computer's commands. |
 | 4 | `SITTING` | Stopping gently: no stiffness, only damping, for sit_time at most. Then OFF, or FAULT. |
-| 5 | `FAULT` | Drives limp. Stays here until the cause is gone and the computer clears it. |
+| 5 | `FAULT` | Drives limp and the permit withdrawn, so the contactor opens. Stays here until the computer clears it. |
 
 ### Mode
 
@@ -262,8 +265,8 @@ How one drive is commanded. A profile other than bench accepts only IDLE and IMP
 | 0 | `IDLE` | No torque |
 | 1 | `IMPEDANCE` | torque = kp (position - actual) + kd (velocity - actual) + torque |
 | 2 | `TORQUE` | Torque only |
-| 3 | `SPEED` | The drive's own speed loop |
-| 4 | `POSITION` | The drive's own position loop, moving at up to `velocity` |
+| 3 | `SPEED` | The drive's own speed loop, at `velocity`, with at most `torque` (0: the slot's limit. Less than 0 is BAD_COMMAND) |
+| 4 | `POSITION` | The drive's own position loop, to `position` at up to `velocity` (at least 1 degree/s), with at most `torque` (0: the slot's limit. Less than 0 is BAD_COMMAND) |
 
 ### Action
 
@@ -273,11 +276,12 @@ What a Request asks for.
 | ---: | --- | --- |
 | 1 | `ARM` | OFF to ARMING, if every check passes |
 | 2 | `SIT` | ARMING or ACTIVE to SITTING, then OFF |
-| 3 | `LIMP` | Any state to OFF at once. The robot drops. |
-| 4 | `CLEAR` | FAULT to OFF, if the cause is gone |
+| 3 | `LIMP` | Cuts the drives at once: to OFF, or to FAULT if there is a fault. The robot drops. |
+| 4 | `CLEAR` | FAULT to OFF, if the bus voltage is below the trip level, the CAN controllers work, and a contactor that was stuck has opened. All other causes, a stop that is still pressed among them, refuse ARM instead. The power comes back only when a person presses START |
 | 5 | `SAVE_CALIBRATION` | Write the calibration to the board's memory. Only in OFF. |
 | 6 | `ERASE_CALIBRATION` | Forget the calibration of the slot in `argument`, or of every slot if it is 255. Only in OFF. |
-| 7 | `TARE_LOADCELL` | Take the present load-cell reading as zero. Bench only. |
+| 7 | `TARE_LOADCELL` | Take the present load-cell reading as zero, until the board restarts |
+| 8 | `TEST_TIMEOUT` | Bench only, in ACTIVE, while the slot in `argument` presses with a torque against a lock or holds a speed. Says nothing to that drive for 4 x drive_timeout and sees whether it switches itself off. The answer is the event TIMEOUT_TESTED. Then SITTING. |
 
 ### Result
 
@@ -286,14 +290,27 @@ The answer in an Ack.
 | Value | Name | Meaning |
 | ---: | --- | --- |
 | 0 | `OK` | Done, or started |
-| 1 | `WRONG_STATE` | Not allowed in this state |
-| 2 | `WRONG_CONFIG` | Built from a different robot.yaml: flash the firmware that matches |
+| 1 | `WRONG_STATE` | Not allowed in this state. After SelectProfile in OFF, `detail` holds a bit for each drive that has not confirmed yet that it is limp. Ask again: a healthy drive confirms within a few milliseconds |
+| 2 | `WRONG_CONFIG` | Built from a different robot.yaml or link.yaml: flash the firmware that matches |
 | 3 | `BAD_ARGUMENT` | Out of range |
 | 4 | `NOT_READY` | A check failed: `detail` holds the fault bits that are in the way |
 | 5 | `NOT_CALIBRATED` | `detail` holds a bit for each slot that still needs calibration |
 | 6 | `REFUSED` | The board does not pass this drive command on |
-| 7 | `NO_REPLY` | The drive did not answer |
+| 7 | `NO_REPLY` | The drive did not answer. After ARM, `detail` holds a bit for each slot that is silent |
 | 8 | `STORAGE_FAILED` | The board's memory could not be written |
+| 9 | `TIMEOUT_UNPROVEN` | `detail` holds a bit for each drive that did not confirm its communication timeout. Run TEST_TIMEOUT on the bench |
+| 10 | `ANGLES_DISAGREE` | `detail` holds a bit for each drive whose angle differs between its two ways of reporting it, or whose own zero is almost two turns from the joint's |
+
+### ResetCause
+
+Why the board last started.
+
+| Value | Name | Meaning |
+| ---: | --- | --- |
+| 0 | `POWER` | Power on, the reset button, or a new program |
+| 1 | `WATCHDOG` | The control loop hung and the chip's watchdog restarted it |
+| 2 | `CRASH` | The program crashed and restarted itself |
+| 3 | `OTHER` | None of these |
 
 ### Event
 
@@ -301,7 +318,7 @@ Things worth a line in a log.
 
 | Value | Name | Meaning |
 | ---: | --- | --- |
-| 1 | `BOOT` | The board started. value = reset cause |
+| 1 | `BOOT` | The board started. value = ResetCause |
 | 2 | `STATE_CHANGED` | value = the new state |
 | 3 | `FAULT_SET` | value = the fault's bit number |
 | 4 | `FAULT_CLEARED` | value = the fault's bit number |
@@ -313,7 +330,10 @@ Things worth a line in a log.
 | 10 | `CONTACTOR` | value = 1 closed, 0 open |
 | 11 | `COMMAND_REJECTED` | A command was out of range or not a number. value = slot |
 | 12 | `CALIBRATION_SAVED` |  |
-| 13 | `HOST_LOST` | Commands stopped coming. value = milliseconds since the last |
+| 13 | `HOST_LOST` | The computer fell silent. value = milliseconds since its last Command. In OFF the board has taken its permit back: value = milliseconds since the last message of any kind, told then and again when the computer is back |
+| 14 | `TIMEOUT_TESTED` | value = 1 if the drive switched itself off when the board fell silent, 0 if it kept going |
+| 15 | `CALIBRATION_DAMAGED` | The stored calibration of all drives lies in the memory twice, and a copy is damaged, as after a power cut during SAVE_CALIBRATION, or another version of the firmware wrote it. value = how many copies are whole. 1: this one is in use, all of the old set or all of the new one. Compare it with your notes and save again. 0: no calibration is used |
+| 16 | `SAME_ID` | Several times in a row two answers came to one question. Two motors have the same CAN ID, value, and ARM is refused (WRONG_DRIVE) until only one answers. The second one may lie loose on the table. On a real line two equal IDs can also show as bus errors, or as a drive that comes and goes |
 
 ### Fault
 
@@ -323,21 +343,24 @@ Any of these ends ACTIVE. `sit` faults stop gently, `limp` faults cut the drives
 | ---: | --- | --- |
 | 0 | `STOP_REQUEST` | sit. The stop circuit asked for a stop |
 | 1 | `HOST_TIMEOUT` | sit. No command for host_timeout |
-| 2 | `DRIVE_LOST` | sit. One drive stopped answering |
-| 3 | `DRIVES_LOST` | limp. Two or more drives stopped answering |
+| 2 | `DRIVE_LOST` | sit. One drive stopped answering, or takes no more orders, and others are left to sit down with |
+| 3 | `DRIVES_LOST` | limp. Two or more drives stopped answering, or the only one that worked. A motor that hears nothing cannot be braked, so the contactor opens |
 | 4 | `DRIVE_ERROR` | sit. A drive reported an error |
 | 5 | `DRIVE_HOT` | sit. A drive reached temperature_c.limit |
 | 6 | `BUS_OVERVOLTAGE` | limp. Above bus_voltage.trip |
 | 7 | `BUS_UNDERVOLTAGE` | sit. Below bus_voltage.min |
-| 8 | `POSITION_LIMIT` | sit. A joint passed its stop_deg |
+| 8 | `POSITION_LIMIT` | sit. A joint passed its stop_deg, or a front and a hind leg came closer than leg_clash_guard allows |
 | 9 | `OVERSPEED` | limp. A joint turned faster than 1.5 x its speed limit |
-| 10 | `BAD_COMMAND` | sit. A command was not a number, or jumped too far at arming |
+| 10 | `BAD_COMMAND` | sit. A command was not a number or out of range, had a torque limit below 0 (SPEED, POSITION), or the first one after ARM was not quiet (see ARMING) |
 | 11 | `LOOP_LATE` | limp. The control loop missed its slot several times |
-| 12 | `WRONG_DRIVE` | sit. A drive's model or CAN ID is not what the profile says |
+| 12 | `WRONG_DRIVE` | sit. A drive's model or CAN ID is not what the profile says, or two motors answer to one CAN ID (event SAME_ID) |
 | 13 | `CAN_ERROR` | limp. A CAN controller is bus-off |
 | 14 | `CONTACTOR_OPEN` | limp. The contactor opened |
-| 15 | `SENSOR_LOST` | sit. A sensor that the profile needs stopped answering |
+| 15 | `SENSOR_LOST` | sit. A sensor that the profile needs stopped answering or cannot be right. With a slot number in the event FAULT_SET: this drive obeys but no longer tells its angle, or the angle jumped, or it does not change as fast as the drive says that it turns. In the last case this drive is let go while the others brake. If that comes as soon as a new motor turns, this firmware reads the scale or the sign of its speed wrongly |
 | 16 | `INTERNAL` | limp. A check inside the firmware failed |
+| 17 | `CONTACTOR_STUCK` | limp. 0.3 s after the board has started or withdrawn its permit, or 2 s after a stop, the contactor still reads as closed. On the motor rig, whose line reads closed without its 24 V too, there must also be more than bus_voltage.min behind it. The contacts are welded, the stop circuit does not obey, or the feedback is broken. The board stops its heartbeat as well, the second way to open it. CLEAR is refused until the contactor reads as open. The same bit without a fault: ARM is refused, because the bus still has power behind an open contactor. A wire leads around it |
+| 18 | `DRIVE_NOT_LIMP` | limp. A drive goes on answering, but for 0.1 s it has not confirmed the command that switches its output off (0x80). It gets that in OFF, and while the others sit down if it takes no orders. It may still push, so the contactor opens |
+| 19 | `JOINT_BLOCKED` | sit. Leg and robot only, and not under bringup_limits, where a hand may hold a joint. In ACTIVE a joint with stiffness was more than blocked_joint.angle from its target for blocked_joint.time and came no nearer, although its motor pushed with blocked_joint.torque times its limit or more. Something holds it, it carries too much, or its zero belongs to another drive |
 
 ### Warning
 
@@ -349,12 +372,13 @@ Worth knowing. Nothing stops.
 | 1 | `BUS_LOW` | Below bus_voltage.warn_low |
 | 2 | `BUS_HIGH` | Above bus_voltage.clamp: the brake resistor should be on |
 | 3 | `POSITION_CLAMPED` | A target was outside soft_deg |
-| 4 | `TORQUE_CLAMPED` | A torque was held at the limit |
+| 4 | `TORQUE_CLAMPED` | A torque was held at the limit. On the motor rig also: it did not grow as fast as asked (profiles.bench.limits) |
 | 5 | `SPEED_CLAMPED` | A target moved faster than the speed limit |
-| 6 | `LEG_GUARD` | leg_clash_guard refused a target: a front and a hind leg would come too close |
+| 6 | `LEG_GUARD` | leg_clash_guard held targets back or braked: a front and a hind leg were about to come too close |
 | 7 | `CAN_BUSY` | A CAN bus is above 70 % load |
 | 8 | `REPLY_MISSED` | A drive skipped a reply |
 | 9 | `LOW_LIMITS` | At least one drive runs on bringup_limits |
+| 10 | `GAINS_CLAMPED` | A command's kp or kd was held at the highest value the board allows. Without MOTION_CONFIRMED that is much lower: firmware/README.md |
 
 ### Input
 
@@ -365,7 +389,7 @@ The board's digital inputs and outputs.
 | 0 | `STOP_REQUESTED` | The stop input is open |
 | 1 | `CONTACTOR_CLOSED` | The mirror contact says closed |
 | 2 | `CONTACTOR_PERMITTED` | The board allows power |
-| 3 | `HEARTBEAT` | The heartbeat to the watchdog is running |
+| 3 | `HEARTBEAT` | The heartbeat to the watchdog is running. It stands still as long as the contactor does not open (CONTACTOR_STUCK) |
 | 4 | `LOADCELL_PRESENT` |  |
 | 5 | `IMU_PRESENT` |  |
 
@@ -380,8 +404,9 @@ One drive's condition.
 | 2 | `DIRECTION_CONFIRMED` | Its direction was checked |
 | 3 | `TORQUE_CONFIRMED` | Its torque per amp was measured |
 | 4 | `MOTION_CONFIRMED` | The scaling of its position-damping mode was measured, so that mode may be used |
-| 5 | `FULL_LIMITS` | All of the above. Otherwise bringup_limits apply |
-| 6 | `MODEL_MATCHES` | The drive's own model name is the expected one |
+| 5 | `FULL_LIMITS` | Bits 1 to 4 are all set. Otherwise bringup_limits apply |
+| 6 | `MODEL_MATCHES` | The drive's own model name is the expected one. In a Calibration: a person read the label, for a drive that does not tell its name or tells one the firmware does not know |
+| 7 | `TIMEOUT_CONFIRMED` | It was seen to switch itself off when commands stopped (TEST_TIMEOUT) |
 
 ### DriveError
 

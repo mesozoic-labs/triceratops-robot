@@ -4,22 +4,32 @@ The working folder for the four-legged Triceratops demo robot, started 18 Nov 20
 then a walking controller in simulation, then a one-foreleg bench plan. **Nothing here is built, bought, quoted or
 measured.** Simulation results are labelled as simulation; targets and estimates are labelled as such.
 
-This folder holds the studies and decisions behind the robot. **The files for building it get their own folders at the
-top of the repository**, beginning with a simple motor rig and one hind leg (decisions D68 and D70), with a step-by-step
-guide in `docs/guide/`. They are being designed since 23 Dec 2026. So far there are the shared robot definition in
-[`robot/`](../../robot/README.md) and the drawing tools in `cad/common/`.
+This folder holds the studies and decisions behind the robot. **What you need to build it stands in folders of its own**
+at the top of the repository ([overview](../../README.md#what-is-here)), with a step-by-step guide in
+[`docs/guide/`](../../docs/guide/). So far there are the motor rig with its wiring, one hind leg with its stand, the
+circuit board for leg and robot, and the program that runs on it (decisions D68, D70 and D74). The front legs and the
+body are designed next. The head's skeleton and electronics are drawn, the rest of it waits until the robot walks (D82).
 
 For the 60 cm candidate, start with the [powered hold](validation60/HOLD.md) and the
 [build and motion review](validation60/README.md). These experiments keep the registered models intact.
 The [optional gesture trial](validation60/IDLE.md) uses the same standing controller.
 
-- **The robot (targets), decided 18 Nov 2026:** 60 cm to the top of the frill, 1.2 m long, about 12 kg, the T. rex's
-  drive types (10 × X4 + 2 × X6) on a 48 V (12S) bus, walking at about 0.25-0.27 m/s (0.6 mph), with a full
-  expressive head and tail; budget about $27k to $30k landed, all-in, through a first public demo (decisions D2, D12-D14, D71; `budget/SIZE_BUDGET_OPTIONS.md`). The
-  work recorded here up to that decision used the earlier 75 cm design.
-- **Demo dates (the owner's):** simulation renders by 8 Dec 2026; public demos in Q3 2027.
-- **The T. rex** is paused and preserved, and stays the flagship for end 2027 / early 2028. This folder does not touch
-  its files; where a choice here affects hardware the two robots share, the file says so.
+- **The robot (targets), decided 18 Nov 2026:** 60 cm to the top of the frill, 1.2 m long, the T. rex's drive types
+  (10 × X4 + 2 × X6) on a 48 V (12S) bus, walking at about 0.25-0.27 m/s (0.6 mph), with a full expressive head and
+  tail; budget about $27k to $30k landed, all-in, through a first public demo (decisions D2, D12-D14, D71;
+  `budget/SIZE_BUDGET_OPTIONS.md`). The work recorded here up to that decision used the earlier 75 cm design.
+- **Its weight has grown with every real part.** About 12 kg were planned in November, the training model of December
+  has 15.5 kg, and with the legs and the electric parts of 27 Dec it is about 20 kg (calculated). The aim is 18.5 kg
+  with everything on board.
+- **Order of the build (D82):** nine steps, each paid by itself: motor rig, first hind leg, first front leg, the other
+  two legs, body on a power cable, battery, head, tail with voice and skin, first public demo.
+- **The order list of the motor rig is approved** (D83), up to $3,000 with tax and shipping. The parts are ordered when
+  the shops have answered [four messages](outreach/QUESTIONS_RIG_SHOPS_DRAFT.md).
+- **Demo dates:** the first public demo comes about 13 months after the first order, with $3,000 a month and 12 hours a
+  week, and later with less: [when you pay, and when it walks](../../docs/steps.md#when-you-pay-and-when-it-walks). That
+  is early 2028 if the rig is ordered in January 2027. Q3 2027 was planned before D82.
+- **The T. rex** is paused and preserved. It restarts in simulation after the Triceratops demos (D6). This folder does
+  not touch its files; where a choice here affects hardware the two robots share, the file says so.
 
 ## 11 December 2026 simulation review
 
@@ -37,10 +47,13 @@ The [60 cm open-rib foreleg study](refinement60/README.md) contains the revised 
 
 | File | What it is |
 |---|---|
+| [LOADS_AND_WEIGHT.md](LOADS_AND_WEIGHT.md) | How heavy the robot may be, which motors its knees need, where its weight has to sit, and how hard its legs are hit (28 December 2026: simulated, nothing measured) |
 | [DECISION_LOG.md](DECISION_LOG.md) | The owner's requirements and decisions (with the options put), constraints, findings (F), assumptions (A) |
 | [READINESS_REVIEW_2026_11_27.md](READINESS_REVIEW_2026_11_27.md) | Readiness review, 27 Nov 2026: will the adopted 60 cm design work as a real robot? A review of the records (simulation and desk, nothing measured; not a judged result): heat in a 35 C room, what only hardware can show, the order of work before the large spend, and the D45-D48 batch's files |
 | [pr669_review/](pr669_review/REVIEW.md) | Review of PR #669 (sound as a concept study), draft errata for its README and its PDF, checks run |
-| [outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md](outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md) | Draft questions for WIM Robotics (PLEM) and MyActuator, for the owner to send |
+| [outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md](outreach/QUESTIONS_WIM_MYACTUATOR_DRAFT.md) | Draft questions for WIM (PLEM) and MyActuator, for the owner to send |
+| [outreach/QUESTIONS_RIG_SHOPS_DRAFT.md](outreach/QUESTIONS_RIG_SHOPS_DRAFT.md) | Draft questions for the shops that would sell the motor rig's clamp, load cell and laser-cut parts, for the owner to send |
+| [../plem_trial/README.md](../plem_trial/README.md) | The plan for a small trial of PLEM (D7): steps, costs, pass values and the decision by 28 Feb 2027 |
 | [sim/STAND_REPORT.md](sim/STAND_REPORT.md) | Task 3: the T20 and T15 models with the parts list's mass distribution; four-foot standing (all pass) |
 | [sim/CRAWL_REPORT.md](sim/CRAWL_REPORT.md) | Task 4: scripted crawl; fails with PR #669's foot, passes with a passive roll ankle (design proposal) |
 | [renders/](renders/README.md) | Task 9: labelled simulation stills and clips, due 8 Dec 2026 (60 cm since 22 Nov 2026; the 75 cm set kept) |
@@ -67,7 +80,7 @@ The simulation code is in [sim/](sim/): `build_model.py` (75 cm models, mass led
 results under `sim/results/`.
 
 Inputs, in `hardware/triceratops_kickoff/`: the checked parts list (`PARTS_PREMIUM.md`), the consolidation plan with the
-milestones and the open decisions (`CONSOLIDATION_PLAN.md`), the PLEM fit analysis (`PLEM_FIT.md`) and their reviews.
+milestones and the open decisions (`CONSOLIDATION_PLAN.md`), the PLEM fit analysis (`PLEM_FIT.md`, partly replaced by the [plan of the trial](../plem_trial/README.md)) and their reviews.
 PR #669's study folder, `hardware/triceratops_design_study/`, stays as its record.
 
 ## Reproducing the checks
@@ -131,5 +144,5 @@ python hardware/triceratops_build/pr669_review/stance_balance_check.py \
   stop is required (D15).
 - **PR #669:** paste the errata into the README of `hardware/triceratops_design_study/`. The study came here with the
   split of December 2026, so don't merge the pull request into `mesozoic-labs`.
-- **Still open:** the chassis (D5; its foot is decided, D19), and round 2 (D6
-  the T. rex milestone, D7 a PLEM pilot, D8 the pull-request triage) by 15 Jan 2027.
+- **Still open:** the chassis (D5; its foot is decided, D19) and the triage of the old pull requests (D8), by
+  15 Jan 2027.

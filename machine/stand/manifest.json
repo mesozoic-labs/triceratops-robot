@@ -1,0 +1,398 @@
+{
+  "design_revision": "0.1.0",
+  "files_version": 2,
+  "parts": {
+    "TR-S-101": {
+      "name": "Base board",
+      "material": "plywood",
+      "process": "hand",
+      "quantity": 1,
+      "finish": "edges sanded",
+      "stock": "18 mm plywood, or 3/4 in, whose real thickness is 23/32 in",
+      "notes": [
+        "This is the rig's board TR-R-141 with seven more holes, and its two battens stay under it. They lie under the upper and the lower edge of the top view. The upper edge becomes the guard side, the right one the toe side.",
+        "The six holes marked \"rig\" are there already and stay empty. If you start with a new board, leave them out.",
+        "±1 mm is good enough for the holes."
+      ],
+      "size_mm": [
+        600.0,
+        600.0,
+        18.0
+      ],
+      "volume_cm3": 6462.43,
+      "mass_g": 4394.5,
+      "files": [
+        "TR-S-101_base_board.step",
+        "TR-S-101_base_board.pdf"
+      ],
+      "signature": "46298b773f0c3a55",
+      "shape": [
+        6462427.501,
+        768429.181,
+        -300.0,
+        300.0,
+        -300.0,
+        300.0,
+        -18.0,
+        0.0,
+        0.002,
+        -0.078,
+        -9.0,
+        1125.0,
+        5217.0,
+        0.0
+      ]
+    },
+    "TR-S-102": {
+      "name": "Foot plate",
+      "material": "plywood",
+      "process": "hand",
+      "quantity": 1,
+      "finish": "edges sanded",
+      "stock": "18 mm plywood, or 3/4 in, whose real thickness is 23/32 in",
+      "notes": [
+        "Glue its upper edge in the top view, a 360 mm edge, on the narrow edge of the strip TR-S-103, flush with the strip's outer face, and drive three wood screws 4 × 30 through it. The strip sticks out 52 mm at both ends.",
+        "Draw a cross on top where the foot stands: from the middle of the plate 20 mm to the left in the top view, toward the heel side, and 30 mm down, toward the post side."
+      ],
+      "size_mm": [
+        360.0,
+        344.0,
+        18.0
+      ],
+      "volume_cm3": 2229.12,
+      "mass_g": 1515.8,
+      "files": [
+        "TR-S-102_foot_plate.step",
+        "TR-S-102_foot_plate.pdf"
+      ],
+      "signature": "05f82e21f2ac5641",
+      "shape": [
+        2229120.0,
+        273024.0,
+        -180.0,
+        180.0,
+        -172.0,
+        172.0,
+        -18.0,
+        0.0,
+        -0.0,
+        -0.0,
+        -9.0,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-S-103": {
+      "name": "Strip",
+      "material": "plywood",
+      "process": "hand",
+      "quantity": 1,
+      "finish": "edges sanded",
+      "stock": "18 mm plywood, or 3/4 in, whose real thickness is 23/32 in",
+      "notes": [
+        "The edge that is 35 mm from the holes is the upper one: the foot plate TR-S-102 is glued on it."
+      ],
+      "size_mm": [
+        464.0,
+        60.0,
+        18.0
+      ],
+      "volume_cm3": 498.83,
+      "mass_g": 339.2,
+      "files": [
+        "TR-S-103_strip.step",
+        "TR-S-103_strip.pdf"
+      ],
+      "signature": "b6b7249d749364e2",
+      "shape": [
+        498829.779,
+        75307.407,
+        -232.0,
+        232.0,
+        -30.0,
+        30.0,
+        -18.0,
+        0.0,
+        -0.0,
+        0.023,
+        -9.0,
+        212.0,
+        -15.0,
+        0.0
+      ]
+    },
+    "TR-S-104": {
+      "name": "Base of the bar",
+      "material": "plywood",
+      "process": "hand",
+      "quantity": 1,
+      "finish": "edges sanded",
+      "stock": "18 mm plywood, or 3/4 in, whose real thickness is 23/32 in",
+      "notes": [
+        "The three layers TR-S-105 are glued on it: 130 mm from the left edge in the top view, which is the heel side, 10 mm from the right edge and 36 mm from both others."
+      ],
+      "size_mm": [
+        200.0,
+        188.0,
+        18.0
+      ],
+      "volume_cm3": 672.22,
+      "mass_g": 457.1,
+      "files": [
+        "TR-S-104_base_of_the_bar.step",
+        "TR-S-104_base_of_the_bar.pdf"
+      ],
+      "signature": "a66542fe9ee5b808",
+      "shape": [
+        672219.558,
+        90694.814,
+        -100.0,
+        100.0,
+        -94.0,
+        94.0,
+        -18.0,
+        0.0,
+        0.0,
+        0.0,
+        -9.0,
+        244.0,
+        148.0,
+        0.0
+      ]
+    },
+    "TR-S-105": {
+      "name": "Layer of the bar",
+      "material": "plywood",
+      "process": "hand",
+      "quantity": 3,
+      "finish": "edges sanded",
+      "stock": "18 mm plywood, or 3/4 in, whose real thickness is 23/32 in",
+      "notes": [
+        "Glue three of them on the base TR-S-104 and on each other, each with two wood screws 4 × 30, sunk 2 mm.",
+        "Of the top layer, round the upper edge on the heel side to a radius of 2 to 3 mm: the sole hits it."
+      ],
+      "size_mm": [
+        60.0,
+        116.0,
+        18.0
+      ],
+      "volume_cm3": 125.28,
+      "mass_g": 85.2,
+      "files": [
+        "TR-S-105_layer_of_the_bar.step",
+        "TR-S-105_layer_of_the_bar.pdf"
+      ],
+      "signature": "d54ff96b8d6078ec",
+      "shape": [
+        125280.0,
+        20256.0,
+        -30.0,
+        30.0,
+        -58.0,
+        58.0,
+        -18.0,
+        0.0,
+        0.0,
+        0.0,
+        -9.0,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-S-106": {
+      "name": "Stop, beam",
+      "material": "plywood",
+      "process": "hand",
+      "quantity": 1,
+      "finish": "edges sanded",
+      "stock": "18 mm plywood, or 3/4 in, whose real thickness is 23/32 in",
+      "notes": [
+        "The two blocks TR-S-107 are glued on its middle, 43 mm from both ends, all upper edges in one line."
+      ],
+      "size_mm": [
+        162.0,
+        60.0,
+        18.0
+      ],
+      "volume_cm3": 172.67,
+      "mass_g": 117.4,
+      "files": [
+        "TR-S-106_stop_beam.step",
+        "TR-S-106_stop_beam.pdf"
+      ],
+      "signature": "648445ab384159db",
+      "shape": [
+        172669.779,
+        28195.407,
+        -81.0,
+        81.0,
+        -30.0,
+        30.0,
+        -18.0,
+        0.0,
+        0.0,
+        -0.0,
+        -9.0,
+        61.0,
+        0.0,
+        0.0
+      ]
+    },
+    "TR-S-107": {
+      "name": "Stop, block",
+      "material": "plywood",
+      "process": "hand",
+      "quantity": 2,
+      "finish": "edges sanded",
+      "stock": "18 mm plywood, or 3/4 in, whose real thickness is 23/32 in",
+      "notes": [
+        "Glue both on each other and on the middle of the beam TR-S-106, all upper edges in one line, with two wood screws 4 × 30 for each."
+      ],
+      "size_mm": [
+        76.0,
+        60.0,
+        18.0
+      ],
+      "volume_cm3": 82.08,
+      "mass_g": 55.8,
+      "files": [
+        "TR-S-107_stop_block.step",
+        "TR-S-107_stop_block.pdf"
+      ],
+      "signature": "2e1cb06d67514e02",
+      "shape": [
+        82080.0,
+        14016.0,
+        -38.0,
+        38.0,
+        -30.0,
+        30.0,
+        -18.0,
+        0.0,
+        -0.0,
+        0.0,
+        -9.0,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-S-108": {
+      "name": "Spacer",
+      "material": "plywood",
+      "process": "hand",
+      "quantity": 3,
+      "finish": "edges sanded",
+      "stock": "18 mm plywood, or 3/4 in, whose real thickness is 23/32 in",
+      "notes": [],
+      "size_mm": [
+        36.0,
+        60.0,
+        18.0
+      ],
+      "volume_cm3": 37.73,
+      "mass_g": 25.7,
+      "files": [
+        "TR-S-108_spacer.step",
+        "TR-S-108_spacer.pdf"
+      ],
+      "signature": "c4e14f3165b60dd9",
+      "shape": [
+        37734.889,
+        8157.704,
+        -18.0,
+        18.0,
+        -30.0,
+        30.0,
+        -18.0,
+        0.0,
+        -0.0,
+        0.0,
+        -9.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "TR-S-109": {
+      "name": "Foot of a stop button",
+      "material": "plywood",
+      "process": "hand",
+      "quantity": 2,
+      "finish": "edges sanded",
+      "stock": "18 mm plywood, or 3/4 in, whose real thickness is 23/32 in",
+      "notes": [
+        "Screw the button's yellow box on it with two wood screws 4 × 16 through the holes in the box's bottom."
+      ],
+      "size_mm": [
+        190.0,
+        130.0,
+        18.0
+      ],
+      "volume_cm3": 444.6,
+      "mass_g": 302.3,
+      "files": [
+        "TR-S-109_foot_of_a_stop_button.step",
+        "TR-S-109_foot_of_a_stop_button.pdf"
+      ],
+      "signature": "3ba38425963bedd4",
+      "shape": [
+        444600.0,
+        60920.0,
+        -95.0,
+        95.0,
+        -65.0,
+        65.0,
+        -18.0,
+        0.0,
+        0.0,
+        -0.0,
+        -9.0,
+        0,
+        0,
+        0
+      ]
+    },
+    "TR-S-110": {
+      "name": "Foot of the electronics box",
+      "material": "softwood",
+      "process": "hand",
+      "quantity": 2,
+      "finish": "edges sanded",
+      "stock": "straight wood 60 to 70 mm wide and 18 to 20 mm thick, for example 1 × 3 lumber",
+      "notes": [
+        "Two pieces under the box, at right angles to its door, screwed from inside through the box's bottom."
+      ],
+      "size_mm": [
+        60.0,
+        600.0,
+        18.0
+      ],
+      "volume_cm3": 648.0,
+      "mass_g": 324.0,
+      "files": [
+        "TR-S-110_foot_of_the_electronics_box.step",
+        "TR-S-110_foot_of_the_electronics_box.pdf"
+      ],
+      "signature": "ffd9f278a99cdbe9",
+      "shape": [
+        648000.0,
+        95760.0,
+        -30.0,
+        30.0,
+        -300.0,
+        300.0,
+        -18.0,
+        0.0,
+        0.0,
+        0.0,
+        -9.0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

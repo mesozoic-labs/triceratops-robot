@@ -1,0 +1,64 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {"major": 3, "minor": 25, "patch": 0},
+  "configurePresets": [
+    {
+      "name": "host",
+      "displayName": "PC: library, virtual board and tests",
+      "binaryDir": "${sourceDir}/build/host",
+      "cacheVariables": {"CMAKE_COMPILE_WARNING_AS_ERROR": "ON"}
+    },
+    {
+      "name": "sanitize",
+      "displayName": "PC: the same tests, with every memory access and every calculation checked",
+      "inherits": "host",
+      "binaryDir": "${sourceDir}/build/sanitize",
+      "cacheVariables": {"TRIKE_SANITIZE": "ON"}
+    },
+    {
+      "name": "teensy",
+      "displayName": "Teensy 4.1: build/teensy/trike.hex",
+      "inherits": "host",
+      "binaryDir": "${sourceDir}/build/teensy",
+      "toolchainFile": "${sourceDir}/teensy/toolchain.cmake",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "host", "configurePreset": "host", "jobs": 4},
+    {"name": "sanitize", "configurePreset": "sanitize", "jobs": 4},
+    {"name": "teensy", "configurePreset": "teensy", "jobs": 4},
+    {"name": "flash", "configurePreset": "teensy", "targets": ["flash"]}
+  ],
+  "testPresets": [
+    {"name": "host", "configurePreset": "host", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}},
+    {"name": "sanitize", "configurePreset": "sanitize", "output": {"outputOnFailure": true}, "execution": {"jobs": 4}},
+    {"name": "teensy", "configurePreset": "teensy", "output": {"outputOnFailure": true}}
+  ],
+  "workflowPresets": [
+    {
+      "name": "host",
+      "steps": [
+        {"type": "configure", "name": "host"},
+        {"type": "build", "name": "host"},
+        {"type": "test", "name": "host"}
+      ]
+    },
+    {
+      "name": "sanitize",
+      "steps": [
+        {"type": "configure", "name": "sanitize"},
+        {"type": "build", "name": "sanitize"},
+        {"type": "test", "name": "sanitize"}
+      ]
+    },
+    {
+      "name": "teensy",
+      "steps": [
+        {"type": "configure", "name": "teensy"},
+        {"type": "build", "name": "teensy"},
+        {"type": "test", "name": "teensy"}
+      ]
+    }
+  ]
+}

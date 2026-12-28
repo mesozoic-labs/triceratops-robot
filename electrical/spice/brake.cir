@@ -1,0 +1,46 @@
+Braking: a drive pushes energy back, the supply cannot take it, the clamp burns it
+.include models.inc
+
+.param VS=48 CSUP=2m RSUP=0.02
+.param P=584 T=0.3                  ; what comes back from the drive, and for how long
+.param VON=2.5 VOFF=0.5 RBRAKE=2    ; clamp: on and off above its input side (maker: 2.35 to 2.5 and 0.5 to 0.75 V)
+.param DELAY=20u                    ; reaction of the clamp (estimated)
+.param C1=4.7m CCL=0.8m ESR=0.03
+.param RLEAD=0.033 LLEAD=1.5u CDRIVE=300u   ; 1.2 m of 16 AWG there and back, a capacitor in the drive (estimated)
+.param WORKS=1                      ; 0: the clamp's brake is broken
+
+.model BR SW(VT={(VON+VOFF)/2} VH={(VON-VOFF)/2} RON=10m ROFF=100meg)
+Vps ps 0 {VS}
+Bps ps psa I = max(0, V(ps,psa)) / {RSUP}       ; it can only give
+Cps psa 0 {CSUP} IC={VS}
+Rps psa 0 4.8k
+Lw psa in 2.4u
+Rin in 0 1k
+Bfw in out I = max(0, V(in,out)) / 8m           ; the clamp's ideal diode
+Ccl out 0 {CCL} IC={VS}
+Bs s1 0 V = {WORKS} * V(out,in)
+Rs s1 s2 1k
+Cs s2 0 {DELAY/1000}
+Sbr out rb s2 0 BR
+Rbr rb 0 {RBRAKE}
+Rw out bus 5m
+Cb bus cbx {C1} IC={VS}
+Rb cbx 0 {ESR}
+Rbl bus 0 1k
+Rl bus dx {RLEAD}
+Ll dx drive {LLEAD}
+Cd drive 0 {CDRIVE} IC={VS}
+Bre 0 drive I = (time > 0.05 && time < 0.05 + {T}) ? {P} / max(30, V(drive)) : 0
+Bpb pb 0 V = V(rb)*V(rb)/{RBRAKE}
+
+.options reltol=0.002 method=gear
+.tran 20u {0.1+T} 0 20u uic
+.control
+run
+meas tran v_bus max v(bus)
+meas tran v_drive max v(drive)
+meas tran v_supply max v(psa)
+meas tran e_brake integ v(pb)
+quit
+.endc
+.end
