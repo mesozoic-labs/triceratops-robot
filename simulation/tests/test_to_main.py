@@ -183,7 +183,14 @@ def test_a_name_can_be_put_together(monkeypatch):
     assert (one.body_mass == other.body_mass).all() and (one.body_ipos == other.body_ipos).all()
     assert causes.center(one) == pytest.approx(21.5, abs=0.01) and one.opt.impratio == 10
     assert one.actuator("rl_flexion").forcerange[1] == causes.X6_MOST
-    for wrong in ("old, hard soles", "new, trunk with lead", "new, hard soles, hard soles", "new, X8 at the hind knees"):
+    alike = robot("new, X4 at the front elbows")
+    assert alike.body_mass.sum() == pytest.approx(before.body_mass.sum() - two, abs=1e-4)
+    for field in ("actuator_forcerange", "actuator_gainprm"):
+        values = getattr(alike, field)
+        assert (values[alike.actuator("fl_flexion").id] == values[alike.actuator("rl_flexion").id]).all(), field
+    assert alike.joint("fl_flexion").armature == alike.joint("rl_flexion").armature
+    for wrong in ("old, hard soles", "new, trunk with lead", "new, hard soles, hard soles", "new, X8 at the hind knees",
+                  "new, X6 at the hind knees, X4 at the front elbows"):
         with pytest.raises(SystemExit):
             robot(wrong)
 

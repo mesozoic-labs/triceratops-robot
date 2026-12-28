@@ -12,7 +12,7 @@ Besides the names of --list you can make your own: "new" and any of these, with 
     center of mass N mm ahead                                  of the middle between the hips, whatever else changes
     walking stiffness N                                        of the drives, in N·m/rad
     front end N mm higher | lower, hind end N mm higher | lower
-    X6 at the hind knees
+    X6 at the hind knees, or: X4 at the front elbows
     trunk with ...                                             another trunk, by its name in trunks.yaml
     hard soles                                                 the contact of the training model of December 2026
 
@@ -160,8 +160,9 @@ def hard_soles(env, args):
 X6_METAL, X6_MOST = 0.039, 36.0
 
 
-def hind_x6(env, tree, share=1.0):
-    """An X6 in place of the X4 at the hind knees: heavier, stronger, with the rotor of the front ones."""
+def swap_drive(env, tree, legs, other, metal, share=1.0):
+    """The knees of these legs get the drive that the other pair has: its weight, its torque and its rotor. The plates
+    around it gain so many kilograms."""
     model = env.model
     parts = {
         name: [
@@ -172,20 +173,37 @@ def hind_x6(env, tree, share=1.0):
         ]
         for name, group in leg_parts(tree).items()
     }
-    front = next(p for p in parts["fl_upper_link"] if p.get("id") == "X6")
-    for leg in ("rl", "rr"):
-        name = f"{leg}_upper_link"
-        kg = front["kg"] + X6_METAL
-        larger = {"kg": kg, "inertia": [i * kg / front["kg"] for i in front["inertia"]]}
-        swapped = [{**p, **larger} if p.get("id") == "X4" else p for p in parts[name]]
-        if swapped == parts[name]:
-            raise SystemExit("no X4 found in the hind upper link")
-        set_body(model, name, swapped)
-        drive, other = model.actuator(f"{leg}_flexion").id, model.actuator("fl_flexion").id
-        model.actuator_forcerange[drive] = np.clip(model.actuator_forcerange[other], -X6_MOST, X6_MOST)
-        model.dof_armature[model.joint(f"{leg}_flexion").dofadr[0]] = model.dof_armature[
-            model.joint("fl_flexion").dofadr[0]
-        ]
+
+    def drive(leg):
+        (found,) = (p for p in parts[f"{leg}_upper_link"] if p.get("id") in ("X4", "X6"))
+        return found
+
+    new, source, joint = drive(other), model.actuator(f"{other}_flexion").id, model.joint(f"{other}_flexion").dofadr[0]
+    if new["id"] == drive(legs[0])["id"]:
+        raise SystemExit(f"this robot has the {new['id']} at all knees already")
+    kg = new["kg"] + metal
+    for leg in legs:
+        name, old = f"{leg}_upper_link", drive(leg)
+        set_body(
+            model,
+            name,
+            [p for p in parts[name] if p is not old]
+            + [{**old, "kg": kg, "inertia": [i * kg / new["kg"] for i in new["inertia"]]}],
+        )
+        model.actuator_forcerange[model.actuator(f"{leg}_flexion").id] = np.clip(
+            model.actuator_forcerange[source], -X6_MOST, X6_MOST
+        )
+        model.dof_armature[model.joint(f"{leg}_flexion").dofadr[0]] = model.dof_armature[joint]
+
+
+def hind_x6(env, tree, share=1.0):
+    """An X6 in place of the X4 at the hind knees: heavier, stronger, with the rotor of the front ones."""
+    swap_drive(env, tree, ("rl", "rr"), "fl", X6_METAL, share)
+
+
+def front_x4(env, tree):
+    """An X4 in place of the X6 at the front knees, the elbows: twelve drives of one kind."""
+    swap_drive(env, tree, ("fl", "fr"), "rl", -X6_METAL)
 
 
 def ankle(env, value):
@@ -267,6 +285,7 @@ def both(*changes):
 
 
 X6_KNEES = lambda env, args: hind_x6(env, args.tree)
+X4_ELBOWS = lambda env, args: front_x4(env, args.tree)
 #: name -> (which tree, change)
 VARIANTS = {
     "old": ("old", None),
@@ -357,7 +376,7 @@ for _name, _constants in {
 #: depends on all masses. pattern -> change, made from what the pattern has found.
 PIECES = [
     (r"trunk (with .+)", lambda name: lambda env, args: other_trunk(env, args.tree, name)),
-    (r"(X6) at the hind knees", lambda _: X6_KNEES),
+    (r"(X6 at the hind knees|X4 at the front elbows)", lambda which: X6_KNEES if which[1] == "6" else X4_ELBOWS),
     (r"(hard) soles", lambda _: hard_soles),
     (
         r"center of mass ([\d.]+) mm (forward|back|ahead)",
@@ -470,10 +489,15 @@ def main() -> int:
 
     for panel, stage in (("follow", "follow_direction"), ("locomote", 2)):
         bench = lean.Bench(stages[stage], current_hardware(robot), prepare=prepare)
-        if "X6 at the hind knees" in name:
-            for i, drive in enumerate(bench.drives):
-                if drive in ("rl_flexion", "rr_flexion"):
-                    bench.rating[i] = bench.rating[bench.drives.index("fl_flexion")]
+        for words, legs, other in (
+            ("X6 at the hind knees", ("rl", "rr"), "fl"),
+            ("X4 at the front", ("fl", "fr"), "rl"),
+        ):
+            if words in name:
+                for leg in legs:
+                    bench.rating[bench.drives.index(f"{leg}_flexion")] = bench.rating[
+                        bench.drives.index(f"{other}_flexion")
+                    ]
         have = {r["seed"] for r in done if r["panel"] == panel}
         for seed in range(3042, 3042 + (OFFICIAL[panel] if args.official else args.seeds)):
             if seed in have:
