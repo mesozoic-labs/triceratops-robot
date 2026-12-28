@@ -3,7 +3,7 @@
 24 Dec 2026. **Drafts for the owner to send. Nobody has been contacted.** Sources: for WIM, M1 and M2 the
 [PLEM trial](../../plem_trial/README.md) and its page on
 [what PLEM takes for granted](../../plem_trial/software/premises.md); for M3 and M4 `PARTS_PREMIUM.md` section 8; for M5
-the motor rig (D70). `PLEM_FIT.md` section 5.4 has an older and longer list for WIM.
+the motor rig. `PLEM_FIT.md` section 5.4 has an older and longer list for WIM.
 
 **Why now.** The owner decided on 23 Dec 2026 to plan a small trial of PLEM (D7). Its steps 1 to 3 do not need the
 answers. The decision by the end of February 2027 does. Three things stand against PLEM on this robot: it does not
@@ -119,6 +119,8 @@ Thank you.
 
 ### M3. The X4-36 above its rated voltage, and its bearing (PARTS_PREMIUM.md section 8, item 14)
 
+*28 Dec 2026: M5 (3) now asks the main part of question (5). Leave it out here if the answer has come.*
+
 *24 Dec 2026: question (5) added. In the simulated stumble the drives' own bearings are the weakest place of every leg
 that was calculated, whatever its metal parts look like.*
 
@@ -140,7 +142,7 @@ Thank you.
 
 ### M4. The X6-80, the X6-60's heat data, and the US store's stock and terms (PARTS_PREMIUM.md section 8, items 3 and 13)
 
-*23 Dec 2026: send M5 first. It covers the first order, one X4 and one X6 for the motor rig (D70). M4 was written for
+*23 Dec 2026: send M5 first. It covers the first order, the X4 for the motor rig. M4 was written for
 the 75 cm plan; for the 60 cm robot its question (1) falls away and the whole order is 10 X4 and 2 X6 plus spares.*
 
 *Revised 18 Nov 2026 after the owner's information on duties: items in stock at the Fremont warehouse have cleared
@@ -166,36 +168,43 @@ the RMD-X6-P20-50-E-L (V4.1)?
 Thank you.
 ```
 
-### M5. The first order: one X4 and one X6 for the motor rig (added 23 Dec 2026, send this one first)
+### M5. The first order: one X4 for the motor rig (send this one first)
 
-The rig is made for the RMD-X6-P20-60-E. By the maker's 3D models the RMD-X6-P20-50-E-L fits the same plates, but it is
-a weaker motor, and its results would not count for the robot. Order the X6 only when the answer to (1) is in.
+*Changed on 28 Dec 2026: before, it asked for one X4 and one X6.* In the walks that were simulated on that day the robot
+walks on a flat floor as well with an X4 at all four knees as with an X6 in front. So the larger motor waits: it is
+needed only if the X4 holds less than 7.6 N·m for good on the rig. If you have already sent the older message, that does
+no harm.
+
+New are questions (3) and (4). In the hardest simulated stumble the bearings inside two of a leg's motors get about one
+and a half times the load that the data sheet allows, and nobody knows into which metal the threads are cut that hold
+the leg.
 
 *24 Dec 2026: the shop's own pages were read. They show the
 [X4](https://myactuator.us/products/rmd-x-series/rmd-x4-p36-36-e-l) at $269 and the
-[X6](https://myactuator.us/products/rmd-x-series/rmd-x6-p20-60) at $428, both "In Stock". Questions (2) and (4) were
-changed to fit. The shop also sells an RMD-X4-P36-36 without the L for $321: that is another motor.*
+[X6](https://myactuator.us/products/rmd-x-series/rmd-x6-p20-60) at $428, both "In Stock". The shop also sells an
+RMD-X4-P36-36 without the L for $321: that is another motor.*
 
 ```
-Subject: RMD-X4-P36-36-E-L and RMD-X6-P20-60: which version ships, stock, cables and motion mode
+Subject: RMD-X4-P36-36-E-L: stock, cables, output bearing and motion mode
 
-Hello. I would like to order one RMD-X4-P36-36-E-L and one RMD-X6-P20-60 from myactuator.us, and more of both later.
-Before I have parts made that bolt to them:
-(1) The store listing "RMD-X6-P20-60" shows 0.78 kg and 50 N·m. Which unit ships today, the RMD-X6-P20-60-E (V4) or
-the RMD-X6-P20-50-E-L (V4.1)? Please send the 2D drawing of the unit that ships.
-(2) Your store shows both as in stock. Do they ship from Fremont, California, without duties on delivery, and how many
+Hello. I would like to order one RMD-X4-P36-36-E-L from myactuator.us now, and more of them later.
+(1) Your store shows it as in stock. Does it ship from Fremont, California, without duties on delivery, and how many
 days does it take?
-(3) Which cables come with each drive? I need the power and CAN lead with the XT30(2+2) plug, both EtherCAT cables
-(IN and OUT), and one RJ45 adapter plate for each drive: V2.0 for the X4, and V1.0 for the X6 if it is the
-RMD-X6-P20-60-E. What do the plates cost?
-(4) Moment of inertia of the RMD-X4-P36-36-E-L: your data sheet says 0.82 kg·cm², your store page 0.082 kg·cm². Which
-one is right? Is it the rotor alone at the motor shaft, or the whole drive at the output? And which of the two is it for
-the 0.66 kg·cm² of the RMD-X6-P20-60-E?
-(5) Motion mode over CAN (0x400 + ID, protocol V4.4): what are the exact ranges of position, speed, kp, kd and torque
-for these two drives? The manual gives two different ranges for position (12.566 and 12.5 rad), kp (500 and 1000) and
-kd (5 and 50).
-(6) Which firmware version do these two drives ship with today?
-(7) The store advertises 20 % off for educational and research institutions. What are the conditions?
+(2) Which cables come with it? I need the power and CAN lead with the XT30(2+2) plug, both EtherCAT cables (IN and OUT),
+and one RJ45 adapter plate, version V2.0. What does the plate cost?
+(3) Your data sheet allows 1,300 N of radial load on the output. When a robot's leg hits something, the output sees
+about 2,000 N for a few thousandths of a second. What does that do to the bearing? What are its static and its dynamic
+load rating?
+(4) Which aluminium alloy are the housing and the output flange made of, and how far may the screws in them be
+tightened?
+(5) Moment of inertia: your data sheet says 0.82 kg·cm², your store page 0.082 kg·cm². Which one is right? Is it the
+rotor alone at the motor shaft, or the whole drive at the output?
+(6) Which firmware version does it ship with today? And what are the exact ranges of position, speed, kp, kd and torque
+in motion mode over CAN (0x400 + ID, protocol V4.4)? The manual gives two different ranges for position (12.566 and
+12.5 rad), kp (500 and 1000) and kd (5 and 50).
+(7) In case I need a stronger motor later: the store listing "RMD-X6-P20-60" shows 0.78 kg and 50 N·m. Which unit ships
+today, the RMD-X6-P20-60-E (V4) or the RMD-X6-P20-50-E-L (V4.1)?
+(8) The store advertises 20 % off for educational and research institutions. What are the conditions?
 Thank you.
 ```
 
@@ -222,8 +231,9 @@ Thank you.
 | M4 (3) | Whether the build lands near $20k: no duty from Fremont stock, about +41.5 % from the factory |
 | M4 (4) | Which X6 the model and bench should use (bench question B2) |
 | M4 (5) | A possible -$0.85k on the drives |
-| M5 (1) | Whether the made parts for the X6 fit, before they are ordered |
-| M5 (2), (3), (7) | The price and date of the first order. The adapter plates are for the PLEM trial and cost nothing extra if they come with the drives |
-| M5 (4) | Whether the X4's reflected inertia is 0.0106 or 0.1063 kg·m²; the rig measures it either way |
-| M5 (5) | The scale of the motion mode; the firmware keeps it locked until the rig has measured it |
-| M5 (6) | Whether the maker's documents that we use describe the drives that ship |
+| M5 (1), (2), (8) | The price and date of the first order. The adapter plate is for the PLEM trial and costs nothing extra if it comes with the drive |
+| M5 (3) | Whether a hard stumble harms the drives at knee and hip pitch: the largest open risk of [the leg](../../../cad/leg/README.md) |
+| M5 (4) | Whether the threads in the drive hold the leg's screws as calculated |
+| M5 (5) | Whether the X4's reflected inertia is 0.0106 or 0.1063 kg·m²; the rig measures it either way |
+| M5 (6) | The scale of the motion mode; the firmware keeps it locked until the rig has measured it. And whether the maker's documents that we use describe the drive that ships |
+| M5 (7) | Whether the made parts for the X6 would fit, in case the rig says that the robot needs one |
