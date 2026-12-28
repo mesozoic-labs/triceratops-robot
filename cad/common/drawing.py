@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """A one-page PDF drawing of a part: views, overall sizes, a hole table and the notes a machine shop needs.
 
 The STEP file is the master for the shape. The drawing carries what a STEP file cannot: threads, fits, material, finish

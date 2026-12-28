@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // Everything the controller needs from the hardware, so that the same controller runs on a Teensy, on the virtual board
 // and in the tests.
 #pragma once

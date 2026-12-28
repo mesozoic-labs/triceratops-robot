@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Checks that the stand goes together from metric and from inch wood and with every load cell, that a key gets to every
 screw, that the leg has room, and that the stand is strong enough.
 

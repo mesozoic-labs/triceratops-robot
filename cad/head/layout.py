@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Where everything in the head is: axes, ranges and the numbers that more than one part uses.
 
 Lengths are millimeters and angles degrees. The frame is the robot's: x forward, y to its left, z up, every joint at zero.

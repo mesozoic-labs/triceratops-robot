@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Checks of the room for expression. Run from the repository's root: python -m pytest robot/tests/test_expression.py
 
 They answer three questions about robot/expression.yaml. Does everything planned still fit into what is kept free? Can

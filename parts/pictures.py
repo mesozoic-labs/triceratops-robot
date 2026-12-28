@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Pictures of the parts that a laser cuts, drawn from the same DXF files that the shop gets.
 
 Two parts that look alike stand side by side. Each hole carries the size of the screw that goes through it, so that a

@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Checks of the leg's stand. Run from the root of the repository: python -m pytest cad/tests/test_stand.py
 
 It takes under a minute on a computer that has nothing else to do. `python -m cad.stand.build --check` does more: it

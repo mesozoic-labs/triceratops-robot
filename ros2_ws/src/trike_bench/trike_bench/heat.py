@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """What does a motor hold for good? The answer out of a run that ended before the motor stood still at its last degree.
 
 `hold` on the motor rig and `warm` on the leg's stand both ask here. Two things make the simple way wrong. A plate of

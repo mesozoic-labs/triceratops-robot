@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # Prints how much of the Teensy 4.1's memory a program needs:  cmake -D size=... -D elf=... -D report=... -P size.cmake
 # Code runs from RAM1, which the chip shares out in blocks of 32 KB between code and data. The stack gets what is left.
 execute_process(COMMAND ${size} -A ${elf} OUTPUT_VARIABLE sections COMMAND_ERROR_IS_FATAL ANY)

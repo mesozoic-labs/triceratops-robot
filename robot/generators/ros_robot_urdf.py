@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """ros2_ws/src/trike_description/urdf/robot.urdf: the whole robot for RViz, for ROS programs and for simulators.
 
 Places, axes and limits come from robot.yaml and expression.yaml, masses and shapes from bodies.yaml, all three through

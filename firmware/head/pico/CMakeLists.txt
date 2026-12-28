@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The program for the controller: build/pico/trike-head.uf2
 add_executable(trike-head
   displays.cpp

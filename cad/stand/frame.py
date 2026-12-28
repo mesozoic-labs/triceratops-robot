@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The stand's skeleton as beams and springs: how far the hip gives way, and what each corner bracket has to hold.
 
 Rails, posts and the two bars of the carriage are beams. Each corner bracket is a spring between two of them, and the

@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Makes the files that go to the maker of the board, and the pictures that help to check his preview.
 
     python -m electrical.pcb.order              writes electrical/pcb/order/. Needs KiCad 9

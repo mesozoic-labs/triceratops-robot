@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The language of MyActuator RMD drives on CAN, from the maker's "CAN BUS Motor Motion Protocol V4.4". The numbers in
 // the comments are that manual's sections.
 //

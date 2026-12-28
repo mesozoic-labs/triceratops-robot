@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Bought parts of the head: servos, small screws, nuts, bearings, displays, springs, magnets.
 
 Each has a simple shape in its own frame and its mass. Makers' models are not in this repository. Where a size comes from

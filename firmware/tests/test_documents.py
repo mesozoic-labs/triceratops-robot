@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Do the documents still quote robot.yaml correctly?
 
 A number with its name behind it, as in "0.05 s (`drive_timeout`)" or "(`stop_request_n`, pin 2)", must be the number

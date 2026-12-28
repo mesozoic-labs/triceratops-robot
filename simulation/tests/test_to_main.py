@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """The tools in to_main/ are for work in another repository. Here only what can be said without it: that they are whole,
 know each other, and hold nothing that belongs to one computer."""
 

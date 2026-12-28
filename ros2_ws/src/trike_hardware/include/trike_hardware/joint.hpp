@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // What the controllers want from the joints, turned into what the board gets. No ROS in here.
 //
 // Three rules keep the leg where a person expects it, whatever the programs above do:

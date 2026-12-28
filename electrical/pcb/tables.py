@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Fills the tables in README.md and boards.md, draws their pictures, and writes the pins of the test program.
 
     python -m electrical.pcb.tables
@@ -27,6 +31,7 @@ from electrical.pcb.results import OHMS, load_results
 from electrical.pictures.board import board_map
 from electrical.pictures.board_circuit import controller_circuit, supervisor_circuit
 from robot.definition import load
+from robot.headers import lines_for
 
 README, BOARDS = HERE / "README.md", HERE.parent / "boards.md"
 PINS = HERE / "board_test/pins.h"
@@ -381,6 +386,7 @@ def pins_header() -> str:
     names = {t: pin(t) for t in ("STOP", "FB", "HB", "PERMIT", "FAN", "LAMP_R", "LAMP_G", "CS", "VBUS", "IBUS")}
     names |= {"LIGHT_1": socket("J123"), "LIGHT_2": socket("J124"), "SERVO_HOLD": pin("SERVO_EN")}
     return "\n".join([
+        *lines_for(str(PINS.relative_to(HERE.parents[1]))), "",
         "// Written by electrical/pcb/tables.py from electrical/boards.yaml and robot/robot.yaml. Change it there.",
         "#pragma once", "", f'#define REVISION "{REVISION}"', "", "namespace pin {",
         *(f"constexpr int {name} = {n};" for name, n in names.items()),

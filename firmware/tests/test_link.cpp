@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // Packets on the USB line. tests/test_virtual_board.py checks the same code against its Python twin.
 #include <doctest/doctest.h>
 

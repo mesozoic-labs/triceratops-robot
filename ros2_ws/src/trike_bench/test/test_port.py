@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """The programs as a person starts them, on a real port and in real time: the virtual board is another program here.
 
 What counts is the end: whatever happens to the program on the computer, the contactor has to open.

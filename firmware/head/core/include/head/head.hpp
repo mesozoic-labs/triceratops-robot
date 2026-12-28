@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The head as a whole: what state it is in and what may lead to the next one. It knows nothing of pins and chips: the
 // board under it is real in pico/ and simulated in sim/.
 #pragma once

@@ -128,7 +128,7 @@ Run them from the root of the repository. The times are for a PC with four cores
 | `firmware/` | in `firmware/`: `cmake --workflow --preset host`, then `sanitize`, then `teensy` | some minutes each |
 | `ros2_ws/` | in `ros2_ws/`: `colcon build`, `colcon test`, `colcon test-result --verbose` | 10 minutes |
 | `simulation/` | `python -m pytest simulation/tests` | a few minutes |
-| a new file | `reuse lint` | a minute |
+| a new file | `python robot/headers.py` puts name and license at the top of a source file, then `reuse lint` | a minute |
 
 ### On your computer
 

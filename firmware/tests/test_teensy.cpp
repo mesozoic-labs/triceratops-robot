@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // What a PC can check of the program for the Teensy: the sending side of CAN against a model of the chip's controller,
 // the queue between an interrupt and the loop, and the conversions. The rest of teensy/ needs a board.
 #include <doctest/doctest.h>

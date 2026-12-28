@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Proof of the generator: from the numbers of the December model it writes the December model.
 
 The other side is the training model's source itself, built by hardware/triceratops_build/validation60 and held to the

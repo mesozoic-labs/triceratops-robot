@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """One way to fill the room of the tail with servos, bearings, stops, clutches, springs and boards.
 
     python -m cad.body.arrangement            moves everything through its range and prints the smallest gaps

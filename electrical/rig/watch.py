@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Shows what the board of the motor rig sees, and leads through the test of the day. It never sends a motor command.
 
     python3 electrical/rig/watch.py              one line a second. It only listens. End it with Ctrl+C

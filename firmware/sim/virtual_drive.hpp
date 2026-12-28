@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // A MyActuator drive as this project understands it: it speaks protocol V4.4 with its quirks, gets warm, and turns
 // current into torque. It reads and writes the bytes with its own code, so that a mistake in the firmware's does not
 // hide itself. What nobody has measured yet is random, and belongs to Truth.

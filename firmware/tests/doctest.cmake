@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # doctest comes from the system (Ubuntu: doctest-dev, Homebrew: doctest) or, if it is not there, from GitHub.
 find_package(doctest 2.4 QUIET)
 if(NOT doctest_FOUND)

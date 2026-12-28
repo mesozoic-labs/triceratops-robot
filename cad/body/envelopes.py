@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """STEP files of body, head and tail as placeholders: outlines from the training model, reserved room, ports, axes.
 
     python -m cad.body.envelopes            writes cad/body, cad/head and cad/tail/envelope.step (about 20 seconds)

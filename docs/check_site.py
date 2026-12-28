@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Checks docs/site.yaml, from which mesozoiclabs.com makes the pages of this robot, and the rules that the pages keep.
 
     python docs/check_site.py                   a second; prints what is wrong, or "Site: nothing is wrong"

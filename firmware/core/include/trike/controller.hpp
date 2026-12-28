@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The control loop between the computer and the drives. It decides everything; the hardware behind Board only obeys.
 //
 // Call on_host() and on_can() with whatever arrived, and step() once per control cycle. Nothing here waits, allocates

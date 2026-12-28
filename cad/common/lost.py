@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Finds what the geometry kernel has lost. A cut, a join or a sweep along a path sometimes fails without an error. Then
 a channel, a hole or a rib that is drawn is missing in the model, and with it in every file for the workshop."""
 

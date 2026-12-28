@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Writes the files a workshop or a print service needs, and remembers what they were made from.
 
 machine/<set>/  STEP and PDF drawing for each machined part, DXF too for flat ones

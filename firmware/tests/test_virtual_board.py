@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """The virtual board as a stranger meets it: a program, a port, bytes. In real time, with the Python side of the link.
 
     python3 tests/test_virtual_board.py build/host/sim/virtual_board

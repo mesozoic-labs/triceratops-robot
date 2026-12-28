@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Bought parts that only the leg uses. Screws, dowels and bearings come from cad/common/fasteners.py.
 
 Where a size is not confirmed by the maker's own table, the comment says so. The checks leave room for it.

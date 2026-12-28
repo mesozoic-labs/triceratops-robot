@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The sending side of one of the chip's CAN controllers (NXP FlexCAN).
 //
 // FlexCAN_T4 sets the controller up and receives. It does not send: when the bus is blocked it would queue a command

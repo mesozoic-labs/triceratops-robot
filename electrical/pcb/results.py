@@ -29,6 +29,10 @@ from electrical.pcb.simulate import (CLOSED, SHUNT, SUPPLIES, Case, Load, loads,
 
 RESULTS = Path(__file__).with_name("results.yaml")
 HEAD = """\
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # What the simulations of the two boards say. Written by electrical/pcb/results.py. Simulated, nothing is measured.
 # circuit  a mark of the circuit, the parts and the models that this belongs to
 # work     what every part stands when everything works, 5 V and 24 V 5 % too high: what, how much, the maker's limit

@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Packets on the USB serial line: COBS( header | payload | crc32 ) 0x00. As in firmware/core/src/link.cpp."""
 
 from __future__ import annotations

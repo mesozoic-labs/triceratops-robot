@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Shows the robot, or one leg, in RViz, with a slider for each joint. Nothing real moves.
 
 ros2 launch trike_description show.launch.py model:=robot

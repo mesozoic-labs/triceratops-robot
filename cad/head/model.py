@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The whole head put together: neck, frame of the skull, eyes, brows and jaw. And the stand under it.
 
 Groups are named like the joints of robot/expression.yaml: everything in the group `neck_roll` moves with the skull.

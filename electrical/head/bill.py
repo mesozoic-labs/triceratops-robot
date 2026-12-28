@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """What the electrics of the head cost and weigh, from parts.yaml, and the sheet for the cable shop.
 
     python3 -m electrical.head.bill            prints the list, the sums and what is wrong with them

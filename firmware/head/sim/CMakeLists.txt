@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 add_library(trike_head_world STATIC world.cpp)
 target_include_directories(trike_head_world PUBLIC .)
 target_compile_options(trike_head_world PRIVATE ${HEAD_WARNINGS})

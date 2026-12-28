@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """delay: how long from a command to the torque? Setup A, steps of torque against the load cell.
 
 The board's clock and the computer's are brought together without a wire: the program asks the board again and again

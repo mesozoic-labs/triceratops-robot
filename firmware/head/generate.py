@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Write everything that is derived from link.yaml, head.yaml, robot/expression.yaml and cad/head/drive.yaml.
 
     python3 -m firmware.head.generate            write the files
@@ -16,6 +20,8 @@ import sys
 from pathlib import Path
 
 import yaml
+
+from robot.headers import lines_for, with_header
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -288,7 +294,7 @@ def outputs(data: dict) -> dict[str, str]:
             files[f"{place}/messages.py"] = python
             files[f"{place}/link.py"] = link_py.read_text(encoding="utf-8")
             files[f"{place}/__init__.py"] = init_py.read_text(encoding="utf-8")
-    return files
+    return {name: with_header(text, lines_for(name)) for name, text in files.items()}
 
 
 def main() -> int:

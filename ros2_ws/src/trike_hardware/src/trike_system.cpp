@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The robot, or one leg, as a hardware component of ros2_control.
 //
 //   configure     opens the port, compares the robot files, chooses the profile. The drives stay limp and tell angles

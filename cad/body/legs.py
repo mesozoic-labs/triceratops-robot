@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The room the legs need while they move: simple shapes of all four legs, placed at any joint angles.
 
     python -m cad.body.legs            reads the leg from cad/leg and writes leg_shapes.json again (about a minute)

@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Bought parts that only the rig needs, in simple shapes. The rest comes from cad/common/frame.py and fasteners.py.
 
 Sizes are typical ones. Next to each stands where they come from and what was not checked.

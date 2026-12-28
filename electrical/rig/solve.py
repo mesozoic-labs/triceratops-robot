@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Voltages and resistances anywhere in the rig's wiring, for one position of its contacts.
 
 `Network` turns wiring.yaml into resistors, sources and diodes and solves it (Kirchhoff, direct current). The meter

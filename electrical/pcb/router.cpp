@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: CERN-OHL-P-2.0
+
 // Lays tracks on the two outer layers of the board. router.py compiles it, writes its input and reads its output.
 //
 // Every net is laid by itself on a fine grid. A place that another net uses too is not closed, it only costs more, and

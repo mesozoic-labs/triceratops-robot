@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """nets.py: nets of triangles, with nothing but numpy. Reads the animal and the files of export.py, and cuts a net
 exactly along a line."""
 import json

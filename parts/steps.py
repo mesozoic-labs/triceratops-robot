@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The robot in nine stages, each paid by itself: makes the tables of docs/steps.md from steps.yaml and the bills.
 
 In this program and in steps.yaml a stage is called a step. On the pages it is a stage, because a chapter has steps.

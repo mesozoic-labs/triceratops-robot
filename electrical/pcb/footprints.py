@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Footprints: our own ones for the pluggable screw terminals, and what is read out of KiCad's library.
 
 KiCad's library has footprints for the plugs of one maker, with holes that fit only that maker's thin pins. Ours take

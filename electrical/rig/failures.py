@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """One failure at a time: every wire, contact, relay, fuse, resistor and module of the rig, and every two cores that can
 touch. What happens to the motor's power, does the emergency stop still cut it, and who notices?
 

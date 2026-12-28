@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Draws what the firmware does: the moods of the head as the simulated head lives them, with the painted eyes.
 
     cmake --workflow --preset host           builds the simulated head

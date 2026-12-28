@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The Teensy 4.1 and what is wired to it, as the controller sees it. Pin numbers come from robot.yaml, the wiring is
 // drawn in electrical/.
 #pragma once

@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Eyes, lids and brows. Parts TR-H-401 to TR-H-410.
 
 An eye is a unit of its own that can be put together and tried on the table: a half ball of clear acrylic, glued to a round

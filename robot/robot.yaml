@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The one description of the robot. CAD, firmware, ROS 2 and the parts tables all read this file.
 #
 # Change a number here, run `python robot/generate.py`, and every generated file follows. CI fails if they drift apart.

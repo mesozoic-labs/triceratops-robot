@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // Draws an eye: iris, pupil and two highlights on a ball that turns, or a few words when something is wrong.
 // Everything slow is done once, at the start. A picture then takes a few table look-ups for each dot.
 #pragma once

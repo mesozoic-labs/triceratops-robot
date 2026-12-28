@@ -1,10 +1,14 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # For a PC: the core library, the virtual board and the tests. With the toolchain file in teensy/ instead: the core
 # library and the image for the Teensy. README.md shows the commands.
 cmake_minimum_required(VERSION 3.22)
 project(trike_firmware C CXX)
 
 # A number that was changed in a YAML file reaches the board only through robot/generate.py.
-file(STRINGS core/include/trike/robot_config.hpp generated LIMIT_COUNT 5)
+file(STRINGS core/include/trike/robot_config.hpp generated REGEX "^// [a-z]+\\.yaml ")
 foreach(source robot.yaml link.yaml)
   file(SHA256 ${CMAKE_CURRENT_SOURCE_DIR}/../robot/${source} now)
   if(NOT "// ${source} ${now}" IN_LIST generated)

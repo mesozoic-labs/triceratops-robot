@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The training model of December 2026 in the format of robot/bodies.yaml, to prove robot/generators/mujoco_model.py.
 # Written by `python -m simulation.december` from hardware/triceratops_build/validation60. Do not edit.
 # Every number is as exact as the computer has it, because the test compares them all.

@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Checks of the motor rig. Run from the root of the repository: python -m pytest cad/tests/test_rig.py
 
 It takes under a minute, most of it for the check that puts all setups together with both drives and both kinds of

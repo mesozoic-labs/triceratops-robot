@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The messages between the computer (Jetson or any PC) and the Teensy, over USB serial.
 #
 # One description, three generated files: C++ for the firmware and the ROS 2 driver, Python for the bench tools, and the

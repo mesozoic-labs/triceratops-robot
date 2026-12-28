@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """A run on disk: a folder with run.yaml (who, what, when, with what), samples.csv and events.csv, later result.yaml.
 
 The columns are those of the bench plan (hardware/triceratops_build/bench/BENCH_PLAN_FORELEG.md), and five more at the

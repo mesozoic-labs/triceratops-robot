@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Reads wiring.yaml: devices, wires, where they are, and what is joined with what.
 
     python -m electrical.netlist K1.A1      show everything that is joined with this terminal

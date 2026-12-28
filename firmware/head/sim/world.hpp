@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // A head without hardware: eight servos with their memory, their motors, clutches and hard stops, the wires to them,
 // the rails, the stand, and a hand that holds or pushes. It is written from the makers' manuals and not from the
 // firmware's own code, so that a mistake there does not hide here. Time stands still unless somebody waits or sends.

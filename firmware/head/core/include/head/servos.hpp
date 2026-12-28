@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The eight servos on their two chains: who is there, how they are set, where they stand, where they shall go.
 // Angles in this file are the servo's own: degrees from the middle of its turn, counterclockwise positive when one
 // looks at the horn.

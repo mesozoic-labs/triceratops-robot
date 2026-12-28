@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The drive protocol against the worked examples of the maker's manual, "CAN BUS Motor Motion Protocol V4.4". Each test
 // names the section it takes its bytes from.
 #include <doctest/doctest.h>

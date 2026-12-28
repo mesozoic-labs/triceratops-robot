@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """The whole leg on the virtual board, started like a person starts it: arm, follow, stop in the middle of a motion,
 lose a drive, pull the cable. The tests run in the order of their numbers, in one started system."""
 

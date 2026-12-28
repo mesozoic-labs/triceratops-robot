@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # For a PC: the core, a simulated head and the tests. With the preset `pico`: the program for the controller.
 # README.md shows the commands.
 cmake_minimum_required(VERSION 3.22)

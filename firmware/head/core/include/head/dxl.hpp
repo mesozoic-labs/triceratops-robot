@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The language of the servos: DYNAMIXEL Protocol 2.0. https://emanual.robotis.com/docs/en/dxl/protocol2/
 #pragma once
 

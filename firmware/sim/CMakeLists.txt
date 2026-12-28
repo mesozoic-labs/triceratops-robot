@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The virtual board and what it is made of. PC only: the pseudo-terminal needs Linux or macOS. Another project can use
 # it as well:  add_subdirectory(<repository>/firmware/core trike_core), then the same with firmware/sim and trike_sim.
 cmake_minimum_required(VERSION 3.22)

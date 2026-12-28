@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """How high does the hip stand, is the stand stiff and strong enough, does it tip, and do the cables reach?
 
     python -m cad.stand.calc            prints all tables that stand in cad/stand/README.md

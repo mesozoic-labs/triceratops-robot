@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Lays out the schematic: symbols where drawing.yaml puts them, wires that find their own way, names at the rest.
 
 The result is a list of things to draw. schematic.py writes them as KiCad's schematic, pictures/board_circuit.py as a

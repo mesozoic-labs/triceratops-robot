@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # What to measure on the finished rig, and what the meter must show. The tables of docs/guide/05-wire-the-rig.md are made
 # from this file. meter.py works out every value from wiring.yaml, and check.py fails if one lies outside the limits here.
 #

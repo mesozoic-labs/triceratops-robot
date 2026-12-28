@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # How far and in which direction each servo turns when its joint turns. The firmware's generator reads this file.
 #
 # Servo angles are degrees from the servo's middle position, counterclockwise positive when one looks at its horn.

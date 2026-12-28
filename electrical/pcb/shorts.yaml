@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # What one short or one open pin does to the two halves of the board. Simulated by electrical/pcb/shorts.py, not
 # measured.
 # power goes off:   K3 or K2 lets go at once, or they never close. That is safe, and everybody notices.

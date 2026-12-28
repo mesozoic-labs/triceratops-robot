@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """export.py: parts of the robot as nets of triangles, for the studio.
 
     python docs/studio/export.py leg head        in the environment of the CAD programs (cad/README.md)

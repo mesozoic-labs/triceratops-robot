@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Small helpers for drawing the head: boxes by their limits, cylinders along an axis, hulls, seats for nuts and bearings.
 
 All lengths are millimeters. Most parts are drawn where they sit in the head: x forward, y to the robot's left, z up.

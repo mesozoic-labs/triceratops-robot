@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Builds the program for the controller and puts it into ready/, so that nobody else needs a compiler.
 
     python3 -m firmware.head.make_ready            build it, copy it, write its checksum and the notices

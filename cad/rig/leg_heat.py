@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """How well the plates of the leg cool a drive, beside the plate of the rig. For the numbers in calc.LEG.
 
     python -m cad.rig.leg_heat          about five minutes. Keeps the result in cad/leg/heat.json

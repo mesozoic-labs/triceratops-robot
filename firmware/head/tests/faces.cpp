@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // Not a test: writes what the simulated head looks like, for `python3 -m firmware.head.pictures`, which draws it. It
 // runs only if HEAD_FACES names a folder. One line of angles for each picture, and both eyes as the displays get them.
 #include <cstdio>

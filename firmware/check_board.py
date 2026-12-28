@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Asks a board who it is and what it sees. Nothing moves, and afterwards the board gives no permit for the 48 V.
 
     python3 firmware/check_board.py                      the only Teensy, or the virtual board

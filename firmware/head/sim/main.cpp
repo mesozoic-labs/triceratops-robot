@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // A head without hardware, in real time, for programs that talk to one. They connect to tcp://localhost:7060 and find
 // the same firmware, servos with weight and friction, a STOP and a START.
 //

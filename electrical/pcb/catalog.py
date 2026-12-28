@@ -22,6 +22,10 @@ from electrical.boards import types
 
 CATALOG = Path(__file__).with_name("catalog.yaml")
 HEAD = """\
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # What the catalog of LCSC and JLCPCB says about every part that parts.yaml names. Written by electrical/pcb/catalog.py.
 # class:  Basic and Preferred parts stand ready at the machine. Extended ones cost a fee per type and order.
 # status: Active means that the maker still makes the part.

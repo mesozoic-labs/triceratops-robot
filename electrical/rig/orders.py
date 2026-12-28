@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Every order of switching. Whoever sits at the rig may do any of ACTIONS at any time. This program walks through every
 state that the rig can get into that way, and looks at each step.
 

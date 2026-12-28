@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // A board with drives, a supply, a stop circuit and something to move, in one process. The Controller in it is the real
 // one, compiled from firmware/core. Time is virtual: cycle() is 2 ms of it, however long the computer takes.
 #pragma once

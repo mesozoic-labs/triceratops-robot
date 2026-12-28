@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Where a leg's knee and foot are for given joint angles, and back. Chassis frame: x forward, y left, z up. Meters and
 radians. The firmware has the same in firmware/core/src/kinematics.cpp, and a test compares both."""
 

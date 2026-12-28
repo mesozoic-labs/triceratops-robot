@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # trike_core: everything that decides anything, in plain C++17. Used by the Teensy, the virtual board, the tests and,
 # for the link, by the ROS 2 driver:  add_subdirectory(<repository>/firmware/core trike_core), then link trike_core.
 cmake_minimum_required(VERSION 3.22)

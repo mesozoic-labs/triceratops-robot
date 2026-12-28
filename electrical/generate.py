@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Writes every picture and every table that is made from the data in this folder.
 
     python -m electrical.generate             pictures, tables, and the netlist of the supervisor board (about 20 s)

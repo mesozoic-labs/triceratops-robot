@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The symbols of the schematic. One symbol per type of part, so that a symbol knows its footprint and its part number.
 
 All places are in mm, y down, seen from the middle of the symbol. Pins end on a grid of 1.27 mm.

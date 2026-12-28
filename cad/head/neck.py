@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The neck of the head: foot, three joints with their own bearings, clutches and links. Parts TR-H-101 to TR-H-112.
 
 Every part is drawn where it sits at the zero pose, except the few that are used more than once (disc, lever, links).

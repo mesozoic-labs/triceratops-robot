@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 name: A step did not work
 description: A step of the guide failed, a page is wrong, or you did not understand a sentence.
 title: "Chapter ?, step ?: "

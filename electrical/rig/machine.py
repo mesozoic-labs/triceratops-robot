@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The rig as a machine with an operator: supplies, contacts, relays, contactor, the Teensy's firmware, and one failure.
 
 It answers "what is on after this button?". The relay module and the contactor follow the voltages that solve.py finds,

@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # trike_head_core: everything that decides anything, in plain C++17, without heap and without exceptions. The same code
 # runs in the controller, in the simulated head and in the tests.
 add_library(trike_head_core STATIC

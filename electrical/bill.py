@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The shopping list of the leg's electrics, bill.yaml, put together with what the motor rig already has.
 
     python -m electrical.bill            what to buy for the leg, with and without the parts of the rig

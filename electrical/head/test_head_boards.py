@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Tests of the head's two circuit boards: the checks pass, and they find mistakes that somebody could make.
 
     python3 -m pytest electrical/head      what needs KiCad 9 is skipped where it is missing

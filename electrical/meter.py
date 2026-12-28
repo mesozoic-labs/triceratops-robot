@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """What a multimeter shows between two points of the finished wiring. The tests of the guide get their values from here.
 
     python -m electrical.meter XD1.F XD0.F      resistance in the leg's box with everything switched off

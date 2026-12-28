@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // What the drives move: a bench setup, or legs that hang from something solid. Joint angles and torques as in
 // robot/robot.yaml. Everything is simple on purpose. It has to feel right to the controller, not predict the robot.
 #pragma once

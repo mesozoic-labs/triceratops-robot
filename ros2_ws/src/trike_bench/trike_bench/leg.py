@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """direction, zero and load for a leg or for the robot: which motor sits in which joint, and what the board has to know
 about it. The motors stay limp. A person moves the joints and puts the pins in.
 

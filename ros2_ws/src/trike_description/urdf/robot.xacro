@@ -1,4 +1,8 @@
 <?xml version="1.0"?>
+<!-- Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+SPDX-License-Identifier: Apache-2.0 -->
+
 <!-- The whole robot with the twelve drives of its legs. robot.urdf and control.xacro come from robot/generate.py.
      The servos of head and tail hang on another board. Their ros2_control part will stand here, beside the legs'. -->
 <robot name="triceratops" xmlns:xacro="http://www.ros.org/wiki/xacro">

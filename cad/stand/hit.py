@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """What the gears feel when the foot of the hanging leg runs against the bar (setup D). Simulated, nothing is measured.
 
 `calc.py` makes the table of cad/stand/README.md from it.

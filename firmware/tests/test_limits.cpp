@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // Whatever the computer sends, no frame to a drive ever asks for more torque or speed, or another place, than allowed.
 //
 // The Judge below reads the bus in both directions with its own arithmetic and knows the true scaling of every drive.

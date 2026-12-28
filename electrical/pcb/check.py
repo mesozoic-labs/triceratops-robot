@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Proves that the printed circuit board is the circuit in boards.yaml, that it can be made, and that its parts last.
 
     python -m electrical.pcb.check            everything. Needs KiCad 9, takes a few minutes

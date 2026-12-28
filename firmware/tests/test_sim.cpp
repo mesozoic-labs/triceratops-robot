@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The virtual drive against the worked examples of the manual, with bytes written out here: nothing of the firmware
 // takes part. A simulator that is wrong in the same way as the firmware would hide the mistake.
 #include <doctest/doctest.h>

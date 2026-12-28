@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The real leg on the stand: how much room it takes, and how close it comes to the stand.
 
     python -m cad.stand.reach           moves the leg of today through every setup and writes reach.json, some minutes

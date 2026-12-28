@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Where everything on the left hind leg sits. Millimeters and degrees.
 
 Frame of the leg: the origin is on the hip pitch axis in the leg plane, x forward, y outboard, z up. All pivots, ranges

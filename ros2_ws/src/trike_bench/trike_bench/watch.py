@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """watch: what the board sees, once a second. No drive is armed here.
 
 With a profile it takes the board for that long: the board gives its permit for the 48 V, so START works, and takes the

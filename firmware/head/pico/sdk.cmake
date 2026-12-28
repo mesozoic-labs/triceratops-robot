@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # Raspberry Pi's software kit (SDK) for the Pico 2. If PICO_SDK_PATH does not say where one is, it is fetched from
 # GitHub into build/pico-sdk, once.
 set(PICO_BOARD pico2 CACHE STRING "The controller on the head board")

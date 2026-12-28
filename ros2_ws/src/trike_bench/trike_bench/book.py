@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """The calibration file of one robot, or of one motor rig: calibration/<name>.yaml. calibration/README.md explains it.
 
 What belongs to a motor (direction, torque per ampere, scales) is kept by its serial number and goes with it from the

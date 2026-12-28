@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Many healthy motors, each different, through all of chapter 9 from `setup-drive` to `speed`, with the truth beside
 every number that a program keeps. How many get their full limits? How often is a number farther off than it says? Too
 slow for every push: two to four minutes for each motor.

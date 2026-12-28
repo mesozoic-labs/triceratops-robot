@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Whatever happened to the leg: a person who does what the answers of /trike/why and /trike/arm say gets it to work
 again. Here somebody has to press START, as on the real box, and the launch is a program of its own."""
 

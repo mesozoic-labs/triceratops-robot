@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """A part to be made: its solid, plus a record of every hole.
 
 Holes are cut through the methods of `Part`, never by hand. Each one is then recorded once and used three times: in the

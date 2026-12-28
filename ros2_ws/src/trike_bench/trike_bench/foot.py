@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """foot-plate, press and warm: what the load cell under the foot feels, on the leg's stand.
 
 foot-plate finds out with a known weight how much of the force the cell feels (setup A). press compares that force with

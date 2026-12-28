@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Pictures for docs/expression.md: the poses, the reserved room, one way to fill the tail, and the port. And the first
 picture of the build guide, which the website shows too: one large animal that tilts its head.
 

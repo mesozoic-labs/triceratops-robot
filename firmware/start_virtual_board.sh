@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # Builds the virtual board if it is not built yet, and starts it. Options go straight to it:
 #   firmware/start_virtual_board.sh --profile leg --calibrated
 #   firmware/start_virtual_board.sh --help

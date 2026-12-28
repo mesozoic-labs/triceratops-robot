@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Setup A, the locked arm: load-cell, torque-constant, scaling and gear. What an ampere makes and what a gain means."""
 
 from __future__ import annotations

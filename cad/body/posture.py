@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """How the robot can hold its body with its feet on the floor: joint angles for a posture, and what stops it.
 
 Numbers of the robot come from robot/robot.yaml, postures and ranges from robot/expression.yaml. Lengths in the

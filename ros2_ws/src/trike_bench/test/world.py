@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """The virtual board for the tests, built from firmware/sim: `World` runs inside this process, in its own time, as fast
 as the computer can. `program()` is the same thing as a program with a port, in real time."""
 

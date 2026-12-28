@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """report: what is known about every motor and about the leg, on one page. Of each test the run that counts, and before
 it a newer one that went wrong: a dead clamp must not hide behind a good day."""
 

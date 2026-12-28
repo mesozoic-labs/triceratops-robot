@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """stumble: the leg's last test. Its foot runs against a fixed bar, first slowly, then as fast as in a walk (setup D).
 
 When a foot hits a bar, the gears of knee and hip pitch feel two to five times what their maker allows for a moment

@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // Register names and bits: i.MX RT1060 reference manual, chapter FlexCAN. Three faults of the chip matter here. NXP's
 // own driver (mcux-sdk, fsl_flexcan.c and MIMXRT1062_features.h) lists them for this chip:
 //   ERR005829  A mailbox filled at the wrong moment may stay unsent. After filling one, an unused one is written twice.

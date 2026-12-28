@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # The two circuit boards of the head: every part, what each of its contacts is joined to, and where it sits.
 #
 # Everything else is made from this file and proved against it by `python3 -m electrical.head.check`: circuit diagrams,

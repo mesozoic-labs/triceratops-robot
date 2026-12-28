@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The program for the Teensy 4.1. Every build ends with trike.hex and a report of the memory it needs.
 set(version ${CMAKE_CURRENT_BINARY_DIR}/version.hpp)
 add_custom_target(version COMMAND ${CMAKE_COMMAND} -D header=${version} -P ${CMAKE_CURRENT_SOURCE_DIR}/version.cmake

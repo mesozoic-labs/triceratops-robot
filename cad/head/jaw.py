@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The lower jaw: frame, lever with clutch, link. Parts TR-H-301 to TR-H-303.
 
 The frame hangs on a shoulder screw on each side, outside the core. Its servo sits in the middle, under the servo of the

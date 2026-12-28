@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // Packets on the USB serial line: COBS( header | payload | crc32 ) 0x00. See firmware/LINK.md.
 // Used by the firmware, the virtual board and the ROS 2 driver, so both ends run the same code.
 #pragma once

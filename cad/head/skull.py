@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The frame of the skull: everything that tilts with the head hangs on it. Parts TR-H-201 to TR-H-203.
 
 The core is a roof with two webs. In the middle it lies on the bearings of the tilt. In front hangs the mast with the

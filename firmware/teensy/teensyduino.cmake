@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The Teensy's own libraries, from GitHub at fixed commits: Paul Stoffregen's core (start-up, USB, clock, pins) and SPI
 # library, and FlexCAN_T4 for the three CAN controllers. To take a newer version, change the commit and test on a board.
 enable_language(ASM)

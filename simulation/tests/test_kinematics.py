@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Do simulation, firmware and training model mean the same place when they name the same three angles?
 
 And the other half of the question: do the limits of the design keep the simulated legs off each other?

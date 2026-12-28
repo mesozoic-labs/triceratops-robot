@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Makes every file that belongs to the skeleton of the head and to its stand.
 
     python -m cad.head.build            check, then write what has changed (up to half an hour, nearly all of it for the checks)

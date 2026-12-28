@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """film.py: puts the frames of `pictures.py film` together to a film that can run in a circle.
 
     python docs/studio/film.py FOLDER OUT.mp4 [--first 1.0] [--last 2.0]        needs ffmpeg

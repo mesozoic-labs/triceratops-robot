@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Writes the printed circuit board from boards.yaml, parts.yaml, layout.yaml and routes.txt.
 
     python -m electrical.pcb.board            write TR-E-101-102.kicad_pcb

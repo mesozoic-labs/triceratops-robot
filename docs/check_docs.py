@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Checks the Markdown files: links, headings, pictures, prices, part numbers and the commands that they show.
 
     python docs/check_docs.py       a few seconds; prints what is wrong, or "Documents: nothing is wrong"

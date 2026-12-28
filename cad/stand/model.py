@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The leg's stand: every made part, how each setup goes together, and what to take from the rig or to buy.
 
 Frame of the stand: x forward and y outboard as on the leg, z up. The leg's plane is y = 0, the hip pitch axis is over

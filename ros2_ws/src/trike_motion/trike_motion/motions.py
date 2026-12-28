@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Slow motions for one leg. Each function turns the angles that the leg has now into moments: a time, three angles and
 three speeds. All begin at the present angles and end at rest. No ROS in here.
 

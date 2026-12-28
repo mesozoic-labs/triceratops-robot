@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The tables in docs/expression.md, written from robot/expression.yaml, study.json and the gaps of room.py.
 
     python -m cad.body.tables            writes them between their marks, <!-- table: name --> and <!-- end -->

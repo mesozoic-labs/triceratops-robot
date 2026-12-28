@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Checks of the hind leg. Run from the root of the repository: python -m pytest cad/tests/test_leg.py
 
 They take four to five minutes, most of it for drawing the parts of both legs. The full check and the stress calculation

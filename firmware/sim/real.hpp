@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // What a real motor on a real rig has and the plain simulation has not: play in the gear, friction that sticks, copper
 // that resists more when it is hot, a load cell that creeps. Nobody has measured any of it yet. So all of it is off until
 // somebody sets it: with the command `set KEY VALUE`, or from the start with `virtual_board --set KEY=VALUE`.

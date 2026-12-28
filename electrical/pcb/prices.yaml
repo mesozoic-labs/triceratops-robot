@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # What one order at JLCPCB costs, before shipping, duty and tax. The table in README.md is made from this file and from
 # catalog.yaml. Every printed circuit board carries TR-E-101 and TR-E-102, so two boards are two of each.
 #

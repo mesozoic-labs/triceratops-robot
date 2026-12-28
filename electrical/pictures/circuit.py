@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Circuit diagrams of the box. A line between two symbols is one wire of wiring.yaml: it is looked up by its two ends,
 so a drawing that shows a connection the data does not have cannot be made."""
 

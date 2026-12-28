@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """ros2_ws/src/trike_description/urdf/control.xacro: what ros2_control may command and read, for the leg and the robot.
 
 The joints are those of the profiles in robot.yaml, in the board's order. trike_hardware refuses any others.

@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The load-cell amplifier of the motor rig and of the leg's stand: a Texas Instruments ADS1220 on SPI. It measures on
 // its own, about 2000 times a second, and an interrupt fetches each value.
 #pragma once

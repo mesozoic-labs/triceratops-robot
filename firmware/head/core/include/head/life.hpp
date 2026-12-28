@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // What the head does when nobody tells it what to do: it breathes, blinks, looks around, answers to touch and noise,
 // gets tired and falls asleep. Its wishes go through Motion like those of the computer.
 #pragma once

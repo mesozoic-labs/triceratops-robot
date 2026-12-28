@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The order of assembly: what to do at each step, and every screwed joint with its screw, torque and threadlocker.
 
 `assembly.py` gives each item the number of its step. `table` says what lies on the bench at that moment: sub-assemblies

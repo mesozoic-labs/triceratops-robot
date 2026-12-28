@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: CERN-OHL-P-2.0
+
 // Tests the controller board TR-E-101 with its Teensy 4.1, on the workbench. electrical/pcb/README.md says when.
 //
 // Open this file in the Arduino IDE with Teensyduino. Choose the board "Teensy 4.1" and the USB type "Serial", upload,

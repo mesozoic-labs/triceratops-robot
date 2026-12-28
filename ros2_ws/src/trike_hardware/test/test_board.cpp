@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The connection against the virtual board as a program, over a real pseudo-terminal and in real time.
 #include <fcntl.h>
 #include <gtest/gtest.h>

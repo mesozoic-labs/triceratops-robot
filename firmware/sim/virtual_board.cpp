@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The virtual board: a serial port that behaves like the Teensy with drives attached. firmware/README.md explains it.
 #include <algorithm>
 #include <chrono>

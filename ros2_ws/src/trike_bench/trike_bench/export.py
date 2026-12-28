@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """export: runs of the bench as one file for the training project, format mesozoic.robot-bench/v1.
 
 That project fits the losses and the warming of a motor to it, and compares them with what the policy asks for. You say

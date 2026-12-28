@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Lays the tracks that layout.yaml does not name, and writes them into routes.txt.
 
 Called by `python -m electrical.pcb.board --route`. The work is done by router.cpp, so it needs a C++ compiler: g++,

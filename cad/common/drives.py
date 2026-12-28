@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The two MyActuator drives, reduced to what our parts touch.
 
 These are our own simplified outlines. Every number was measured in the maker's STEP files and agrees with the maker's

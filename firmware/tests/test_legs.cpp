@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // A front and a hind leg on one side can meet. leg_clash_guard has to keep them apart, whatever the computer wants.
 #include <doctest/doctest.h>
 

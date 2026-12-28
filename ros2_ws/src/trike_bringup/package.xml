@@ -1,4 +1,8 @@
 <?xml version="1.0"?>
+<!-- Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+SPDX-License-Identifier: Apache-2.0 -->
+
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>trike_bringup</name>

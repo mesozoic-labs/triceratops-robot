@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # The virtual board for the tests of the bench tools: once as the program with a port (firmware/sim), and once inside
 # Python, where time runs as fast as the computer can. ../world.py builds both.
 cmake_minimum_required(VERSION 3.22)

@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """ros2_ws/src/trike_hardware/generated_from.txt: from which robot.yaml and link.yaml the generated files come.
 
 The build of the driver compares it with the two files. So nobody drives a motor with a limit that was changed in YAML

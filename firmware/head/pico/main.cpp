@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The head's program on a Raspberry Pi Pico 2, on the head board TR-H-703. Everything that decides something is in
 // core/. The first processor talks with servos, senses and computer a hundred times a second, the second one paints the
 // eyes.

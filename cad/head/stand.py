@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The stand: a low case of birch plywood on a heavy steel plate, with the port of the neck on its top. TR-H-601 to 610.
 
 The port has the same holes and the same opening as the one of the robot, so the head moves over without a change. In the

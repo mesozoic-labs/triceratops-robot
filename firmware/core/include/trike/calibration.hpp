@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // What was measured on each drive, and how it survives a power cut.
 //
 // A record belongs to a CAN ID, not to a slot, so the calibration of the hind leg stays valid when the leg moves from

@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The virtual board's USB port and its controls: a pseudo-terminal that looks like a serial port, and lines of text
 // from the keyboard or from a named pipe. Linux and macOS.
 #pragma once

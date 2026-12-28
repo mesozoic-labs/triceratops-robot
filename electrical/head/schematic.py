@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Draws the circuit diagrams TR-H-703.kicad_sch and TR-H-713.kicad_sch from circuit.yaml.
 
     python3 -m electrical.head.schematic

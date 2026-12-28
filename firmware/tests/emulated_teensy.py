@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """An emulated Teensy 4.1 that runs the finished image, trike.hex, instruction by instruction.
 
 The processor comes from Unicorn (pip install unicorn). The rest of the chip is modeled below after NXP's i.MX RT1060

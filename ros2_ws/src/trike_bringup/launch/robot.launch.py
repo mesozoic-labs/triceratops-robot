@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Starts everything for one leg on its stand, or for the whole robot.
 
     ros2 launch trike_bringup robot.launch.py profile:=leg virtual:=true      try it without any hardware

@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Pictures of the head's skeleton for README.md, drawn from the model.
 
     xvfb-run -a python -m cad.head.pictures            all of them, about ten minutes, most of it to build the parts

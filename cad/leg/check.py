@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Checks that the leg can be put together, moves freely up to its stops, and stays clear of everything around it.
 
     python -m cad.leg.check            both drives for the knee, in two processes; writes check.json

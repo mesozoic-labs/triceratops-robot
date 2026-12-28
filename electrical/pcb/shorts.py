@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Breaks the board one short and one open pin at a time, and looks which of its guards are lost.
 
     python -m electrical.pcb.shorts           tries every fault that shorts.yaml does not hold yet, and writes it there.
@@ -442,6 +446,10 @@ def judged(v: dict[str, float]) -> str:
 
 OFF = "power goes off"
 HEAD = """\
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # What one short or one open pin does to the two halves of the board. Simulated by electrical/pcb/shorts.py, not
 # measured.
 # power goes off:   K3 or K2 lets go at once, or they never close. That is safe, and everybody notices.

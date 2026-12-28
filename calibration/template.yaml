@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 # What a calibration file looks like. All numbers here are INVENTED: they show the form and belong to no motor.
 # You do not have to copy this file. The tools make one for you: python -m trike_bench setup-drive --robot NAME
 schema: triceratops.calibration/v1

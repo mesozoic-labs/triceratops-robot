@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Things that the leg's stand has to leave room for, in simple shapes: electronics box and stop buttons.
 
 Everything that the stand is made of comes from cad/common/frame.py, fasteners.py and cad/rig/bought.py.

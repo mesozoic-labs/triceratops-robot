@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Three circuit diagrams of the rig: 48 V, 24 V with the stop circuit, and the Teensy with its modules.
 
 Every line between two symbols is one wire of wiring.yaml. It is looked up by its two ends, so a diagram cannot show a

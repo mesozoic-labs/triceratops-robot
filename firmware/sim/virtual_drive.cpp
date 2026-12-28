@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 #include "virtual_drive.hpp"
 
 #include <algorithm>
@@ -144,7 +148,7 @@ void VirtualDrive::supply(double volts, double step) {
   };
   if (powered_) {
     flag(kUndervoltage, volts < 20.0);
-    if (volts > 57.0) flag(kOvervoltage, true);  // stays until a restart
+    if (volts > 57.0) flag(kOvervoltage, true);      // stays until a restart
     flag(kMotorHot, told_temperature() > kHottest);  // it knows no more than its sensor
     if (errors_ != 0) go_limp();
   }

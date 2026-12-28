@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Slow test motions for one leg, sent to its controller. The drives have to work already: call /trike/arm first.
 
     ros2 run trike_motion move stand              all joints to zero: the height of the standing robot

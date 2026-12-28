@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """ros2_ws/src/trike_description/urdf/leg.urdf: the left hind leg alone, on a stand, as the profile `leg` moves it.
 
 `base_link` is the chassis origin here as well. So the leg stands in RViz where it will be in the robot, and a program

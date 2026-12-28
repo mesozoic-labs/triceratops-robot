@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Checks that the rig goes together from metric and from inch sheet, moves freely, can be cut, and is strong enough.
 
     python -m cad.rig.check             about a minute; prints what is wrong, or "motor rig: all checks passed"

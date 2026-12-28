@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Does simulation/triceratops60.xml say what robot.yaml, expression.yaml and bodies.yaml say?
 
 These tests go the other way round than the generator: they push, turn and weigh the compiled model.
@@ -15,6 +19,7 @@ import yaml
 
 from robot.definition import load
 from robot.generators import mujoco_model
+from robot.headers import lines_for, with_header
 from simulation import changes, december
 from simulation.poses import EXPRESSION, FACE, MODEL, ROOT, fill, load_model, whole_reserve
 
@@ -29,8 +34,8 @@ def model() -> mj.MjModel:
 
 
 def test_the_file_is_fresh_and_always_the_same():
-    text = mujoco_model.render(load())
-    assert text == mujoco_model.render(load())
+    text = with_header(mujoco_model.render(load()), lines_for(mujoco_model.OUTPUT))
+    assert text == with_header(mujoco_model.render(load()), lines_for(mujoco_model.OUTPUT))
     assert text == MODEL.read_text(encoding="utf-8"), "Run: python robot/generate.py"
 
 

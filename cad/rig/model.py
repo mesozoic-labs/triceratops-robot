@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The motor rig: every made part, how each test setup goes together, and what to buy.
 
 Frame of the rig: x to the right, y away from the operator, z up. The top of the two rails is z = 0. The drive turns

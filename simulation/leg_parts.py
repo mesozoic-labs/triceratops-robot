@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """Every piece of a leg with its mass, place and inertia: the hind leg from its CAD, the foreleg derived from it.
 
 simulation/bodies.py puts them together. Needs the CAD packages. Everything is calculated, nothing has been weighed.

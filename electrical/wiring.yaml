@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # Every device, terminal, cable and wire of the leg. Tables and drawings are made from this file, and check.py and
 # stop_model.py test it. Change a wire here, run `python -m electrical.generate`, and everything follows.
 #

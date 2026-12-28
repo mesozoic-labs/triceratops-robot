@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // Hands, fingers and blows. The numbers here are what the simulated servos do, with friction and inertia as estimated
 // in sim/world.cpp. They have to be measured on the first head.
 #include "bench.hpp"

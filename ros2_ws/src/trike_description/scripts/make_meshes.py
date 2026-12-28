@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """make_meshes.py <simulation/meshes.json> <folder>: the robot's outlines as STL files, one for the left side and one
 for the right. CMake calls this. The outlines are for the eye only, nothing is made from them."""
 

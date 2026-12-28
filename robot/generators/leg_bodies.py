@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: Apache-2.0
+
 """firmware/sim/leg_bodies.hpp: what the legs of the virtual board weigh. The firmware itself never uses a mass."""
 
 from pathlib import Path

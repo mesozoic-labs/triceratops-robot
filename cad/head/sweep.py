@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """How near a face comes to what does not move with it: neck, cables, jaw, stand, and the robot's front legs and body.
 
     python -m cad.head.sweep                writes cad/head/room/skull.stl and jaw.stl, and the table of the lower jaw in

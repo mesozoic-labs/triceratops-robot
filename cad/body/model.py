@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The training model of the robot, posed by our own inverse kinematics: how hard the drives work in a pose or gesture.
 
     python -m cad.body.model            prints every pose and gesture of robot/expression.yaml (about a minute)

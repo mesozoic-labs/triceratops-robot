@@ -1,3 +1,7 @@
+// Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+// SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+// SPDX-License-Identifier: Apache-2.0
+
 // The legs' board and the head speak over the same frame, and a program may open the wrong port. What is meant for one
 // must never move the other. The other side here is the legs' own code, firmware/core.
 #include <algorithm>

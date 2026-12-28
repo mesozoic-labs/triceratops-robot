@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """The left hind leg put together: every part, screw and pin in its place, the order they go in, and how the leg moves.
 
 `leg()` returns the assembly at the zero pose. Each item has a group (what moves together, see `layout.place`) and a

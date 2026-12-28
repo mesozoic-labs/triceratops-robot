@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # What somebody can plug, wire or switch wrongly, what then happens, and what finds it before it does harm. README.md shows
 # this as a table. check.py proves every row that has a proof:
 #

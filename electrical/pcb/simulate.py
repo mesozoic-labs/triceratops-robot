@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Tries the two boards in ngspice: every terminal with a wrong voltage, and the circuits that protect them.
 
     python -m electrical.pcb.simulate            everything, a few minutes

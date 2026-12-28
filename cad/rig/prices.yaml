@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 # What the mechanical parts of the motor rig cost. The owner has approved the list (D83). Nothing is ordered yet.
 #
 # parts              IDs in bill.json that this line covers

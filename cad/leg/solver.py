@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Linear finite elements for one solid: a mesh of tetrahedra with ten nodes, loads that are spread by area, and one
 solution for all loads together. `stress.py` uses it for the parts of the leg.
 

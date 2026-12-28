@@ -1,3 +1,7 @@
+# Triceratops robot by Michael Kudlaty, Mesozoic Labs. https://github.com/mesozoic-labs/triceratops-robot
+# SPDX-FileCopyrightText: 2025-2026 Michael Kudlaty
+# SPDX-License-Identifier: CERN-OHL-P-2.0
+
 """Breaks every wire, contact and board of the stop circuit, one at a time, and looks if a stop still cuts the power.
 
     python -m electrical.stop_model            summary of all single failures, for both settings of the stop relay
