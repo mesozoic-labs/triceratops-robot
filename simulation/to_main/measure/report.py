@@ -87,13 +87,21 @@ CAUSES = {
         "New robot, center of mass 10 mm further forward",
         "a center of mass 10 mm further forward",
     ),
-    "new, leg parts 30 % lighter, center of mass 10 mm forward": (
-        "New robot, lighter legs and center of mass forward, as in the two rows above",
-        "lighter legs and the center of mass forward together",
+    "new, center of mass 10 mm back": (
+        "New robot, center of mass 10 mm further back",
+        "a center of mass 10 mm further back",
     ),
-    "new, X6 at the hind knees": (
-        "New robot, the larger X6 at the hind knees instead of the X4",
+    "new, X4 at the front elbows, center of mass 24 mm ahead": (
+        "New robot, the smaller X4 at the front knees instead of the X6, center of mass 24 mm ahead",
+        "the smaller X4 at the front knees",
+    ),
+    "new, X6 at the hind knees, center of mass 26 mm ahead": (
+        "New robot, the larger X6 at the hind knees instead of the X4, center of mass 26 mm ahead",
         "the larger X6 at the hind knees",
+    ),
+    "new, trunk with today's electric parts, center of mass 26 mm ahead": (
+        "New robot, 2 kg more in the trunk, as with the electric parts chosen so far, center of mass 26 mm ahead",
+        "electric parts as chosen so far, 2 kg heavier",
     ),
     "new, stiffer by its extra weight": (
         "New robot, a walk that is stiffer by the same share as the robot is heavier",
@@ -107,14 +115,6 @@ CAUSES = {
     "new, front end 8 mm higher": (
         "New robot, the walk carries its front end 8 mm higher",
         "a walk that carries its front end 8 mm higher",
-    ),
-    "new, center of mass 10 mm forward, front end 4 mm higher": (
-        "New robot, center of mass 10 mm forward and front end 4 mm higher",
-        "a center of mass 10 mm further forward together with a front end 4 mm higher",
-    ),
-    "new, leg parts 30 % lighter, center of mass 10 mm forward, front end 4 mm higher": (
-        "New robot, lighter legs, center of mass forward and front end 4 mm higher",
-        "lighter legs, center of mass and front end together",
     ),
 }
 CASES = {

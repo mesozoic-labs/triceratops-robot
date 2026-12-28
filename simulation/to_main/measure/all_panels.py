@@ -78,14 +78,14 @@ CAUSES = [
     "new, scaled to the old weight",
     "new, leg parts 30 % lighter",
     "new, center of mass 10 mm forward",
-    "new, leg parts 30 % lighter, center of mass 10 mm forward",
-    "new, X6 at the hind knees",
+    "new, center of mass 10 mm back",
+    "new, X4 at the front elbows, center of mass 24 mm ahead",
+    "new, X6 at the hind knees, center of mass 26 mm ahead",
+    "new, trunk with today's electric parts, center of mass 26 mm ahead",
     "new, stiffer by its extra weight",
     "new, all feet 10 mm back",
     "new, front end 4 mm higher",
     "new, front end 8 mm higher",
-    "new, center of mass 10 mm forward, front end 4 mm higher",
-    "new, leg parts 30 % lighter, center of mass 10 mm forward, front end 4 mm higher",
 ]
 
 
