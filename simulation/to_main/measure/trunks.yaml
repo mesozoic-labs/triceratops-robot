@@ -1,0 +1,30 @@
+# Other trunks than the one in simulation/trunk_aims.yaml, for causes.py: "new, trunk with today's electric parts" walks with
+# the first of them. Each name stands for the rows that weigh something else, in kilograms. All other rows, and every
+# place, stay as they are there. So the balance is off, and one moves it with "center of mass 24 mm ahead".
+#
+# Nothing here is built. The electric parts are the ones chosen until 24 December 2026: makers' masses where a data sheet
+# has one, the rest estimated. Together they weigh 5.45 kg, and the wires along the legs 0.31 kg more. `sensors` holds the
+# distance sensors (0.07 kg) and the supply of head, tail and voice. That one counts with 0.12 kg, as in the training
+# model of December, because the planned parts of robot/bodies.yaml count from there.
+
+# 1.95 kg more than the budget. Most of it is in the parts for safety and power (contactors, relays, fuses, capacitors,
+# terminal blocks) and in the wires.
+with today's electric parts:
+  {battery_with_holder: 1.13, battery_monitor: 0, converters: 0.294, power_board_and_clamp: 0.759,
+   relays_contactors_supervisor_receiver: 1.631, harness_and_screws_of_the_power: 0.206, computer: 0.19,
+   control_board: 0.17, sensors: 0.191, cooling: 0.1, wiring: 1.19}
+
+# The same with two lighter contactors (0.42 kg less, about $204; the maker has not confirmed that they may switch
+# direct current of this strength) and one circuit board in place of the parts on the rail (0.57 kg less, about $330;
+# nobody has designed it).
+with lighter electric parts:
+  {battery_with_holder: 1.13, battery_monitor: 0, converters: 0.294, power_board_and_clamp: 0.409,
+   relays_contactors_supervisor_receiver: 1.091, harness_and_screws_of_the_power: 0.106, computer: 0.19,
+   control_board: 0.17, sensors: 0.191, cooling: 0.1, wiring: 1.19}
+
+# Today's electric parts in a body of folded sheet with holders, covers and screws. It weighs 2.05 kg instead of 0.80, and
+# uses up what was held back for surprises.
+with today's electric parts in a heavy body:
+  {chassis_box: 2.05, battery_with_holder: 1.13, battery_monitor: 0, converters: 0.294, power_board_and_clamp: 0.759,
+   relays_contactors_supervisor_receiver: 1.631, harness_and_screws_of_the_power: 0.206, computer: 0.19,
+   control_board: 0.17, sensors: 0.191, cooling: 0.1, wiring: 1.19, held_back_for_surprises: 0}

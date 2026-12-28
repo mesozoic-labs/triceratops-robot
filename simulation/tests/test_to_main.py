@@ -149,3 +149,56 @@ def test_the_battery_can_stand_anywhere(monkeypatch):
         assert which == "new" and causes.center(robot.model) == pytest.approx(before + way, abs=0.01)
     with pytest.raises(SystemExit, match="--list"):
         causes.variant("new, center of mass 5 mm up")
+
+
+def test_a_name_can_be_put_together(monkeypatch):
+    """Another trunk, larger drives, another balance and another sole in one robot, whatever comes first in the name."""
+    monkeypatch.syspath_prepend(str(HOME / "measure"))
+    import causes
+    import yaml
+    from simulation.poses import load_model
+
+    bodies = (HOME.parents[1] / "robot/bodies.yaml").read_text(encoding="utf-8")
+    monkeypatch.setattr(causes.sources, "read", lambda tree, name: bodies.encode())
+    aims = {p["name"]: p for p in yaml.safe_load(bodies)["bodies"]["torso"]["parts"]}
+    before, drives = load_model(), {p["id"]: p["kg"] for body in yaml.safe_load(bodies)["bodies"].values()
+                                    for p in body["parts"] if p.get("id") in ("X4", "X6")}
+
+    def robot(name: str):
+        model = load_model()
+        causes.variant(name)[1](SimpleNamespace(model=model), SimpleNamespace(tree=None))
+        return model
+
+    trunks = yaml.safe_load(causes.TRUNKS.read_text(encoding="utf-8"))
+    for name, rows in trunks.items():
+        more = sum(kg - aims[row]["kg"] for row, kg in rows.items())
+        model = robot(f"new, trunk {name}, center of mass 24 mm ahead")
+        assert model.body_mass.sum() == pytest.approx(before.body_mass.sum() + more, abs=1e-4)
+        assert causes.center(model) == pytest.approx(24, abs=0.01)
+    two = 2 * (drives["X6"] - drives["X4"] + causes.X6_METAL)
+    one, other = (robot(", ".join(["new", *names])) for names in (
+        ("center of mass 21.5 mm ahead", "X6 at the hind knees", "hard soles"),
+        ("hard soles", "X6 at the hind knees", "center of mass 21.5 mm ahead")))
+    assert one.body_mass.sum() == pytest.approx(before.body_mass.sum() + two, abs=1e-4)
+    assert (one.body_mass == other.body_mass).all() and (one.body_ipos == other.body_ipos).all()
+    assert causes.center(one) == pytest.approx(21.5, abs=0.01) and one.opt.impratio == 10
+    assert one.actuator("rl_flexion").forcerange[1] == causes.X6_MOST
+    for wrong in ("old, hard soles", "new, trunk with lead", "new, hard soles, hard soles", "new, X8 at the hind knees"):
+        with pytest.raises(SystemExit):
+            robot(wrong)
+
+
+def test_the_trunk_in_the_file_is_the_trunk_of_the_model(monkeypatch):
+    monkeypatch.syspath_prepend(str(HOME / "measure"))
+    import causes
+    import numpy as np
+    import yaml
+    from simulation.poses import load_model
+
+    model, before = load_model(), load_model()
+    parts = yaml.safe_load((HOME.parents[1] / "robot/bodies.yaml").read_text(encoding="utf-8"))["bodies"]["torso"]["parts"]
+    causes.set_body(model, "torso", parts)
+    at = model.body("torso").id
+    assert model.body_mass[at] == pytest.approx(before.body_mass[at], abs=1e-5)
+    assert np.allclose(model.body_ipos[at], before.body_ipos[at], atol=1e-6)
+    assert np.allclose(np.sort(model.body_inertia[at]), np.sort(before.body_inertia[at]), rtol=1e-3)

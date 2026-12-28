@@ -29,7 +29,8 @@ structure. When main has changed so much that one of them stops, main is right.
 | [`measure/all_panels.py`](measure/all_panels.py) | The plan: which walks and stands are simulated, and with which filling of the reserve |
 | [`measure/bench.py`](measure/bench.py) | Lets the robot walk without a trained policy, scores it like main does, and measures the load of every drive |
 | [`measure/cases.py`](measure/cases.py) | The fillings, errors and disturbances: wrong zeros, floors, delays, pushes, bumps, moving head and tail |
-| [`measure/causes.py`](measure/causes.py) | What makes the drives warm: walks with one thing changed at a time. It also moves the center of mass by any distance, to find out where the battery may stand |
+| [`measure/causes.py`](measure/causes.py) | What makes the drives warm: walks with one thing changed at a time, or several. It also moves the center of mass by any distance, to find out where the battery may stand |
+| [`measure/trunks.yaml`](measure/trunks.yaml) | Other trunks for `causes.py`: with the electric parts chosen so far, and with lighter ones |
 | [`measure/hold.py`](measure/hold.py) | Main's test for standing, with a filling of the reserve |
 | [`measure/lean.py`](measure/lean.py), [`inner.c`](measure/inner.c) | The same physics as main's with less around it, so that a walk takes about 5 seconds |
 | [`measure/limits.py`](measure/limits.py) | What the robot's own controller allows, beside what the walks ask for |

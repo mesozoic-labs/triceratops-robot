@@ -6,9 +6,21 @@ Every variant changes one thing in memory. The panel is small on purpose: the fi
 cruises of Locomote. ``report.py`` puts the results side by side. No name holds a weight of today's robot, so that they
 stay true when the design changes.
 
-Where may the battery stand? Besides the names of --list, "new, center of mass N mm back" and "... N mm forward" work
-with any N. Each variant ends with a line that says how many walks pass, how warm the hottest drive gets and how even
-the steps are. With another --mass the same variants walk with another filling of the mass reserve.
+Besides the names of --list you can make your own: "new" and any of these, with commas between them. N is any number.
+
+    center of mass N mm back | center of mass N mm forward     things in the trunk move, for example the battery
+    center of mass N mm ahead                                  of the middle between the hips, whatever else changes
+    walking stiffness N                                        of the drives, in N·m/rad
+    front end N mm higher | lower, hind end N mm higher | lower
+    X6 at the hind knees
+    trunk with ...                                             another trunk, by its name in trunks.yaml
+    hard soles                                                 the contact of the training model of December 2026
+
+    python causes.py ... "new, trunk with today's electric parts, X6 at the hind knees, center of mass 24 mm ahead"
+
+Each variant ends with a line that says how many walks pass, how warm the hottest drive gets and how even the steps are.
+With another --mass the same variants walk with another filling of the mass reserve. --official takes main's whole
+panels, 54 walks: use it when a single worst walk decides something.
 """
 
 from __future__ import annotations
@@ -30,11 +42,15 @@ parser.add_argument("--tree", type=Path, required=True)
 parser.add_argument("--old", type=Path, required=True)
 parser.add_argument("--out", type=Path, required=True)
 parser.add_argument("--seeds", type=int, default=min(8, int(os.environ.get("BENCH_FIRST", 8))), help="see bench.py")
+parser.add_argument("--official", action="store_true", help="20 Follow and 34 Locomote episodes, as main counts them")
 parser.add_argument("--mass", default="planned", help="how full the mass reserve is, see cases.py")
 parser.add_argument("--list", action="store_true")
 parser.add_argument("variants", nargs="*")
 LEG_PARTS = ("roll_yoke", "upper_link", "lower_link", "foot")
 LEGS = ("fl", "fr", "rl", "rr")
+TRUNKS = Path(__file__).with_name("trunks.yaml")
+#: How many episodes main counts in each of its two panels, see bench.py.
+OFFICIAL = {"follow": 20, "locomote": 34}
 
 
 def scale_mass(env, factor):
@@ -106,11 +122,42 @@ def lighter_legs(env, tree, share):
         )
 
 
+def other_trunk(env, tree, name):
+    """The trunk with the masses that trunks.yaml has under this name. Everything stays in its place."""
+    import yaml
+
+    other = yaml.safe_load(TRUNKS.read_text(encoding="utf-8"))
+    if name not in other:
+        raise SystemExit(f"trunks.yaml has no trunk {name!r}. It has: {', '.join(other)}")
+    rows, parts = other[name], yaml.safe_load(sources.read(tree, "robot/bodies.yaml"))["bodies"]["torso"]["parts"]
+    if missing := set(rows) - {p["name"] for p in parts if p["budget"] == "aim"}:
+        raise SystemExit(f"this robot's trunk has no aim called {', '.join(sorted(missing))}")
+    kg = {p["name"]: rows.get(p["name"], p["kg"]) for p in parts}
+    set_body(
+        env.model,
+        "torso",
+        [{**p, "kg": kg[p["name"]], "inertia": [i * kg[p["name"]] / p["kg"] for i in p["inertia"]]} for p in parts],
+    )
+
+
 def forward(env, meters):
     """Things in the trunk sit further forward, until the whole robot's center of mass has moved by this much."""
     model = env.model
     torso = model.body("torso").id
-    model.body_ipos[torso, 0] += meters * model.body_subtreemass[torso] / model.body_mass[torso]
+    model.body_ipos[torso, 0] += meters * model.body_mass.sum() / model.body_mass[torso]
+
+
+def hard_soles(env, args):
+    """The contact that the training model had before the soft sole of cad/leg was drawn."""
+    for leg in LEGS:
+        sole = env.model.geom(f"{leg}_sole").id
+        env.model.geom_solref[sole], env.model.geom_solimp[sole, :3] = (0.006, 1), (0.93, 0.99, 0.002)
+    env.model.opt.impratio = 10
+
+
+#: What cad/leg says of a hind leg with an X6 at the knee: kg of crank, plate and bumper beyond those for an X4, all of it
+#: around the drive, and the torque in N·m that the leg may be asked for.
+X6_METAL, X6_MOST = 0.039, 36.0
 
 
 def hind_x6(env, tree, share=1.0):
@@ -128,14 +175,14 @@ def hind_x6(env, tree, share=1.0):
     front = next(p for p in parts["fl_upper_link"] if p.get("id") == "X6")
     for leg in ("rl", "rr"):
         name = f"{leg}_upper_link"
-        swapped = [
-            {**p, "kg": front["kg"], "inertia": front["inertia"]} if p.get("id") == "X4" else p for p in parts[name]
-        ]
+        kg = front["kg"] + X6_METAL
+        larger = {"kg": kg, "inertia": [i * kg / front["kg"] for i in front["inertia"]]}
+        swapped = [{**p, **larger} if p.get("id") == "X4" else p for p in parts[name]]
         if swapped == parts[name]:
             raise SystemExit("no X4 found in the hind upper link")
         set_body(model, name, swapped)
         drive, other = model.actuator(f"{leg}_flexion").id, model.actuator("fl_flexion").id
-        model.actuator_forcerange[drive] = model.actuator_forcerange[other]
+        model.actuator_forcerange[drive] = np.clip(model.actuator_forcerange[other], -X6_MOST, X6_MOST)
         model.dof_armature[model.joint(f"{leg}_flexion").dofadr[0]] = model.dof_armature[
             model.joint("fl_flexion").dofadr[0]
         ]
@@ -306,14 +353,46 @@ for _name, _constants in {
     VARIANTS[f"new, {_name}"] = ("new", guide(**_constants))
 
 
+#: What a name may be put together from, in the order in which the changes are made: where the center of mass comes to lie
+#: depends on all masses. pattern -> change, made from what the pattern has found.
+PIECES = [
+    (r"trunk (with .+)", lambda name: lambda env, args: other_trunk(env, args.tree, name)),
+    (r"(X6) at the hind knees", lambda _: X6_KNEES),
+    (r"(hard) soles", lambda _: hard_soles),
+    (
+        r"center of mass ([\d.]+) mm (forward|back|ahead)",
+        lambda mm, way: (
+            lambda env, args: forward(
+                env, {"forward": float(mm), "back": -float(mm), "ahead": float(mm) - center(env.model)}[way] / 1000
+            )
+        ),
+    ),
+    (r"walking stiffness ([\d.]+)", lambda kp: guide(WALK_KP=float(kp))),
+]
+ENDS = r"(front|hind) end ([\d.]+) mm (higher|lower)"
+
+
 def variant(name: str) -> tuple:
-    """One of VARIANTS, or the center of mass moved by any number of millimeters."""
-    if found := re.fullmatch(r"new, center of mass ([\d.]+) mm (forward|back)", name):
-        meters = float(found[1]) / (1000 if found[2] == "forward" else -1000)
-        return "new", lambda env, args: forward(env, meters)
-    if name not in VARIANTS:
-        raise SystemExit(f"no variant is called {name!r}. --list shows them")
-    return VARIANTS[name]
+    """One of VARIANTS, or a robot put together from PIECES."""
+    if name in VARIANTS:
+        return VARIANTS[name]
+    robot, *pieces = name.split(", ")
+    changes, ends = {}, {}
+    for piece in pieces:
+        if found := re.fullmatch(ENDS, piece):
+            ends[found[1]] = float(found[2]) * (1 if found[3] == "higher" else -1)
+            continue
+        fits = [
+            (k, make(*found.groups()))
+            for k, (pattern, make) in enumerate(PIECES)
+            if (found := re.fullmatch(pattern, piece))
+        ]
+        if not fits:
+            raise SystemExit(f"no variant is called {name!r}, and {piece!r} says nothing here. --list shows names")
+        changes.update(fits)
+    if robot != "new" or len(changes) + len(ends) != len(pieces) or not pieces:
+        raise SystemExit(f"no variant is called {name!r}. --list shows names")
+    return "new", both(*(changes[k] for k in sorted(changes)), *([trim(**ends)] if ends else []))
 
 
 def center(model) -> float:
@@ -323,12 +402,14 @@ def center(model) -> float:
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
     hips = np.mean([data.xpos[model.body(f"{leg}_roll_yoke").id] for leg in LEGS], axis=0)
-    torso = model.body("torso").id
-    return 1000 * float((data.subtree_com[torso] - hips) @ data.xmat[torso].reshape(3, 3)[:, 0])
+    # Not data.subtree_com: MuJoCo divides that by the weight the robot had when the model was read.
+    mean = model.body_mass @ data.xipos / model.body_mass.sum()
+    return 1000 * float((mean - hips) @ data.xmat[model.body("torso").id].reshape(3, 3)[:, 0])
 
 
 def summary(walks: list[dict], robot: dict[str, float]) -> str:
-    load, even = [w["hottest_load"] for w in walks], [w["alternation"] for w in walks if w["alternation"] is not None]
+    load = [w["hottest_load"] for w in walks]
+    even = [w["alternation"] for w in walks if w["alternation"] is not None and not np.isnan(w["alternation"])]
     steps = f"{np.mean(even):.2f} and {min(even):.2f}" if even else "not measured, no walk was long enough"
     return (
         f"{sum(w['passed'] for w in walks)} of {len(walks)} pass, {sum(not w['survived'] for w in walks)} fall, "
@@ -394,7 +475,7 @@ def main() -> int:
                 if drive in ("rl_flexion", "rr_flexion"):
                     bench.rating[i] = bench.rating[bench.drives.index("fl_flexion")]
         have = {r["seed"] for r in done if r["panel"] == panel}
-        for seed in range(3042, 3042 + args.seeds):
+        for seed in range(3042, 3042 + (OFFICIAL[panel] if args.official else args.seeds)):
             if seed in have:
                 continue
             record = {
