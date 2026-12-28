@@ -9,7 +9,8 @@ as it is, and after a comma stands what differs.
 One row for each event, and the hardest of all twelve drives, stops and four feet:
 
 - Load: torque of a drive over the whole event, as a root mean square and as a share of what it can give for long
-  (`torque_rms` in robot.yaml). The load of a walk is counted the same way, and heat grows with its square.
+  (`torque_rms` in robot.yaml). The load of a walk is counted the same way, and heat grows with its square. For a pose
+  of expression.yaml it is the load while the robot holds it.
 - Drive, stop, foot: the most that they get for a moment. A stop is the rubber at the end of a joint's range, with the
   metal behind it.
 
@@ -28,7 +29,7 @@ from types import SimpleNamespace
 import mujoco as mj
 import numpy as np
 
-from simulation.poses import GESTURES, JOINTS, LEGS, Player, duration, load_model
+from simulation.poses import GESTURES, JOINTS, LEGS, NAMED, STAND, Player, duration, load_model, seconds, way
 from simulation.view import MASSES
 
 MEASURE = Path(__file__).with_name("to_main") / "measure"
@@ -75,7 +76,8 @@ class Watch:
         def most(values: np.ndarray) -> tuple[float, str]:
             leg, kind = list(JOINTS)[int(values.argmax())].split("_")
             return float(values.max()), f"{'hind' if leg[0] == 'r' else 'front'} {WORDS[kind]}"
-        return {"load": most(np.sqrt(self.squares / self.ms) / self.lasting), "drive": most(self.drive),
+        loads = np.sqrt(self.squares / self.ms) / self.lasting
+        return {"loads": loads, "load": most(loads), "drive": most(self.drive),
                 "stop": most(self.stop), "foot": (float(self.foot.max()), "hind" if self.foot.argmax() > 1 else "front"),
                 "height": float(self.data.qpos[2])}
 
@@ -95,6 +97,13 @@ def robot(kg: dict[str, float], name: str = "new") -> tuple[mj.MjModel, np.ndarr
     lasting |= dict.fromkeys(("rl_flexion", "rr_flexion"), large) if "X6 at the hind knees" in name else {}
     lasting |= dict.fromkeys(("fl_flexion", "fr_flexion"), small) if "X4 at the front elbows" in name else {}
     return model, np.array(list(lasting.values()))
+
+
+def arrival(gesture: str) -> float:
+    """Seconds from the first move until the robot has taken its pose."""
+    steps = way(GESTURES[gesture][1])
+    there = steps.index(NAMED[gesture])
+    return sum(seconds(a, b) + b.hold for a, b in zip([STAND, *steps], steps[:there + 1])) - steps[there].hold
 
 
 def measure(kg: dict[str, float], name: str = "new") -> dict[str, dict]:
@@ -121,6 +130,13 @@ def measure(kg: dict[str, float], name: str = "new") -> dict[str, dict]:
         if gesture == "sit":
             watch.run(2)
         note(gesture, watch, stands=gesture != "sit")
+        if gesture in NAMED:
+            watch = fresh()
+            watch.player.play(gesture)
+            watch.run(arrival(gesture) + 0.5)
+            watch.start()
+            watch.run(NAMED[gesture].hold - 0.5)
+            out[gesture] |= {key: watch.hardest()[key] for key in ("load", "loads")}
         if gesture == "sit":
             watch.player.play("stand")
             watch.run(2.5)
